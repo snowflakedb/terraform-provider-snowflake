@@ -64,13 +64,16 @@ var grantDatabaseRoleSchema = map[string]*schema.Schema{
 			"share_name",
 		},
 	},
+	"with_grant_option": roleGrantWithGrantOptionSchema,
 }
 
 func GrantDatabaseRole() *schema.Resource {
 	return &schema.Resource{
 		CreateContext: TrackingCreateWrapper(resources.GrantDatabaseRole, CreateGrantDatabaseRole),
 		ReadContext:   TrackingReadWrapper(resources.GrantDatabaseRole, ReadGrantDatabaseRole),
+		UpdateContext: TrackingUpdateWrapper(resources.GrantDatabaseRole, UpdateGrantDatabaseRole),
 		DeleteContext: TrackingDeleteWrapper(resources.GrantDatabaseRole, DeleteGrantDatabaseRole),
+		CustomizeDiff: TrackingCustomDiffWrapper(resources.GrantDatabaseRole, withGrantOptionRequiresRoleGrantee("share_name")),
 		Schema:        grantDatabaseRoleSchema,
 		Importer: &schema.ResourceImporter{
 			StateContext: TrackingImportWrapper(resources.GrantDatabaseRole, func(ctx context.Context, d *schema.ResourceData, m any) ([]*schema.ResourceData, error) {
@@ -131,6 +134,7 @@ func CreateGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 	if err != nil {
 		return diag.FromErr(err)
 	}
+	withGrantOption := d.Get("with_grant_option").(bool)
 	// format of snowflakeResourceID is <database_role_identifier>|<object type>|<parent_role_name>
 	var snowflakeResourceID string
 	if parentRoleName, ok := d.GetOk("parent_role_name"); ok && parentRoleName.(string) != "" {
@@ -140,6 +144,9 @@ func CreateGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 		}
 		snowflakeResourceID = helpers.EncodeResourceIdentifier(databaseRoleIdentifier.FullyQualifiedName(), sdk.ObjectTypeRole.String(), parentRoleIdentifier.FullyQualifiedName())
 		req := sdk.NewGrantDatabaseRoleRequest(databaseRoleIdentifier, *sdk.NewDatabaseRoleKindOfRoleRequest().WithAccountRoleName(parentRoleIdentifier))
+		if withGrantOption {
+			req.WithWithGrantOption(true)
+		}
 		if err := client.DatabaseRoles.Grant(ctx, req); err != nil {
 			return diag.FromErr(err)
 		}
@@ -150,6 +157,9 @@ func CreateGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 		}
 		snowflakeResourceID = helpers.EncodeResourceIdentifier(databaseRoleIdentifier.FullyQualifiedName(), sdk.ObjectTypeDatabaseRole.String(), parentRoleIdentifier.FullyQualifiedName())
 		req := sdk.NewGrantDatabaseRoleRequest(databaseRoleIdentifier, *sdk.NewDatabaseRoleKindOfRoleRequest().WithDatabaseRoleName(parentRoleIdentifier))
+		if withGrantOption {
+			req.WithWithGrantOption(true)
+		}
 		if err := client.DatabaseRoles.Grant(ctx, req); err != nil {
 			return diag.FromErr(err)
 		}
@@ -201,9 +211,83 @@ func ReadGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta any
 	if !found {
 		log.Printf("[DEBUG] database role grant (%s) not found", d.Id())
 		d.SetId("")
+		return nil
+	}
+
+	withGrantOption := false
+	var showGrantsTo *sdk.ShowGrantsToRequest
+	switch objectType {
+	case sdk.ObjectTypeRole:
+		parentRoleIdentifier, err := sdk.ParseAccountObjectIdentifier(targetIdentifier)
+		if err != nil {
+			return diag.FromErr(err)
+		}
+		showGrantsTo = sdk.NewShowGrantsToRequest().WithRole(parentRoleIdentifier)
+	case sdk.ObjectTypeDatabaseRole:
+		parentDatabaseRoleIdentifier, err := sdk.ParseDatabaseObjectIdentifier(targetIdentifier)
+		if err != nil {
+			return diag.FromErr(err)
+		}
+		showGrantsTo = sdk.NewShowGrantsToRequest().WithDatabaseRole(parentDatabaseRoleIdentifier)
+	}
+	if showGrantsTo != nil {
+		parentGrants, err := client.Grants.Show(ctx, sdk.NewShowGrantsRequest().WithTo(*showGrantsTo))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+		_, withGrantOption = findRoleGrantOption(parentGrants, sdk.ObjectTypeDatabaseRole, databaseRoleIdentifier)
+	}
+	if err := d.Set("with_grant_option", withGrantOption); err != nil {
+		return diag.FromErr(err)
 	}
 
 	return nil
+}
+
+// UpdateGrantDatabaseRole implements schema.UpdateFunc.
+func UpdateGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	client := meta.(*provider.Context).Client
+	parts := helpers.ParseResourceIdentifier(d.Id())
+	if len(parts) != 3 {
+		return diag.FromErr(fmt.Errorf("invalid ID specified: %v, expected <database_role_name>|<object_type>|<target_identifier>", d.Id()))
+	}
+	databaseRoleIdentifier, err := sdk.ParseDatabaseObjectIdentifier(parts[0])
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	if d.HasChange("with_grant_option") {
+		parent := sdk.NewDatabaseRoleKindOfRoleRequest()
+		switch parts[1] {
+		case sdk.ObjectTypeRole.String():
+			parentRoleIdentifier, err := sdk.ParseAccountObjectIdentifier(parts[2])
+			if err != nil {
+				return diag.FromErr(err)
+			}
+			parent.WithAccountRoleName(parentRoleIdentifier)
+		case sdk.ObjectTypeDatabaseRole.String():
+			parentDatabaseRoleIdentifier, err := sdk.ParseDatabaseObjectIdentifier(parts[2])
+			if err != nil {
+				return diag.FromErr(err)
+			}
+			parent.WithDatabaseRoleName(parentDatabaseRoleIdentifier)
+		default:
+			return diag.FromErr(fmt.Errorf("with_grant_option can only be changed when the grantee is a role or a database role, got %s", parts[1]))
+		}
+
+		if d.Get("with_grant_option").(bool) {
+			err = client.DatabaseRoles.Grant(ctx, sdk.NewGrantDatabaseRoleRequest(databaseRoleIdentifier, *parent).WithWithGrantOption(true))
+		} else {
+			err = client.DatabaseRoles.Revoke(ctx, sdk.NewRevokeDatabaseRoleRequest(databaseRoleIdentifier, *parent).WithGrantOptionFor(true))
+		}
+		if err != nil {
+			// Keep the previous value in state, so that the next plan shows the same change again.
+			d.Partial(true)
+			return diag.FromErr(err)
+		}
+	}
+
+	return ReadGrantDatabaseRole(ctx, d, meta)
 }
 
 // DeleteGrantDatabaseRole implements schema.DeleteFunc.
