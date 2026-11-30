@@ -116,6 +116,20 @@ func (o *OpenflowDeploymentShowOutputAssert) HasUpdatedOn(expected time.Time) *O
 	return o
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (o *OpenflowDeploymentShowOutputAssert) HasCreatedOnNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("created_on")
+	return o
+}
+
+func (o *OpenflowDeploymentShowOutputAssert) HasUpdatedOnNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("updated_on")
+	return o
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

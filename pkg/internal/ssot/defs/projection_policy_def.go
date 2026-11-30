@@ -57,6 +57,7 @@ var ProjectionPolicy = ssot.Object{
 	NamePlural:       "ProjectionPolicies",
 	DescribeFailRead: true,
 	IdType:           "SchemaObjectIdentifier",
+	SupportsRenameTo: true,
 	PreviewFeature:   true,
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(),

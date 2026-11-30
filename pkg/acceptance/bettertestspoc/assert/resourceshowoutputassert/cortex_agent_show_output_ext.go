@@ -4,11 +4,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
-func (c *CortexAgentShowOutputAssert) HasCreatedOnNotEmpty() *CortexAgentShowOutputAssert {
-	c.ValuePresent("created_on")
-	return c
-}
-
 func (c *CortexAgentShowOutputAssert) HasProfile(expected sdk.CortexAgentProfile) *CortexAgentShowOutputAssert {
 	c.StringValueSet("profile.#", "1")
 	if expected.DisplayName != nil {

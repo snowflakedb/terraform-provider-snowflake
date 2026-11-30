@@ -22,13 +22,17 @@ func All() []ssot.Object {
 		CodeBundle,
 		BackupPolicy,
 		BackupSet,
+		AggregationPolicy,
 		ProjectionPolicy,
+		JoinPolicy,
+		DataMovementRule,
 		PostgresMirror,
 		Share,
 		ReplicationGroup,
 		ReplicationGroupSecondary,
 		FailoverGroup,
 		FailoverGroupSecondary,
+		DatabaseRole,
 	}
 	for _, obj := range objs {
 		ssot.ValidateObject(obj)

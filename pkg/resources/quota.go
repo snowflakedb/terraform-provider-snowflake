@@ -266,7 +266,7 @@ func ReadQuota(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagn
 	sharedResources, unsupportedSharedResources := quotaSharedResourcesToSchema(details.Scope)
 	userTags := make([]map[string]any, 0)
 	if tags := details.Scope.SelectionTags(); len(tags) > 0 {
-		userTags = append(userTags, map[string]any{"operator": details.Scope.UserTags.Operator, "tag": quotaTagValuesToSchema(tags)})
+		userTags = append(userTags, map[string]any{"operator": string(details.Scope.UserTags.Operator), "tag": quotaTagValuesToSchema(tags)})
 	}
 
 	errs := errors.Join(

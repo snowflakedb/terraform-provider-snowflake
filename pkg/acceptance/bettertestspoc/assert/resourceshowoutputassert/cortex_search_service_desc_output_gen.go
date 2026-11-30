@@ -124,6 +124,15 @@ func (c *CortexSearchServiceDescribeOutputAssert) HasFullIndexBuildIntervalDays(
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasCreatedOnNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("created_on")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -137,11 +137,10 @@ const (
 var alertStateEnum = ssot.NewEnum("AlertState", "AlertStates", alertStateStarted, alertStateSuspended)
 
 var Alert = ssot.Object{
-	Name:                 "Alert",
-	NamePlural:           "Alerts",
-	IdType:               "SchemaObjectIdentifier",
-	PreviewFeature:       true,
-	IdentityNameForceNew: true,
+	Name:           "Alert",
+	NamePlural:     "Alerts",
+	IdType:         "SchemaObjectIdentifier",
+	PreviewFeature: true,
 	// An alert is suspended while any of its attributes changes and is resumed afterwards when enabled is true.
 	SuspendForAlter: &ssot.SuspendForAlter{
 		State:     &AlertAttrs.State,
@@ -149,7 +148,6 @@ var Alert = ssot.Object{
 		Suspended: alertStateSuspended,
 		Enabled:   &AlertAttrs.Enabled,
 	},
-	IdentityHierarchyForceNew: true,
 	// The CREATE request takes the condition and action SQL clauses, not resource attributes, and the alert_schedule
 	// string. Set and unset of alert_schedule, MODIFY CONDITION, and MODIFY ACTION are ext code too.
 	ResourceHooks: []ssot.ResourceHookOption{

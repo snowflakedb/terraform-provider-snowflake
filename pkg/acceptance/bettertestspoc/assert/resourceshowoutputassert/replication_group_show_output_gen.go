@@ -141,6 +141,15 @@ func (r *ReplicationGroupShowOutputAssert) HasIsPrimaryReadOnly(expected bool) *
 	return r
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (r *ReplicationGroupShowOutputAssert) HasCreatedOnNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("created_on")
+	return r
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

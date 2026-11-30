@@ -10,11 +10,6 @@ func (r *ResourceMonitorShowOutputAssert) HasEndTimeNotEmpty() *ResourceMonitorS
 	return r
 }
 
-func (r *ResourceMonitorShowOutputAssert) HasCreatedOnNotEmpty() *ResourceMonitorShowOutputAssert {
-	r.ValuePresent("created_on")
-	return r
-}
-
 func (r *ResourceMonitorShowOutputAssert) HasOwnerNotEmpty() *ResourceMonitorShowOutputAssert {
 	r.ValuePresent("owner")
 	return r

@@ -90,6 +90,15 @@ func (o *OpenflowConnectorVersionShowOutputAssert) HasGitCommitHash(expected str
 	return o
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (o *OpenflowConnectorVersionShowOutputAssert) HasCreatedOnNotEmpty() *OpenflowConnectorVersionShowOutputAssert {
+	o.ValuePresent("created_on")
+	return o
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

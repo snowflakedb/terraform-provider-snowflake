@@ -101,6 +101,15 @@ func (s *ShareShowOutputAssert) HasToTotal(expected int) *ShareShowOutputAssert 
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *ShareShowOutputAssert) HasCreatedOnNotEmpty() *ShareShowOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

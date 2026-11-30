@@ -1745,7 +1745,7 @@ func TestInt_ShowGrants(t *testing.T) {
 		parentRole, parentRoleCleanup := testClientHelper().DatabaseRole.CreateDatabaseRole(t)
 		t.Cleanup(parentRoleCleanup)
 
-		err := client.DatabaseRoles.Grant(ctx, sdk.NewGrantDatabaseRoleRequest(childRole.ID()).WithDatabaseRole(parentRole.ID()))
+		err := client.DatabaseRoles.Grant(ctx, sdk.NewGrantDatabaseRoleRequest(childRole.ID(), *sdk.NewDatabaseRoleKindOfRoleRequest().WithDatabaseRoleName(parentRole.ID())))
 		require.NoError(t, err)
 
 		grants, err := client.Grants.Show(ctx, sdk.NewShowGrantsRequest().WithOf(*sdk.NewShowGrantsOfRequest().WithDatabaseRole(childRole.ID())))

@@ -77,3 +77,31 @@ func Test_DefaultResourceExtHooks_outputSetDefaults(t *testing.T) {
 		require.Equal(t, ExtCall(), hooks.DescribeOutputSet)
 	})
 }
+
+func Test_DefaultResourceExtHooks_constructor(t *testing.T) {
+	t.Run("default is ext call and leaves delete as it is", func(t *testing.T) {
+		hooks := DefaultResourceExtHooks()
+		require.Equal(t, ExtCall(), hooks.Constructor)
+		require.Equal(t, Omitted(), hooks.DropSafelyInSdk)
+	})
+
+	t.Run("an explicit delete setting stays without a generated constructor", func(t *testing.T) {
+		require.Equal(t, ExtCall(), DefaultResourceExtHooks(WithDropSafelyInSdk(ExtCall())).DropSafelyInSdk)
+		require.Equal(t, Generated(), DefaultResourceExtHooks(WithDropSafelyInSdk(Generated())).DropSafelyInSdk)
+	})
+
+	t.Run("generated constructor", func(t *testing.T) {
+		hooks := DefaultResourceExtHooks(WithConstructor(Generated()))
+		require.Equal(t, Generated(), hooks.Constructor)
+		require.Equal(t, Generated(), hooks.DropSafelyInSdk)
+	})
+
+	t.Run("generated constructor overrides an explicit delete setting", func(t *testing.T) {
+		for name, hook := range map[string]ResourceHook{"ext call": ExtCall(), "omitted": Omitted()} {
+			t.Run(name, func(t *testing.T) {
+				hooks := DefaultResourceExtHooks(WithDropSafelyInSdk(hook), WithConstructor(Generated()))
+				require.Equal(t, Generated(), hooks.DropSafelyInSdk)
+			})
+		}
+	})
+}

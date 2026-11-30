@@ -95,6 +95,15 @@ func (p *ProjectionPolicyShowOutputAssert) HasOptions(expected string) *Projecti
 	return p
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (p *ProjectionPolicyShowOutputAssert) HasCreatedOnNotEmpty() *ProjectionPolicyShowOutputAssert {
+	p.ValuePresent("created_on")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

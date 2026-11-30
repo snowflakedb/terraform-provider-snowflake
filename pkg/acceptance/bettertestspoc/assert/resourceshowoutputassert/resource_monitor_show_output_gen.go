@@ -116,6 +116,15 @@ func (r *ResourceMonitorShowOutputAssert) HasComment(expected string) *ResourceM
 	return r
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (r *ResourceMonitorShowOutputAssert) HasCreatedOnNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("created_on")
+	return r
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

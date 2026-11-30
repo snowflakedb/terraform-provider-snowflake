@@ -91,6 +91,15 @@ func (n *NetworkRuleDescribeOutputAssert) HasMode(expected sdk.NetworkRuleMode) 
 	return n
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (n *NetworkRuleDescribeOutputAssert) HasCreatedOnNotEmpty() *NetworkRuleDescribeOutputAssert {
+	n.ValuePresent("created_on")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

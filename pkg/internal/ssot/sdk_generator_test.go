@@ -259,3 +259,19 @@ func Test_SdkConfig_describeMappingDefault(t *testing.T) {
 	obj.Generators = []GeneratorOption{WithSdk(SdkDescribe(SdkDescribeMapping(SdkDescriptionMappingSingleValue)))}
 	require.Equal(t, SdkDescriptionMappingSingleValue, obj.SdkConfig().DescribeMapping)
 }
+
+func Test_Object_CreateDocURL(t *testing.T) {
+	t.Run("default from the name without a generated CREATE", func(t *testing.T) {
+		require.Equal(t, "https://docs.snowflake.com/en/sql-reference/sql/create-compute-pool", Object{Name: "ComputePool"}.CreateDocURL())
+	})
+
+	t.Run("default from the name with a generated CREATE", func(t *testing.T) {
+		obj := Object{Name: "ComputePool", Generators: []GeneratorOption{WithSdk(SdkCreate())}}
+		require.Equal(t, "https://docs.snowflake.com/en/sql-reference/sql/create-compute-pool", obj.CreateDocURL())
+	})
+
+	t.Run("override", func(t *testing.T) {
+		obj := Object{Name: "ComputePool", Generators: []GeneratorOption{WithSdk(SdkCreate(SdkCreateDoc("https://custom/create")))}}
+		require.Equal(t, "https://custom/create", obj.CreateDocURL())
+	})
+}

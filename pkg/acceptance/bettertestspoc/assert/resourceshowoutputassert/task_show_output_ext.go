@@ -17,11 +17,6 @@ func (t *TaskShowOutputAssert) HasExecuteAsUserEmpty() *TaskShowOutputAssert {
 	return t
 }
 
-func (t *TaskShowOutputAssert) HasCreatedOnNotEmpty() *TaskShowOutputAssert {
-	t.ValuePresent("created_on")
-	return t
-}
-
 func (t *TaskShowOutputAssert) HasIdNotEmpty() *TaskShowOutputAssert {
 	t.ValuePresent("id")
 	return t

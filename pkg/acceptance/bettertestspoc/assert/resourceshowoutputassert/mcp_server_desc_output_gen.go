@@ -85,6 +85,15 @@ func (m *McpServerDescribeOutputAssert) HasCreatedOn(expected time.Time) *McpSer
 	return m
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (m *McpServerDescribeOutputAssert) HasCreatedOnNotEmpty() *McpServerDescribeOutputAssert {
+	m.ValuePresent("created_on")
+	return m
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

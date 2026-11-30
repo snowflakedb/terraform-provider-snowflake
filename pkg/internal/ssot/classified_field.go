@@ -14,19 +14,20 @@ type ClassifiedField struct {
 	Storage  AttributeType
 	Elem     AttributeType
 	Required bool
-	ForceNew bool // set on identity fields; name uses IdentityNameForceNew, database and schema use IdentityHierarchyForceNew
+	ForceNew bool // set on identity fields when the object does not support RENAME TO
 	genhelpers.SdkValueType
 }
 
 // IdentityFields returns the required name fields for obj.IdType,
 // in New<IdType> argument order.
 func IdentityFields(obj Object) []ClassifiedField {
+	forceNew := !obj.SupportsRenameTo
 	name := stringField("name", true)
-	name.ForceNew = obj.IdentityNameForceNew
+	name.ForceNew = forceNew
 	database := stringField("database", true)
-	database.ForceNew = obj.IdentityHierarchyForceNew
+	database.ForceNew = forceNew
 	schemaName := stringField("schema", true)
-	schemaName.ForceNew = obj.IdentityHierarchyForceNew
+	schemaName.ForceNew = forceNew
 	switch obj.IdType {
 	case "AccountObjectIdentifier":
 		return []ClassifiedField{name}

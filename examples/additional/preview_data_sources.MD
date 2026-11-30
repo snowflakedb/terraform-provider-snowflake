@@ -1,6 +1,7 @@
 <!-- Section of preview data sources -->
 ### Currently preview data sources 
 
+- [snowflake_aggregation_policies](./docs/data-sources/aggregation_policies)
 - [snowflake_alerts](./docs/data-sources/alerts)
 - [snowflake_backup_policies](./docs/data-sources/backup_policies)
 - [snowflake_backup_sets](./docs/data-sources/backup_sets)
@@ -8,6 +9,7 @@
 - [snowflake_cortex_search_services](./docs/data-sources/cortex_search_services)
 - [snowflake_current_account](./docs/data-sources/current_account)
 - [snowflake_current_role](./docs/data-sources/current_role)
+- [snowflake_data_movement_rules](./docs/data-sources/data_movement_rules)
 - [snowflake_database](./docs/data-sources/database)
 - [snowflake_database_role](./docs/data-sources/database_role)
 - [snowflake_dynamic_tables](./docs/data-sources/dynamic_tables)
@@ -18,6 +20,7 @@
 - [snowflake_functions](./docs/data-sources/functions)
 - [snowflake_hybrid_tables](./docs/data-sources/hybrid_tables)
 - [snowflake_iceberg_tables](./docs/data-sources/iceberg_tables)
+- [snowflake_join_policies](./docs/data-sources/join_policies)
 - [snowflake_materialized_views](./docs/data-sources/materialized_views)
 - [snowflake_notebooks](./docs/data-sources/notebooks)
 - [snowflake_parameters](./docs/data-sources/parameters)

@@ -394,10 +394,11 @@ var replicationGroupSuspend = ssot.Attribute{
 // ReplicationGroupSecondary holds the target-account CREATE and ALTER.
 // SdkCreateForVariants emits CreateSecondary. SdkAlterForVariants emits AlterSecondary.
 var ReplicationGroup = ssot.Object{
-	Name:           "ReplicationGroup",
-	NamePlural:     "ReplicationGroups",
-	IdType:         "AccountObjectIdentifier",
-	PreviewFeature: true,
+	Name:             "ReplicationGroup",
+	NamePlural:       "ReplicationGroups",
+	IdType:           "AccountObjectIdentifier",
+	SupportsRenameTo: true,
+	PreviewFeature:   true,
 	// is_primary is a computed attribute, not a resource attribute, so it stays out of CREATE and ALTER.
 	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
 		"replicationGroupRecreateWhenNotPrimary",
@@ -555,11 +556,10 @@ var ReplicationGroup = ssot.Object{
 // Variant.RequestObjectName keeps the query struct CreateSecondaryReplicationGroup.
 // CreateSecondary and AlterSecondary are emitted from this object.
 var ReplicationGroupSecondary = ssot.Object{
-	Name:                 "ReplicationGroupSecondary",
-	NamePlural:           "ReplicationGroups",
-	IdType:               "AccountObjectIdentifier",
-	PreviewFeature:       true,
-	IdentityNameForceNew: true,
+	Name:           "ReplicationGroupSecondary",
+	NamePlural:     "ReplicationGroups",
+	IdType:         "AccountObjectIdentifier",
+	PreviewFeature: true,
 	Variant: &ssot.ObjectVariant{
 		Of:                          &ReplicationGroup,
 		RequestObjectName:           "SecondaryReplicationGroup",

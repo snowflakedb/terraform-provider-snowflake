@@ -195,6 +195,15 @@ func (u *UserShowOutputAssert) HasHasWorkloadIdentity(expected bool) *UserShowOu
 	return u
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (u *UserShowOutputAssert) HasCreatedOnNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("created_on")
+	return u
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

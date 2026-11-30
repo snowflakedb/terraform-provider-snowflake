@@ -145,6 +145,15 @@ func (o *OrganizationAccountShowOutputAssert) HasIsOrganizationAccount(expected 
 	return o
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (o *OrganizationAccountShowOutputAssert) HasCreatedOnNotEmpty() *OrganizationAccountShowOutputAssert {
+	o.ValuePresent("created_on")
+	return o
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////
