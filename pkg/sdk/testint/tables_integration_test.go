@@ -244,7 +244,7 @@ func TestInt_Table(t *testing.T) {
 					WithForeignKey(true).
 					WithRefColumn([]sdk.Column{{Value: "id"}}).
 					WithMatch(sdk.MatchTypeFull).
-					WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction))))),
+					WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction))))),
 			*sdk.NewTableColumnRequest("amount", testdatatypes.DataTypeNumber).
 				WithInlineConstraint(*sdk.NewTableColumnInlineConstraintRequest().WithCH(*sdk.NewTableColumnInlineCHRequest(`"amount" > 0`).
 					WithName("chk_Amount_Positive"))),
@@ -262,7 +262,7 @@ func TestInt_Table(t *testing.T) {
 				WithColumns([]sdk.Column{{Value: "ref_id"}}).
 				WithRefColumns([]sdk.Column{{Value: "id"}}).
 				WithMatch(sdk.MatchTypeFull).
-				WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction)))),
+				WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction)))),
 			*sdk.NewTableOutOfLineConstraintRequest().WithCH(*sdk.NewTableOutOfLineCHRequest(`"column_2" > 0`).
 				WithName("chk_Id_Positive")),
 		}
@@ -397,7 +397,7 @@ func TestInt_Table(t *testing.T) {
 				WithColumns([]sdk.Column{{Value: "REF_ID"}}).
 				WithRefColumns([]sdk.Column{{Value: "REF_ID"}}).
 				WithMatch(sdk.MatchTypeFull).
-				WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction)))),
+				WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction)))),
 			*sdk.NewTableOutOfLineConstraintRequest().WithCH(*sdk.NewTableOutOfLineCHRequest("ID > 0").
 				WithName("chk_Id_Positive")),
 		}
@@ -457,7 +457,7 @@ func TestInt_Table(t *testing.T) {
 					WithForeignKey(true).
 					WithRefColumn([]sdk.Column{{Value: "REF_ID"}}).
 					WithMatch(sdk.MatchTypeFull).
-					WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction))))),
+					WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction))))),
 			*sdk.NewTableColumnRequest("AMOUNT", testdatatypes.DataTypeNumber).
 				WithInlineConstraint(*sdk.NewTableColumnInlineConstraintRequest().WithCH(*sdk.NewTableColumnInlineCHRequest("AMOUNT > 0").
 					WithName("chk_Amount_Positive"))),
@@ -522,7 +522,7 @@ func TestInt_Table(t *testing.T) {
 				WithColumns([]sdk.Column{{Value: "REF_ID"}}).
 				WithRefColumns([]sdk.Column{{Value: "REF_ID"}}).
 				WithMatch(sdk.MatchTypeFull).
-				WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction)))),
+				WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction)))),
 			*sdk.NewTableOutOfLineConstraintRequest().WithCH(*sdk.NewTableOutOfLineCHRequest("ID > 0").
 				WithName("chk_Id_Positive")),
 		}
@@ -582,7 +582,7 @@ func TestInt_Table(t *testing.T) {
 					WithForeignKey(true).
 					WithRefColumn([]sdk.Column{{Value: "REF_ID"}}).
 					WithMatch(sdk.MatchTypeFull).
-					WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction))))),
+					WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction))))),
 			*sdk.NewTableColumnRequest("AMOUNT", testdatatypes.DataTypeNumber).
 				WithInlineConstraint(*sdk.NewTableColumnInlineConstraintRequest().WithCH(*sdk.NewTableColumnInlineCHRequest("AMOUNT > 0").
 					WithName("chk_Amount_Positive"))),
@@ -1345,7 +1345,7 @@ func TestInt_Table(t *testing.T) {
 			WithColumns([]sdk.Column{{Value: "REF_ID"}}).
 			WithRefColumns([]sdk.Column{{Value: "REF_ID"}}).
 			WithMatch(sdk.MatchTypeFull).
-			WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction)))))
+			WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction)))))
 		addConstraint(t, id, *sdk.NewTableOutOfLineConstraintRequest().WithCH(*sdk.NewTableOutOfLineCHRequest("ID > 0").
 			WithName("chk_Id_Positive").
 			WithEnableNovalidate(true)))
@@ -1551,8 +1551,8 @@ func TestInt_Table(t *testing.T) {
 		}
 		for _, foreignKey := range []*sdk.TableOutOfLineFKRequest{
 			sdk.NewTableOutOfLineFKRequest(referencedId).WithMatch(sdk.MatchTypeSimple),
-			sdk.NewTableOutOfLineFKRequest(referencedId).WithOn(*sdk.NewForeignKeyOnAction().WithOnDelete(new(sdk.ForeignKeyCascadeAction))),
-			sdk.NewTableOutOfLineFKRequest(referencedId).WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeySetNullAction))),
+			sdk.NewTableOutOfLineFKRequest(referencedId).WithOn(*sdk.NewForeignKeyOnAction().WithOnDelete(new(sdk.ForeignKeyActionCascade))),
+			sdk.NewTableOutOfLineFKRequest(referencedId).WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionSetNull))),
 		} {
 			addConstraint(t, id, *sdk.NewTableOutOfLineConstraintRequest().WithFK(*foreignKey.
 				WithColumns([]sdk.Column{{Value: "ID"}}).

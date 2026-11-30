@@ -64,29 +64,17 @@ const (
 	case_HybridTables_sql_ShowIndexes_In                                                            testCaseName = "sql_ShowIndexes_In"
 	case_HybridTables_sql_ShowIndexes_StartsWith                                                    testCaseName = "sql_ShowIndexes_StartsWith"
 	case_HybridTables_sql_ShowIndexes_Limit                                                         testCaseName = "sql_ShowIndexes_Limit"
-	case_HybridTables_validation_ShowPrimaryKeys_name_ValidIdentifier                               testCaseName = "validation_ShowPrimaryKeys_name_ValidIdentifier"
-	case_HybridTables_sql_ShowPrimaryKeys_basic                                                     testCaseName = "sql_ShowPrimaryKeys_basic"
-	case_HybridTables_sql_ShowPrimaryKeys_all                                                       testCaseName = "sql_ShowPrimaryKeys_all"
-	case_HybridTables_validation_ShowUniqueKeys_name_ValidIdentifier                                testCaseName = "validation_ShowUniqueKeys_name_ValidIdentifier"
-	case_HybridTables_sql_ShowUniqueKeys_basic                                                      testCaseName = "sql_ShowUniqueKeys_basic"
-	case_HybridTables_sql_ShowUniqueKeys_all                                                        testCaseName = "sql_ShowUniqueKeys_all"
-	case_HybridTables_validation_ShowImportedKeys_name_ValidIdentifier                              testCaseName = "validation_ShowImportedKeys_name_ValidIdentifier"
-	case_HybridTables_sql_ShowImportedKeys_basic                                                    testCaseName = "sql_ShowImportedKeys_basic"
-	case_HybridTables_sql_ShowImportedKeys_all                                                      testCaseName = "sql_ShowImportedKeys_all"
 )
 
 type HybridTablesTestsContext struct {
-	Create           *sdkTestCtx[*CreateHybridTableOptions]
-	Alter            *sdkTestCtx[*AlterHybridTableOptions]
-	Drop             *sdkTestCtx[*DropHybridTableOptions]
-	Show             *sdkTestCtx[*ShowHybridTableOptions]
-	Describe         *sdkTestCtx[*DescribeHybridTableOptions]
-	CreateIndex      *sdkTestCtx[*CreateIndexHybridTableOptions]
-	DropIndex        *sdkTestCtx[*DropIndexHybridTableOptions]
-	ShowIndexes      *sdkTestCtx[*ShowIndexesHybridTableOptions]
-	ShowPrimaryKeys  *sdkTestCtx[*ShowPrimaryKeysHybridTableOptions]
-	ShowUniqueKeys   *sdkTestCtx[*ShowUniqueKeysHybridTableOptions]
-	ShowImportedKeys *sdkTestCtx[*ShowImportedKeysHybridTableOptions]
+	Create      *sdkTestCtx[*CreateHybridTableOptions]
+	Alter       *sdkTestCtx[*AlterHybridTableOptions]
+	Drop        *sdkTestCtx[*DropHybridTableOptions]
+	Show        *sdkTestCtx[*ShowHybridTableOptions]
+	Describe    *sdkTestCtx[*DescribeHybridTableOptions]
+	CreateIndex *sdkTestCtx[*CreateIndexHybridTableOptions]
+	DropIndex   *sdkTestCtx[*DropIndexHybridTableOptions]
+	ShowIndexes *sdkTestCtx[*ShowIndexesHybridTableOptions]
 }
 
 var hybridTablesTests = HybridTablesTestsContext{
@@ -482,84 +470,6 @@ var hybridTablesTests = HybridTablesTestsContext{
 				Name: case_HybridTables_sql_ShowIndexes_Limit,
 			},
 		),
-	ShowPrimaryKeys: newSdkTestCtx[*ShowPrimaryKeysHybridTableOptions](
-		"HybridTables", "ShowPrimaryKeys",
-	).
-		withDefaultOpts(func() *ShowPrimaryKeysHybridTableOptions {
-			return &ShowPrimaryKeysHybridTableOptions{
-				name: hybridTablesTestIdSchemaObjectIdentifier,
-			}
-		}).
-		withValidationCases(
-			validationCase[*ShowPrimaryKeysHybridTableOptions]{
-				Name:        case_HybridTables_validation_ShowPrimaryKeys_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("ShowPrimaryKeysHybridTableOptions", "name"),
-				DefaultModify: func(opts *ShowPrimaryKeysHybridTableOptions) {
-					opts.name = emptySchemaObjectIdentifier
-				},
-			},
-		).
-		withSqlCases(
-			sqlCase[*ShowPrimaryKeysHybridTableOptions]{
-				Name:           case_HybridTables_sql_ShowPrimaryKeys_basic,
-				NoModifyNeeded: true,
-			},
-			sqlCase[*ShowPrimaryKeysHybridTableOptions]{
-				Name: case_HybridTables_sql_ShowPrimaryKeys_all,
-			},
-		),
-	ShowUniqueKeys: newSdkTestCtx[*ShowUniqueKeysHybridTableOptions](
-		"HybridTables", "ShowUniqueKeys",
-	).
-		withDefaultOpts(func() *ShowUniqueKeysHybridTableOptions {
-			return &ShowUniqueKeysHybridTableOptions{
-				name: hybridTablesTestIdSchemaObjectIdentifier,
-			}
-		}).
-		withValidationCases(
-			validationCase[*ShowUniqueKeysHybridTableOptions]{
-				Name:        case_HybridTables_validation_ShowUniqueKeys_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("ShowUniqueKeysHybridTableOptions", "name"),
-				DefaultModify: func(opts *ShowUniqueKeysHybridTableOptions) {
-					opts.name = emptySchemaObjectIdentifier
-				},
-			},
-		).
-		withSqlCases(
-			sqlCase[*ShowUniqueKeysHybridTableOptions]{
-				Name:           case_HybridTables_sql_ShowUniqueKeys_basic,
-				NoModifyNeeded: true,
-			},
-			sqlCase[*ShowUniqueKeysHybridTableOptions]{
-				Name: case_HybridTables_sql_ShowUniqueKeys_all,
-			},
-		),
-	ShowImportedKeys: newSdkTestCtx[*ShowImportedKeysHybridTableOptions](
-		"HybridTables", "ShowImportedKeys",
-	).
-		withDefaultOpts(func() *ShowImportedKeysHybridTableOptions {
-			return &ShowImportedKeysHybridTableOptions{
-				name: hybridTablesTestIdSchemaObjectIdentifier,
-			}
-		}).
-		withValidationCases(
-			validationCase[*ShowImportedKeysHybridTableOptions]{
-				Name:        case_HybridTables_validation_ShowImportedKeys_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("ShowImportedKeysHybridTableOptions", "name"),
-				DefaultModify: func(opts *ShowImportedKeysHybridTableOptions) {
-					opts.name = emptySchemaObjectIdentifier
-				},
-			},
-		).
-		withSqlCases(
-			sqlCase[*ShowImportedKeysHybridTableOptions]{
-				Name:           case_HybridTables_sql_ShowImportedKeys_basic,
-				NoModifyNeeded: true,
-			},
-			sqlCase[*ShowImportedKeysHybridTableOptions]{
-				Name: case_HybridTables_sql_ShowImportedKeys_all,
-			},
-		),
 }
 
 func TestHybridTables_Create(t *testing.T) {
@@ -600,19 +510,4 @@ func TestHybridTables_DropIndex(t *testing.T) {
 func TestHybridTables_ShowIndexes(t *testing.T) {
 	hybridTablesTests.ShowIndexes.RunValidationCases(t)
 	hybridTablesTests.ShowIndexes.RunSqlCases(t)
-}
-
-func TestHybridTables_ShowPrimaryKeys(t *testing.T) {
-	hybridTablesTests.ShowPrimaryKeys.RunValidationCases(t)
-	hybridTablesTests.ShowPrimaryKeys.RunSqlCases(t)
-}
-
-func TestHybridTables_ShowUniqueKeys(t *testing.T) {
-	hybridTablesTests.ShowUniqueKeys.RunValidationCases(t)
-	hybridTablesTests.ShowUniqueKeys.RunSqlCases(t)
-}
-
-func TestHybridTables_ShowImportedKeys(t *testing.T) {
-	hybridTablesTests.ShowImportedKeys.RunValidationCases(t)
-	hybridTablesTests.ShowImportedKeys.RunSqlCases(t)
 }

@@ -107,8 +107,8 @@ func init() {
 							RefColumns: []Column{{Value: "COLUMN_3"}, {Value: "COLUMN_4"}},
 							Match:      new(MatchTypeFull),
 							On: &ForeignKeyOnAction{
-								OnUpdate: new(ForeignKeySetNullAction),
-								OnDelete: new(ForeignKeyRestrictAction),
+								OnUpdate: new(ForeignKeyActionSetNull),
+								OnDelete: new(ForeignKeyActionRestrict),
 							},
 						}},
 						{UniquePK: &TableOutOfLineUniquePK{
@@ -557,8 +557,8 @@ func init() {
 					RefColumns: []Column{{Value: "COLUMN_3"}, {Value: "COLUMN_4"}},
 					Match:      new(MatchTypeFull),
 					On: &ForeignKeyOnAction{
-						OnUpdate: new(ForeignKeySetNullAction),
-						OnDelete: new(ForeignKeyRestrictAction),
+						OnUpdate: new(ForeignKeyActionSetNull),
+						OnDelete: new(ForeignKeyActionRestrict),
 					},
 				}}}
 			},
@@ -1057,6 +1057,39 @@ func init() {
 			"SELECT * FROM %s . INFORMATION_SCHEMA.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = '%s' AND CONSTRAINT_TABLE = '%s'",
 			databaseId.FullyQualifiedName(), id.SchemaName(), id.Name(),
 		)
+
+	tablesTests.ShowPrimaryKeys.
+		withExpectedSqlf(
+			case_Tables_sql_ShowPrimaryKeys_basic,
+			`SHOW PRIMARY KEYS IN TABLE %s`, id.FullyQualifiedName(),
+		).
+		withModifyAndExpectedSqlf(
+			case_Tables_sql_ShowPrimaryKeys_all,
+			func(opts *ShowPrimaryKeysTableOptions) {},
+			`SHOW PRIMARY KEYS IN TABLE %s`, id.FullyQualifiedName(),
+		)
+
+	tablesTests.ShowUniqueKeys.
+		withExpectedSqlf(
+			case_Tables_sql_ShowUniqueKeys_basic,
+			`SHOW UNIQUE KEYS IN TABLE %s`, id.FullyQualifiedName(),
+		).
+		withModifyAndExpectedSqlf(
+			case_Tables_sql_ShowUniqueKeys_all,
+			func(opts *ShowUniqueKeysTableOptions) {},
+			`SHOW UNIQUE KEYS IN TABLE %s`, id.FullyQualifiedName(),
+		)
+
+	tablesTests.ShowImportedKeys.
+		withExpectedSqlf(
+			case_Tables_sql_ShowImportedKeys_basic,
+			`SHOW IMPORTED KEYS IN TABLE %s`, id.FullyQualifiedName(),
+		).
+		withModifyAndExpectedSqlf(
+			case_Tables_sql_ShowImportedKeys_all,
+			func(opts *ShowImportedKeysTableOptions) {},
+			`SHOW IMPORTED KEYS IN TABLE %s`, id.FullyQualifiedName(),
+		)
 }
 
 func tableTestColumn() TableColumn {
@@ -1186,5 +1219,105 @@ func Test_Table_convertIsDynamic(t *testing.T) {
 	})
 	t.Run("unset", func(t *testing.T) {
 		assert.False(t, convert(t, sql.NullString{}).IsDynamic)
+	})
+}
+
+func TestTableConstraints_mergeKeyRows(t *testing.T) {
+	testCases := []struct {
+		name     string
+		rows     []TablePrimaryKey
+		kind     ColumnConstraintType
+		expected []TableConstraint
+	}{
+		{
+			name:     "empty input returns no constraints",
+			rows:     nil,
+			kind:     ColumnConstraintTypePrimaryKey,
+			expected: []TableConstraint{},
+		},
+		{
+			name: "single-column primary key",
+			rows: []TablePrimaryKey{
+				{ConstraintName: "PK_T", ColumnName: "ID", KeySequence: 1, Rely: true, Comment: new("pk comment")},
+			},
+			kind: ColumnConstraintTypePrimaryKey,
+			expected: []TableConstraint{
+				{Name: "PK_T", Kind: ColumnConstraintTypePrimaryKey, Columns: []string{"ID"}, Rely: true, Comment: new("pk comment")},
+			},
+		},
+		{
+			name: "two distinct unique constraints, columns ordered by key_sequence",
+			rows: []TablePrimaryKey{
+				// Intentionally out of key_sequence order to prove sorting.
+				{ConstraintName: "UQ_A", ColumnName: "COL_A2", KeySequence: 2},
+				{ConstraintName: "UQ_A", ColumnName: "COL_A1", KeySequence: 1},
+				{ConstraintName: "UQ_B", ColumnName: "COL_B", KeySequence: 1},
+			},
+			kind: ColumnConstraintTypeUnique,
+			expected: []TableConstraint{
+				{Name: "UQ_A", Kind: ColumnConstraintTypeUnique, Columns: []string{"COL_A1", "COL_A2"}},
+				{Name: "UQ_B", Kind: ColumnConstraintTypeUnique, Columns: []string{"COL_B"}},
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.expected, mergeKeyRows(tc.rows, tc.kind))
+		})
+	}
+}
+
+func TestTableConstraints_mergeForeignKeyRows(t *testing.T) {
+	t.Run("empty input returns no constraints", func(t *testing.T) {
+		assert.Empty(t, mergeForeignKeyRows(nil))
+	})
+
+	t.Run("multi-column foreign key, columns and referenced columns ordered by key_sequence", func(t *testing.T) {
+		// Two rows of the same FK, intentionally out of key_sequence order.
+		rows := []TableImportedKey{
+			{
+				FkName:         "FK_T",
+				FkColumnName:   "PARENT_B",
+				KeySequence:    2,
+				PkDatabaseName: "DB",
+				PkSchemaName:   "SCH",
+				PkTableName:    "PARENT",
+				PkColumnName:   "B",
+				DeleteRule:     "NO ACTION",
+				UpdateRule:     "NO ACTION",
+				Rely:           true,
+				Comment:        new("fk comment"),
+			},
+			{
+				FkName:         "FK_T",
+				FkColumnName:   "PARENT_A",
+				KeySequence:    1,
+				PkDatabaseName: "DB",
+				PkSchemaName:   "SCH",
+				PkTableName:    "PARENT",
+				PkColumnName:   "A",
+				DeleteRule:     "NO ACTION",
+				UpdateRule:     "NO ACTION",
+				Rely:           true,
+				Comment:        new("fk comment"),
+			},
+		}
+
+		expected := []TableConstraint{
+			{
+				Name:              "FK_T",
+				Kind:              ColumnConstraintTypeForeignKey,
+				Rely:              true,
+				Comment:           new("fk comment"),
+				Columns:           []string{"PARENT_A", "PARENT_B"},
+				ReferencedTable:   NewSchemaObjectIdentifier("DB", "SCH", "PARENT"),
+				ReferencedColumns: []string{"A", "B"},
+				DeleteRule:        "NO ACTION",
+				UpdateRule:        "NO ACTION",
+			},
+		}
+
+		assert.Equal(t, expected, mergeForeignKeyRows(rows))
 	})
 }

@@ -675,8 +675,8 @@ func TestAcc_IcebergTable_BasicUseCase_Columns(t *testing.T) {
 		RefColumns: []sdk.Column{{Value: "id"}},
 		Match:      new(sdk.MatchTypeSimple),
 		On: &sdk.ForeignKeyOnAction{
-			OnUpdate: new(sdk.ForeignKeyCascadeAction),
-			OnDelete: new(sdk.ForeignKeySetNullAction),
+			OnUpdate: new(sdk.ForeignKeyActionCascade),
+			OnDelete: new(sdk.ForeignKeyActionSetNull),
 		},
 	}
 	checkConstraint := sdk.TableOutOfLineCHRequest{

@@ -1,9 +1,12 @@
 package sdk
 
 import (
+	"cmp"
 	"context"
 	"fmt"
+	"maps"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -137,12 +140,90 @@ func (d TableColumnDetails) TypeString() string {
 }
 
 // TableConstraint is one primary, unique, or foreign key of a table, merged from its SHOW ... KEYS rows.
-type TableConstraint = HybridTableConstraint
+type TableConstraint struct {
+	Name    string
+	Kind    ColumnConstraintType
+	Columns []string // ordered by key_sequence
+	Rely    bool
+	Comment *string
 
-// GetConstraints reads the keys with SHOW PRIMARY KEYS, SHOW UNIQUE KEYS, and SHOW IMPORTED KEYS, ordered by kind,
-// then by column names.
-// TODO [next PRs]: the hybrid table SDK implements these commands, and they work the same on any table, so this calls
-// it for now. Move the implementation here and make hybridTables call this instead.
+	// Foreign key only; zero-value for primary and unique keys.
+	ReferencedTable   SchemaObjectIdentifier
+	ReferencedColumns []string // ordered by key_sequence
+	DeleteRule        ForeignKeyAction
+	UpdateRule        ForeignKeyAction
+}
+
+// GetConstraints merges SHOW PRIMARY KEYS, SHOW UNIQUE KEYS, and SHOW IMPORTED KEYS into one entry per constraint,
+// ordered by kind, then by column names.
 func (v *tables) GetConstraints(ctx context.Context, id SchemaObjectIdentifier) ([]TableConstraint, error) {
-	return v.client.HybridTables.GetConstraints(ctx, id)
+	pkRows, err := v.ShowPrimaryKeys(ctx, NewShowPrimaryKeysTableRequest(id))
+	if err != nil {
+		return nil, fmt.Errorf("showing primary keys for %s: %w", id.FullyQualifiedName(), err)
+	}
+	ukRows, err := v.ShowUniqueKeys(ctx, NewShowUniqueKeysTableRequest(id))
+	if err != nil {
+		return nil, fmt.Errorf("showing unique keys for %s: %w", id.FullyQualifiedName(), err)
+	}
+	fkRows, err := v.ShowImportedKeys(ctx, NewShowImportedKeysTableRequest(id))
+	if err != nil {
+		return nil, fmt.Errorf("showing imported keys for %s: %w", id.FullyQualifiedName(), err)
+	}
+	return slices.Concat(
+		mergeKeyRows(pkRows, ColumnConstraintTypePrimaryKey),
+		mergeKeyRows(collections.Map(ukRows, func(r TableUniqueKey) TablePrimaryKey { return TablePrimaryKey(r) }), ColumnConstraintTypeUnique),
+		mergeForeignKeyRows(fkRows),
+	), nil
+}
+
+// mergeKeyRows merges primary or unique key rows into one constraint per name. Unique key rows have the same fields,
+// so they are passed as TablePrimaryKey. Rely and comment are the same on every row of a constraint.
+func mergeKeyRows(rows []TablePrimaryKey, kind ColumnConstraintType) []TableConstraint {
+	groups := groupKeyRows(rows, func(r TablePrimaryKey) string { return r.ConstraintName }, func(r TablePrimaryKey) int { return r.KeySequence })
+	return sortConstraintsByColumns(collections.Map(groups, func(group []TablePrimaryKey) TableConstraint {
+		return TableConstraint{
+			Name:    group[0].ConstraintName,
+			Kind:    kind,
+			Columns: collections.Map(group, func(r TablePrimaryKey) string { return r.ColumnName }),
+			Rely:    group[0].Rely,
+			Comment: group[0].Comment,
+		}
+	}))
+}
+
+// mergeForeignKeyRows merges imported key rows into one foreign key per fk_name. The referenced table, the rules,
+// rely, and comment are the same on every row of a foreign key.
+func mergeForeignKeyRows(rows []TableImportedKey) []TableConstraint {
+	groups := groupKeyRows(rows, func(r TableImportedKey) string { return r.FkName }, func(r TableImportedKey) int { return r.KeySequence })
+	return sortConstraintsByColumns(collections.Map(groups, func(group []TableImportedKey) TableConstraint {
+		first := group[0]
+		return TableConstraint{
+			Name:              first.FkName,
+			Kind:              ColumnConstraintTypeForeignKey,
+			Columns:           collections.Map(group, func(r TableImportedKey) string { return r.FkColumnName }),
+			Rely:              first.Rely,
+			Comment:           first.Comment,
+			ReferencedTable:   NewSchemaObjectIdentifier(first.PkDatabaseName, first.PkSchemaName, first.PkTableName),
+			ReferencedColumns: collections.Map(group, func(r TableImportedKey) string { return r.PkColumnName }),
+			DeleteRule:        first.DeleteRule,
+			UpdateRule:        first.UpdateRule,
+		}
+	}))
+}
+
+// groupKeyRows groups the rows of SHOW ... KEYS by constraint name, with the rows of each group in key_sequence order.
+func groupKeyRows[T any](rows []T, name func(T) string, keySequence func(T) int) [][]T {
+	groups := slices.Collect(maps.Values(collections.GroupByProperty(rows, name)))
+	for _, group := range groups {
+		slices.SortFunc(group, func(a, b T) int { return cmp.Compare(keySequence(a), keySequence(b)) })
+	}
+	return groups
+}
+
+// sortConstraintsByColumns orders constraints by column names, then by name.
+func sortConstraintsByColumns(constraints []TableConstraint) []TableConstraint {
+	slices.SortFunc(constraints, func(a, b TableConstraint) int {
+		return cmp.Or(slices.Compare(a.Columns, b.Columns), strings.Compare(a.Name, b.Name))
+	})
+	return constraints
 }

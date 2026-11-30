@@ -2086,3 +2086,27 @@ func NewSelectCheckConstraintsTableRequest(
 	s.ConstraintTable = constraintTable
 	return &s
 }
+
+func NewShowPrimaryKeysTableRequest(
+	name SchemaObjectIdentifier,
+) *ShowPrimaryKeysTableRequest {
+	s := ShowPrimaryKeysTableRequest{}
+	s.name = name
+	return &s
+}
+
+func NewShowUniqueKeysTableRequest(
+	name SchemaObjectIdentifier,
+) *ShowUniqueKeysTableRequest {
+	s := ShowUniqueKeysTableRequest{}
+	s.name = name
+	return &s
+}
+
+func NewShowImportedKeysTableRequest(
+	name SchemaObjectIdentifier,
+) *ShowImportedKeysTableRequest {
+	s := ShowImportedKeysTableRequest{}
+	s.name = name
+	return &s
+}
