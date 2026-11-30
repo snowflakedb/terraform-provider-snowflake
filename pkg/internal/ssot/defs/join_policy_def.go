@@ -64,6 +64,7 @@ var JoinPolicy = ssot.Object{
 	NamePlural:       "JoinPolicies",
 	DescribeFailRead: true,
 	IdType:           "SchemaObjectIdentifier",
+	PreviewFeature:   true,
 	SupportsRenameTo: true,
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(),

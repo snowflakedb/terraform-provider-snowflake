@@ -104,6 +104,8 @@ func Test_StringToFeature(t *testing.T) {
 		{input: "snowflake_intelligence_cortex_agent_attachment_resource", want: IntelligenceCortexAgentAttachmentResource},
 		{input: "snowflake_stage_internal_resource", want: InternalStageResource},
 		{input: "snowflake_job_service_resource", want: JobServiceResource},
+		{input: "snowflake_join_policies_datasource", want: JoinPoliciesDatasource},
+		{input: "snowflake_join_policy_resource", want: JoinPolicyResource},
 		{input: "snowflake_listing_resource", want: ListingResource},
 		{input: "snowflake_listings_datasource", want: ListingsDatasource},
 		{input: "snowflake_managed_account_resource", want: ManagedAccountResource},

@@ -86,8 +86,6 @@ func acceptanceTestsProvider() *schema.Provider {
 	p.ResourcesMap["snowflake_postgres_fork"] = resources.PostgresFork()
 	p.ResourcesMap["snowflake_data_movement_rule"] = resources.DataMovementRule()
 	p.DataSourcesMap["snowflake_data_movement_rules"] = datasources.DataMovementRules()
-	p.ResourcesMap["snowflake_join_policy"] = resources.JoinPolicy()
-	p.DataSourcesMap["snowflake_join_policies"] = datasources.JoinPolicies()
 	p.ResourcesMap["snowflake_projection_policy"] = resources.ProjectionPolicy()
 	p.DataSourcesMap["snowflake_projection_policies"] = datasources.ProjectionPolicies()
 	return p

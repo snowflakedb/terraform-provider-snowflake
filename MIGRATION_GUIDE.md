@@ -28,6 +28,19 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 
 ## v2.24.x ➞ v2.25.0
 
+### *(new feature)* Join policy resource and data source
+
+We have added a new preview resource, [`snowflake_join_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/join_policy), for managing [join policies](https://docs.snowflake.com/en/sql-reference/sql/create-join-policy). CREATE requires a body, an SQL expression that calls `JOIN_CONSTRAINT`. Changes to the body and the comment are applied in separate `ALTER JOIN POLICY ... SET` statements, because Snowflake does not accept both in one statement.
+
+We have also added a new preview data source, [`snowflake_join_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/join_policies), for listing join policies. It supports `like`, `starts_with`, `limit`, and `in` (`account`, `database`, or `schema`). Snowflake currently ignores `from` in `limit` for join policies, so only `rows` limits the result. `with_describe` is on by default and runs DESCRIBE for each policy returned by SHOW.
+
+These features will be marked as stable in future releases. Breaking changes are expected, even without bumping the major version. To use them, add the corresponding value to the `preview_features_enabled` field in the provider configuration:
+
+- `snowflake_join_policy_resource` for `snowflake_join_policy`;
+- `snowflake_join_policies_datasource` for `snowflake_join_policies`.
+
+No changes are required for existing configurations unless you want to adopt these preview features with Terraform.
+
 ### *(new feature)* Aggregation policy resource and data source
 
 We have added a new preview resource, [`snowflake_aggregation_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/aggregation_policy), for managing [aggregation policies](https://docs.snowflake.com/en/sql-reference/sql/create-aggregation-policy). CREATE requires a body, an SQL expression that calls `AGGREGATION_CONSTRAINT` or `NO_AGGREGATION_CONSTRAINT`. Changing the body updates the policy in place.

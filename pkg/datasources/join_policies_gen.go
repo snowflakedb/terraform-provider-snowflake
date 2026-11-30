@@ -7,7 +7,9 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -42,9 +44,9 @@ var joinPoliciesSchema = collections.MergeMaps(
 
 func JoinPolicies() *schema.Resource {
 	return &schema.Resource{
-		ReadContext: TrackingReadWrapper(datasources.JoinPolicies, ReadJoinPolicies),
+		ReadContext: PreviewFeatureReadWrapper(string(previewfeatures.JoinPoliciesDatasource), TrackingReadWrapper(datasources.JoinPolicies, ReadJoinPolicies)),
 		Schema:      joinPoliciesSchema,
-		Description: "Data source used to get details of filtered join policies. Filtering is aligned with the current possibilities for [SHOW JOIN POLICIES](https://docs.snowflake.com/en/sql-reference/sql/show-join-policies) query. The results of SHOW and DESCRIBE are encapsulated in one output collection `join_policies`.",
+		Description: docs.WithPreviewFeatureMark() + "Data source used to get details of filtered join policies. Filtering is aligned with the current possibilities for [SHOW JOIN POLICIES](https://docs.snowflake.com/en/sql-reference/sql/show-join-policies) query. The results of SHOW and DESCRIBE are encapsulated in one output collection `join_policies`.",
 	}
 }
 

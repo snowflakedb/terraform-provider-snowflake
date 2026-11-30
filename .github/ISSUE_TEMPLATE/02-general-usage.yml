@@ -198,6 +198,7 @@ body:
         - resource:image_repository
         - resource:intelligence_cortex_agent_attachment
         - resource:job_service
+        - resource:join_policy
         - resource:legacy_service_user
         - resource:listing
         - resource:managed_account
@@ -321,6 +322,7 @@ body:
         - data_source:hybrid_tables
         - data_source:iceberg_tables
         - data_source:image_repositories
+        - data_source:join_policies
         - data_source:listings
         - data_source:masking_policies
         - data_source:materialized_views
