@@ -53,6 +53,7 @@ const (
 	Pipes                          datasource = "snowflake_pipes"
 	PostgresMirrors                datasource = "snowflake_postgres_mirrors"
 	Procedures                     datasource = "snowflake_procedures"
+	DataMovementRules              datasource = "snowflake_data_movement_rules"
 	ProjectionPolicies             datasource = "snowflake_projection_policies"
 	ReplicationGroups              datasource = "snowflake_replication_groups"
 	ResourceMonitors               datasource = "snowflake_resource_monitors"

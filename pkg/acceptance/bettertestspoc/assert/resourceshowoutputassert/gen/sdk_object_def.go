@@ -22,6 +22,7 @@ var dataSourceMappingNormalized = map[string]dataSourceDef{
 	// Show output - standard:
 	normalized(sdk.Account{}):                     {"Accounts"},
 	normalized(sdk.AggregationPolicy{}):           {"AggregationPolicies"},
+	normalized(sdk.DataMovementRule{}):            {"DataMovementRules"},
 	normalized(sdk.Alert{}):                       {"Alerts"},
 	normalized(sdk.ApiIntegration{}):              {"ApiIntegrations"},
 	normalized(sdk.AuthenticationPolicy{}):        {"AuthenticationPolicies"},
@@ -81,6 +82,7 @@ var dataSourceMappingNormalized = map[string]dataSourceDef{
 
 	// Describe output:
 	normalized(sdk.AggregationPolicyDetails{}):      {"AggregationPolicies"},
+	normalized(sdk.DataMovementRuleDetails{}):       {"DataMovementRules"},
 	normalized(sdk.AlertDetails{}):                  {"Alerts"},
 	normalized(sdk.ApiIntegrationAllDetails{}):      {"ApiIntegrations"},
 	normalized(sdk.BackupPolicyDetails{}):           {"BackupPolicies"},

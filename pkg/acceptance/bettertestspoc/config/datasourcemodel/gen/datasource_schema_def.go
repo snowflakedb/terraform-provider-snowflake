@@ -75,6 +75,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.ComputePools().Schema,
 	},
 	{
+		name:   "DataMovementRules",
+		schema: datasources.DataMovementRules().Schema,
+	},
+	{
 		name:   "Database",
 		schema: datasources.Database().Schema,
 	},
