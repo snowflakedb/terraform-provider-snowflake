@@ -30,6 +30,7 @@
 - [snowflake_iceberg_table_from_rest](./docs/resources/iceberg_table_from_rest)
 - [snowflake_intelligence_cortex_agent_attachment](./docs/resources/intelligence_cortex_agent_attachment)
 - [snowflake_job_service](./docs/resources/job_service)
+- [snowflake_join_policy](./docs/resources/join_policy)
 - [snowflake_managed_account](./docs/resources/managed_account)
 - [snowflake_materialized_view](./docs/resources/materialized_view)
 - [snowflake_network_policy_attachment](./docs/resources/network_policy_attachment)

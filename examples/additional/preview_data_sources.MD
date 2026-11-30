@@ -19,6 +19,7 @@
 - [snowflake_functions](./docs/data-sources/functions)
 - [snowflake_hybrid_tables](./docs/data-sources/hybrid_tables)
 - [snowflake_iceberg_tables](./docs/data-sources/iceberg_tables)
+- [snowflake_join_policies](./docs/data-sources/join_policies)
 - [snowflake_materialized_views](./docs/data-sources/materialized_views)
 - [snowflake_notebooks](./docs/data-sources/notebooks)
 - [snowflake_parameters](./docs/data-sources/parameters)

@@ -100,6 +100,8 @@ const (
 	IntelligenceCortexAgentAttachmentResource      feature = "snowflake_intelligence_cortex_agent_attachment_resource"
 	InternalStageResource                          feature = "snowflake_stage_internal_resource"
 	JobServiceResource                             feature = "snowflake_job_service_resource"
+	JoinPoliciesDatasource                         feature = "snowflake_join_policies_datasource"
+	JoinPolicyResource                             feature = "snowflake_join_policy_resource"
 	ListingResource                                feature = "snowflake_listing_resource"
 	ListingsDatasource                             feature = "snowflake_listings_datasource"
 	ManagedAccountResource                         feature = "snowflake_managed_account_resource"
@@ -227,6 +229,8 @@ var allPreviewFeatures = []feature{
 	IcebergTablesDatasource,
 	IntelligenceCortexAgentAttachmentResource,
 	JobServiceResource,
+	JoinPoliciesDatasource,
+	JoinPolicyResource,
 	ManagedAccountResource,
 	MaterializedViewResource,
 	MaterializedViewsDatasource,
