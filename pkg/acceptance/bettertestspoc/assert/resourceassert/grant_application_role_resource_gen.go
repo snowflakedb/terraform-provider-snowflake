@@ -47,6 +47,11 @@ func (g *GrantApplicationRoleResourceAssert) HasParentAccountRoleName(expected s
 	return g
 }
 
+func (g *GrantApplicationRoleResourceAssert) HasWithGrantOption(expected bool) *GrantApplicationRoleResourceAssert {
+	g.BoolValueSet("with_grant_option", expected)
+	return g
+}
+
 ///////////////////////////////////
 // Attribute value string checks //
 ///////////////////////////////////
@@ -63,6 +68,11 @@ func (g *GrantApplicationRoleResourceAssert) HasApplicationRoleNameString(expect
 
 func (g *GrantApplicationRoleResourceAssert) HasParentAccountRoleNameString(expected string) *GrantApplicationRoleResourceAssert {
 	g.ValueSet("parent_account_role_name", expected)
+	return g
+}
+
+func (g *GrantApplicationRoleResourceAssert) HasWithGrantOptionString(expected string) *GrantApplicationRoleResourceAssert {
+	g.ValueSet("with_grant_option", expected)
 	return g
 }
 
@@ -85,6 +95,11 @@ func (g *GrantApplicationRoleResourceAssert) HasNoParentAccountRoleName() *Grant
 	return g
 }
 
+func (g *GrantApplicationRoleResourceAssert) HasNoWithGrantOption() *GrantApplicationRoleResourceAssert {
+	g.ValueNotSet("with_grant_option")
+	return g
+}
+
 ////////////////////////////
 // Attribute empty checks //
 ////////////////////////////
@@ -96,6 +111,11 @@ func (g *GrantApplicationRoleResourceAssert) HasApplicationNameEmpty() *GrantApp
 
 func (g *GrantApplicationRoleResourceAssert) HasParentAccountRoleNameEmpty() *GrantApplicationRoleResourceAssert {
 	g.ValueSet("parent_account_role_name", "")
+	return g
+}
+
+func (g *GrantApplicationRoleResourceAssert) HasWithGrantOptionEmpty() *GrantApplicationRoleResourceAssert {
+	g.ValueSet("with_grant_option", "")
 	return g
 }
 
@@ -115,5 +135,10 @@ func (g *GrantApplicationRoleResourceAssert) HasApplicationRoleNameNotEmpty() *G
 
 func (g *GrantApplicationRoleResourceAssert) HasParentAccountRoleNameNotEmpty() *GrantApplicationRoleResourceAssert {
 	g.ValuePresent("parent_account_role_name")
+	return g
+}
+
+func (g *GrantApplicationRoleResourceAssert) HasWithGrantOptionNotEmpty() *GrantApplicationRoleResourceAssert {
+	g.ValuePresent("with_grant_option")
 	return g
 }
