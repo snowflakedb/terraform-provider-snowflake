@@ -11,7 +11,7 @@ description: |-
 
 ~> **Note** `with_grant_option` can only be set to `true` when the grantee is an account role (`parent_account_role_name`). Snowflake revokes with `RESTRICT`, so destroying the grant or setting `with_grant_option` to `false` fails while the parent role has granted the application role onward using the grant option. Revoke those dependent grants first. The error from Snowflake is returned unchanged and the state is not changed.
 
--> **Note** To read `with_grant_option`, the provider runs `SHOW GRANTS TO ROLE <parent_account_role_name>` in addition to `SHOW GRANTS OF APPLICATION ROLE <application_role_name>` for every grant to an account role, because `SHOW GRANTS OF APPLICATION ROLE` does not return the grant option.
+-> **Note** To read `with_grant_option`, the provider runs `SHOW GRANTS TO ROLE <parent_account_role_name>` in addition to `SHOW GRANTS OF APPLICATION ROLE <application_role_name>` for every grant to an account role, because `SHOW GRANTS OF APPLICATION ROLE` does not return the grant option. With the `GRANTS_SHOW_CACHING` experiment, grants to the same parent share one cached result of that query.
 
 ## Example Usage
 

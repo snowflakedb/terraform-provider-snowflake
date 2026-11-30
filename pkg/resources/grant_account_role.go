@@ -282,7 +282,3 @@ func DeleteGrantAccountRole(ctx context.Context, d *schema.ResourceData, meta an
 	d.SetId("")
 	return nil
 }
-
-func showGrantsToRoleRequest(roleId sdk.AccountObjectIdentifier) *sdk.ShowGrantsRequest {
-	return sdk.NewShowGrantsRequest().WithTo(*sdk.NewShowGrantsToRequest().WithRole(roleId))
-}

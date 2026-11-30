@@ -98,7 +98,8 @@ func GrantApplicationRole() *schema.Resource {
 }
 
 func CreateContextGrantApplicationRole(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*provider.Context).Client
+	providerCtx := meta.(*provider.Context)
+	client := providerCtx.Client
 	name := d.Get("application_role_name").(string)
 	applicationRoleIdentifier, err := sdk.ParseDatabaseObjectIdentifier(name)
 	if err != nil {
@@ -119,6 +120,7 @@ func CreateContextGrantApplicationRole(ctx context.Context, d *schema.ResourceDa
 		if err := client.ApplicationRoles.Grant(ctx, req); err != nil {
 			return diag.FromErr(err)
 		}
+		invalidateGrantsShowCache(providerCtx, showGrantsToRoleRequest(parentRoleIdentifier))
 	} else if applicationName, ok := d.GetOk("application_name"); ok && applicationName.(string) != "" {
 		applicationIdentifier, err := sdk.ParseAccountObjectIdentifier(applicationName.(string))
 		if err != nil {
@@ -265,7 +267,7 @@ func ReadContextGrantApplicationRole(ctx context.Context, d *schema.ResourceData
 		if err != nil {
 			return diag.FromErr(err)
 		}
-		parentGrants, err := client.Grants.Show(ctx, sdk.NewShowGrantsRequest().WithTo(*sdk.NewShowGrantsToRequest().WithRole(parentRoleIdentifier)))
+		parentGrants, err := showGrantsCached(ctx, providerCtx, showGrantsToRoleRequest(parentRoleIdentifier))
 		if err != nil {
 			return diag.FromErr(err)
 		}
@@ -279,7 +281,8 @@ func ReadContextGrantApplicationRole(ctx context.Context, d *schema.ResourceData
 }
 
 func UpdateContextGrantApplicationRole(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*provider.Context).Client
+	providerCtx := meta.(*provider.Context)
+	client := providerCtx.Client
 	parts := helpers.ParseResourceIdentifier(d.Id())
 	if len(parts) != 3 {
 		return diag.FromErr(fmt.Errorf("invalid ID specified: %v, expected <application_role_name>|<object_type>|<target_identifier>", d.Id()))
@@ -308,6 +311,7 @@ func UpdateContextGrantApplicationRole(ctx context.Context, d *schema.ResourceDa
 			d.Partial(true)
 			return diag.FromErr(err)
 		}
+		invalidateGrantsShowCache(providerCtx, showGrantsToRoleRequest(parentRoleIdentifier))
 	}
 
 	return ReadContextGrantApplicationRole(ctx, d, meta)
@@ -335,6 +339,7 @@ func DeleteContextGrantApplicationRole(ctx context.Context, d *schema.ResourceDa
 		if err != nil {
 			return diag.FromErr(err)
 		}
+		invalidateGrantsShowCache(providerCtx, showGrantsToRoleRequest(applicationRoleName))
 	case "APPLICATION":
 		applicationName, err := sdk.ParseAccountObjectIdentifier(granteeName)
 		if err != nil {
