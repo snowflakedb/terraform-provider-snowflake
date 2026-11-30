@@ -80,6 +80,15 @@ func (s *SecurityIntegrationShowOutputAssert) HasCreatedOn(expected time.Time) *
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *SecurityIntegrationShowOutputAssert) HasCreatedOnNotEmpty() *SecurityIntegrationShowOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

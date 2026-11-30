@@ -256,6 +256,61 @@ func Test_lifecycle_dropSafelyInSdk(t *testing.T) {
 	}
 }
 
+func Test_lifecycle_constructor(t *testing.T) {
+	updatable := func(obj *ssot.Object) { obj.SupportsRenameTo = true }
+	forceNewOnly := func(obj *ssot.Object) {}
+	generated := withHooks(ssot.WithConstructor(ssot.Generated()))
+
+	t.Run("ext call", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(updatable))
+		require.Contains(t, got, "Description: poolDescriptionExt,")
+		require.Contains(t, got, "CreateContext: poolCreateExt,")
+		require.Contains(t, got, "ReadContext:   poolReadExt,")
+		require.Contains(t, got, "UpdateContext: poolUpdateExt,")
+		require.Contains(t, got, "DeleteContext: poolDeleteExt,")
+		require.Contains(t, got, "Importer:      poolImporterExt,")
+	})
+
+	t.Run("generated", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(generated, updatable))
+		require.Contains(t, got, `Description: "Resource used to manage pools. For more information, check [pool documentation](https://docs.snowflake.com/en/sql-reference/sql/create-pool).",`)
+		require.Contains(t, got, "CreateContext: TrackingCreateWrapper(resources.Pool, CreatePool),")
+		require.Contains(t, got, "ReadContext:   TrackingReadWrapper(resources.Pool, ReadPoolFunc(true)),")
+		require.Contains(t, got, "UpdateContext: TrackingUpdateWrapper(resources.Pool, UpdatePool),")
+		require.Contains(t, got, "DeleteContext: TrackingDeleteWrapper(resources.Pool, DeletePool),")
+		require.Contains(t, got, "Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.Pool, ImportPool)},")
+		require.NotContains(t, got, "poolImporterExt")
+		require.NotContains(t, got, "poolDescriptionExt")
+		require.NotContains(t, got, "poolCreateExt")
+		require.NotContains(t, got, "poolReadExt")
+		require.NotContains(t, got, "poolUpdateExt")
+		require.NotContains(t, got, "poolDeleteExt")
+		require.NotContains(t, got, "PreviewFeature")
+	})
+
+	t.Run("generated with a preview feature", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(generated, updatable, func(obj *ssot.Object) { obj.PreviewFeature = true }))
+		require.Contains(t, got, `Description: docs.WithPreviewFeatureMark() + "Resource used to manage pools. For more information, check [pool documentation](https://docs.snowflake.com/en/sql-reference/sql/create-pool).",`)
+		require.Contains(t, got, "CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.PoolResource), TrackingCreateWrapper(resources.Pool, CreatePool)),")
+		require.Contains(t, got, "ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.PoolResource), TrackingReadWrapper(resources.Pool, ReadPoolFunc(true))),")
+		require.Contains(t, got, "UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.PoolResource), TrackingUpdateWrapper(resources.Pool, UpdatePool)),")
+		require.Contains(t, got, "DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.PoolResource), TrackingDeleteWrapper(resources.Pool, DeletePool)),")
+	})
+
+	t.Run("generated uses the create doc of the SDK", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(generated, func(obj *ssot.Object) {
+			obj.Generators = []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkCreate(ssot.SdkCreateDoc("https://custom/create")))}
+		}))
+		require.Contains(t, got, "[pool documentation](https://custom/create)")
+	})
+
+	t.Run("generated without an updatable field has no update context", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(generated, forceNewOnly))
+		require.NotContains(t, got, "UpdateContext")
+		require.NotContains(t, got, "func UpdatePool(")
+	})
+}
+
 func Test_lifecycle_outputSetHooks(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -309,34 +364,21 @@ func Test_lifecycle_outputSetHooks(t *testing.T) {
 }
 
 func Test_hierarchyRename(t *testing.T) {
-	t.Run("both identity fields force new emits nothing", func(t *testing.T) {
+	t.Run("schema object without rename emits nothing", func(t *testing.T) {
 		model := lifecycleModel(func(obj *ssot.Object) {
-			obj.IdentityNameForceNew = true
-			obj.IdentityHierarchyForceNew = true
 			obj.ResourceHooks = []ssot.ResourceHookOption{ssot.WithHierarchyRename(ssot.Generated())}
 		})
 		require.Empty(t, renderTemplate(t, "hierarchyRename", model))
 	})
 
-	t.Run("hierarchy force new renames name", func(t *testing.T) {
+	t.Run("schema object with rename handles database schema and name", func(t *testing.T) {
 		model := lifecycleModel(func(obj *ssot.Object) {
-			obj.IdentityHierarchyForceNew = true
+			obj.SupportsRenameTo = true
 			obj.ResourceHooks = []ssot.ResourceHookOption{ssot.WithHierarchyRename(ssot.Generated())}
 		})
 		got := renderTemplate(t, "hierarchyRename", model)
-		require.Contains(t, got, `if d.HasChange("name") {`)
 		require.Contains(t, got, `sdk.NewSchemaObjectIdentifierInSchema(id.SchemaId(), d.Get("name").(string))`)
-		require.Contains(t, got, `Client.Pools.Alter(ctx, sdk.NewAlterPoolRequest(id).WithRenameTo(newId))`)
 		require.Contains(t, got, `d.SetId(helpers.EncodeResourceIdentifier(newId))`)
-		require.NotContains(t, got, `d.HasChange("database")`)
-		require.NotContains(t, got, `d.HasChange("schema")`)
-		require.NotContains(t, got, "handleThreeLevelHierarchyRename")
-		require.NotContains(t, got, "HierarchyRenameExt")
-	})
-
-	t.Run("neither identity field force new handles database schema and name", func(t *testing.T) {
-		model := lifecycleModel(withHooks(ssot.WithHierarchyRename(ssot.Generated())))
-		got := renderTemplate(t, "hierarchyRename", model)
 		require.Contains(t, got, "handleThreeLevelHierarchyRenameIfEnabledWithEncoding(")
 		require.Contains(t, got, "helpers.EncodeResourceIdentifier[sdk.SchemaObjectIdentifier]")
 		require.Contains(t, got, "client.Pools.ShowByID,")
@@ -349,6 +391,7 @@ func Test_hierarchyRename(t *testing.T) {
 	t.Run("account object renames name", func(t *testing.T) {
 		model := lifecycleModel(func(obj *ssot.Object) {
 			obj.IdType = "AccountObjectIdentifier"
+			obj.SupportsRenameTo = true
 			obj.ResourceHooks = []ssot.ResourceHookOption{ssot.WithHierarchyRename(ssot.Generated())}
 		})
 		got := renderTemplate(t, "hierarchyRename", model)
@@ -359,10 +402,9 @@ func Test_hierarchyRename(t *testing.T) {
 		require.NotContains(t, got, `d.HasChange("database")`)
 	})
 
-	t.Run("account object with force new name emits nothing", func(t *testing.T) {
+	t.Run("account object without rename emits nothing", func(t *testing.T) {
 		model := lifecycleModel(func(obj *ssot.Object) {
 			obj.IdType = "AccountObjectIdentifier"
-			obj.IdentityNameForceNew = true
 			obj.ResourceHooks = []ssot.ResourceHookOption{ssot.WithHierarchyRename(ssot.Generated())}
 		})
 		require.Empty(t, renderTemplate(t, "hierarchyRename", model))
@@ -386,6 +428,7 @@ func guardedPoolModel(enabled bool, hooks ...ssot.ResourceHookOption) ResourceMo
 		suspend.Enabled = &flag
 	}
 	return lifecycleModel(withHooks(append([]ssot.ResourceHookOption{ssot.WithSuspendForAlter(ssot.Generated())}, hooks...)...), func(obj *ssot.Object) {
+		obj.SupportsRenameTo = true
 		obj.SuspendForAlter = suspend
 	})
 }
@@ -477,5 +520,73 @@ func Test_lifecycle_suspendForAlter(t *testing.T) {
 			obj.SuspendForAlter = &ssot.SuspendForAlter{}
 		})
 		require.Equal(t, &SuspendForAlterModel{When: []string{"comment", "size"}}, model.SuspendForAlter)
+	})
+}
+
+func Test_lifecycle_setFieldsNotSetByReadGenerated(t *testing.T) {
+	generated := withHooks(ssot.WithShowByIdInSdk(ssot.Generated()), ssot.WithSetFieldsNotSetByRead(ssot.Generated()))
+	// The template output is formatted later, so the tests ignore the whitespace.
+	squash := func(s string) string { return strings.Join(strings.Fields(s), " ") }
+
+	t.Run("schema object", func(t *testing.T) {
+		got := squash(renderLifecycle(t, lifecycleModel(generated)))
+		require.Contains(t, got, "_, err = meta.(*provider.Context).Client.Pools.ShowByID(ctx, id)")
+		require.Contains(t, got, `if err := errors.Join( d.Set("name", id.Name()), d.Set("database", id.DatabaseName()), d.Set("schema", id.SchemaName()), ); err != nil { return nil, err }`)
+		require.NotContains(t, got, "importPermissiveMode")
+		require.NotContains(t, got, "SetFieldsNotSetByReadExt")
+	})
+
+	t.Run("database object", func(t *testing.T) {
+		got := squash(renderTemplate(t, "setFieldsNotSetByRead", lifecycleModel(generated, func(obj *ssot.Object) { obj.IdType = "DatabaseObjectIdentifier" })))
+		require.Equal(t, `if err := errors.Join( d.Set("name", id.Name()), d.Set("database", id.DatabaseName()), ); err != nil { return nil, err }`, got)
+	})
+
+	t.Run("account object", func(t *testing.T) {
+		got := squash(renderTemplate(t, "setFieldsNotSetByRead", lifecycleModel(generated, func(obj *ssot.Object) { obj.IdType = "AccountObjectIdentifier" })))
+		require.Equal(t, `if err := errors.Join( d.Set("name", id.Name()), ); err != nil { return nil, err }`, got)
+	})
+
+	t.Run("ext call keeps the show row and the permissive mode", func(t *testing.T) {
+		got := squash(renderLifecycle(t, lifecycleModel(withHooks(ssot.WithShowByIdInSdk(ssot.Generated())))))
+		require.Contains(t, got, "pool, err := meta.(*provider.Context).Client.Pools.ShowByID(ctx, id)")
+		require.Contains(t, got, "poolSetFieldsNotSetByReadExt(d, id, pool, importPermissiveMode)")
+	})
+}
+
+func Test_lifecycle_setDescribeOutputGenerated(t *testing.T) {
+	body := ssot.Attribute{Name: "body", Type: ssot.AttrString, Required: true}
+	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
+	model := func(change func(*ssot.Object)) ResourceModel {
+		return lifecycleModel(withHooks(ssot.WithDescribeInSdk(ssot.Generated()), ssot.WithSetDescribeOutput(ssot.Generated())), func(obj *ssot.Object) {
+			obj.DescribeFailRead = true
+			obj.Attributes = []ssot.Attribute{body, comment}
+			obj.Describe = ssot.OutputSpec{Columns: []*ssot.Attribute{&body, &comment}}
+			change(obj)
+		})
+	}
+
+	t.Run("a required describe-only column is copied", func(t *testing.T) {
+		require.Equal(t, "\t\t\td.Set(\"body\", poolDetails.Body),\n", renderTemplate(t, "setDescribeOutput", model(func(*ssot.Object) {})))
+	})
+
+	t.Run("a column that SHOW returns is left to the show output", func(t *testing.T) {
+		got := renderTemplate(t, "setDescribeOutput", model(func(obj *ssot.Object) { obj.Show = ssot.OutputSpec{Columns: []*ssot.Attribute{&body}} }))
+		require.Empty(t, got)
+	})
+
+	t.Run("it needs the describe to fail the read", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Pool": a generated SetDescribeOutput needs DescribeInSdk and DescribeFailRead, because it reads the details`, func() {
+			model(func(obj *ssot.Object) { obj.DescribeFailRead = false })
+		})
+	})
+
+	t.Run("only a plain string is supported", func(t *testing.T) {
+		number := ssot.Attribute{Name: "limit", Type: ssot.AttrInt, Required: true}
+		require.PanicsWithValue(t, `object "Pool": SetDescribeOutput is not generated for column "limit": only a plain string is supported`, func() {
+			model(func(obj *ssot.Object) {
+				obj.Attributes = []ssot.Attribute{number}
+				obj.Describe = ssot.OutputSpec{Columns: []*ssot.Attribute{&number}}
+			})
+		})
 	})
 }

@@ -28,16 +28,20 @@ const (
 	case_DatabaseRoles_validation_Drop_name_ValidIdentifier                          testCaseName = "validation_Drop_name_ValidIdentifier"
 	case_DatabaseRoles_sql_Drop_basic                                                testCaseName = "sql_Drop_basic"
 	case_DatabaseRoles_sql_Drop_all                                                  testCaseName = "sql_Drop_all"
-	case_DatabaseRoles_validation_Show_Database_ValidIdentifier                      testCaseName = "validation_Show_Database_ValidIdentifier"
 	case_DatabaseRoles_sql_Show_basic                                                testCaseName = "sql_Show_basic"
 	case_DatabaseRoles_sql_Show_all                                                  testCaseName = "sql_Show_all"
 	case_DatabaseRoles_sql_Show_Like                                                 testCaseName = "sql_Show_Like"
+	case_DatabaseRoles_sql_Show_In                                                   testCaseName = "sql_Show_In"
 	case_DatabaseRoles_sql_Show_Limit                                                testCaseName = "sql_Show_Limit"
 	case_DatabaseRoles_validation_Grant_name_ValidIdentifier                         testCaseName = "validation_Grant_name_ValidIdentifier"
+	case_DatabaseRoles_validation_Grant_To_DatabaseRoleName_ValidIdentifierIfSet     testCaseName = "validation_Grant_To_DatabaseRoleName_ValidIdentifierIfSet"
+	case_DatabaseRoles_validation_Grant_To_AccountRoleName_ValidIdentifierIfSet      testCaseName = "validation_Grant_To_AccountRoleName_ValidIdentifierIfSet"
 	case_DatabaseRoles_validation_Grant_opts_To_ExactlyOneValueSet_NoneSet           testCaseName = "validation_Grant_opts_To_ExactlyOneValueSet_NoneSet"
 	case_DatabaseRoles_validation_Grant_opts_To_ExactlyOneValueSet_MoreThanOneSet    testCaseName = "validation_Grant_opts_To_ExactlyOneValueSet_MoreThanOneSet"
 	case_DatabaseRoles_sql_Grant_basic                                               testCaseName = "sql_Grant_basic"
 	case_DatabaseRoles_validation_Revoke_name_ValidIdentifier                        testCaseName = "validation_Revoke_name_ValidIdentifier"
+	case_DatabaseRoles_validation_Revoke_From_DatabaseRoleName_ValidIdentifierIfSet  testCaseName = "validation_Revoke_From_DatabaseRoleName_ValidIdentifierIfSet"
+	case_DatabaseRoles_validation_Revoke_From_AccountRoleName_ValidIdentifierIfSet   testCaseName = "validation_Revoke_From_AccountRoleName_ValidIdentifierIfSet"
 	case_DatabaseRoles_validation_Revoke_opts_From_ExactlyOneValueSet_NoneSet        testCaseName = "validation_Revoke_opts_From_ExactlyOneValueSet_NoneSet"
 	case_DatabaseRoles_validation_Revoke_opts_From_ExactlyOneValueSet_MoreThanOneSet testCaseName = "validation_Revoke_opts_From_ExactlyOneValueSet_MoreThanOneSet"
 	case_DatabaseRoles_sql_Revoke_basic                                              testCaseName = "sql_Revoke_basic"
@@ -210,15 +214,7 @@ var databaseRolesTests = DatabaseRolesTestsContext{
 		withDefaultOpts(func() *ShowDatabaseRoleOptions {
 			return &ShowDatabaseRoleOptions{}
 		}).
-		withValidationCases(
-			validationCase[*ShowDatabaseRoleOptions]{
-				Name:        case_DatabaseRoles_validation_Show_Database_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("ShowDatabaseRoleOptions", "Database"),
-				DefaultModify: func(opts *ShowDatabaseRoleOptions) {
-					opts.Database = emptyAccountObjectIdentifier
-				},
-			},
-		).
+		withValidationCases().
 		withSqlCases(
 			sqlCase[*ShowDatabaseRoleOptions]{
 				Name:           case_DatabaseRoles_sql_Show_basic,
@@ -229,6 +225,9 @@ var databaseRolesTests = DatabaseRolesTestsContext{
 			},
 			sqlCase[*ShowDatabaseRoleOptions]{
 				Name: case_DatabaseRoles_sql_Show_Like,
+			},
+			sqlCase[*ShowDatabaseRoleOptions]{
+				Name: case_DatabaseRoles_sql_Show_In,
 			},
 			sqlCase[*ShowDatabaseRoleOptions]{
 				Name: case_DatabaseRoles_sql_Show_Limit,
@@ -248,6 +247,20 @@ var databaseRolesTests = DatabaseRolesTestsContext{
 				ExpectedErr: errInvalidIdentifier("GrantDatabaseRoleOptions", "name"),
 				DefaultModify: func(opts *GrantDatabaseRoleOptions) {
 					opts.name = emptyDatabaseObjectIdentifier
+				},
+			},
+			validationCase[*GrantDatabaseRoleOptions]{
+				Name:        case_DatabaseRoles_validation_Grant_To_DatabaseRoleName_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("GrantDatabaseRoleOptions.To", "DatabaseRoleName"),
+				DefaultModify: func(opts *GrantDatabaseRoleOptions) {
+					opts.To.DatabaseRoleName = new(emptyDatabaseObjectIdentifier)
+				},
+			},
+			validationCase[*GrantDatabaseRoleOptions]{
+				Name:        case_DatabaseRoles_validation_Grant_To_AccountRoleName_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("GrantDatabaseRoleOptions.To", "AccountRoleName"),
+				DefaultModify: func(opts *GrantDatabaseRoleOptions) {
+					opts.To.AccountRoleName = new(emptyAccountObjectIdentifier)
 				},
 			},
 			validationCase[*GrantDatabaseRoleOptions]{
@@ -287,6 +300,20 @@ var databaseRolesTests = DatabaseRolesTestsContext{
 				ExpectedErr: errInvalidIdentifier("RevokeDatabaseRoleOptions", "name"),
 				DefaultModify: func(opts *RevokeDatabaseRoleOptions) {
 					opts.name = emptyDatabaseObjectIdentifier
+				},
+			},
+			validationCase[*RevokeDatabaseRoleOptions]{
+				Name:        case_DatabaseRoles_validation_Revoke_From_DatabaseRoleName_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("RevokeDatabaseRoleOptions.From", "DatabaseRoleName"),
+				DefaultModify: func(opts *RevokeDatabaseRoleOptions) {
+					opts.From.DatabaseRoleName = new(emptyDatabaseObjectIdentifier)
+				},
+			},
+			validationCase[*RevokeDatabaseRoleOptions]{
+				Name:        case_DatabaseRoles_validation_Revoke_From_AccountRoleName_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("RevokeDatabaseRoleOptions.From", "AccountRoleName"),
+				DefaultModify: func(opts *RevokeDatabaseRoleOptions) {
+					opts.From.AccountRoleName = new(emptyAccountObjectIdentifier)
 				},
 			},
 			validationCase[*RevokeDatabaseRoleOptions]{

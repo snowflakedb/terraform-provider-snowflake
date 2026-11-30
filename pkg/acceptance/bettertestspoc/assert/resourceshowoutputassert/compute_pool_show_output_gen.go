@@ -146,6 +146,20 @@ func (c *ComputePoolShowOutputAssert) HasApplication(expected sdk.AccountObjectI
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *ComputePoolShowOutputAssert) HasCreatedOnNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("created_on")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasUpdatedOnNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("updated_on")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

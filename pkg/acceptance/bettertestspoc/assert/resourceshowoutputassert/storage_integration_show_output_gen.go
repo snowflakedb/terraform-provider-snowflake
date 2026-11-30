@@ -80,6 +80,15 @@ func (s *StorageIntegrationShowOutputAssert) HasCreatedOn(expected time.Time) *S
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *StorageIntegrationShowOutputAssert) HasCreatedOnNotEmpty() *StorageIntegrationShowOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

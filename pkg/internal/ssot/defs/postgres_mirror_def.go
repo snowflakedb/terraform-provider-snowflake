@@ -176,7 +176,6 @@ var PostgresMirror = ssot.Object{
 	Name:                   "PostgresMirror",
 	NamePlural:             "PostgresMirrors",
 	IdType:                 "AccountObjectIdentifier",
-	IdentityNameForceNew:   true,
 	AttributesModification: true,
 	PreviewFeature:         true,
 	// CREATE_MIRROR takes its arguments in a nested request, which has the With* methods the create helpers call.

@@ -25,6 +25,10 @@ const (
 	SqlKindPredefined SqlKind = "predefined"
 	// SqlKindWrapString is a helper struct around a string: static SQL, the string, then static SQL. See WrapString.
 	SqlKindWrapString SqlKind = "wrap_string"
+	// SqlKindTags is the TAG clause of a statement: TAG on CREATE, SET TAG on SET, UNSET TAG on UNSET. See TagsClause.
+	SqlKindTags SqlKind = "tags"
+	// SqlKindParameters is the parameter catalog spread into a statement. See ParametersClause.
+	SqlKindParameters SqlKind = "parameters"
 )
 
 // SqlQuotes is the quote ddl tag. Zero means no quote tag.
@@ -145,6 +149,23 @@ type SqlVariant struct {
 // A zero option field keeps the constructor default.
 type SqlClauseOption func(*SqlClause)
 
+// FixedSQL is the CREATE text of a fixed value. Single quotes wrap it, unless the clause says otherwise.
+// WAREHOUSE_TYPE with FixedValue ADAPTIVE and single quotes is WAREHOUSE_TYPE = 'ADAPTIVE'.
+func (a Attribute) FixedSQL(clause SqlClause) string {
+	text := clause.SQLText(a)
+	value := a.FixedValue
+	switch clause.Quotes {
+	case SqlQuotesSingle:
+		value = "'" + strings.ReplaceAll(value, "'", "''") + "'"
+	case SqlQuotesDouble:
+		value = `"` + value + `"`
+	}
+	if clause.Equals == SqlEqualsNo {
+		return text + " " + value
+	}
+	return text + " = " + value
+}
+
 // SQLText is the clause text. Empty SQL is the uppercase attribute Name.
 func (c SqlClause) SQLText(attr Attribute) string {
 	if c.SQL != "" {
@@ -204,6 +225,17 @@ func ListParameter(itemStruct string, opts ...SqlClauseOption) SqlClause {
 		c.Parentheses = SqlParensYes
 		c.ItemStruct = itemStruct
 	}, opts)
+}
+
+// TagsClause is the tags clause: optional TAG in CREATE, SET TAG in SET, and UNSET TAG in UNSET.
+// The statement that holds it picks the form.
+func TagsClause() SqlClause {
+	return newClause(SqlKindTags, nil, nil)
+}
+
+// ParametersClause is the parameter catalog spread. The statement that holds it picks the SET or UNSET form.
+func ParametersClause() SqlClause {
+	return newClause(SqlKindParameters, nil, nil)
 }
 
 // StaticSQL is a private static field of a SQL struct.
@@ -600,10 +632,6 @@ func (a Attribute) NestedSqlFieldsFor(use ClauseUse) []Attribute {
 }
 
 func (a Attribute) inSqlProjection(use ClauseUse) bool {
-	if a.IsTags() && a.TagForm != "" {
-		// A SET TAG or UNSET TAG child belongs to the statement it names.
-		return (use == ClauseSet && a.TagForm == TagFormSet) || (use == ClauseUnset && a.TagForm == TagFormUnset)
-	}
 	create, set, unset := a.CreateSql.Present, a.SetSql.Present, a.UnsetSql.Present
 	none := !create && !set && !unset
 	switch use {

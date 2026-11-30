@@ -95,6 +95,15 @@ func (p *PasswordPolicyShowOutputAssert) HasOptions(expected string) *PasswordPo
 	return p
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (p *PasswordPolicyShowOutputAssert) HasCreatedOnNotEmpty() *PasswordPolicyShowOutputAssert {
+	p.ValuePresent("created_on")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

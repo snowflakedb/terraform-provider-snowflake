@@ -37,6 +37,7 @@ body:
         - resource:account_password_policy_attachment
         - resource:account_role
         - resource:account_session_policy_attachment
+        - resource:aggregation_policy
         - resource:alert
         - resource:api_authn_integration_authz_code_grant
         - resource:api_authn_integration_client_credentials
@@ -65,6 +66,7 @@ body:
         - resource:cortex_search_service
         - resource:current_account
         - resource:current_organization_account
+        - resource:data_movement_rule
         - resource:database
         - resource:database_role
         - resource:dynamic_table
@@ -107,6 +109,7 @@ body:
         - resource:image_repository
         - resource:intelligence_cortex_agent_attachment
         - resource:job_service
+        - resource:join_policy
         - resource:legacy_service_user
         - resource:listing
         - resource:managed_account
@@ -199,6 +202,7 @@ body:
         - resource:warehouse_interactive
         - data_source:account_roles
         - data_source:accounts
+        - data_source:aggregation_policies
         - data_source:alerts
         - data_source:api_integrations
         - data_source:authentication_policies
@@ -212,6 +216,7 @@ body:
         - data_source:cortex_search_services
         - data_source:current_account
         - data_source:current_role
+        - data_source:data_movement_rules
         - data_source:database
         - data_source:database_role
         - data_source:database_roles
@@ -229,6 +234,7 @@ body:
         - data_source:hybrid_tables
         - data_source:iceberg_tables
         - data_source:image_repositories
+        - data_source:join_policies
         - data_source:listings
         - data_source:masking_policies
         - data_source:materialized_views

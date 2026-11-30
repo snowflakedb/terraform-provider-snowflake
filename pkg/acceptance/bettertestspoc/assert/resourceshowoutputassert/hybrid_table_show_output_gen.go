@@ -95,6 +95,15 @@ func (h *HybridTableShowOutputAssert) HasOwnerRoleType(expected string) *HybridT
 	return h
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (h *HybridTableShowOutputAssert) HasCreatedOnNotEmpty() *HybridTableShowOutputAssert {
+	h.ValuePresent("created_on")
+	return h
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

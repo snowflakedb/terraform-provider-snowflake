@@ -14,6 +14,8 @@ const (
 	AccountAuthenticationPolicyAttachmentResource  feature = "snowflake_account_authentication_policy_attachment_resource"
 	AccountPasswordPolicyAttachmentResource        feature = "snowflake_account_password_policy_attachment_resource"
 	AccountSessionPolicyAttachmentResource         feature = "snowflake_account_session_policy_attachment_resource"
+	AggregationPoliciesDatasource                  feature = "snowflake_aggregation_policies_datasource"
+	AggregationPolicyResource                      feature = "snowflake_aggregation_policy_resource"
 	AlertResource                                  feature = "snowflake_alert_resource"
 	AlertsDatasource                               feature = "snowflake_alerts_datasource"
 	ApiIntegrationsDatasource                      feature = "snowflake_api_integrations_datasource"
@@ -49,6 +51,8 @@ const (
 	CurrentAccountResource                         feature = "snowflake_current_account_resource"
 	CurrentAccountDatasource                       feature = "snowflake_current_account_datasource"
 	CurrentOrganizationAccountResource             feature = "snowflake_current_organization_account_resource"
+	DataMovementRuleResource                       feature = "snowflake_data_movement_rule_resource"
+	DataMovementRulesDatasource                    feature = "snowflake_data_movement_rules_datasource"
 	DatabaseDatasource                             feature = "snowflake_database_datasource"
 	DatabaseRoleDatasource                         feature = "snowflake_database_role_datasource"
 	DynamicTableResource                           feature = "snowflake_dynamic_table_resource"
@@ -98,6 +102,8 @@ const (
 	IntelligenceCortexAgentAttachmentResource      feature = "snowflake_intelligence_cortex_agent_attachment_resource"
 	InternalStageResource                          feature = "snowflake_stage_internal_resource"
 	JobServiceResource                             feature = "snowflake_job_service_resource"
+	JoinPoliciesDatasource                         feature = "snowflake_join_policies_datasource"
+	JoinPolicyResource                             feature = "snowflake_join_policy_resource"
 	ListingResource                                feature = "snowflake_listing_resource"
 	ListingsDatasource                             feature = "snowflake_listings_datasource"
 	ManagedAccountResource                         feature = "snowflake_managed_account_resource"
@@ -181,6 +187,8 @@ const (
 
 var allPreviewFeatures = []feature{
 	AccountPasswordPolicyAttachmentResource,
+	AggregationPoliciesDatasource,
+	AggregationPolicyResource,
 	AlertResource,
 	AlertsDatasource,
 	ApiIntegrationResource,
@@ -193,6 +201,8 @@ var allPreviewFeatures = []feature{
 	CortexSearchServiceResource,
 	CortexSearchServicesDatasource,
 	CurrentAccountDatasource,
+	DataMovementRuleResource,
+	DataMovementRulesDatasource,
 	DatabaseDatasource,
 	DatabaseRoleDatasource,
 	DynamicTableResource,
@@ -223,6 +233,8 @@ var allPreviewFeatures = []feature{
 	IcebergTablesDatasource,
 	IntelligenceCortexAgentAttachmentResource,
 	JobServiceResource,
+	JoinPoliciesDatasource,
+	JoinPolicyResource,
 	ManagedAccountResource,
 	MaterializedViewResource,
 	MaterializedViewsDatasource,

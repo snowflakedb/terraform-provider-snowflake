@@ -400,6 +400,7 @@ var AuthenticationPolicy = ssot.Object{
 	NamePlural:       "AuthenticationPolicies",
 	DescribeFailRead: true,
 	IdType:           "SchemaObjectIdentifier",
+	SupportsRenameTo: true,
 	// Public describe_output uses the projected AuthenticationPolicyDescribeDetails schema.
 	AttributesModification: true,
 	Generators: []ssot.GeneratorOption{

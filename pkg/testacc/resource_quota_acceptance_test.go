@@ -148,7 +148,7 @@ func TestAcc_Quota_BasicUseCase(t *testing.T) {
 		resource.TestStep{
 			PreConfig: func() {
 				testClient().Quota.SetPerUserLimit(t, id, 5000, sdk.QuotaCycleMonthly)
-				testClient().Quota.AddSharedResource(t, id, sdk.QuotaSharedResourceDomainSnowflakeCowork, "")
+				testClient().Quota.AddSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainSnowflakeCowork)
 			},
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{

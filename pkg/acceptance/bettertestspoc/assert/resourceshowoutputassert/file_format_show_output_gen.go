@@ -96,6 +96,15 @@ func (f *FileFormatShowOutputAssert) HasFormatOptions(expected string) *FileForm
 	return f
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (f *FileFormatShowOutputAssert) HasCreatedOnNotEmpty() *FileFormatShowOutputAssert {
+	f.ValuePresent("created_on")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

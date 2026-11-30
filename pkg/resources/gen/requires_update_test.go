@@ -8,18 +8,16 @@ import (
 )
 
 func Test_RequiresUpdate_omitsUpdateWhenEveryFieldIsForceNew(t *testing.T) {
-	model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
-		Name:                      "Widget",
-		IdType:                    "SchemaObjectIdentifier",
-		IdentityNameForceNew:      true,
-		IdentityHierarchyForceNew: true,
+	model := ModelFromInputObject(ResourceObject{
+		Name:   "Widget",
+		IdType: "SchemaObjectIdentifier",
 		Attributes: []ssot.Attribute{{
 			Name:     "from",
 			Type:     ssot.AttrString,
 			Required: true,
 			ForceNew: true,
 		}},
-	}}, nil, nil)
+	}, nil, nil)
 
 	require.False(t, model.RequiresUpdate())
 	constructor := renderTemplate(t, "constructor", model)
@@ -29,16 +27,14 @@ func Test_RequiresUpdate_omitsUpdateWhenEveryFieldIsForceNew(t *testing.T) {
 }
 
 func Test_RequiresUpdate_keepsUpdateWhenAFieldCanChangeInPlace(t *testing.T) {
-	model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
-		Name:                      "Widget",
-		IdType:                    "SchemaObjectIdentifier",
-		IdentityNameForceNew:      true,
-		IdentityHierarchyForceNew: true,
+	model := ModelFromInputObject(ResourceObject{
+		Name:   "Widget",
+		IdType: "SchemaObjectIdentifier",
 		Attributes: []ssot.Attribute{{
 			Name: "comment",
 			Type: ssot.AttrString,
 		}},
-	}}, nil, nil)
+	}, nil, nil)
 
 	require.True(t, model.RequiresUpdate())
 	constructor := renderTemplate(t, "constructor", model)

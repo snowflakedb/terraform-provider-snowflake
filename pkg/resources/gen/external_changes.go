@@ -89,7 +89,7 @@ func (m *ResourceModel) applyDerivedOutputDiffSuppress(attrs []ssot.Attribute) {
 			if hasSuppressKind(attr.DiffSuppress, ssot.SuppressShow) {
 				continue
 			}
-			expr := fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInShow(%q)", col.OutputKey())
+			expr := fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInShow(%q)", col.EffectiveShowName())
 			m.Attributes[i].DiffSuppressExpr = composeDiffSuppress(m.Attributes[i].DiffSuppressExpr, expr)
 			continue
 		}
@@ -97,7 +97,7 @@ func (m *ResourceModel) applyDerivedOutputDiffSuppress(attrs []ssot.Attribute) {
 		if !ok || !attr.ServerDefault || hasSuppressKind(attr.DiffSuppress, ssot.SuppressDescribe) {
 			continue
 		}
-		expr := fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInDescribe(%q)", col.OutputKey())
+		expr := fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInDescribe(%q)", col.EffectiveShowName())
 		m.Attributes[i].DiffSuppressExpr = composeDiffSuppress(m.Attributes[i].DiffSuppressExpr, expr)
 	}
 }
@@ -122,7 +122,7 @@ func columnByName(columns []*ssot.Attribute) map[string]*ssot.Attribute {
 }
 
 func scalarDriftCandidate(attr ssot.Attribute, identity map[string]struct{}) bool {
-	if attr.Required || attr.Computed || attr.CreateOnly || attr.Readonly || attr.SqlOnly || attr.Name == "comment" {
+	if attr.Required || attr.IsFixed() || attr.CreateOnly || attr.Readonly || attr.SqlOnly || attr.Name == "comment" {
 		return false
 	}
 	if _, skip := identity[attr.Name]; skip {
@@ -164,15 +164,15 @@ func (m ResourceModel) includeExternalChange(col *ssot.Attribute, covered, ident
 }
 
 func (m ResourceModel) mappingFor(col *ssot.Attribute, resolved ResourceAttribute, receiver string, build *ExternalChangeBuild) ExternalChangeMapping {
-	goField := receiver + "." + genhelpers.SnakeCaseToCamel(col.OutputKey())
+	goField := receiver + "." + genhelpers.SnakeCaseToCamel(col.EffectiveShowName())
 	compare, set := m.outputValues(col, resolved, goField, build)
-	return ExternalChangeMapping{OutputKey: col.OutputKey(), ConfigKey: col.Name, Compare: compare, Set: set}
+	return ExternalChangeMapping{OutputKey: col.EffectiveShowName(), ConfigKey: col.Name, Compare: compare, Set: set}
 }
 
 // outputValues is the compare and set expressions for one outputMapping.
 // An OptionalInShow column prepares a local from the nullable SDK field.
 func (m ResourceModel) outputValues(col *ssot.Attribute, resolved ResourceAttribute, goField string, build *ExternalChangeBuild) (string, string) {
-	local := genhelpers.FirstLetterLowercase(genhelpers.SnakeCaseToCamel(col.Name))
+	local := genhelpers.FirstLetterLowercaseParameterName(genhelpers.SnakeCaseToCamel(col.Name))
 	switch col.Type {
 	case ssot.AttrString, ssot.AttrEnum:
 		if col.OptionalInShow {

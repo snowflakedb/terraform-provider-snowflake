@@ -25,10 +25,10 @@ func Test_CustomDiffEntries(t *testing.T) {
 
 	model := func(opts ...func(*ssot.Object)) ResourceModel {
 		obj := ssot.Object{
-			Name:                      "Policy",
-			IdType:                    "SchemaObjectIdentifier",
-			IdentityHierarchyForceNew: true,
-			Attributes:                []ssot.Attribute{methods, nested, comment},
+			Name:             "Policy",
+			IdType:           "SchemaObjectIdentifier",
+			SupportsRenameTo: true,
+			Attributes:       []ssot.Attribute{methods, nested, comment},
 			Show: ssot.OutputSpec{Columns: []*ssot.Attribute{
 				&createdOn, &name, &comment, &databaseName, &nested,
 			}},
@@ -45,11 +45,11 @@ func Test_CustomDiffEntries(t *testing.T) {
 		return ModelFromInputObject(ResourceObject{Object: obj}, nil, nil)
 	}
 
-	t.Run("show describe and non-force-new name", func(t *testing.T) {
+	t.Run("show describe and renamable identifiers", func(t *testing.T) {
 		require.Equal(t, []CustomDiffEntry{
 			{Key: "ShowOutputAttributeName", Attrs: []string{"name", "comment"}},
 			{Key: "DescribeOutputAttributeName", Attrs: []string{"name", "comment"}},
-			{Key: "FullyQualifiedNameAttributeName", Attrs: []string{"name"}},
+			{Key: "FullyQualifiedNameAttributeName", Attrs: []string{"database", "schema", "name"}},
 		}, model().CustomDiffEntries())
 	})
 
@@ -64,18 +64,9 @@ func Test_CustomDiffEntries(t *testing.T) {
 		require.Contains(t, got, CustomDiffEntry{Key: "DescribeOutputAttributeName", Attrs: []string{"name", "enrollment", "comment"}})
 	})
 
-	t.Run("fully qualified name includes identifiers that are not force new", func(t *testing.T) {
+	t.Run("fully qualified name omitted without rename", func(t *testing.T) {
 		got := model(func(obj *ssot.Object) {
-			obj.IdentityHierarchyForceNew = false
-			obj.IdentityNameForceNew = true
-		}).CustomDiffEntries()
-		require.Equal(t, []string{"database", "schema"}, got[2].Attrs)
-	})
-
-	t.Run("fully qualified name omitted when every identifier is force new", func(t *testing.T) {
-		got := model(func(obj *ssot.Object) {
-			obj.IdType = "AccountObjectIdentifier"
-			obj.IdentityNameForceNew = true
+			obj.SupportsRenameTo = false
 		}).CustomDiffEntries()
 		require.Len(t, got, 2)
 		require.Equal(t, "DescribeOutputAttributeName", got[1].Key)
@@ -100,14 +91,13 @@ func Test_CustomDiffEntries(t *testing.T) {
 			`ComputedIfAnyAttributeChanged(policySchema, ShowOutputAttributeName, "name", "comment")`,
 			`ComputedIfAnyAttributeChanged(policySchema, DescribeOutputAttributeName, "name", "comment")`,
 			"ComputedIfAnyAttributeChanged(policyParametersAttributesSchema, ParametersAttributeName, policyParametersFieldNamesExt...)",
-			`ComputedIfAnyAttributeChanged(policySchema, FullyQualifiedNameAttributeName, "name")`,
+			`ComputedIfAnyAttributeChanged(policySchema, FullyQualifiedNameAttributeName, "database", "schema", "name")`,
 			"policyParametersCustomDiff",
 		}, got)
 	})
 
 	t.Run("parent hierarchy rename prepends the force new workaround", func(t *testing.T) {
 		got := model(func(obj *ssot.Object) {
-			obj.IdentityHierarchyForceNew = false
 			obj.ResourceHooks = []ssot.ResourceHookOption{
 				ssot.WithCustomizeDiff(ssot.Generated()),
 				ssot.WithHierarchyRename(ssot.Generated()),
@@ -122,8 +112,9 @@ func Test_CustomDiffEntries(t *testing.T) {
 		}, got)
 	})
 
-	t.Run("name rename does not add the hierarchy workaround", func(t *testing.T) {
+	t.Run("account object rename does not add the hierarchy workaround", func(t *testing.T) {
 		got := model(func(obj *ssot.Object) {
+			obj.IdType = "AccountObjectIdentifier"
 			obj.ResourceHooks = append(obj.ResourceHooks, ssot.WithHierarchyRename(ssot.Generated()))
 		}).CustomDiffCalls()
 		require.NotContains(t, got, `TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("database")`)
@@ -139,7 +130,7 @@ func Test_CustomDiffEntries(t *testing.T) {
 		require.Equal(t, []string{
 			`ComputedIfAnyAttributeChanged(policySchema, ShowOutputAttributeName, "name", "comment")`,
 			`ComputedIfAnyAttributeChanged(policySchema, DescribeOutputAttributeName, "name", "comment")`,
-			`ComputedIfAnyAttributeChanged(policySchema, FullyQualifiedNameAttributeName, "name")`,
+			`ComputedIfAnyAttributeChanged(policySchema, FullyQualifiedNameAttributeName, "database", "schema", "name")`,
 			"policyForceNewIfSizeRemoved",
 			"policyForceNewIfWasInteractive",
 		}, got)
@@ -167,7 +158,8 @@ func Test_lifecycle_customizeDiff(t *testing.T) {
 	t.Run("generated", func(t *testing.T) {
 		comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
 		model := lifecycleModel(func(obj *ssot.Object) {
-			obj.IdentityHierarchyForceNew = true
+			obj.IdType = "AccountObjectIdentifier"
+			obj.SupportsRenameTo = true
 			obj.Attributes = []ssot.Attribute{comment}
 			obj.Show = ssot.OutputSpec{Columns: []*ssot.Attribute{&comment}}
 			obj.Describe = ssot.OutputSpec{Columns: []*ssot.Attribute{&comment}}

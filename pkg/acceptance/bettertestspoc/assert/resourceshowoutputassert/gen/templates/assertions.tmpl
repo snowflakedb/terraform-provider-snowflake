@@ -22,6 +22,21 @@
     {{ end }}
 {{ end -}}
 
+{{ if .HasNotEmptyAttributes -}}
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+{{ range .Attributes -}}
+    {{ if and .GenerateNotEmpty (not .SkipGeneration) -}}
+        func ({{ $assertVar }} *{{ $assertName }}) Has{{ .Name }}NotEmpty() *{{ $assertName }} {
+            {{ $assertVar }}.ValuePresent("{{ SnakeCase .Name }}")
+            return {{ $assertVar }}
+        }
+    {{ end }}
+{{ end -}}
+{{ end }}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

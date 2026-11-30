@@ -100,6 +100,15 @@ func (c *CortexAgentDescribeOutputAssert) HasAliases(expected string) *CortexAge
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CortexAgentDescribeOutputAssert) HasCreatedOnNotEmpty() *CortexAgentDescribeOutputAssert {
+	c.ValuePresent("created_on")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -1,10 +1,5 @@
 package resourceshowoutputassert
 
-func (u *UserShowOutputAssert) HasCreatedOnNotEmpty() *UserShowOutputAssert {
-	u.ValuePresent("created_on")
-	return u
-}
-
 func (u *UserShowOutputAssert) HasDaysToExpiryNotEmpty() *UserShowOutputAssert {
 	u.ValuePresent("days_to_expiry")
 	return u

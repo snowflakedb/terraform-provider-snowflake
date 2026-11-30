@@ -44,14 +44,14 @@ type DropDatabaseRoleRequest struct {
 }
 
 type ShowDatabaseRoleRequest struct {
-	Like     *Like
-	Database AccountObjectIdentifier
-	Limit    *LimitFrom
+	Like  *Like
+	In    *ExtendedInWithoutSchema
+	Limit *LimitFrom
 }
 
 type GrantDatabaseRoleRequest struct {
-	name DatabaseObjectIdentifier // required
-	To   DatabaseRoleKindOfRoleRequest
+	name DatabaseObjectIdentifier      // required
+	To   DatabaseRoleKindOfRoleRequest // required
 }
 
 type DatabaseRoleKindOfRoleRequest struct {
@@ -60,8 +60,8 @@ type DatabaseRoleKindOfRoleRequest struct {
 }
 
 type RevokeDatabaseRoleRequest struct {
-	name DatabaseObjectIdentifier // required
-	From DatabaseRoleKindOfRoleRequest
+	name DatabaseObjectIdentifier      // required
+	From DatabaseRoleKindOfRoleRequest // required
 }
 
 type GrantToShareDatabaseRoleRequest struct {

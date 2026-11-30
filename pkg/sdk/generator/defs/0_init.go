@@ -23,7 +23,6 @@ func init() {
 		contextFunctionsDef,
 		cortexAgentsDef,
 		cortexSearchServicesDef,
-		databaseRolesDef,
 		databasesDef,
 		dynamicTablesDef,
 		dataMetricFunctionReferencesDef,

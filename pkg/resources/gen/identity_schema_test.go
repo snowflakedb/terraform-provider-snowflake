@@ -31,37 +31,18 @@ func TestIdentitySchema_preservesGeneratedSentences(t *testing.T) {
 	require.NotContains(t, got, "\"database\"")
 }
 
-func Test_identitySchema_hierarchyForceNew(t *testing.T) {
-	t.Run("schema object without the flag", func(t *testing.T) {
-		got := renderIdentitySchema(t, lifecycleModel())
+func Test_identitySchema_supportsRenameTo(t *testing.T) {
+	t.Run("schema object with rename", func(t *testing.T) {
+		got := renderIdentitySchema(t, lifecycleModel(func(obj *ssot.Object) {
+			obj.SupportsRenameTo = true
+		}))
 		require.NotContains(t, got, "ForceNew:")
 		require.Contains(t, got, `"database"`)
 		require.Contains(t, got, `"schema"`)
 	})
 
-	t.Run("schema object with hierarchy force new", func(t *testing.T) {
-		got := renderIdentitySchema(t, lifecycleModel(func(obj *ssot.Object) {
-			obj.IdentityHierarchyForceNew = true
-		}))
-		require.Contains(t, got, `"database": {
-			Type:             tfschema.TypeString,
-			Required:         true,
-			ForceNew:         true,`)
-		require.Contains(t, got, `"schema": {
-			Type:             tfschema.TypeString,
-			Required:         true,
-			ForceNew:         true,`)
-		require.NotContains(t, got, `"name": {
-			Type:     tfschema.TypeString,
-			Required: true,
-			ForceNew: true,`)
-	})
-
-	t.Run("name and hierarchy force new", func(t *testing.T) {
-		got := renderIdentitySchema(t, lifecycleModel(func(obj *ssot.Object) {
-			obj.IdentityNameForceNew = true
-			obj.IdentityHierarchyForceNew = true
-		}))
+	t.Run("schema object without rename", func(t *testing.T) {
+		got := renderIdentitySchema(t, lifecycleModel())
 		require.Contains(t, got, `"name": {
 			Type:     tfschema.TypeString,
 			Required: true,
@@ -76,10 +57,9 @@ func Test_identitySchema_hierarchyForceNew(t *testing.T) {
 			ForceNew:         true,`)
 	})
 
-	t.Run("database object", func(t *testing.T) {
+	t.Run("database object without rename", func(t *testing.T) {
 		got := renderIdentitySchema(t, lifecycleModel(func(obj *ssot.Object) {
 			obj.IdType = "DatabaseObjectIdentifier"
-			obj.IdentityHierarchyForceNew = true
 		}))
 		require.Contains(t, got, `"database": {
 			Type:             tfschema.TypeString,
@@ -88,11 +68,14 @@ func Test_identitySchema_hierarchyForceNew(t *testing.T) {
 		require.NotContains(t, got, `"schema"`)
 	})
 
-	t.Run("account object", func(t *testing.T) {
+	t.Run("account object without rename", func(t *testing.T) {
 		got := renderIdentitySchema(t, lifecycleModel(func(obj *ssot.Object) {
 			obj.IdType = "AccountObjectIdentifier"
-			obj.IdentityHierarchyForceNew = true
 		}))
+		require.Contains(t, got, `"name": {
+			Type:     tfschema.TypeString,
+			Required: true,
+			ForceNew: true,`)
 		require.NotContains(t, got, `"database"`)
 		require.NotContains(t, got, `"schema"`)
 	})
