@@ -15,7 +15,9 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 // CREATE emits one clause, AS () RETURNS JOIN_CONSTRAINT -> <body>. body is the expression.
 // CREATE accepts TAG even though the CREATE page omits it. The SDK emits TAG, which Snowflake also accepts as WITH TAG.
 // SHOW accepts STARTS WITH and LIMIT after IN. The SHOW page mentions LIMIT only in its usage notes and omits both
-// from the syntax block. LIMIT ... FROM is accepted, but FROM did not move the start of the result.
+// from the syntax block. LIMIT ... FROM is accepted, but FROM did not move the start of the result, in a schema or in a
+// database, with or without LIKE. SHOW PROJECTION POLICIES ignores FROM the same way. The data source keeps limit, as
+// rows is applied, and its acceptance test documents that from is ignored.
 // DROP accepts IF EXISTS, which the DROP page omits. ALTER accepts IF EXISTS on SET TAG and UNSET TAG, which the ALTER
 // page shows only on the other clauses.
 var JoinPolicyAttrs = struct {
@@ -63,6 +65,7 @@ var JoinPolicy = ssot.Object{
 	DescribeFailRead: true,
 	IdType:           "SchemaObjectIdentifier",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithAllGenerators(),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkCreate(),
@@ -81,14 +84,6 @@ var JoinPolicy = ssot.Object{
 				ssot.SdkDescribeDetailsFromIdentifier(),
 			),
 		),
-		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
-		ssot.WithObjectParametersAssert(),
-		ssot.WithResourceParametersAssert(),
-		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
-		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
 	},
 	// body is SET BODY -> and cannot share a SET with comment, so the update sends it in its own SET (the Body group).
 	// The request field is SetBody, so the update mapping names it.

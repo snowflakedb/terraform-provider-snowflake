@@ -30,6 +30,21 @@ func ImportedJoinPolicyDescribeOutput(t *testing.T, id string) *JoinPolicyDescri
 	return &joinPolicyAssert
 }
 
+func JoinPoliciesDatasourceDescribeOutput(t *testing.T, name string) *JoinPolicyDescribeOutputAssert {
+	t.Helper()
+
+	return JoinPoliciesDatasourceDescribeOutputOnIdx(t, name, 0)
+}
+
+func JoinPoliciesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *JoinPolicyDescribeOutputAssert {
+	t.Helper()
+
+	joinPolicyAssert := JoinPolicyDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssert(name, "join_policies", idx),
+	}
+	return &joinPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////
