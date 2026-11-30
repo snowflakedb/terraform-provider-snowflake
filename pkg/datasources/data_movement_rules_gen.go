@@ -7,7 +7,9 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -41,9 +43,9 @@ var dataMovementRulesSchema = collections.MergeMaps(
 
 func DataMovementRules() *schema.Resource {
 	return &schema.Resource{
-		ReadContext: TrackingReadWrapper(datasources.DataMovementRules, ReadDataMovementRules),
+		ReadContext: PreviewFeatureReadWrapper(string(previewfeatures.DataMovementRulesDatasource), TrackingReadWrapper(datasources.DataMovementRules, ReadDataMovementRules)),
 		Schema:      dataMovementRulesSchema,
-		Description: "Data source used to get details of filtered data movement rules. Filtering is aligned with the current possibilities for [SHOW DATA MOVEMENT RULES](https://docs.snowflake.com/en/sql-reference/sql/show-data-movement-rules) query. The results of SHOW and DESCRIBE are encapsulated in one output collection `data_movement_rules`.",
+		Description: docs.WithPreviewFeatureMark() + "Data source used to get details of filtered data movement rules. Filtering is aligned with the current possibilities for [SHOW DATA MOVEMENT RULES](https://docs.snowflake.com/en/sql-reference/sql/show-data-movement-rules) query. The results of SHOW and DESCRIBE are encapsulated in one output collection `data_movement_rules`.",
 	}
 }
 

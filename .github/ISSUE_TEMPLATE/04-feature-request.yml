@@ -117,6 +117,7 @@ body:
         - resource:cortex_search_service
         - resource:current_account
         - resource:current_organization_account
+        - resource:data_movement_rule
         - resource:database
         - resource:database_role
         - resource:dynamic_table
@@ -266,6 +267,7 @@ body:
         - data_source:cortex_search_services
         - data_source:current_account
         - data_source:current_role
+        - data_source:data_movement_rules
         - data_source:database
         - data_source:database_role
         - data_source:database_roles
