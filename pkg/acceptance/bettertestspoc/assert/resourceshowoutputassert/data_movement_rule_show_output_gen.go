@@ -91,6 +91,15 @@ func (d *DataMovementRuleShowOutputAssert) HasOwnerRoleType(expected string) *Da
 	return d
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (d *DataMovementRuleShowOutputAssert) HasCreatedOnNotEmpty() *DataMovementRuleShowOutputAssert {
+	d.ValuePresent("created_on")
+	return d
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

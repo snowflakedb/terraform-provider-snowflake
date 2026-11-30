@@ -80,6 +80,15 @@ func (a *ApiIntegrationShowOutputAssert) HasCreatedOn(expected time.Time) *ApiIn
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *ApiIntegrationShowOutputAssert) HasCreatedOnNotEmpty() *ApiIntegrationShowOutputAssert {
+	a.ValuePresent("created_on")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

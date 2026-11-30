@@ -101,6 +101,15 @@ func (i *ImageRepositoryShowOutputAssert) HasPrivatelinkRepositoryUrl(expected s
 	return i
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (i *ImageRepositoryShowOutputAssert) HasCreatedOnNotEmpty() *ImageRepositoryShowOutputAssert {
+	i.ValuePresent("created_on")
+	return i
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

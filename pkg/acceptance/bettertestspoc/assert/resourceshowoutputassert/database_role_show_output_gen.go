@@ -109,6 +109,15 @@ func (d *DatabaseRoleShowOutputAssert) HasDatabaseName(expected string) *Databas
 	return d
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (d *DatabaseRoleShowOutputAssert) HasCreatedOnNotEmpty() *DatabaseRoleShowOutputAssert {
+	d.ValuePresent("created_on")
+	return d
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

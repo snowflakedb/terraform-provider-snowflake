@@ -85,6 +85,15 @@ func (n *NetworkPolicyShowOutputAssert) HasEntriesInBlockedNetworkRules(expected
 	return n
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (n *NetworkPolicyShowOutputAssert) HasCreatedOnNotEmpty() *NetworkPolicyShowOutputAssert {
+	n.ValuePresent("created_on")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

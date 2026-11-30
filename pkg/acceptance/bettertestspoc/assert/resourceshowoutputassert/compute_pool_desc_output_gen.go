@@ -141,6 +141,20 @@ func (c *ComputePoolDescribeOutputAssert) HasStatusMessage(expected string) *Com
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *ComputePoolDescribeOutputAssert) HasCreatedOnNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("created_on")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasUpdatedOnNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("updated_on")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

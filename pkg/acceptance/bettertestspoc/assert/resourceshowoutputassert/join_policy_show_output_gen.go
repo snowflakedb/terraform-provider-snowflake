@@ -95,6 +95,15 @@ func (j *JoinPolicyShowOutputAssert) HasOptions(expected string) *JoinPolicyShow
 	return j
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (j *JoinPolicyShowOutputAssert) HasCreatedOnNotEmpty() *JoinPolicyShowOutputAssert {
+	j.ValuePresent("created_on")
+	return j
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

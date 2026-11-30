@@ -99,6 +99,15 @@ func (v *ViewShowOutputAssert) HasChangeTracking(expected string) *ViewShowOutpu
 	return v
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (v *ViewShowOutputAssert) HasCreatedOnNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("created_on")
+	return v
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

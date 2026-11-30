@@ -94,6 +94,15 @@ func (s *SessionPolicyShowOutputAssert) HasOptions(expected string) *SessionPoli
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *SessionPolicyShowOutputAssert) HasCreatedOnNotEmpty() *SessionPolicyShowOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -111,6 +111,15 @@ func (a *AlertShowOutputAssert) HasOwnerRoleType(expected string) *AlertShowOutp
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *AlertShowOutputAssert) HasCreatedOnNotEmpty() *AlertShowOutputAssert {
+	a.ValuePresent("created_on")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

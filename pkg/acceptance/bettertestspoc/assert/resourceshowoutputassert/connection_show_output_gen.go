@@ -91,6 +91,15 @@ func (c *ConnectionShowOutputAssert) HasAccountLocator(expected string) *Connect
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *ConnectionShowOutputAssert) HasCreatedOnNotEmpty() *ConnectionShowOutputAssert {
+	c.ValuePresent("created_on")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

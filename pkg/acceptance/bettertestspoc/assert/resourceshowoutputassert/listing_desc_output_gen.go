@@ -330,6 +330,20 @@ func (l *ListingDescribeOutputAssert) HasLegacyUniformListingLocators(expected s
 	return l
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (l *ListingDescribeOutputAssert) HasCreatedOnNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("created_on")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasUpdatedOnNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("updated_on")
+	return l
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

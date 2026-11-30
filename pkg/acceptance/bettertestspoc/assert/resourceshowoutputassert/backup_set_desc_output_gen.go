@@ -126,6 +126,15 @@ func (b *BackupSetDescribeOutputAssert) HasComment(expected string) *BackupSetDe
 	return b
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (b *BackupSetDescribeOutputAssert) HasCreatedOnNotEmpty() *BackupSetDescribeOutputAssert {
+	b.ValuePresent("created_on")
+	return b
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

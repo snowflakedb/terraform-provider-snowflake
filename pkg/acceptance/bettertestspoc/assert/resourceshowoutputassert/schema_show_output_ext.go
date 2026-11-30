@@ -1,10 +1,5 @@
 package resourceshowoutputassert
 
-func (s *SchemaShowOutputAssert) HasCreatedOnNotEmpty() *SchemaShowOutputAssert {
-	s.ValuePresent("created_on")
-	return s
-}
-
 func (s *SchemaShowOutputAssert) HasOwnerNotEmpty() *SchemaShowOutputAssert {
 	s.ValuePresent("owner")
 	return s

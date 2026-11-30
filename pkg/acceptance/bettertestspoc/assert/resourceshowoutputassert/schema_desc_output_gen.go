@@ -65,6 +65,15 @@ func (s *SchemaDescribeOutputAssert) HasKind(expected string) *SchemaDescribeOut
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *SchemaDescribeOutputAssert) HasCreatedOnNotEmpty() *SchemaDescribeOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

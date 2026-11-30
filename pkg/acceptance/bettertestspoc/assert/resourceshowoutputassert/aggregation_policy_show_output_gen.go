@@ -95,6 +95,15 @@ func (a *AggregationPolicyShowOutputAssert) HasOptions(expected string) *Aggrega
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *AggregationPolicyShowOutputAssert) HasCreatedOnNotEmpty() *AggregationPolicyShowOutputAssert {
+	a.ValuePresent("created_on")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

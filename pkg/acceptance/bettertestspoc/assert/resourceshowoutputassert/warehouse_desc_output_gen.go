@@ -65,6 +65,15 @@ func (w *WarehouseDescribeOutputAssert) HasKind(expected string) *WarehouseDescr
 	return w
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (w *WarehouseDescribeOutputAssert) HasCreatedOnNotEmpty() *WarehouseDescribeOutputAssert {
+	w.ValuePresent("created_on")
+	return w
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////
