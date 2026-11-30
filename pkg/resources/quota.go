@@ -2,6 +2,7 @@ package resources
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"reflect"
@@ -9,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
@@ -314,7 +316,7 @@ func Quota() *schema.Resource {
 
 	return &schema.Resource{
 		CreateContext: TrackingCreateWrapper(resources.Quota, CreateQuota),
-		ReadContext:   TrackingReadWrapper(resources.Quota, ReadQuota),
+		ReadContext:   TrackingReadWrapper(resources.Quota, ReadQuotaFunc(true)),
 		UpdateContext: TrackingUpdateWrapper(resources.Quota, UpdateQuota),
 		DeleteContext: TrackingDeleteWrapper(resources.Quota, deleteFunc),
 		Description: joinWithSpace(
@@ -324,7 +326,7 @@ func Quota() *schema.Resource {
 
 		Schema: quotaSchema,
 		Importer: &schema.ResourceImporter{
-			StateContext: TrackingImportWrapper(resources.Quota, ImportName[sdk.SchemaObjectIdentifier]),
+			StateContext: TrackingImportWrapper(resources.Quota, ImportQuota),
 		},
 
 		CustomizeDiff: TrackingCustomDiffWrapper(resources.Quota, customdiff.All(
@@ -365,10 +367,48 @@ func CreateQuota(ctx context.Context, d *schema.ResourceData, meta any) diag.Dia
 		return diag.FromErr(fmt.Errorf("error configuring quota %v, err = %w", id.FullyQualifiedName(), err))
 	}
 
-	return ReadQuota(ctx, d, meta)
+	return ReadQuotaFunc(false)(ctx, d, meta)
 }
 
-func ReadQuota(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+// ImportQuota sets the identifier parts and every configured attribute from Snowflake, as Read only marks external changes.
+func ImportQuota(ctx context.Context, d *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
+	client := meta.(*provider.Context).Client
+	id, err := sdk.ParseSchemaObjectIdentifier(d.Id())
+	if err != nil {
+		return nil, err
+	}
+	quota, err := client.Quotas.ShowByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	details, err := client.Quotas.DescribeDetails(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	fields, _ := quotaFieldsFromDetails(details)
+	errs := []error{
+		d.Set("database", id.DatabaseName()),
+		d.Set("schema", id.SchemaName()),
+		d.Set("name", id.Name()),
+		d.Set("comment", quotaComment(quota)),
+	}
+	for _, field := range fields {
+		errs = append(errs, d.Set(field.name, field.value))
+	}
+	if err := errors.Join(errs...); err != nil {
+		return nil, err
+	}
+	return []*schema.ResourceData{d}, nil
+}
+
+func ReadQuotaFunc(withExternalChangesMarking bool) schema.ReadContextFunc {
+	return func(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+		return readQuota(ctx, d, meta, withExternalChangesMarking)
+	}
+}
+
+func readQuota(ctx context.Context, d *schema.ResourceData, meta any, withExternalChangesMarking bool) diag.Diagnostics {
 	client := meta.(*provider.Context).Client
 	id, err := sdk.ParseSchemaObjectIdentifier(d.Id())
 	if err != nil {
@@ -395,39 +435,26 @@ func ReadQuota(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagn
 		return diag.FromErr(err)
 	}
 
-	comment := ""
-	if quota.Comment != nil {
-		comment = *quota.Comment
-	}
-	sharedResources, unsupportedSharedResources := quotaSharedResourcesToSchema(details.Scope)
-	userTags := make([]map[string]any, 0)
-	if tags := details.Scope.SelectionTags(); len(tags) > 0 {
-		userTags = append(userTags, map[string]any{"operator": string(details.Scope.UserTags.Operator), "tag": quotaTagValuesToSchema(tags)})
+	describeOutput := schemas.QuotaDetailsToSchema(details)
+	fields, unsupportedSharedResources := quotaFieldsFromDetails(details)
+	if withExternalChangesMarking {
+		comment := quotaComment(quota)
+		if err := handleExternalChangesToObjectInShow(d, outputMapping{"comment", "comment", comment, comment, nil}); err != nil {
+			return diag.FromErr(err)
+		}
+		mappings := make([]outputMapping, len(fields))
+		for i, field := range fields {
+			mappings[i] = outputMapping{field.describeKey, field.name, describeOutput[field.describeKey], field.value, nil}
+		}
+		if err := handleExternalChangesToObjectCmp(d, DescribeOutputAttributeName, quotaOutputEqual, mappings...); err != nil {
+			return diag.FromErr(err)
+		}
 	}
 
 	errs := errors.Join(
 		d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
-		d.Set("name", id.Name()),
-		d.Set("comment", comment),
-		d.Set("shared_resource", sharedResources),
-		d.Set("user_tags", userTags),
-		d.Set("excluded_user_tag", quotaTagValuesToSchema(details.Scope.ExclusionTags())),
-		d.Set("included_users", quotaUserNames(details.Scope.IncludedUsers)),
-		d.Set("excluded_users", quotaUserNames(details.Scope.ExcludedUsers)),
-		d.Set("per_user_limit_monthly", quotaPerUserLimit(details.Config.PerUserLimit)),
-		d.Set("per_user_limit_weekly", quotaPerUserLimit(details.Config.PerUserLimitWeekly)),
-		d.Set("per_user_limit_daily", quotaPerUserLimit(details.Config.PerUserLimitDaily)),
-		d.Set("block_enforcement_enabled", details.Config.BlockEnforcementEnabled),
-		d.Set("notify_blocked_users", details.Config.PerUserBlockNotificationsEnabled),
-		d.Set("notification_threshold", quotaNotificationThresholdsToSchema(details.NotificationThresholds)),
-		d.Set("notification_integrations", quotaNotificationIntegrationNames(details.NotificationIntegrations)),
-		d.Set("admin_emails", details.Config.AdminEmails),
-		d.Set("custom_action", quotaCustomActionsToSchema(details.CustomActions)),
-		d.Set("cycle_start_action", quotaCycleStartActionToSchema(details.CycleStartAction)),
 		d.Set(ShowOutputAttributeName, []map[string]any{schemas.QuotaToSchema(quota)}),
-		d.Set(DescribeOutputAttributeName, []map[string]any{schemas.QuotaDetailsToSchema(details)}),
+		d.Set(DescribeOutputAttributeName, []map[string]any{describeOutput}),
 	)
 	if errs != nil {
 		return diag.FromErr(errs)
@@ -462,6 +489,7 @@ func UpdateQuota(ctx context.Context, d *schema.ResourceData, meta any) diag.Dia
 	if d.HasChange("name") {
 		newId := sdk.NewSchemaObjectIdentifierInSchema(id.SchemaId(), d.Get("name").(string))
 		if err := rename(id, newId); err != nil {
+			d.Partial(true)
 			return diag.FromErr(fmt.Errorf("error renaming quota from %v to %v, err = %w", id.FullyQualifiedName(), newId.FullyQualifiedName(), err))
 		}
 		d.SetId(helpers.EncodeResourceIdentifier(newId))
@@ -475,26 +503,27 @@ func UpdateQuota(ctx context.Context, d *schema.ResourceData, meta any) diag.Dia
 	}
 	if !reflect.DeepEqual(*set, *sdk.NewQuotaSetRequest()) {
 		if err := client.Quotas.Alter(ctx, sdk.NewAlterQuotaRequest(id).WithSet(*set)); err != nil {
+			d.Partial(true)
 			return diag.FromErr(fmt.Errorf("error updating the comment of quota %v, err = %w", id.FullyQualifiedName(), err))
 		}
 	}
 	if !reflect.DeepEqual(*unset, *sdk.NewQuotaUnsetRequest()) {
 		if err := client.Quotas.Alter(ctx, sdk.NewAlterQuotaRequest(id).WithUnset(*unset)); err != nil {
+			d.Partial(true)
 			return diag.FromErr(fmt.Errorf("error updating the comment of quota %v, err = %w", id.FullyQualifiedName(), err))
 		}
 	}
 
 	if err := applyQuotaConfiguration(ctx, d, client.Quotas, id); err != nil {
-		d.Partial(true)
 		return diag.FromErr(fmt.Errorf("error updating quota %v, err = %w", id.FullyQualifiedName(), err))
 	}
 
-	return ReadQuota(ctx, d, meta)
+	return ReadQuotaFunc(false)(ctx, d, meta)
 }
 
 // applyQuotaConfiguration calls the instance methods for the attributes that changed, which on create are the configured ones.
 // Block enforcement is disabled before the other changes and enabled after them, so that users aren't blocked by a partially
-// applied configuration. The calls aren't transactional: if one fails, the quota is left partially configured.
+// applied configuration. The calls aren't transactional: if one fails on update, the state is marked partial.
 func applyQuotaConfiguration(ctx context.Context, d *schema.ResourceData, quotas sdk.Quotas, id sdk.SchemaObjectIdentifier) error {
 	blockEnforcementEnabled := d.Get("block_enforcement_enabled").(bool)
 	blockEnforcementChanged := d.HasChange("block_enforcement_enabled") || d.HasChange("notify_blocked_users")
@@ -524,14 +553,14 @@ func applyQuotaConfiguration(ctx context.Context, d *schema.ResourceData, quotas
 		},
 		func() error { return updateQuotaExcludedUserTags(ctx, d, quotas, id, scopeReset) },
 		func() error {
-			return updateQuotaUserList(d, "included_users", scopeReset, func(users []string) error {
-				_, err := quotas.IncludeUsers(ctx, sdk.NewIncludeUsersQuotaRequest(id, *sdk.NewQuotaIncludeUsersArgsRequest(users)))
+			return updateQuotaUserList(d, "included_users", scopeReset, func(users []sdk.AccountObjectIdentifier) error {
+				_, err := quotas.IncludeUsers(ctx, sdk.NewIncludeUsersQuotaRequest(id, *sdk.NewQuotaIncludeUsersArgsRequestFromIds(users...)))
 				return err
 			})
 		},
 		func() error {
-			return updateQuotaUserList(d, "excluded_users", scopeReset, func(users []string) error {
-				args := sdk.NewQuotaExcludeUsersArgsRequest().WithByUser(*sdk.NewQuotaExcludeUsersByUserRequest(users))
+			return updateQuotaUserList(d, "excluded_users", scopeReset, func(users []sdk.AccountObjectIdentifier) error {
+				args := sdk.NewQuotaExcludeUsersArgsRequest().WithByUser(*sdk.NewQuotaExcludeUsersByUserRequestFromIds(users...))
 				_, err := quotas.ExcludeUsers(ctx, sdk.NewExcludeUsersQuotaRequest(id, *args))
 				return err
 			})
@@ -558,6 +587,9 @@ func applyQuotaConfiguration(ctx context.Context, d *schema.ResourceData, quotas
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {
+			if !d.IsNewResource() {
+				d.Partial(true)
+			}
 			return err
 		}
 	}
@@ -658,14 +690,14 @@ func updateQuotaExcludedUserTags(ctx context.Context, d *schema.ResourceData, qu
 
 // INCLUDE_USERS and EXCLUDE_USERS('USER', ...) add to their lists, and an empty list clears them. Removing a user therefore
 // clears the list and sets the remaining users again. After a scope reset, the list is empty, so the configured users are set
-// again. Names are passed without identifier quotes.
-func updateQuotaUserList(d *schema.ResourceData, key string, scopeReset bool, set func([]string) error) error {
-	userNames := func(raw []any) []string {
-		names := expandStringList(raw)
-		for i, name := range names {
-			names[i] = strings.Trim(name, `"`)
+// again.
+func updateQuotaUserList(d *schema.ResourceData, key string, scopeReset bool, set func([]sdk.AccountObjectIdentifier) error) error {
+	setUsers := func(raw []any) error {
+		users, err := collections.MapErr(expandStringList(raw), sdk.ParseAccountObjectIdentifier)
+		if err != nil {
+			return err
 		}
-		return names
+		return set(users)
 	}
 	desired := d.Get(key).(*schema.Set).List()
 	switch {
@@ -673,19 +705,19 @@ func updateQuotaUserList(d *schema.ResourceData, key string, scopeReset bool, se
 		if len(desired) == 0 {
 			return nil
 		}
-		return set(userNames(desired))
+		return setUsers(desired)
 	case !d.HasChange(key):
 		return nil
 	}
 	removed, added := quotaSetChange(d, key)
 	if len(removed) == 0 {
-		return set(userNames(added))
+		return setUsers(added)
 	}
-	if err := set([]string{}); err != nil {
+	if err := set(nil); err != nil {
 		return err
 	}
 	if len(desired) > 0 {
-		return set(userNames(desired))
+		return setUsers(desired)
 	}
 	return nil
 }
@@ -700,10 +732,7 @@ func updateQuotaPerUserLimits(ctx context.Context, d *schema.ResourceData, quota
 			continue
 		}
 		if limit := d.Get(key).(int); limit != 0 {
-			args := sdk.NewQuotaSetPerUserLimitArgsRequest(limit)
-			if cycle != sdk.QuotaCycleMonthly {
-				args.WithCycle(cycle)
-			}
+			args := sdk.NewQuotaSetPerUserLimitArgsRequest(limit).WithCycle(cycle)
 			if _, err := quotas.SetPerUserLimit(ctx, sdk.NewSetPerUserLimitQuotaRequest(id, *args)); err != nil {
 				return err
 			}
@@ -911,6 +940,104 @@ func quotaCustomActionGroup(procedure sdk.SchemaObjectIdentifierWithArguments, t
 	return fmt.Sprintf("%d/%s", threshold, procedure.FullyQualifiedName())
 }
 
+// quotaField is a configured attribute as Snowflake reports it, with the part of describe_output it's read from.
+type quotaField struct {
+	name        string
+	describeKey string
+	value       any
+}
+
+// quotaFieldsFromDetails returns the configured attributes as Snowflake reports them, and the shared resources of domains this
+// provider version doesn't support.
+func quotaFieldsFromDetails(details *sdk.QuotaDetails) ([]quotaField, []string) {
+	sharedResources, unsupportedSharedResources := quotaSharedResourcesToSchema(details.Scope)
+	userTags := make([]map[string]any, 0)
+	if tags := details.Scope.SelectionTags(); len(tags) > 0 {
+		userTags = append(userTags, map[string]any{"operator": string(details.Scope.UserTags.Operator), "tag": quotaTagValuesToSchema(tags)})
+	}
+	return []quotaField{
+		{"shared_resource", "scope", sharedResources},
+		{"user_tags", "scope", userTags},
+		{"excluded_user_tag", "scope", quotaTagValuesToSchema(details.Scope.ExclusionTags())},
+		{"included_users", "scope", quotaUserNames(details.Scope.IncludedUsers)},
+		{"excluded_users", "scope", quotaUserNames(details.Scope.ExcludedUsers)},
+		{"per_user_limit_monthly", "config", quotaPerUserLimit(details.Config.PerUserLimit)},
+		{"per_user_limit_weekly", "config", quotaPerUserLimit(details.Config.PerUserLimitWeekly)},
+		{"per_user_limit_daily", "config", quotaPerUserLimit(details.Config.PerUserLimitDaily)},
+		{"block_enforcement_enabled", "config", details.Config.BlockEnforcementEnabled},
+		{"notify_blocked_users", "config", details.Config.PerUserBlockNotificationsEnabled},
+		{"admin_emails", "config", details.Config.AdminEmails},
+		{"notification_threshold", "notification_thresholds", quotaNotificationThresholdsToSchema(details.NotificationThresholds)},
+		{"notification_integrations", "notification_integrations", quotaNotificationIntegrationNames(details.NotificationIntegrations)},
+		{"custom_action", "custom_actions", quotaCustomActionsToSchema(details.CustomActions)},
+		{"cycle_start_action", "cycle_start_action", quotaCycleStartActionToSchema(details.CycleStartAction)},
+	}, unsupportedSharedResources
+}
+
+func quotaComment(quota *sdk.Quota) string {
+	if quota.Comment == nil {
+		return ""
+	}
+	return *quota.Comment
+}
+
+// quotaOutputEqual compares a part of describe_output in the state with the one read from Snowflake. describe_output is nested,
+// and the state holds every attribute, with zero values for the ones Snowflake didn't return, so both are compared as JSON without
+// zero values.
+func quotaOutputEqual(previous any, current any) bool {
+	return reflect.DeepEqual(quotaOutputWithoutZeroValues(previous), quotaOutputWithoutZeroValues(current))
+}
+
+func quotaOutputWithoutZeroValues(value any) any {
+	raw, err := json.Marshal(value)
+	if err != nil {
+		return value
+	}
+	var decoded any
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		return value
+	}
+	return withoutZeroValues(decoded)
+}
+
+func withoutZeroValues(value any) any {
+	switch v := value.(type) {
+	case map[string]any:
+		result := make(map[string]any)
+		for key, element := range v {
+			if element = withoutZeroValues(element); element != nil {
+				result[key] = element
+			}
+		}
+		if len(result) == 0 {
+			return nil
+		}
+		return result
+	case []any:
+		if len(v) == 0 {
+			return nil
+		}
+		result := make([]any, len(v))
+		for i, element := range v {
+			result[i] = withoutZeroValues(element)
+		}
+		return result
+	case string:
+		if v == "" {
+			return nil
+		}
+	case float64:
+		if v == 0 {
+			return nil
+		}
+	case bool:
+		if !v {
+			return nil
+		}
+	}
+	return value
+}
+
 func quotaSharedResourcesToSchema(scope sdk.QuotaScope) ([]map[string]any, []string) {
 	sharedResources := make([]map[string]any, 0, len(scope.SharedResources))
 	var unsupported []string
@@ -930,7 +1057,7 @@ func quotaSharedResourcesToSchema(scope sdk.QuotaScope) ([]map[string]any, []str
 		case resource.CortexAgentId != nil:
 			instance = resource.CortexAgentId.FullyQualifiedName()
 		case domain == sdk.QuotaSharedResourceDomainSnowflakeCoco:
-			instance = quotaSnowflakeCocoInstance(resource.Name)
+			instance = sdk.NormalizeQuotaSnowflakeCocoInstance(resource.Name)
 		case slices.Contains(quotaDomainsWithPlainInstances, domain), !strings.ContainsAny(resource.Name, `."`):
 			instance = resource.Name
 		default:
@@ -1017,16 +1144,6 @@ func quotaCycleStartActionToSchema(action *sdk.QuotaCycleStartAction) []map[stri
 
 var quotaDomainsWithPlainInstances = []sdk.QuotaSharedResourceDomain{sdk.QuotaSharedResourceDomainAiFunction, sdk.QuotaSharedResourceDomainSnowflakeCoco}
 
-// quotaSnowflakeCocoInstance returns a SNOWFLAKE COCO instance by its current name; GET_QUOTA_SCOPE returns the former one
-// (e.g. CORTEX_CODE_CLI for SNOWFLAKE_COCO_CLI), and Snowflake accepts both.
-func quotaSnowflakeCocoInstance(instance string) string {
-	upper := strings.ToUpper(instance)
-	if surface, found := strings.CutPrefix(upper, "CORTEX_CODE_"); found {
-		return "SNOWFLAKE_COCO_" + surface
-	}
-	return upper
-}
-
 // quotaInstanceKey normalizes an instance of a shared resource domain, so that its equivalent spellings hash and compare the same.
 func quotaInstanceKey(domainRaw string, instance string) string {
 	domain, err := sdk.ToQuotaSharedResourceDomain(domainRaw)
@@ -1034,7 +1151,7 @@ func quotaInstanceKey(domainRaw string, instance string) string {
 	case instance == "", err != nil:
 		return instance
 	case domain == sdk.QuotaSharedResourceDomainSnowflakeCoco:
-		return quotaSnowflakeCocoInstance(instance)
+		return sdk.NormalizeQuotaSnowflakeCocoInstance(instance)
 	case slices.Contains(quotaDomainsWithPlainInstances, domain):
 		return strings.ToUpper(instance)
 	case domain == sdk.QuotaSharedResourceDomainCortexAgent:

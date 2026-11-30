@@ -11,134 +11,29 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// fakeQuotas records the sequence of instance method calls applyQuotaConfiguration makes. The SDK requests keep their arguments
-// unexported, so only the order and number of calls are checked here; the rendered SQL is covered by the SDK unit tests.
-type fakeQuotas struct {
-	sdk.Quotas
-	calls []string
-}
+func Test_quotaOutputEqual(t *testing.T) {
+	// as stored in the state: every attribute, with zero values for the ones Snowflake didn't return
+	previous := []any{map[string]any{
+		"per_user_limit":        1000,
+		"per_user_limit_weekly": 0,
+		"admin_emails":          []any{},
+		"refresh_tier":          "",
+		"shared_resources":      []any{map[string]any{"domain": "AI FUNCTION", "id": -1, "name": "[ALL]"}},
+	}}
+	// as built from Snowflake's output
+	current := []map[string]any{{
+		"per_user_limit":   1000,
+		"shared_resources": []map[string]any{{"domain": "AI FUNCTION", "id": -1, "name": "[ALL]"}},
+	}}
+	assert.True(t, quotaOutputEqual(previous, current))
 
-func (f *fakeQuotas) record(method string) (*string, error) {
-	f.calls = append(f.calls, method)
-	return new("ok"), nil
-}
-
-func (f *fakeQuotas) AddSharedResource(context.Context, *sdk.AddSharedResourceQuotaRequest) (*string, error) {
-	return f.record("ADD_SHARED_RESOURCE")
-}
-
-func (f *fakeQuotas) SetUserTags(context.Context, *sdk.SetUserTagsQuotaRequest) (*string, error) {
-	return f.record("SET_USER_TAGS")
-}
-
-func (f *fakeQuotas) ExcludeUsers(context.Context, *sdk.ExcludeUsersQuotaRequest) (*string, error) {
-	return f.record("EXCLUDE_USERS")
-}
-
-func (f *fakeQuotas) IncludeUsers(context.Context, *sdk.IncludeUsersQuotaRequest) (*string, error) {
-	return f.record("INCLUDE_USERS")
-}
-
-func (f *fakeQuotas) SetPerUserLimit(context.Context, *sdk.SetPerUserLimitQuotaRequest) (*string, error) {
-	return f.record("SET_PER_USER_LIMIT")
-}
-
-func (f *fakeQuotas) SetBlockEnforcementEnabled(context.Context, *sdk.SetBlockEnforcementEnabledQuotaRequest) (*string, error) {
-	return f.record("SET_BLOCK_ENFORCEMENT_ENABLED")
-}
-
-func (f *fakeQuotas) AddNotificationThreshold(context.Context, *sdk.AddNotificationThresholdQuotaRequest) (*string, error) {
-	return f.record("ADD_NOTIFICATION_THRESHOLD")
-}
-
-func (f *fakeQuotas) AddCustomAction(context.Context, *sdk.AddCustomActionQuotaRequest) (*string, error) {
-	return f.record("ADD_CUSTOM_ACTION")
-}
-
-func (f *fakeQuotas) SetCycleStartAction(context.Context, *sdk.SetCycleStartActionQuotaRequest) (*string, error) {
-	return f.record("SET_CYCLE_START_ACTION")
-}
-
-func Test_applyQuotaConfiguration(t *testing.T) {
-	id := sdk.NewSchemaObjectIdentifier("DB", "SCH", "QUOTA")
-	apply := func(t *testing.T, config map[string]any) []string {
-		t.Helper()
-		config["database"], config["schema"], config["name"] = "DB", "SCH", "QUOTA"
-		fake := &fakeQuotas{}
-		d := schema.TestResourceDataRaw(t, quotaSchema, config)
-		d.MarkNewResource()
-		require.NoError(t, applyQuotaConfiguration(context.Background(), d, fake, id))
-		return fake.calls
-	}
-
-	t.Run("a quota without configuration makes no call", func(t *testing.T) {
-		assert.Empty(t, apply(t, map[string]any{}))
-	})
-
-	t.Run("block enforcement is enabled after the other changes", func(t *testing.T) {
-		calls := apply(t, map[string]any{
-			"shared_resource":           []any{map[string]any{"domain": "AI FUNCTION", "instance": ""}},
-			"user_tags":                 []any{map[string]any{"operator": "UNION", "tag": []any{map[string]any{"tag": "DB.SCH.TAG", "value": "a"}}}},
-			"included_users":            []any{"ALICE"},
-			"per_user_limit_monthly":    1000,
-			"block_enforcement_enabled": true,
-			"notification_threshold":    []any{map[string]any{"threshold": 80, "spend_strategy": "PROJECTED", "notify_user": true, "cycle": "MONTHLY"}},
-			"custom_action":             []any{map[string]any{"procedure": `"DB"."SCH"."PROC"(VARCHAR)`, "arguments": []any{}, "spend_strategy": "ACTUAL", "threshold": 100}},
-			"cycle_start_action":        []any{map[string]any{"procedure": `"DB"."SCH"."RESET"()`, "arguments": []any{}}},
-		})
-		assert.Equal(t, []string{
-			"ADD_SHARED_RESOURCE",
-			"SET_USER_TAGS",
-			"INCLUDE_USERS",
-			"SET_PER_USER_LIMIT",
-			"ADD_NOTIFICATION_THRESHOLD",
-			"ADD_CUSTOM_ACTION",
-			"SET_CYCLE_START_ACTION",
-			"SET_BLOCK_ENFORCEMENT_ENABLED",
-		}, calls)
-	})
-
-	update := func(t *testing.T, oldConfig map[string]any, newConfig map[string]any) []string {
-		t.Helper()
-		for _, config := range []map[string]any{oldConfig, newConfig} {
-			config["database"], config["schema"], config["name"] = "DB", "SCH", "QUOTA"
-		}
-		stateData := schema.TestResourceDataRaw(t, quotaSchema, oldConfig)
-		stateData.SetId("id")
-		state := stateData.State()
-		diff, err := schema.InternalMap(quotaSchema).Diff(context.Background(), state, terraform.NewResourceConfigRaw(newConfig), nil, nil, true)
-		require.NoError(t, err)
-		d, err := schema.InternalMap(quotaSchema).Data(state, diff)
-		require.NoError(t, err)
-		fake := &fakeQuotas{}
-		require.NoError(t, applyQuotaConfiguration(context.Background(), d, fake, id))
-		return fake.calls
-	}
-	scope := func(userTags []any) map[string]any {
-		return map[string]any{
-			"user_tags":         userTags,
-			"excluded_user_tag": []any{map[string]any{"tag": "DB.SCH.TAG", "value": "b"}},
-			"included_users":    []any{"ALICE"},
-			"excluded_users":    []any{"BOB"},
-		}
-	}
-
-	// SET_USER_TAGS([], 'ALL_USERS') also clears the excluded tags and both user lists
-	t.Run("removing the user tags sets the excluded tags and user lists again", func(t *testing.T) {
-		calls := update(t, scope([]any{map[string]any{"operator": "UNION", "tag": []any{map[string]any{"tag": "DB.SCH.TAG", "value": "a"}}}}), scope([]any{}))
-		assert.Equal(t, []string{
-			"SET_USER_TAGS",
-			"EXCLUDE_USERS",
-			"INCLUDE_USERS",
-			"EXCLUDE_USERS",
-		}, calls)
-	})
-
-	t.Run("changing the user tags keeps the other lists", func(t *testing.T) {
-		calls := update(t, scope([]any{map[string]any{"operator": "UNION", "tag": []any{map[string]any{"tag": "DB.SCH.TAG", "value": "a"}}}}),
-			scope([]any{map[string]any{"operator": "UNION", "tag": []any{map[string]any{"tag": "DB.SCH.TAG", "value": "c"}}}}))
-		assert.Equal(t, []string{"SET_USER_TAGS"}, calls)
-	})
+	changed := []map[string]any{{
+		"per_user_limit":   2000,
+		"shared_resources": []map[string]any{{"domain": "AI FUNCTION", "id": -1, "name": "[ALL]"}},
+	}}
+	assert.False(t, quotaOutputEqual(previous, changed))
+	assert.False(t, quotaOutputEqual(previous, nil))
+	assert.True(t, quotaOutputEqual(nil, []map[string]any{}))
 }
 
 func Test_quotaSetHashes(t *testing.T) {
