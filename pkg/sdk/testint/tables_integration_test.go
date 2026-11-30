@@ -1625,6 +1625,25 @@ func TestInt_Table(t *testing.T) {
 			HasRely(true))
 	})
 
+	t.Run("alter constraint: a comment alone resets rely", func(t *testing.T) {
+		id := createTableWithColumns(t, "COLUMN_1")
+		addConstraint(t, id, *sdk.NewTableOutOfLineConstraintRequest().WithUniquePK(*sdk.NewTableOutOfLineUniquePKRequest().
+			WithName("PK_COLUMN_1").
+			WithPrimaryKey(true).
+			WithColumns([]sdk.Column{{Value: "COLUMN_1"}}).
+			WithRely(true)))
+
+		err := client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).
+			WithConstraintAction(*sdk.NewTableConstraintActionRequest().WithAlter(*sdk.NewTableConstraintAlterActionRequest().WithConstraintName("PK_COLUMN_1").WithComment("a comment"))))
+		require.NoError(t, err)
+
+		constraints, err := client.Tables.GetConstraints(ctx, id)
+		require.NoError(t, err)
+		require.Equal(t, []sdk.TableConstraint{
+			{Name: "PK_COLUMN_1", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"COLUMN_1"}, Rely: false, Comment: new("a comment")},
+		}, constraints)
+	})
+
 	t.Run("alter constraint: drop constraint with name", func(t *testing.T) {
 		id := createTableWithColumns(t, "COLUMN_1")
 		constraintName := "Out_Of_Line_Constraint"

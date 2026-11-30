@@ -640,6 +640,17 @@ func init() {
 			`ALTER TABLE %s ALTER CONSTRAINT "OUT_OF_LINE_CONSTRAINT" (COLUMN_3, COLUMN_4) NOT ENFORCED VALIDATE RELY`, id.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
+			"sql_Alter_alterConstraintComment",
+			func(opts *AlterTableOptions) {
+				opts.ConstraintAction = &TableConstraintAction{Alter: &TableConstraintAlterAction{
+					ConstraintName: new("OUT_OF_LINE_CONSTRAINT"),
+					Rely:           new(true),
+					Comment:        new("constraint comment"),
+				}}
+			},
+			`ALTER TABLE %s ALTER CONSTRAINT "OUT_OF_LINE_CONSTRAINT" RELY COMMENT 'constraint comment'`, id.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
 			"sql_Alter_dropConstraint",
 			func(opts *AlterTableOptions) {
 				opts.ConstraintAction = &TableConstraintAction{Drop: &TableConstraintDropAction{

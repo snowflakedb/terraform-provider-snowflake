@@ -1114,6 +1114,7 @@ func Test_queryStructFromObject_tableConstraintAction(t *testing.T) {
 		OptionalSQL("NOVALIDATE").
 		OptionalSQL("RELY").
 		OptionalSQL("NORELY").
+		OptionalTextAssignment("COMMENT", ParameterOptions().NoEquals().SingleQuotes()).
 		WithValidation(ExactlyOneValueSet, "ConstraintName", "PrimaryKey", "Unique", "ForeignKey")
 	drop := NewQueryStruct("TableConstraintDropAction").
 		OptionalAssignmentWithFieldName("CONSTRAINT", "*string", ParameterOptions().DoubleQuotes().NoEquals(), "ConstraintName").

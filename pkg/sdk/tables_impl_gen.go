@@ -407,6 +407,7 @@ func (r *AlterTableRequest) toOpts() *AlterTableOptions {
 				Novalidate:     r.ConstraintAction.Alter.Novalidate,
 				Rely:           r.ConstraintAction.Alter.Rely,
 				Norely:         r.ConstraintAction.Alter.Norely,
+				Comment:        r.ConstraintAction.Alter.Comment,
 			}
 		}
 		if r.ConstraintAction.Drop != nil {

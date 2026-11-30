@@ -381,6 +381,7 @@ type TableConstraintAlterActionRequest struct {
 	Novalidate     *bool
 	Rely           *bool
 	Norely         *bool
+	Comment        *string
 }
 
 type TableConstraintDropActionRequest struct {

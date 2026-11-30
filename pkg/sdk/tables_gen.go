@@ -443,6 +443,7 @@ type TableConstraintAlterAction struct {
 	Novalidate     *bool    `ddl:"keyword" sql:"NOVALIDATE"`
 	Rely           *bool    `ddl:"keyword" sql:"RELY"`
 	Norely         *bool    `ddl:"keyword" sql:"NORELY"`
+	Comment        *string  `ddl:"parameter,single_quotes,no_equals" sql:"COMMENT"`
 }
 
 type TableConstraintDropAction struct {
