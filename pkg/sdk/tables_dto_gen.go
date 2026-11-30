@@ -374,7 +374,7 @@ type TableConstraintAlterActionRequest struct {
 	PrimaryKey     *bool
 	Unique         *bool
 	ForeignKey     *bool
-	Columns        []string
+	Columns        []Column
 	Enforced       *bool
 	NotEnforced    *bool
 	Validate       *bool
@@ -389,7 +389,7 @@ type TableConstraintDropActionRequest struct {
 	PrimaryKey     *bool
 	Unique         *bool
 	ForeignKey     *bool
-	Columns        []string
+	Columns        []Column
 	Cascade        *bool
 	Restrict       *bool
 }

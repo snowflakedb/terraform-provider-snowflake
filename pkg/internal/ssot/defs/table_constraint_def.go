@@ -1,6 +1,10 @@
 package defs
 
-import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
+import (
+	"slices"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
+)
 
 // MatchType is the MATCH clause of a foreign key.
 var MatchType = ssot.NewEnum("MatchType", "MatchTypes", "FULL", "SIMPLE", "PARTIAL")
@@ -228,4 +232,33 @@ var TableOutOfLineConstraint = ssot.Attribute{
 		TableOutOfLineFK,
 		TableOutOfLineCH,
 	},
+}
+
+// The fields below are the Terraform blocks of the table-level constraints. Snowflake keeps only rely and comment on a
+// constraint of a standard table, so the blocks have no other property.
+
+func tableConstraintFields(columnsDescription string, fields ...ssot.Attribute) []ssot.Attribute {
+	return slices.Concat(
+		[]ssot.Attribute{
+			{Name: "name", Type: ssot.AttrString, Description: "Name of the constraint."},
+			{Name: "columns", Type: ssot.AttrList, Required: true, Description: columnsDescription, Elem: &ssot.Attribute{Type: ssot.AttrString}},
+		},
+		fields,
+		[]ssot.Attribute{
+			{Name: "rely", Type: ssot.AttrBool, Description: "Whether the optimizer relies on the constraint (`RELY`) or not (`NORELY`) during query rewrite. Set it to `true` only if the data complies with the constraint."},
+			{Name: "comment", Type: ssot.AttrString, Description: "Constraint comment."},
+		},
+	)
+}
+
+func tableUniqueOrPKConstraintFields() []ssot.Attribute {
+	return tableConstraintFields("The column(s) the constraint applies to.")
+}
+
+func tableForeignKeyConstraintFields() []ssot.Attribute {
+	return tableConstraintFields(
+		"The local column(s) the foreign key is defined on.",
+		ssot.Attribute{Name: "table_name", Type: ssot.AttrIdentifier, IdentifierType: "SchemaObjectIdentifier", Required: true, Description: "The table that the foreign key references."},
+		ssot.Attribute{Name: "ref_columns", Type: ssot.AttrList, Required: true, Description: "The column(s) in the referenced table that the foreign key references.", Elem: &ssot.Attribute{Type: ssot.AttrString}},
+	)
 }

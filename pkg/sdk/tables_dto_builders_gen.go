@@ -1279,7 +1279,7 @@ func (s *TableConstraintAlterActionRequest) WithForeignKey(foreignKey bool) *Tab
 	return s
 }
 
-func (s *TableConstraintAlterActionRequest) WithColumns(columns []string) *TableConstraintAlterActionRequest {
+func (s *TableConstraintAlterActionRequest) WithColumns(columns []Column) *TableConstraintAlterActionRequest {
 	s.Columns = columns
 	return s
 }
@@ -1344,7 +1344,7 @@ func (s *TableConstraintDropActionRequest) WithForeignKey(foreignKey bool) *Tabl
 	return s
 }
 
-func (s *TableConstraintDropActionRequest) WithColumns(columns []string) *TableConstraintDropActionRequest {
+func (s *TableConstraintDropActionRequest) WithColumns(columns []Column) *TableConstraintDropActionRequest {
 	s.Columns = columns
 	return s
 }

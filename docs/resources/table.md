@@ -29,6 +29,45 @@ resource "snowflake_table" "basic" {
   }
 }
 
+# With constraints - Snowflake makes the primary key columns NOT NULL, so they are set to not_null.
+resource "snowflake_table" "constraints" {
+  database = "DATABASE"
+  schema   = "SCHEMA"
+  name     = "ORDERS"
+
+  column {
+    name     = "id"
+    type     = "NUMBER(38,0)"
+    not_null = true
+  }
+  column {
+    name = "code"
+    type = "VARCHAR(16)"
+  }
+  column {
+    name = "customer_id"
+    type = "NUMBER(38,0)"
+  }
+
+  primary_key_constraint {
+    name    = "PK_ORDERS"
+    columns = ["id"]
+    rely    = true
+    comment = "The primary key."
+  }
+
+  unique_constraint {
+    columns = ["code"]
+  }
+
+  foreign_key_constraint {
+    name        = "FK_ORDERS_CUSTOMERS"
+    columns     = ["customer_id"]
+    table_name  = "DATABASE.SCHEMA.CUSTOMERS"
+    ref_columns = ["id"]
+  }
+}
+
 # Complete - every configurable field set. column.default and column.identity are
 # mutually exclusive. column.default.expression is a raw SQL expression, so string
 # literals keep their quotes and a sequence is referenced with NEXTVAL. An empty
@@ -165,13 +204,16 @@ resource "snowflake_sequence" "sequence" {
 - `default_ddl_collation` (String) Specifies a default collation specification for all schemas and tables added to the database. It can be overridden on schema or table level. For more information, see [collation specification](https://docs.snowflake.com/en/sql-reference/collation#label-collation-specification). For more information, check [DEFAULT_DDL_COLLATION docs](https://docs.snowflake.com/en/sql-reference/parameters#default-ddl-collation).
 - `enable_schema_evolution` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Specifies whether to enable automatic table schema changes from data loaded into the table from source files, including semi-structured files. For more information, see [Table schema evolution](https://docs.snowflake.com/en/user-guide/data-load-schema-evolution). Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
 - `error_logging` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Specifies whether to turn on DML error logging for the table. If the `ERROR_LOGGING` session parameter is set to `TRUE`, DML error logging is not turned on, regardless of whether it is turned on for specific tables. Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
+- `foreign_key_constraint` (Block List) Defines table-level FOREIGN KEY constraints. (see [below for nested schema](#nestedblock--foreign_key_constraint))
 - `is_transient` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Specifies a transient table. Transient tables participate in time travel to a limited degree, but they do not have a Fail-safe period, so they do not incur additional storage costs once they leave Time Travel. Changing this value recreates the table. Temporary and volatile tables are not supported by the resource. Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
 - `join_policy` (Block List, Max: 1) Specifies the join policy to set on a table. (see [below for nested schema](#nestedblock--join_policy))
 - `max_data_extension_time_in_days` (Number) Object parameter that specifies the maximum number of days for which Snowflake can extend the data retention period for tables in the database to prevent streams on the tables from becoming stale. For more information, check [MAX_DATA_EXTENSION_TIME_IN_DAYS docs](https://docs.snowflake.com/en/sql-reference/parameters#max-data-extension-time-in-days).
 - `primary_key` (Block List, Max: 1, Deprecated) Definitions of primary key constraint to create on table (see [below for nested schema](#nestedblock--primary_key))
+- `primary_key_constraint` (Block List, Max: 1) Defines a table-level PRIMARY KEY constraint. Snowflake makes the key columns NOT NULL, so set `not_null = true` on them to avoid a diff. (see [below for nested schema](#nestedblock--primary_key_constraint))
 - `row_access_policy` (Block List, Max: 1) Specifies the row access policy to set on a table. (see [below for nested schema](#nestedblock--row_access_policy))
 - `row_timestamp` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Specifies whether to enable row timestamps on the table. You must use a role with the OWNERSHIP privilege on the table. **Note:** setting it to `false` permanently deletes all stored `METADATA$ROW_LAST_COMMIT_TIME` values. Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
+- `unique_constraint` (Block List) Defines table-level UNIQUE constraints. (see [below for nested schema](#nestedblock--unique_constraint))
 
 ### Read-Only
 
@@ -251,6 +293,22 @@ Optional:
 - `entity_key` (Set of String) Defines which columns uniquely identify an entity within the table.
 
 
+<a id="nestedblock--foreign_key_constraint"></a>
+### Nested Schema for `foreign_key_constraint`
+
+Required:
+
+- `columns` (List of String) The local column(s) the foreign key is defined on.
+- `ref_columns` (List of String) The column(s) in the referenced table that the foreign key references.
+- `table_name` (String) The table that the foreign key references.
+
+Optional:
+
+- `comment` (String) Constraint comment.
+- `name` (String) Name of the constraint.
+- `rely` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Whether the optimizer relies on the constraint (`RELY`) or not (`NORELY`) during query rewrite. Set it to `true` only if the data complies with the constraint. Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
+
+
 <a id="nestedblock--join_policy"></a>
 ### Nested Schema for `join_policy`
 
@@ -275,6 +333,20 @@ Optional:
 - `name` (String) Name of constraint
 
 
+<a id="nestedblock--primary_key_constraint"></a>
+### Nested Schema for `primary_key_constraint`
+
+Required:
+
+- `columns` (List of String) The column(s) the constraint applies to.
+
+Optional:
+
+- `comment` (String) Constraint comment.
+- `name` (String) Name of the constraint.
+- `rely` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Whether the optimizer relies on the constraint (`RELY`) or not (`NORELY`) during query rewrite. Set it to `true` only if the data complies with the constraint. Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
+
+
 <a id="nestedblock--row_access_policy"></a>
 ### Nested Schema for `row_access_policy`
 
@@ -293,6 +365,20 @@ Optional:
 - `delete` (String)
 - `read` (String)
 - `update` (String)
+
+
+<a id="nestedblock--unique_constraint"></a>
+### Nested Schema for `unique_constraint`
+
+Required:
+
+- `columns` (List of String) The column(s) the constraint applies to.
+
+Optional:
+
+- `comment` (String) Constraint comment.
+- `name` (String) Name of the constraint.
+- `rely` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Whether the optimizer relies on the constraint (`RELY`) or not (`NORELY`) during query rewrite. Set it to `true` only if the data complies with the constraint. Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
 
 
 <a id="nestedatt--describe_output"></a>

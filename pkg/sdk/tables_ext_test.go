@@ -631,13 +631,13 @@ func init() {
 			func(opts *AlterTableOptions) {
 				opts.ConstraintAction = &TableConstraintAction{Alter: &TableConstraintAlterAction{
 					ConstraintName: new("OUT_OF_LINE_CONSTRAINT"),
-					Columns:        []string{"COLUMN_3", "COLUMN_4"},
+					Columns:        []Column{{Value: "COLUMN_3"}, {Value: "COLUMN_4"}},
 					NotEnforced:    new(true),
 					Validate:       new(true),
 					Rely:           new(true),
 				}}
 			},
-			`ALTER TABLE %s ALTER CONSTRAINT "OUT_OF_LINE_CONSTRAINT" (COLUMN_3, COLUMN_4) NOT ENFORCED VALIDATE RELY`, id.FullyQualifiedName(),
+			`ALTER TABLE %s ALTER CONSTRAINT "OUT_OF_LINE_CONSTRAINT" ("COLUMN_3", "COLUMN_4") NOT ENFORCED VALIDATE RELY`, id.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
 			"sql_Alter_alterConstraintComment",
@@ -655,11 +655,11 @@ func init() {
 			func(opts *AlterTableOptions) {
 				opts.ConstraintAction = &TableConstraintAction{Drop: &TableConstraintDropAction{
 					ConstraintName: new("OUT_OF_LINE_CONSTRAINT"),
-					Columns:        []string{"COLUMN_3", "COLUMN_4"},
+					Columns:        []Column{{Value: "COLUMN_3"}, {Value: "COLUMN_4"}},
 					Cascade:        new(true),
 				}}
 			},
-			`ALTER TABLE %s DROP CONSTRAINT "OUT_OF_LINE_CONSTRAINT" (COLUMN_3, COLUMN_4) CASCADE`, id.FullyQualifiedName(),
+			`ALTER TABLE %s DROP CONSTRAINT "OUT_OF_LINE_CONSTRAINT" ("COLUMN_3", "COLUMN_4") CASCADE`, id.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
 			case_Tables_sql_Alter_ExternalTableAction,

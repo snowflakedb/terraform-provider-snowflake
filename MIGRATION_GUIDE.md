@@ -494,6 +494,44 @@ Previously, Read skipped virtual columns, so a virtual column created outside of
 
 Reference: [#2418](https://github.com/snowflakedb/terraform-provider-snowflake/issues/2418).
 
+#### Table-level constraint blocks
+
+We have added the `primary_key_constraint`, `unique_constraint`, and `foreign_key_constraint` blocks to [`snowflake_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table). Each block has `name`, `columns`, `rely`, and `comment`, and a foreign key also has `table_name` and `ref_columns`.
+
+```terraform
+resource "snowflake_table" "orders" {
+  database = "DATABASE"
+  schema   = "SCHEMA"
+  name     = "ORDERS"
+
+  column {
+    name     = "ID"
+    type     = "NUMBER(38,0)"
+    not_null = true
+  }
+  column {
+    name = "CUSTOMER_ID"
+    type = "NUMBER(38,0)"
+  }
+
+  primary_key_constraint {
+    name    = "PK_ORDERS"
+    columns = ["ID"]
+  }
+  foreign_key_constraint {
+    columns     = ["CUSTOMER_ID"]
+    table_name  = snowflake_table.customers.fully_qualified_name
+    ref_columns = ["ID"]
+  }
+}
+```
+
+Changing a block does not recreate the table.
+
+Other constraint properties, such as `ENFORCED` or `DEFERRABLE`, are not supported, because Snowflake ignores them on standard tables. CHECK constraints are not supported.
+
+Snowflake makes the columns of a primary key `NOT NULL`, so set `not_null = true` on them to avoid a diff. `primary_key` and `primary_key_constraint` cannot be set together.
+
 ### *(breaking change)* `snowflake_failover_group` reworked
 
 [`snowflake_failover_group`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/failover_group) is a preview resource and has been reworked to match the new [replication group](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/replication_group) resources. It manages a [failover group](https://docs.snowflake.com/en/sql-reference/sql/create-failover-group) in the source account only. A replica in a target account is managed by the new preview resource [`snowflake_failover_group_secondary`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/failover_group_secondary).

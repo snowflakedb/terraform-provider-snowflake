@@ -32,6 +32,8 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 //   - column.as: suppresses the normalization DESCRIBE TABLE applies to virtual column expressions.
 //   - column.identity start_num and step_num: Default 1.
 //   - primary_key: Deprecated.
+//   - primary_key_constraint, unique_constraint, and foreign_key_constraint: name rejects an empty value, and
+//     foreign_key_constraint.table_name validates the identifier.
 //
 // column.default.expression is the raw SQL expression, like in snowflake_iceberg_table. It is sent as DEFAULT
 // unchanged and read back as DESCRIBE TABLE returns it, so string literals keep their quotes.
@@ -45,6 +47,9 @@ var TableAttrs = struct {
 	Column                     ssot.Attribute
 	Comment                    ssot.Attribute
 	PrimaryKey                 ssot.Attribute
+	PrimaryKeyConstraint       ssot.Attribute
+	UniqueConstraint           ssot.Attribute
+	ForeignKeyConstraint       ssot.Attribute
 	DataRetentionTimeInDays    ssot.Attribute
 	ChangeTracking             ssot.Attribute
 	IsTransient                ssot.Attribute
@@ -182,6 +187,29 @@ var TableAttrs = struct {
 		Type:         ssot.AttrString,
 		OptionalInDb: true,
 		Description:  "Specifies a comment for the table.",
+	},
+	// The three constraint blocks are table-level constraints. CREATE TABLE writes them inside the column list, so
+	// NewCreateRequestExt builds them, and AfterAlter renames, alters, drops, and adds them in place.
+	PrimaryKeyConstraint: ssot.Attribute{
+		Name:        "primary_key_constraint",
+		SkipCreate:  true,
+		Type:        ssot.AttrObject,
+		Description: "Defines a table-level PRIMARY KEY constraint. Snowflake makes the key columns NOT NULL, so set `not_null = true` on them to avoid a diff.",
+		Children:    tableUniqueOrPKConstraintFields(),
+	},
+	UniqueConstraint: ssot.Attribute{
+		Name:        "unique_constraint",
+		SkipCreate:  true,
+		Type:        ssot.AttrList,
+		Description: "Defines table-level UNIQUE constraints.",
+		Elem:        ssot.ObjectElem(tableUniqueOrPKConstraintFields()),
+	},
+	ForeignKeyConstraint: ssot.Attribute{
+		Name:        "foreign_key_constraint",
+		SkipCreate:  true,
+		Type:        ssot.AttrList,
+		Description: "Defines table-level FOREIGN KEY constraints.",
+		Elem:        ssot.ObjectElem(tableForeignKeyConstraintFields()),
 	},
 	PrimaryKey: ssot.Attribute{
 		Name:        "primary_key",
@@ -596,7 +624,7 @@ var TableConstraintAlterAction = ssot.Attribute{
 		{Name: "primary_key", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword(ssot.Sql("PRIMARY KEY"))},
 		{Name: "unique", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 		{Name: "foreign_key", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword(ssot.Sql("FOREIGN KEY"))},
-		{Name: "columns", Type: ssot.AttrString, SqlOnly: true, CreateSql: ssot.PredefinedType("[]string", ssot.NoEquals(), ssot.Parentheses(), ssot.FieldName("Columns"))},
+		{Name: "columns", Type: ssot.AttrString, SqlOnly: true, CreateSql: ssot.PredefinedType("[]Column", ssot.NoEquals(), ssot.Parentheses(), ssot.FieldName("Columns"))},
 		{Name: "enforced", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 		{Name: "not_enforced", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword(ssot.Sql("NOT ENFORCED"))},
 		{Name: "validate", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
@@ -621,7 +649,7 @@ var TableConstraintDropAction = ssot.Attribute{
 		{Name: "primary_key", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword(ssot.Sql("PRIMARY KEY"))},
 		{Name: "unique", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 		{Name: "foreign_key", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword(ssot.Sql("FOREIGN KEY"))},
-		{Name: "columns", Type: ssot.AttrString, SqlOnly: true, CreateSql: ssot.PredefinedType("[]string", ssot.NoEquals(), ssot.Parentheses(), ssot.FieldName("Columns"))},
+		{Name: "columns", Type: ssot.AttrString, SqlOnly: true, CreateSql: ssot.PredefinedType("[]Column", ssot.NoEquals(), ssot.Parentheses(), ssot.FieldName("Columns"))},
 		{Name: "cascade", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 		{Name: "restrict", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 	},
@@ -1067,6 +1095,9 @@ var Table = ssot.Object{
 		TableAttrs.Column,
 		TableAttrs.Comment,
 		TableAttrs.PrimaryKey,
+		TableAttrs.PrimaryKeyConstraint,
+		TableAttrs.UniqueConstraint,
+		TableAttrs.ForeignKeyConstraint,
 		TableAttrs.ChangeTracking,
 		TableAttrs.IsTransient,
 		TableAttrs.EnableSchemaEvolution,

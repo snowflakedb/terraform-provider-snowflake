@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 )
 
 // tableAttributesModificationExt restores schema chrome the generator does not emit.
@@ -41,11 +42,17 @@ func tableAttributesModificationExt(s map[string]*schema.Schema) map[string]*sch
 	identity["step_num"].Default = 1
 	identity["order"].DiffSuppressFunc = SuppressBooleanStringDefaultAgainstKnownValue
 
-	s["primary_key"].Deprecated = "Use snowflake_table_constraint instead"
+	s["primary_key"].Deprecated = "Use primary_key_constraint instead"
+	s["primary_key"].ConflictsWith = []string{tablePrimaryKeyConstraintKey}
+	s[tablePrimaryKeyConstraintKey].ConflictsWith = []string{"primary_key"}
 
 	// Identifier validation is not generated for nested-block fields (identifierSchemaType skips InBlock).
 	for _, key := range []string{"row_access_policy", "aggregation_policy", "join_policy"} {
 		s[key].Elem.(*schema.Resource).Schema["policy_name"].ValidateDiagFunc = IsValidIdentifier[sdk.SchemaObjectIdentifier]()
+	}
+	s[tableForeignKeyConstraintKey].Elem.(*schema.Resource).Schema["table_name"].ValidateDiagFunc = IsValidIdentifier[sdk.SchemaObjectIdentifier]()
+	for _, key := range []string{tablePrimaryKeyConstraintKey, tableUniqueConstraintKey, tableForeignKeyConstraintKey} {
+		s[key].Elem.(*schema.Resource).Schema["name"].ValidateFunc = validation.StringIsNotEmpty
 	}
 
 	return s

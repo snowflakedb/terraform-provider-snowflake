@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"slices"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
@@ -42,7 +44,15 @@ func tableNewCreateRequestExt(d *schema.ResourceData, id sdk.SchemaObjectIdentif
 	if err != nil {
 		return nil, err
 	}
-	request := sdk.NewCreateTableRequest(id, *sdk.NewCreateTableColumnsAndConstraintsRequest().WithColumns(tableColumnRequests))
+	columnsAndConstraints := sdk.NewCreateTableColumnsAndConstraintsRequest().WithColumns(tableColumnRequests)
+	constraints, err := tableConstraintRequests(d)
+	if err != nil {
+		return nil, err
+	}
+	if len(constraints) > 0 {
+		columnsAndConstraints.WithOutOfLineConstraint(constraints)
+	}
+	request := sdk.NewCreateTableRequest(id, *columnsAndConstraints)
 	// is_transient is not sent by generated ApplyCreateOptionals: TRANSIENT is the table kind of the CREATE statement.
 	if err := booleanStringAttributeCreateBuilder(d, "is_transient", func(isTransient bool) *sdk.CreateTableRequest {
 		if isTransient {
@@ -130,13 +140,23 @@ func tableAfterAlterExt(ctx context.Context, d *schema.ResourceData, meta any, i
 	if diags := tableAfterAlterClusterByExt(ctx, d, meta, id); diags != nil {
 		return diags
 	}
+	client := meta.(*provider.Context).Client
+	constraintsBefore, constraintsAfter, err := tableConstraintUpdate(d)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+	if diags := runTableConstraintActions(ctx, client, id, constraintsBefore); diags != nil {
+		return diags
+	}
 	if diags := tableAfterAlterColumnsExt(ctx, d, meta, id); diags != nil {
+		return diags
+	}
+	if diags := runTableConstraintActions(ctx, client, id, constraintsAfter); diags != nil {
 		return diags
 	}
 	if diags := tableAfterAlterPrimaryKeyExt(ctx, d, meta, id); diags != nil {
 		return diags
 	}
-	client := meta.(*provider.Context).Client
 	if d.HasChange("row_access_policy") {
 		addReq, dropReq, err := rowAccessPolicyUpdateRequests(d)
 		if err != nil {
@@ -859,4 +879,136 @@ func toColumnIdentityConfig(td sdk.TableColumnDetails) map[string]any {
 		"step_num":  identity.Increment,
 		"order":     order,
 	}
+}
+
+// =============================================================================
+// Constraint blocks
+// =============================================================================
+
+// The primary_key_constraint, unique_constraint, and foreign_key_constraint blocks are in table_primary_key_constraint.go,
+// table_unique_constraint.go, and table_foreign_key_constraint.go. Snowflake keeps the other constraint properties on a
+// standard table only for compatibility with other databases, and a value other than its default leaves the constraint
+// out, so the blocks have only name, columns, rely, and comment, and the references of a foreign key. The functions
+// below call the three blocks, and read the fields that they share.
+
+// tableConstraintRequests returns the constraints of every block, for CREATE TABLE.
+func tableConstraintRequests(d *schema.ResourceData) ([]sdk.TableOutOfLineConstraintRequest, error) {
+	primaryKeys, err := primaryKeyConstraintCreateRequests(d)
+	if err != nil {
+		return nil, err
+	}
+	uniqueKeys, err := uniqueConstraintCreateRequests(d)
+	if err != nil {
+		return nil, err
+	}
+	foreignKeys, err := foreignKeyConstraintCreateRequests(d)
+	if err != nil {
+		return nil, err
+	}
+	return slices.Concat(primaryKeys, uniqueKeys, foreignKeys), nil
+}
+
+// tableConstraintUpdate returns the constraint changes of every block, before and after the column changes.
+func tableConstraintUpdate(d *schema.ResourceData) (before, after []sdk.TableConstraintActionRequest, err error) {
+	for _, blockActions := range []func(*schema.ResourceData) ([]sdk.TableConstraintActionRequest, []sdk.TableConstraintActionRequest, error){
+		primaryKeyConstraintUpdateActions,
+		uniqueConstraintUpdateActions,
+		foreignKeyConstraintUpdateActions,
+	} {
+		blockBefore, blockAfter, err := blockActions(d)
+		if err != nil {
+			return nil, nil, err
+		}
+		before, after = append(before, blockBefore...), append(after, blockAfter...)
+	}
+	return before, after, nil
+}
+
+func runTableConstraintActions(ctx context.Context, client *sdk.Client, id sdk.SchemaObjectIdentifier, actions []sdk.TableConstraintActionRequest) diag.Diagnostics {
+	for _, action := range actions {
+		if err := client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).WithConstraintAction(action)); err != nil {
+			return diag.FromErr(fmt.Errorf("error changing a constraint on %v: %w", id.FullyQualifiedName(), err))
+		}
+	}
+	return nil
+}
+
+func constraintName(element map[string]any) *string {
+	if name := element["name"].(string); name != "" {
+		return &name
+	}
+	return nil
+}
+
+func constraintColumns(element map[string]any) []string {
+	return expandStringList(element["columns"].([]any))
+}
+
+func constraintComment(element map[string]any) *string {
+	if comment := element["comment"].(string); comment != "" {
+		return &comment
+	}
+	return nil
+}
+
+// constraintRely maps the rely boolean string to RELY or NORELY. An unset rely sends neither.
+func constraintRely(element map[string]any) (rely, norely *bool, err error) {
+	value := element["rely"].(string)
+	if value == BooleanDefault {
+		return nil, nil, nil
+	}
+	parsed, err := booleanStringToBool(value)
+	if err != nil {
+		return nil, nil, err
+	}
+	if parsed {
+		return new(true), nil, nil
+	}
+	return nil, new(true), nil
+}
+
+// canAlterConstraint tells whether RENAME CONSTRAINT and ALTER CONSTRAINT can change the old element into the new one
+// when their definition stays the same: both are named, and the comment is not removed, because ALTER CONSTRAINT cannot
+// remove it.
+func canAlterConstraint(oldElement, newElement map[string]any) bool {
+	return constraintName(oldElement) != nil &&
+		constraintName(newElement) != nil &&
+		(constraintComment(newElement) != nil || constraintComment(oldElement) == nil)
+}
+
+// constraintAlterActions renames the constraint when its name changes, and alters it when its rely or comment changes.
+// ALTER CONSTRAINT resets a property that it does not set, so RELY or NORELY is always sent.
+func constraintAlterActions(oldElement, newElement map[string]any) []sdk.TableConstraintActionRequest {
+	var actions []sdk.TableConstraintActionRequest
+	oldName, newName := *constraintName(oldElement), *constraintName(newElement)
+	if oldName != newName {
+		actions = append(actions, *sdk.NewTableConstraintActionRequest().WithRename(*sdk.NewTableConstraintRenameActionRequest(oldName, newName)))
+	}
+	if oldElement["rely"] != newElement["rely"] || oldElement["comment"] != newElement["comment"] {
+		alter := sdk.NewTableConstraintAlterActionRequest().WithConstraintName(newName)
+		if newElement["rely"] == BooleanTrue {
+			alter.WithRely(true)
+		} else {
+			alter.WithNorely(true)
+		}
+		alter.Comment = constraintComment(newElement)
+		actions = append(actions, *sdk.NewTableConstraintActionRequest().WithAlter(*alter))
+	}
+	return actions
+}
+
+// changedConstraintElements returns the old elements that the new ones do not have, and the new elements that the old
+// ones do not have.
+func changedConstraintElements(oldElements, newElements []any) (removed, added []map[string]any) {
+	removed = collections.Filter(constraintElements(oldElements), func(element map[string]any) bool { return !containsConstraintElement(newElements, element) })
+	added = collections.Filter(constraintElements(newElements), func(element map[string]any) bool { return !containsConstraintElement(oldElements, element) })
+	return removed, added
+}
+
+func constraintElements(elements []any) []map[string]any {
+	return collections.Map(elements, func(element any) map[string]any { return element.(map[string]any) })
+}
+
+func containsConstraintElement(elements []any, element map[string]any) bool {
+	return slices.ContainsFunc(elements, func(e any) bool { return reflect.DeepEqual(e, element) })
 }
