@@ -90,6 +90,15 @@ func (q *QuotaShowOutputAssert) HasOwnerRoleType(expected string) *QuotaShowOutp
 	return q
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (q *QuotaShowOutputAssert) HasCreatedOnNotEmpty() *QuotaShowOutputAssert {
+	q.ValuePresent("created_on")
+	return q
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

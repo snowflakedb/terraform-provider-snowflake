@@ -136,7 +136,6 @@ var (
 		sdk.CatalogIntegrationOpenCatalogRestConfigDetails{},
 		sdk.ExternalVolumeStorageLocationDetails{},
 		sdk.PolicyReference{},
-		sdk.Quota{},
 		sdk.QuotaConfig{},
 		sdk.QuotaCustomAction{},
 		sdk.QuotaCycleStartAction{},
