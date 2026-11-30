@@ -9,6 +9,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -25,7 +26,7 @@ func DataMovementRule() *tfschema.Resource {
 		CreateContext: dataMovementRuleCreateExt,
 		ReadContext:   dataMovementRuleReadExt,
 		UpdateContext: dataMovementRuleUpdateExt,
-		DeleteContext: TrackingDeleteWrapper(resources.DataMovementRule, DeleteDataMovementRule),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.DataMovementRuleResource), TrackingDeleteWrapper(resources.DataMovementRule, DeleteDataMovementRule)),
 		Importer:      dataMovementRuleImporterExt,
 
 		CustomizeDiff: dataMovementRuleCustomizeDiff,
