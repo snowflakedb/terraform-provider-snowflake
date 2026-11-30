@@ -127,6 +127,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.ImageRepositories().Schema,
 	},
 	{
+		name:   "JoinPolicies",
+		schema: datasources.JoinPolicies().Schema,
+	},
+	{
 		name:   "Listings",
 		schema: datasources.Listings().Schema,
 	},
