@@ -72,6 +72,7 @@ const (
 	ObjectTypeColumn                 ObjectType = "COLUMN"
 	ObjectTypeIcebergTable           ObjectType = "ICEBERG TABLE"
 	ObjectTypeJoinPolicy             ObjectType = "JOIN POLICY"
+	ObjectTypeDcmProject             ObjectType = "DCM PROJECT"
 	ObjectTypeExternalVolume         ObjectType = "EXTERNAL VOLUME"
 	ObjectTypeNetworkRule            ObjectType = "NETWORK RULE"
 	ObjectTypeNotebook               ObjectType = "NOTEBOOK"
@@ -199,6 +200,7 @@ var allObjectTypes = []ObjectType{
 	ObjectTypeIcebergTable,
 	ObjectTypeIcebergTableColumn,
 	ObjectTypeJoinPolicy,
+	ObjectTypeDcmProject,
 	ObjectTypeExternalVolume,
 	ObjectTypeNetworkRule,
 	ObjectTypeNotebook,
@@ -324,6 +326,7 @@ func objectTypeSingularToPluralMap() map[ObjectType]PluralObjectType {
 		ObjectTypeOnlineFeatureTable:          PluralObjectTypeOnlineFeatureTables,
 		ObjectTypeIcebergTable:                PluralObjectTypeIcebergTables,
 		ObjectTypeJoinPolicy:                  PluralObjectTypeJoinPolicies,
+		ObjectTypeDcmProject:                  PluralObjectTypeDcmProjects,
 		ObjectTypeExternalVolume:              PluralObjectTypeExternalVolumes,
 		ObjectTypeNetworkRule:                 PluralObjectTypeNetworkRules,
 		ObjectTypeNotebook:                    PluralObjectTypeNotebooks,
@@ -463,6 +466,7 @@ const (
 	PluralObjectTypeOnlineFeatureTables          PluralObjectType = "ONLINE FEATURE TABLES"
 	PluralObjectTypeIcebergTables                PluralObjectType = "ICEBERG TABLES"
 	PluralObjectTypeJoinPolicies                 PluralObjectType = "JOIN POLICIES"
+	PluralObjectTypeDcmProjects                  PluralObjectType = "DCM PROJECTS"
 	PluralObjectTypeExternalVolumes              PluralObjectType = "EXTERNAL VOLUMES"
 	PluralObjectTypeNetworkRules                 PluralObjectType = "NETWORK RULES"
 	PluralObjectTypeNotebooks                    PluralObjectType = "NOTEBOOKS"

@@ -2387,6 +2387,30 @@ func ToPipeParameter(s string) (PipeParameter, error) {
 	}
 }
 
+type DcmProjectParameter string
+
+const (
+	DcmProjectParameterLogEventLevel DcmProjectParameter = "LOG_EVENT_LEVEL"
+	DcmProjectParameterLogLevel      DcmProjectParameter = "LOG_LEVEL"
+)
+
+var AllDcmProjectParameters = []DcmProjectParameter{
+	DcmProjectParameterLogEventLevel,
+	DcmProjectParameterLogLevel,
+}
+
+func ToDcmProjectParameter(s string) (DcmProjectParameter, error) {
+	s = strings.ToUpper(s)
+	switch s {
+	case string(DcmProjectParameterLogEventLevel):
+		return DcmProjectParameterLogEventLevel, nil
+	case string(DcmProjectParameterLogLevel):
+		return DcmProjectParameterLogLevel, nil
+	default:
+		return "", fmt.Errorf("invalid dcm project parameter: %s", s)
+	}
+}
+
 type TableParameter string
 
 const (
