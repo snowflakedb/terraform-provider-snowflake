@@ -13,6 +13,10 @@ description: |-
 
 {{ .Description | trimspace }}
 
+~> **Note** `with_grant_option` can only be set to `true` when the grantee is a role (`parent_role_name`). Snowflake revokes with `RESTRICT`, so destroying the grant or setting `with_grant_option` to `false` fails while the parent role has granted the role onward using the grant option. Revoke those dependent grants first. The error from Snowflake is returned unchanged and the state is not changed.
+
+-> **Note** To read `with_grant_option`, the provider runs `SHOW GRANTS TO ROLE <parent_role_name>` in addition to `SHOW GRANTS OF ROLE <role_name>` for every grant to a role, because `SHOW GRANTS OF ROLE` does not return the grant option.
+
 {{ if .HasExample -}}
 ## Example Usage
 

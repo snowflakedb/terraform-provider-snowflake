@@ -157,6 +157,14 @@ func (c *RoleClient) GrantRoleToRoleAsRole(t *testing.T, id sdk.AccountObjectIde
 	require.NoError(t, c.client().Grant(ctx, sdk.NewGrantRoleRequest(id, *sdk.NewGrantRoleToRequest().WithRole(roleId))))
 }
 
+func (c *RoleClient) RevokeRoleFromRole(t *testing.T, id sdk.AccountObjectIdentifier, roleId sdk.AccountObjectIdentifier) {
+	t.Helper()
+	ctx := context.Background()
+
+	err := c.client().Revoke(ctx, sdk.NewRevokeRoleRequest(id, *sdk.NewRevokeRoleFromRequest().WithRole(roleId)))
+	require.NoError(t, err)
+}
+
 func (c *RoleClient) Alter(t *testing.T, req *sdk.AlterRoleRequest) {
 	t.Helper()
 	ctx := context.Background()

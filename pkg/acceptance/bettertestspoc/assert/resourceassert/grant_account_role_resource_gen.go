@@ -47,6 +47,11 @@ func (g *GrantAccountRoleResourceAssert) HasUserName(expected string) *GrantAcco
 	return g
 }
 
+func (g *GrantAccountRoleResourceAssert) HasWithGrantOption(expected bool) *GrantAccountRoleResourceAssert {
+	g.BoolValueSet("with_grant_option", expected)
+	return g
+}
+
 ///////////////////////////////////
 // Attribute value string checks //
 ///////////////////////////////////
@@ -63,6 +68,11 @@ func (g *GrantAccountRoleResourceAssert) HasRoleNameString(expected string) *Gra
 
 func (g *GrantAccountRoleResourceAssert) HasUserNameString(expected string) *GrantAccountRoleResourceAssert {
 	g.ValueSet("user_name", expected)
+	return g
+}
+
+func (g *GrantAccountRoleResourceAssert) HasWithGrantOptionString(expected string) *GrantAccountRoleResourceAssert {
+	g.ValueSet("with_grant_option", expected)
 	return g
 }
 
@@ -85,6 +95,11 @@ func (g *GrantAccountRoleResourceAssert) HasNoUserName() *GrantAccountRoleResour
 	return g
 }
 
+func (g *GrantAccountRoleResourceAssert) HasNoWithGrantOption() *GrantAccountRoleResourceAssert {
+	g.ValueNotSet("with_grant_option")
+	return g
+}
+
 ////////////////////////////
 // Attribute empty checks //
 ////////////////////////////
@@ -96,6 +111,11 @@ func (g *GrantAccountRoleResourceAssert) HasParentRoleNameEmpty() *GrantAccountR
 
 func (g *GrantAccountRoleResourceAssert) HasUserNameEmpty() *GrantAccountRoleResourceAssert {
 	g.ValueSet("user_name", "")
+	return g
+}
+
+func (g *GrantAccountRoleResourceAssert) HasWithGrantOptionEmpty() *GrantAccountRoleResourceAssert {
+	g.ValueSet("with_grant_option", "")
 	return g
 }
 
@@ -115,5 +135,10 @@ func (g *GrantAccountRoleResourceAssert) HasRoleNameNotEmpty() *GrantAccountRole
 
 func (g *GrantAccountRoleResourceAssert) HasUserNameNotEmpty() *GrantAccountRoleResourceAssert {
 	g.ValuePresent("user_name")
+	return g
+}
+
+func (g *GrantAccountRoleResourceAssert) HasWithGrantOptionNotEmpty() *GrantAccountRoleResourceAssert {
+	g.ValuePresent("with_grant_option")
 	return g
 }

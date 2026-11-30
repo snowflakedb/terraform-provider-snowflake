@@ -9,6 +9,10 @@ description: |-
 
 
 
+~> **Note** `with_grant_option` can only be set to `true` when the grantee is a role (`parent_role_name`). Snowflake revokes with `RESTRICT`, so destroying the grant or setting `with_grant_option` to `false` fails while the parent role has granted the role onward using the grant option. Revoke those dependent grants first. The error from Snowflake is returned unchanged and the state is not changed.
+
+-> **Note** To read `with_grant_option`, the provider runs `SHOW GRANTS TO ROLE <parent_role_name>` in addition to `SHOW GRANTS OF ROLE <role_name>` for every grant to a role, because `SHOW GRANTS OF ROLE` does not return the grant option.
+
 ## Example Usage
 
 ```terraform
@@ -27,6 +31,24 @@ resource "snowflake_account_role" "parent_role" {
 resource "snowflake_grant_account_role" "g" {
   role_name        = snowflake_account_role.role.name
   parent_role_name = snowflake_account_role.parent_role.name
+}
+
+##################################
+### grant account role to account role with grant option
+##################################
+
+resource "snowflake_account_role" "role" {
+  name = "ROLE"
+}
+
+resource "snowflake_account_role" "parent_role" {
+  name = "PARENT_ROLE"
+}
+
+resource "snowflake_grant_account_role" "g" {
+  role_name         = snowflake_account_role.role.name
+  parent_role_name  = snowflake_account_role.parent_role.name
+  with_grant_option = true
 }
 
 
@@ -65,6 +87,7 @@ resource "snowflake_grant_account_role" "g" {
 - `parent_role_name` (String) The fully qualified name of the parent role which will create a parent-child relationship between the roles. For more information about this resource, see [docs](./account_role).
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 - `user_name` (String) The fully qualified name of the user on which specified role will be granted. For more information about this resource, see [docs](./user).
+- `with_grant_option` (Boolean) (Default: `false`) Specifies whether the grantee can grant the role to others. Can only be set to `true` when the grantee is a role.
 
 ### Read-Only
 

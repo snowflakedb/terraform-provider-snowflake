@@ -28,6 +28,14 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 
 ## v2.24.x ➞ v2.25.0
 
+### *(new feature)* `with_grant_option` in role grant resources
+
+[`snowflake_grant_account_role`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/grant_account_role) now accepts `with_grant_option` (default `false`). It can only be set when the grantee is a role. Changing it updates the grant in place: `true` runs `GRANT ... WITH GRANT OPTION` and `false` runs `REVOKE GRANT OPTION FOR ...`, which keeps the grant itself. The resource ID does not change, and import reads the current value from Snowflake.
+
+The value is read from `SHOW GRANTS TO ROLE <parent_role_name>`, so every grant to a role now runs one more `SHOW GRANTS` query on read. If an existing grant already has the grant option (granted outside Terraform), the first plan after upgrading shows `with_grant_option` changing from `true` to `false`. To keep the grant option, set `with_grant_option = true` before applying.
+
+Reference: [#5355](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5355).
+
 ### *(new feature)* Permissive import mode rolled out to the stage resources
 
 The [`IMPORT_PERMISSIVE_MODE` opt-in experiment](#new-feature-opt-in-experiment-permissive-import-mode) now supports the following resources. That entry explains the enforcing and permissive import modes and how to enable the experiment.
