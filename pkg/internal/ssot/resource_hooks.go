@@ -51,6 +51,9 @@ type ResourceHooks struct {
 	ParametersFieldNames            ResourceHook
 	ParametersCustomDiff            ResourceHook
 	CustomizeDiff                   ResourceHook
+	// Constructor generates the Description and the Create, Read, Update and Importer of the resource constructor.
+	// Generated also makes DropSafelyInSdk Generated, so the Delete context is generated too.
+	Constructor ResourceHook
 }
 
 type ResourceHookOption func(*ResourceHooks)
@@ -114,12 +117,22 @@ func DefaultResourceExtHooks(opts ...ResourceHookOption) ResourceHooks {
 		ParametersFieldNames:            Omitted(),
 		ParametersCustomDiff:            Omitted(),
 		CustomizeDiff:                   ExtCall(),
+		Constructor:                     ExtCall(),
 	}
 	for _, opt := range opts {
 		opt(&h)
 	}
 	deriveOutputSetHooks(&h)
+	deriveConstructorHooks(&h)
 	return h
+}
+
+// deriveConstructorHooks makes a generated constructor generate Delete as well, so the constructor never mixes generated
+// and ext contexts. It overrides an explicit DropSafelyInSdk setting.
+func deriveConstructorHooks(h *ResourceHooks) {
+	if h.Constructor.Generate {
+		h.DropSafelyInSdk = Generated()
+	}
 }
 
 // deriveOutputSetHooks drops a generated output set call when the state it fills does not exist.
@@ -315,4 +328,8 @@ func WithParametersCustomDiff(h ResourceHook) ResourceHookOption {
 
 func WithCustomizeDiff(h ResourceHook) ResourceHookOption {
 	return func(hooks *ResourceHooks) { hooks.CustomizeDiff = h }
+}
+
+func WithConstructor(h ResourceHook) ResourceHookOption {
+	return func(hooks *ResourceHooks) { hooks.Constructor = h }
 }

@@ -88,6 +88,8 @@ var AggregationPolicy = ssot.Object{
 	// body is SET BODY -> and cannot share a SET with comment, so the update sends it in its own SET (the Body group).
 	// SHOW does not return body. Read takes it from DESCRIBE.
 	ResourceHooks: []ssot.ResourceHookOption{
+		// Constructor generates the description and the create, read, update and delete contexts. The importer stays in ext.
+		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithNewCreateRequest(ssot.Generated()),
@@ -96,7 +98,6 @@ var AggregationPolicy = ssot.Object{
 		ssot.WithShowByIdInSdk(ssot.Generated()),
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithDescribeInSdk(ssot.Generated()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
 		ssot.WithSetDescribeOutput(ssot.Generated()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),

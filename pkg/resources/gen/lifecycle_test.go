@@ -256,6 +256,61 @@ func Test_lifecycle_dropSafelyInSdk(t *testing.T) {
 	}
 }
 
+func Test_lifecycle_constructor(t *testing.T) {
+	updatable := func(obj *ssot.Object) { obj.SupportsRenameTo = true }
+	forceNewOnly := func(obj *ssot.Object) {}
+	generated := withHooks(ssot.WithConstructor(ssot.Generated()))
+
+	t.Run("ext call", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(updatable))
+		require.Contains(t, got, "Description: poolDescriptionExt,")
+		require.Contains(t, got, "CreateContext: poolCreateExt,")
+		require.Contains(t, got, "ReadContext:   poolReadExt,")
+		require.Contains(t, got, "UpdateContext: poolUpdateExt,")
+		require.Contains(t, got, "DeleteContext: poolDeleteExt,")
+		require.Contains(t, got, "Importer:      poolImporterExt,")
+	})
+
+	t.Run("generated", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(generated, updatable))
+		require.Contains(t, got, `Description: "Resource used to manage pools. For more information, check [pool documentation](https://docs.snowflake.com/en/sql-reference/sql/create-pool).",`)
+		require.Contains(t, got, "CreateContext: TrackingCreateWrapper(resources.Pool, CreatePool),")
+		require.Contains(t, got, "ReadContext:   TrackingReadWrapper(resources.Pool, ReadPoolFunc(true)),")
+		require.Contains(t, got, "UpdateContext: TrackingUpdateWrapper(resources.Pool, UpdatePool),")
+		require.Contains(t, got, "DeleteContext: TrackingDeleteWrapper(resources.Pool, DeletePool),")
+		require.Contains(t, got, "Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.Pool, ImportPool)},")
+		require.NotContains(t, got, "poolImporterExt")
+		require.NotContains(t, got, "poolDescriptionExt")
+		require.NotContains(t, got, "poolCreateExt")
+		require.NotContains(t, got, "poolReadExt")
+		require.NotContains(t, got, "poolUpdateExt")
+		require.NotContains(t, got, "poolDeleteExt")
+		require.NotContains(t, got, "PreviewFeature")
+	})
+
+	t.Run("generated with a preview feature", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(generated, updatable, func(obj *ssot.Object) { obj.PreviewFeature = true }))
+		require.Contains(t, got, `Description: docs.WithPreviewFeatureMark() + "Resource used to manage pools. For more information, check [pool documentation](https://docs.snowflake.com/en/sql-reference/sql/create-pool).",`)
+		require.Contains(t, got, "CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.PoolResource), TrackingCreateWrapper(resources.Pool, CreatePool)),")
+		require.Contains(t, got, "ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.PoolResource), TrackingReadWrapper(resources.Pool, ReadPoolFunc(true))),")
+		require.Contains(t, got, "UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.PoolResource), TrackingUpdateWrapper(resources.Pool, UpdatePool)),")
+		require.Contains(t, got, "DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.PoolResource), TrackingDeleteWrapper(resources.Pool, DeletePool)),")
+	})
+
+	t.Run("generated uses the create doc of the SDK", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(generated, func(obj *ssot.Object) {
+			obj.Generators = []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkCreate(ssot.SdkCreateDoc("https://custom/create")))}
+		}))
+		require.Contains(t, got, "[pool documentation](https://custom/create)")
+	})
+
+	t.Run("generated without an updatable field has no update context", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(generated, forceNewOnly))
+		require.NotContains(t, got, "UpdateContext")
+		require.NotContains(t, got, "func UpdatePool(")
+	})
+}
+
 func Test_lifecycle_outputSetHooks(t *testing.T) {
 	tests := []struct {
 		name      string

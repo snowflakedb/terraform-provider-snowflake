@@ -9,6 +9,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
@@ -21,13 +22,13 @@ import (
 func AggregationPolicy() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      aggregationPolicySchema,
-		Description: aggregationPolicyDescriptionExt,
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage aggregation policies. For more information, check [aggregation policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-aggregation-policy).",
 
-		CreateContext: aggregationPolicyCreateExt,
-		ReadContext:   aggregationPolicyReadExt,
-		UpdateContext: aggregationPolicyUpdateExt,
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.AggregationPolicyResource), TrackingCreateWrapper(resources.AggregationPolicy, CreateAggregationPolicy)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.AggregationPolicyResource), TrackingReadWrapper(resources.AggregationPolicy, ReadAggregationPolicyFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.AggregationPolicyResource), TrackingUpdateWrapper(resources.AggregationPolicy, UpdateAggregationPolicy)),
 		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.AggregationPolicyResource), TrackingDeleteWrapper(resources.AggregationPolicy, DeleteAggregationPolicy)),
-		Importer:      aggregationPolicyImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.AggregationPolicy, ImportAggregationPolicy)},
 
 		CustomizeDiff: aggregationPolicyCustomizeDiff,
 		Timeouts:      defaultTimeouts,

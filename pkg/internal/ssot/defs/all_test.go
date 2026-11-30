@@ -33,3 +33,14 @@ func objectNames(objs []ssot.Object) []string {
 	}
 	return names
 }
+
+// A generated constructor is opt-in. Add an object here only when its ext file no longer defines the constructor values.
+func Test_All_generatedConstructorObjects(t *testing.T) {
+	var names []string
+	for _, obj := range All() {
+		if ssot.DefaultResourceExtHooks(obj.ResourceHooks...).Constructor.Generate {
+			names = append(names, obj.Name)
+		}
+	}
+	require.ElementsMatch(t, []string{"AggregationPolicy", "CodeBundle"}, names)
+}
