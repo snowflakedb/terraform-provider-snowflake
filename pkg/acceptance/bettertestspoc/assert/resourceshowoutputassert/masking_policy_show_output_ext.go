@@ -1,10 +1,5 @@
 package resourceshowoutputassert
 
-func (p *MaskingPolicyShowOutputAssert) HasCreatedOnNotEmpty() *MaskingPolicyShowOutputAssert {
-	p.ValuePresent("created_on")
-	return p
-}
-
 func (p *MaskingPolicyShowOutputAssert) HasOwnerNotEmpty() *MaskingPolicyShowOutputAssert {
 	p.ValuePresent("owner")
 	return p

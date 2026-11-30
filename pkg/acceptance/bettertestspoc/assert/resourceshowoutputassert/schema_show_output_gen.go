@@ -105,6 +105,15 @@ func (s *SchemaShowOutputAssert) HasOwnerRoleType(expected string) *SchemaShowOu
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *SchemaShowOutputAssert) HasCreatedOnNotEmpty() *SchemaShowOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

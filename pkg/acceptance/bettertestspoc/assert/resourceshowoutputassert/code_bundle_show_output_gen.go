@@ -80,6 +80,15 @@ func (c *CodeBundleShowOutputAssert) HasComment(expected string) *CodeBundleShow
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CodeBundleShowOutputAssert) HasCreatedOnNotEmpty() *CodeBundleShowOutputAssert {
+	c.ValuePresent("created_on")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

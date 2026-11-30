@@ -96,6 +96,15 @@ func (d *DataMovementRuleDescribeOutputAssert) HasMaxRowsBody(expected string) *
 	return d
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (d *DataMovementRuleDescribeOutputAssert) HasCreatedOnNotEmpty() *DataMovementRuleDescribeOutputAssert {
+	d.ValuePresent("created_on")
+	return d
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

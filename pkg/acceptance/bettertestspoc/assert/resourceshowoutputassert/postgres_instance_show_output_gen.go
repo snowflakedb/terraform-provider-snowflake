@@ -126,6 +126,20 @@ func (p *PostgresInstanceShowOutputAssert) HasComment(expected string) *Postgres
 	return p
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (p *PostgresInstanceShowOutputAssert) HasCreatedOnNotEmpty() *PostgresInstanceShowOutputAssert {
+	p.ValuePresent("created_on")
+	return p
+}
+
+func (p *PostgresInstanceShowOutputAssert) HasUpdatedOnNotEmpty() *PostgresInstanceShowOutputAssert {
+	p.ValuePresent("updated_on")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -90,6 +90,15 @@ func (s *SemanticViewShowOutputAssert) HasExtension(expected string) *SemanticVi
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *SemanticViewShowOutputAssert) HasCreatedOnNotEmpty() *SemanticViewShowOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

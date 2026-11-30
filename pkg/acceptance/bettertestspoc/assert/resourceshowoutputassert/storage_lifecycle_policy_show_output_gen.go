@@ -95,6 +95,15 @@ func (s *StorageLifecyclePolicyShowOutputAssert) HasOptions(expected string) *St
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *StorageLifecyclePolicyShowOutputAssert) HasCreatedOnNotEmpty() *StorageLifecyclePolicyShowOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

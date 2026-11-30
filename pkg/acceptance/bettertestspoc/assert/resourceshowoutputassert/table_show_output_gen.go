@@ -194,6 +194,15 @@ func (t *TableShowOutputAssert) HasBudget(expected string) *TableShowOutputAsser
 	return t
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (t *TableShowOutputAssert) HasCreatedOnNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("created_on")
+	return t
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

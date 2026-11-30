@@ -99,6 +99,15 @@ func (s *StreamlitShowOutputAssert) HasOwnerRoleType(expected string) *Streamlit
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *StreamlitShowOutputAssert) HasCreatedOnNotEmpty() *StreamlitShowOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

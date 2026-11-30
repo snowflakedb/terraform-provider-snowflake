@@ -119,6 +119,15 @@ func (p *PipeShowOutputAssert) HasKind(expected string) *PipeShowOutputAssert {
 	return p
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (p *PipeShowOutputAssert) HasCreatedOnNotEmpty() *PipeShowOutputAssert {
+	p.ValuePresent("created_on")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

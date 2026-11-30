@@ -141,6 +141,20 @@ func (o *OpenflowConnectorShowOutputAssert) HasConnectorUrl(expected string) *Op
 	return o
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (o *OpenflowConnectorShowOutputAssert) HasCreatedOnNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("created_on")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasUpdatedOnNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("updated_on")
+	return o
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

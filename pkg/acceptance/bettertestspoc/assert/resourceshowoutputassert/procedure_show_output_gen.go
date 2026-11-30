@@ -119,6 +119,15 @@ func (p *ProcedureShowOutputAssert) HasExternalAccessIntegrations(expected strin
 	return p
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (p *ProcedureShowOutputAssert) HasCreatedOnNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("created_on")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

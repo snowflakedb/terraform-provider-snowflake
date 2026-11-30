@@ -50,18 +50,8 @@ func (w *WarehouseShowOutputAssert) HasOtherNotEmpty() *WarehouseShowOutputAsser
 	return w
 }
 
-func (w *WarehouseShowOutputAssert) HasCreatedOnNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("created_on")
-	return w
-}
-
 func (w *WarehouseShowOutputAssert) HasResumedOnNotEmpty() *WarehouseShowOutputAssert {
 	w.ValuePresent("resumed_on")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasUpdatedOnNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("updated_on")
 	return w
 }
 

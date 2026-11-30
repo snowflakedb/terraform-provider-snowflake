@@ -186,6 +186,20 @@ func (s *ServiceShowOutputAssert) HasManagingObjectName(expected string) *Servic
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *ServiceShowOutputAssert) HasCreatedOnNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasUpdatedOnNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("updated_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

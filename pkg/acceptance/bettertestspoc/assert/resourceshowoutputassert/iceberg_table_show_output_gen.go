@@ -141,6 +141,15 @@ func (i *IcebergTableShowOutputAssert) HasIcebergTableFormatVersion(expected int
 	return i
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (i *IcebergTableShowOutputAssert) HasCreatedOnNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("created_on")
+	return i
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

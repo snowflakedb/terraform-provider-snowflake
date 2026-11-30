@@ -106,6 +106,15 @@ func (a *AlertDescribeOutputAssert) HasAction(expected string) *AlertDescribeOut
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *AlertDescribeOutputAssert) HasCreatedOnNotEmpty() *AlertDescribeOutputAssert {
+	a.ValuePresent("created_on")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////
