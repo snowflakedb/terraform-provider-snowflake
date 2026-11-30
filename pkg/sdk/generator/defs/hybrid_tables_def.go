@@ -338,54 +338,9 @@ var hybridTablesDef = g.NewInterface(
 		OptionalTableIn().
 		OptionalStartsWith().
 		OptionalLimitFrom(),
-).CustomShowOperationWithPairedStructs(
-	"ShowPrimaryKeys",
-	g.ShowMappingKindSlice,
-	"https://docs.snowflake.com/en/sql-reference/sql/show-primary-keys",
-	g.StructPair("tablePrimaryKeyRow", "TablePrimaryKey").
-		Text("constraint_name").
-		Text("column_name").
-		Number("key_sequence").
-		Text("rely").
-		OptionalText("comment"),
-	g.NewQueryStruct("ShowPrimaryKeysHybridTable").
-		Show().SQL("PRIMARY KEYS").SQL("IN TABLE").
-		Name().
-		WithValidation(g.ValidIdentifier, "name"),
-).CustomShowOperationWithPairedStructs(
-	"ShowUniqueKeys",
-	g.ShowMappingKindSlice,
-	"https://docs.snowflake.com/en/sql-reference/sql/show-unique-keys",
-	g.StructPair("tableUniqueKeyRow", "TableUniqueKey").
-		Text("constraint_name").
-		Text("column_name").
-		Number("key_sequence").
-		Text("rely").
-		OptionalText("comment"),
-	g.NewQueryStruct("ShowUniqueKeysHybridTable").
-		Show().SQL("UNIQUE KEYS").SQL("IN TABLE").
-		Name().
-		WithValidation(g.ValidIdentifier, "name"),
-).CustomShowOperationWithPairedStructs(
-	"ShowImportedKeys",
-	g.ShowMappingKindSlice,
-	"https://docs.snowflake.com/en/sql-reference/sql/show-imported-keys",
-	g.StructPair("tableImportedKeyRow", "TableImportedKey").
-		Text("fk_name").
-		Text("fk_column_name").
-		Number("key_sequence").
-		Text("pk_database_name").
-		Text("pk_schema_name").
-		Text("pk_table_name").
-		Text("pk_column_name").
-		Text("delete_rule").
-		Text("update_rule").
-		Text("rely").
-		OptionalText("comment"),
-	g.NewQueryStruct("ShowImportedKeysHybridTable").
-		Show().SQL("IMPORTED KEYS").SQL("IN TABLE").
-		Name().
-		WithValidation(g.ValidIdentifier, "name"),
 ).ShowParameters(g.KindOfT[sdkcommons.SchemaObjectIdentifier]()).
 	ShowParametersDetails(hybridTableParameters...).
+	WithCustomInterfaceMethod("ShowPrimaryKeys", "", []*g.MethodParameter{g.NewMethodParameter("request", g.KindOfPointer("ShowPrimaryKeysTableRequest"))}, "[]TablePrimaryKey", "error").
+	WithCustomInterfaceMethod("ShowUniqueKeys", "", []*g.MethodParameter{g.NewMethodParameter("request", g.KindOfPointer("ShowUniqueKeysTableRequest"))}, "[]TableUniqueKey", "error").
+	WithCustomInterfaceMethod("ShowImportedKeys", "", []*g.MethodParameter{g.NewMethodParameter("request", g.KindOfPointer("ShowImportedKeysTableRequest"))}, "[]TableImportedKey", "error").
 	WithCustomInterfaceMethod("GetConstraints", "", []*g.MethodParameter{g.NewMethodParameter("id", g.KindOfT[sdkcommons.SchemaObjectIdentifier]())}, "[]HybridTableConstraint", "error")

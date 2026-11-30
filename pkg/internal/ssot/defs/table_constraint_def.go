@@ -5,6 +5,9 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 // MatchType is the MATCH clause of a foreign key.
 var MatchType = ssot.NewEnum("MatchType", "MatchTypes", "FULL", "SIMPLE", "PARTIAL")
 
+// ForeignKeyAction is the ON UPDATE and ON DELETE action of a foreign key. SHOW IMPORTED KEYS reports it as the update and delete rule.
+var ForeignKeyAction = ssot.NewEnum("ForeignKeyAction", "ForeignKeyActions", "CASCADE", "SET NULL", "SET DEFAULT", "RESTRICT", "NO ACTION")
+
 // The constraint structs follow https://docs.snowflake.com/en/sql-reference/sql/create-table-constraint.
 // Table emits them with SharedToOpts, and iceberg tables reference them. Every struct keeps its name with StructName.
 //

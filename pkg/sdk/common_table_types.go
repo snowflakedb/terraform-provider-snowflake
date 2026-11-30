@@ -125,37 +125,6 @@ func (s *ForeignKeyOnAction) WithOnUpdate(onUpdate *ForeignKeyAction) *ForeignKe
 	return s
 }
 
-type ForeignKeyAction string
-
-const (
-	ForeignKeyCascadeAction    ForeignKeyAction = "CASCADE"
-	ForeignKeySetNullAction    ForeignKeyAction = "SET NULL"
-	ForeignKeySetDefaultAction ForeignKeyAction = "SET DEFAULT"
-	ForeignKeyRestrictAction   ForeignKeyAction = "RESTRICT"
-	ForeignKeyNoAction         ForeignKeyAction = "NO ACTION"
-)
-
-var AllForeignKeyActions = []ForeignKeyAction{ForeignKeyCascadeAction, ForeignKeySetNullAction, ForeignKeySetDefaultAction, ForeignKeyRestrictAction, ForeignKeyNoAction}
-
-func ToForeignKeyAction(s string) (ForeignKeyAction, error) {
-	cType := strings.ToUpper(s)
-
-	switch cType {
-	case string(ForeignKeyCascadeAction):
-		return ForeignKeyCascadeAction, nil
-	case string(ForeignKeySetNullAction):
-		return ForeignKeySetNullAction, nil
-	case string(ForeignKeySetDefaultAction):
-		return ForeignKeySetDefaultAction, nil
-	case string(ForeignKeyRestrictAction):
-		return ForeignKeyRestrictAction, nil
-	case string(ForeignKeyNoAction):
-		return ForeignKeyNoAction, nil
-	}
-
-	return "", fmt.Errorf("invalid column constraint type: %s", s)
-}
-
 func AsStringList[T ~string](input []T) []string {
 	output := make([]string, len(input))
 	for i, element := range input {

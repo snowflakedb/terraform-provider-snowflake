@@ -829,7 +829,7 @@ var Table = ssot.Object{
 	Name:       "Table",
 	NamePlural: "Tables",
 	// These enums are in the nested ALTER blocks and constraints, which the enum walk does not reach.
-	AdditionalEnums:                     []*ssot.Enum{TableConstraintType, TableColumnKind, ReclusterState, MatchType, TableSearchMethod, TableCopyOption, TableDataMetricScheduleStatusOperation, TableDataMetricSensitivity},
+	AdditionalEnums:                     []*ssot.Enum{TableConstraintType, TableColumnKind, ReclusterState, MatchType, ForeignKeyAction, TableSearchMethod, TableCopyOption, TableDataMetricScheduleStatusOperation, TableDataMetricSensitivity},
 	IdType:                              "SchemaObjectIdentifier",
 	SupportsRenameTo:                    true,
 	PreviewFeature:                      true,
@@ -1053,7 +1053,7 @@ var Table = ssot.Object{
 		"migratePipeSeparatedObjectIdentifierResourceIdToFullyQualifiedName",
 		"migrateTableToV2_24_0",
 	},
-	CustomOperations: append(tableCreateVariantOperations, tableDescribeOperations...),
+	CustomOperations: append(append(tableCreateVariantOperations, tableDescribeOperations...), tableKeyOperations...),
 	CustomInterfaceMethods: []ssot.CustomInterfaceMethodSpec{
 		{
 			Name:    "GetConstraints",
@@ -1075,4 +1075,106 @@ var Table = ssot.Object{
 		TableAttrs.AggregationPolicy,
 		TableAttrs.JoinPolicy,
 	},
+}
+
+// SHOW PRIMARY KEYS, SHOW UNIQUE KEYS, and SHOW IMPORTED KEYS return one row per constraint column. They work on any
+// table, so hybrid tables read their constraints through these operations too. GetConstraints in the SDK ext file
+// groups the rows by constraint.
+//
+// The rows report rely and comment, and imported keys report deferrability. They do not report ENFORCED, ENABLE,
+// VALIDATE, or INITIALLY.
+
+func tableKeyTime(name string) *ssot.Attribute {
+	return &ssot.Attribute{Name: name, Type: ssot.AttrTime, Readonly: true}
+}
+
+func tableKeyInt(name string) *ssot.Attribute {
+	return &ssot.Attribute{Name: name, Type: ssot.AttrInt, Readonly: true}
+}
+
+func tableKeyRely() *ssot.Attribute {
+	return tableDescribeBoolText("rely", "true")
+}
+
+// tableKeyColumns are the columns SHOW PRIMARY KEYS and SHOW UNIQUE KEYS share.
+func tableKeyColumns() []*ssot.Attribute {
+	return []*ssot.Attribute{
+		tableKeyTime("created_on"),
+		tableDescribeText("database_name"),
+		tableDescribeText("schema_name"),
+		tableDescribeText("table_name"),
+		tableDescribeText("column_name"),
+		tableKeyInt("key_sequence"),
+		tableDescribeText("constraint_name"),
+		tableKeyRely(),
+		tableDescribeOptionalText("comment"),
+	}
+}
+
+// tableShowKeysOperation is SHOW <keyword> IN TABLE <name>.
+func tableShowKeysOperation(kind, doc, keyword, queryStructName, dbRow, plain string, columns []*ssot.Attribute) ssot.CustomOperationSpec {
+	return ssot.CustomOperationSpec{
+		Kind:            kind,
+		Doc:             doc,
+		QueryStructName: queryStructName,
+		Clauses: []ssot.CustomOperationClause{
+			ssot.CustomStaticSQL("SHOW"),
+			ssot.CustomStaticSQL(keyword),
+			ssot.CustomStaticSQL("IN TABLE"),
+			ssot.CustomName(),
+		},
+		Paired: &ssot.CustomPairedShow{
+			DbRow:   dbRow,
+			Plain:   plain,
+			Columns: columns,
+		},
+	}
+}
+
+var tableKeyOperations = []ssot.CustomOperationSpec{
+	tableShowKeysOperation(
+		"ShowPrimaryKeys",
+		"https://docs.snowflake.com/en/sql-reference/sql/show-primary-keys",
+		"PRIMARY KEYS",
+		"ShowTablePrimaryKeys",
+		"tablePrimaryKeyRow",
+		"TablePrimaryKey",
+		tableKeyColumns(),
+	),
+	tableShowKeysOperation(
+		"ShowUniqueKeys",
+		"https://docs.snowflake.com/en/sql-reference/sql/show-unique-keys",
+		"UNIQUE KEYS",
+		"ShowTableUniqueKeys",
+		"tableUniqueKeyRow",
+		"TableUniqueKey",
+		tableKeyColumns(),
+	),
+	tableShowKeysOperation(
+		"ShowImportedKeys",
+		"https://docs.snowflake.com/en/sql-reference/sql/show-imported-keys",
+		"IMPORTED KEYS",
+		"ShowTableImportedKeys",
+		"tableImportedKeyRow",
+		"TableImportedKey",
+		[]*ssot.Attribute{
+			tableKeyTime("created_on"),
+			tableDescribeText("pk_database_name"),
+			tableDescribeText("pk_schema_name"),
+			tableDescribeText("pk_table_name"),
+			tableDescribeText("pk_column_name"),
+			tableDescribeText("fk_database_name"),
+			tableDescribeText("fk_schema_name"),
+			tableDescribeText("fk_table_name"),
+			tableDescribeText("fk_column_name"),
+			tableKeyInt("key_sequence"),
+			{Name: "update_rule", Type: ssot.AttrEnum, Enum: ForeignKeyAction, Readonly: true},
+			{Name: "delete_rule", Type: ssot.AttrEnum, Enum: ForeignKeyAction, Readonly: true},
+			tableDescribeText("fk_name"),
+			tableDescribeText("pk_name"),
+			tableDescribeText("deferrability"),
+			tableKeyRely(),
+			tableDescribeOptionalText("comment"),
+		},
+	),
 }

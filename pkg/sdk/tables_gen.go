@@ -27,6 +27,9 @@ type Tables interface {
 	DescribeSearchOptimization(ctx context.Context, request *DescribeSearchOptimizationTableRequest) ([]TableSearchOptimizationDetails, error)
 	SelectTableConstraints(ctx context.Context, request *SelectTableConstraintsTableRequest) ([]TableConstraintDetails, error)
 	SelectCheckConstraints(ctx context.Context, request *SelectCheckConstraintsTableRequest) ([]TableCheckConstraintDetails, error)
+	ShowPrimaryKeys(ctx context.Context, request *ShowPrimaryKeysTableRequest) ([]TablePrimaryKey, error)
+	ShowUniqueKeys(ctx context.Context, request *ShowUniqueKeysTableRequest) ([]TableUniqueKey, error)
+	ShowImportedKeys(ctx context.Context, request *ShowImportedKeysTableRequest) ([]TableImportedKey, error)
 	ShowParameters(ctx context.Context, id SchemaObjectIdentifier) ([]*Parameter, error)
 	ShowParametersDetails(ctx context.Context, id SchemaObjectIdentifier) (*TableParametersDetails, error)
 	// GetConstraints returns the primary, unique, and foreign keys of the table, one entry per constraint.
@@ -948,4 +951,116 @@ type TableCheckConstraintDetails struct {
 	ConstraintTable   string
 	ConstraintName    string
 	CheckClause       string
+}
+
+// ShowPrimaryKeysTableOptions is based on https://docs.snowflake.com/en/sql-reference/sql/show-primary-keys.
+type ShowPrimaryKeysTableOptions struct {
+	show        bool                   `ddl:"static" sql:"SHOW"`
+	primaryKeys bool                   `ddl:"static" sql:"PRIMARY KEYS"`
+	inTable     bool                   `ddl:"static" sql:"IN TABLE"`
+	name        SchemaObjectIdentifier `ddl:"identifier"`
+}
+
+type tablePrimaryKeyRow struct {
+	CreatedOn      time.Time      `db:"created_on"`
+	DatabaseName   string         `db:"database_name"`
+	SchemaName     string         `db:"schema_name"`
+	TableName      string         `db:"table_name"`
+	ColumnName     string         `db:"column_name"`
+	KeySequence    int            `db:"key_sequence"`
+	ConstraintName string         `db:"constraint_name"`
+	Rely           string         `db:"rely"`
+	Comment        sql.NullString `db:"comment"`
+}
+
+type TablePrimaryKey struct {
+	CreatedOn      time.Time
+	DatabaseName   string
+	SchemaName     string
+	TableName      string
+	ColumnName     string
+	KeySequence    int
+	ConstraintName string
+	Rely           bool
+	Comment        *string
+}
+
+// ShowUniqueKeysTableOptions is based on https://docs.snowflake.com/en/sql-reference/sql/show-unique-keys.
+type ShowUniqueKeysTableOptions struct {
+	show       bool                   `ddl:"static" sql:"SHOW"`
+	uniqueKeys bool                   `ddl:"static" sql:"UNIQUE KEYS"`
+	inTable    bool                   `ddl:"static" sql:"IN TABLE"`
+	name       SchemaObjectIdentifier `ddl:"identifier"`
+}
+
+type tableUniqueKeyRow struct {
+	CreatedOn      time.Time      `db:"created_on"`
+	DatabaseName   string         `db:"database_name"`
+	SchemaName     string         `db:"schema_name"`
+	TableName      string         `db:"table_name"`
+	ColumnName     string         `db:"column_name"`
+	KeySequence    int            `db:"key_sequence"`
+	ConstraintName string         `db:"constraint_name"`
+	Rely           string         `db:"rely"`
+	Comment        sql.NullString `db:"comment"`
+}
+
+type TableUniqueKey struct {
+	CreatedOn      time.Time
+	DatabaseName   string
+	SchemaName     string
+	TableName      string
+	ColumnName     string
+	KeySequence    int
+	ConstraintName string
+	Rely           bool
+	Comment        *string
+}
+
+// ShowImportedKeysTableOptions is based on https://docs.snowflake.com/en/sql-reference/sql/show-imported-keys.
+type ShowImportedKeysTableOptions struct {
+	show         bool                   `ddl:"static" sql:"SHOW"`
+	importedKeys bool                   `ddl:"static" sql:"IMPORTED KEYS"`
+	inTable      bool                   `ddl:"static" sql:"IN TABLE"`
+	name         SchemaObjectIdentifier `ddl:"identifier"`
+}
+
+type tableImportedKeyRow struct {
+	CreatedOn      time.Time      `db:"created_on"`
+	PkDatabaseName string         `db:"pk_database_name"`
+	PkSchemaName   string         `db:"pk_schema_name"`
+	PkTableName    string         `db:"pk_table_name"`
+	PkColumnName   string         `db:"pk_column_name"`
+	FkDatabaseName string         `db:"fk_database_name"`
+	FkSchemaName   string         `db:"fk_schema_name"`
+	FkTableName    string         `db:"fk_table_name"`
+	FkColumnName   string         `db:"fk_column_name"`
+	KeySequence    int            `db:"key_sequence"`
+	UpdateRule     string         `db:"update_rule"`
+	DeleteRule     string         `db:"delete_rule"`
+	FkName         string         `db:"fk_name"`
+	PkName         string         `db:"pk_name"`
+	Deferrability  string         `db:"deferrability"`
+	Rely           string         `db:"rely"`
+	Comment        sql.NullString `db:"comment"`
+}
+
+type TableImportedKey struct {
+	CreatedOn      time.Time
+	PkDatabaseName string
+	PkSchemaName   string
+	PkTableName    string
+	PkColumnName   string
+	FkDatabaseName string
+	FkSchemaName   string
+	FkTableName    string
+	FkColumnName   string
+	KeySequence    int
+	UpdateRule     ForeignKeyAction
+	DeleteRule     ForeignKeyAction
+	FkName         string
+	PkName         string
+	Deferrability  string
+	Rely           bool
+	Comment        *string
 }

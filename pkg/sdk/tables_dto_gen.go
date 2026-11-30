@@ -18,6 +18,9 @@ var (
 	_ optionsProvider[DescribeSearchOptimizationTableOptions] = new(DescribeSearchOptimizationTableRequest)
 	_ optionsProvider[SelectTableConstraintsTableOptions]     = new(SelectTableConstraintsTableRequest)
 	_ optionsProvider[SelectCheckConstraintsTableOptions]     = new(SelectCheckConstraintsTableRequest)
+	_ optionsProvider[ShowPrimaryKeysTableOptions]            = new(ShowPrimaryKeysTableRequest)
+	_ optionsProvider[ShowUniqueKeysTableOptions]             = new(ShowUniqueKeysTableRequest)
+	_ optionsProvider[ShowImportedKeysTableOptions]           = new(ShowImportedKeysTableRequest)
 )
 
 type CreateTableRequest struct {
@@ -643,4 +646,16 @@ type SelectCheckConstraintsTableRequest struct {
 	Database         AccountObjectIdentifier // required
 	ConstraintSchema string                  // required
 	ConstraintTable  string                  // required
+}
+
+type ShowPrimaryKeysTableRequest struct {
+	name SchemaObjectIdentifier // required
+}
+
+type ShowUniqueKeysTableRequest struct {
+	name SchemaObjectIdentifier // required
+}
+
+type ShowImportedKeysTableRequest struct {
+	name SchemaObjectIdentifier // required
 }

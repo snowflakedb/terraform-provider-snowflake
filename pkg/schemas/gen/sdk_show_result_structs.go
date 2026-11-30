@@ -109,6 +109,9 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.StorageLifecyclePolicy{}},
 	{ObjectStruct: sdk.Streamlit{}},
 	{ObjectStruct: sdk.Stream{}},
+	{ObjectStruct: sdk.Table{}},
+	// ManualFields: FK-only scalars (zero-value for PK/UNIQUE; ext leaves them unset).
+	{ObjectStruct: sdk.TableConstraint{}, ManualFields: []string{"referenced_table", "delete_rule", "update_rule"}},
 	{ObjectStruct: sdk.Tag{}, TypeOverrides: map[string]schema.ValueType{"allowed_values": schema.TypeSet}},
 	{ObjectStruct: sdk.Task{}, ManualFields: []string{"task_relations", "target_completion_interval"}, TypeOverrides: map[string]schema.ValueType{"predecessors": schema.TypeSet}},
 	{ObjectStruct: sdk.User{}},
