@@ -118,15 +118,12 @@ func (s *ShowDatabaseRoleRequest) WithLimit(limit LimitFrom) *ShowDatabaseRoleRe
 
 func NewGrantDatabaseRoleRequest(
 	name DatabaseObjectIdentifier,
+	to DatabaseRoleKindOfRoleRequest,
 ) *GrantDatabaseRoleRequest {
 	s := GrantDatabaseRoleRequest{}
 	s.name = name
-	return &s
-}
-
-func (s *GrantDatabaseRoleRequest) WithTo(to DatabaseRoleKindOfRoleRequest) *GrantDatabaseRoleRequest {
 	s.To = to
-	return s
+	return &s
 }
 
 func NewDatabaseRoleKindOfRoleRequest() *DatabaseRoleKindOfRoleRequest {
@@ -146,15 +143,12 @@ func (s *DatabaseRoleKindOfRoleRequest) WithAccountRoleName(accountRoleName Acco
 
 func NewRevokeDatabaseRoleRequest(
 	name DatabaseObjectIdentifier,
+	from DatabaseRoleKindOfRoleRequest,
 ) *RevokeDatabaseRoleRequest {
 	s := RevokeDatabaseRoleRequest{}
 	s.name = name
-	return &s
-}
-
-func (s *RevokeDatabaseRoleRequest) WithFrom(from DatabaseRoleKindOfRoleRequest) *RevokeDatabaseRoleRequest {
 	s.From = from
-	return s
+	return &s
 }
 
 func NewGrantToShareDatabaseRoleRequest(

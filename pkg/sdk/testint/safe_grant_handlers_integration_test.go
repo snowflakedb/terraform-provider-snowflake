@@ -462,17 +462,17 @@ func TestInt_SafeRevokeDatabaseRole(t *testing.T) {
 	t.Cleanup(accountRoleCleanup)
 
 	t.Run("revoke non-existing database role from account role", func(t *testing.T) {
-		err := client.DatabaseRoles.RevokeSafely(ctx, sdk.NewRevokeDatabaseRoleRequest(NonExistingDatabaseObjectIdentifier).WithAccountRole(accountRole.ID()))
+		err := client.DatabaseRoles.RevokeSafely(ctx, sdk.NewRevokeDatabaseRoleRequest(NonExistingDatabaseObjectIdentifier, *sdk.NewDatabaseRoleKindOfRoleRequest().WithAccountRoleName(accountRole.ID())))
 		assert.NoError(t, err)
 	})
 
 	t.Run("revoke database role from non-existing account role", func(t *testing.T) {
-		err := client.DatabaseRoles.RevokeSafely(ctx, sdk.NewRevokeDatabaseRoleRequest(databaseRole.ID()).WithAccountRole(NonExistingAccountObjectIdentifier))
+		err := client.DatabaseRoles.RevokeSafely(ctx, sdk.NewRevokeDatabaseRoleRequest(databaseRole.ID(), *sdk.NewDatabaseRoleKindOfRoleRequest().WithAccountRoleName(NonExistingAccountObjectIdentifier)))
 		assert.NoError(t, err)
 	})
 
 	t.Run("revoke database role that was never granted", func(t *testing.T) {
-		err := client.DatabaseRoles.RevokeSafely(ctx, sdk.NewRevokeDatabaseRoleRequest(NonExistingDatabaseObjectIdentifier).WithAccountRole(NonExistingAccountObjectIdentifier))
+		err := client.DatabaseRoles.RevokeSafely(ctx, sdk.NewRevokeDatabaseRoleRequest(NonExistingDatabaseObjectIdentifier, *sdk.NewDatabaseRoleKindOfRoleRequest().WithAccountRoleName(NonExistingAccountObjectIdentifier)))
 		assert.NoError(t, err)
 	})
 }

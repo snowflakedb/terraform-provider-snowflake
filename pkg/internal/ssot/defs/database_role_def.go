@@ -4,7 +4,7 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 
 // DatabaseRoleAttrs holds the database role fields that CREATE, ALTER, and SHOW reuse.
 //
-// The SHOW columns keep the types of the handwritten SDK definition (pkg/sdk/generator/defs/database_role_def.go), so
+// The SHOW columns keep the types of the former handwritten SDK definition, so
 // the migration does not change sdk.DatabaseRole or the resource show_output: created_on stays a string, and is_default,
 // is_current, and is_inherited are nullable 'Y'/'N' text mapped to a plain bool.
 var DatabaseRoleAttrs = struct {
@@ -40,12 +40,52 @@ var DatabaseRoleAttrs = struct {
 	OwnerRoleType:          ssot.Attribute{Name: "owner_role_type", Type: ssot.AttrString, OptionalInDb: true, Readonly: true},
 }
 
-// DatabaseRole is migrated from the handwritten SDK definition one operation at a time, so SdkDefineFromSsot() stays off
-// until every operation, custom operation, and custom interface method has moved here.
+var (
+	databaseRoleKindOfRoleChildren = []ssot.Attribute{
+		{
+			Name:      "database_role_name",
+			Type:      ssot.AttrIdentifier,
+			SqlOnly:   true,
+			CreateSql: ssot.IdentifierKeyword("DatabaseObjectIdentifier", ssot.Sql("DATABASE ROLE"), ssot.FieldName("DatabaseRoleName")),
+		},
+		{
+			Name:      "account_role_name",
+			Type:      ssot.AttrIdentifier,
+			SqlOnly:   true,
+			CreateSql: ssot.IdentifierKeyword("AccountObjectIdentifier", ssot.Sql("ROLE"), ssot.FieldName("AccountRoleName")),
+		},
+	}
+
+	databaseRoleGrantTo = ssot.Attribute{
+		Name:        "to",
+		Type:        ssot.AttrObject,
+		Required:    true,
+		SqlOnly:     true,
+		CreateSql:   ssot.ObjectParameter(ssot.Sql("TO"), ssot.KeywordShape(), ssot.StructName("DatabaseRoleKindOfRole")),
+		Children:    databaseRoleKindOfRoleChildren,
+		Validations: []ssot.Validation{ssot.ExactlyOneOf()},
+	}
+
+	databaseRoleRevokeFrom = ssot.Attribute{
+		Name:        "from",
+		Type:        ssot.AttrObject,
+		Required:    true,
+		SqlOnly:     true,
+		CreateSql:   ssot.ObjectParameter(ssot.Sql("FROM"), ssot.KeywordShape(), ssot.StructName("DatabaseRoleKindOfRole")),
+		Children:    databaseRoleKindOfRoleChildren,
+		Validations: []ssot.Validation{ssot.ExactlyOneOf()},
+	}
+)
+
+// DatabaseRole defines the database role object and its SDK interface from SSoT.
 //
-// Checked against create-database-role, alter-database-role, drop-database-role, and show-database-roles.
+// Checked against create-database-role, alter-database-role, drop-database-role, show-database-roles,
+// grant-database-role, revoke-database-role, grant-database-role-share, and revoke-database-role-share.
 //
 // CREATE OR ALTER DATABASE ROLE is documented. It is never added, because our resources do not use CREATE OR ALTER.
+//
+// GRANT DATABASE ROLE omits TO USER, TO APPLICATION, and WITH GRANT OPTION, and REVOKE DATABASE ROLE omits
+// GRANT OPTION FOR, FROM APPLICATION, and RESTRICT | CASCADE, matching the former handwritten SDK definition.
 //
 // SHOW DATABASE ROLES documents no column list. The columns are the ones of the handwritten SDK definition, kept as they
 // are so the stable resource does not change. An uncommitted probe confirmed the same 11 columns in the same order.
@@ -70,6 +110,8 @@ var DatabaseRole = ssot.Object{
 	IdType:     "DatabaseObjectIdentifier",
 	Generators: []ssot.GeneratorOption{
 		ssot.WithSdk(
+			ssot.SdkDefineFromSsot(),
+			ssot.SdkCreate(),
 			ssot.SdkShow(
 				ssot.SdkShowOptionalLike(),
 				ssot.SdkShowOptionalExtendedInWithoutSchema(),
@@ -79,6 +121,11 @@ var DatabaseRole = ssot.Object{
 				ssot.SdkShowPlainOnly(&DatabaseRoleAttrs.DatabaseName, "string"),
 				ssot.SdkShowByIDFromIdentifier(),
 			),
+			ssot.SdkDrop(),
+			// The ext validation keeps a rename in the same database. SET stays a comma list, as in the handwritten definition.
+			ssot.SdkAlter(ssot.SdkAlterAdditionalValidations(), ssot.SdkAlterSetList()),
+			ssot.SdkCustomOperations(),
+			ssot.SdkCustomInterfaceMethods(),
 		),
 	},
 	Attributes: []ssot.Attribute{
@@ -100,6 +147,64 @@ var DatabaseRole = ssot.Object{
 		ssot.AlterSetTags(),
 		ssot.AlterUnsetTags(),
 	}},
+	// The share operations keep the handwritten query struct names.
+	CustomOperations: []ssot.CustomOperationSpec{
+		{
+			Kind: "Grant",
+			Doc:  "https://docs.snowflake.com/en/sql-reference/sql/grant-database-role",
+			Clauses: []ssot.CustomOperationClause{
+				ssot.CustomStaticSQL("GRANT"),
+				ssot.CustomObjectWords(),
+				ssot.CustomName(),
+				ssot.CustomAttribute(&databaseRoleGrantTo),
+			},
+		},
+		{
+			Kind: "Revoke",
+			Doc:  "https://docs.snowflake.com/en/sql-reference/sql/revoke-database-role",
+			Clauses: []ssot.CustomOperationClause{
+				ssot.CustomStaticSQL("REVOKE"),
+				ssot.CustomObjectWords(),
+				ssot.CustomName(),
+				ssot.CustomAttribute(&databaseRoleRevokeFrom),
+			},
+		},
+		{
+			Kind:            "GrantToShare",
+			Doc:             "https://docs.snowflake.com/en/sql-reference/sql/grant-database-role-share",
+			QueryStructName: "GrantDatabaseRoleToShare",
+			Clauses: []ssot.CustomOperationClause{
+				ssot.CustomStaticSQL("GRANT"),
+				ssot.CustomObjectWords(),
+				ssot.CustomName(),
+				ssot.CustomStaticSQL("TO SHARE"),
+				ssot.CustomIdentifier("Share", "AccountObjectIdentifier", true),
+			},
+		},
+		{
+			Kind:            "RevokeFromShare",
+			Doc:             "https://docs.snowflake.com/en/sql-reference/sql/revoke-database-role-share",
+			QueryStructName: "RevokeDatabaseRoleFromShare",
+			Clauses: []ssot.CustomOperationClause{
+				ssot.CustomStaticSQL("REVOKE"),
+				ssot.CustomObjectWords(),
+				ssot.CustomName(),
+				ssot.CustomStaticSQL("FROM SHARE"),
+				ssot.CustomIdentifier("Share", "AccountObjectIdentifier", true),
+			},
+		},
+	},
+	// The bodies are in database_roles_ext.go.
+	CustomInterfaceMethods: []ssot.CustomInterfaceMethodSpec{
+		{
+			Name:       "RevokeSafely",
+			Parameters: []ssot.CustomInterfaceMethodParameter{{Name: "request", Kind: "*RevokeDatabaseRoleRequest"}},
+		},
+		{
+			Name:       "RevokeFromShareSafely",
+			Parameters: []ssot.CustomInterfaceMethodParameter{{Name: "request", Kind: "*RevokeFromShareDatabaseRoleRequest"}},
+		},
+	},
 	Show: ssot.OutputSpec{
 		Columns: []*ssot.Attribute{
 			&DatabaseRoleAttrs.CreatedOn,
