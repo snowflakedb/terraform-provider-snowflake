@@ -1,10 +1,5 @@
 package resourceshowoutputassert
 
-func (f *FailoverGroupShowOutputAssert) HasCreatedOnNotEmpty() *FailoverGroupShowOutputAssert {
-	f.ValuePresent("created_on")
-	return f
-}
-
 func (f *FailoverGroupShowOutputAssert) HasSnowflakeRegionNotEmpty() *FailoverGroupShowOutputAssert {
 	f.ValuePresent("snowflake_region")
 	return f

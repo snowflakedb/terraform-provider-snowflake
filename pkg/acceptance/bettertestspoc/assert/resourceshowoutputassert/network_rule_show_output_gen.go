@@ -101,6 +101,15 @@ func (n *NetworkRuleShowOutputAssert) HasOwnerRoleType(expected string) *Network
 	return n
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (n *NetworkRuleShowOutputAssert) HasCreatedOnNotEmpty() *NetworkRuleShowOutputAssert {
+	n.ValuePresent("created_on")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

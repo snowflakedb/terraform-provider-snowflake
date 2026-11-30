@@ -1,10 +1,5 @@
 package resourceshowoutputassert
 
-func (r *ReplicationGroupShowOutputAssert) HasCreatedOnNotEmpty() *ReplicationGroupShowOutputAssert {
-	r.ValuePresent("created_on")
-	return r
-}
-
 func (r *ReplicationGroupShowOutputAssert) HasSnowflakeRegionNotEmpty() *ReplicationGroupShowOutputAssert {
 	r.ValuePresent("snowflake_region")
 	return r

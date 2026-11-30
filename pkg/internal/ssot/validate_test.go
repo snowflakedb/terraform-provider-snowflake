@@ -1047,6 +1047,117 @@ func Test_ValidateObject_showPlainOnly(t *testing.T) {
 	})
 }
 
+func Test_ValidateObject_showByIDFromIdentifier(t *testing.T) {
+	name := Attribute{Name: "name", Type: AttrString, Readonly: true}
+	databaseName := Attribute{Name: "database_name", Type: AttrString, Readonly: true}
+	schemaName := Attribute{Name: "schema_name", Type: AttrString, Readonly: true}
+	comment := Attribute{Name: "comment", Type: AttrString, Readonly: true}
+	obj := func(idType string, generators ...GeneratorOption) Object {
+		return Object{
+			Name:       "Widget",
+			NamePlural: "Widgets",
+			IdType:     idType,
+			Show:       OutputSpec{Columns: []*Attribute{&name, &databaseName, &schemaName, &comment}},
+			Generators: generators,
+		}
+	}
+	require.NotPanics(t, func() {
+		ValidateObject(obj("DatabaseObjectIdentifier", WithSdk(SdkShow(
+			SdkShowOptionalIn(),
+			SdkShowByIDFiltering(SdkShowByIDIn, SdkShowByIDLike),
+			SdkShowPlainOnly(&databaseName, "string"),
+			SdkShowByIDFromIdentifier(),
+		))))
+	})
+	schema := obj("SchemaObjectIdentifier", WithSdk(SdkShow(
+		SdkShowOptionalExtendedIn(),
+		SdkShowByIDFiltering(SdkShowByIDExtendedIn),
+		SdkShowByIDPredicate(SdkShowByIDPredicateName),
+		SdkShowPlainOnly(&schemaName, "string"),
+		SdkShowPlainOnly(&databaseName, "string"),
+		SdkShowByIDFromIdentifier(),
+	)))
+	require.NotPanics(t, func() { ValidateObject(schema) })
+	require.Equal(t, []string{"DatabaseName", "SchemaName"}, schema.ShowByIDFromIdentifierAssignments())
+
+	require.PanicsWithValue(t, `object "Widget": SdkShowByIDFromIdentifier needs SdkShow`, func() {
+		ValidateObject(obj("DatabaseObjectIdentifier", WithSdk(func(s *SdkGenerator) { s.ShowByIDFromIdentifier = true })))
+	})
+	require.PanicsWithValue(t, `object "Widget": SdkShowByIDFromIdentifier needs IdType SchemaObjectIdentifier or DatabaseObjectIdentifier`, func() {
+		ValidateObject(obj("AccountObjectIdentifier", WithSdk(SdkShow(
+			SdkShowPlainOnly(&databaseName, "string"),
+			SdkShowByIDFromIdentifier(),
+		))))
+	})
+	require.PanicsWithValue(t, `object "Widget": SdkShowByIDFromIdentifier needs a plain-only DatabaseName`, func() {
+		ValidateObject(obj("DatabaseObjectIdentifier", WithSdk(SdkShow(SdkShowByIDFromIdentifier()))))
+	})
+	require.PanicsWithValue(t, `object "Widget": SdkShowByIDFromIdentifier plain-only field "SchemaName" must be DatabaseName`, func() {
+		ValidateObject(obj("DatabaseObjectIdentifier", WithSdk(SdkShow(
+			SdkShowPlainOnly(&schemaName, "string"),
+			SdkShowByIDFromIdentifier(),
+		))))
+	})
+	require.PanicsWithValue(t, `object "Widget": SdkShowByIDFromIdentifier plain-only field "Comment" must be DatabaseName or SchemaName`, func() {
+		ValidateObject(obj("SchemaObjectIdentifier", WithSdk(SdkShow(
+			SdkShowPlainOnly(&comment, "string"),
+			SdkShowByIDFromIdentifier(),
+		))))
+	})
+	require.PanicsWithValue(t, `object "Widget": SdkShowByIDFromIdentifier plain-only field "DatabaseName" must be a string`, func() {
+		ValidateObject(obj("DatabaseObjectIdentifier", WithSdk(SdkShow(
+			SdkShowPlainOnly(&databaseName, "AccountObjectIdentifier"),
+			SdkShowByIDFromIdentifier(),
+		))))
+	})
+	withCustomShowByID := obj("DatabaseObjectIdentifier", WithSdk(SdkShow(
+		SdkShowPlainOnly(&databaseName, "string"),
+		SdkShowByIDFromIdentifier(),
+	)))
+	withCustomShowByID.CustomInterfaceMethods = []CustomInterfaceMethodSpec{{Name: "ShowByID"}}
+	require.PanicsWithValue(t, `object "Widget": SdkShowByIDFromIdentifier conflicts with custom interface method ShowByID`, func() {
+		ValidateObject(withCustomShowByID)
+	})
+	withCustomShowByID.CustomInterfaceMethods = []CustomInterfaceMethodSpec{{Name: "ShowByIDSafely"}}
+	require.PanicsWithValue(t, `object "Widget": SdkShowByIDFromIdentifier conflicts with custom interface method ShowByIDSafely`, func() {
+		ValidateObject(withCustomShowByID)
+	})
+
+	schemaOnly := obj("SchemaObjectIdentifier", WithSdk(SdkShow(
+		SdkShowOptionalIn(),
+		SdkShowByIDFiltering(SdkShowByIDIn),
+		SdkShowPlainOnly(&schemaName, "string"),
+		SdkShowByIDFromIdentifier(),
+	)))
+	require.NotPanics(t, func() { ValidateObject(schemaOnly) })
+	require.Equal(t, []string{"SchemaName"}, schemaOnly.ShowByIDFromIdentifierAssignments())
+
+	for _, predicate := range []SdkShowByIDPredicateKind{SdkShowByIDPredicateFullID, SdkShowByIDPredicateAccountName, SdkShowByIDPredicateNameAndLocator} {
+		require.PanicsWithValue(t, fmt.Sprintf(`object "Widget": SdkShowByIDFromIdentifier needs the name ShowByID predicate, got %q`, predicate), func() {
+			ValidateObject(obj("DatabaseObjectIdentifier", WithSdk(SdkShow(
+				SdkShowOptionalIn(),
+				SdkShowByIDFiltering(SdkShowByIDIn),
+				SdkShowByIDPredicate(predicate),
+				SdkShowPlainOnly(&databaseName, "string"),
+				SdkShowByIDFromIdentifier(),
+			))))
+		})
+	}
+	for name, filtering := range map[string][]SdkShowByIDFilteringKind{
+		"default LIKE": nil,
+		"LIKE only":    {SdkShowByIDLike},
+		"no filtering": {SdkShowByIDNone},
+	} {
+		require.PanicsWithValue(t, `object "Widget": SdkShowByIDFromIdentifier needs an IN ShowByID filter`, func() {
+			ValidateObject(obj("DatabaseObjectIdentifier", WithSdk(SdkShow(
+				SdkShowByIDFiltering(filtering...),
+				SdkShowPlainOnly(&databaseName, "string"),
+				SdkShowByIDFromIdentifier(),
+			))))
+		}, name)
+	}
+}
+
 func Test_ValidateObject_describePlainOnlyField(t *testing.T) {
 	name := Attribute{Name: "name", Type: AttrString, Readonly: true}
 	obj := func(generators ...GeneratorOption) Object {
@@ -1773,23 +1884,23 @@ func Test_ValidateObject_stringListAndStructClauses(t *testing.T) {
 }
 
 func Test_ValidateObject_schemaName(t *testing.T) {
-	nullable := Attribute{Name: "null?", Type: AttrBool, Readonly: true, SchemaName: "is_nullable"}
+	nullable := Attribute{Name: "null?", Type: AttrBool, Readonly: true, OutputSchemaKey: "is_nullable"}
 	same := Attribute{Name: "is_nullable", Type: AttrString, Readonly: true}
 	require.PanicsWithValue(t, `object "Widget": TableColumnDetails columns "null?" and "is_nullable" share schema key "is_nullable"`, func() {
 		ValidateObject(widgetWithColumns(&nullable, &same))
 	})
 
-	note := Attribute{Name: "comment", Type: AttrString, Readonly: true, SchemaName: "note"}
-	renamed := Attribute{Name: "null?", Type: AttrBool, Readonly: true, SchemaName: "comment"}
+	note := Attribute{Name: "comment", Type: AttrString, Readonly: true, OutputSchemaKey: "note"}
+	renamed := Attribute{Name: "null?", Type: AttrBool, Readonly: true, OutputSchemaKey: "comment"}
 	require.PanicsWithValue(t, `object "Widget": TableColumnDetails column "null?" schema name "comment" collides with the generated key of "comment"`, func() {
 		ValidateObject(widgetWithColumns(&renamed, &note))
 	})
 }
 
 func Test_SchemaNameIndex(t *testing.T) {
-	nullable := Attribute{Name: "null?", Type: AttrBool, Readonly: true, SchemaName: "is_nullable"}
+	nullable := Attribute{Name: "null?", Type: AttrBool, Readonly: true, OutputSchemaKey: "is_nullable"}
 	name := Attribute{Name: "name", Type: AttrString, Readonly: true}
-	index := SchemaNameIndex([]Object{widgetWithColumns(&nullable, &name)})
+	index := OutputSchemaKeyIndex([]Object{widgetWithColumns(&nullable, &name)})
 	require.Equal(t, map[string]map[string]string{
 		"sdk.TableColumnDetails": {"Null": "is_nullable"},
 	}, index)
@@ -2251,7 +2362,7 @@ func Test_Object_SuspendForAlterWhen(t *testing.T) {
 			o.Attributes = append(o.Attributes,
 				Attribute{Name: "kind", Type: AttrString, ForceNew: true},
 				Attribute{Name: "created_on", Type: AttrString, Readonly: true},
-				Attribute{Name: "fingerprint", Type: AttrString, Computed: true},
+				Attribute{Name: "fingerprint", Type: AttrString, FixedValue: "x"},
 				Attribute{Name: "initially_suspended", Type: AttrBool, CreateOnly: true},
 				Attribute{Name: "then_action", Type: AttrString, SqlOnly: true},
 			)
@@ -2326,4 +2437,28 @@ func Test_Attribute_ValidationFieldsFor(t *testing.T) {
 	require.Equal(t, []string{"drop_default", "unset_comment"}, names(attr.ValidationFieldsFor(attr.Validations[0], ClauseCreate)), "no fields cover every candidate, skipping static and Required children")
 	named := ExactlyOneOf(attr.Children[3], attr.Children[2])
 	require.Equal(t, []string{"drop_default", "unset_comment"}, names(attr.ValidationFieldsFor(named, ClauseCreate)), "named fields follow Children order")
+}
+
+func Test_ValidateObject_constructor(t *testing.T) {
+	hooks := func(h ...ResourceHookOption) []ResourceHookOption {
+		return append([]ResourceHookOption{WithConstructor(Generated())}, h...)
+	}
+
+	t.Run("generated constructor needs an id type", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Widget": WithConstructor(Generated()) needs IdType, because it generates Delete`, func() {
+			ValidateObject(Object{Name: "Widget", ResourceHooks: hooks()})
+		})
+	})
+
+	t.Run("generated constructor needs the show by id step", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Widget": WithConstructor(Generated()) needs ShowByIdInSdk, because it generates the importer`, func() {
+			ValidateObject(Object{Name: "Widget", IdType: "SchemaObjectIdentifier", ResourceHooks: hooks(WithShowByIdInSdk(Omitted()))})
+		})
+	})
+
+	t.Run("generated constructor", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			ValidateObject(Object{Name: "Widget", IdType: "SchemaObjectIdentifier", ResourceHooks: hooks()})
+		})
+	})
 }

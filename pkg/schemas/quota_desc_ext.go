@@ -171,7 +171,7 @@ func quotaScopeToSchema(scope sdk.QuotaScope) map[string]any {
 		"excluded_users":   userNames(scope.ExcludedUsers),
 	}
 	if scope.UserTags != nil {
-		scopeSchema["user_tags_operator"] = scope.UserTags.Operator
+		scopeSchema["user_tags_operator"] = string(scope.UserTags.Operator)
 	}
 	scopeSchema["user_tags"] = quotaScopeTagsToSchema(scope.SelectionTags())
 	scopeSchema["excluded_user_tags"] = quotaScopeTagsToSchema(scope.ExclusionTags())

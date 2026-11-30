@@ -105,6 +105,15 @@ func (s *SnowflakeIntelligenceDescribeOutputAssert) HasCreatedOn(expected time.T
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasCreatedOnNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

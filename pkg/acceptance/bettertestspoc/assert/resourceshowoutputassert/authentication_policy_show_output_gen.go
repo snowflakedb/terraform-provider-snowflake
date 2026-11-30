@@ -95,6 +95,15 @@ func (a *AuthenticationPolicyShowOutputAssert) HasOptions(expected string) *Auth
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *AuthenticationPolicyShowOutputAssert) HasCreatedOnNotEmpty() *AuthenticationPolicyShowOutputAssert {
+	a.ValuePresent("created_on")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

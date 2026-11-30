@@ -139,7 +139,7 @@ func CreateGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 			return diag.FromErr(err)
 		}
 		snowflakeResourceID = helpers.EncodeResourceIdentifier(databaseRoleIdentifier.FullyQualifiedName(), sdk.ObjectTypeRole.String(), parentRoleIdentifier.FullyQualifiedName())
-		req := sdk.NewGrantDatabaseRoleRequest(databaseRoleIdentifier).WithAccountRole(parentRoleIdentifier)
+		req := sdk.NewGrantDatabaseRoleRequest(databaseRoleIdentifier, *sdk.NewDatabaseRoleKindOfRoleRequest().WithAccountRoleName(parentRoleIdentifier))
 		if err := client.DatabaseRoles.Grant(ctx, req); err != nil {
 			return diag.FromErr(err)
 		}
@@ -149,7 +149,7 @@ func CreateGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 			return diag.FromErr(err)
 		}
 		snowflakeResourceID = helpers.EncodeResourceIdentifier(databaseRoleIdentifier.FullyQualifiedName(), sdk.ObjectTypeDatabaseRole.String(), parentRoleIdentifier.FullyQualifiedName())
-		req := sdk.NewGrantDatabaseRoleRequest(databaseRoleIdentifier).WithDatabaseRole(parentRoleIdentifier)
+		req := sdk.NewGrantDatabaseRoleRequest(databaseRoleIdentifier, *sdk.NewDatabaseRoleKindOfRoleRequest().WithDatabaseRoleName(parentRoleIdentifier))
 		if err := client.DatabaseRoles.Grant(ctx, req); err != nil {
 			return diag.FromErr(err)
 		}
@@ -226,7 +226,7 @@ func DeleteGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 		if err != nil {
 			return diag.FromErr(err)
 		}
-		if err = revokeFunc(ctx, sdk.NewRevokeDatabaseRoleRequest(id).WithAccountRole(accountRoleId)); err != nil {
+		if err = revokeFunc(ctx, sdk.NewRevokeDatabaseRoleRequest(id, *sdk.NewDatabaseRoleKindOfRoleRequest().WithAccountRoleName(accountRoleId))); err != nil {
 			return diag.FromErr(err)
 		}
 	case "DATABASE ROLE":
@@ -234,7 +234,7 @@ func DeleteGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 		if err != nil {
 			return diag.FromErr(err)
 		}
-		if err = revokeFunc(ctx, sdk.NewRevokeDatabaseRoleRequest(id).WithDatabaseRole(databaseRoleId)); err != nil {
+		if err = revokeFunc(ctx, sdk.NewRevokeDatabaseRoleRequest(id, *sdk.NewDatabaseRoleKindOfRoleRequest().WithDatabaseRoleName(databaseRoleId))); err != nil {
 			return diag.FromErr(err)
 		}
 	case "SHARE":

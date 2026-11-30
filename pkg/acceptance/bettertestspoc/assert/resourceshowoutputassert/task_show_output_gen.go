@@ -155,6 +155,15 @@ func (t *TaskShowOutputAssert) HasExecuteAsUser(expected sdk.AccountObjectIdenti
 	return t
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (t *TaskShowOutputAssert) HasCreatedOnNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("created_on")
+	return t
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -91,12 +91,10 @@ func codeBundleDescribeText(name string) ssot.Attribute {
 }
 
 var CodeBundle = ssot.Object{
-	Name:                      "CodeBundle",
-	NamePlural:                "CodeBundles",
-	IdType:                    "SchemaObjectIdentifier",
-	IdentityNameForceNew:      true,
-	IdentityHierarchyForceNew: true,
-	PreviewFeature:            true,
+	Name:           "CodeBundle",
+	NamePlural:     "CodeBundles",
+	IdType:         "SchemaObjectIdentifier",
+	PreviewFeature: true,
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(),
 		ssot.WithSdk(
@@ -124,6 +122,7 @@ var CodeBundle = ssot.Object{
 		),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithNewCreateRequest(ssot.Generated()),
@@ -132,7 +131,7 @@ var CodeBundle = ssot.Object{
 		ssot.WithShowByIdInSdk(ssot.Generated()),
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithDescribeInSdk(ssot.Generated()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),

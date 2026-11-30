@@ -2,12 +2,14 @@
 ### Currently preview resources 
 
 - [snowflake_account_password_policy_attachment](./docs/resources/account_password_policy_attachment)
+- [snowflake_aggregation_policy](./docs/resources/aggregation_policy)
 - [snowflake_alert](./docs/resources/alert)
 - [snowflake_api_integration](./docs/resources/api_integration)
 - [snowflake_backup_policy](./docs/resources/backup_policy)
 - [snowflake_backup_set](./docs/resources/backup_set)
 - [snowflake_code_bundle](./docs/resources/code_bundle)
 - [snowflake_cortex_search_service](./docs/resources/cortex_search_service)
+- [snowflake_data_movement_rule](./docs/resources/data_movement_rule)
 - [snowflake_dynamic_table](./docs/resources/dynamic_table)
 - [snowflake_email_notification_integration](./docs/resources/email_notification_integration)
 - [snowflake_external_access_integration](./docs/resources/external_access_integration)
@@ -29,6 +31,7 @@
 - [snowflake_iceberg_table_from_rest](./docs/resources/iceberg_table_from_rest)
 - [snowflake_intelligence_cortex_agent_attachment](./docs/resources/intelligence_cortex_agent_attachment)
 - [snowflake_job_service](./docs/resources/job_service)
+- [snowflake_join_policy](./docs/resources/join_policy)
 - [snowflake_managed_account](./docs/resources/managed_account)
 - [snowflake_materialized_view](./docs/resources/materialized_view)
 - [snowflake_network_policy_attachment](./docs/resources/network_policy_attachment)

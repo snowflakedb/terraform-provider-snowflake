@@ -171,7 +171,7 @@ func TestInt_DatabaseRoles(t *testing.T) {
 		role1.DatabaseName = ""
 		role2.DatabaseName = ""
 
-		showRequest := sdk.NewShowDatabaseRoleRequest().WithDatabase(testClientHelper().Ids.DatabaseId())
+		showRequest := sdk.NewShowDatabaseRoleRequest().WithIn(sdk.ExtendedInWithoutSchema{Database: testClientHelper().Ids.DatabaseId()})
 		returnedDatabaseRoles, err := client.DatabaseRoles.Show(ctx, showRequest)
 		require.NoError(t, err)
 
@@ -188,7 +188,7 @@ func TestInt_DatabaseRoles(t *testing.T) {
 		role1.DatabaseName = ""
 		role2.DatabaseName = ""
 
-		showRequest := sdk.NewShowDatabaseRoleRequest().WithDatabase(testClientHelper().Ids.DatabaseId()).WithLike(sdk.Like{Pattern: &role1.Name})
+		showRequest := sdk.NewShowDatabaseRoleRequest().WithIn(sdk.ExtendedInWithoutSchema{Database: testClientHelper().Ids.DatabaseId()}).WithLike(sdk.Like{Pattern: &role1.Name})
 		returnedDatabaseRoles, err := client.DatabaseRoles.Show(ctx, showRequest)
 
 		require.NoError(t, err)
@@ -212,7 +212,7 @@ func TestInt_DatabaseRoles(t *testing.T) {
 		role1.DatabaseName = ""
 		role2.DatabaseName = ""
 
-		showRequest := sdk.NewShowDatabaseRoleRequest().WithDatabase(testClientHelper().Ids.DatabaseId()).
+		showRequest := sdk.NewShowDatabaseRoleRequest().WithIn(sdk.ExtendedInWithoutSchema{Database: testClientHelper().Ids.DatabaseId()}).
 			WithLike(sdk.Like{
 				Pattern: sdk.Pointer(prefix + "%"),
 			}).
@@ -229,7 +229,7 @@ func TestInt_DatabaseRoles(t *testing.T) {
 	})
 
 	t.Run("show database_role: no matches", func(t *testing.T) {
-		showRequest := sdk.NewShowDatabaseRoleRequest().WithDatabase(testClientHelper().Ids.DatabaseId()).WithLike(sdk.Like{Pattern: sdk.Pointer("non-existent")})
+		showRequest := sdk.NewShowDatabaseRoleRequest().WithIn(sdk.ExtendedInWithoutSchema{Database: testClientHelper().Ids.DatabaseId()}).WithLike(sdk.Like{Pattern: sdk.Pointer("non-existent")})
 		returnedDatabaseRoles, err := client.DatabaseRoles.Show(ctx, showRequest)
 
 		require.NoError(t, err)
@@ -242,7 +242,7 @@ func TestInt_DatabaseRoles(t *testing.T) {
 		role2 := createDatabaseRole(t)
 		id2 := testClientHelper().Ids.NewDatabaseObjectIdentifier(role2.Name)
 
-		grantRequest := sdk.NewGrantDatabaseRoleRequest(id1).WithDatabaseRole(id2)
+		grantRequest := sdk.NewGrantDatabaseRoleRequest(id1, *sdk.NewDatabaseRoleKindOfRoleRequest().WithDatabaseRoleName(id2))
 		err := client.DatabaseRoles.Grant(ctx, grantRequest)
 		require.NoError(t, err)
 
@@ -256,7 +256,7 @@ func TestInt_DatabaseRoles(t *testing.T) {
 			HasGrantedToDatabaseRoles(0).
 			HasGrantedDatabaseRoles(1))
 
-		revokeRequest := sdk.NewRevokeDatabaseRoleRequest(id1).WithDatabaseRole(id2)
+		revokeRequest := sdk.NewRevokeDatabaseRoleRequest(id1, *sdk.NewDatabaseRoleKindOfRoleRequest().WithDatabaseRoleName(id2))
 		err = client.DatabaseRoles.Revoke(ctx, revokeRequest)
 		require.NoError(t, err)
 	})
@@ -268,7 +268,7 @@ func TestInt_DatabaseRoles(t *testing.T) {
 		accountRole, accountRoleCleanup := testClientHelper().Role.CreateRole(t)
 		t.Cleanup(accountRoleCleanup)
 
-		grantRequest := sdk.NewGrantDatabaseRoleRequest(roleId).WithAccountRole(accountRole.ID())
+		grantRequest := sdk.NewGrantDatabaseRoleRequest(roleId, *sdk.NewDatabaseRoleKindOfRoleRequest().WithAccountRoleName(accountRole.ID()))
 		err := client.DatabaseRoles.Grant(ctx, grantRequest)
 		require.NoError(t, err)
 
@@ -277,7 +277,7 @@ func TestInt_DatabaseRoles(t *testing.T) {
 			HasGrantedToDatabaseRoles(0).
 			HasGrantedDatabaseRoles(0))
 
-		revokeRequest := sdk.NewRevokeDatabaseRoleRequest(roleId).WithAccountRole(accountRole.ID())
+		revokeRequest := sdk.NewRevokeDatabaseRoleRequest(roleId, *sdk.NewDatabaseRoleKindOfRoleRequest().WithAccountRoleName(accountRole.ID()))
 		err = client.DatabaseRoles.Revoke(ctx, revokeRequest)
 		require.NoError(t, err)
 	})

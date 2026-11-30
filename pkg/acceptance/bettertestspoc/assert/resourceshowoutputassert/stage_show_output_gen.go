@@ -131,6 +131,15 @@ func (s *StageShowOutputAssert) HasDirectoryEnabled(expected bool) *StageShowOut
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *StageShowOutputAssert) HasCreatedOnNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

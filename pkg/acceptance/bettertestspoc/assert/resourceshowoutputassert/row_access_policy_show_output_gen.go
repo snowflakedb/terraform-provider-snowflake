@@ -94,6 +94,15 @@ func (r *RowAccessPolicyShowOutputAssert) HasOwnerRoleType(expected string) *Row
 	return r
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (r *RowAccessPolicyShowOutputAssert) HasCreatedOnNotEmpty() *RowAccessPolicyShowOutputAssert {
+	r.ValuePresent("created_on")
+	return r
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

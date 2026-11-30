@@ -9,8 +9,3 @@ func (n *NetworkRuleDescribeOutputAssert) HasCommentEmpty() *NetworkRuleDescribe
 	n.ValueSet("comment", "")
 	return n
 }
-
-func (n *NetworkRuleDescribeOutputAssert) HasCreatedOnNotEmpty() *NetworkRuleDescribeOutputAssert {
-	n.ValuePresent("created_on")
-	return n
-}

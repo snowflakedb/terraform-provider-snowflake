@@ -9,7 +9,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
@@ -22,13 +22,13 @@ import (
 func CodeBundle() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      codeBundleSchema,
-		Description: codeBundleDescriptionExt,
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage code bundles. For more information, check [code bundle documentation](https://docs.snowflake.com/en/sql-reference/sql/create-code-bundle).",
 
-		CreateContext: codeBundleCreateExt,
-		ReadContext:   codeBundleReadExt,
-		UpdateContext: codeBundleUpdateExt,
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.CodeBundleResource), TrackingCreateWrapper(resources.CodeBundle, CreateCodeBundle)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.CodeBundleResource), TrackingReadWrapper(resources.CodeBundle, ReadCodeBundleFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.CodeBundleResource), TrackingUpdateWrapper(resources.CodeBundle, UpdateCodeBundle)),
 		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.CodeBundleResource), TrackingDeleteWrapper(resources.CodeBundle, DeleteCodeBundle)),
-		Importer:      codeBundleImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.CodeBundle, ImportCodeBundle)},
 
 		CustomizeDiff: codeBundleCustomizeDiff,
 		Timeouts:      defaultTimeouts,
@@ -41,13 +41,16 @@ func ImportCodeBundle(ctx context.Context, d *tfschema.ResourceData, meta any) (
 		return nil, err
 	}
 
-	codeBundle, err := meta.(*provider.Context).Client.CodeBundles.ShowByID(ctx, id)
+	_, err = meta.(*provider.Context).Client.CodeBundles.ShowByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 
-	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := codeBundleSetFieldsNotSetByReadExt(d, id, codeBundle, importPermissiveMode); err != nil {
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		d.Set("database", id.DatabaseName()),
+		d.Set("schema", id.SchemaName()),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

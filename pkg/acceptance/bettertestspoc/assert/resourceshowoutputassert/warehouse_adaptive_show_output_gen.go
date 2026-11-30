@@ -141,6 +141,20 @@ func (w *WarehouseAdaptiveShowOutputAssert) HasQueryThroughputMultiplier(expecte
 	return w
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasCreatedOnNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("created_on")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasUpdatedOnNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("updated_on")
+	return w
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

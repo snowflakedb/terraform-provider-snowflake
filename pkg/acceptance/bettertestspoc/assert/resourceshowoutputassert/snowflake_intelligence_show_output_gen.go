@@ -55,6 +55,15 @@ func (s *SnowflakeIntelligenceShowOutputAssert) HasComment(expected string) *Sno
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *SnowflakeIntelligenceShowOutputAssert) HasCreatedOnNotEmpty() *SnowflakeIntelligenceShowOutputAssert {
+	s.ValuePresent("created_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

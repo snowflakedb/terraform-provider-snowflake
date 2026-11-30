@@ -80,6 +80,15 @@ func (e *ExternalAccessIntegrationShowOutputAssert) HasComment(expected string) 
 	return e
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (e *ExternalAccessIntegrationShowOutputAssert) HasCreatedOnNotEmpty() *ExternalAccessIntegrationShowOutputAssert {
+	e.ValuePresent("created_on")
+	return e
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

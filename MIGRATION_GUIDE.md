@@ -28,14 +28,80 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 
 ## v2.24.x ➞ v2.25.0
 
+### *(new feature)* Data movement rule resource and data source
+
+We have added a preview resource for managing data movement rules and a preview data source for listing them. Data movement rules require Snowflake Enterprise Edition or higher.
+
+To use these features, add the corresponding value to `preview_features_enabled` in the provider configuration.
+
+- `snowflake_data_movement_rule_resource` for [`snowflake_data_movement_rule`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/data_movement_rule).
+- `snowflake_data_movement_rules_datasource` for [`snowflake_data_movement_rules`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/data_movement_rules).
+
+### *(new feature)* Join policy resource and data source
+
+We have added a new preview resource, [`snowflake_join_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/join_policy), for managing [join policies](https://docs.snowflake.com/en/sql-reference/sql/create-join-policy). CREATE requires a body, an SQL expression that calls `JOIN_CONSTRAINT`. Changes to the body and the comment are applied in separate `ALTER JOIN POLICY ... SET` statements, because Snowflake does not accept both in one statement.
+
+We have also added a new preview data source, [`snowflake_join_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/join_policies), for listing join policies. It supports `like`, `starts_with`, `limit`, and `in` (`account`, `database`, or `schema`). Snowflake currently ignores `from` in `limit` for join policies, so only `rows` limits the result. `with_describe` is on by default and runs DESCRIBE for each policy returned by SHOW.
+
+These features will be marked as stable in future releases. Breaking changes are expected, even without bumping the major version. To use them, add the corresponding value to the `preview_features_enabled` field in the provider configuration:
+
+- `snowflake_join_policy_resource` for `snowflake_join_policy`;
+- `snowflake_join_policies_datasource` for `snowflake_join_policies`.
+
+No changes are required for existing configurations unless you want to adopt these preview features with Terraform.
+
+### *(new feature)* Aggregation policy resource and data source
+
+We have added a preview resource for managing aggregation policies and a preview data source for listing them.
+
+To use these features, add the corresponding value to `preview_features_enabled` in the provider configuration.
+
+- `snowflake_aggregation_policy_resource` for [`snowflake_aggregation_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/aggregation_policy).
+- `snowflake_aggregation_policies_datasource` for [`snowflake_aggregation_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/aggregation_policies).
+
+Reference: [#4417](https://github.com/snowflakedb/terraform-provider-snowflake/issues/4417).
+
 ### *(new feature)* `METRIC_LEVEL` and `SERVICE_CALLER_TOKEN_VALIDITY_SECS` on databases and `SERVICE_CALLER_TOKEN_VALIDITY_SECS` on the account
 
 The provider knew `METRIC_LEVEL` only on functions and procedures and `SERVICE_CALLER_TOKEN_VALIDITY_SECS` only on services, although Snowflake also supports them on databases, and `SERVICE_CALLER_TOKEN_VALIDITY_SECS` on the account.
 
 - [`snowflake_database`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/database), [`snowflake_secondary_database`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/secondary_database), and [`snowflake_shared_database`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/shared_database) have new optional `metric_level` and `service_caller_token_validity_secs` fields, and the `parameters` output of these resources and of the [`snowflake_databases`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/databases) data source reports them.
 - [`snowflake_account_parameter`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/account_parameter) and [`snowflake_object_parameter`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/object_parameter) support `SERVICE_CALLER_TOKEN_VALIDITY_SECS` on the account, and `snowflake_object_parameter` supports both parameters on databases. If you set them with `value_type` before, `value_type` is ignored now (it logs a warning), and you can remove it.
+- [`snowflake_current_account`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/current_account) and [`snowflake_current_organization_account`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/current_organization_account) have a new optional `service_caller_token_validity_secs` field.
 
 No changes are required in your configuration.
+
+### *(new feature)* `node_type_tier` in `snowflake_openflow_runtime`
+
+The [`snowflake_openflow_runtime`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/openflow_runtime) resource has a new optional `node_type_tier` field. It has to be used together with `node_type`, because each tier belongs to one node type. See the resource documentation for the allowed combinations and for how changes, removal, and import behave.
+
+No configuration changes are required.
+
+Reference: [#5362](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5362).
+
+### *(improvement)* `snowflake_external_volume` rotates S3-compatible credentials in place
+
+Changing `storage_aws_key_id` or `storage_aws_secret_key` of an `S3COMPAT` storage location in [`snowflake_external_volume`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/external_volume) used to remove the storage location and add it again with the new credentials. Snowflake does not allow removing the active storage location while the volume is in use, so such an apply could fail.
+
+The provider now runs [`ALTER EXTERNAL VOLUME ... UPDATE STORAGE_LOCATION = '<name>' CREDENTIALS = (...)`](https://docs.snowflake.com/en/sql-reference/sql/alter-external-volume) when only the credentials of an `S3COMPAT` storage location change and the location keeps its name and position. Other storage location changes still remove and add locations as before.
+
+No configuration changes are required. If you rotate the credentials outside of Terraform, for example with `snowflake_execute`, you can manage them in `snowflake_external_volume` instead.
+
+Reference: [#5386](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5386).
+
+### *(bug fix)* `snowflake_api_integration_git_repository_oauth2` accepts provider-specific OAuth scopes
+
+Previously, [`snowflake_api_integration_git_repository_oauth2`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_oauth2) rejected `oauth_allowed_scopes` values other than `read_api`, `read_repository`, and `write_repository`. `terraform plan` failed with:
+
+```text
+invalid api integration oauth allowed scope: ...
+```
+
+The provider now accepts any non-empty scope string, including Azure DevOps resource-qualified scopes, GitHub scopes such as `repo` and `read:user`, and `offline_access`. Existing GitLab scopes keep working.
+
+No configuration changes are required. Configurations that previously failed validation can now be applied.
+
+Reference: [#5382](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5382).
 
 ## v2.23.x ➞ v2.24.0
 

@@ -23,8 +23,8 @@ type ResourceModel struct {
 	DescribeDetailsName                 string
 	IdType                              string
 	PreviewFeature                      bool
-	IdentityNameForceNew                bool
-	IdentityHierarchyForceNew           bool
+	CreateDoc                           string
+	SupportsRenameTo                    bool
 	AdditionalIdentityNameDescription   string
 	ShowColumns                         []*ssot.Attribute
 	DescribeColumns                     []*ssot.Attribute
@@ -181,12 +181,12 @@ func (m ResourceModel) ExternalChangesInDescribe() bool {
 
 // HierarchyRenameParents reports whether the generated Update moves a schema object to another database or schema.
 func (m ResourceModel) HierarchyRenameParents() bool {
-	return m.Hooks.HierarchyRename.Generate && m.IdType == "SchemaObjectIdentifier" && !m.IdentityHierarchyForceNew
+	return m.HierarchyRenameName() && m.IdType == "SchemaObjectIdentifier"
 }
 
 // HierarchyRenameName reports whether the generated Update renames the object name.
 func (m ResourceModel) HierarchyRenameName() bool {
-	return m.Hooks.HierarchyRename.Generate && !m.IdentityNameForceNew
+	return m.Hooks.HierarchyRename.Generate && m.SupportsRenameTo
 }
 
 // ShowObjectName is the SDK type of the SHOW row passed to SetConfigFields.
@@ -256,15 +256,8 @@ func (m ResourceModel) RequiresUpdate() bool {
 	if m.Hooks.ParametersAttributesSchema.Present {
 		return true
 	}
-	if m.Hooks.IdentitySchema.Generate {
-		if !m.IdentityNameForceNew {
-			return true
-		}
-		if m.IdType == "DatabaseObjectIdentifier" || m.IdType == "SchemaObjectIdentifier" {
-			if !m.IdentityHierarchyForceNew {
-				return true
-			}
-		}
+	if m.Hooks.IdentitySchema.Generate && m.SupportsRenameTo {
+		return true
 	}
 	for _, attr := range m.Attributes {
 		if !attr.ForceNew {
@@ -295,8 +288,8 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 		DescribeDetailsName:                 input.DescribeDetailsName,
 		IdType:                              input.IdType,
 		PreviewFeature:                      input.PreviewFeature,
-		IdentityNameForceNew:                input.IdentityNameForceNew,
-		IdentityHierarchyForceNew:           input.IdentityHierarchyForceNew,
+		CreateDoc:                           input.CreateDocURL(),
+		SupportsRenameTo:                    input.SupportsRenameTo,
 		AdditionalIdentityNameDescription:   input.AdditionalIdentityNameDescription,
 		ShowColumns:                         input.Show.Columns,
 		DescribeColumns:                     input.Describe.Columns,
@@ -329,6 +322,8 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 	// Building the mappings panics when a generated hook cannot describe a column.
 	model.ShowExternalChanges()
 	model.DescribeExternalChanges()
+	model.IdentityStateSets()
+	model.DescribeStateSets()
 	return model
 }
 

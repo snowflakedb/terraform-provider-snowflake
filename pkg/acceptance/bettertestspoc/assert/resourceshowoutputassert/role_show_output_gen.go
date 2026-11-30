@@ -105,6 +105,15 @@ func (r *RoleShowOutputAssert) HasComment(expected string) *RoleShowOutputAssert
 	return r
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (r *RoleShowOutputAssert) HasCreatedOnNotEmpty() *RoleShowOutputAssert {
+	r.ValuePresent("created_on")
+	return r
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

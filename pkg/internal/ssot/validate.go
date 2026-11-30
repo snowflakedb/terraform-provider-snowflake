@@ -20,11 +20,8 @@ func ValidateObject(obj Object) {
 	sqlOnly := make(map[string]struct{})
 	seen := make(map[string]struct{})
 	for _, a := range obj.Attributes {
-		if a.IsTags() {
-			panic(fmt.Sprintf("object %q: tags is not an attribute", obj.Name))
-		}
-		if a.IsParameters() {
-			panic(fmt.Sprintf("object %q: parameters is not an attribute", obj.Name))
+		if marker := a.ClauseMarkerName(); marker != "" {
+			panic(fmt.Sprintf("object %q: %s is not an attribute", obj.Name, marker))
 		}
 		if a.Name == "" {
 			panic(fmt.Sprintf("object %q: attribute has empty Name", obj.Name))
@@ -82,6 +79,15 @@ func ValidateObject(obj Object) {
 		if a.BoolTrueValue != "" && !a.StoredAsText {
 			panic(fmt.Sprintf("object %q: attribute %q sets BoolTrueValue without StoredAsText", obj.Name, a.Name))
 		}
+		if a.IsFixed() && a.SqlOnly {
+			panic(fmt.Sprintf("object %q: fixed attribute %q is a resource attribute", obj.Name, a.Name))
+		}
+		if a.IsFixed() && a.Required {
+			panic(fmt.Sprintf("object %q: fixed attribute %q is not required", obj.Name, a.Name))
+		}
+		if a.IsFixed() && (a.SetSql.Present || a.UnsetSql.Present) {
+			panic(fmt.Sprintf("object %q: fixed attribute %q is not set or unset", obj.Name, a.Name))
+		}
 	}
 	nested := nestedAttributeNames(obj)
 	validateColumnList(obj, "SHOW", obj.Show.Columns, attrs, sqlOnly, nested)
@@ -95,6 +101,7 @@ func ValidateObject(obj Object) {
 	validateDescribePlainOnlyFields(obj)
 	validateDescribeDetailsFromIdentifier(obj)
 	validateShowPlainOnlyFields(obj)
+	validateShowByIDFromIdentifier(obj)
 	g := ObjectGenerators(obj.Generators...)
 	validateGeneratorSkips(obj, "object-assertion", "SHOW", g.ObjectAssert.Show, obj.PairedShowColumns(), g.ObjectAssert.ShowSkipFields)
 	validateGeneratorSkips(obj, "object-assertion", "DESCRIBE", g.ObjectAssert.Describe, obj.Describe.Columns, g.ObjectAssert.DescribeSkipFields)
@@ -115,6 +122,7 @@ func ValidateObject(obj Object) {
 	validateSetAfterCreate(obj)
 	validateIdentityNamesCreatedBySnowflake(obj)
 	validateSuspendForAlter(obj)
+	validateConstructor(obj)
 	validateDataSource(obj, g)
 }
 
@@ -180,6 +188,20 @@ func validateAttribute(obj Object, a Attribute) {
 	}
 	for _, child := range a.Children {
 		validateAttribute(obj, child)
+	}
+}
+
+// validateConstructor rejects a generated constructor that cannot build the Delete and Import contexts it implies.
+func validateConstructor(obj Object) {
+	hooks := DefaultResourceExtHooks(obj.ResourceHooks...)
+	if !hooks.Constructor.Generate {
+		return
+	}
+	if obj.IdType == "" {
+		panic(fmt.Sprintf("object %q: WithConstructor(Generated()) needs IdType, because it generates Delete", obj.Name))
+	}
+	if !hooks.ShowByIdInSdk.Present {
+		panic(fmt.Sprintf("object %q: WithConstructor(Generated()) needs ShowByIdInSdk, because it generates the importer", obj.Name))
 	}
 }
 
@@ -379,12 +401,6 @@ func validateNestedAttribute(obj Object, attr Attribute) {
 			panic(fmt.Sprintf("object %q: attribute %q has duplicate nested attribute %q", obj.Name, attr.Name, child.Name))
 		}
 		seen[child.Name] = struct{}{}
-		if child.TagForm != "" && !child.IsTags() {
-			panic(fmt.Sprintf("object %q: nested attribute %q.%q sets a tag form and is not tags", obj.Name, attr.Name, child.Name))
-		}
-		if child.IsTags() && child.TagForm != "" && child.TagForm != TagFormSet && child.TagForm != TagFormUnset {
-			panic(fmt.Sprintf("object %q: nested attribute %q.%q has tag form %q", obj.Name, attr.Name, child.Name, child.TagForm))
-		}
 		if child.SqlOnly && (!sqlFields || !isNestedSqlOnlyClause(child)) {
 			panic(fmt.Sprintf("object %q: nested attribute %q.%q is SQL-only but not a static clause, a keyword, an identifier, a parameter, a predefined type, a preexisting struct, or a nested struct of an object clause", obj.Name, attr.Name, child.Name))
 		}
@@ -866,11 +882,8 @@ func validateCustomOperationClauses(obj Object, spec CustomOperationSpec, attrs 
 			if clause.Attribute == nil {
 				panic(fmt.Sprintf("object %q: custom operation %q attribute is empty", obj.Name, spec.Kind))
 			}
-			if clause.Attribute.IsTags() {
-				panic(fmt.Sprintf("object %q: custom operation %q attribute is tags", obj.Name, spec.Kind))
-			}
-			if clause.Attribute.IsParameters() {
-				panic(fmt.Sprintf("object %q: custom operation %q attribute is parameters", obj.Name, spec.Kind))
+			if marker := clause.Attribute.ClauseMarkerName(); marker != "" {
+				panic(fmt.Sprintf("object %q: custom operation %q attribute is %s", obj.Name, spec.Kind, marker))
 			}
 			name := clause.Attribute.Name
 			if name == "" {
@@ -929,7 +942,7 @@ func validateCustomOperationClauses(obj Object, spec CustomOperationSpec, attrs 
 }
 
 // validateSchemaKeys rejects two columns of one plain struct that emit the same Terraform key,
-// and a SchemaName that collides with another column's generated key.
+// and an OutputSchemaKey that collides with another column's generated key.
 func validateSchemaKeys(obj Object, structName string, columns []*Attribute) {
 	if structName == "" {
 		return
@@ -941,31 +954,31 @@ func validateSchemaKeys(obj Object, structName string, columns []*Attribute) {
 			continue
 		}
 		generated[genhelpers.ToSnakeCase(column.PlainGoName())] = column
-		key := column.SchemaKey()
+		key := column.EffectiveOutputSchemaKey()
 		if prev, ok := emitted[key]; ok {
 			panic(fmt.Sprintf("object %q: %s columns %q and %q share schema key %q", obj.Name, structName, prev, column.Name, key))
 		}
 		emitted[key] = column.Name
 	}
 	for _, column := range columns {
-		if column == nil || column.SchemaName == "" {
+		if column == nil || column.OutputSchemaKey == "" {
 			continue
 		}
-		other, ok := generated[column.SchemaName]
+		other, ok := generated[column.OutputSchemaKey]
 		if ok && other.Name != column.Name {
-			panic(fmt.Sprintf("object %q: %s column %q schema name %q collides with the generated key of %q", obj.Name, structName, column.Name, column.SchemaName, other.Name))
+			panic(fmt.Sprintf("object %q: %s column %q schema name %q collides with the generated key of %q", obj.Name, structName, column.Name, column.OutputSchemaKey, other.Name))
 		}
 	}
 }
 
-// SchemaNameIndex maps "sdk." plus the plain struct name to Go field name to SchemaName.
-// Columns with an empty SchemaName are left out.
-func SchemaNameIndex(objects []Object) map[string]map[string]string {
+// OutputSchemaKeyIndex maps "sdk." plus the plain struct name to Go field name to OutputSchemaKey.
+// Columns with an empty OutputSchemaKey are left out.
+func OutputSchemaKeyIndex(objects []Object) map[string]map[string]string {
 	index := make(map[string]map[string]string)
 	add := func(obj Object, structName string, columns []*Attribute) {
 		validateSchemaKeys(obj, structName, columns)
 		for _, column := range columns {
-			if column == nil || column.SchemaName == "" {
+			if column == nil || column.OutputSchemaKey == "" {
 				continue
 			}
 			key := "sdk." + structName
@@ -973,10 +986,10 @@ func SchemaNameIndex(objects []Object) map[string]map[string]string {
 				index[key] = make(map[string]string)
 			}
 			goName := column.PlainGoName()
-			if prev, ok := index[key][goName]; ok && prev != column.SchemaName {
-				panic(fmt.Sprintf("object %q: %s field %q has schema names %q and %q", obj.Name, structName, goName, prev, column.SchemaName))
+			if prev, ok := index[key][goName]; ok && prev != column.OutputSchemaKey {
+				panic(fmt.Sprintf("object %q: %s field %q has schema names %q and %q", obj.Name, structName, goName, prev, column.OutputSchemaKey))
 			}
-			index[key][goName] = column.SchemaName
+			index[key][goName] = column.OutputSchemaKey
 		}
 	}
 	for _, obj := range objects {
@@ -1212,6 +1225,11 @@ func validateSqlClause(obj Object, attr Attribute, statement string, clause SqlC
 		if !token.IsIdentifier(clause.Field) || token.IsExported(clause.Field) {
 			panic(fmt.Sprintf("object %q: attribute %q static field %q is not private", obj.Name, attr.Name, clause.Field))
 		}
+	case SqlKindTags:
+		// A tags clause carries no data. The statement that holds it picks TAG, SET TAG, or UNSET TAG.
+	case SqlKindParameters:
+		// A list entry never reaches here, so this is a nested field: the catalog spread belongs in a clause list.
+		panic(fmt.Sprintf("object %q: attribute %q %s parameters clause is a clause list entry, not a nested field", obj.Name, attr.Name, statement))
 	default:
 		panic(fmt.Sprintf("object %q: attribute %q %s has sql kind %q", obj.Name, attr.Name, statement, clause.Kind))
 	}
@@ -1259,11 +1277,8 @@ func validateColumnList(obj Object, kind string, list []*Attribute, attrs map[st
 		if a == nil {
 			panic(fmt.Sprintf("object %q: nil %s entry", obj.Name, kind))
 		}
-		if a.IsTags() {
-			panic(fmt.Sprintf("object %q: tags is not a %s column", obj.Name, kind))
-		}
-		if a.IsParameters() {
-			panic(fmt.Sprintf("object %q: parameters is not a %s column", obj.Name, kind))
+		if marker := a.ClauseMarkerName(); marker != "" {
+			panic(fmt.Sprintf("object %q: %s is not a %s column", obj.Name, marker, kind))
 		}
 		if a.Name == "" {
 			panic(fmt.Sprintf("object %q: %s entry has empty Name", obj.Name, kind))
@@ -1281,7 +1296,7 @@ func validateColumnList(obj Object, kind string, list []*Attribute, attrs map[st
 				panic(fmt.Sprintf("object %q: %s entry %q is writable but not in Attributes", obj.Name, kind, a.Name))
 			}
 		}
-		key := a.OutputKey()
+		key := a.EffectiveShowName()
 		if _, dup := seenKey[key]; dup {
 			panic(fmt.Sprintf("object %q: duplicate %s output key %q", obj.Name, kind, key))
 		}
@@ -1319,7 +1334,7 @@ func validateDescribePlainOnlyFields(obj Object) {
 		if column == nil {
 			continue
 		}
-		seen[genhelpers.SnakeCaseToCamel(column.OutputKey())] = struct{}{}
+		seen[genhelpers.SnakeCaseToCamel(column.EffectiveShowName())] = struct{}{}
 	}
 	for _, field := range fields {
 		if field.Name == "" || field.Kind == "" {
@@ -1385,22 +1400,86 @@ func validateDescribeDetailsFromIdentifier(obj Object) {
 // DescribeDetailsFromIdentifierAssignments are the plain-only fields DescribeDetails copies from the identifier,
 // in assignment order. SchemaObjectIdentifier allows DatabaseName and SchemaName. DatabaseObjectIdentifier allows DatabaseName.
 func (obj Object) DescribeDetailsFromIdentifierAssignments() []string {
-	allowed := describeDetailsIdentifierFields(obj.IdType)
+	fields := ObjectGenerators(obj.Generators...).Sdk.DescribePlainOnlyFields
+	copied := make([]identifierCopyField, len(fields))
+	for i, field := range fields {
+		copied[i] = identifierCopyField{Name: field.Name, Kind: field.Kind}
+	}
+	return identifierCopyAssignments(obj, "SdkDescribeDetailsFromIdentifier", copied)
+}
+
+// validateShowByIDFromIdentifier rejects a ShowByID that copies identifier fields when the generated ShowByID could
+// stamp them onto the wrong row or never find one, or when the plain-only SHOW columns are not identifier parts.
+// The SHOW must be scoped to the identifier's container by an IN filter, and the row must be matched by name only,
+// because the copied fields are still empty when FindFirst runs. SchemaObjectIdentifier allows DatabaseName and
+// SchemaName. DatabaseObjectIdentifier allows DatabaseName.
+func validateShowByIDFromIdentifier(obj Object) {
+	sdk := ObjectGenerators(obj.Generators...).Sdk
+	if !sdk.ShowByIDFromIdentifier {
+		return
+	}
+	if !sdk.Show {
+		panic(fmt.Sprintf("object %q: SdkShowByIDFromIdentifier needs SdkShow", obj.Name))
+	}
+	for _, spec := range obj.CustomInterfaceMethods {
+		if spec.Name == "ShowByID" || spec.Name == "ShowByIDSafely" {
+			panic(fmt.Sprintf("object %q: SdkShowByIDFromIdentifier conflicts with custom interface method %s", obj.Name, spec.Name))
+		}
+	}
+	// The assignments are recomputed by the SDK generator; this call only runs their validation.
+	_ = obj.ShowByIDFromIdentifierAssignments()
+	if sdk.ShowByIDPredicate != "" && sdk.ShowByIDPredicate != SdkShowByIDPredicateName {
+		panic(fmt.Sprintf("object %q: SdkShowByIDFromIdentifier needs the name ShowByID predicate, got %q", obj.Name, sdk.ShowByIDPredicate))
+	}
+	if !slices.ContainsFunc(sdk.ShowByIDFiltering, isShowByIDInFiltering) {
+		panic(fmt.Sprintf("object %q: SdkShowByIDFromIdentifier needs an IN ShowByID filter", obj.Name))
+	}
+}
+
+func isShowByIDInFiltering(kind SdkShowByIDFilteringKind) bool {
+	switch kind {
+	case SdkShowByIDIn, SdkShowByIDExtendedIn, SdkShowByIDExtendedInWithoutSchema:
+		return true
+	default:
+		return false
+	}
+}
+
+// ShowByIDFromIdentifierAssignments are the plain-only SHOW fields ShowByID copies from the identifier, in assignment
+// order. SchemaObjectIdentifier allows DatabaseName and SchemaName. DatabaseObjectIdentifier allows DatabaseName.
+func (obj Object) ShowByIDFromIdentifierAssignments() []string {
+	fields := ObjectGenerators(obj.Generators...).Sdk.ShowPlainOnlyFields
+	copied := make([]identifierCopyField, len(fields))
+	for i, field := range fields {
+		copied[i] = identifierCopyField{Name: ColumnFieldName(*field.Column), Kind: field.Kind}
+	}
+	return identifierCopyAssignments(obj, "SdkShowByIDFromIdentifier", copied)
+}
+
+// identifierCopyField is a plain-only field that an option copies from the identifier.
+type identifierCopyField struct {
+	Name string
+	Kind string
+}
+
+// identifierCopyAssignments validates the plain-only fields option copies from the identifier and returns their names
+// in assignment order. Each field must be a string identifier part, and at least one must be present.
+func identifierCopyAssignments(obj Object, option string, fields []identifierCopyField) []string {
+	allowed := identifierCopyFields(obj.IdType)
 	if allowed == nil {
-		panic(fmt.Sprintf("object %q: SdkDescribeDetailsFromIdentifier needs IdType SchemaObjectIdentifier or DatabaseObjectIdentifier", obj.Name))
+		panic(fmt.Sprintf("object %q: %s needs IdType SchemaObjectIdentifier or DatabaseObjectIdentifier", obj.Name, option))
 	}
 	label := identifierFieldLabel(allowed)
-	fields := ObjectGenerators(obj.Generators...).Sdk.DescribePlainOnlyFields
 	if len(fields) == 0 {
-		panic(fmt.Sprintf("object %q: SdkDescribeDetailsFromIdentifier needs a plain-only %s", obj.Name, label))
+		panic(fmt.Sprintf("object %q: %s needs a plain-only %s", obj.Name, option, label))
 	}
 	present := make(map[string]struct{}, len(fields))
 	for _, field := range fields {
 		if !slices.Contains(allowed, field.Name) {
-			panic(fmt.Sprintf("object %q: SdkDescribeDetailsFromIdentifier plain-only field %q must be %s", obj.Name, field.Name, label))
+			panic(fmt.Sprintf("object %q: %s plain-only field %q must be %s", obj.Name, option, field.Name, label))
 		}
 		if field.Kind != "string" {
-			panic(fmt.Sprintf("object %q: SdkDescribeDetailsFromIdentifier plain-only field %q must be a string", obj.Name, field.Name))
+			panic(fmt.Sprintf("object %q: %s plain-only field %q must be a string", obj.Name, option, field.Name))
 		}
 		present[field.Name] = struct{}{}
 	}
@@ -1413,9 +1492,9 @@ func (obj Object) DescribeDetailsFromIdentifierAssignments() []string {
 	return assigned
 }
 
-// describeDetailsIdentifierFields are the plain-only fields DescribeDetails can copy from idType.
-// Nil means this option does not support that identifier.
-func describeDetailsIdentifierFields(idType string) []string {
+// identifierCopyFields are the plain-only fields an identifier-copy option can copy from idType.
+// Nil means the options do not support that identifier.
+func identifierCopyFields(idType string) []string {
 	switch idType {
 	case "SchemaObjectIdentifier":
 		return []string{"DatabaseName", "SchemaName"}
@@ -1495,7 +1574,7 @@ func validateDescribeDetailsParse(obj Object, sdk SdkGenerator) {
 		}
 	}
 	for _, column := range obj.Describe.Columns {
-		if _, ok := mapped[column]; !ok && column.OutputKey() != "id" {
+		if _, ok := mapped[column]; !ok && column.EffectiveShowName() != "id" {
 			panic(fmt.Sprintf("object %q: DESCRIBE column %q has no details mapping", obj.Name, column.Name))
 		}
 	}
