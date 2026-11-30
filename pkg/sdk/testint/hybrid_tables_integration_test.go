@@ -563,8 +563,8 @@ func TestInt_HybridTables(t *testing.T) {
 		// Attempting any of these via raw SQL results in a runtime error from Snowflake. The SDK
 		// intentionally omits them from HybridTableSetProperties.
 
-		// NOTE: Hybrid tables do not support ALTER TABLE ADD UNIQUE or ADD FOREIGN KEY.
-		// Snowflake returns: "Unique and foreign-key constraints can only be defined at table creation time."
+		// ALTER TABLE ADD UNIQUE and ADD FOREIGN KEY work on an empty hybrid table, like on a standard table. See
+		// TestInt_TableConstraints_StandardAndHybrid for how constraints differ between the two table types.
 
 		t.Run("rename and drop constraint", func(t *testing.T) {
 			id := testClientHelper().Ids.RandomSchemaObjectIdentifier()
@@ -674,6 +674,99 @@ func TestInt_HybridTables(t *testing.T) {
 				WithConstraintAction(*sdk.NewHybridTableConstraintActionRequest().
 					WithDrop(*sdk.NewHybridTableConstraintActionDropRequest().WithForeignKey(true).WithColumns([]sdk.Column{{Value: "PARENT_REF"}}).WithRestrict(true))))
 			require.NoError(t, err)
+		})
+
+		// A hybrid table is altered with Tables in the tests below, because HybridTables cannot add or alter constraints.
+		createWithPrimaryKey := func(t *testing.T) sdk.SchemaObjectIdentifier {
+			t.Helper()
+			id, cleanup := testClientHelper().HybridTable.CreateWithColumns(t, []sdk.HybridTableColumnRequest{
+				{Name: "ID", DataType: testdatatypes.DataTypeNumber_38_0, InlineConstraint: &sdk.ColumnInlineConstraint{Name: sdk.String("PK_ID"), Type: sdk.ColumnConstraintTypePrimaryKey}},
+				{Name: "CODE", DataType: testdatatypes.DataTypeVarchar_50},
+				{Name: "EXTRA", DataType: testdatatypes.DataTypeNumber_38_0},
+			})
+			t.Cleanup(cleanup)
+			return id
+		}
+
+		t.Run("primary key cannot be dropped or redefined", func(t *testing.T) {
+			id := createWithPrimaryKey(t)
+
+			err := client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).
+				WithConstraintAction(*sdk.NewTableConstraintActionRequest().WithDrop(*sdk.NewTableConstraintDropActionRequest().WithPrimaryKey(true))))
+			require.ErrorContains(t, err, "primary key of a hybrid table cannot be dropped")
+
+			err = client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).
+				WithConstraintAction(*sdk.NewTableConstraintActionRequest().WithDrop(*sdk.NewTableConstraintDropActionRequest().WithConstraintName("PK_ID"))))
+			require.ErrorContains(t, err, "primary key of a hybrid table cannot be dropped")
+
+			err = client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).
+				WithConstraintAction(*sdk.NewTableConstraintActionRequest().WithAdd(*sdk.NewTableOutOfLineConstraintRequest().WithUniquePK(*sdk.NewTableOutOfLineUniquePKRequest().
+					WithPrimaryKey(true).WithName("PK_CODE").WithColumns([]sdk.Column{{Value: "CODE"}})))))
+			require.ErrorContains(t, err, "cannot be redefined")
+		})
+
+		t.Run("add constraint - rely, not enforced, and check are rejected", func(t *testing.T) {
+			id := createWithPrimaryKey(t)
+			addUnique := func(unique *sdk.TableOutOfLineUniquePKRequest) error {
+				return client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).
+					WithConstraintAction(*sdk.NewTableConstraintActionRequest().WithAdd(*sdk.NewTableOutOfLineConstraintRequest().
+						WithUniquePK(*unique.WithUnique(true).WithName("UQ_CODE").WithColumns([]sdk.Column{{Value: "CODE"}})))))
+			}
+
+			require.ErrorContains(t, addUnique(sdk.NewTableOutOfLineUniquePKRequest().WithRely(true)), "RELY can only be set after the constraint is completely built")
+			require.ErrorContains(t, addUnique(sdk.NewTableOutOfLineUniquePKRequest().WithNotEnforced(true)), "invalid constraint property")
+
+			err := client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).
+				WithConstraintAction(*sdk.NewTableConstraintActionRequest().WithAdd(*sdk.NewTableOutOfLineConstraintRequest().
+					WithCH(*sdk.NewTableOutOfLineCHRequest("ID > 0").WithName("CH_ID").WithEnableNovalidate(true)))))
+			require.ErrorContains(t, err, "Unsupported table type for CHECK constraint")
+
+			constraints, err := client.HybridTables.GetConstraints(ctx, id)
+			require.NoError(t, err)
+			require.Len(t, constraints, 1)
+		})
+
+		t.Run("add constraint - enable creates the constraint", func(t *testing.T) {
+			id := createWithPrimaryKey(t)
+
+			err := client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).
+				WithConstraintAction(*sdk.NewTableConstraintActionRequest().WithAdd(*sdk.NewTableOutOfLineConstraintRequest().WithUniquePK(*sdk.NewTableOutOfLineUniquePKRequest().
+					WithUnique(true).WithName("UQ_CODE").WithColumns([]sdk.Column{{Value: "CODE"}}).WithEnable(true)))))
+			require.NoError(t, err)
+
+			constraints, err := client.HybridTables.GetConstraints(ctx, id)
+			require.NoError(t, err)
+			require.Len(t, constraints, 2)
+			require.Equal(t, "UQ_CODE", constraints[1].Name)
+		})
+
+		t.Run("add constraint - foreign key actions are rejected", func(t *testing.T) {
+			id, parentId := createWithPrimaryKey(t), createWithPrimaryKey(t)
+
+			err := client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).
+				WithConstraintAction(*sdk.NewTableConstraintActionRequest().WithAdd(*sdk.NewTableOutOfLineConstraintRequest().WithFK(*sdk.NewTableOutOfLineFKRequest(parentId).
+					WithName("FK_EXTRA").
+					WithColumns([]sdk.Column{{Value: "EXTRA"}}).
+					WithRefColumns([]sdk.Column{{Value: "ID"}}).
+					WithOn(*sdk.NewForeignKeyOnAction().WithOnDelete(new(sdk.ForeignKeyActionCascade)))))))
+			require.ErrorContains(t, err, "Unsupported feature 'Delete action for the constraint'")
+		})
+
+		t.Run("alter constraint - a comment alone keeps rely", func(t *testing.T) {
+			id := createWithPrimaryKey(t)
+
+			err := client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).
+				WithConstraintAction(*sdk.NewTableConstraintActionRequest().WithAlter(*sdk.NewTableConstraintAlterActionRequest().WithConstraintName("PK_ID").WithRely(true))))
+			require.NoError(t, err)
+			err = client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).
+				WithConstraintAction(*sdk.NewTableConstraintActionRequest().WithAlter(*sdk.NewTableConstraintAlterActionRequest().WithConstraintName("PK_ID").WithComment("a comment"))))
+			require.NoError(t, err)
+
+			constraints, err := client.HybridTables.GetConstraints(ctx, id)
+			require.NoError(t, err)
+			require.Equal(t, []sdk.HybridTableConstraint{
+				{Name: "PK_ID", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"ID"}, Rely: true, Comment: new("a comment")},
+			}, constraints)
 		})
 
 		t.Run("clustering operations", func(t *testing.T) {

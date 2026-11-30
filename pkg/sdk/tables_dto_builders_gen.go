@@ -1314,6 +1314,11 @@ func (s *TableConstraintAlterActionRequest) WithNorely(norely bool) *TableConstr
 	return s
 }
 
+func (s *TableConstraintAlterActionRequest) WithComment(comment string) *TableConstraintAlterActionRequest {
+	s.Comment = &comment
+	return s
+}
+
 func NewTableConstraintDropActionRequest() *TableConstraintDropActionRequest {
 	s := TableConstraintDropActionRequest{}
 	return &s
