@@ -50,7 +50,7 @@ func TestRoleGrantOption_ignoresOtherObjectTypes(t *testing.T) {
 	assert.False(t, grantOption)
 }
 
-func TestRoleGrantOption_requiresRoleGrantee(t *testing.T) {
+func TestGrantDatabaseRole_withGrantOptionNotSupportedForShares(t *testing.T) {
 	// The value Terraform uses for an attribute that is unknown at plan time,
 	// e.g. a reference to an attribute of a resource that is created in the same apply.
 	const unknown = "74D93920-ED26-11E3-AC10-0800200C9A66"
@@ -58,10 +58,10 @@ func TestRoleGrantOption_requiresRoleGrantee(t *testing.T) {
 	testResource := &schema.Resource{
 		Schema: map[string]*schema.Schema{
 			"parent_role_name":  {Type: schema.TypeString, Optional: true},
-			"user_name":         {Type: schema.TypeString, Optional: true},
+			"share_name":        {Type: schema.TypeString, Optional: true},
 			"with_grant_option": roleGrantWithGrantOptionSchema,
 		},
-		CustomizeDiff: withGrantOptionRequiresRoleGrantee("user_name"),
+		CustomizeDiff: withGrantOptionNotSupportedForShares,
 	}
 
 	testCases := []struct {
@@ -71,17 +71,17 @@ func TestRoleGrantOption_requiresRoleGrantee(t *testing.T) {
 	}{
 		{name: "role grantee with grant option", config: map[string]any{"parent_role_name": "R", "with_grant_option": true}},
 		{name: "unknown role grantee with grant option", config: map[string]any{"parent_role_name": unknown, "with_grant_option": true}},
-		{name: "user grantee without grant option", config: map[string]any{"user_name": "U"}},
-		{name: "unknown user grantee without grant option", config: map[string]any{"user_name": unknown}},
-		{name: "user grantee with grant option", config: map[string]any{"user_name": "U", "with_grant_option": true}, wantErr: true},
-		{name: "unknown user grantee with grant option", config: map[string]any{"user_name": unknown, "with_grant_option": true}, wantErr: true},
+		{name: "share grantee without grant option", config: map[string]any{"share_name": "S"}},
+		{name: "unknown share grantee without grant option", config: map[string]any{"share_name": unknown}},
+		{name: "share grantee with grant option", config: map[string]any{"share_name": "S", "with_grant_option": true}, wantErr: true},
+		{name: "unknown share grantee with grant option", config: map[string]any{"share_name": unknown, "with_grant_option": true}, wantErr: true},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := testResource.Diff(context.Background(), &terraform.InstanceState{}, terraform.NewResourceConfigRaw(tc.config), nil)
 
 			if tc.wantErr {
-				assert.ErrorContains(t, err, "with_grant_option can only be set to true when the grantee is a role; it is not supported with user_name")
+				assert.ErrorContains(t, err, "with_grant_option can't be set to true with share_name, because GRANT DATABASE ROLE ... TO SHARE has no WITH GRANT OPTION clause")
 			} else {
 				assert.NoError(t, err)
 			}

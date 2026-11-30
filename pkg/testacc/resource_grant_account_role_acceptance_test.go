@@ -415,23 +415,42 @@ func TestAcc_GrantAccountRole_withGrantOption_dependentGrant(t *testing.T) {
 }
 
 func TestAcc_GrantAccountRole_withGrantOption_userGrantee(t *testing.T) {
-	roleId := testClient().Ids.RandomAccountObjectIdentifier()
-	userId := testClient().Ids.RandomAccountObjectIdentifier()
+	role, roleCleanup := testClient().Role.CreateRole(t)
+	t.Cleanup(roleCleanup)
+	user, userCleanup := testClient().User.CreateUser(t)
+	t.Cleanup(userCleanup)
 
-	grantModel := model.GrantAccountRole("g", roleId.Name()).
-		WithUserName(userId.Name()).
+	withoutGrantOptionModel := model.GrantAccountRole("g", role.ID().Name()).
+		WithUserName(user.ID().Name())
+	withGrantOptionModel := model.GrantAccountRole("g", role.ID().Name()).
+		WithUserName(user.ID().Name()).
 		WithWithGrantOption(true)
 
+	// The provider doesn't validate the grantee: Snowflake rejects the grant option for users.
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		CheckDestroy:             CheckGrantAccountRoleDestroy(t),
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
 		Steps: []resource.TestStep{
+			// Create - with grant option
 			{
-				Config:      accconfig.FromModels(t, grantModel),
-				PlanOnly:    true,
-				ExpectError: regexp.MustCompile("with_grant_option can only be set to true when the grantee is a role; it is not supported with user_name"),
+				Config:      accconfig.FromModels(t, withGrantOptionModel),
+				ExpectError: regexp.MustCompile("Unsupported feature"),
+			},
+			// Create - without grant option
+			{
+				Config: accconfig.FromModels(t, withoutGrantOptionModel),
+				Check: assertThat(t,
+					resourceassert.GrantAccountRoleResource(t, withoutGrantOptionModel.ResourceReference()).
+						HasWithGrantOption(false),
+				),
+			},
+			// Update - set grant option
+			{
+				Config:      accconfig.FromModels(t, withGrantOptionModel),
+				ExpectError: regexp.MustCompile("Unsupported feature"),
 			},
 		},
 	})

@@ -58,7 +58,6 @@ func GrantApplicationRole() *schema.Resource {
 		ReadContext:   TrackingReadWrapper(resources.GrantApplicationRole, ReadContextGrantApplicationRole),
 		UpdateContext: TrackingUpdateWrapper(resources.GrantApplicationRole, UpdateContextGrantApplicationRole),
 		DeleteContext: TrackingDeleteWrapper(resources.GrantApplicationRole, DeleteContextGrantApplicationRole),
-		CustomizeDiff: TrackingCustomDiffWrapper(resources.GrantApplicationRole, withGrantOptionRequiresRoleGrantee("application_name")),
 		Schema:        grantApplicationRoleSchema,
 		Importer: &schema.ResourceImporter{
 			StateContext: TrackingImportWrapper(resources.GrantApplicationRole, func(ctx context.Context, d *schema.ResourceData, m any) ([]*schema.ResourceData, error) {
@@ -128,6 +127,9 @@ func CreateContextGrantApplicationRole(ctx context.Context, d *schema.ResourceDa
 		}
 		snowflakeResourceID = helpers.EncodeResourceIdentifier(applicationRoleIdentifier.FullyQualifiedName(), sdk.ObjectTypeApplication.String(), applicationIdentifier.FullyQualifiedName())
 		req := sdk.NewGrantApplicationRoleRequest(applicationRoleIdentifier).WithTo(*sdk.NewKindOfRoleRequest().WithApplicationName(applicationIdentifier))
+		if d.Get("with_grant_option").(bool) {
+			req.WithWithGrantOption(true)
+		}
 		if err := client.ApplicationRoles.Grant(ctx, req); err != nil {
 			return diag.FromErr(err)
 		}
@@ -293,14 +295,20 @@ func UpdateContextGrantApplicationRole(ctx context.Context, d *schema.ResourceDa
 	}
 
 	if d.HasChange("with_grant_option") {
-		if parts[1] != "ACCOUNT_ROLE" {
-			return diag.FromErr(fmt.Errorf("with_grant_option can only be changed when the grantee is an account role, got %s", parts[1]))
-		}
-		parentRoleIdentifier, err := sdk.ParseAccountObjectIdentifier(parts[2])
+		// Snowflake validates the grantee, so the grant option is sent for applications too.
+		granteeIdentifier, err := sdk.ParseAccountObjectIdentifier(parts[2])
 		if err != nil {
 			return diag.FromErr(err)
 		}
-		kindOfRole := *sdk.NewKindOfRoleRequest().WithRoleName(parentRoleIdentifier)
+		kindOfRole := *sdk.NewKindOfRoleRequest()
+		switch parts[1] {
+		case "ACCOUNT_ROLE":
+			kindOfRole.WithRoleName(granteeIdentifier)
+		case sdk.ObjectTypeApplication.String():
+			kindOfRole.WithApplicationName(granteeIdentifier)
+		default:
+			return diag.FromErr(fmt.Errorf("invalid grantee object type in ID: %s", parts[1]))
+		}
 		if d.Get("with_grant_option").(bool) {
 			err = client.ApplicationRoles.Grant(ctx, sdk.NewGrantApplicationRoleRequest(applicationRoleIdentifier).WithTo(kindOfRole).WithWithGrantOption(true))
 		} else {
@@ -311,7 +319,9 @@ func UpdateContextGrantApplicationRole(ctx context.Context, d *schema.ResourceDa
 			d.Partial(true)
 			return diag.FromErr(err)
 		}
-		invalidateGrantsShowCache(providerCtx, showGrantsToRoleRequest(parentRoleIdentifier))
+		if parts[1] == "ACCOUNT_ROLE" {
+			invalidateGrantsShowCache(providerCtx, showGrantsToRoleRequest(granteeIdentifier))
+		}
 	}
 
 	return ReadContextGrantApplicationRole(ctx, d, meta)

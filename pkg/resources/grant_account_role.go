@@ -58,7 +58,6 @@ func GrantAccountRole() *schema.Resource {
 		ReadContext:   TrackingReadWrapper(resources.GrantAccountRole, ReadGrantAccountRole),
 		UpdateContext: TrackingUpdateWrapper(resources.GrantAccountRole, UpdateGrantAccountRole),
 		DeleteContext: TrackingDeleteWrapper(resources.GrantAccountRole, DeleteGrantAccountRole),
-		CustomizeDiff: TrackingCustomDiffWrapper(resources.GrantAccountRole, withGrantOptionRequiresRoleGrantee("user_name")),
 		Schema:        grantAccountRoleSchema,
 		Importer: &schema.ResourceImporter{
 			StateContext: TrackingImportWrapper(resources.GrantAccountRole, func(ctx context.Context, d *schema.ResourceData, m any) ([]*schema.ResourceData, error) {
@@ -118,6 +117,9 @@ func CreateGrantAccountRole(ctx context.Context, d *schema.ResourceData, meta an
 		snowflakeResourceID = helpers.EncodeResourceIdentifier(roleIdentifier.FullyQualifiedName(), sdk.ObjectTypeUser.String(), userIdentifier.FullyQualifiedName())
 		if !safePublicRole {
 			req := sdk.NewGrantRoleRequest(roleIdentifier, *sdk.NewGrantRoleToRequest().WithUser(userIdentifier))
+			if d.Get("with_grant_option").(bool) {
+				req.WithWithGrantOption(true)
+			}
 			if err := client.Roles.Grant(ctx, req); err != nil {
 				return diag.FromErr(err)
 			}
@@ -221,22 +223,33 @@ func UpdateGrantAccountRole(ctx context.Context, d *schema.ResourceData, meta an
 	safePublicRole := roleIdentifier.Name() == snowflakeroles.Public.Name()
 
 	if d.HasChange("with_grant_option") && !safePublicRole {
-		if parts[1] != sdk.ObjectTypeRole.String() {
-			return diag.FromErr(fmt.Errorf("with_grant_option can only be changed when the grantee is a role, got %s", parts[1]))
+		// Snowflake validates the grantee: it supports the grant option for role grantees only and rejects it for users.
+		granteeIdentifier := sdk.NewAccountObjectIdentifierFromFullyQualifiedName(parts[2])
+		grantTo, revokeFrom := sdk.NewGrantRoleToRequest(), sdk.NewRevokeRoleFromRequest()
+		switch parts[1] {
+		case sdk.ObjectTypeRole.String():
+			grantTo.WithRole(granteeIdentifier)
+			revokeFrom.WithRole(granteeIdentifier)
+		case sdk.ObjectTypeUser.String():
+			grantTo.WithUser(granteeIdentifier)
+			revokeFrom.WithUser(granteeIdentifier)
+		default:
+			return diag.FromErr(fmt.Errorf("invalid grantee object type in ID: %s", parts[1]))
 		}
-		parentRoleIdentifier := sdk.NewAccountObjectIdentifierFromFullyQualifiedName(parts[2])
 		var err error
 		if d.Get("with_grant_option").(bool) {
-			err = client.Roles.Grant(ctx, sdk.NewGrantRoleRequest(roleIdentifier, *sdk.NewGrantRoleToRequest().WithRole(parentRoleIdentifier)).WithWithGrantOption(true))
+			err = client.Roles.Grant(ctx, sdk.NewGrantRoleRequest(roleIdentifier, *grantTo).WithWithGrantOption(true))
 		} else {
-			err = client.Roles.Revoke(ctx, sdk.NewRevokeRoleRequest(roleIdentifier, *sdk.NewRevokeRoleFromRequest().WithRole(parentRoleIdentifier)).WithGrantOptionFor(true))
+			err = client.Roles.Revoke(ctx, sdk.NewRevokeRoleRequest(roleIdentifier, *revokeFrom).WithGrantOptionFor(true))
 		}
 		if err != nil {
 			// Keep the previous value in state, so that the next plan shows the same change again.
 			d.Partial(true)
 			return diag.FromErr(err)
 		}
-		invalidateGrantsShowCacheFor(providerCtx, experimentalfeatures.GrantAccountRoleShowCaching, showGrantsToRoleRequest(parentRoleIdentifier))
+		if parts[1] == sdk.ObjectTypeRole.String() {
+			invalidateGrantsShowCacheFor(providerCtx, experimentalfeatures.GrantAccountRoleShowCaching, showGrantsToRoleRequest(granteeIdentifier))
+		}
 	}
 
 	return ReadGrantAccountRole(ctx, d, meta)

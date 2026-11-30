@@ -9,7 +9,7 @@ description: |-
 
 
 
-~> **Note** `with_grant_option` can only be set to `true` when the grantee is an account role (`parent_account_role_name`). Snowflake revokes with `RESTRICT`, so destroying the grant or setting `with_grant_option` to `false` fails while the parent role has granted the application role onward using the grant option. Revoke those dependent grants first. The error from Snowflake is returned unchanged and the state is not changed.
+~> **Note** Snowflake supports `with_grant_option` only when the grantee is an account role (`parent_account_role_name`). With `application_name`, it rejects the grant with an `Unsupported feature` error. Snowflake revokes with `RESTRICT`, so destroying the grant or setting `with_grant_option` to `false` fails while the parent role has granted the application role onward using the grant option. Revoke those dependent grants first. The error from Snowflake is returned unchanged and the state is not changed.
 
 -> **Note** To read `with_grant_option`, the provider runs `SHOW GRANTS TO ROLE <parent_account_role_name>` in addition to `SHOW GRANTS OF APPLICATION ROLE <application_role_name>` for every grant to an account role, because `SHOW GRANTS OF APPLICATION ROLE` does not return the grant option. With the `GRANTS_SHOW_CACHING` experiment, grants to the same parent share one cached result of that query.
 
@@ -71,7 +71,7 @@ resource "snowflake_grant_application_role" "g" {
 - `application_name` (String) The fully qualified name of the application on which application role will be granted.
 - `parent_account_role_name` (String) The fully qualified name of the account role on which application role will be granted. For more information about this resource, see [docs](./account_role).
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
-- `with_grant_option` (Boolean) (Default: `false`) Specifies whether the grantee can grant the role to others. Can only be set to `true` when the grantee is a role.
+- `with_grant_option` (Boolean) (Default: `false`) Specifies whether the grantee can grant the role to others. Snowflake supports the grant option only when the grantee is a role.
 
 ### Read-Only
 

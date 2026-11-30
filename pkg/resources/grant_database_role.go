@@ -73,7 +73,7 @@ func GrantDatabaseRole() *schema.Resource {
 		ReadContext:   TrackingReadWrapper(resources.GrantDatabaseRole, ReadGrantDatabaseRole),
 		UpdateContext: TrackingUpdateWrapper(resources.GrantDatabaseRole, UpdateGrantDatabaseRole),
 		DeleteContext: TrackingDeleteWrapper(resources.GrantDatabaseRole, DeleteGrantDatabaseRole),
-		CustomizeDiff: TrackingCustomDiffWrapper(resources.GrantDatabaseRole, withGrantOptionRequiresRoleGrantee("share_name")),
+		CustomizeDiff: TrackingCustomDiffWrapper(resources.GrantDatabaseRole, withGrantOptionNotSupportedForShares),
 		Schema:        grantDatabaseRoleSchema,
 		Importer: &schema.ResourceImporter{
 			StateContext: TrackingImportWrapper(resources.GrantDatabaseRole, func(ctx context.Context, d *schema.ResourceData, m any) ([]*schema.ResourceData, error) {
@@ -366,4 +366,18 @@ func invalidateDatabaseRoleGrantParentCache(providerCtx *provider.Context, id st
 		return
 	}
 	invalidateGrantsShowCache(providerCtx, req)
+}
+
+// withGrantOptionNotSupportedForShares rejects with_grant_option = true with share_name at plan time.
+// Snowflake validates the other grantees, but GRANT DATABASE ROLE ... TO SHARE has no WITH GRANT OPTION clause,
+// so there is no statement that could carry it.
+func withGrantOptionNotSupportedForShares(_ context.Context, d *schema.ResourceDiff, _ any) error {
+	if !d.Get("with_grant_option").(bool) {
+		return nil
+	}
+	// A share that is unknown at plan time is still set, so it is rejected as well.
+	if v, ok := d.GetOk("share_name"); (ok && v.(string) != "") || !d.NewValueKnown("share_name") {
+		return fmt.Errorf("with_grant_option can't be set to true with share_name, because GRANT DATABASE ROLE ... TO SHARE has no WITH GRANT OPTION clause")
+	}
+	return nil
 }
