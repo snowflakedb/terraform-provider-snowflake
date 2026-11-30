@@ -9,7 +9,7 @@ description: |-
 
 
 
-~> **Note** `with_grant_option` can only be set to `true` when the grantee is a role (`parent_role_name`). Snowflake revokes with `RESTRICT`, so destroying the grant or setting `with_grant_option` to `false` fails while the parent role has granted the role onward using the grant option. Revoke those dependent grants first. The error from Snowflake is returned unchanged and the state is not changed.
+~> **Note** Snowflake supports `with_grant_option` only when the grantee is a role (`parent_role_name`). With `user_name`, it rejects the grant with an `Unsupported feature` error. Snowflake revokes with `RESTRICT`, so destroying the grant or setting `with_grant_option` to `false` fails while the parent role has granted the role onward using the grant option. Revoke those dependent grants first. The error from Snowflake is returned unchanged and the state is not changed.
 
 -> **Note** To read `with_grant_option`, the provider runs `SHOW GRANTS TO ROLE <parent_role_name>` in addition to `SHOW GRANTS OF ROLE <role_name>` for every grant to a role, because `SHOW GRANTS OF ROLE` does not return the grant option. With the `GRANT_ACCOUNT_ROLE_SHOW_CACHING` experiment, grants to the same parent share one cached result of that query.
 
@@ -87,7 +87,7 @@ resource "snowflake_grant_account_role" "g" {
 - `parent_role_name` (String) The fully qualified name of the parent role which will create a parent-child relationship between the roles. For more information about this resource, see [docs](./account_role).
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 - `user_name` (String) The fully qualified name of the user on which specified role will be granted. For more information about this resource, see [docs](./user).
-- `with_grant_option` (Boolean) (Default: `false`) Specifies whether the grantee can grant the role to others. Can only be set to `true` when the grantee is a role.
+- `with_grant_option` (Boolean) (Default: `false`) Specifies whether the grantee can grant the role to others. Snowflake supports the grant option only when the grantee is a role.
 
 ### Read-Only
 

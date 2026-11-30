@@ -318,23 +318,41 @@ func TestAcc_GrantApplicationRole_withGrantOption(t *testing.T) {
 }
 
 func TestAcc_GrantApplicationRole_withGrantOption_applicationGrantee(t *testing.T) {
-	applicationRoleId := testClient().Ids.RandomDatabaseObjectIdentifier()
-	applicationId := testClient().Ids.RandomAccountObjectIdentifier()
+	app := createApp(t)
+	app2 := createApp(t)
+	applicationRoleId := sdk.NewDatabaseObjectIdentifier(app.Name, testvars.ApplicationRole1)
 
-	grantModel := model.GrantApplicationRole("g", applicationRoleId.FullyQualifiedName()).
-		WithApplicationName(applicationId.Name()).
+	withoutGrantOptionModel := model.GrantApplicationRole("g", applicationRoleId.FullyQualifiedName()).
+		WithApplicationName(app2.ID().FullyQualifiedName())
+	withGrantOptionModel := model.GrantApplicationRole("g", applicationRoleId.FullyQualifiedName()).
+		WithApplicationName(app2.ID().FullyQualifiedName()).
 		WithWithGrantOption(true)
 
+	// The provider doesn't validate the grantee: Snowflake rejects the grant option for applications.
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		CheckDestroy:             CheckGrantApplicationRoleDestroy,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
 		Steps: []resource.TestStep{
+			// Create - with grant option
 			{
-				Config:      accconfig.FromModels(t, grantModel),
-				PlanOnly:    true,
-				ExpectError: regexp.MustCompile("with_grant_option can only be set to true when the grantee is a role; it is not supported with application_name"),
+				Config:      accconfig.FromModels(t, withGrantOptionModel),
+				ExpectError: regexp.MustCompile("Unsupported feature"),
+			},
+			// Create - without grant option
+			{
+				Config: accconfig.FromModels(t, withoutGrantOptionModel),
+				Check: assertThat(t,
+					resourceassert.GrantApplicationRoleResource(t, withoutGrantOptionModel.ResourceReference()).
+						HasWithGrantOption(false),
+				),
+			},
+			// Update - set grant option
+			{
+				Config:      accconfig.FromModels(t, withGrantOptionModel),
+				ExpectError: regexp.MustCompile("Unsupported feature"),
 			},
 		},
 	})

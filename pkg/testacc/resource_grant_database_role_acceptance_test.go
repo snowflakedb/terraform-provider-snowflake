@@ -703,7 +703,7 @@ func TestAcc_GrantDatabaseRole_withGrantOption_shareGrantee(t *testing.T) {
 			{
 				Config:      accconfig.FromModels(t, grantModel),
 				PlanOnly:    true,
-				ExpectError: regexp.MustCompile("with_grant_option can only be set to true when the grantee is a role; it is not supported with share_name"),
+				ExpectError: regexp.MustCompile("with_grant_option can't be set to true with share_name"),
 			},
 		},
 	})
