@@ -93,6 +93,12 @@ func (opts *GrantDatabaseRoleOptions) validate() error {
 		errs = append(errs, errInvalidIdentifier("GrantDatabaseRoleOptions", "name"))
 	}
 	if valueSet(opts.To) {
+		if opts.To.DatabaseRoleName != nil && !ValidObjectIdentifier(opts.To.DatabaseRoleName) {
+			errs = append(errs, errInvalidIdentifier("GrantDatabaseRoleOptions.To", "DatabaseRoleName"))
+		}
+		if opts.To.AccountRoleName != nil && !ValidObjectIdentifier(opts.To.AccountRoleName) {
+			errs = append(errs, errInvalidIdentifier("GrantDatabaseRoleOptions.To", "AccountRoleName"))
+		}
 		if !exactlyOneValueSet(opts.To.DatabaseRoleName, opts.To.AccountRoleName) {
 			errs = append(errs, errExactlyOneOf("GrantDatabaseRoleOptions.To", "DatabaseRoleName", "AccountRoleName"))
 		}
@@ -109,6 +115,12 @@ func (opts *RevokeDatabaseRoleOptions) validate() error {
 		errs = append(errs, errInvalidIdentifier("RevokeDatabaseRoleOptions", "name"))
 	}
 	if valueSet(opts.From) {
+		if opts.From.DatabaseRoleName != nil && !ValidObjectIdentifier(opts.From.DatabaseRoleName) {
+			errs = append(errs, errInvalidIdentifier("RevokeDatabaseRoleOptions.From", "DatabaseRoleName"))
+		}
+		if opts.From.AccountRoleName != nil && !ValidObjectIdentifier(opts.From.AccountRoleName) {
+			errs = append(errs, errInvalidIdentifier("RevokeDatabaseRoleOptions.From", "AccountRoleName"))
+		}
 		if !exactlyOneValueSet(opts.From.DatabaseRoleName, opts.From.AccountRoleName) {
 			errs = append(errs, errExactlyOneOf("RevokeDatabaseRoleOptions.From", "DatabaseRoleName", "AccountRoleName"))
 		}

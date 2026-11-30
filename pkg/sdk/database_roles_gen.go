@@ -138,7 +138,7 @@ type GrantToShareDatabaseRoleOptions struct {
 	Share        AccountObjectIdentifier  `ddl:"identifier"`
 }
 
-// RevokeFromShareDatabaseRoleOptions is based on https://docs.snowflake.com/en/sql-reference/sql/grant-database-role-share.
+// RevokeFromShareDatabaseRoleOptions is based on https://docs.snowflake.com/en/sql-reference/sql/revoke-database-role-share.
 type RevokeFromShareDatabaseRoleOptions struct {
 	revoke       bool                     `ddl:"static" sql:"REVOKE"`
 	databaseRole bool                     `ddl:"static" sql:"DATABASE ROLE"`

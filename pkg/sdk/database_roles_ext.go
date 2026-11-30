@@ -13,26 +13,6 @@ func (v *databaseRoles) RevokeFromShareSafely(ctx context.Context, request *Revo
 	return SafeRevokePrivileges(func() error { return v.RevokeFromShare(ctx, request) })
 }
 
-// WithAccountRole is a convenience method for granting a database role to an account role.
-func (s *GrantDatabaseRoleRequest) WithAccountRole(accountRole AccountObjectIdentifier) *GrantDatabaseRoleRequest {
-	return s.WithTo(*NewDatabaseRoleKindOfRoleRequest().WithAccountRoleName(accountRole))
-}
-
-// WithDatabaseRole is a convenience method for granting a database role to another database role.
-func (s *GrantDatabaseRoleRequest) WithDatabaseRole(databaseRole DatabaseObjectIdentifier) *GrantDatabaseRoleRequest {
-	return s.WithTo(*NewDatabaseRoleKindOfRoleRequest().WithDatabaseRoleName(databaseRole))
-}
-
-// WithAccountRole is a convenience method for revoking a database role from an account role.
-func (s *RevokeDatabaseRoleRequest) WithAccountRole(accountRole AccountObjectIdentifier) *RevokeDatabaseRoleRequest {
-	return s.WithFrom(*NewDatabaseRoleKindOfRoleRequest().WithAccountRoleName(accountRole))
-}
-
-// WithDatabaseRole is a convenience method for revoking a database role from another database role.
-func (s *RevokeDatabaseRoleRequest) WithDatabaseRole(databaseRole DatabaseObjectIdentifier) *RevokeDatabaseRoleRequest {
-	return s.WithFrom(*NewDatabaseRoleKindOfRoleRequest().WithDatabaseRoleName(databaseRole))
-}
-
 func (opts *AlterDatabaseRoleOptions) additionalValidations() error {
 	if opts.RenameTo != nil {
 		if opts.name.DatabaseName() != opts.RenameTo.DatabaseName() {
