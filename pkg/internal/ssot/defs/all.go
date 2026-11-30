@@ -33,6 +33,7 @@ func All() []ssot.Object {
 		FailoverGroup,
 		FailoverGroupSecondary,
 		DatabaseRole,
+		DcmProject,
 	}
 	for _, obj := range objs {
 		ssot.ValidateObject(obj)

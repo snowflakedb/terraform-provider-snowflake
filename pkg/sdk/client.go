@@ -61,6 +61,7 @@ type Client struct {
 	IcebergTables                IcebergTables
 	ImageRepositories            ImageRepositories
 	JoinPolicies                 JoinPolicies
+	DcmProjects                  DcmProjects
 	Listings                     Listings
 	ManagedAccounts              ManagedAccounts
 	MaskingPolicies              MaskingPolicies
@@ -218,6 +219,7 @@ func (c *Client) initialize() {
 	c.IcebergTables = &icebergTables{client: c}
 	c.ImageRepositories = &imageRepositories{client: c}
 	c.JoinPolicies = &joinPolicies{client: c}
+	c.DcmProjects = &dcmProjects{client: c}
 	c.Listings = &listings{client: c}
 	c.ManagedAccounts = &managedAccounts{client: c}
 	c.MaskingPolicies = &maskingPolicies{client: c}

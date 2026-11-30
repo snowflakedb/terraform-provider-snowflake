@@ -1,0 +1,141 @@
+package defs
+
+import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
+
+// DcmProjectAttrs holds reusable DCM project fields.
+//
+// Inconsistencies with the docs:
+//   - The parameters page lists LOG_LEVEL and LOG_EVENT_LEVEL for a DCM project. CREATE and ALTER list only LOG_LEVEL.
+//     CREATE lists DEBUG, INFO, WARN, ERROR, and ALTER lists TRACE, DEBUG, INFO, WARN, ERROR, FATAL, OFF.
+//   - The SHOW and DESCRIBE pages list columns without types. The pages name the DESCRIBE owner a user and the SHOW owner
+//     a role.
+//   - The SHOW page lists no STARTS WITH. The ALTER page lists no RENAME TO. Neither was probed yet.
+var DcmProjectAttrs = struct {
+	Comment                    ssot.Attribute
+	CreatedOn                  ssot.Attribute
+	Name                       ssot.Attribute
+	DatabaseName               ssot.Attribute
+	SchemaName                 ssot.Attribute
+	Owner                      ssot.Attribute
+	Kind                       ssot.Attribute
+	LastExecutedDeploymentTime ssot.Attribute
+	LastExecutedVersionName    ssot.Attribute
+	LastExecutedVersionAlias   ssot.Attribute
+	LastExecutedVersionPath    ssot.Attribute
+	LastExecutedSourcePath     ssot.Attribute
+}{
+	Comment: ssot.Attribute{
+		Name:        "comment",
+		Type:        ssot.AttrString,
+		Description: "Specifies a comment for the DCM project.",
+	},
+	CreatedOn:    ssot.Attribute{Name: "created_on", Type: ssot.AttrTime, Readonly: true},
+	Name:         ssot.Attribute{Name: "name", Type: ssot.AttrString, Readonly: true},
+	DatabaseName: ssot.Attribute{Name: "database_name", Type: ssot.AttrString, Readonly: true},
+	SchemaName:   ssot.Attribute{Name: "schema_name", Type: ssot.AttrString, Readonly: true},
+	Owner:        ssot.Attribute{Name: "owner", Type: ssot.AttrString, Readonly: true},
+	Kind:         ssot.Attribute{Name: "kind", Type: ssot.AttrString, Readonly: true},
+	LastExecutedDeploymentTime: ssot.Attribute{
+		Name:         "last_executed_deployment_time",
+		Type:         ssot.AttrTime,
+		Readonly:     true,
+		OptionalInDb: true,
+	},
+	LastExecutedVersionName: ssot.Attribute{
+		Name:           "last_executed_version_name",
+		Type:           ssot.AttrString,
+		Readonly:       true,
+		OptionalInShow: true,
+		OptionalInDb:   true,
+	},
+	LastExecutedVersionAlias: ssot.Attribute{
+		Name:           "last_executed_version_alias",
+		Type:           ssot.AttrString,
+		Readonly:       true,
+		OptionalInShow: true,
+		OptionalInDb:   true,
+	},
+	LastExecutedVersionPath: ssot.Attribute{
+		Name:           "last_executed_version_path",
+		Type:           ssot.AttrString,
+		Readonly:       true,
+		OptionalInShow: true,
+		OptionalInDb:   true,
+	},
+	LastExecutedSourcePath: ssot.Attribute{
+		Name:           "last_executed_source_path",
+		Type:           ssot.AttrString,
+		Readonly:       true,
+		OptionalInShow: true,
+		OptionalInDb:   true,
+	},
+}
+
+var DcmProject = ssot.Object{
+	Name:             "DcmProject",
+	NamePlural:       "DcmProjects",
+	DescribeFailRead: true,
+	IdType:           "SchemaObjectIdentifier",
+	Generators: []ssot.GeneratorOption{
+		ssot.WithSdk(
+			ssot.SdkDefineFromSsot(),
+			ssot.SdkCreate(),
+			ssot.SdkDrop(),
+			ssot.SdkAlter(),
+			ssot.SdkShowParameters(),
+			ssot.SdkShowParametersDetails(),
+			ssot.SdkDescribe(
+				ssot.SdkDescribeDoc("https://docs.snowflake.com/en/sql-reference/sql/desc-dcm-project"),
+				ssot.SdkDescribePlainOnlyField("DatabaseName", "string"),
+				ssot.SdkDescribePlainOnlyField("SchemaName", "string"),
+				ssot.SdkDescribeDetailsFromIdentifier(),
+			),
+			ssot.SdkShow(
+				ssot.SdkShowTerse(),
+				ssot.SdkShowOptionalLike(),
+				ssot.SdkShowOptionalIn(),
+				ssot.SdkShowOptionalLimit(),
+				ssot.SdkShowByIDFiltering(ssot.SdkShowByIDLike, ssot.SdkShowByIDIn),
+			),
+		),
+	},
+	Attributes: []ssot.Attribute{
+		DcmProjectAttrs.Comment,
+	},
+	Create: ssot.CreateSpec{
+		Clauses: []*ssot.Attribute{
+			&DcmProjectAttrs.Comment,
+			ssot.Parameters,
+		},
+	},
+	Alter: ssot.AlterSpec{
+		Clauses: []ssot.AlterClause{
+			ssot.AlterSet(&DcmProjectAttrs.Comment, ssot.Parameters),
+			ssot.AlterUnset(&DcmProjectAttrs.Comment, ssot.Parameters),
+		},
+	},
+	Show: ssot.OutputSpec{
+		Columns: []*ssot.Attribute{
+			&DcmProjectAttrs.CreatedOn,
+			&DcmProjectAttrs.Name,
+			&DcmProjectAttrs.DatabaseName,
+			&DcmProjectAttrs.SchemaName,
+			&DcmProjectAttrs.Comment,
+			&DcmProjectAttrs.Owner,
+			&DcmProjectAttrs.Kind,
+			&DcmProjectAttrs.LastExecutedDeploymentTime,
+		},
+	},
+	Describe: ssot.OutputSpec{
+		Columns: []*ssot.Attribute{
+			&DcmProjectAttrs.Name,
+			&DcmProjectAttrs.CreatedOn,
+			&DcmProjectAttrs.Owner,
+			&DcmProjectAttrs.Comment,
+			&DcmProjectAttrs.LastExecutedVersionName,
+			&DcmProjectAttrs.LastExecutedVersionAlias,
+			&DcmProjectAttrs.LastExecutedVersionPath,
+			&DcmProjectAttrs.LastExecutedSourcePath,
+		},
+	},
+}
