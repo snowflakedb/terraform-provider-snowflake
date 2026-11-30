@@ -170,6 +170,127 @@ var tableAttributesSchema = tableAttributesModificationExt(map[string]*tfschema.
 		},
 		Description: "Definitions of primary key constraint to create on table",
 	},
+	"primary_key_constraint": {
+		Type:     tfschema.TypeList,
+		Optional: true,
+		MaxItems: 1,
+		Elem: &tfschema.Resource{
+			Schema: map[string]*tfschema.Schema{
+				"name": {
+					Type:        tfschema.TypeString,
+					Optional:    true,
+					Description: "Name of the constraint.",
+				},
+				"columns": {
+					Type:     tfschema.TypeList,
+					Required: true,
+					MinItems: 1,
+					Elem: &tfschema.Schema{
+						Type: tfschema.TypeString,
+					},
+					Description: "The column(s) the constraint applies to.",
+				},
+				"rely": {
+					Type:             tfschema.TypeString,
+					Optional:         true,
+					ValidateDiagFunc: validateBooleanString,
+					Description:      booleanStringFieldDescription("Whether the optimizer relies on the constraint (`RELY`) or not (`NORELY`) during query rewrite. Set it to `true` only if the data complies with the constraint."),
+					Default:          BooleanDefault,
+				},
+				"comment": {
+					Type:        tfschema.TypeString,
+					Optional:    true,
+					Description: "Constraint comment.",
+				},
+			},
+		},
+		Description: "Defines a table-level PRIMARY KEY constraint. Snowflake makes the key columns NOT NULL, so set `not_null = true` on them to avoid a diff.",
+	},
+	"unique_constraint": {
+		Type:     tfschema.TypeList,
+		Optional: true,
+		Elem: &tfschema.Resource{
+			Schema: map[string]*tfschema.Schema{
+				"name": {
+					Type:        tfschema.TypeString,
+					Optional:    true,
+					Description: "Name of the constraint.",
+				},
+				"columns": {
+					Type:     tfschema.TypeList,
+					Required: true,
+					MinItems: 1,
+					Elem: &tfschema.Schema{
+						Type: tfschema.TypeString,
+					},
+					Description: "The column(s) the constraint applies to.",
+				},
+				"rely": {
+					Type:             tfschema.TypeString,
+					Optional:         true,
+					ValidateDiagFunc: validateBooleanString,
+					Description:      booleanStringFieldDescription("Whether the optimizer relies on the constraint (`RELY`) or not (`NORELY`) during query rewrite. Set it to `true` only if the data complies with the constraint."),
+					Default:          BooleanDefault,
+				},
+				"comment": {
+					Type:        tfschema.TypeString,
+					Optional:    true,
+					Description: "Constraint comment.",
+				},
+			},
+		},
+		Description: "Defines table-level UNIQUE constraints.",
+	},
+	"foreign_key_constraint": {
+		Type:     tfschema.TypeList,
+		Optional: true,
+		Elem: &tfschema.Resource{
+			Schema: map[string]*tfschema.Schema{
+				"name": {
+					Type:        tfschema.TypeString,
+					Optional:    true,
+					Description: "Name of the constraint.",
+				},
+				"columns": {
+					Type:     tfschema.TypeList,
+					Required: true,
+					MinItems: 1,
+					Elem: &tfschema.Schema{
+						Type: tfschema.TypeString,
+					},
+					Description: "The local column(s) the foreign key is defined on.",
+				},
+				"table_name": {
+					Type:             tfschema.TypeString,
+					Required:         true,
+					DiffSuppressFunc: suppressIdentifierQuoting,
+					Description:      "The table that the foreign key references.",
+				},
+				"ref_columns": {
+					Type:     tfschema.TypeList,
+					Required: true,
+					MinItems: 1,
+					Elem: &tfschema.Schema{
+						Type: tfschema.TypeString,
+					},
+					Description: "The column(s) in the referenced table that the foreign key references.",
+				},
+				"rely": {
+					Type:             tfschema.TypeString,
+					Optional:         true,
+					ValidateDiagFunc: validateBooleanString,
+					Description:      booleanStringFieldDescription("Whether the optimizer relies on the constraint (`RELY`) or not (`NORELY`) during query rewrite. Set it to `true` only if the data complies with the constraint."),
+					Default:          BooleanDefault,
+				},
+				"comment": {
+					Type:        tfschema.TypeString,
+					Optional:    true,
+					Description: "Constraint comment.",
+				},
+			},
+		},
+		Description: "Defines table-level FOREIGN KEY constraints.",
+	},
 	"change_tracking": {
 		Type:             tfschema.TypeBool,
 		Optional:         true,

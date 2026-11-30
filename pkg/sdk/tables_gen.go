@@ -436,7 +436,7 @@ type TableConstraintAlterAction struct {
 	PrimaryKey     *bool    `ddl:"keyword" sql:"PRIMARY KEY"`
 	Unique         *bool    `ddl:"keyword" sql:"UNIQUE"`
 	ForeignKey     *bool    `ddl:"keyword" sql:"FOREIGN KEY"`
-	Columns        []string `ddl:"parameter,parentheses,no_equals"`
+	Columns        []Column `ddl:"parameter,parentheses,no_equals"`
 	Enforced       *bool    `ddl:"keyword" sql:"ENFORCED"`
 	NotEnforced    *bool    `ddl:"keyword" sql:"NOT ENFORCED"`
 	Validate       *bool    `ddl:"keyword" sql:"VALIDATE"`
@@ -451,7 +451,7 @@ type TableConstraintDropAction struct {
 	PrimaryKey     *bool    `ddl:"keyword" sql:"PRIMARY KEY"`
 	Unique         *bool    `ddl:"keyword" sql:"UNIQUE"`
 	ForeignKey     *bool    `ddl:"keyword" sql:"FOREIGN KEY"`
-	Columns        []string `ddl:"parameter,parentheses,no_equals"`
+	Columns        []Column `ddl:"parameter,parentheses,no_equals"`
 	Cascade        *bool    `ddl:"keyword" sql:"CASCADE"`
 	Restrict       *bool    `ddl:"keyword" sql:"RESTRICT"`
 }

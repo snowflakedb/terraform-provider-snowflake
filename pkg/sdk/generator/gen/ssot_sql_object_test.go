@@ -1107,7 +1107,7 @@ func Test_queryStructFromObject_tableConstraintAction(t *testing.T) {
 		OptionalSQL("PRIMARY KEY").
 		OptionalSQL("UNIQUE").
 		OptionalSQL("FOREIGN KEY").
-		PredefinedQueryStructField("Columns", "[]string", ParameterOptions().NoEquals().Parentheses()).
+		PredefinedQueryStructField("Columns", "[]Column", ParameterOptions().NoEquals().Parentheses()).
 		OptionalSQL("ENFORCED").
 		OptionalSQL("NOT ENFORCED").
 		OptionalSQL("VALIDATE").
@@ -1121,7 +1121,7 @@ func Test_queryStructFromObject_tableConstraintAction(t *testing.T) {
 		OptionalSQL("PRIMARY KEY").
 		OptionalSQL("UNIQUE").
 		OptionalSQL("FOREIGN KEY").
-		PredefinedQueryStructField("Columns", "[]string", ParameterOptions().NoEquals().Parentheses()).
+		PredefinedQueryStructField("Columns", "[]Column", ParameterOptions().NoEquals().Parentheses()).
 		OptionalSQL("CASCADE").
 		OptionalSQL("RESTRICT").
 		WithValidation(ExactlyOneValueSet, "ConstraintName", "PrimaryKey", "Unique", "ForeignKey")
