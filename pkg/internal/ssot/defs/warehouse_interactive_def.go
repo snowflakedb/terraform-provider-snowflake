@@ -109,9 +109,10 @@ var WarehouseInteractiveAttrs = struct {
 }
 
 var WarehouseInteractive = ssot.Object{
-	Name:       "WarehouseInteractive",
-	NamePlural: "Warehouses",
-	IdType:     "AccountObjectIdentifier",
+	Name:             "WarehouseInteractive",
+	NamePlural:       "Warehouses",
+	IdType:           "AccountObjectIdentifier",
+	SupportsRenameTo: true,
 	Variant: &ssot.ObjectVariant{
 		Of:                       &Warehouse,
 		CreateName:               "INTERACTIVE WAREHOUSE",

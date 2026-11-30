@@ -831,6 +831,7 @@ var Table = ssot.Object{
 	// These enums are in the nested ALTER blocks and constraints, which the enum walk does not reach.
 	AdditionalEnums:                     []*ssot.Enum{TableConstraintType, TableColumnKind, ReclusterState, MatchType, TableSearchMethod, TableCopyOption, TableDataMetricScheduleStatusOperation, TableDataMetricSensitivity},
 	IdType:                              "SchemaObjectIdentifier",
+	SupportsRenameTo:                    true,
 	PreviewFeature:                      true,
 	DescribeFailRead:                    true,
 	DescribeDetailsName:                 "TableColumnDetails",

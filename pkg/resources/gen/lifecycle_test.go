@@ -309,34 +309,21 @@ func Test_lifecycle_outputSetHooks(t *testing.T) {
 }
 
 func Test_hierarchyRename(t *testing.T) {
-	t.Run("both identity fields force new emits nothing", func(t *testing.T) {
+	t.Run("schema object without rename emits nothing", func(t *testing.T) {
 		model := lifecycleModel(func(obj *ssot.Object) {
-			obj.IdentityNameForceNew = true
-			obj.IdentityHierarchyForceNew = true
 			obj.ResourceHooks = []ssot.ResourceHookOption{ssot.WithHierarchyRename(ssot.Generated())}
 		})
 		require.Empty(t, renderTemplate(t, "hierarchyRename", model))
 	})
 
-	t.Run("hierarchy force new renames name", func(t *testing.T) {
+	t.Run("schema object with rename handles database schema and name", func(t *testing.T) {
 		model := lifecycleModel(func(obj *ssot.Object) {
-			obj.IdentityHierarchyForceNew = true
+			obj.SupportsRenameTo = true
 			obj.ResourceHooks = []ssot.ResourceHookOption{ssot.WithHierarchyRename(ssot.Generated())}
 		})
 		got := renderTemplate(t, "hierarchyRename", model)
-		require.Contains(t, got, `if d.HasChange("name") {`)
 		require.Contains(t, got, `sdk.NewSchemaObjectIdentifierInSchema(id.SchemaId(), d.Get("name").(string))`)
-		require.Contains(t, got, `Client.Pools.Alter(ctx, sdk.NewAlterPoolRequest(id).WithRenameTo(newId))`)
 		require.Contains(t, got, `d.SetId(helpers.EncodeResourceIdentifier(newId))`)
-		require.NotContains(t, got, `d.HasChange("database")`)
-		require.NotContains(t, got, `d.HasChange("schema")`)
-		require.NotContains(t, got, "handleThreeLevelHierarchyRename")
-		require.NotContains(t, got, "HierarchyRenameExt")
-	})
-
-	t.Run("neither identity field force new handles database schema and name", func(t *testing.T) {
-		model := lifecycleModel(withHooks(ssot.WithHierarchyRename(ssot.Generated())))
-		got := renderTemplate(t, "hierarchyRename", model)
 		require.Contains(t, got, "handleThreeLevelHierarchyRenameIfEnabledWithEncoding(")
 		require.Contains(t, got, "helpers.EncodeResourceIdentifier[sdk.SchemaObjectIdentifier]")
 		require.Contains(t, got, "client.Pools.ShowByID,")
@@ -349,6 +336,7 @@ func Test_hierarchyRename(t *testing.T) {
 	t.Run("account object renames name", func(t *testing.T) {
 		model := lifecycleModel(func(obj *ssot.Object) {
 			obj.IdType = "AccountObjectIdentifier"
+			obj.SupportsRenameTo = true
 			obj.ResourceHooks = []ssot.ResourceHookOption{ssot.WithHierarchyRename(ssot.Generated())}
 		})
 		got := renderTemplate(t, "hierarchyRename", model)
@@ -359,10 +347,9 @@ func Test_hierarchyRename(t *testing.T) {
 		require.NotContains(t, got, `d.HasChange("database")`)
 	})
 
-	t.Run("account object with force new name emits nothing", func(t *testing.T) {
+	t.Run("account object without rename emits nothing", func(t *testing.T) {
 		model := lifecycleModel(func(obj *ssot.Object) {
 			obj.IdType = "AccountObjectIdentifier"
-			obj.IdentityNameForceNew = true
 			obj.ResourceHooks = []ssot.ResourceHookOption{ssot.WithHierarchyRename(ssot.Generated())}
 		})
 		require.Empty(t, renderTemplate(t, "hierarchyRename", model))
@@ -386,6 +373,7 @@ func guardedPoolModel(enabled bool, hooks ...ssot.ResourceHookOption) ResourceMo
 		suspend.Enabled = &flag
 	}
 	return lifecycleModel(withHooks(append([]ssot.ResourceHookOption{ssot.WithSuspendForAlter(ssot.Generated())}, hooks...)...), func(obj *ssot.Object) {
+		obj.SupportsRenameTo = true
 		obj.SuspendForAlter = suspend
 	})
 }

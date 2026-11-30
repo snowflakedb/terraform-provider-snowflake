@@ -78,7 +78,6 @@ var CatalogIntegrationObjectStorage = ssot.Object{
 	},
 	DescribeFailRead:       true,
 	IdType:                 "AccountObjectIdentifier",
-	IdentityNameForceNew:   true,
 	AttributesModification: true,
 	// catalog_source is describe-only. The schema ext adds it; assertions read it from here.
 	ComputedAttributes: []ssot.Attribute{

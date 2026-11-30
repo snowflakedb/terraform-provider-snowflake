@@ -185,11 +185,10 @@ var ComputePoolAttrs = struct {
 }
 
 var ComputePool = ssot.Object{
-	Name:                 "ComputePool",
-	NamePlural:           "ComputePools",
-	DescribeFailRead:     true,
-	IdType:               "AccountObjectIdentifier",
-	IdentityNameForceNew: true,
+	Name:             "ComputePool",
+	NamePlural:       "ComputePools",
+	DescribeFailRead: true,
+	IdType:           "AccountObjectIdentifier",
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(),
 		ssot.WithSdk(

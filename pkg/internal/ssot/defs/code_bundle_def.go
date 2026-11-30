@@ -91,12 +91,10 @@ func codeBundleDescribeText(name string) ssot.Attribute {
 }
 
 var CodeBundle = ssot.Object{
-	Name:                      "CodeBundle",
-	NamePlural:                "CodeBundles",
-	IdType:                    "SchemaObjectIdentifier",
-	IdentityNameForceNew:      true,
-	IdentityHierarchyForceNew: true,
-	PreviewFeature:            true,
+	Name:           "CodeBundle",
+	NamePlural:     "CodeBundles",
+	IdType:         "SchemaObjectIdentifier",
+	PreviewFeature: true,
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(),
 		ssot.WithSdk(

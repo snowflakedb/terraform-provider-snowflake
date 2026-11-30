@@ -21,7 +21,7 @@
 		"name": {
 			Type:     tfschema.TypeString,
 			Required: true,
-{{- if .IdentityNameForceNew }}
+{{- if not .SupportsRenameTo }}
 			ForceNew: true,
 {{- end }}
 			Description: blocklistedCharactersFieldDescription({{ Quote $nameText }}),
@@ -31,7 +31,7 @@
 		"database": {
 			Type:             tfschema.TypeString,
 			Required:         true,
-{{- if .IdentityHierarchyForceNew }}
+{{- if not .SupportsRenameTo }}
 			ForceNew:         true,
 {{- end }}
 			Description: blocklistedCharactersFieldDescription({{ Quote $databaseText }}),
@@ -42,7 +42,7 @@
 		"schema": {
 			Type:             tfschema.TypeString,
 			Required:         true,
-{{- if .IdentityHierarchyForceNew }}
+{{- if not .SupportsRenameTo }}
 			ForceNew:         true,
 {{- end }}
 			Description: blocklistedCharactersFieldDescription({{ Quote $schemaText }}),

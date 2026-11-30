@@ -100,14 +100,12 @@ var PipeAttrs = struct {
 }
 
 var Pipe = ssot.Object{
-	Name:                      "Pipe",
-	NamePlural:                "Pipes",
-	IdType:                    "SchemaObjectIdentifier",
-	DescribeFailRead:          true,
-	PreviewFeature:            true,
-	IdentityNameForceNew:      true,
-	IdentityHierarchyForceNew: true,
-	AttributesModification:    true,
+	Name:                   "Pipe",
+	NamePlural:             "Pipes",
+	IdType:                 "SchemaObjectIdentifier",
+	DescribeFailRead:       true,
+	PreviewFeature:         true,
+	AttributesModification: true,
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
