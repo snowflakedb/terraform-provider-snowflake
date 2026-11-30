@@ -31,6 +31,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.AccountRoles().Schema,
 	},
 	{
+		name:   "AggregationPolicies",
+		schema: datasources.AggregationPolicies().Schema,
+	},
+	{
 		name:   "Alerts",
 		schema: datasources.Alerts().Schema,
 	},
@@ -69,6 +73,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 	{
 		name:   "ComputePools",
 		schema: datasources.ComputePools().Schema,
+	},
+	{
+		name:   "DataMovementRules",
+		schema: datasources.DataMovementRules().Schema,
 	},
 	{
 		name:   "Database",
@@ -121,6 +129,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 	{
 		name:   "ImageRepositories",
 		schema: datasources.ImageRepositories().Schema,
+	},
+	{
+		name:   "JoinPolicies",
+		schema: datasources.JoinPolicies().Schema,
 	},
 	{
 		name:   "Listings",

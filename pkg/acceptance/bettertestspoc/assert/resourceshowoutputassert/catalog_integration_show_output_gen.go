@@ -80,6 +80,15 @@ func (c *CatalogIntegrationShowOutputAssert) HasCreatedOn(expected time.Time) *C
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CatalogIntegrationShowOutputAssert) HasCreatedOnNotEmpty() *CatalogIntegrationShowOutputAssert {
+	c.ValuePresent("created_on")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

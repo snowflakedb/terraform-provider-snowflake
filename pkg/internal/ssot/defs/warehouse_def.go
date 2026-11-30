@@ -286,10 +286,11 @@ func init() {
 }
 
 var Warehouse = ssot.Object{
-	Name:        "Warehouse",
-	NamePlural:  "Warehouses",
-	IdType:      "AccountObjectIdentifier",
-	Validations: []ssot.Validation{ssot.Conflicting(WarehouseAttrs.ResourceConstraint, WarehouseAttrs.Generation)},
+	Name:             "Warehouse",
+	NamePlural:       "Warehouses",
+	IdType:           "AccountObjectIdentifier",
+	SupportsRenameTo: true,
+	Validations:      []ssot.Validation{ssot.Conflicting(WarehouseAttrs.ResourceConstraint, WarehouseAttrs.Generation)},
 	// ShowParametersDetails lists interactive parameters such as FALLBACK_WAREHOUSE.
 	ShowParametersDetailsAdditionalLevels: []ssot.ParameterLevel{ssot.ParameterLevelWarehouseInteractive},
 	CustomInterfaceMethods: []ssot.CustomInterfaceMethodSpec{

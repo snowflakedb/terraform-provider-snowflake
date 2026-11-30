@@ -101,6 +101,15 @@ func (p *ProgrammaticAccessTokenShowOutputAssert) HasRotatedTo(expected string) 
 	return p
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (p *ProgrammaticAccessTokenShowOutputAssert) HasCreatedOnNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
+	p.ValuePresent("created_on")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

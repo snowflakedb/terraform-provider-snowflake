@@ -25,6 +25,7 @@ type Client struct {
 
 	// DDL Commands
 	Accounts                     Accounts
+	AggregationPolicies          AggregationPolicies
 	Alerts                       Alerts
 	ApiIntegrations              ApiIntegrations
 	ApplicationPackages          ApplicationPackages
@@ -40,6 +41,7 @@ type Client struct {
 	Connections                  Connections
 	CortexAgents                 CortexAgents
 	CortexSearchServices         CortexSearchServices
+	DataMovementRules            DataMovementRules
 	DatabaseRoles                DatabaseRoles
 	Databases                    Databases
 	DataMetricFunctionReferences DataMetricFunctionReferences
@@ -58,6 +60,7 @@ type Client struct {
 	HybridTables                 HybridTables
 	IcebergTables                IcebergTables
 	ImageRepositories            ImageRepositories
+	JoinPolicies                 JoinPolicies
 	Listings                     Listings
 	ManagedAccounts              ManagedAccounts
 	MaskingPolicies              MaskingPolicies
@@ -178,6 +181,7 @@ func NewClient(cfg *gosnowflake.Config, opts ...func(*FileReaderConfig)) (*Clien
 
 func (c *Client) initialize() {
 	c.Accounts = &accounts{client: c}
+	c.AggregationPolicies = &aggregationPolicies{client: c}
 	c.Alerts = &alerts{client: c}
 	c.ApiIntegrations = &apiIntegrations{client: c}
 	c.ApplicationPackages = &applicationPackages{client: c}
@@ -194,6 +198,7 @@ func (c *Client) initialize() {
 	c.ContextFunctions = &contextFunctions{client: c}
 	c.CortexAgents = &cortexAgents{client: c}
 	c.CortexSearchServices = &cortexSearchServices{client: c}
+	c.DataMovementRules = &dataMovementRules{client: c}
 	c.DatabaseRoles = &databaseRoles{client: c}
 	c.Databases = &databases{client: c}
 	c.DataMetricFunctionReferences = &dataMetricFunctionReferences{client: c}
@@ -212,6 +217,7 @@ func (c *Client) initialize() {
 	c.HybridTables = &hybridTables{client: c}
 	c.IcebergTables = &icebergTables{client: c}
 	c.ImageRepositories = &imageRepositories{client: c}
+	c.JoinPolicies = &joinPolicies{client: c}
 	c.Listings = &listings{client: c}
 	c.ManagedAccounts = &managedAccounts{client: c}
 	c.MaskingPolicies = &maskingPolicies{client: c}

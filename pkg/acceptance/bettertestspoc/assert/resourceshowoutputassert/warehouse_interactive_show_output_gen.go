@@ -156,6 +156,20 @@ func (w *WarehouseInteractiveShowOutputAssert) HasOwnerRoleType(expected string)
 	return w
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (w *WarehouseInteractiveShowOutputAssert) HasCreatedOnNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("created_on")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasUpdatedOnNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("updated_on")
+	return w
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

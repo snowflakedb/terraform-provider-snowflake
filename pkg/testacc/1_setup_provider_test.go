@@ -48,7 +48,7 @@ var (
 	tagsWithExperimentFlagProviderFactory = providerFactoryUsingCache("TagsWithExperimentFlag")
 	servicesProviderFactory               = providerFactoryUsingCache("Services")
 	// warehouseRequiredProviderFactory should be used whenever tests require a warehouse but do not modify the current
-	// session by, e.g., creating new warehouses.
+	// session by, e.g., creating new warehouses. All tests using regular tables must use it.
 	warehouseRequiredProviderFactory = providerFactoryUsingCache("WarehouseRequired")
 	// interactiveWarehouseProviderFactory should be used by interactive warehouse tests. CREATE INTERACTIVE WAREHOUSE
 	// switches the session onto the new warehouse and there is no way to un-use it, so these tests must run on a
@@ -80,6 +80,8 @@ func acceptanceTestsProvider() *schema.Provider {
 	p := provider.Provider()
 	// add resources and data sources that are not ready here like:
 	// p.ResourcesMap["snowflake_semantic_view"] = resources.SemanticView()
+	p.ResourcesMap["snowflake_aggregation_policy"] = resources.AggregationPolicy()
+	p.DataSourcesMap["snowflake_aggregation_policies"] = datasources.AggregationPolicies()
 	// TODO(next postgres prs): Remove postgres resources from here
 	p.ResourcesMap["snowflake_postgres_fork"] = resources.PostgresFork()
 	p.ResourcesMap["snowflake_projection_policy"] = resources.ProjectionPolicy()

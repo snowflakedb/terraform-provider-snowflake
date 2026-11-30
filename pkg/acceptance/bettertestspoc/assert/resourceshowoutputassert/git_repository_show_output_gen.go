@@ -106,6 +106,15 @@ func (g *GitRepositoryShowOutputAssert) HasLastFetchedAt(expected time.Time) *Gi
 	return g
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (g *GitRepositoryShowOutputAssert) HasCreatedOnNotEmpty() *GitRepositoryShowOutputAssert {
+	g.ValuePresent("created_on")
+	return g
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

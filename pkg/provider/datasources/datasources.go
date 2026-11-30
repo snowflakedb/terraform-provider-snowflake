@@ -5,6 +5,7 @@ type datasource string
 const (
 	Accounts                       datasource = "snowflake_accounts"
 	AccountRoles                   datasource = "snowflake_account_roles"
+	AggregationPolicies            datasource = "snowflake_aggregation_policies"
 	Alerts                         datasource = "snowflake_alerts"
 	ApiIntegrations                datasource = "snowflake_api_integrations"
 	AuthenticationPolicies         datasource = "snowflake_authentication_policies"
@@ -35,6 +36,7 @@ const (
 	HybridTables                   datasource = "snowflake_hybrid_tables"
 	IcebergTables                  datasource = "snowflake_iceberg_tables"
 	ImageRepositories              datasource = "snowflake_image_repositories"
+	JoinPolicies                   datasource = "snowflake_join_policies"
 	Listings                       datasource = "snowflake_listings"
 	MaskingPolicies                datasource = "snowflake_masking_policies"
 	MaterializedViews              datasource = "snowflake_materialized_views"
@@ -51,6 +53,7 @@ const (
 	Pipes                          datasource = "snowflake_pipes"
 	PostgresMirrors                datasource = "snowflake_postgres_mirrors"
 	Procedures                     datasource = "snowflake_procedures"
+	DataMovementRules              datasource = "snowflake_data_movement_rules"
 	ProjectionPolicies             datasource = "snowflake_projection_policies"
 	Quotas                         datasource = "snowflake_quotas"
 	ReplicationGroups              datasource = "snowflake_replication_groups"

@@ -100,6 +100,15 @@ func (b *BackupPolicyDescribeOutputAssert) HasOwnerRoleType(expected string) *Ba
 	return b
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (b *BackupPolicyDescribeOutputAssert) HasCreatedOnNotEmpty() *BackupPolicyDescribeOutputAssert {
+	b.ValuePresent("created_on")
+	return b
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

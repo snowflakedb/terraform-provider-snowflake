@@ -155,6 +155,15 @@ func (c *CodeBundleDescribeOutputAssert) HasContainerName(expected string) *Code
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CodeBundleDescribeOutputAssert) HasCreatedOnNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("created_on")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -139,6 +139,15 @@ func (f *FunctionShowOutputAssert) HasIsDataMetric(expected bool) *FunctionShowO
 	return f
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (f *FunctionShowOutputAssert) HasCreatedOnNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("created_on")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

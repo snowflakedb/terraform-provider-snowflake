@@ -80,6 +80,15 @@ func (m *McpServerShowOutputAssert) HasComment(expected string) *McpServerShowOu
 	return m
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (m *McpServerShowOutputAssert) HasCreatedOnNotEmpty() *McpServerShowOutputAssert {
+	m.ValuePresent("created_on")
+	return m
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

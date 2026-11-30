@@ -96,6 +96,15 @@ func (t *TagShowOutputAssert) HasOnConflict(expected string) *TagShowOutputAsser
 	return t
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (t *TagShowOutputAssert) HasCreatedOnNotEmpty() *TagShowOutputAssert {
+	t.ValuePresent("created_on")
+	return t
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////
