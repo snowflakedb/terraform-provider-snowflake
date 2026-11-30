@@ -165,6 +165,17 @@ func (c *RoleClient) RevokeRoleFromRole(t *testing.T, id sdk.AccountObjectIdenti
 	require.NoError(t, err)
 }
 
+func (c *RoleClient) RevokeGrantOptionForApplicationRoleFromRole(t *testing.T, applicationRoleId sdk.DatabaseObjectIdentifier, parentId sdk.AccountObjectIdentifier) {
+	t.Helper()
+	ctx := context.Background()
+
+	req := sdk.NewRevokeApplicationRoleRequest(applicationRoleId).
+		WithFrom(*sdk.NewKindOfRoleRequest().WithRoleName(parentId)).
+		WithGrantOptionFor(true)
+	err := c.context.client.ApplicationRoles.Revoke(ctx, req)
+	require.NoError(t, err)
+}
+
 func (c *RoleClient) Alter(t *testing.T, req *sdk.AlterRoleRequest) {
 	t.Helper()
 	ctx := context.Background()
