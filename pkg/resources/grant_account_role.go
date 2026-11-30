@@ -49,13 +49,16 @@ var grantAccountRoleSchema = map[string]*schema.Schema{
 			"parent_role_name",
 		},
 	},
+	"with_grant_option": roleGrantWithGrantOptionSchema,
 }
 
 func GrantAccountRole() *schema.Resource {
 	return &schema.Resource{
 		CreateContext: TrackingCreateWrapper(resources.GrantAccountRole, CreateGrantAccountRole),
 		ReadContext:   TrackingReadWrapper(resources.GrantAccountRole, ReadGrantAccountRole),
+		UpdateContext: TrackingUpdateWrapper(resources.GrantAccountRole, UpdateGrantAccountRole),
 		DeleteContext: TrackingDeleteWrapper(resources.GrantAccountRole, DeleteGrantAccountRole),
+		CustomizeDiff: TrackingCustomDiffWrapper(resources.GrantAccountRole, withGrantOptionRequiresRoleGrantee("user_name")),
 		Schema:        grantAccountRoleSchema,
 		Importer: &schema.ResourceImporter{
 			StateContext: TrackingImportWrapper(resources.GrantAccountRole, func(ctx context.Context, d *schema.ResourceData, m any) ([]*schema.ResourceData, error) {
@@ -102,9 +105,13 @@ func CreateGrantAccountRole(ctx context.Context, d *schema.ResourceData, meta an
 		snowflakeResourceID = helpers.EncodeResourceIdentifier(roleIdentifier.FullyQualifiedName(), sdk.ObjectTypeRole.String(), parentRoleIdentifier.FullyQualifiedName())
 		if !safePublicRole {
 			req := sdk.NewGrantRoleRequest(roleIdentifier, *sdk.NewGrantRoleToRequest().WithRole(parentRoleIdentifier))
+			if d.Get("with_grant_option").(bool) {
+				req.WithWithGrantOption(true)
+			}
 			if err := client.Roles.Grant(ctx, req); err != nil {
 				return diag.FromErr(err)
 			}
+			invalidateGrantsShowCacheFor(providerCtx, experimentalfeatures.GrantAccountRoleShowCaching, showGrantsToRoleRequest(parentRoleIdentifier))
 		}
 	} else if userName, ok := d.GetOk("user_name"); ok && userName.(string) != "" {
 		userIdentifier := sdk.NewAccountObjectIdentifierFromFullyQualifiedName(userName.(string))
@@ -148,6 +155,10 @@ func ReadGrantAccountRole(ctx context.Context, d *schema.ResourceData, meta any)
 	// PUBLIC is always implicitly granted; SHOW GRANTS won't list it as an explicit grant.
 	if roleIdentifier.Name() == snowflakeroles.Public.Name() {
 		log.Printf("[DEBUG] skipping SHOW GRANTS for PUBLIC role grant (%s)", d.Id())
+		// Nothing is read from Snowflake, so keep the current value; on import this sets the default.
+		if err := d.Set("with_grant_option", d.Get("with_grant_option").(bool)); err != nil {
+			return diag.FromErr(err)
+		}
 		return nil
 	}
 
@@ -178,9 +189,57 @@ func ReadGrantAccountRole(ctx context.Context, d *schema.ResourceData, meta any)
 	if !found {
 		log.Printf("[DEBUG] role grant (%s) not found", d.Id())
 		d.SetId("")
+		return nil
+	}
+
+	withGrantOption := false
+	if objectType == sdk.ObjectTypeRole {
+		parentRoleIdentifier := sdk.NewAccountObjectIdentifierFromFullyQualifiedName(targetIdentifier)
+		parentGrants, err := showGrantsCachedFor(ctx, providerCtx, experimentalfeatures.GrantAccountRoleShowCaching, showGrantsToRoleRequest(parentRoleIdentifier))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+		_, withGrantOption = findRoleGrantOption(parentGrants, sdk.ObjectTypeRole, roleIdentifier)
+	}
+	if err := d.Set("with_grant_option", withGrantOption); err != nil {
+		return diag.FromErr(err)
 	}
 
 	return nil
+}
+
+func UpdateGrantAccountRole(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	providerCtx := meta.(*provider.Context)
+	client := providerCtx.Client
+	parts := strings.Split(d.Id(), helpers.IDDelimiter)
+	if len(parts) != 3 {
+		return diag.FromErr(fmt.Errorf("invalid ID specified: %v, expected <role_name>|<grantee_object_type>|<grantee_identifier>", d.Id()))
+	}
+	roleIdentifier := sdk.NewAccountObjectIdentifierFromFullyQualifiedName(parts[0])
+
+	// Like Create and Delete, send nothing for PUBLIC: it is always implicitly granted.
+	safePublicRole := roleIdentifier.Name() == snowflakeroles.Public.Name()
+
+	if d.HasChange("with_grant_option") && !safePublicRole {
+		if parts[1] != sdk.ObjectTypeRole.String() {
+			return diag.FromErr(fmt.Errorf("with_grant_option can only be changed when the grantee is a role, got %s", parts[1]))
+		}
+		parentRoleIdentifier := sdk.NewAccountObjectIdentifierFromFullyQualifiedName(parts[2])
+		var err error
+		if d.Get("with_grant_option").(bool) {
+			err = client.Roles.Grant(ctx, sdk.NewGrantRoleRequest(roleIdentifier, *sdk.NewGrantRoleToRequest().WithRole(parentRoleIdentifier)).WithWithGrantOption(true))
+		} else {
+			err = client.Roles.Revoke(ctx, sdk.NewRevokeRoleRequest(roleIdentifier, *sdk.NewRevokeRoleFromRequest().WithRole(parentRoleIdentifier)).WithGrantOptionFor(true))
+		}
+		if err != nil {
+			// Keep the previous value in state, so that the next plan shows the same change again.
+			d.Partial(true)
+			return diag.FromErr(err)
+		}
+		invalidateGrantsShowCacheFor(providerCtx, experimentalfeatures.GrantAccountRoleShowCaching, showGrantsToRoleRequest(parentRoleIdentifier))
+	}
+
+	return ReadGrantAccountRole(ctx, d, meta)
 }
 
 func DeleteGrantAccountRole(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
@@ -217,6 +276,13 @@ func DeleteGrantAccountRole(ctx context.Context, d *schema.ResourceData, meta an
 	}
 	invalidateGrantsShowCacheFor(providerCtx, experimentalfeatures.GrantAccountRoleShowCaching, sdk.NewShowGrantsRequest().
 		WithOf(*sdk.NewShowGrantsOfRequest().WithRole(id)))
+	if objectType == sdk.ObjectTypeRole.String() {
+		invalidateGrantsShowCacheFor(providerCtx, experimentalfeatures.GrantAccountRoleShowCaching, showGrantsToRoleRequest(granteeIdentifier))
+	}
 	d.SetId("")
 	return nil
+}
+
+func showGrantsToRoleRequest(roleId sdk.AccountObjectIdentifier) *sdk.ShowGrantsRequest {
+	return sdk.NewShowGrantsRequest().WithTo(*sdk.NewShowGrantsToRequest().WithRole(roleId))
 }

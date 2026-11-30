@@ -338,3 +338,11 @@ The provider now accepts such a row. The partition specs are left empty, the unp
 For [`snowflake_iceberg_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/iceberg_table), the read leaves `partition_by` in the state unchanged in that case, because it cannot be read and changing it would plan a replacement of the table.
 
 No configuration changes are required. The Snowflake-side cause (the partition field name that clashes with a column) is not changed by the provider. Partition specs of such a table stay unavailable until its metadata in the external catalog is fixed.
+
+### *(new feature)* `with_grant_option` in role grant resources
+
+[`snowflake_grant_account_role`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/grant_account_role) now accepts `with_grant_option` (default `false`). It can only be set when the grantee is a role. Changing it updates the grant in place: `true` runs `GRANT ... WITH GRANT OPTION` and `false` runs `REVOKE GRANT OPTION FOR ...`, which keeps the grant itself. The resource ID does not change, and import reads the current value from Snowflake.
+
+The value is read from `SHOW GRANTS TO ROLE <parent_role_name>`, so every grant to a role now runs one more `SHOW GRANTS` query on read. If an existing grant already has the grant option (granted outside Terraform), the first plan after upgrading shows `with_grant_option` changing from `true` to `false`. To keep the grant option, set `with_grant_option = true` before applying.
+
+Reference: [#5355](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5355).

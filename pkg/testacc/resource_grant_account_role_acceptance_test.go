@@ -11,12 +11,16 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testprofiles"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
+	tfjson "github.com/hashicorp/terraform-json"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 )
 
@@ -157,6 +161,10 @@ func TestAcc_GrantAccountRole_IdentifierQuotingDiffSuppression(t *testing.T) {
 	grantModel := model.GrantAccountRole("test", roleId.Name()).
 		WithRoleNameValue(accconfig.UnquotedWrapperVariable(fmt.Sprintf("%s.name", roleModel.ResourceReference()))).
 		WithParentRoleNameValue(accconfig.UnquotedWrapperVariable(fmt.Sprintf("%s.name", parentRoleModel.ResourceReference())))
+	grantWithGrantOptionModel := model.GrantAccountRole("test", roleId.Name()).
+		WithRoleNameValue(accconfig.UnquotedWrapperVariable(fmt.Sprintf("%s.name", roleModel.ResourceReference()))).
+		WithParentRoleNameValue(accconfig.UnquotedWrapperVariable(fmt.Sprintf("%s.name", parentRoleModel.ResourceReference()))).
+		WithWithGrantOption(true)
 
 	resource.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -186,6 +194,20 @@ func TestAcc_GrantAccountRole_IdentifierQuotingDiffSuppression(t *testing.T) {
 					resource.TestCheckResourceAttr("snowflake_grant_account_role.test", "parent_role_name", parentRoleId.Name()),
 					resource.TestCheckResourceAttr("snowflake_grant_account_role.test", "id", fmt.Sprintf(`%v|ROLE|%v`, roleId.FullyQualifiedName(), parentRoleId.FullyQualifiedName())),
 				),
+			},
+			// Update - with grant option, matched on the quoted role names
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, roleModel, parentRoleModel, grantWithGrantOptionModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("snowflake_grant_account_role.test", plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("snowflake_grant_account_role.test", plancheck.ResourceActionNoop),
+					},
+				},
+				Check: resource.TestCheckResourceAttr("snowflake_grant_account_role.test", "with_grant_option", "true"),
 			},
 		},
 	})
@@ -224,4 +246,219 @@ func TestAcc_GrantAccountRole_Issue_3629(t *testing.T) {
 			},
 		},
 	})
+}
+
+func TestAcc_GrantAccountRole_withGrantOption(t *testing.T) {
+	// A mixed-case name checks that the granted role is matched in SHOW GRANTS TO ROLE regardless of quoting.
+	roleId := testClient().Ids.RandomAccountObjectIdentifierContaining("MixedCase")
+	parentRoleId := testClient().Ids.RandomAccountObjectIdentifier()
+
+	roleModel := model.AccountRole("role", roleId.Name())
+	parentRoleModel := model.AccountRole("parent_role", parentRoleId.Name())
+	grantModel := func(withGrantOption *bool) *model.GrantAccountRoleModel {
+		m := model.GrantAccountRole("g", roleId.Name()).
+			WithParentRoleName(parentRoleId.Name()).
+			WithDependsOn(roleModel.ResourceReference(), parentRoleModel.ResourceReference())
+		if withGrantOption != nil {
+			m.WithWithGrantOption(*withGrantOption)
+		}
+		return m
+	}
+	withGrantOptionModel := grantModel(sdk.Bool(true))
+	withoutGrantOptionModel := grantModel(nil)
+
+	resourceName := withGrantOptionModel.ResourceReference()
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		CheckDestroy:             CheckGrantAccountRoleDestroy(t),
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			// Create - with grant option
+			{
+				Config: accconfig.FromModels(t, roleModel, parentRoleModel, withGrantOptionModel),
+				Check: assertThat(t,
+					resourceassert.GrantAccountRoleResource(t, resourceName).
+						HasWithGrantOption(true),
+					assert.Check(checkAccountRoleGrantOption(t, roleId, parentRoleId, true)),
+				),
+			},
+			// Update - unset grant option
+			{
+				Config: accconfig.FromModels(t, roleModel, parentRoleModel, withoutGrantOptionModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						planchecks.ExpectChange(resourceName, "with_grant_option", tfjson.ActionUpdate, sdk.String("true"), sdk.String("false")),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.GrantAccountRoleResource(t, resourceName).
+						HasWithGrantOption(false),
+					assert.Check(checkAccountRoleGrantOption(t, roleId, parentRoleId, false)),
+				),
+			},
+			// Update - set grant option
+			{
+				Config: accconfig.FromModels(t, roleModel, parentRoleModel, withGrantOptionModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						planchecks.ExpectChange(resourceName, "with_grant_option", tfjson.ActionUpdate, sdk.String("false"), sdk.String("true")),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.GrantAccountRoleResource(t, resourceName).
+						HasWithGrantOption(true),
+					assert.Check(checkAccountRoleGrantOption(t, roleId, parentRoleId, true)),
+				),
+			},
+			// External change - grant option revoked outside Terraform
+			{
+				PreConfig: func() {
+					testClient().Role.RevokeGrantOptionForRoleFromRole(t, roleId, parentRoleId)
+				},
+				Config: accconfig.FromModels(t, roleModel, parentRoleModel, withGrantOptionModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						planchecks.ExpectChange(resourceName, "with_grant_option", tfjson.ActionUpdate, sdk.String("false"), sdk.String("true")),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.GrantAccountRoleResource(t, resourceName).
+						HasWithGrantOption(true),
+					assert.Check(checkAccountRoleGrantOption(t, roleId, parentRoleId, true)),
+				),
+			},
+			// Import
+			{
+				Config:            accconfig.FromModels(t, roleModel, parentRoleModel, withGrantOptionModel),
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateId:     helpers.EncodeResourceIdentifier(roleId.FullyQualifiedName(), sdk.ObjectTypeRole.String(), parentRoleId.FullyQualifiedName()),
+			},
+		},
+	})
+}
+
+func TestAcc_GrantAccountRole_withGrantOption_dependentGrant(t *testing.T) {
+	// The parent role must be usable by the current user so that it can grant the role onward.
+	parentRole, parentRoleCleanup := testClient().Role.CreateRoleGrantedToCurrentUser(t)
+	t.Cleanup(parentRoleCleanup)
+	role, roleCleanup := testClient().Role.CreateRole(t)
+	t.Cleanup(roleCleanup)
+	grandchildRole, grandchildRoleCleanup := testClient().Role.CreateRole(t)
+	t.Cleanup(grandchildRoleCleanup)
+
+	withGrantOptionModel := model.GrantAccountRole("g", role.ID().Name()).
+		WithParentRoleName(parentRole.ID().Name()).
+		WithWithGrantOption(true)
+	withoutGrantOptionModel := model.GrantAccountRole("g", role.ID().Name()).
+		WithParentRoleName(parentRole.ID().Name())
+
+	resourceName := withGrantOptionModel.ResourceReference()
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		CheckDestroy:             CheckGrantAccountRoleDestroy(t),
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			// Create - with grant option
+			{
+				Config: accconfig.FromModels(t, withGrantOptionModel),
+				Check: assertThat(t,
+					resourceassert.GrantAccountRoleResource(t, resourceName).
+						HasWithGrantOption(true),
+				),
+			},
+			// Update - unset grant option fails while the parent role has granted the role onward
+			{
+				PreConfig: func() {
+					testClient().Role.GrantRoleToRoleAsRole(t, role.ID(), grandchildRole.ID(), parentRole.ID())
+				},
+				Config:      accconfig.FromModels(t, withoutGrantOptionModel),
+				ExpectError: regexp.MustCompile("Dependent grant of privilege 'USAGE'"),
+			},
+			// Plan - the failed update kept the grant option in state (plan without refresh) and in Snowflake (plan after refresh).
+			// Check functions don't run in PlanOnly steps, so both are asserted with plan checks.
+			{
+				Config:             accconfig.FromModels(t, withoutGrantOptionModel),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: true,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPreRefresh: []plancheck.PlanCheck{
+						planchecks.ExpectChange(resourceName, "with_grant_option", tfjson.ActionUpdate, sdk.String("true"), sdk.String("false")),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						planchecks.ExpectChange(resourceName, "with_grant_option", tfjson.ActionUpdate, sdk.String("true"), sdk.String("false")),
+					},
+				},
+			},
+			// Update - unset grant option after the dependent grant is revoked
+			{
+				PreConfig: func() {
+					testClient().Role.RevokeRoleFromRole(t, role.ID(), grandchildRole.ID())
+				},
+				Config: accconfig.FromModels(t, withoutGrantOptionModel),
+				Check: assertThat(t,
+					resourceassert.GrantAccountRoleResource(t, resourceName).
+						HasWithGrantOption(false),
+					assert.Check(checkAccountRoleGrantOption(t, role.ID(), parentRole.ID(), false)),
+				),
+			},
+		},
+	})
+}
+
+func TestAcc_GrantAccountRole_withGrantOption_userGrantee(t *testing.T) {
+	roleId := testClient().Ids.RandomAccountObjectIdentifier()
+	userId := testClient().Ids.RandomAccountObjectIdentifier()
+
+	grantModel := model.GrantAccountRole("g", roleId.Name()).
+		WithUserName(userId.Name()).
+		WithWithGrantOption(true)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:      accconfig.FromModels(t, grantModel),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile("with_grant_option can only be set to true when the grantee is a role; it is not supported with user_name"),
+			},
+		},
+	})
+}
+
+func checkAccountRoleGrantOption(t *testing.T, roleId sdk.AccountObjectIdentifier, parentRoleId sdk.AccountObjectIdentifier, expected bool) resource.TestCheckFunc {
+	t.Helper()
+	return func(_ *terraform.State) error {
+		grants, err := testClient().Grant.ShowGrantsToAccountRole(t, parentRoleId)
+		if err != nil {
+			return err
+		}
+		return checkRoleGrantOptionInGrants(grants, sdk.ObjectTypeRole, roleId, expected)
+	}
+}
+
+// checkRoleGrantOptionInGrants checks the grant option of the USAGE grant on a role in the output of SHOW GRANTS TO <grantee>.
+func checkRoleGrantOptionInGrants(grants []sdk.Grant, grantedOn sdk.ObjectType, grantedId sdk.ObjectIdentifier, expected bool) error {
+	for _, grant := range grants {
+		if grant.Privilege == sdk.AccountObjectPrivilegeUsage.String() &&
+			grant.GrantedOn == grantedOn &&
+			grant.Name.FullyQualifiedName() == grantedId.FullyQualifiedName() {
+			if grant.GrantOption != expected {
+				return fmt.Errorf("expected grant option %t for %s %s, got %t", expected, grantedOn, grantedId.FullyQualifiedName(), grant.GrantOption)
+			}
+			return nil
+		}
+	}
+	return fmt.Errorf("grant of %s %s not found", grantedOn, grantedId.FullyQualifiedName())
 }

@@ -48,11 +48,11 @@ When enabled, the provider accepts the values the object already has for the att
 Note: this is currently supported on the `snowflake_api_integration_git_repository_oauth2`, `snowflake_api_integration_git_repository_token`, `snowflake_authentication_policy`, `snowflake_backup_policy`, `snowflake_backup_set`, `snowflake_catalog_integration_aws_glue`, `snowflake_catalog_integration_iceberg_rest`, `snowflake_catalog_integration_object_storage`, `snowflake_catalog_integration_open_catalog`, `snowflake_compute_pool`, `snowflake_dbt_project`, `snowflake_external_volume`, `snowflake_notification_integration_email`, `snowflake_notification_integration_inbound_azure_storage_queue`, `snowflake_openflow_deployment_snowflake_managed`, `snowflake_organization_listing`, `snowflake_packages_policy`, `snowflake_postgres_mirror`, `snowflake_procedure_javascript`, `snowflake_quota`, `snowflake_share`, `snowflake_stage_external_azure`, `snowflake_stage_external_gcs`, `snowflake_stage_external_s3`, `snowflake_stage_external_s3_compatible`, `snowflake_stage_internal`, `snowflake_table`, `snowflake_warehouse`, `snowflake_warehouse_adaptive`, and `snowflake_warehouse_interactive` resources.
 
 #### GRANT_ACCOUNT_ROLE_SHOW_CACHING
-Enables per-plan in-memory caching of `SHOW GRANTS OF ROLE` results for the `snowflake_grant_account_role` resource.
+Enables per-plan in-memory caching of `SHOW GRANTS OF ROLE` results, and of the `SHOW GRANTS TO ROLE` results used to read `with_grant_option`, for the `snowflake_grant_account_role` resource.
 
 Without caching, every resource instance issues an independent `SHOW GRANTS OF ROLE <name>` call during Read. In configurations with many grants sharing the same role, this results in N identical round-trips returning the same full result set — only 1 is needed.
 
-When enabled, the first Read for a given role fetches and caches the result; subsequent Reads in the same plan reuse it. The cache is invalidated on Create and Delete so mutations within a single apply remain visible to subsequent Reads.
+When enabled, the first Read for a given role fetches and caches the result; subsequent Reads in the same plan reuse it. The cache is invalidated on Create, Update and Delete so mutations within a single apply remain visible to subsequent Reads.
 
 Additionally, the trailing Read at the end of Create is skipped (this resource has no computed or server-default fields to populate), removing a redundant `SHOW GRANTS OF ROLE` call per grant during apply.
 
