@@ -523,8 +523,12 @@ func TestInt_CatalogIntegrations(t *testing.T) {
 			HasNoSigv4RestAuthentication().
 			HasApiAwsIamUserArn(""))
 
+		// Token is not returned by DESCRIBE, nothing to check
+		err = client.CatalogIntegrations.Alter(ctx, sdk.NewAlterCatalogIntegrationRequest(integrationAwsGlue.ID()).WithSet(request))
+		require.NoError(t, err)
+
 		invalid := []*sdk.CatalogIntegration{
-			integrationAwsGlue, integrationObjectStorage, integrationOpenCatalog,
+			integrationObjectStorage, integrationOpenCatalog,
 		}
 		for _, integration := range invalid {
 			id := integration.ID()
@@ -545,7 +549,7 @@ func TestInt_CatalogIntegrations(t *testing.T) {
 			WithSetOAuthRestAuthentication(*sdk.NewCatalogIntegrationSetOauthRestAuthenticationRequest(newOAuthClientSecret))
 
 		valid := []*sdk.CatalogIntegration{
-			integrationOpenCatalog, integrationIcebergRest,
+			integrationAwsGlue, integrationOpenCatalog, integrationIcebergRest,
 		}
 		for _, integration := range valid {
 			id := integration.ID()
@@ -555,14 +559,38 @@ func TestInt_CatalogIntegrations(t *testing.T) {
 			// Client secret is not returned by DESCRIBE, nothing to check
 		}
 
-		invalid := []*sdk.CatalogIntegration{
-			integrationAwsGlue, integrationObjectStorage,
-		}
-		for _, integration := range invalid {
-			id := integration.ID()
-			err := client.CatalogIntegrations.Alter(ctx, sdk.NewAlterCatalogIntegrationRequest(id).WithSet(request))
-			assert.ErrorContains(t, err, "Invalid option")
-		}
+		err := client.CatalogIntegrations.Alter(ctx, sdk.NewAlterCatalogIntegrationRequest(integrationObjectStorage.ID()).WithSet(request))
+		assert.ErrorContains(t, err, "Invalid option")
+	})
+
+	t.Run("alter catalog integration: OAuth client secret with shared options", func(t *testing.T) {
+		newOAuthClientSecret := testenvs.GetOrSkipTest(t, testenvs.OpenCatalogSecondaryOAuthClientSecret)
+
+		integrationOpenCatalog := createOpenCatalogCatalogIntegration(t)
+		integrationIcebergRest := createIcebergRestCatalogIntegration(t)
+
+		request := *sdk.NewCatalogIntegrationSetRequest().
+			WithSetOAuthRestAuthentication(*sdk.NewCatalogIntegrationSetOauthRestAuthenticationRequest(newOAuthClientSecret)).
+			WithEnabled(false).
+			WithRefreshIntervalSeconds(120).
+			WithComment(sdk.StringAllowEmpty{Value: "new comment"})
+
+		err := client.CatalogIntegrations.Alter(ctx, sdk.NewAlterCatalogIntegrationRequest(integrationOpenCatalog.ID()).WithSet(request))
+		require.NoError(t, err)
+
+		// Client secret is not returned by DESCRIBE, so only the shared options are checked
+		assertThatObject(t, objectassert.CatalogIntegrationOpenCatalogDetails(t, integrationOpenCatalog.ID()).
+			HasEnabled(false).
+			HasRefreshIntervalSeconds(120).
+			HasComment("new comment"))
+
+		err = client.CatalogIntegrations.Alter(ctx, sdk.NewAlterCatalogIntegrationRequest(integrationIcebergRest.ID()).WithSet(request))
+		require.NoError(t, err)
+
+		assertThatObject(t, objectassert.CatalogIntegrationIcebergRestDetails(t, integrationIcebergRest.ID()).
+			HasEnabled(false).
+			HasRefreshIntervalSeconds(120).
+			HasComment("new comment"))
 	})
 
 	t.Run("alter catalog integration: non-existing", func(t *testing.T) {
