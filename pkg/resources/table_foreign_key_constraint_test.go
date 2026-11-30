@@ -55,3 +55,21 @@ func Test_foreignKeyConstraintActions(t *testing.T) {
 		assert.Empty(t, after)
 	})
 }
+
+func Test_foreignKeyConstraintStateElements(t *testing.T) {
+	reported := func(table string) sdk.TableConstraint {
+		return sdk.TableConstraint{
+			Name: "SYS_CONSTRAINT_" + table, Kind: sdk.ColumnConstraintTypeForeignKey, Columns: []string{"REF_ID"},
+			ReferencedTable: sdk.NewSchemaObjectIdentifier("DB", "SCH", table), ReferencedColumns: []string{"ID"},
+		}
+	}
+	// An unnamed foreign key matches by its columns and references.
+	state := []any{withField(foreignKeyElement("", "REF_ID"), "table_name", "DB.SCH.SECOND")}
+
+	elements := foreignKeyConstraintStateElements(state, []sdk.TableConstraint{reported("FIRST"), reported("SECOND")})
+
+	require.Len(t, elements, 2)
+	assert.Equal(t, `"DB"."SCH"."SECOND"`, elements[0].(map[string]any)["table_name"])
+	assert.Equal(t, `"DB"."SCH"."FIRST"`, elements[1].(map[string]any)["table_name"])
+	assert.Equal(t, []any{"ID"}, elements[0].(map[string]any)["ref_columns"])
+}

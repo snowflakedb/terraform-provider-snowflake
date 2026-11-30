@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"reflect"
 	"slices"
+	"strings"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
@@ -31,7 +32,7 @@ var (
 	tableDescriptionExt = docs.WithPreviewFeatureMark() + "Resource used to manage tables. For more information, check [CREATE TABLE documentation](https://docs.snowflake.com/en/sql-reference/sql/create-table)."
 
 	tableImporterExt = &schema.ResourceImporter{
-		StateContext: TrackingImportWrapper(resources.Table, ImportTable),
+		StateContext: TrackingImportWrapper(resources.Table, importTableWithConstraints),
 	}
 )
 
@@ -93,6 +94,9 @@ func tableSetConfigFieldsExt(ctx context.Context, d *schema.ResourceData, meta a
 
 	id, err := sdk.ParseSchemaObjectIdentifier(d.Id())
 	if err != nil {
+		return err
+	}
+	if err := setTableConstraintState(ctx, d, meta.(*provider.Context).Client, id, false); err != nil {
 		return err
 	}
 	policyRefs, err := readRootLevelPolicies(ctx, meta.(*provider.Context).Client, id, sdk.PolicyEntityDomainTable, d,
@@ -924,6 +928,40 @@ func tableConstraintUpdate(d *schema.ResourceData) (before, after []sdk.TableCon
 	return before, after, nil
 }
 
+// importTableWithConstraints reads every constraint kind on import, because the state has no constraint blocks yet. Read
+// then refreshes the kinds that the state has.
+func importTableWithConstraints(ctx context.Context, d *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
+	imported, err := ImportTable(ctx, d, meta)
+	if err != nil {
+		return nil, err
+	}
+	id, err := tableParseId(d.Id())
+	if err != nil {
+		return nil, err
+	}
+	if err := setTableConstraintState(ctx, d, meta.(*provider.Context).Client, id, true); err != nil {
+		return nil, err
+	}
+	return imported, nil
+}
+
+// setTableConstraintState sets every block from the constraints that Snowflake reports. Outside of import, a block is
+// read only when the state has elements of it.
+func setTableConstraintState(ctx context.Context, d *schema.ResourceData, client *sdk.Client, id sdk.SchemaObjectIdentifier, all bool) error {
+	if !all && len(d.Get(tablePrimaryKeyConstraintKey).([]any)) == 0 && len(d.Get(tableUniqueConstraintKey).([]any)) == 0 && len(d.Get(tableForeignKeyConstraintKey).([]any)) == 0 {
+		return nil
+	}
+	reported, err := client.Tables.GetConstraints(ctx, id)
+	if err != nil {
+		return err
+	}
+	return errors.Join(
+		setPrimaryKeyConstraintState(d, reported, all),
+		setUniqueConstraintState(d, reported, all),
+		setForeignKeyConstraintState(d, reported, all),
+	)
+}
+
 func runTableConstraintActions(ctx context.Context, client *sdk.Client, id sdk.SchemaObjectIdentifier, actions []sdk.TableConstraintActionRequest) diag.Diagnostics {
 	for _, action := range actions {
 		if err := client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).WithConstraintAction(action)); err != nil {
@@ -1011,4 +1049,33 @@ func constraintElements(elements []any) []map[string]any {
 
 func containsConstraintElement(elements []any, element map[string]any) bool {
 	return slices.ContainsFunc(elements, func(e any) bool { return reflect.DeepEqual(e, element) })
+}
+
+// constraintState is the element of a constraint that Snowflake reports. The name that Snowflake gave to an unnamed
+// constraint is not stored, so the element stays unnamed. RELY is off by default, so NORELY is an unset rely.
+func constraintState(constraint sdk.TableConstraint) map[string]any {
+	element := map[string]any{
+		"name":    constraint.Name,
+		"columns": collections.Map(constraint.Columns, func(column string) any { return column }),
+		"rely":    BooleanDefault,
+		"comment": "",
+	}
+	if strings.HasPrefix(constraint.Name, "SYS_CONSTRAINT_") {
+		element["name"] = ""
+	}
+	if constraint.Rely {
+		element["rely"] = BooleanTrue
+	}
+	if constraint.Comment != nil {
+		element["comment"] = *constraint.Comment
+	}
+	return element
+}
+
+// keepFalseRely keeps a false rely of the state, because Snowflake reports NORELY for a rely that is unset or false.
+func keepFalseRely(current, previous map[string]any) map[string]any {
+	if current["rely"] == BooleanDefault && previous["rely"] == BooleanFalse {
+		current["rely"] = BooleanFalse
+	}
+	return current
 }

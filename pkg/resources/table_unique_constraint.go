@@ -8,8 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-// The unique_constraint block of snowflake_table, in the order of the resource: CREATE TABLE, the update, and the read (in a
-// later change). Its schema is generated from TableAttrs in table_def.go.
+// The unique_constraint block of snowflake_table, in the order of the resource: CREATE TABLE, the update, and the read. Its schema is generated from TableAttrs in table_def.go.
 
 const tableUniqueConstraintKey = "unique_constraint"
 
@@ -50,6 +49,40 @@ func uniqueConstraintActions(oldElements, newElements []any) (before, after []sd
 		return *sdk.NewTableConstraintActionRequest().WithAdd(request), err
 	})
 	return before, after, err
+}
+
+// setUniqueConstraintState sets unique_constraint from the unique keys that Snowflake reports. Outside of import, it is read only
+// when the state has elements of it, so a table that does not manage unique keys leaves them alone.
+func setUniqueConstraintState(d *schema.ResourceData, reported []sdk.TableConstraint, all bool) error {
+	state := d.Get(tableUniqueConstraintKey).([]any)
+	if !all && len(state) == 0 {
+		return nil
+	}
+	return d.Set(tableUniqueConstraintKey, uniqueConstraintStateElements(state, reported))
+}
+
+// uniqueConstraintStateElements keeps the state order: each state element is replaced by the unique key that it
+// matches, by name, or for an unnamed one by its columns among the unique keys that Snowflake named. The unique keys
+// that match nothing are appended, and a state element that matches nothing was dropped outside of Terraform, so it is
+// left out.
+func uniqueConstraintStateElements(state []any, reported []sdk.TableConstraint) []any {
+	remaining := collections.Map(collections.Filter(reported, func(c sdk.TableConstraint) bool { return c.Kind == sdk.ColumnConstraintTypeUnique }), constraintState)
+	elements := make([]any, 0, len(remaining))
+	for _, element := range state {
+		previous := element.(map[string]any)
+		i := slices.IndexFunc(remaining, func(current map[string]any) bool {
+			if name := constraintName(previous); name != nil {
+				return current["name"] == *name
+			}
+			return current["name"] == "" && slices.Equal(constraintColumns(previous), constraintColumns(current))
+		})
+		if i < 0 {
+			continue
+		}
+		elements = append(elements, keepFalseRely(remaining[i], previous))
+		remaining = slices.Delete(remaining, i, i+1)
+	}
+	return append(elements, collections.Map(remaining, func(current map[string]any) any { return current })...)
 }
 
 // uniqueConstraintRequest builds a unique_constraint element for CREATE TABLE and ALTER TABLE ADD.

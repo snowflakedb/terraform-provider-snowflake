@@ -49,3 +49,11 @@ func Test_primaryKeyConstraintActions(t *testing.T) {
 		assert.Equal(t, []sdk.TableConstraintActionRequest{addAction(t, request, err)}, after)
 	})
 }
+
+func Test_primaryKeyConstraintStateElements(t *testing.T) {
+	reported := []sdk.TableConstraint{{Name: "pk", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"ID"}, Rely: true}}
+
+	elements := primaryKeyConstraintStateElements([]any{constraintElement("pk", "ID")}, reported)
+
+	assert.Equal(t, []any{withField(constraintElement("pk", "ID"), "rely", BooleanTrue)}, elements)
+}
