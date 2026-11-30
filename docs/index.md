@@ -1086,9 +1086,9 @@ Intended for large configurations (thousands of role or grant resources) where p
 #### GRANTS_SHOW_CACHING
 When enabled, `SHOW GRANTS` results are cached in memory for the duration of a single plan or apply cycle, so multiple resource instances resolving to the same underlying SHOW statement share one round-trip instead of each issuing their own.
 
-Currently supported by: `snowflake_grant_privileges_to_account_role`, `snowflake_grant_ownership`.
+Currently supported by: `snowflake_grant_privileges_to_account_role`, `snowflake_grant_ownership`, `snowflake_grant_database_role` and `snowflake_grant_application_role` (for the `SHOW GRANTS TO ROLE` / `SHOW GRANTS TO DATABASE ROLE` call that reads `with_grant_option`).
 
-Without caching, every resource instance issues an independent `SHOW GRANTS ON <object>` / `SHOW FUTURE GRANTS IN <container>` call during Read. In configurations with many grants resolving to the same underlying SHOW statement (e.g. many privilege grants on the same schema, or many future-grant roles on the same database), this results in N identical round-trips returning the same full result set — only 1 is needed.
+Without caching, every resource instance issues an independent `SHOW GRANTS ON <object>` / `SHOW FUTURE GRANTS IN <container>` / `SHOW GRANTS TO <parent role>` call during Read. In configurations with many grants resolving to the same underlying SHOW statement (e.g. many privilege grants on the same schema, many future-grant roles on the same database, or many database roles granted to the same role), this results in N identical round-trips returning the same full result set — only 1 is needed.
 
 The first Read for a given SHOW statement fetches and caches the result; subsequent Reads in the same plan reuse it. The cache is invalidated on Create, Update, and Delete of the resources listed above so mutations within a single apply remain visible to subsequent Reads.
 

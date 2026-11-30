@@ -47,3 +47,13 @@ func withGrantOptionRequiresRoleGrantee(nonRoleGranteeKeys ...string) schema.Cus
 		return nil
 	}
 }
+
+// showGrantsToRoleRequest and showGrantsToDatabaseRoleRequest build the requests that list the grant option of role grants.
+// The role grant resources share them, so that grants to the same parent use the same SHOW GRANTS cache key.
+func showGrantsToRoleRequest(roleId sdk.AccountObjectIdentifier) *sdk.ShowGrantsRequest {
+	return sdk.NewShowGrantsRequest().WithTo(*sdk.NewShowGrantsToRequest().WithRole(roleId))
+}
+
+func showGrantsToDatabaseRoleRequest(databaseRoleId sdk.DatabaseObjectIdentifier) *sdk.ShowGrantsRequest {
+	return sdk.NewShowGrantsRequest().WithTo(*sdk.NewShowGrantsToRequest().WithDatabaseRole(databaseRoleId))
+}
