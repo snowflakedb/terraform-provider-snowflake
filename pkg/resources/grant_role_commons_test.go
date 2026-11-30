@@ -88,3 +88,18 @@ func TestRoleGrantOption_requiresRoleGrantee(t *testing.T) {
 		})
 	}
 }
+
+func TestRoleGrantOption_matchesMixedQuotingFromSnowflake(t *testing.T) {
+	// For a database role with a lowercase name, the name column of SHOW GRANTS TO ROLE quotes only the role part,
+	// e.g. DB."lower_role". Parsing it the same way as the SDK does must still match the configured identifier.
+	name, err := sdk.ParseObjectIdentifierString(`DB."lower_role"`)
+	assert.NoError(t, err)
+	grants := []sdk.Grant{
+		{Privilege: "USAGE", GrantedOn: sdk.ObjectTypeDatabaseRole, Name: name, GrantOption: true},
+	}
+
+	found, grantOption := findRoleGrantOption(grants, sdk.ObjectTypeDatabaseRole, sdk.NewDatabaseObjectIdentifier("DB", "lower_role"))
+
+	assert.True(t, found)
+	assert.True(t, grantOption)
+}
