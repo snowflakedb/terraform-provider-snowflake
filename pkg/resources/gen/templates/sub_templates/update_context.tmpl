@@ -1,0 +1,6 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/ -}}
+{{- if .Hooks.Constructor.Generate -}}
+{{ if .PreviewFeature }}PreviewFeatureUpdateContextWrapper(string(previewfeatures.{{ .Name }}Resource), {{ end }}TrackingUpdateWrapper(resources.{{ .Name }}, Update{{ .Name }}){{ if .PreviewFeature }}){{ end }}
+{{- else -}}
+{{ .Prefix }}UpdateExt
+{{- end -}}

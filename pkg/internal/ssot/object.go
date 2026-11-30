@@ -30,7 +30,8 @@ type Object struct {
 	// Empty uses Name plus Details.
 	DescribeDetailsName string
 	IdType              string
-	// PreviewFeature marks a preview resource. Generated Delete wraps DeleteContext with previewfeatures.<Name>Resource.
+	// PreviewFeature marks a preview resource. Generated Delete, and with WithConstructor(Generated()) the Create, Read and Update contexts,
+	// wrap their context with previewfeatures.<Name>Resource, and the generated description starts with the preview mark.
 	PreviewFeature bool
 	// SupportsRenameTo says the object can be renamed, including a move to another database or schema.
 	// Without it, every identifier attribute is ForceNew.

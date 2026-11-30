@@ -2438,3 +2438,27 @@ func Test_Attribute_ValidationFieldsFor(t *testing.T) {
 	named := ExactlyOneOf(attr.Children[3], attr.Children[2])
 	require.Equal(t, []string{"drop_default", "unset_comment"}, names(attr.ValidationFieldsFor(named, ClauseCreate)), "named fields follow Children order")
 }
+
+func Test_ValidateObject_constructor(t *testing.T) {
+	hooks := func(h ...ResourceHookOption) []ResourceHookOption {
+		return append([]ResourceHookOption{WithConstructor(Generated())}, h...)
+	}
+
+	t.Run("generated constructor needs an id type", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Widget": WithConstructor(Generated()) needs IdType, because it generates Delete`, func() {
+			ValidateObject(Object{Name: "Widget", ResourceHooks: hooks()})
+		})
+	})
+
+	t.Run("generated constructor needs the show by id step", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Widget": WithConstructor(Generated()) needs ShowByIdInSdk, because it generates the importer`, func() {
+			ValidateObject(Object{Name: "Widget", IdType: "SchemaObjectIdentifier", ResourceHooks: hooks(WithShowByIdInSdk(Omitted()))})
+		})
+	})
+
+	t.Run("generated constructor", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			ValidateObject(Object{Name: "Widget", IdType: "SchemaObjectIdentifier", ResourceHooks: hooks()})
+		})
+	})
+}

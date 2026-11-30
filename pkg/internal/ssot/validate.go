@@ -122,6 +122,7 @@ func ValidateObject(obj Object) {
 	validateSetAfterCreate(obj)
 	validateIdentityNamesCreatedBySnowflake(obj)
 	validateSuspendForAlter(obj)
+	validateConstructor(obj)
 	validateDataSource(obj, g)
 }
 
@@ -187,6 +188,20 @@ func validateAttribute(obj Object, a Attribute) {
 	}
 	for _, child := range a.Children {
 		validateAttribute(obj, child)
+	}
+}
+
+// validateConstructor rejects a generated constructor that cannot build the Delete and Import contexts it implies.
+func validateConstructor(obj Object) {
+	hooks := DefaultResourceExtHooks(obj.ResourceHooks...)
+	if !hooks.Constructor.Generate {
+		return
+	}
+	if obj.IdType == "" {
+		panic(fmt.Sprintf("object %q: WithConstructor(Generated()) needs IdType, because it generates Delete", obj.Name))
+	}
+	if !hooks.ShowByIdInSdk.Present {
+		panic(fmt.Sprintf("object %q: WithConstructor(Generated()) needs ShowByIdInSdk, because it generates the importer", obj.Name))
 	}
 }
 

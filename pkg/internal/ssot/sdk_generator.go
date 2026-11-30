@@ -300,6 +300,15 @@ func (obj Object) SdkConfig() SdkGenerator {
 	return cfg
 }
 
+// CreateDocURL is the CREATE doc URL: the SDK setting when CREATE is generated, otherwise the default for Name.
+// The resource description links it.
+func (obj Object) CreateDocURL() string {
+	if doc := obj.SdkConfig().CreateDoc; doc != "" {
+		return doc
+	}
+	return createDocURLPrefix + docsObjectSlug(obj.nameForCreate())
+}
+
 // CustomOperationDoc is the operation doc URL.
 // An explicit Doc wins. Otherwise it is the kind slug, a hyphen, and the name slug.
 func (obj Object) CustomOperationDoc(spec CustomOperationSpec) string {

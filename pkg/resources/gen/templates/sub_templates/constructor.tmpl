@@ -1,13 +1,13 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/}}
 		Schema:      {{ .Prefix }}Schema,
-		Description: {{ .Prefix }}DescriptionExt,
+		Description: {{ template "description" . }},
 
-		CreateContext: {{ .Prefix }}CreateExt,
-		ReadContext:   {{ .Prefix }}ReadExt,
-{{ if .RequiresUpdate }}		UpdateContext: {{ .Prefix }}UpdateExt,
+		CreateContext: {{ template "createContext" . }},
+		ReadContext:   {{ template "readContext" . }},
+{{ if .RequiresUpdate }}		UpdateContext: {{ template "updateContext" . }},
 {{ end -}}
 {{ template "dropSafelyInSdk" . }}
-		Importer:      {{ .Prefix }}ImporterExt,
+		Importer:      {{ template "importer" . }},
 
 		CustomizeDiff: {{ .Prefix }}CustomizeDiff{{ if not .Hooks.CustomizeDiff.Generate }}Ext{{ end }},
 		Timeouts:      defaultTimeouts,
