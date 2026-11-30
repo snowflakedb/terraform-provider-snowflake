@@ -116,6 +116,15 @@ func (d *DatabaseShowOutputAssert) HasOwnerRoleType(expected string) *DatabaseSh
 	return d
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (d *DatabaseShowOutputAssert) HasCreatedOnNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("created_on")
+	return d
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

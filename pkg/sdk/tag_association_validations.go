@@ -25,6 +25,7 @@ var (
 		ObjectTypeSchema,
 
 		// schema level
+		ObjectTypeAggregationPolicy,
 		ObjectTypeAgent,
 		ObjectTypeAlert,
 		ObjectTypeBudget,
@@ -36,6 +37,7 @@ var (
 		ObjectTypeGitRepository,
 		ObjectTypeIcebergTable,
 		ObjectTypeInteractiveTable,
+		ObjectTypeJoinPolicy,
 		ObjectTypeMaterializedView,
 		ObjectTypePipe,
 		ObjectTypeMaskingPolicy,

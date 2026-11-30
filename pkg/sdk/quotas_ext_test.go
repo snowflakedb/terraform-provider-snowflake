@@ -929,3 +929,32 @@ func TestNewQuotaSetAdminEmailsArgsRequestFromEmails(t *testing.T) {
 	request := NewQuotaSetAdminEmailsArgsRequestFromEmails("admin1@example.com", "admin2@example.com")
 	assert.Equal(t, "admin1@example.com, admin2@example.com", request.Emails)
 }
+
+func TestNewQuotaUsersRequestsFromIds(t *testing.T) {
+	user := NewAccountObjectIdentifier("user")
+	otherUser := NewAccountObjectIdentifier(`other"user`)
+
+	assert.Equal(t, []string{"user", `other"user`}, NewQuotaIncludeUsersArgsRequestFromIds(user, otherUser).Users)
+	assert.Equal(t, []string{"user", `other"user`}, NewQuotaExcludeUsersByUserRequestFromIds(user, otherUser).Users)
+	assert.Empty(t, NewQuotaIncludeUsersArgsRequestFromIds().Users)
+	assert.Empty(t, NewQuotaExcludeUsersByUserRequestFromIds().Users)
+}
+
+func TestQuotaScopeUserTags_AreExclusions(t *testing.T) {
+	tests := []struct {
+		operator QuotaUserTagsOperator
+		want     bool
+	}{
+		{operator: QuotaUserTagsOperatorAllUsers, want: true},
+		{operator: "all_users", want: true},
+		{operator: QuotaUserTagsOperatorUnion, want: false},
+		{operator: QuotaUserTagsOperatorIntersection, want: false},
+		{operator: "", want: false},
+		{operator: "UNKNOWN", want: false},
+	}
+	for _, tc := range tests {
+		t.Run(string(tc.operator), func(t *testing.T) {
+			assert.Equal(t, tc.want, QuotaScopeUserTags{Operator: tc.operator}.AreExclusions())
+		})
+	}
+}

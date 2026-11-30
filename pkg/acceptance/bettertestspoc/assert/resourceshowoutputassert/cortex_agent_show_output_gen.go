@@ -80,6 +80,15 @@ func (c *CortexAgentShowOutputAssert) HasComment(expected string) *CortexAgentSh
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CortexAgentShowOutputAssert) HasCreatedOnNotEmpty() *CortexAgentShowOutputAssert {
+	c.ValuePresent("created_on")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

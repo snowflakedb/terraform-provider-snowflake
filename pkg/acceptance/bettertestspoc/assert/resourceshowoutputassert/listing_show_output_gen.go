@@ -181,6 +181,20 @@ func (l *ListingShowOutputAssert) HasDetailedTargetAccounts(expected string) *Li
 	return l
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (l *ListingShowOutputAssert) HasCreatedOnNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("created_on")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasUpdatedOnNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("updated_on")
+	return l
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

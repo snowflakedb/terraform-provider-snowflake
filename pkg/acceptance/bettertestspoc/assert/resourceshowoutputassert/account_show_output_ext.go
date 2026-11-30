@@ -5,11 +5,6 @@ func (a *AccountShowOutputAssert) HasAccountUrlNotEmpty() *AccountShowOutputAsse
 	return a
 }
 
-func (a *AccountShowOutputAssert) HasCreatedOnNotEmpty() *AccountShowOutputAssert {
-	a.ValuePresent("created_on")
-	return a
-}
-
 func (a *AccountShowOutputAssert) HasAccountLocatorNotEmpty() *AccountShowOutputAssert {
 	a.ValuePresent("account_locator")
 	return a

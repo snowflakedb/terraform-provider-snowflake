@@ -151,6 +151,15 @@ func (f *FailoverGroupShowOutputAssert) HasIsPrimaryReadOnly(expected bool) *Fai
 	return f
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (f *FailoverGroupShowOutputAssert) HasCreatedOnNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("created_on")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

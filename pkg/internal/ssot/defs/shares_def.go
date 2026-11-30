@@ -129,7 +129,6 @@ var Share = ssot.Object{
 	IdType:                              "AccountObjectIdentifier",
 	PreviewFeature:                      true,
 	AdditionalDescribeOutputDescription: "DESCRIBE SHARE returns a row for every object granted to the share, including the system objects that Snowflake adds to the shared database. In order to see the rows, the role must have a privilege on the share.",
-	IdentityNameForceNew:                true,
 	AttributesModification:              true,
 	SchemaStateUpgraders: []ssot.StateUpgraderFunc{
 		"v2_23_0_ShareStateUpgrader",

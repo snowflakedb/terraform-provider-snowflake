@@ -19,16 +19,6 @@ func (s *ServiceShowOutputAssert) HasExternalAccessIntegrations(expected ...sdk.
 	return s
 }
 
-func (s *ServiceShowOutputAssert) HasCreatedOnNotEmpty() *ServiceShowOutputAssert {
-	s.ValuePresent("created_on")
-	return s
-}
-
-func (s *ServiceShowOutputAssert) HasUpdatedOnNotEmpty() *ServiceShowOutputAssert {
-	s.ValuePresent("updated_on")
-	return s
-}
-
 func (s *ServiceShowOutputAssert) HasResumedOnEmpty() *ServiceShowOutputAssert {
 	s.StringValueSet("resumed_on", "")
 	return s

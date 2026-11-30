@@ -5,11 +5,6 @@ func (p *ProgrammaticAccessTokenShowOutputAssert) HasExpiresAtNotEmpty() *Progra
 	return p
 }
 
-func (p *ProgrammaticAccessTokenShowOutputAssert) HasCreatedOnNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
-	p.ValuePresent("created_on")
-	return p
-}
-
 func (p *ProgrammaticAccessTokenShowOutputAssert) HasMinsToBypassNetworkPolicyRequirementNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
 	p.ValuePresent("mins_to_bypass_network_policy_requirement")
 	return p

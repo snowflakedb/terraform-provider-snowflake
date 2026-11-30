@@ -145,6 +145,20 @@ func (p *PostgresInstanceDescribeOutputAssert) HasHasAnyRunningOperations(expect
 	return p
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (p *PostgresInstanceDescribeOutputAssert) HasCreatedOnNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("created_on")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasUpdatedOnNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("updated_on")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

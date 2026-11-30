@@ -196,6 +196,15 @@ func (a *AccountShowOutputAssert) HasOrganizationUrlExpirationOn(expected time.T
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *AccountShowOutputAssert) HasCreatedOnNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("created_on")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

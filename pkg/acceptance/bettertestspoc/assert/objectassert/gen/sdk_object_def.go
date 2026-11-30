@@ -144,6 +144,66 @@ var allStructs = []SdkObjectDef{
 		ObjectStruct: sdk.Quota{},
 	},
 	{
+		IdType:             "sdk.SchemaObjectIdentifier",
+		ObjectStruct:       sdk.QuotaDetails{},
+		IsDataSourceOutput: true,
+		DescribeOverride:   &genhelpers.DescribeOverrideDef{ClientName: "Quota", MethodName: "DescribeDetails"},
+		FromObjectIDExpr:   "quotaDetails.Id",
+		NestedAssertFields: []string{"Scope", "Config", "NotificationThresholds", "NotificationIntegrations", "CustomActions", "CycleStartAction"},
+	},
+	{
+		IdType:             "sdk.SchemaObjectIdentifier",
+		ObjectStruct:       sdk.QuotaScope{},
+		IsSubStruct:        true,
+		NestedAssertFields: []string{"ExcludedUsers", "ExcludedUserTags", "IncludedUsers", "SharedResources", "UserTags"},
+	},
+	{
+		IdType:       "sdk.SchemaObjectIdentifier",
+		ObjectStruct: sdk.QuotaScopeUser{},
+		IsSubStruct:  true,
+	},
+	{
+		IdType:       "sdk.SchemaObjectIdentifier",
+		ObjectStruct: sdk.QuotaScopeTag{},
+		IsSubStruct:  true,
+	},
+	{
+		IdType:       "sdk.SchemaObjectIdentifier",
+		ObjectStruct: sdk.QuotaScopeSharedResource{},
+		IsSubStruct:  true,
+	},
+	{
+		IdType:             "sdk.SchemaObjectIdentifier",
+		ObjectStruct:       sdk.QuotaScopeUserTags{},
+		IsSubStruct:        true,
+		NestedAssertFields: []string{"Tags"},
+	},
+	{
+		IdType:       "sdk.SchemaObjectIdentifier",
+		ObjectStruct: sdk.QuotaConfig{},
+		IsSubStruct:  true,
+	},
+	{
+		IdType:       "sdk.SchemaObjectIdentifier",
+		ObjectStruct: sdk.QuotaNotificationThreshold{},
+		IsSubStruct:  true,
+	},
+	{
+		IdType:       "sdk.SchemaObjectIdentifier",
+		ObjectStruct: sdk.QuotaNotificationIntegration{},
+		IsSubStruct:  true,
+	},
+	{
+		IdType:       "sdk.SchemaObjectIdentifier",
+		ObjectStruct: sdk.QuotaCustomAction{},
+		IsSubStruct:  true,
+	},
+	{
+		IdType:       "sdk.SchemaObjectIdentifier",
+		ObjectStruct: sdk.QuotaCycleStartAction{},
+		IsSubStruct:  true,
+	},
+	{
 		IdType:       "sdk.SchemaObjectIdentifier",
 		ObjectStruct: sdk.HybridTable{},
 	},

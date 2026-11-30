@@ -95,6 +95,15 @@ func (m *MaskingPolicyShowOutputAssert) HasExemptOtherPolicies(expected bool) *M
 	return m
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (m *MaskingPolicyShowOutputAssert) HasCreatedOnNotEmpty() *MaskingPolicyShowOutputAssert {
+	m.ValuePresent("created_on")
+	return m
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

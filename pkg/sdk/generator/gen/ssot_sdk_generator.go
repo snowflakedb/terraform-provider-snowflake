@@ -22,6 +22,7 @@ var variantsOf = ssotdefs.VariantsOf
 // Show, Terse, SQL, OptionalSQL, Like, plain IN or ExtendedIn, On, StartsWith, LimitFrom, Limit.
 // An empty ShowByID filtering list emits LIKE. SdkShowByIDNone emits no filter.
 // ShowByIDPredicate selects the FindFirst match. Empty keeps the interface default.
+// SdkShowByIDFromIdentifier makes the generated ShowByID copy plain-only identifier fields from the id.
 func (i *Interface) ShowOperationFromObject(obj ssot.Object) *Interface {
 	cfg := obj.SdkConfig()
 	if !cfg.Show {
@@ -35,6 +36,9 @@ func (i *Interface) ShowOperationFromObject(obj ssot.Object) *Interface {
 	)
 	if cfg.ShowByIDPredicate != "" {
 		i.WithShowByIDFindPredicateKind(showByIDPredicateFromObject(obj, cfg.ShowByIDPredicate))
+	}
+	if cfg.ShowByIDFromIdentifier {
+		i = i.WithShowByIDFromIdentifier(obj.ShowByIDFromIdentifierAssignments())
 	}
 	return i
 }
@@ -126,7 +130,7 @@ func describeParseConfig(obj ssot.Object, cfg ssot.SdkGenerator) DescribeParseCo
 	}
 	// The property and value fields of the row are the columns property and property_value, or value.
 	for _, column := range obj.DescribeRows.Columns {
-		switch column.OutputKey() {
+		switch column.EffectiveShowName() {
 		case "property":
 			config.PropertyField = ssot.ColumnFieldName(*column)
 		case "property_value", "value":
@@ -134,7 +138,7 @@ func describeParseConfig(obj ssot.Object, cfg ssot.SdkGenerator) DescribeParseCo
 		}
 	}
 	for _, mapping := range cfg.DescribeDetailsParse {
-		field := sqlToFieldName(mapping.Attr.OutputKey(), true)
+		field := sqlToFieldName(mapping.Attr.EffectiveShowName(), true)
 		if !mapping.Prefix {
 			property := DescribeParseProperty{Property: mapping.Property, Field: field}
 			if mapping.Parsed {
@@ -404,11 +408,8 @@ func createQueryStructFromConfig(obj ssot.Object, cfg ssot.SdkGenerator, supplie
 		q = q.OrReplace()
 	}
 	for _, field := range obj.Create.KeywordsBefore {
-		if field != nil && field.IsTags() {
-			panic("KeywordsBefore list contains tags")
-		}
-		if field != nil && field.IsParameters() {
-			panic("KeywordsBefore list contains parameters")
+		if marker := field.ClauseMarkerName(); marker != "" {
+			panic("KeywordsBefore list contains " + marker)
 		}
 	}
 	createParams := parametersForStatement(obj, obj.Create.Clauses, "CREATE")
@@ -849,11 +850,8 @@ func customOperationAttribute(obj ssot.Object, spec ssot.CustomOperationSpec, cl
 	if clause.Attribute == nil {
 		panic(fmt.Sprintf("object %q: custom operation %q attribute is empty", obj.Name, spec.Kind))
 	}
-	if clause.Attribute.IsTags() {
-		panic(fmt.Sprintf("object %q: custom operation %q attribute is tags", obj.Name, spec.Kind))
-	}
-	if clause.Attribute.IsParameters() {
-		panic(fmt.Sprintf("object %q: custom operation %q attribute is parameters", obj.Name, spec.Kind))
+	if marker := clause.Attribute.ClauseMarkerName(); marker != "" {
+		panic(fmt.Sprintf("object %q: custom operation %q attribute is %s", obj.Name, spec.Kind, marker))
 	}
 	name := clause.Attribute.Name
 	if name == "" {

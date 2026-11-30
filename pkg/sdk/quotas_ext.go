@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 )
 
 // QuotaDetails aggregates the results of a quota's GET_* instance methods, as quotas have no DESCRIBE command.
@@ -83,14 +85,15 @@ func (r QuotaScopeSharedResource) NormalizedDomain() (QuotaSharedResourceDomain,
 }
 
 type QuotaScopeUserTags struct {
-	Operator string          `json:"operator"`
-	Tags     []QuotaScopeTag `json:"tags"`
+	Operator QuotaUserTagsOperator `json:"operator"`
+	Tags     []QuotaScopeTag       `json:"tags"`
 }
 
 // AreExclusions reports whether the tags are excluded ones, which Snowflake returned with the ALL_USERS operator before it added
-// excluded_user_tags.
+// excluded_user_tags. The operator is parsed case-insensitively; an unknown operator doesn't mark the tags as excluded.
 func (t QuotaScopeUserTags) AreExclusions() bool {
-	return strings.EqualFold(t.Operator, string(QuotaUserTagsOperatorAllUsers))
+	operator, err := ToQuotaUserTagsOperator(string(t.Operator))
+	return err == nil && operator == QuotaUserTagsOperatorAllUsers
 }
 
 type QuotaScopeTag struct {
@@ -372,6 +375,16 @@ func NewQuotaRemoveSharedResourceArgsRequestFromInstance(domain QuotaSharedResou
 		request.WithAiGateway(*NewQuotaRemoveSharedResourceArgsAiGatewayRequest(parsed.accountObjectId))
 	}
 	return request, nil
+}
+
+// NewQuotaIncludeUsersArgsRequestFromIds passes the users by name, as INCLUDE_USERS takes user names, not identifiers.
+func NewQuotaIncludeUsersArgsRequestFromIds(users ...AccountObjectIdentifier) *QuotaIncludeUsersArgsRequest {
+	return NewQuotaIncludeUsersArgsRequest(collections.Map(users, AccountObjectIdentifier.Name))
+}
+
+// NewQuotaExcludeUsersByUserRequestFromIds passes the users by name, as EXCLUDE_USERS('USER', ...) takes user names, not identifiers.
+func NewQuotaExcludeUsersByUserRequestFromIds(users ...AccountObjectIdentifier) *QuotaExcludeUsersByUserRequest {
+	return NewQuotaExcludeUsersByUserRequest(collections.Map(users, AccountObjectIdentifier.Name))
 }
 
 func NewQuotaSetAdminEmailsArgsRequestFromEmails(emails ...string) *QuotaSetAdminEmailsArgsRequest {

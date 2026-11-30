@@ -12,6 +12,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testdatatypes"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/stretchr/testify/assert"
@@ -22,51 +23,16 @@ import (
 const quotaWebhookUrl = "https://hooks.slack.com/services/T00000000/B00000000/AAAAAAAAAAAAAAAAAAAAAAAA"
 
 func TestInt_Quotas(t *testing.T) {
+	_ = testenvs.GetOrSkipTest(t, testenvs.TestQuotas)
+
 	client := testClient(t)
 	ctx := testContext(t)
 
 	createQuota := func(t *testing.T) sdk.SchemaObjectIdentifier {
 		t.Helper()
-		id, cleanup := testClientHelper().Quota.Create(t)
+		quota, cleanup := testClientHelper().Quota.Create(t)
 		t.Cleanup(cleanup)
-		return id
-	}
-	describe := func(t *testing.T, id sdk.SchemaObjectIdentifier) *sdk.QuotaDetails {
-		t.Helper()
-		details, err := client.Quotas.DescribeDetails(ctx, id)
-		require.NoError(t, err)
-		return details
-	}
-	sharedResourcesIn := func(t *testing.T, id sdk.SchemaObjectIdentifier, domain sdk.QuotaSharedResourceDomain) []sdk.QuotaScopeSharedResource {
-		t.Helper()
-		return slices.DeleteFunc(describe(t, id).Scope.SharedResources, func(r sdk.QuotaScopeSharedResource) bool {
-			normalized, err := r.NormalizedDomain()
-			return err != nil || normalized != domain
-		})
-	}
-	addSharedResource := func(t *testing.T, id sdk.SchemaObjectIdentifier, domain sdk.QuotaSharedResourceDomain, instance string) error {
-		t.Helper()
-		args, err := sdk.NewQuotaAddSharedResourceArgsRequestFromInstance(domain, instance)
-		require.NoError(t, err)
-		_, err = client.Quotas.AddSharedResource(ctx, sdk.NewAddSharedResourceQuotaRequest(id, *args))
-		return err
-	}
-	removeSharedResource := func(t *testing.T, id sdk.SchemaObjectIdentifier, domain sdk.QuotaSharedResourceDomain, instance string) {
-		t.Helper()
-		args, err := sdk.NewQuotaRemoveSharedResourceArgsRequestFromInstance(domain, instance)
-		require.NoError(t, err)
-		_, err = client.Quotas.RemoveSharedResource(ctx, sdk.NewRemoveSharedResourceQuotaRequest(id, *args))
-		require.NoError(t, err)
-	}
-	userNames := func(users []sdk.QuotaScopeUser) []string {
-		return collections.Map(users, func(user sdk.QuotaScopeUser) string { return user.UserName })
-	}
-	tagValues := func(tags []sdk.QuotaScopeTag) []string {
-		var values []string
-		for _, tag := range tags {
-			values = append(values, tag.TagValues...)
-		}
-		return values
+		return quota.ID()
 	}
 	// enabling enforcement on a quota that only applies to a new user can't block anyone else
 	quotaScopedToNewUser := func(t *testing.T) sdk.SchemaObjectIdentifier {
@@ -74,13 +40,17 @@ func TestInt_Quotas(t *testing.T) {
 		id := createQuota(t)
 		user, userCleanup := testClientHelper().User.CreateUser(t)
 		t.Cleanup(userCleanup)
-		testClientHelper().Quota.IncludeUsers(t, id, user.ID().Name())
+		testClientHelper().Quota.IncludeUsers(t, id, user.ID())
 		return id
+	}
+	// the SNOWFLAKE application calls the procedures of custom and cycle-start actions, so it needs usage on them and their schema
+	grantSchemaToSnowflakeApplication := func(t *testing.T, schemaId sdk.DatabaseObjectIdentifier) {
+		t.Helper()
+		t.Cleanup(testClientHelper().Grant.GrantUsageOnDatabaseToSnowflakeApplication(t, schemaId.DatabaseId()))
+		t.Cleanup(testClientHelper().Grant.GrantUsageOnSchemaToSnowflakeApplication(t, schemaId))
 	}
 	grantProcedureToSnowflakeApplication := func(t *testing.T, procedureId sdk.SchemaObjectIdentifierWithArguments) {
 		t.Helper()
-		t.Cleanup(testClientHelper().Grant.GrantUsageOnDatabaseToSnowflakeApplication(t, procedureId.DatabaseId()))
-		t.Cleanup(testClientHelper().Grant.GrantUsageOnSchemaToSnowflakeApplication(t, procedureId.SchemaId()))
 		t.Cleanup(testClientHelper().Grant.GrantUsageOnProcedureToSnowflakeApplication(t, procedureId))
 	}
 
@@ -90,13 +60,14 @@ func TestInt_Quotas(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Quota.DropFunc(t, id))
 
-		assertThatObject(t, objectassert.Quota(t, id).
-			HasCreatedOnNotEmpty().
-			HasName(id.Name()).
-			HasDatabaseName(id.DatabaseName()).
-			HasSchemaName(id.SchemaName()).
-			HasOwnerNotEmpty().
-			HasNoComment(),
+		assertThatObject(
+			t, objectassert.Quota(t, id).
+				HasCreatedOnNotEmpty().
+				HasName(id.Name()).
+				HasDatabaseName(id.DatabaseName()).
+				HasSchemaName(id.SchemaName()).
+				HasOwnerNotEmpty().
+				HasNoComment(),
 		)
 	})
 
@@ -107,16 +78,18 @@ func TestInt_Quotas(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Quota.DropFunc(t, id))
 
-		assertThatObject(t, objectassert.Quota(t, id).
-			HasName(id.Name()).
-			HasComment(comment),
+		assertThatObject(
+			t, objectassert.Quota(t, id).
+				HasName(id.Name()).
+				HasComment(comment),
 		)
 
 		// IF NOT EXISTS keeps the existing quota
 		err = client.Quotas.Create(ctx, sdk.NewCreateQuotaRequest(id).WithIfNotExists(true).WithComment(random.Comment()))
 		require.NoError(t, err)
-		assertThatObject(t, objectassert.Quota(t, id).
-			HasComment(comment),
+		assertThatObject(
+			t, objectassert.Quota(t, id).
+				HasComment(comment),
 		)
 	})
 
@@ -126,8 +99,9 @@ func TestInt_Quotas(t *testing.T) {
 
 		err := client.Quotas.Create(ctx, sdk.NewCreateQuotaRequest(id).WithOrReplace(true).WithComment(comment))
 		require.NoError(t, err)
-		assertThatObject(t, objectassert.Quota(t, id).
-			HasComment(comment),
+		assertThatObject(
+			t, objectassert.Quota(t, id).
+				HasComment(comment),
 		)
 	})
 
@@ -141,10 +115,11 @@ func TestInt_Quotas(t *testing.T) {
 			WithLimit(sdk.LimitFrom{Rows: sdk.Int(1)}))
 		require.NoError(t, err)
 		require.Len(t, shown, 1)
-		assertThatObject(t, objectassert.QuotaFromObject(t, &shown[0]).
-			HasName(id.Name()).
-			HasDatabaseName(id.DatabaseName()).
-			HasSchemaName(id.SchemaName()),
+		assertThatObject(
+			t, objectassert.QuotaFromObject(t, &shown[0]).
+				HasName(id.Name()).
+				HasDatabaseName(id.DatabaseName()).
+				HasSchemaName(id.SchemaName()),
 		)
 
 		inDatabase, err := client.Quotas.Show(ctx, sdk.NewShowQuotaRequest().WithIn(sdk.In{Database: id.DatabaseId()}))
@@ -163,26 +138,105 @@ func TestInt_Quotas(t *testing.T) {
 	t.Run("describe: new quota", func(t *testing.T) {
 		id := createQuota(t)
 
-		details := describe(t, id)
-		assert.Equal(t, id, details.Id)
-		assert.Empty(t, details.Scope.SharedResources)
-		assert.Empty(t, details.Scope.IncludedUsers)
-		assert.Empty(t, details.Scope.ExcludedUsers)
-		assert.Empty(t, details.Scope.SelectionTags())
-		assert.Empty(t, details.Scope.ExclusionTags())
-		assert.Nil(t, details.Config.PerUserLimit)
-		assert.Nil(t, details.Config.PerUserLimitWeekly)
-		assert.Nil(t, details.Config.PerUserLimitDaily)
-		assert.False(t, details.Config.BlockEnforcementEnabled)
-		assert.True(t, details.Config.PerUserBlockNotificationsEnabled)
-		assert.Empty(t, details.Config.AdminEmails)
-		assert.Empty(t, details.NotificationThresholds)
-		assert.Empty(t, details.NotificationIntegrations)
-		assert.Empty(t, details.CustomActions)
-		assert.Nil(t, details.CycleStartAction)
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasId(id).
+				HasScopeWith(
+					objectassert.NewQuotaScopeAssert().
+						HasNoSharedResources().
+						HasNoIncludedUsers().
+						HasNoExcludedUsers().
+						HasNoSelectionTags().
+						HasNoExclusionTags(),
+				).
+				HasConfigWith(
+					objectassert.NewQuotaConfigAssert().
+						HasNoPerUserLimit().
+						HasNoPerUserLimitWeekly().
+						HasNoPerUserLimitDaily().
+						HasBlockEnforcementEnabled(false).
+						HasPerUserBlockNotificationsEnabled(true).
+						HasNoAdminEmails(),
+				).
+				HasNoNotificationThresholds().
+				HasNoNotificationIntegrations().
+				HasNoCustomActions().
+				HasNoCycleStartAction(),
+		)
 	})
 
-	// the GET_* methods are called on the instance, so Snowflake reports a missing quota as an unknown function
+	t.Run("describe: complete", func(t *testing.T) {
+		id := createQuota(t)
+		user, userCleanup := testClientHelper().User.CreateUser(t)
+		t.Cleanup(userCleanup)
+		integration, integrationCleanup := testClientHelper().NotificationIntegration.CreateWebhook(t, quotaWebhookUrl)
+		t.Cleanup(integrationCleanup)
+		t.Cleanup(testClientHelper().Grant.GrantUsageOnIntegrationToSnowflakeApplication(t, integration.ID()))
+		actionProcedure, actionProcedureCleanup := testClientHelper().Procedure.Create(t, testdatatypes.DataTypeVarchar)
+		t.Cleanup(actionProcedureCleanup)
+		cycleStartProcedure, cycleStartProcedureCleanup := testClientHelper().Procedure.Create(t)
+		t.Cleanup(cycleStartProcedureCleanup)
+		grantSchemaToSnowflakeApplication(t, testClientHelper().Ids.SchemaId())
+		grantProcedureToSnowflakeApplication(t, actionProcedure.ID())
+		grantProcedureToSnowflakeApplication(t, cycleStartProcedure.ID())
+
+		testClientHelper().Quota.AddSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainAiFunction)
+		testClientHelper().Quota.IncludeUsers(t, id, user.ID())
+		testClientHelper().Quota.SetPerUserLimit(t, id, 1000, sdk.QuotaCycleMonthly)
+		testClientHelper().Quota.SetPerUserLimit(t, id, 500, sdk.QuotaCycleWeekly)
+		testClientHelper().Quota.SetPerUserLimit(t, id, 120, sdk.QuotaCycleDaily)
+		_, err := client.Quotas.SetBlockEnforcementEnabled(ctx, sdk.NewSetBlockEnforcementEnabledQuotaRequest(id,
+			*sdk.NewQuotaSetBlockEnforcementEnabledArgsRequest(false).WithNotifyUsers(true)))
+		require.NoError(t, err)
+		_, err = client.Quotas.SetAdminEmails(ctx, sdk.NewSetAdminEmailsQuotaRequest(id, *sdk.NewQuotaSetAdminEmailsArgsRequestFromEmails(helpers.VerifiedEmail)))
+		require.NoError(t, err)
+		_, err = client.Quotas.AddNotificationThreshold(ctx, sdk.NewAddNotificationThresholdQuotaRequest(id,
+			*sdk.NewQuotaAddNotificationThresholdArgsRequest(80, sdk.QuotaSpendStrategyProjected, true, sdk.QuotaCycleMonthly)))
+		require.NoError(t, err)
+		_, err = client.Quotas.AddNotificationIntegration(ctx, sdk.NewAddNotificationIntegrationQuotaRequest(id, *sdk.NewQuotaAddNotificationIntegrationArgsRequest(integration.ID())))
+		require.NoError(t, err)
+		_, err = client.Quotas.AddCustomAction(ctx, sdk.NewAddCustomActionQuotaRequest(id,
+			*sdk.NewQuotaAddCustomActionArgsRequest(actionProcedure.ID(), nil, sdk.QuotaSpendStrategyActual, 100)))
+		require.NoError(t, err)
+		_, err = client.Quotas.SetCycleStartAction(ctx, sdk.NewSetCycleStartActionQuotaRequest(id, *sdk.NewQuotaSetCycleStartActionArgsRequest(cycleStartProcedure.ID(), nil)))
+		require.NoError(t, err)
+
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasId(id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasSharedResourcesWith(objectassert.NewQuotaScopeSharedResourceAssert().
+					HasNormalizedDomain(sdk.QuotaSharedResourceDomainAiFunction).
+					HasWholeDomain(true),
+				).
+				HasIncludedUsersWith(quotaScopeUser(user.ID())).
+				HasNoExcludedUsers().
+				HasNoSelectionTags().
+				HasNoExclusionTags(),
+			).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().
+				HasQuotaIdNotEmpty().
+				HasRefreshTier("TIER_1H").
+				HasPerUserLimit(1000).
+				HasPerUserLimitWeekly(500).
+				HasPerUserLimitDaily(120).
+				HasBlockEnforcementEnabled(false).
+				HasPerUserBlockNotificationsEnabled(true).
+				HasAdminEmails(helpers.VerifiedEmail).
+				HasNoAdminLastSentAt(),
+			).
+			HasNotificationThresholdsWith(quotaThreshold(80, sdk.QuotaSpendStrategyProjected, true, sdk.QuotaCycleMonthly)).
+			HasNotificationIntegrationsWith(objectassert.NewQuotaNotificationIntegrationAssert().
+				HasIntegrationName(integration.ID().Name()).
+				HasAddedTimestampNotEmpty(),
+			).
+			HasCustomActionsWith(quotaCustomAction(actionProcedure.ID(), sdk.QuotaSpendStrategyActual, 100).HasNoProcedureArgs()).
+			HasCycleStartActionWith(objectassert.NewQuotaCycleStartActionAssert().
+				HasProcedureId(cycleStartProcedure.ID()).
+				HasNoProcedureArgs(),
+			),
+		)
+	})
+
 	t.Run("describe: non-existing", func(t *testing.T) {
 		_, err := client.Quotas.DescribeDetails(ctx, NonExistingSchemaObjectIdentifier)
 		require.ErrorContains(t, err, "Unknown user-defined function")
@@ -194,14 +248,16 @@ func TestInt_Quotas(t *testing.T) {
 
 		err := client.Quotas.Alter(ctx, sdk.NewAlterQuotaRequest(id).WithSet(*sdk.NewQuotaSetRequest().WithComment(comment)))
 		require.NoError(t, err)
-		assertThatObject(t, objectassert.Quota(t, id).
-			HasComment(comment),
+		assertThatObject(
+			t, objectassert.Quota(t, id).
+				HasComment(comment),
 		)
 
 		err = client.Quotas.Alter(ctx, sdk.NewAlterQuotaRequest(id).WithUnset(*sdk.NewQuotaUnsetRequest().WithComment(true)))
 		require.NoError(t, err)
-		assertThatObject(t, objectassert.Quota(t, id).
-			HasNoComment(),
+		assertThatObject(
+			t, objectassert.Quota(t, id).
+				HasNoComment(),
 		)
 	})
 
@@ -215,10 +271,11 @@ func TestInt_Quotas(t *testing.T) {
 
 		_, err = client.Quotas.ShowByID(ctx, id)
 		require.ErrorIs(t, err, sdk.ErrObjectNotFound)
-		assertThatObject(t, objectassert.Quota(t, newId).
-			HasName(newId.Name()).
-			HasDatabaseName(newId.DatabaseName()).
-			HasSchemaName(newId.SchemaName()),
+		assertThatObject(
+			t, objectassert.Quota(t, newId).
+				HasName(newId.Name()).
+				HasDatabaseName(newId.DatabaseName()).
+				HasSchemaName(newId.SchemaName()),
 		)
 	})
 
@@ -234,10 +291,44 @@ func TestInt_Quotas(t *testing.T) {
 
 		_, err = client.Quotas.ShowByID(ctx, id)
 		require.ErrorIs(t, err, sdk.ErrObjectNotFound)
-		assertThatObject(t, objectassert.Quota(t, newId).
-			HasName(newId.Name()).
-			HasDatabaseName(newId.DatabaseName()).
-			HasSchemaName(newId.SchemaName()),
+		assertThatObject(
+			t, objectassert.Quota(t, newId).
+				HasName(newId.Name()).
+				HasDatabaseName(newId.DatabaseName()).
+				HasSchemaName(newId.SchemaName()),
+		)
+	})
+
+	t.Run("alter: rename keeps the configuration", func(t *testing.T) {
+		id := createQuota(t)
+		newId := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+		t.Cleanup(testClientHelper().Quota.DropFunc(t, newId))
+		procedure, procedureCleanup := testClientHelper().Procedure.Create(t)
+		t.Cleanup(procedureCleanup)
+		grantSchemaToSnowflakeApplication(t, testClientHelper().Ids.SchemaId())
+		grantProcedureToSnowflakeApplication(t, procedure.ID())
+		testClientHelper().Quota.AddSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainAiFunction)
+		testClientHelper().Quota.SetPerUserLimit(t, id, 1000, sdk.QuotaCycleMonthly)
+		_, err := client.Quotas.SetAdminEmails(ctx, sdk.NewSetAdminEmailsQuotaRequest(id, *sdk.NewQuotaSetAdminEmailsArgsRequestFromEmails(helpers.VerifiedEmail)))
+		require.NoError(t, err)
+		_, err = client.Quotas.SetCycleStartAction(ctx, sdk.NewSetCycleStartActionQuotaRequest(id, *sdk.NewQuotaSetCycleStartActionArgsRequest(procedure.ID(), nil)))
+		require.NoError(t, err)
+
+		err = client.Quotas.Alter(ctx, sdk.NewAlterQuotaRequest(id).WithRenameTo(newId))
+		require.NoError(t, err)
+
+		assertThatObject(t, objectassert.QuotaDetails(t, newId).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasSharedResourcesWith(objectassert.NewQuotaScopeSharedResourceAssert().
+					HasNormalizedDomain(sdk.QuotaSharedResourceDomainAiFunction).
+					HasWholeDomain(true),
+				),
+			).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().
+				HasPerUserLimit(1000).
+				HasAdminEmails(helpers.VerifiedEmail),
+			).
+			HasCycleStartActionWith(objectassert.NewQuotaCycleStartActionAssert().HasProcedureId(procedure.ID())),
 		)
 	})
 
@@ -263,23 +354,54 @@ func TestInt_Quotas(t *testing.T) {
 	t.Run("add and remove shared resources: AI domain", func(t *testing.T) {
 		id := createQuota(t)
 
-		require.NoError(t, addSharedResource(t, id, sdk.QuotaSharedResourceDomainSnowflakeCoco, ""))
-		snowflakeCoco := sharedResourcesIn(t, id, sdk.QuotaSharedResourceDomainSnowflakeCoco)
-		require.Len(t, snowflakeCoco, 1)
-		assert.True(t, snowflakeCoco[0].IsWholeDomain())
+		testClientHelper().Quota.AddSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainSnowflakeCoco)
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasScopeWith(
+					objectassert.NewQuotaScopeAssert().
+						HasSharedResourcesWith(
+							objectassert.NewQuotaScopeSharedResourceAssert().
+								HasNormalizedDomain(sdk.QuotaSharedResourceDomainSnowflakeCoco).
+								HasWholeDomain(true),
+						),
+				),
+		)
 
-		require.NoError(t, addSharedResource(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_CLASSIFY"))
-		aiFunctions := sharedResourcesIn(t, id, sdk.QuotaSharedResourceDomainAiFunction)
-		require.Len(t, aiFunctions, 1)
-		assert.False(t, aiFunctions[0].IsWholeDomain())
-		assert.Equal(t, "AI_CLASSIFY", aiFunctions[0].Name)
+		testClientHelper().Quota.AddSharedResourceByName(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_CLASSIFY")
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasScopeWith(
+					objectassert.NewQuotaScopeAssert().
+						HasSharedResourcesInAnyOrder(
+							objectassert.NewQuotaScopeSharedResourceAssert().
+								HasNormalizedDomain(sdk.QuotaSharedResourceDomainSnowflakeCoco).
+								HasWholeDomain(true),
+							objectassert.NewQuotaScopeSharedResourceAssert().
+								HasNormalizedDomain(sdk.QuotaSharedResourceDomainAiFunction).
+								HasWholeDomain(false).
+								HasName("AI_CLASSIFY"),
+						),
+				),
+		)
 
-		removeSharedResource(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_CLASSIFY")
-		assert.Empty(t, sharedResourcesIn(t, id, sdk.QuotaSharedResourceDomainAiFunction))
-		assert.Len(t, sharedResourcesIn(t, id, sdk.QuotaSharedResourceDomainSnowflakeCoco), 1)
+		testClientHelper().Quota.RemoveSharedResourceByName(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_CLASSIFY")
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasScopeWith(
+					objectassert.NewQuotaScopeAssert().
+						HasSharedResourcesWith(
+							objectassert.NewQuotaScopeSharedResourceAssert().
+								HasNormalizedDomain(sdk.QuotaSharedResourceDomainSnowflakeCoco).
+								HasWholeDomain(true),
+						),
+				),
+		)
 
-		removeSharedResource(t, id, sdk.QuotaSharedResourceDomainSnowflakeCoco, "")
-		assert.Empty(t, describe(t, id).Scope.SharedResources)
+		testClientHelper().Quota.RemoveSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainSnowflakeCoco)
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasScopeWith(objectassert.NewQuotaScopeAssert().HasNoSharedResources()),
+		)
 	})
 
 	t.Run("add and remove shared resources: Cortex Agent", func(t *testing.T) {
@@ -287,17 +409,27 @@ func TestInt_Quotas(t *testing.T) {
 		agentId := testClientHelper().Ids.RandomSchemaObjectIdentifier()
 		t.Cleanup(testClientHelper().CortexAgent.CreateWithId(t, agentId))
 
-		require.NoError(t, addSharedResource(t, id, sdk.QuotaSharedResourceDomainCortexAgent, agentId.FullyQualifiedName()))
-		agents := sharedResourcesIn(t, id, sdk.QuotaSharedResourceDomainCortexAgent)
-		require.Len(t, agents, 1)
-		assert.False(t, agents[0].IsWholeDomain())
-		// GET_QUOTA_SCOPE returns the agent's name only; DescribeDetails resolves it
-		assert.Equal(t, agentId.Name(), agents[0].Name)
-		require.NotNil(t, agents[0].CortexAgentId)
-		assert.Equal(t, agentId, *agents[0].CortexAgentId)
+		testClientHelper().Quota.AddSharedResourceWithId(t, id, sdk.QuotaSharedResourceDomainCortexAgent, agentId)
+		// GET_QUOTA_SCOPE returns the agent's name only; DescribeDetails resolves its identifier
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasScopeWith(
+					objectassert.NewQuotaScopeAssert().
+						HasSharedResourcesWith(
+							objectassert.NewQuotaScopeSharedResourceAssert().
+								HasNormalizedDomain(sdk.QuotaSharedResourceDomainCortexAgent).
+								HasWholeDomain(false).
+								HasName(agentId.Name()).
+								HasCortexAgentId(agentId),
+						),
+				),
+		)
 
-		removeSharedResource(t, id, sdk.QuotaSharedResourceDomainCortexAgent, agentId.FullyQualifiedName())
-		assert.Empty(t, describe(t, id).Scope.SharedResources)
+		testClientHelper().Quota.RemoveSharedResourceWithId(t, id, sdk.QuotaSharedResourceDomainCortexAgent, agentId)
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasScopeWith(objectassert.NewQuotaScopeAssert().HasNoSharedResources()),
+		)
 	})
 
 	t.Run("add and remove shared resources: warehouse", func(t *testing.T) {
@@ -305,38 +437,71 @@ func TestInt_Quotas(t *testing.T) {
 		warehouse, warehouseCleanup := testClientHelper().Warehouse.CreateWarehouse(t)
 		t.Cleanup(warehouseCleanup)
 
-		require.NoError(t, addSharedResource(t, id, sdk.QuotaSharedResourceDomainWarehouse, warehouse.ID().FullyQualifiedName()))
-		warehouses := sharedResourcesIn(t, id, sdk.QuotaSharedResourceDomainWarehouse)
-		require.Len(t, warehouses, 1)
-		assert.Equal(t, warehouse.ID().Name(), warehouses[0].Name)
+		testClientHelper().Quota.AddSharedResourceWithId(t, id, sdk.QuotaSharedResourceDomainWarehouse, warehouse.ID())
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasScopeWith(
+					objectassert.NewQuotaScopeAssert().
+						HasSharedResourcesWith(
+							objectassert.NewQuotaScopeSharedResourceAssert().
+								HasNormalizedDomain(sdk.QuotaSharedResourceDomainWarehouse).
+								HasWholeDomain(false).
+								HasName(warehouse.ID().Name()),
+						),
+				),
+		)
 
-		removeSharedResource(t, id, sdk.QuotaSharedResourceDomainWarehouse, warehouse.ID().FullyQualifiedName())
-		assert.Empty(t, describe(t, id).Scope.SharedResources)
+		testClientHelper().Quota.RemoveSharedResourceWithId(t, id, sdk.QuotaSharedResourceDomainWarehouse, warehouse.ID())
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasScopeWith(objectassert.NewQuotaScopeAssert().HasNoSharedResources()),
+		)
 	})
 
 	// ADD_SHARED_RESOURCE takes one resource per call, but a quota holds several
 	t.Run("add and remove shared resources: several at once", func(t *testing.T) {
 		id := createQuota(t)
 
-		require.NoError(t, addSharedResource(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_CLASSIFY"))
-		require.NoError(t, addSharedResource(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_COMPLETE"))
-		require.NoError(t, addSharedResource(t, id, sdk.QuotaSharedResourceDomainSnowflakeCoco, "SNOWFLAKE_COCO_CLI"))
-		require.NoError(t, addSharedResource(t, id, sdk.QuotaSharedResourceDomainSnowflakeCowork, ""))
+		testClientHelper().Quota.AddSharedResourceByName(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_CLASSIFY")
+		testClientHelper().Quota.AddSharedResourceByName(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_COMPLETE")
+		testClientHelper().Quota.AddSharedResourceByName(t, id, sdk.QuotaSharedResourceDomainSnowflakeCoco, "SNOWFLAKE_COCO_CLI")
+		testClientHelper().Quota.AddSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainSnowflakeCowork)
 
-		scope := describe(t, id).Scope
-		require.Len(t, scope.SharedResources, 4)
-		assert.ElementsMatch(t, []string{"AI_CLASSIFY", "AI_COMPLETE"}, collections.Map(sharedResourcesIn(t, id, sdk.QuotaSharedResourceDomainAiFunction), func(r sdk.QuotaScopeSharedResource) string { return r.Name }))
-		// GET_QUOTA_SCOPE returns SNOWFLAKE COCO and its instances by their former names
-		snowflakeCoco := sharedResourcesIn(t, id, sdk.QuotaSharedResourceDomainSnowflakeCoco)
-		require.Len(t, snowflakeCoco, 1)
-		assert.Equal(t, "CORTEX_CODE", snowflakeCoco[0].Domain)
-		assert.Equal(t, "CORTEX_CODE_CLI", snowflakeCoco[0].Name)
-		snowflakeCowork := sharedResourcesIn(t, id, sdk.QuotaSharedResourceDomainSnowflakeCowork)
-		require.Len(t, snowflakeCowork, 1)
-		assert.Equal(t, "SNOWFLAKE_INTELLIGENCE", snowflakeCowork[0].Domain)
+		// GET_QUOTA_SCOPE returns SNOWFLAKE COCO, SNOWFLAKE COWORK, and their instances by their former names
+		aiClassify := func() *objectassert.QuotaScopeSharedResourceAssert {
+			return objectassert.NewQuotaScopeSharedResourceAssert().
+				HasNormalizedDomain(sdk.QuotaSharedResourceDomainAiFunction).
+				HasName("AI_CLASSIFY")
+		}
+		aiComplete := func() *objectassert.QuotaScopeSharedResourceAssert {
+			return objectassert.NewQuotaScopeSharedResourceAssert().
+				HasNormalizedDomain(sdk.QuotaSharedResourceDomainAiFunction).
+				HasName("AI_COMPLETE")
+		}
+		snowflakeCoco := objectassert.NewQuotaScopeSharedResourceAssert().
+			HasNormalizedDomain(sdk.QuotaSharedResourceDomainSnowflakeCoco).
+			HasDomain("CORTEX_CODE").
+			HasName("CORTEX_CODE_CLI")
+		snowflakeCowork := objectassert.NewQuotaScopeSharedResourceAssert().
+			HasNormalizedDomain(sdk.QuotaSharedResourceDomainSnowflakeCowork).
+			HasDomain("SNOWFLAKE_INTELLIGENCE").
+			HasWholeDomain(true)
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasScopeWith(
+					objectassert.NewQuotaScopeAssert().
+						HasSharedResourcesInAnyOrder(aiClassify(), aiComplete(), snowflakeCoco, snowflakeCowork),
+				),
+		)
 
-		removeSharedResource(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_COMPLETE")
-		assert.Len(t, describe(t, id).Scope.SharedResources, 3)
+		testClientHelper().Quota.RemoveSharedResourceByName(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_COMPLETE")
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasScopeWith(
+					objectassert.NewQuotaScopeAssert().
+						HasSharedResourcesInAnyOrder(aiClassify(), snowflakeCoco, snowflakeCowork),
+				),
+		)
 	})
 
 	t.Run("add shared resources: Snowflake rejects mixed credit types", func(t *testing.T) {
@@ -344,38 +509,191 @@ func TestInt_Quotas(t *testing.T) {
 		warehouse, warehouseCleanup := testClientHelper().Warehouse.CreateWarehouse(t)
 		t.Cleanup(warehouseCleanup)
 
-		require.NoError(t, addSharedResource(t, id, sdk.QuotaSharedResourceDomainAiFunction, ""))
-		err := addSharedResource(t, id, sdk.QuotaSharedResourceDomainWarehouse, warehouse.ID().FullyQualifiedName())
+		testClientHelper().Quota.AddSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainAiFunction)
+		_, err := client.Quotas.AddSharedResource(ctx, sdk.NewAddSharedResourceQuotaRequest(id,
+			*sdk.NewQuotaAddSharedResourceArgsRequest().WithWarehouse(*sdk.NewQuotaAddSharedResourceArgsWarehouseRequest(warehouse.ID()))))
 		require.ErrorContains(t, err, "different credit types")
 	})
 
 	t.Run("add shared resources: Snowflake rejects an instance of a whole domain", func(t *testing.T) {
 		id := createQuota(t)
 
-		require.NoError(t, addSharedResource(t, id, sdk.QuotaSharedResourceDomainAiFunction, ""))
-		err := addSharedResource(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_CLASSIFY")
+		testClientHelper().Quota.AddSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainAiFunction)
+		_, err := client.Quotas.AddSharedResource(ctx, sdk.NewAddSharedResourceQuotaRequest(id,
+			*sdk.NewQuotaAddSharedResourceArgsRequest().WithAiFunction(*sdk.NewQuotaAddSharedResourceArgsAiFunctionRequest("AI_CLASSIFY"))))
 		require.ErrorContains(t, err, "Cannot add individual resources")
 	})
 
 	// the instance method calls and SYSTEM$REFERENCE escape double quotes inside names
 	t.Run("add and remove shared resources: names with double quotes", func(t *testing.T) {
-		id, cleanup := testClientHelper().Quota.CreateWithId(t, testClientHelper().Ids.RandomSchemaObjectIdentifierContaining(`"`))
+		quota, cleanup := testClientHelper().Quota.CreateWithId(t, testClientHelper().Ids.RandomSchemaObjectIdentifierContaining(`"`))
 		t.Cleanup(cleanup)
+		id := quota.ID()
 		warehouseId := testClientHelper().Ids.RandomAccountObjectIdentifierContaining(`"`)
 		_, warehouseCleanup := testClientHelper().Warehouse.CreateWarehouseWithRequest(t, sdk.NewCreateWarehouseRequest(warehouseId).WithInitiallySuspended(true))
 		t.Cleanup(warehouseCleanup)
 
-		args := sdk.NewQuotaAddSharedResourceArgsRequest().WithWarehouse(*sdk.NewQuotaAddSharedResourceArgsWarehouseRequest(warehouseId))
-		_, err := client.Quotas.AddSharedResource(ctx, sdk.NewAddSharedResourceQuotaRequest(id, *args))
-		require.NoError(t, err)
-		warehouses := sharedResourcesIn(t, id, sdk.QuotaSharedResourceDomainWarehouse)
-		require.Len(t, warehouses, 1)
-		assert.Equal(t, warehouseId.Name(), warehouses[0].Name)
+		testClientHelper().Quota.AddSharedResourceWithId(t, id, sdk.QuotaSharedResourceDomainWarehouse, warehouseId)
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasScopeWith(
+					objectassert.NewQuotaScopeAssert().
+						HasSharedResourcesWith(
+							objectassert.NewQuotaScopeSharedResourceAssert().
+								HasNormalizedDomain(sdk.QuotaSharedResourceDomainWarehouse).
+								HasName(warehouseId.Name()),
+						),
+				),
+		)
 
-		removeArgs := sdk.NewQuotaRemoveSharedResourceArgsRequest().WithWarehouse(*sdk.NewQuotaRemoveSharedResourceArgsWarehouseRequest(warehouseId))
-		_, err = client.Quotas.RemoveSharedResource(ctx, sdk.NewRemoveSharedResourceQuotaRequest(id, *removeArgs))
-		require.NoError(t, err)
-		assert.Empty(t, describe(t, id).Scope.SharedResources)
+		testClientHelper().Quota.RemoveSharedResourceWithId(t, id, sdk.QuotaSharedResourceDomainWarehouse, warehouseId)
+		assertThatObject(
+			t, objectassert.QuotaDetails(t, id).
+				HasScopeWith(objectassert.NewQuotaScopeAssert().HasNoSharedResources()),
+		)
+	})
+
+	t.Run("add and remove shared resources: whole warehouse and Cortex Agent domains", func(t *testing.T) {
+		// warehouses and Cortex Agents use different credit types, so each domain needs its own quota
+		for _, tc := range []struct {
+			domain sdk.QuotaSharedResourceDomain
+			name   string
+		}{
+			{domain: sdk.QuotaSharedResourceDomainWarehouse, name: "[ALL-WAREHOUSES]"},
+			{domain: sdk.QuotaSharedResourceDomainCortexAgent, name: "[ALL-AGENTS]"},
+		} {
+			t.Run(string(tc.domain), func(t *testing.T) {
+				id := createQuota(t)
+
+				testClientHelper().Quota.AddSharedResourceWholeDomain(t, id, tc.domain)
+				assertThatObject(t, objectassert.QuotaDetails(t, id).
+					HasScopeWith(objectassert.NewQuotaScopeAssert().
+						HasSharedResourcesWith(objectassert.NewQuotaScopeSharedResourceAssert().
+							HasNormalizedDomain(tc.domain).
+							HasWholeDomain(true).
+							HasName(tc.name),
+						),
+					),
+				)
+
+				testClientHelper().Quota.RemoveSharedResourceWholeDomain(t, id, tc.domain)
+				assertThatObject(t, objectassert.QuotaDetails(t, id).
+					HasScopeWith(objectassert.NewQuotaScopeAssert().HasNoSharedResources()),
+				)
+			})
+		}
+	})
+
+	// GET_QUOTA_SCOPE returns SNOWFLAKE COCO and SNOWFLAKE COWORK by their former names, but they are removed by the current ones
+	t.Run("add and remove shared resources: Snowflake CoCo instance and whole Snowflake CoWork domain", func(t *testing.T) {
+		id := createQuota(t)
+
+		testClientHelper().Quota.AddSharedResourceByName(t, id, sdk.QuotaSharedResourceDomainSnowflakeCoco, "SNOWFLAKE_COCO_CLI")
+		testClientHelper().Quota.AddSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainSnowflakeCowork)
+		snowflakeCowork := objectassert.NewQuotaScopeSharedResourceAssert().
+			HasNormalizedDomain(sdk.QuotaSharedResourceDomainSnowflakeCowork).
+			HasWholeDomain(true)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasSharedResourcesInAnyOrder(
+					objectassert.NewQuotaScopeSharedResourceAssert().
+						HasNormalizedDomain(sdk.QuotaSharedResourceDomainSnowflakeCoco).
+						HasName("CORTEX_CODE_CLI"),
+					snowflakeCowork,
+				),
+			),
+		)
+
+		testClientHelper().Quota.RemoveSharedResourceByName(t, id, sdk.QuotaSharedResourceDomainSnowflakeCoco, "SNOWFLAKE_COCO_CLI")
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().HasSharedResourcesWith(snowflakeCowork)),
+		)
+
+		testClientHelper().Quota.RemoveSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainSnowflakeCowork)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().HasNoSharedResources()),
+		)
+	})
+
+	// DescribeDetails can't tell which agent the quota monitors when another one in the account has the same name
+	t.Run("add shared resources: Cortex Agent with a name used in another schema", func(t *testing.T) {
+		id := createQuota(t)
+		schema, schemaCleanup := testClientHelper().Schema.CreateSchema(t)
+		t.Cleanup(schemaCleanup)
+		agentId := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+		t.Cleanup(testClientHelper().CortexAgent.CreateWithId(t, agentId))
+		t.Cleanup(testClientHelper().CortexAgent.CreateWithId(t, sdk.NewSchemaObjectIdentifierInSchema(schema.ID(), agentId.Name())))
+
+		testClientHelper().Quota.AddSharedResourceWithId(t, id, sdk.QuotaSharedResourceDomainCortexAgent, agentId)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasSharedResourcesWith(objectassert.NewQuotaScopeSharedResourceAssert().
+					HasNormalizedDomain(sdk.QuotaSharedResourceDomainCortexAgent).
+					HasName(agentId.Name()).
+					HasNoCortexAgentId(),
+				),
+			),
+		)
+	})
+
+	t.Run("add and remove shared resources: Cortex Agent name with double quotes", func(t *testing.T) {
+		id := createQuota(t)
+		agentId := testClientHelper().Ids.RandomSchemaObjectIdentifierContaining(`"`)
+		t.Cleanup(testClientHelper().CortexAgent.CreateWithId(t, agentId))
+
+		testClientHelper().Quota.AddSharedResourceWithId(t, id, sdk.QuotaSharedResourceDomainCortexAgent, agentId)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasSharedResourcesWith(objectassert.NewQuotaScopeSharedResourceAssert().
+					HasName(agentId.Name()).
+					HasCortexAgentId(agentId),
+				),
+			),
+		)
+
+		testClientHelper().Quota.RemoveSharedResourceWithId(t, id, sdk.QuotaSharedResourceDomainCortexAgent, agentId)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().HasNoSharedResources()),
+		)
+	})
+
+	// unlike adding an instance to a whole domain, adding the whole domain to its instances replaces them
+	t.Run("add shared resources: whole domain after its instances", func(t *testing.T) {
+		id := createQuota(t)
+
+		testClientHelper().Quota.AddSharedResourceByName(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_CLASSIFY")
+		testClientHelper().Quota.AddSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainAiFunction)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasSharedResourcesWith(objectassert.NewQuotaScopeSharedResourceAssert().
+					HasNormalizedDomain(sdk.QuotaSharedResourceDomainAiFunction).
+					HasWholeDomain(true).
+					HasName("[ALL-CORTEX AI FUNCTIONS]"),
+				),
+			),
+		)
+	})
+
+	t.Run("add shared resources: the same instance twice", func(t *testing.T) {
+		id := createQuota(t)
+
+		testClientHelper().Quota.AddSharedResourceByName(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_CLASSIFY")
+		testClientHelper().Quota.AddSharedResourceByName(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_CLASSIFY")
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasSharedResourcesWith(objectassert.NewQuotaScopeSharedResourceAssert().HasName("AI_CLASSIFY")),
+			),
+		)
+	})
+
+	t.Run("remove shared resources: not added", func(t *testing.T) {
+		id := createQuota(t)
+
+		testClientHelper().Quota.RemoveSharedResourceByName(t, id, sdk.QuotaSharedResourceDomainAiFunction, "AI_CLASSIFY")
+		testClientHelper().Quota.RemoveSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainAiFunction)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().HasNoSharedResources()),
+		)
 	})
 
 	t.Run("include users", func(t *testing.T) {
@@ -384,23 +702,28 @@ func TestInt_Quotas(t *testing.T) {
 		t.Cleanup(userCleanup)
 		otherUser, otherUserCleanup := testClientHelper().User.CreateUser(t)
 		t.Cleanup(otherUserCleanup)
-		includeUsers := func(users ...string) {
-			t.Helper()
-			_, err := client.Quotas.IncludeUsers(ctx, sdk.NewIncludeUsersQuotaRequest(id, *sdk.NewQuotaIncludeUsersArgsRequest(users)))
-			require.NoError(t, err)
-		}
 
 		// names are resolved case-insensitively
-		includeUsers(strings.ToLower(user.ID().Name()))
-		assert.Equal(t, []string{user.ID().Name()}, userNames(describe(t, id).Scope.IncludedUsers))
+		testClientHelper().Quota.IncludeUsers(t, id, sdk.NewAccountObjectIdentifier(strings.ToLower(user.ID().Name())))
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasIncludedUsersWith(quotaScopeUser(user.ID())),
+			),
+		)
 
 		// the list accumulates
-		includeUsers(otherUser.ID().Name())
-		assert.ElementsMatch(t, []string{user.ID().Name(), otherUser.ID().Name()}, userNames(describe(t, id).Scope.IncludedUsers))
+		testClientHelper().Quota.IncludeUsers(t, id, otherUser.ID())
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasIncludedUsersInAnyOrder(quotaScopeUser(user.ID()), quotaScopeUser(otherUser.ID())),
+			),
+		)
 
 		// an empty array clears it
-		includeUsers()
-		assert.Empty(t, describe(t, id).Scope.IncludedUsers)
+		testClientHelper().Quota.IncludeUsers(t, id)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().HasNoIncludedUsers()),
+		)
 	})
 
 	t.Run("exclude users", func(t *testing.T) {
@@ -409,54 +732,77 @@ func TestInt_Quotas(t *testing.T) {
 		t.Cleanup(userCleanup)
 		otherUser, otherUserCleanup := testClientHelper().User.CreateUser(t)
 		t.Cleanup(otherUserCleanup)
-		excludeUsers := func(users ...string) {
-			t.Helper()
-			_, err := client.Quotas.ExcludeUsers(ctx, sdk.NewExcludeUsersQuotaRequest(id, *sdk.NewQuotaExcludeUsersArgsRequest().
-				WithByUser(*sdk.NewQuotaExcludeUsersByUserRequest(users))))
-			require.NoError(t, err)
-		}
 
-		excludeUsers(user.ID().Name())
-		assert.Equal(t, []string{user.ID().Name()}, userNames(describe(t, id).Scope.ExcludedUsers))
+		testClientHelper().Quota.ExcludeUsers(t, id, user.ID())
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasExcludedUsersWith(quotaScopeUser(user.ID())),
+			),
+		)
 
-		excludeUsers(otherUser.ID().Name())
-		assert.ElementsMatch(t, []string{user.ID().Name(), otherUser.ID().Name()}, userNames(describe(t, id).Scope.ExcludedUsers))
+		// the list accumulates
+		testClientHelper().Quota.ExcludeUsers(t, id, otherUser.ID())
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasExcludedUsersInAnyOrder(quotaScopeUser(user.ID()), quotaScopeUser(otherUser.ID())),
+			),
+		)
 
-		excludeUsers()
-		assert.Empty(t, describe(t, id).Scope.ExcludedUsers)
+		// an empty array clears it
+		testClientHelper().Quota.ExcludeUsers(t, id)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().HasNoExcludedUsers()),
+		)
 	})
 
 	t.Run("set user tags", func(t *testing.T) {
 		id := createQuota(t)
 		tag, tagCleanup := testClientHelper().Tag.CreateTag(t)
 		t.Cleanup(tagCleanup)
-		setUserTags := func(operator sdk.QuotaUserTagsOperator, values ...string) {
-			t.Helper()
-			tags := collections.Map(values, func(value string) sdk.QuotaUserTagRequest { return *sdk.NewQuotaUserTagRequest(tag.ID(), value) })
-			_, err := client.Quotas.SetUserTags(ctx, sdk.NewSetUserTagsQuotaRequest(id, *sdk.NewQuotaSetUserTagsArgsRequest(tags, operator)))
-			require.NoError(t, err)
-		}
 
-		setUserTags(sdk.QuotaUserTagsOperatorIntersection, "finance", "Analytics")
-		scope := describe(t, id).Scope
-		assert.Equal(t, string(sdk.QuotaUserTagsOperatorIntersection), scope.UserTags.Operator)
-		require.Len(t, scope.SelectionTags(), 1)
-		assert.Equal(t, tag.ID(), scope.SelectionTags()[0].TagId())
-		assert.ElementsMatch(t, []string{"finance", "Analytics"}, tagValues(scope.SelectionTags()))
+		testClientHelper().Quota.SetUserTags(t, id, sdk.QuotaUserTagsOperatorIntersection,
+			*sdk.NewQuotaUserTagRequest(tag.ID(), "finance"), *sdk.NewQuotaUserTagRequest(tag.ID(), "Analytics"))
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasUserTagsWith(objectassert.NewQuotaScopeUserTagsAssert().HasOperator(sdk.QuotaUserTagsOperatorIntersection)).
+				HasSelectionTagsInAnyOrder(quotaScopeTag(tag.ID(), "finance", "Analytics")),
+			),
+		)
 
 		// the tags are replaced
-		setUserTags(sdk.QuotaUserTagsOperatorUnion, "finance")
-		scope = describe(t, id).Scope
-		assert.Equal(t, string(sdk.QuotaUserTagsOperatorUnion), scope.UserTags.Operator)
-		assert.Equal(t, []string{"finance"}, tagValues(scope.SelectionTags()))
+		testClientHelper().Quota.SetUserTags(t, id, sdk.QuotaUserTagsOperatorUnion, *sdk.NewQuotaUserTagRequest(tag.ID(), "finance"))
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasUserTagsWith(objectassert.NewQuotaScopeUserTagsAssert().HasOperator(sdk.QuotaUserTagsOperatorUnion)).
+				HasSelectionTagsInAnyOrder(quotaScopeTag(tag.ID(), "finance")),
+			),
+		)
 
-		setUserTags(sdk.QuotaUserTagsOperatorUnion)
-		scope = describe(t, id).Scope
-		assert.Equal(t, string(sdk.QuotaUserTagsOperatorUnion), scope.UserTags.Operator)
-		assert.Empty(t, scope.SelectionTags())
+		testClientHelper().Quota.SetUserTags(t, id, sdk.QuotaUserTagsOperatorUnion)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasUserTagsWith(objectassert.NewQuotaScopeUserTagsAssert().HasOperator(sdk.QuotaUserTagsOperatorUnion)).
+				HasNoSelectionTags(),
+			),
+		)
 	})
 
-	// SET_USER_TAGS([], 'ALL_USERS') resets the scope: the quota applies to all users, and the excluded tags and user lists are cleared
+	t.Run("set user tags: several tags", func(t *testing.T) {
+		id := createQuota(t)
+		tag, tagCleanup := testClientHelper().Tag.CreateTag(t)
+		t.Cleanup(tagCleanup)
+		otherTag, otherTagCleanup := testClientHelper().Tag.CreateTag(t)
+		t.Cleanup(otherTagCleanup)
+
+		testClientHelper().Quota.SetUserTags(t, id, sdk.QuotaUserTagsOperatorUnion,
+			*sdk.NewQuotaUserTagRequest(tag.ID(), "finance"), *sdk.NewQuotaUserTagRequest(otherTag.ID(), "emea"))
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasSelectionTagsInAnyOrder(quotaScopeTag(tag.ID(), "finance"), quotaScopeTag(otherTag.ID(), "emea")),
+			),
+		)
+	})
+
 	t.Run("set, add, and remove the user scope", func(t *testing.T) {
 		id := createQuota(t)
 		tag, tagCleanup := testClientHelper().Tag.CreateTag(t)
@@ -479,6 +825,13 @@ func TestInt_Quotas(t *testing.T) {
 		}
 		scopeUserNames := func(users []sdk.QuotaUserScopeUser) []string {
 			return collections.Map(users, func(user sdk.QuotaUserScopeUser) string { return user.Name })
+		}
+		tagValues := func(tags []sdk.QuotaScopeTag) []string {
+			var values []string
+			for _, tag := range tags {
+				values = append(values, tag.TagValues...)
+			}
+			return values
 		}
 		describeScope := func() sdk.QuotaUserScopeDetails {
 			t.Helper()
@@ -559,28 +912,55 @@ func TestInt_Quotas(t *testing.T) {
 		assert.Equal(t, []string{otherUser.ID().Name()}, scopeUserNames(scope.Usernames.Excluded))
 	})
 
-	t.Run("set user tags: all users", func(t *testing.T) {
+	// switching from the tags that select users to SET_USER_TAGS([], 'ALL_USERS') resets the scope: the quota applies to all users,
+	// and the selection tags, the excluded tags, and both user lists are cleared
+	t.Run("set user tags: all users after selection tags", func(t *testing.T) {
 		id := createQuota(t)
 		tag, tagCleanup := testClientHelper().Tag.CreateTag(t)
 		t.Cleanup(tagCleanup)
 		user, userCleanup := testClientHelper().User.CreateUser(t)
 		t.Cleanup(userCleanup)
-		testClientHelper().Quota.IncludeUsers(t, id, user.ID().Name())
-		_, err := client.Quotas.SetUserTags(ctx, sdk.NewSetUserTagsQuotaRequest(id, *sdk.NewQuotaSetUserTagsArgsRequest(
-			[]sdk.QuotaUserTagRequest{*sdk.NewQuotaUserTagRequest(tag.ID(), "finance")}, sdk.QuotaUserTagsOperatorUnion)))
-		require.NoError(t, err)
-		_, err = client.Quotas.ExcludeUsers(ctx, sdk.NewExcludeUsersQuotaRequest(id, *sdk.NewQuotaExcludeUsersArgsRequest().
-			WithByTag(*sdk.NewQuotaExcludeUsersByTagRequest([]sdk.QuotaExcludedUserTagRequest{*sdk.NewQuotaExcludedUserTagRequest(tag.ID(), "contractor")}))))
-		require.NoError(t, err)
+		excludedUser, excludedUserCleanup := testClientHelper().User.CreateUser(t)
+		t.Cleanup(excludedUserCleanup)
+		testClientHelper().Quota.IncludeUsers(t, id, user.ID())
+		testClientHelper().Quota.ExcludeUsers(t, id, excludedUser.ID())
+		testClientHelper().Quota.SetUserTags(t, id, sdk.QuotaUserTagsOperatorUnion, *sdk.NewQuotaUserTagRequest(tag.ID(), "finance"))
+		testClientHelper().Quota.ExcludeUsersByTag(t, id, *sdk.NewQuotaExcludedUserTagRequest(tag.ID(), "contractor"))
 
-		_, err = client.Quotas.SetUserTags(ctx, sdk.NewSetUserTagsQuotaRequest(id, *sdk.NewQuotaSetUserTagsArgsRequest(nil, sdk.QuotaUserTagsOperatorAllUsers)))
-		require.NoError(t, err)
+		testClientHelper().Quota.SetUserTags(t, id, sdk.QuotaUserTagsOperatorAllUsers)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasUserTagsWith(objectassert.NewQuotaScopeUserTagsAssert().HasOperator(sdk.QuotaUserTagsOperatorAllUsers)).
+				HasNoSelectionTags().
+				HasNoExclusionTags().
+				HasNoIncludedUsers().
+				HasNoExcludedUsers(),
+			),
+		)
+	})
 
-		scope := describe(t, id).Scope
-		assert.Equal(t, string(sdk.QuotaUserTagsOperatorAllUsers), scope.UserTags.Operator)
-		assert.Empty(t, scope.SelectionTags())
-		assert.Empty(t, scope.ExclusionTags())
-		assert.Empty(t, scope.IncludedUsers)
+	// without selection tags, SET_USER_TAGS([], 'ALL_USERS') keeps the user lists, but it still clears the excluded tags
+	t.Run("set user tags: all users without selection tags", func(t *testing.T) {
+		id := createQuota(t)
+		tag, tagCleanup := testClientHelper().Tag.CreateTag(t)
+		t.Cleanup(tagCleanup)
+		user, userCleanup := testClientHelper().User.CreateUser(t)
+		t.Cleanup(userCleanup)
+		excludedUser, excludedUserCleanup := testClientHelper().User.CreateUser(t)
+		t.Cleanup(excludedUserCleanup)
+		testClientHelper().Quota.IncludeUsers(t, id, user.ID())
+		testClientHelper().Quota.ExcludeUsers(t, id, excludedUser.ID())
+		testClientHelper().Quota.ExcludeUsersByTag(t, id, *sdk.NewQuotaExcludedUserTagRequest(tag.ID(), "contractor"))
+
+		testClientHelper().Quota.SetUserTags(t, id, sdk.QuotaUserTagsOperatorAllUsers)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasUserTagsWith(objectassert.NewQuotaScopeUserTagsAssert().HasOperator(sdk.QuotaUserTagsOperatorAllUsers)).
+				HasNoExclusionTags().
+				HasIncludedUsersWith(quotaScopeUser(user.ID())).
+				HasExcludedUsersWith(quotaScopeUser(excludedUser.ID())),
+			),
+		)
 	})
 
 	t.Run("exclude users by tag", func(t *testing.T) {
@@ -589,35 +969,35 @@ func TestInt_Quotas(t *testing.T) {
 		t.Cleanup(tagCleanup)
 		user, userCleanup := testClientHelper().User.CreateUser(t)
 		t.Cleanup(userCleanup)
-		testClientHelper().Quota.IncludeUsers(t, id, user.ID().Name())
-		_, err := client.Quotas.SetUserTags(ctx, sdk.NewSetUserTagsQuotaRequest(id, *sdk.NewQuotaSetUserTagsArgsRequest(
-			[]sdk.QuotaUserTagRequest{*sdk.NewQuotaUserTagRequest(tag.ID(), "finance")}, sdk.QuotaUserTagsOperatorUnion)))
-		require.NoError(t, err)
-		excludeTags := func(values ...string) {
-			t.Helper()
-			tags := collections.Map(values, func(value string) sdk.QuotaExcludedUserTagRequest {
-				return *sdk.NewQuotaExcludedUserTagRequest(tag.ID(), value)
-			})
-			_, err := client.Quotas.ExcludeUsers(ctx, sdk.NewExcludeUsersQuotaRequest(id, *sdk.NewQuotaExcludeUsersArgsRequest().
-				WithByTag(*sdk.NewQuotaExcludeUsersByTagRequest(tags))))
-			require.NoError(t, err)
-		}
+		testClientHelper().Quota.IncludeUsers(t, id, user.ID())
+		testClientHelper().Quota.SetUserTags(t, id, sdk.QuotaUserTagsOperatorUnion, *sdk.NewQuotaUserTagRequest(tag.ID(), "finance"))
 
 		// excluded tags are kept apart from the tags that select users, and the user lists stay
-		excludeTags("contractor")
-		scope := describe(t, id).Scope
-		assert.Equal(t, []string{"contractor"}, tagValues(scope.ExclusionTags()))
-		assert.Equal(t, []string{"finance"}, tagValues(scope.SelectionTags()))
-		assert.Equal(t, []string{user.ID().Name()}, userNames(scope.IncludedUsers))
+		testClientHelper().Quota.ExcludeUsersByTag(t, id, *sdk.NewQuotaExcludedUserTagRequest(tag.ID(), "contractor"))
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasExclusionTagsInAnyOrder(quotaScopeTag(tag.ID(), "contractor")).
+				HasSelectionTagsInAnyOrder(quotaScopeTag(tag.ID(), "finance")).
+				HasIncludedUsersWith(quotaScopeUser(user.ID())),
+			),
+		)
 
 		// the excluded tags are replaced
-		excludeTags("intern")
-		assert.Equal(t, []string{"intern"}, tagValues(describe(t, id).Scope.ExclusionTags()))
+		testClientHelper().Quota.ExcludeUsersByTag(t, id, *sdk.NewQuotaExcludedUserTagRequest(tag.ID(), "intern"))
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasExclusionTagsInAnyOrder(quotaScopeTag(tag.ID(), "intern")),
+			),
+		)
 
-		excludeTags()
-		scope = describe(t, id).Scope
-		assert.Empty(t, scope.ExclusionTags())
-		assert.Equal(t, []string{"finance"}, tagValues(scope.SelectionTags()))
+		// an empty array clears them
+		testClientHelper().Quota.ExcludeUsersByTag(t, id)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasScopeWith(objectassert.NewQuotaScopeAssert().
+				HasNoExclusionTags().
+				HasSelectionTagsInAnyOrder(quotaScopeTag(tag.ID(), "finance")),
+			),
+		)
 	})
 
 	t.Run("set and remove user limit overrides", func(t *testing.T) {
@@ -700,42 +1080,69 @@ func TestInt_Quotas(t *testing.T) {
 
 	t.Run("set and unset per-user limits", func(t *testing.T) {
 		id := createQuota(t)
-		setLimit := func(limit int, cycle sdk.QuotaCycle) {
-			t.Helper()
-			testClientHelper().Quota.SetPerUserLimit(t, id, limit, cycle)
+
+		// without the cycle, the limit is monthly
+		_, err := client.Quotas.SetPerUserLimit(ctx, sdk.NewSetPerUserLimitQuotaRequest(id, *sdk.NewQuotaSetPerUserLimitArgsRequest(2000)))
+		require.NoError(t, err)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().HasPerUserLimit(2000)),
+		)
+
+		testClientHelper().Quota.SetPerUserLimit(t, id, 1000, sdk.QuotaCycleMonthly)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().HasPerUserLimit(1000)),
+		)
+
+		testClientHelper().Quota.SetPerUserLimit(t, id, 500, sdk.QuotaCycleWeekly)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().HasPerUserLimitWeekly(500)),
+		)
+
+		testClientHelper().Quota.SetPerUserLimit(t, id, 120, sdk.QuotaCycleDaily)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().HasPerUserLimitDaily(120)),
+		)
+
+		testClientHelper().Quota.UnsetPerUserLimit(t, id, sdk.QuotaCycleMonthly)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().
+				HasNoPerUserLimit().
+				HasPerUserLimitWeekly(500).
+				HasPerUserLimitDaily(120),
+			),
+		)
+
+		testClientHelper().Quota.UnsetPerUserLimit(t, id, sdk.QuotaCycleWeekly)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().
+				HasNoPerUserLimitWeekly().
+				HasPerUserLimitDaily(120),
+			),
+		)
+
+		testClientHelper().Quota.UnsetPerUserLimit(t, id, sdk.QuotaCycleDaily)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().HasNoPerUserLimitDaily()),
+		)
+	})
+
+	t.Run("set per-user limits: bounds", func(t *testing.T) {
+		id := createQuota(t)
+
+		testClientHelper().Quota.SetPerUserLimit(t, id, 1000000000, sdk.QuotaCycleMonthly)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().HasPerUserLimit(1000000000)),
+		)
+
+		for _, limit := range []int{0, 1000000001} {
+			_, err := client.Quotas.SetPerUserLimit(ctx, sdk.NewSetPerUserLimitQuotaRequest(id, *sdk.NewQuotaSetPerUserLimitArgsRequest(limit)))
+			require.ErrorContains(t, err, "Invalid per-user limit")
 		}
-		unsetLimit := func(cycle sdk.QuotaCycle) {
-			t.Helper()
-			_, err := client.Quotas.UnsetPerUserLimit(ctx, sdk.NewUnsetPerUserLimitQuotaRequest(id, *sdk.NewQuotaUnsetPerUserLimitArgsRequest(cycle)))
-			require.NoError(t, err)
-		}
-
-		setLimit(1000, sdk.QuotaCycleMonthly)
-		assert.Equal(t, new(1000), describe(t, id).Config.PerUserLimit)
-
-		setLimit(500, sdk.QuotaCycleWeekly)
-		assert.Equal(t, new(500), describe(t, id).Config.PerUserLimitWeekly)
-
-		setLimit(120, sdk.QuotaCycleDaily)
-		assert.Equal(t, new(120), describe(t, id).Config.PerUserLimitDaily)
-
-		_, err := client.Quotas.SetPerUserLimit(ctx, sdk.NewSetPerUserLimitQuotaRequest(id, *sdk.NewQuotaSetPerUserLimitArgsRequest(0)))
-		require.ErrorContains(t, err, "Invalid per-user limit")
-
-		unsetLimit(sdk.QuotaCycleMonthly)
-		config := describe(t, id).Config
-		assert.Nil(t, config.PerUserLimit)
-		assert.Equal(t, new(500), config.PerUserLimitWeekly)
-
-		unsetLimit(sdk.QuotaCycleWeekly)
-		config = describe(t, id).Config
-		assert.Nil(t, config.PerUserLimitWeekly)
-		assert.Equal(t, new(120), config.PerUserLimitDaily)
 	})
 
 	t.Run("set block enforcement", func(t *testing.T) {
 		id := quotaScopedToNewUser(t)
-		require.NoError(t, addSharedResource(t, id, sdk.QuotaSharedResourceDomainAiFunction, ""))
+		testClientHelper().Quota.AddSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainAiFunction)
 		setBlockEnforcement := func(enabled bool, notifyUsers bool) {
 			t.Helper()
 			_, err := client.Quotas.SetBlockEnforcementEnabled(ctx, sdk.NewSetBlockEnforcementEnabledQuotaRequest(id,
@@ -744,14 +1151,35 @@ func TestInt_Quotas(t *testing.T) {
 		}
 
 		setBlockEnforcement(true, false)
-		config := describe(t, id).Config
-		assert.True(t, config.BlockEnforcementEnabled)
-		assert.False(t, config.PerUserBlockNotificationsEnabled)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().
+				HasBlockEnforcementEnabled(true).
+				HasPerUserBlockNotificationsEnabled(false),
+			),
+		)
 
 		setBlockEnforcement(false, true)
-		config = describe(t, id).Config
-		assert.False(t, config.BlockEnforcementEnabled)
-		assert.True(t, config.PerUserBlockNotificationsEnabled)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().
+				HasBlockEnforcementEnabled(false).
+				HasPerUserBlockNotificationsEnabled(true),
+			),
+		)
+	})
+
+	// the one-argument form also disables the per-user block notifications
+	t.Run("set block enforcement: without notify users", func(t *testing.T) {
+		id := createQuota(t)
+
+		_, err := client.Quotas.SetBlockEnforcementEnabled(ctx, sdk.NewSetBlockEnforcementEnabledQuotaRequest(id,
+			*sdk.NewQuotaSetBlockEnforcementEnabledArgsRequest(false)))
+		require.NoError(t, err)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().
+				HasBlockEnforcementEnabled(false).
+				HasPerUserBlockNotificationsEnabled(false),
+			),
+		)
 	})
 
 	t.Run("add and remove notification thresholds", func(t *testing.T) {
@@ -762,74 +1190,151 @@ func TestInt_Quotas(t *testing.T) {
 				*sdk.NewQuotaAddNotificationThresholdArgsRequest(threshold, strategy, notifyUser, cycle)))
 			require.NoError(t, err)
 		}
-		thresholds := func() []sdk.QuotaNotificationThreshold {
-			t.Helper()
-			return describe(t, id).NotificationThresholds
-		}
 
 		addThreshold(80, sdk.QuotaSpendStrategyProjected, true, sdk.QuotaCycleMonthly)
-		require.Len(t, thresholds(), 1)
-		assert.Equal(t, sdk.QuotaNotificationThreshold{Threshold: 80, SpendStrategy: sdk.QuotaSpendStrategyProjected, NotifyUser: true, Cycle: sdk.QuotaCycleMonthly}, withoutTimestamp(thresholds()[0]))
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasNotificationThresholdsWith(quotaThreshold(80, sdk.QuotaSpendStrategyProjected, true, sdk.QuotaCycleMonthly)),
+		)
 
 		addThreshold(80, sdk.QuotaSpendStrategyProjected, false, sdk.QuotaCycleDaily)
 		addThreshold(1000, sdk.QuotaSpendStrategyActual, false, sdk.QuotaCycleWeekly)
-		assert.Len(t, thresholds(), 3)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasNotificationThresholdsInAnyOrder(
+				quotaThreshold(80, sdk.QuotaSpendStrategyProjected, true, sdk.QuotaCycleMonthly),
+				quotaThreshold(80, sdk.QuotaSpendStrategyProjected, false, sdk.QuotaCycleDaily),
+				quotaThreshold(1000, sdk.QuotaSpendStrategyActual, false, sdk.QuotaCycleWeekly),
+			),
+		)
 
 		// Snowflake keeps one threshold per threshold, spend strategy, and cycle: adding it again replaces it
 		addThreshold(80, sdk.QuotaSpendStrategyProjected, false, sdk.QuotaCycleMonthly)
-		current := thresholds()
-		require.Len(t, current, 3)
-		assert.True(t, slices.ContainsFunc(current, func(threshold sdk.QuotaNotificationThreshold) bool {
-			return threshold.Threshold == 80 && threshold.Cycle == sdk.QuotaCycleMonthly && !threshold.NotifyUser
-		}))
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasNotificationThresholdsInAnyOrder(
+				quotaThreshold(80, sdk.QuotaSpendStrategyProjected, false, sdk.QuotaCycleMonthly),
+				quotaThreshold(80, sdk.QuotaSpendStrategyProjected, false, sdk.QuotaCycleDaily),
+				quotaThreshold(1000, sdk.QuotaSpendStrategyActual, false, sdk.QuotaCycleWeekly),
+			),
+		)
 
 		_, err := client.Quotas.RemoveNotificationThreshold(ctx, sdk.NewRemoveNotificationThresholdQuotaRequest(id,
 			*sdk.NewQuotaRemoveNotificationThresholdArgsRequest(80, sdk.QuotaSpendStrategyProjected).WithCycle(sdk.QuotaCycleDaily)))
 		require.NoError(t, err)
-		current = thresholds()
-		require.Len(t, current, 2)
-		assert.False(t, slices.ContainsFunc(current, func(threshold sdk.QuotaNotificationThreshold) bool { return threshold.Cycle == sdk.QuotaCycleDaily }))
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasNotificationThresholdsInAnyOrder(
+				quotaThreshold(80, sdk.QuotaSpendStrategyProjected, false, sdk.QuotaCycleMonthly),
+				quotaThreshold(1000, sdk.QuotaSpendStrategyActual, false, sdk.QuotaCycleWeekly),
+			),
+		)
 
 		// without the cycle, the monthly threshold is removed
 		_, err = client.Quotas.RemoveNotificationThreshold(ctx, sdk.NewRemoveNotificationThresholdQuotaRequest(id,
 			*sdk.NewQuotaRemoveNotificationThresholdArgsRequest(80, sdk.QuotaSpendStrategyProjected)))
 		require.NoError(t, err)
-		current = thresholds()
-		require.Len(t, current, 1)
-		assert.Equal(t, 1000, current[0].Threshold)
-		assert.Equal(t, sdk.QuotaCycleWeekly, current[0].Cycle)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasNotificationThresholdsWith(quotaThreshold(1000, sdk.QuotaSpendStrategyActual, false, sdk.QuotaCycleWeekly)),
+		)
+	})
+
+	t.Run("add notification thresholds: bounds", func(t *testing.T) {
+		id := createQuota(t)
+
+		for _, threshold := range []int{0, 1001} {
+			_, err := client.Quotas.AddNotificationThreshold(ctx, sdk.NewAddNotificationThresholdQuotaRequest(id,
+				*sdk.NewQuotaAddNotificationThresholdArgsRequest(threshold, sdk.QuotaSpendStrategyActual, false, sdk.QuotaCycleMonthly)))
+			require.ErrorContains(t, err, "Unsupported threshold")
+		}
+		assertThatObject(t, objectassert.QuotaDetails(t, id).HasNoNotificationThresholds())
 	})
 
 	// quotas accept webhook and queue integrations, not email ones
 	t.Run("add and remove notification integrations", func(t *testing.T) {
 		id := createQuota(t)
-		integration, integrationCleanup := testClientHelper().NotificationIntegration.CreateWebhook(t, quotaWebhookUrl)
+		webhook, webhookCleanup := testClientHelper().NotificationIntegration.CreateWebhook(t, quotaWebhookUrl)
+		t.Cleanup(webhookCleanup)
+		t.Cleanup(testClientHelper().Grant.GrantUsageOnIntegrationToSnowflakeApplication(t, webhook.ID()))
+		queue, queueCleanup := testClientHelper().NotificationIntegration.CreateWithAmazonPush(t)
+		t.Cleanup(queueCleanup)
+		t.Cleanup(testClientHelper().Grant.GrantUsageOnIntegrationToSnowflakeApplication(t, queue.ID()))
+		addIntegration := func(integrationId sdk.AccountObjectIdentifier) {
+			t.Helper()
+			_, err := client.Quotas.AddNotificationIntegration(ctx, sdk.NewAddNotificationIntegrationQuotaRequest(id, *sdk.NewQuotaAddNotificationIntegrationArgsRequest(integrationId)))
+			require.NoError(t, err)
+		}
+		removeIntegration := func(integrationId sdk.AccountObjectIdentifier) {
+			t.Helper()
+			_, err := client.Quotas.RemoveNotificationIntegration(ctx, sdk.NewRemoveNotificationIntegrationQuotaRequest(id, *sdk.NewQuotaRemoveNotificationIntegrationArgsRequest(integrationId)))
+			require.NoError(t, err)
+		}
+		integration := func(integrationId sdk.AccountObjectIdentifier) *objectassert.QuotaNotificationIntegrationAssert {
+			return objectassert.NewQuotaNotificationIntegrationAssert().
+				HasIntegrationName(integrationId.Name()).
+				HasAddedTimestampNotEmpty()
+		}
+
+		addIntegration(webhook.ID())
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasNotificationIntegrationsWith(integration(webhook.ID())),
+		)
+
+		addIntegration(queue.ID())
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasNotificationIntegrationsInAnyOrder(integration(webhook.ID()), integration(queue.ID())),
+		)
+
+		removeIntegration(webhook.ID())
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasNotificationIntegrationsWith(integration(queue.ID())),
+		)
+
+		removeIntegration(queue.ID())
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasNoNotificationIntegrations(),
+		)
+	})
+
+	t.Run("add notification integrations: Snowflake rejects an email integration", func(t *testing.T) {
+		id := createQuota(t)
+		integration, integrationCleanup := testClientHelper().NotificationIntegration.Create(t)
 		t.Cleanup(integrationCleanup)
 		t.Cleanup(testClientHelper().Grant.GrantUsageOnIntegrationToSnowflakeApplication(t, integration.ID()))
 
 		_, err := client.Quotas.AddNotificationIntegration(ctx, sdk.NewAddNotificationIntegrationQuotaRequest(id, *sdk.NewQuotaAddNotificationIntegrationArgsRequest(integration.ID())))
-		require.NoError(t, err)
-		integrations := describe(t, id).NotificationIntegrations
-		require.Len(t, integrations, 1)
-		assert.Equal(t, integration.ID().Name(), integrations[0].IntegrationName)
-
-		_, err = client.Quotas.RemoveNotificationIntegration(ctx, sdk.NewRemoveNotificationIntegrationQuotaRequest(id, *sdk.NewQuotaRemoveNotificationIntegrationArgsRequest(integration.ID())))
-		require.NoError(t, err)
-		assert.Empty(t, describe(t, id).NotificationIntegrations)
+		require.ErrorContains(t, err, "Invalid notification integration")
 	})
 
-	// admin emails must be verified emails of users in the account; helpers.VerifiedEmail is verified in the test accounts
+	// admin emails must be verified emails of users in the account; helpers.VerifiedEmail is the only one verified in the test
+	// accounts, so the list of several emails repeats it
 	t.Run("set admin emails", func(t *testing.T) {
 		id := createQuota(t)
 
 		_, err := client.Quotas.SetAdminEmails(ctx, sdk.NewSetAdminEmailsQuotaRequest(id, *sdk.NewQuotaSetAdminEmailsArgsRequestFromEmails(helpers.VerifiedEmail)))
 		require.NoError(t, err)
-		assert.Equal(t, []string{helpers.VerifiedEmail}, describe(t, id).Config.AdminEmails)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().HasAdminEmails(helpers.VerifiedEmail)),
+		)
+
+		_, err = client.Quotas.SetAdminEmails(ctx, sdk.NewSetAdminEmailsQuotaRequest(id, *sdk.NewQuotaSetAdminEmailsArgsRequestFromEmails(helpers.VerifiedEmail, helpers.VerifiedEmail)))
+		require.NoError(t, err)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().HasAdminEmails(helpers.VerifiedEmail, helpers.VerifiedEmail)),
+		)
 
 		// an empty list clears them
 		_, err = client.Quotas.SetAdminEmails(ctx, sdk.NewSetAdminEmailsQuotaRequest(id, *sdk.NewQuotaSetAdminEmailsArgsRequestFromEmails()))
 		require.NoError(t, err)
-		assert.Empty(t, describe(t, id).Config.AdminEmails)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().HasNoAdminEmails()),
+		)
+	})
+
+	t.Run("set admin emails: Snowflake rejects an unverified email", func(t *testing.T) {
+		id := createQuota(t)
+
+		_, err := client.Quotas.SetAdminEmails(ctx, sdk.NewSetAdminEmailsQuotaRequest(id, *sdk.NewQuotaSetAdminEmailsArgsRequestFromEmails(helpers.VerifiedEmail, "not-verified@example.com")))
+		require.ErrorContains(t, err, "are not allowed")
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasConfigWith(objectassert.NewQuotaConfigAssert().HasNoAdminEmails()),
+		)
 	})
 
 	t.Run("add and remove custom actions", func(t *testing.T) {
@@ -837,89 +1342,158 @@ func TestInt_Quotas(t *testing.T) {
 		// the first argument receives the IDs of the users who crossed the threshold; extra arguments fill the remaining ones
 		procedure, procedureCleanup := testClientHelper().Procedure.Create(t, testdatatypes.DataTypeVarchar)
 		t.Cleanup(procedureCleanup)
-		grantProcedureToSnowflakeApplication(t, procedure.ID())
 		procedureWithArgument, procedureWithArgumentCleanup := testClientHelper().Procedure.Create(t, testdatatypes.DataTypeVarchar, testdatatypes.DataTypeVarchar)
 		t.Cleanup(procedureWithArgumentCleanup)
-		t.Cleanup(testClientHelper().Grant.GrantUsageOnProcedureToSnowflakeApplication(t, procedureWithArgument.ID()))
+		grantSchemaToSnowflakeApplication(t, testClientHelper().Ids.SchemaId())
+		grantProcedureToSnowflakeApplication(t, procedure.ID())
+		grantProcedureToSnowflakeApplication(t, procedureWithArgument.ID())
 		addAction := func(procedureId sdk.SchemaObjectIdentifierWithArguments, arguments []string, strategy sdk.QuotaSpendStrategy, threshold int) error {
 			t.Helper()
 			_, err := client.Quotas.AddCustomAction(ctx, sdk.NewAddCustomActionQuotaRequest(id,
 				*sdk.NewQuotaAddCustomActionArgsRequest(procedureId, arguments, strategy, threshold)))
 			return err
 		}
-		actions := func() []sdk.QuotaCustomAction {
-			t.Helper()
-			return describe(t, id).CustomActions
-		}
 
 		require.NoError(t, addAction(procedure.ID(), nil, sdk.QuotaSpendStrategyActual, 100))
-		current := actions()
-		require.Len(t, current, 1)
-		procedureId, err := current[0].ProcedureId()
-		require.NoError(t, err)
-		assert.Equal(t, procedure.ID().FullyQualifiedName(), procedureId.FullyQualifiedName())
-		assert.Equal(t, sdk.QuotaSpendStrategyActual, current[0].SpendStrategy)
-		assert.Equal(t, 100, current[0].Threshold)
-		assert.NotEmpty(t, current[0].ActionId)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasCustomActionsWith(quotaCustomAction(procedure.ID(), sdk.QuotaSpendStrategyActual, 100).HasNoProcedureArgs()),
+		)
 
 		require.NoError(t, addAction(procedure.ID(), nil, sdk.QuotaSpendStrategyProjected, 100))
-		assert.Len(t, actions(), 2)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasCustomActionsInAnyOrder(
+				quotaCustomAction(procedure.ID(), sdk.QuotaSpendStrategyActual, 100),
+				quotaCustomAction(procedure.ID(), sdk.QuotaSpendStrategyProjected, 100),
+			),
+		)
 
 		require.NoError(t, addAction(procedureWithArgument.ID(), []string{"it's"}, sdk.QuotaSpendStrategyProjected, 90))
-		current = actions()
-		require.Len(t, current, 3)
-		idx := slices.IndexFunc(current, func(action sdk.QuotaCustomAction) bool { return action.Threshold == 90 })
-		require.GreaterOrEqual(t, idx, 0)
-		assert.Equal(t, []string{"it's"}, current[idx].ProcedureArgs)
+		allActions := func() []*objectassert.QuotaCustomActionAssert {
+			return []*objectassert.QuotaCustomActionAssert{
+				quotaCustomAction(procedure.ID(), sdk.QuotaSpendStrategyActual, 100),
+				quotaCustomAction(procedure.ID(), sdk.QuotaSpendStrategyProjected, 100),
+				quotaCustomAction(procedureWithArgument.ID(), sdk.QuotaSpendStrategyProjected, 90).HasProcedureArgs("it's"),
+			}
+		}
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasCustomActionsInAnyOrder(allActions()...),
+		)
 
 		// the number of extra arguments must match the procedure's remaining parameters
-		err = addAction(procedure.ID(), []string{"extra"}, sdk.QuotaSpendStrategyActual, 50)
+		err := addAction(procedure.ID(), []string{"extra"}, sdk.QuotaSpendStrategyActual, 50)
 		require.ErrorContains(t, err, "ARGUMENTS_SIZE_MISMATCH")
-		assert.Len(t, actions(), 3)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasCustomActionsInAnyOrder(allActions()...),
+		)
 
 		// removing by threshold and procedure removes the actions of both spend strategies;
 		// the procedure is passed as the PROCEDURE_FQN returned by GET_CUSTOM_ACTIONS
-		idx = slices.IndexFunc(current, func(action sdk.QuotaCustomAction) bool { return action.Threshold == 100 })
+		details, err := testClientHelper().Quota.DescribeDetails(t, id)
+		require.NoError(t, err)
+		idx := slices.IndexFunc(details.CustomActions, func(action sdk.QuotaCustomAction) bool { return action.Threshold == 100 })
 		require.GreaterOrEqual(t, idx, 0)
 		_, err = client.Quotas.RemoveCustomActions(ctx, sdk.NewRemoveCustomActionsQuotaRequest(id,
-			*sdk.NewQuotaRemoveCustomActionsArgsRequest().WithThreshold(100).WithProcedureFqn(current[idx].ProcedureFqn)))
+			*sdk.NewQuotaRemoveCustomActionsArgsRequest().WithThreshold(100).WithProcedureFqn(details.CustomActions[idx].ProcedureFqn)))
 		require.NoError(t, err)
-		current = actions()
-		require.Len(t, current, 1)
-		assert.Equal(t, 90, current[0].Threshold)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasCustomActionsWith(quotaCustomAction(procedureWithArgument.ID(), sdk.QuotaSpendStrategyProjected, 90).HasProcedureArgs("it's")),
+		)
 
 		_, err = client.Quotas.RemoveCustomActions(ctx, sdk.NewRemoveCustomActionsQuotaRequest(id, *sdk.NewQuotaRemoveCustomActionsArgsRequest()))
 		require.NoError(t, err)
-		assert.Empty(t, actions())
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasNoCustomActions(),
+		)
+	})
+
+	// without the procedure, the actions of every procedure and spend strategy at the threshold are removed
+	t.Run("remove custom actions: by threshold", func(t *testing.T) {
+		id := createQuota(t)
+		procedure, procedureCleanup := testClientHelper().Procedure.Create(t, testdatatypes.DataTypeVarchar)
+		t.Cleanup(procedureCleanup)
+		grantSchemaToSnowflakeApplication(t, testClientHelper().Ids.SchemaId())
+		grantProcedureToSnowflakeApplication(t, procedure.ID())
+		addAction := func(strategy sdk.QuotaSpendStrategy, threshold int) {
+			t.Helper()
+			_, err := client.Quotas.AddCustomAction(ctx, sdk.NewAddCustomActionQuotaRequest(id,
+				*sdk.NewQuotaAddCustomActionArgsRequest(procedure.ID(), nil, strategy, threshold)))
+			require.NoError(t, err)
+		}
+
+		addAction(sdk.QuotaSpendStrategyActual, 100)
+		addAction(sdk.QuotaSpendStrategyProjected, 100)
+		addAction(sdk.QuotaSpendStrategyActual, 90)
+
+		_, err := client.Quotas.RemoveCustomActions(ctx, sdk.NewRemoveCustomActionsQuotaRequest(id, *sdk.NewQuotaRemoveCustomActionsArgsRequest().WithThreshold(100)))
+		require.NoError(t, err)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasCustomActionsWith(quotaCustomAction(procedure.ID(), sdk.QuotaSpendStrategyActual, 90)),
+		)
 	})
 
 	t.Run("set and remove the cycle-start action", func(t *testing.T) {
 		id := createQuota(t)
 		procedure, procedureCleanup := testClientHelper().Procedure.Create(t)
 		t.Cleanup(procedureCleanup)
+		grantSchemaToSnowflakeApplication(t, testClientHelper().Ids.SchemaId())
 		grantProcedureToSnowflakeApplication(t, procedure.ID())
 
 		_, err := client.Quotas.SetCycleStartAction(ctx, sdk.NewSetCycleStartActionQuotaRequest(id, *sdk.NewQuotaSetCycleStartActionArgsRequest(procedure.ID(), nil)))
 		require.NoError(t, err)
-		action := describe(t, id).CycleStartAction
-		require.NotNil(t, action)
-		procedureId, err := action.ProcedureId()
-		require.NoError(t, err)
-		assert.Equal(t, procedure.ID().FullyQualifiedName(), procedureId.FullyQualifiedName())
-		assert.Empty(t, action.ProcedureArgs)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasCycleStartActionWith(objectassert.NewQuotaCycleStartActionAssert().
+				HasProcedureId(procedure.ID()).
+				HasNoProcedureArgs(),
+			),
+		)
 
 		_, err = client.Quotas.RemoveCycleStartAction(ctx, sdk.NewRemoveCycleStartActionQuotaRequest(id))
 		require.NoError(t, err)
-		assert.Nil(t, describe(t, id).CycleStartAction)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasNoCycleStartAction(),
+		)
+	})
+
+	t.Run("set the cycle-start action: with arguments", func(t *testing.T) {
+		id := createQuota(t)
+		procedure, procedureCleanup := testClientHelper().Procedure.Create(t, testdatatypes.DataTypeVarchar)
+		t.Cleanup(procedureCleanup)
+		grantSchemaToSnowflakeApplication(t, testClientHelper().Ids.SchemaId())
+		grantProcedureToSnowflakeApplication(t, procedure.ID())
+
+		_, err := client.Quotas.SetCycleStartAction(ctx, sdk.NewSetCycleStartActionQuotaRequest(id, *sdk.NewQuotaSetCycleStartActionArgsRequest(procedure.ID(), []string{"it's"})))
+		require.NoError(t, err)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasCycleStartActionWith(objectassert.NewQuotaCycleStartActionAssert().
+				HasProcedureId(procedure.ID()).
+				HasProcedureArgs("it's"),
+			),
+		)
 	})
 }
 
-// withoutTimestamp drops the fields that differ between runs, so that a threshold can be compared as a whole.
-func withoutTimestamp(threshold sdk.QuotaNotificationThreshold) sdk.QuotaNotificationThreshold {
-	return sdk.QuotaNotificationThreshold{
-		Threshold:     threshold.Threshold,
-		SpendStrategy: threshold.SpendStrategy,
-		NotifyUser:    threshold.NotifyUser,
-		Cycle:         threshold.Cycle,
-	}
+func quotaScopeUser(userId sdk.AccountObjectIdentifier) *objectassert.QuotaScopeUserAssert {
+	return objectassert.NewQuotaScopeUserAssert().HasUserName(userId.Name())
+}
+
+func quotaScopeTag(tagId sdk.SchemaObjectIdentifier, values ...string) *objectassert.QuotaScopeTagAssert {
+	return objectassert.NewQuotaScopeTagAssert().HasTagId(tagId).HasTagValuesInAnyOrder(values...)
+}
+
+func quotaThreshold(threshold int, strategy sdk.QuotaSpendStrategy, notifyUser bool, cycle sdk.QuotaCycle) *objectassert.QuotaNotificationThresholdAssert {
+	return objectassert.NewQuotaNotificationThresholdAssert().
+		HasThreshold(threshold).
+		HasSpendStrategy(strategy).
+		HasNotifyUser(notifyUser).
+		HasCycle(cycle).
+		HasAddedTimestampNotEmpty()
+}
+
+func quotaCustomAction(procedureId sdk.SchemaObjectIdentifierWithArguments, strategy sdk.QuotaSpendStrategy, threshold int) *objectassert.QuotaCustomActionAssert {
+	return objectassert.NewQuotaCustomActionAssert().
+		HasProcedureId(procedureId).
+		HasSpendStrategy(strategy).
+		HasThreshold(threshold).
+		HasActionIdNotEmpty().
+		HasAddedTimestampNotEmpty()
 }

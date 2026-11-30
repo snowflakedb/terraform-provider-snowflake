@@ -237,7 +237,7 @@ var resourceAttributeRules = []resourceAttributeRule{
 	},
 	{
 		Name:        RuleConfiguredDiffSuppress,
-		Description: "Configured suppressors compose with inferred normalization. Ignore-always replaces that normalization and stands alone.",
+		Description: "Configured suppressors compose with inferred normalization. Statement suppression documents SQL normalization. Ignore-always stands alone and replaces inferred normalization.",
 		When: func(in ssot.Attribute, _ resourceAttributeRuleContext) bool {
 			return in.DiffSuppress != nil
 		},
@@ -250,12 +250,15 @@ var resourceAttributeRules = []resourceAttributeRule{
 			for _, suppress := range suppressors {
 				key := suppress.Key
 				if key == "" {
-					key = in.OutputKey()
+					key = in.EffectiveShowName()
 				}
 				var expression string
 				switch suppress.Kind {
 				case ssot.SuppressStatement:
 					expression = "DiffSuppressStatement"
+					if out.DescriptionExpr != "" {
+						out.DescriptionExpr = fmt.Sprintf("diffSuppressStatementFieldDescription(%s)", out.DescriptionExpr)
+					}
 				case ssot.SuppressShow:
 					expression = fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInShow(%q)", key)
 				case ssot.SuppressDescribe:
@@ -416,8 +419,8 @@ func resourceAttributeBaseline(in ssot.Attribute, ctx resourceAttributeRuleConte
 	}
 	if !ctx.AsCollectionElem {
 		out.Required = in.Required
-		out.Optional = !in.Required && !in.Computed
-		out.Computed = in.Computed
+		out.Optional = !in.Required && !in.IsFixed()
+		out.Computed = in.IsFixed()
 		out.ForceNew = in.ForceNew
 		out.Sensitive = in.Sensitive
 		if in.Type == ssot.AttrList || in.Type == ssot.AttrSet {

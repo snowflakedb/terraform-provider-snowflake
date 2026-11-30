@@ -102,10 +102,9 @@ func (m ResourceModel) identityFields() []ssot.ClassifiedField {
 		idType = "AccountObjectIdentifier"
 	}
 	return ssot.IdentityFields(ssot.Object{
-		Name:                      m.Name,
-		IdType:                    idType,
-		IdentityNameForceNew:      m.IdentityNameForceNew,
-		IdentityHierarchyForceNew: m.IdentityHierarchyForceNew,
+		Name:             m.Name,
+		IdType:           idType,
+		SupportsRenameTo: m.SupportsRenameTo,
 	})
 }
 

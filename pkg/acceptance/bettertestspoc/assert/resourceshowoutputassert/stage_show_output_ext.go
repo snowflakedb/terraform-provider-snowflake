@@ -1,10 +1,5 @@
 package resourceshowoutputassert
 
-func (s *StageShowOutputAssert) HasCreatedOnNotEmpty() *StageShowOutputAssert {
-	s.ValuePresent("created_on")
-	return s
-}
-
 func (s *StageShowOutputAssert) HasCommentEmpty() *StageShowOutputAssert {
 	s.StringValueSet("comment", "")
 	return s

@@ -85,6 +85,15 @@ func (c *CortexSearchServiceShowOutputAssert) HasComment(expected string) *Corte
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CortexSearchServiceShowOutputAssert) HasCreatedOnNotEmpty() *CortexSearchServiceShowOutputAssert {
+	c.ValuePresent("created_on")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////
