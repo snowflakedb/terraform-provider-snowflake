@@ -532,6 +532,8 @@ Other constraint properties, such as `ENFORCED` or `DEFERRABLE`, are not support
 
 Snowflake makes the columns of a primary key `NOT NULL`, so set `not_null = true` on them to avoid a diff. `primary_key` and `primary_key_constraint` cannot be set together.
 
+A constraint that is changed, dropped, or added outside of Terraform is detected, and the next apply restores the configuration. A table that has no block of a kind, for example no `unique_constraint`, leaves the constraints of that kind alone, so existing configurations plan no changes. Import reads all three kinds.
+
 ### *(breaking change)* `snowflake_failover_group` reworked
 
 [`snowflake_failover_group`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/failover_group) is a preview resource and has been reworked to match the new [replication group](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/replication_group) resources. It manages a [failover group](https://docs.snowflake.com/en/sql-reference/sql/create-failover-group) in the source account only. A replica in a target account is managed by the new preview resource [`snowflake_failover_group_secondary`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/failover_group_secondary).

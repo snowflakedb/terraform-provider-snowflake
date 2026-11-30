@@ -98,3 +98,65 @@ func Test_uniqueConstraintActions(t *testing.T) {
 		})
 	}
 }
+
+func Test_uniqueConstraintStateElements(t *testing.T) {
+	reported := func(name string, columns ...string) sdk.TableConstraint {
+		return sdk.TableConstraint{Name: name, Kind: sdk.ColumnConstraintTypeUnique, Columns: columns}
+	}
+
+	testCases := []struct {
+		name     string
+		state    []any
+		reported []sdk.TableConstraint
+		expected []any
+	}{
+		{
+			name:     "the state order is kept",
+			state:    []any{constraintElement("b", "B"), constraintElement("a", "A")},
+			reported: []sdk.TableConstraint{reported("a", "A"), reported("b", "B")},
+			expected: []any{constraintElement("b", "B"), constraintElement("a", "A")},
+		},
+		{
+			name:     "a unique key added outside of Terraform is appended, and a dropped one is left out",
+			state:    []any{constraintElement("a", "A"), constraintElement("dropped", "D")},
+			reported: []sdk.TableConstraint{reported("a", "A"), reported("extra", "E")},
+			expected: []any{constraintElement("a", "A"), constraintElement("extra", "E")},
+		},
+		{
+			name:     "an unnamed element matches a generated name by its columns, and stays unnamed",
+			state:    []any{constraintElement("", "CODE")},
+			reported: []sdk.TableConstraint{reported("SYS_CONSTRAINT_1", "ID"), reported("SYS_CONSTRAINT_2", "CODE")},
+			expected: []any{constraintElement("", "CODE"), constraintElement("", "ID")},
+		},
+		{
+			name:     "an unnamed element does not match a name that Snowflake did not generate",
+			state:    []any{constraintElement("", "CODE")},
+			reported: []sdk.TableConstraint{reported("chosen", "CODE")},
+			expected: []any{constraintElement("chosen", "CODE")},
+		},
+		{
+			name:  "rely and comment come from Snowflake, and a false rely stays false",
+			state: []any{constraintElement("a", "A"), withField(constraintElement("b", "B"), "rely", BooleanFalse)},
+			reported: []sdk.TableConstraint{
+				reported("a", "A"),
+				reported("b", "B"),
+				{Name: "c", Kind: sdk.ColumnConstraintTypeUnique, Columns: []string{"C"}, Rely: true, Comment: new("comment")},
+			},
+			expected: []any{
+				constraintElement("a", "A"),
+				withField(constraintElement("b", "B"), "rely", BooleanFalse),
+				withField(withField(constraintElement("c", "C"), "rely", BooleanTrue), "comment", "comment"),
+			},
+		},
+		{
+			name:     "other kinds are left out",
+			reported: []sdk.TableConstraint{{Name: "pk", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"ID"}}},
+			expected: []any{},
+		},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.expected, uniqueConstraintStateElements(tc.state, tc.reported))
+		})
+	}
+}
