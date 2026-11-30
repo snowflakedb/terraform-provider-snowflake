@@ -22,6 +22,7 @@ type GrantApplicationRoleOptions struct {
 	applicationRole bool                     `ddl:"static" sql:"APPLICATION ROLE"`
 	name            DatabaseObjectIdentifier `ddl:"identifier"`
 	To              KindOfRole               `ddl:"keyword" sql:"TO"`
+	WithGrantOption *bool                    `ddl:"keyword" sql:"WITH GRANT OPTION"`
 }
 
 type KindOfRole struct {
@@ -33,9 +34,12 @@ type KindOfRole struct {
 // RevokeApplicationRoleOptions is based on https://docs.snowflake.com/en/sql-reference/sql/revoke-application-role.
 type RevokeApplicationRoleOptions struct {
 	revoke          bool                     `ddl:"static" sql:"REVOKE"`
+	GrantOptionFor  *bool                    `ddl:"keyword" sql:"GRANT OPTION FOR"`
 	applicationRole bool                     `ddl:"static" sql:"APPLICATION ROLE"`
 	name            DatabaseObjectIdentifier `ddl:"identifier"`
 	From            KindOfRole               `ddl:"keyword" sql:"FROM"`
+	Restrict        *bool                    `ddl:"keyword" sql:"RESTRICT"`
+	Cascade         *bool                    `ddl:"keyword" sql:"CASCADE"`
 }
 
 // ShowApplicationRoleOptions is based on https://docs.snowflake.com/en/sql-reference/sql/show-application-roles.

@@ -37,6 +37,7 @@ const (
 	case_Roles_validation_Grant_opts_Grant_ExactlyOneValueSet_MoreThanOneSet   testCaseName = "validation_Grant_opts_Grant_ExactlyOneValueSet_MoreThanOneSet"
 	case_Roles_sql_Grant_basic                                                 testCaseName = "sql_Grant_basic"
 	case_Roles_validation_Revoke_name_ValidIdentifier                          testCaseName = "validation_Revoke_name_ValidIdentifier"
+	case_Roles_validation_Revoke_opts_ConflictingFields                        testCaseName = "validation_Revoke_opts_ConflictingFields"
 	case_Roles_validation_Revoke_opts_Revoke_ExactlyOneValueSet_NoneSet        testCaseName = "validation_Revoke_opts_Revoke_ExactlyOneValueSet_NoneSet"
 	case_Roles_validation_Revoke_opts_Revoke_ExactlyOneValueSet_MoreThanOneSet testCaseName = "validation_Revoke_opts_Revoke_ExactlyOneValueSet_MoreThanOneSet"
 	case_Roles_sql_Revoke_basic                                                testCaseName = "sql_Revoke_basic"
@@ -270,6 +271,14 @@ var rolesTests = RolesTestsContext{
 				ExpectedErr: errInvalidIdentifier("RevokeRoleOptions", "name"),
 				DefaultModify: func(opts *RevokeRoleOptions) {
 					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*RevokeRoleOptions]{
+				Name:        case_Roles_validation_Revoke_opts_ConflictingFields,
+				ExpectedErr: errOneOf("RevokeRoleOptions", "Restrict", "Cascade"),
+				DefaultModify: func(opts *RevokeRoleOptions) {
+					opts.Restrict = new(true)
+					opts.Cascade = new(true)
 				},
 			},
 			validationCase[*RevokeRoleOptions]{

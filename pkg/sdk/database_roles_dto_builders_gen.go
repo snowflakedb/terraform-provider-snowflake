@@ -126,6 +126,11 @@ func NewGrantDatabaseRoleRequest(
 	return &s
 }
 
+func (s *GrantDatabaseRoleRequest) WithWithGrantOption(withGrantOption bool) *GrantDatabaseRoleRequest {
+	s.WithGrantOption = &withGrantOption
+	return s
+}
+
 func NewDatabaseRoleKindOfRoleRequest() *DatabaseRoleKindOfRoleRequest {
 	s := DatabaseRoleKindOfRoleRequest{}
 	return &s
@@ -149,6 +154,21 @@ func NewRevokeDatabaseRoleRequest(
 	s.name = name
 	s.From = from
 	return &s
+}
+
+func (s *RevokeDatabaseRoleRequest) WithGrantOptionFor(grantOptionFor bool) *RevokeDatabaseRoleRequest {
+	s.GrantOptionFor = &grantOptionFor
+	return s
+}
+
+func (s *RevokeDatabaseRoleRequest) WithRestrict(restrict bool) *RevokeDatabaseRoleRequest {
+	s.Restrict = &restrict
+	return s
+}
+
+func (s *RevokeDatabaseRoleRequest) WithCascade(cascade bool) *RevokeDatabaseRoleRequest {
+	s.Cascade = &cascade
+	return s
 }
 
 func NewGrantToShareDatabaseRoleRequest(

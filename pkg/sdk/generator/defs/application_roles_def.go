@@ -34,12 +34,14 @@ var applicationRolesDef = g.NewInterface(
 			applicationRoleKindOfRole,
 			g.KeywordOptions().SQL("TO"),
 		).
+		OptionalSQL("WITH GRANT OPTION").
 		WithValidation(g.ValidIdentifier, "name"),
 ).CustomOperation(
 	"Revoke",
 	"https://docs.snowflake.com/en/sql-reference/sql/revoke-application-role",
 	g.NewQueryStruct("RevokeApplicationRole").
 		Revoke().
+		OptionalSQL("GRANT OPTION FOR").
 		SQL("APPLICATION ROLE").
 		Name().
 		QueryStructField(
@@ -47,7 +49,10 @@ var applicationRolesDef = g.NewInterface(
 			applicationRoleKindOfRole,
 			g.KeywordOptions().SQL("FROM"),
 		).
-		WithValidation(g.ValidIdentifier, "name"),
+		OptionalSQL("RESTRICT").
+		OptionalSQL("CASCADE").
+		WithValidation(g.ValidIdentifier, "name").
+		WithValidation(g.ConflictingFields, "Restrict", "Cascade"),
 ).ShowOperationWithPairedStructs(
 	"https://docs.snowflake.com/en/sql-reference/sql/show-application-roles",
 	g.StructPair("applicationRoleDbRow", "ApplicationRole").

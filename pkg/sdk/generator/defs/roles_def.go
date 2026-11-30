@@ -93,6 +93,7 @@ var rolesDef = g.NewInterface(
 		SQL("ROLE").
 		Name().
 		QueryStructField("Grant", grantRoleTo(), g.KeywordOptions().SQL("TO").Required()).
+		OptionalSQL("WITH GRANT OPTION").
 		WithValidation(g.ValidIdentifier, "name").
 		WithAdditionalValidations(),
 ).CustomOperation(
@@ -100,10 +101,14 @@ var rolesDef = g.NewInterface(
 	"https://docs.snowflake.com/en/sql-reference/sql/revoke-role",
 	g.NewQueryStruct("RevokeRole").
 		Revoke().
+		OptionalSQL("GRANT OPTION FOR").
 		SQL("ROLE").
 		Name().
 		QueryStructField("Revoke", revokeRoleFrom(), g.KeywordOptions().SQL("FROM").Required()).
-		WithValidation(g.ValidIdentifier, "name"),
+		OptionalSQL("RESTRICT").
+		OptionalSQL("CASCADE").
+		WithValidation(g.ValidIdentifier, "name").
+		WithValidation(g.ConflictingFields, "Restrict", "Cascade"),
 ).WithCustomInterfaceMethod(
 	"RevokeSafely", "",
 	[]*g.MethodParameter{g.NewMethodParameter("request", "*RevokeRoleRequest")},

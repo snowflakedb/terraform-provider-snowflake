@@ -136,6 +136,15 @@ func init() {
 				opts.Grant.Role = &grantedRoleId
 			},
 			`GRANT ROLE %s TO ROLE %s`, id.FullyQualifiedName(), grantedRoleId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Grant_toRole_withGrantOption",
+			func(opts *GrantRoleOptions) {
+				opts.Grant.User = nil
+				opts.Grant.Role = &grantedRoleId
+				opts.WithGrantOption = new(true)
+			},
+			`GRANT ROLE %s TO ROLE %s WITH GRANT OPTION`, id.FullyQualifiedName(), grantedRoleId.FullyQualifiedName(),
 		)
 
 	rolesTests.Revoke.
@@ -156,5 +165,32 @@ func init() {
 				opts.Revoke.Role = &grantedRoleId
 			},
 			`REVOKE ROLE %s FROM ROLE %s`, id.FullyQualifiedName(), grantedRoleId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Revoke_grantOptionFor",
+			func(opts *RevokeRoleOptions) {
+				opts.Revoke.User = nil
+				opts.Revoke.Role = &grantedRoleId
+				opts.GrantOptionFor = new(true)
+			},
+			`REVOKE GRANT OPTION FOR ROLE %s FROM ROLE %s`, id.FullyQualifiedName(), grantedRoleId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Revoke_restrict",
+			func(opts *RevokeRoleOptions) {
+				opts.Revoke.User = nil
+				opts.Revoke.Role = &grantedRoleId
+				opts.Restrict = new(true)
+			},
+			`REVOKE ROLE %s FROM ROLE %s RESTRICT`, id.FullyQualifiedName(), grantedRoleId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Revoke_cascade",
+			func(opts *RevokeRoleOptions) {
+				opts.Revoke.User = nil
+				opts.Revoke.Role = &grantedRoleId
+				opts.Cascade = new(true)
+			},
+			`REVOKE ROLE %s FROM ROLE %s CASCADE`, id.FullyQualifiedName(), grantedRoleId.FullyQualifiedName(),
 		)
 }

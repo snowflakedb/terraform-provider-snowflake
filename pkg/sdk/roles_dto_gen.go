@@ -44,8 +44,9 @@ type RolesInClassRequest struct {
 }
 
 type GrantRoleRequest struct {
-	name  AccountObjectIdentifier // required
-	Grant GrantRoleToRequest      // required
+	name            AccountObjectIdentifier // required
+	Grant           GrantRoleToRequest      // required
+	WithGrantOption *bool
 }
 
 type GrantRoleToRequest struct {
@@ -54,8 +55,11 @@ type GrantRoleToRequest struct {
 }
 
 type RevokeRoleRequest struct {
-	name   AccountObjectIdentifier // required
-	Revoke RevokeRoleFromRequest   // required
+	GrantOptionFor *bool
+	name           AccountObjectIdentifier // required
+	Revoke         RevokeRoleFromRequest   // required
+	Restrict       *bool
+	Cascade        *bool
 }
 
 type RevokeRoleFromRequest struct {

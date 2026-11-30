@@ -34,3 +34,11 @@ func (opts *ShowDatabaseRoleOptions) additionalValidations() error {
 	}
 	return errors.Join(errs...)
 }
+
+// additionalValidations allows only one of RESTRICT and CASCADE.
+func (opts *RevokeDatabaseRoleOptions) additionalValidations() error {
+	if everyValueSet(opts.Restrict, opts.Cascade) {
+		return errOneOf("RevokeDatabaseRoleOptions", "Restrict", "Cascade")
+	}
+	return nil
+}

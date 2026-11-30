@@ -110,10 +110,11 @@ func (v *DatabaseRole) ObjectType() ObjectType {
 
 // GrantDatabaseRoleOptions is based on https://docs.snowflake.com/en/sql-reference/sql/grant-database-role.
 type GrantDatabaseRoleOptions struct {
-	grant        bool                     `ddl:"static" sql:"GRANT"`
-	databaseRole bool                     `ddl:"static" sql:"DATABASE ROLE"`
-	name         DatabaseObjectIdentifier `ddl:"identifier"`
-	To           DatabaseRoleKindOfRole   `ddl:"keyword" sql:"TO"`
+	grant           bool                     `ddl:"static" sql:"GRANT"`
+	databaseRole    bool                     `ddl:"static" sql:"DATABASE ROLE"`
+	name            DatabaseObjectIdentifier `ddl:"identifier"`
+	To              DatabaseRoleKindOfRole   `ddl:"keyword" sql:"TO"`
+	WithGrantOption *bool                    `ddl:"keyword" sql:"WITH GRANT OPTION"`
 }
 
 type DatabaseRoleKindOfRole struct {
@@ -123,10 +124,13 @@ type DatabaseRoleKindOfRole struct {
 
 // RevokeDatabaseRoleOptions is based on https://docs.snowflake.com/en/sql-reference/sql/revoke-database-role.
 type RevokeDatabaseRoleOptions struct {
-	revoke       bool                     `ddl:"static" sql:"REVOKE"`
-	databaseRole bool                     `ddl:"static" sql:"DATABASE ROLE"`
-	name         DatabaseObjectIdentifier `ddl:"identifier"`
-	From         DatabaseRoleKindOfRole   `ddl:"keyword" sql:"FROM"`
+	revoke         bool                     `ddl:"static" sql:"REVOKE"`
+	GrantOptionFor *bool                    `ddl:"keyword" sql:"GRANT OPTION FOR"`
+	databaseRole   bool                     `ddl:"static" sql:"DATABASE ROLE"`
+	name           DatabaseObjectIdentifier `ddl:"identifier"`
+	From           DatabaseRoleKindOfRole   `ddl:"keyword" sql:"FROM"`
+	Restrict       *bool                    `ddl:"keyword" sql:"RESTRICT"`
+	Cascade        *bool                    `ddl:"keyword" sql:"CASCADE"`
 }
 
 // GrantToShareDatabaseRoleOptions is based on https://docs.snowflake.com/en/sql-reference/sql/grant-database-role-share.
