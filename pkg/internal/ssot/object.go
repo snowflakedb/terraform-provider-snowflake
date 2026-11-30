@@ -31,10 +31,10 @@ type Object struct {
 	DescribeDetailsName string
 	IdType              string
 	// PreviewFeature marks a preview resource. Generated Delete wraps DeleteContext with previewfeatures.<Name>Resource.
-	PreviewFeature       bool
-	IdentityNameForceNew bool
-	// IdentityHierarchyForceNew marks database and schema ForceNew in the identity schema.
-	IdentityHierarchyForceNew bool
+	PreviewFeature bool
+	// SupportsRenameTo says the object can be renamed, including a move to another database or schema.
+	// Without it, every identifier attribute is ForceNew.
+	SupportsRenameTo bool
 	// AdditionalIdentityNameDescription is appended to the generated name sentence.
 	AdditionalIdentityNameDescription string
 	// IdentityNamesCreatedBySnowflake are names of objects that Snowflake creates itself, such as the PUBLIC schema of a

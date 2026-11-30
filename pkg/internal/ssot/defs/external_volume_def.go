@@ -273,7 +273,6 @@ var ExternalVolumeObject = ssot.Object{
 	NamePlural:                          "ExternalVolumes",
 	DescribeFailRead:                    true,
 	IdType:                              "AccountObjectIdentifier",
-	IdentityNameForceNew:                true,
 	AttributesModification:              true,
 	AdditionalDescribeOutputDescription: "Because of Terraform limitations, the changes on storage_location field do not mark this field as computed.",
 	Generators: []ssot.GeneratorOption{

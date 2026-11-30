@@ -81,9 +81,10 @@ var (
 )
 
 var WarehouseAdaptive = ssot.Object{
-	Name:       "WarehouseAdaptive",
-	NamePlural: "Warehouses",
-	IdType:     "AccountObjectIdentifier",
+	Name:             "WarehouseAdaptive",
+	NamePlural:       "Warehouses",
+	IdType:           "AccountObjectIdentifier",
+	SupportsRenameTo: true,
 	Variant: &ssot.ObjectVariant{
 		Of:                       &Warehouse,
 		RequestObjectName:        "AdaptiveWarehouse",

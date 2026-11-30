@@ -406,10 +406,11 @@ var failoverGroupSuspend = ssot.Attribute{
 // The two parameter assertions select nothing while the object has no parameters.
 // SHOW stays here: SHOW FAILOVER GROUPS returns both roles. FailoverGroupSecondary holds the target-account CREATE and ALTER.
 var FailoverGroup = ssot.Object{
-	Name:           "FailoverGroup",
-	NamePlural:     "FailoverGroups",
-	IdType:         "AccountObjectIdentifier",
-	PreviewFeature: true,
+	Name:             "FailoverGroup",
+	NamePlural:       "FailoverGroups",
+	IdType:           "AccountObjectIdentifier",
+	SupportsRenameTo: true,
+	PreviewFeature:   true,
 	// RPO_ASSURANCE needs the schedule to be unset, and it enables Optimized Refresh itself.
 	Validations: []ssot.Validation{
 		ssot.Conflicting(FailoverGroupAttrs.ReplicationSchedule, FailoverGroupAttrs.RpoAssurance),
@@ -656,11 +657,10 @@ var FailoverGroup = ssot.Object{
 // CreateSecondaryReplicationGroup, with FailoverGroup appended to its types.
 // Unlike a replication group, a failover group can be promoted (ALTER ... PRIMARY).
 var FailoverGroupSecondary = ssot.Object{
-	Name:                 "FailoverGroupSecondary",
-	NamePlural:           "FailoverGroups",
-	IdType:               "AccountObjectIdentifier",
-	PreviewFeature:       true,
-	IdentityNameForceNew: true,
+	Name:           "FailoverGroupSecondary",
+	NamePlural:     "FailoverGroups",
+	IdType:         "AccountObjectIdentifier",
+	PreviewFeature: true,
 	Variant: &ssot.ObjectVariant{
 		Of:                          &FailoverGroup,
 		RequestObjectName:           "SecondaryFailoverGroup",
