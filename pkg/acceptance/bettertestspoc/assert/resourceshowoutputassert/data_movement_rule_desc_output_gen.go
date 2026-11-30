@@ -32,6 +32,21 @@ func ImportedDataMovementRuleDescribeOutput(t *testing.T, id string) *DataMoveme
 	return &dataMovementRuleAssert
 }
 
+func DataMovementRulesDatasourceDescribeOutput(t *testing.T, name string) *DataMovementRuleDescribeOutputAssert {
+	t.Helper()
+
+	return DataMovementRulesDatasourceDescribeOutputOnIdx(t, name, 0)
+}
+
+func DataMovementRulesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *DataMovementRuleDescribeOutputAssert {
+	t.Helper()
+
+	dataMovementRuleAssert := DataMovementRuleDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssert(name, "data_movement_rules", idx),
+	}
+	return &dataMovementRuleAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

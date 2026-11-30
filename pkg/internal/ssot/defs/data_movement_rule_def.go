@@ -69,12 +69,7 @@ var DataMovementRule = ssot.Object{
 	DescribeFailRead: true,
 	IdType:           "SchemaObjectIdentifier",
 	Generators: []ssot.GeneratorOption{
-		ssot.WithObjectParametersAssert(),
-		ssot.WithResourceParametersAssert(),
-		ssot.WithObjectAssert(
-			ssot.ObjectAssertShow(),
-			ssot.ObjectAssertDescribe(),
-		),
+		ssot.WithAllGenerators(),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkCreate(),
@@ -90,11 +85,6 @@ var DataMovementRule = ssot.Object{
 				ssot.SdkDescribeDoc("https://docs.snowflake.com/en/sql-reference/sql/desc-data-movement-rule"),
 			),
 		),
-		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
-		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseIdFromConfig(ssot.Generated()),
