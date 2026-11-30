@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 )
 
 // QuotaDetails aggregates the results of a quota's GET_* instance methods, as quotas have no DESCRIBE command.
@@ -319,6 +321,16 @@ func NewQuotaRemoveSharedResourceArgsRequestFromInstance(domain QuotaSharedResou
 		request.WithAiGateway(*NewQuotaRemoveSharedResourceArgsAiGatewayRequest(parsed.accountObjectId))
 	}
 	return request, nil
+}
+
+// NewQuotaIncludeUsersArgsRequestFromIds passes the users by name, as INCLUDE_USERS takes user names, not identifiers.
+func NewQuotaIncludeUsersArgsRequestFromIds(users ...AccountObjectIdentifier) *QuotaIncludeUsersArgsRequest {
+	return NewQuotaIncludeUsersArgsRequest(collections.Map(users, AccountObjectIdentifier.Name))
+}
+
+// NewQuotaExcludeUsersByUserRequestFromIds passes the users by name, as EXCLUDE_USERS('USER', ...) takes user names, not identifiers.
+func NewQuotaExcludeUsersByUserRequestFromIds(users ...AccountObjectIdentifier) *QuotaExcludeUsersByUserRequest {
+	return NewQuotaExcludeUsersByUserRequest(collections.Map(users, AccountObjectIdentifier.Name))
 }
 
 func NewQuotaSetAdminEmailsArgsRequestFromEmails(emails ...string) *QuotaSetAdminEmailsArgsRequest {

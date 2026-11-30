@@ -22,6 +22,9 @@ const (
 	// TestPostgresInstances gates Postgres instance tests. Each instance takes minutes to become READY,
 	// so these tests run in a dedicated pipeline instead of the account-level one.
 	TestPostgresInstances env = envPrefix + "TEST_POSTGRES_INSTANCES"
+	// TestQuotas gates quota tests. Every quota method is a stored procedure call that takes seconds,
+	// so these tests run in a dedicated pipeline instead of the integration one.
+	TestQuotas env = envPrefix + "TEST_QUOTAS"
 
 	AwsExternalBucketUrl   env = "TEST_SF_TF_AWS_EXTERNAL_BUCKET_URL"
 	AwsExternalKeyId       env = "TEST_SF_TF_AWS_EXTERNAL_KEY_ID"
