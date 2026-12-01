@@ -18,21 +18,11 @@ import (
 // Constructor
 // =============================================================================
 
-var (
-	catalogIntegrationOpenCatalogCreateExt        = TrackingCreateWrapper(resources.CatalogIntegrationOpenCatalog, CreateCatalogIntegrationOpenCatalog)
-	catalogIntegrationOpenCatalogReadExt          = TrackingReadWrapper(resources.CatalogIntegrationOpenCatalog, ReadCatalogIntegrationOpenCatalogFunc(true))
-	catalogIntegrationOpenCatalogUpdateExt        = TrackingUpdateWrapper(resources.CatalogIntegrationOpenCatalog, UpdateCatalogIntegrationOpenCatalog)
-	catalogIntegrationOpenCatalogDescriptionExt   = "Resource used to manage catalog integration objects for Apache Iceberg™ tables that integrate with Snowflake Open Catalog. For more information, check [catalog integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-open-catalog)."
-	catalogIntegrationOpenCatalogCustomizeDiffExt = TrackingCustomDiffWrapper(resources.CatalogIntegrationOpenCatalog, customdiff.All(
-		ComputedIfAnyAttributeChanged(catalogIntegrationOpenCatalogSchema, ShowOutputAttributeName, "enabled", "comment"),
-		ComputedIfAnyAttributeChanged(catalogIntegrationOpenCatalogSchema, DescribeOutputAttributeName, "enabled", "refresh_interval_seconds", "comment"),
-		RecreateWhenCatalogSourceChangedExternally(sdk.CatalogIntegrationCatalogSourceTypePolaris),
-	))
-)
-
-var catalogIntegrationOpenCatalogImporterExt = &schema.ResourceImporter{
-	StateContext: TrackingImportWrapper(resources.CatalogIntegrationOpenCatalog, ImportCatalogIntegrationOpenCatalog),
-}
+var catalogIntegrationOpenCatalogCustomizeDiffExt = TrackingCustomDiffWrapper(resources.CatalogIntegrationOpenCatalog, customdiff.All(
+	ComputedIfAnyAttributeChanged(catalogIntegrationOpenCatalogSchema, ShowOutputAttributeName, "enabled", "comment"),
+	ComputedIfAnyAttributeChanged(catalogIntegrationOpenCatalogSchema, DescribeOutputAttributeName, "enabled", "refresh_interval_seconds", "comment"),
+	RecreateWhenCatalogSourceChangedExternally(sdk.CatalogIntegrationCatalogSourceTypePolaris),
+))
 
 // =============================================================================
 // Request / mapping / Read-Update-Import helpers

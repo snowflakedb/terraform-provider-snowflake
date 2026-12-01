@@ -201,6 +201,7 @@ var CatalogIntegrationOpenCatalog = ssot.Object{
 		// DESCRIBE CATALOG INTEGRATION is shared by every catalog integration variant. The details are parsed in the SDK ext.
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("CATALOG INTEGRATION"), ssot.SdkDescribeDetails())),
 	},
+	ResourceDescription: "Resource used to manage catalog integration objects for Apache Iceberg™ tables that integrate with Snowflake Open Catalog. For more information, check [catalog integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-open-catalog).",
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
@@ -212,7 +213,7 @@ var CatalogIntegrationOpenCatalog = ssot.Object{
 		// SHOW has name, enabled, and comment only. catalog_source and catalog_namespace
 		// come from DESCRIBE, so SetConfigFields stays on the describe hook.
 		ssot.WithSetConfigFields(ssot.Omitted()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{
 		CatalogIntegrationOpenCatalogAttrs.Enabled,

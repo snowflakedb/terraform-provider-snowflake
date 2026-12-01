@@ -10,6 +10,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
@@ -24,13 +25,13 @@ import (
 func Alert() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      alertSchema,
-		Description: alertDescriptionExt,
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage alerts. For more information, check [alert documentation](https://docs.snowflake.com/en/sql-reference/sql/create-alert).",
 
-		CreateContext: alertCreateExt,
-		ReadContext:   alertReadExt,
-		UpdateContext: alertUpdateExt,
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.AlertResource), TrackingCreateWrapper(resources.Alert, CreateAlert)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.AlertResource), TrackingReadWrapper(resources.Alert, ReadAlertFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.AlertResource), TrackingUpdateWrapper(resources.Alert, UpdateAlert)),
 		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.AlertResource), TrackingDeleteWrapper(resources.Alert, DeleteAlert)),
-		Importer:      alertImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.Alert, ImportAlert)},
 
 		CustomizeDiff: alertCustomizeDiff,
 		Timeouts:      defaultTimeouts,

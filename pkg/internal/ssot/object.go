@@ -34,6 +34,9 @@ type Object struct {
 	// PreviewFeature marks a preview resource. Generated Delete, and with WithConstructor(Generated()) the Create, Read and Update contexts,
 	// wrap their context with previewfeatures.<Name>Resource, and the generated description starts with the preview mark.
 	PreviewFeature bool
+	// ResourceDescription replaces the generated resource description. The generated one links the CREATE page. With a
+	// PreviewFeature the preview mark still comes first. It is used only with WithConstructor(Generated()).
+	ResourceDescription string
 	// SupportsRenameTo says the object can be renamed, including a move to another database or schema.
 	// Without it, every identifier attribute is ForceNew.
 	SupportsRenameTo bool

@@ -160,7 +160,7 @@ var Share = ssot.Object{
 		ssot.WithBeforeAlter(ssot.ExtCall()),
 		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithShowByIdInSdk(ssot.Generated()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithIdentitySchema(ssot.Generated()),
 		ssot.WithDescribeOutputSchema(ssot.Generated()),
 		// Describe is best-effort and its output is a list of rows, so the ext sets it.

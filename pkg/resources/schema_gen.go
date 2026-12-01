@@ -23,13 +23,13 @@ import (
 func Schema() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      schemaSchema,
-		Description: schemaDescriptionExt,
+		Description: "Resource used to manage schemas. For more information, check [schema documentation](https://docs.snowflake.com/en/sql-reference/sql/create-schema).",
 
-		CreateContext: schemaCreateExt,
-		ReadContext:   schemaReadExt,
-		UpdateContext: schemaUpdateExt,
+		CreateContext: TrackingCreateWrapper(resources.Schema, CreateSchema),
+		ReadContext:   TrackingReadWrapper(resources.Schema, ReadSchemaFunc(true)),
+		UpdateContext: TrackingUpdateWrapper(resources.Schema, UpdateSchema),
 		DeleteContext: TrackingDeleteWrapper(resources.Schema, DeleteSchema),
-		Importer:      schemaImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.Schema, ImportSchema)},
 
 		CustomizeDiff: schemaCustomizeDiffExt,
 		Timeouts:      defaultTimeouts,

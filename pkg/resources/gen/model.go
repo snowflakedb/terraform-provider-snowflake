@@ -24,6 +24,7 @@ type ResourceModel struct {
 	IdType                              string
 	PreviewFeature                      bool
 	CreateDoc                           string
+	ResourceDescription                 string
 	SupportsRenameTo                    bool
 	AdditionalIdentityNameDescription   string
 	ShowColumns                         []ssot.Column
@@ -289,6 +290,7 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 		IdType:                              input.IdType,
 		PreviewFeature:                      input.PreviewFeature,
 		CreateDoc:                           input.CreateDocURL(),
+		ResourceDescription:                 input.ResourceDescription,
 		SupportsRenameTo:                    input.SupportsRenameTo,
 		AdditionalIdentityNameDescription:   input.AdditionalIdentityNameDescription,
 		ShowColumns:                         input.Object.OutputColumns(ssot.ShowOutput),
