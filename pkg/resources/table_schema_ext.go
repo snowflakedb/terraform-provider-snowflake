@@ -42,10 +42,6 @@ func tableAttributesModificationExt(s map[string]*schema.Schema) map[string]*sch
 	identity["step_num"].Default = 1
 	identity["order"].DiffSuppressFunc = SuppressBooleanStringDefaultAgainstKnownValue
 
-	s["primary_key"].Deprecated = "Use primary_key_constraint instead"
-	s["primary_key"].ConflictsWith = []string{tablePrimaryKeyConstraintKey}
-	s[tablePrimaryKeyConstraintKey].ConflictsWith = []string{"primary_key"}
-
 	// Identifier validation is not generated for nested-block fields (identifierSchemaType skips InBlock).
 	for _, key := range []string{"row_access_policy", "aggregation_policy", "join_policy"} {
 		s[key].Elem.(*schema.Resource).Schema["policy_name"].ValidateDiagFunc = IsValidIdentifier[sdk.SchemaObjectIdentifier]()

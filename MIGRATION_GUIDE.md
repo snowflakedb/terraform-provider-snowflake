@@ -109,7 +109,7 @@ Reference: [#5382](https://github.com/snowflakedb/terraform-provider-snowflake/i
 
 [`snowflake_table_constraint`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table_constraint) now double-quotes `name` when it adds and drops the constraint. Earlier versions sent the name unquoted, so Snowflake stored it in uppercase: `name = "pk_orders"` created a constraint called `PK_ORDERS`. Now it creates `pk_orders`. Names with characters that need quoting, such as spaces or dashes, now work as well.
 
-The deprecated `primary_key.name` field of [`snowflake_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table) changed the same way. It is set only when `primary_key` changes after the table is created, and it is not read back from Snowflake, so existing primary keys are not affected.
+The `primary_key` field of [`snowflake_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table) is replaced by `primary_key_constraint`, whose `name` is case-sensitive as well. See [`primary_key` replaced by `primary_key_constraint`](#breaking-change-primary_key-replaced-by-primary_key_constraint).
 
 The resource does not read the constraint back from Snowflake, so the upgrade itself plans no changes. The difference shows up when the constraint is dropped, on destroy or replacement. For a constraint created with a lowercase or mixed-case `name`, the provider now drops the quoted name, which does not exist in Snowflake. The provider treats a missing constraint as already dropped, so it removes the resource from the state and leaves the uppercase constraint on the table. The name used for the drop comes from the resource ID, so changing `name` in the configuration does not help.
 
@@ -530,9 +530,31 @@ Changing a block does not recreate the table.
 
 Other constraint properties, such as `ENFORCED` or `DEFERRABLE`, are not supported, because Snowflake ignores them on standard tables. CHECK constraints are not supported.
 
-Snowflake makes the columns of a primary key `NOT NULL`, so set `not_null = true` on them to avoid a diff. `primary_key` and `primary_key_constraint` cannot be set together.
+Snowflake makes the columns of a primary key `NOT NULL`, so set `not_null = true` on them to avoid a diff.
 
 A constraint that is changed, dropped, or added outside of Terraform is detected, and the next apply restores the configuration. A table that has no block of a kind, for example no `unique_constraint`, leaves the constraints of that kind alone, so existing configurations plan no changes. Import reads all three kinds.
+
+#### *(breaking change)* `primary_key` replaced by `primary_key_constraint`
+
+The deprecated `primary_key` of [`snowflake_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table) is removed. Use `primary_key_constraint` instead:
+
+```terraform
+# before
+primary_key {
+  name = "PK_ORDERS"
+  keys = ["ID"]
+}
+
+# after
+primary_key_constraint {
+  name    = "PK_ORDERS"
+  columns = ["ID"]
+}
+```
+
+State is upgraded automatically: `name` stays, and `keys` becomes `columns`. `name` is case-sensitive now (see [Table constraint names are case-sensitive](#breaking-change-table-constraint-names-are-case-sensitive)).
+
+Earlier versions created the primary key only when `primary_key` changed after the table was created, so a table that was created with `primary_key` may have no primary key in Snowflake. In that case, the first plan after the upgrade adds it in place.
 
 ### *(breaking change)* `snowflake_failover_group` reworked
 

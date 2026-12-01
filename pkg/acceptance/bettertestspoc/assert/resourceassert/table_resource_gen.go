@@ -121,8 +121,6 @@ func (t *TableResourceAssert) HasMaxDataExtensionTimeInDays(expected int) *Table
 	return t
 }
 
-// typed assert for "primary_key" (type: List) is not currently supported
-
 // typed assert for "primary_key_constraint" (type: List) is not currently supported
 
 // typed assert for "row_access_policy" (type: List) is not currently supported
@@ -343,11 +341,6 @@ func (t *TableResourceAssert) HasJoinPolicyEmpty() *TableResourceAssert {
 
 func (t *TableResourceAssert) HasMaxDataExtensionTimeInDaysEmpty() *TableResourceAssert {
 	t.ValueSet("max_data_extension_time_in_days", "")
-	return t
-}
-
-func (t *TableResourceAssert) HasPrimaryKeyEmpty() *TableResourceAssert {
-	t.ValueSet("primary_key.#", "0")
 	return t
 }
 

@@ -158,9 +158,6 @@ func tableAfterAlterExt(ctx context.Context, d *schema.ResourceData, meta any, i
 	if diags := runTableConstraintActions(ctx, client, id, constraintsAfter); diags != nil {
 		return diags
 	}
-	if diags := tableAfterAlterPrimaryKeyExt(ctx, d, meta, id); diags != nil {
-		return diags
-	}
 	if d.HasChange("row_access_policy") {
 		addReq, dropReq, err := rowAccessPolicyUpdateRequests(d)
 		if err != nil {
@@ -392,41 +389,6 @@ func tableAfterAlterColumnsExt(ctx context.Context, d *schema.ResourceData, meta
 			if err := client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).WithColumnAction(*columnAction)); err != nil {
 				return diag.FromErr(fmt.Errorf("error altering column projection policy on table %v: %w", id.FullyQualifiedName(), err))
 			}
-		}
-	}
-	return nil
-}
-
-func tableAfterAlterPrimaryKeyExt(ctx context.Context, d *schema.ResourceData, meta any, id sdk.SchemaObjectIdentifier) diag.Diagnostics {
-	if !d.HasChange("primary_key") {
-		return nil
-	}
-	client := meta.(*provider.Context).Client
-	o, n := d.GetChange("primary_key")
-	newKey := getPrimaryKey(n)
-	oldKey := getPrimaryKey(o)
-
-	if len(oldKey.keys) > 0 || len(newKey.keys) == 0 {
-		// drop our pk if there was an old primary key, or pk has been removed
-		err := client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).WithConstraintAction(
-			*sdk.NewTableConstraintActionRequest().
-				WithDrop(*sdk.NewTableConstraintDropActionRequest().WithPrimaryKey(true)),
-		))
-		if err != nil {
-			return diag.FromErr(fmt.Errorf("error dropping primary key on table %v: %w", id.FullyQualifiedName(), err))
-		}
-	}
-
-	if len(newKey.keys) > 0 {
-		primaryKey := sdk.NewTableOutOfLineUniquePKRequest().WithPrimaryKey(true).WithColumns(toColumns(newKey.keys))
-		if newKey.name != "" {
-			primaryKey.WithName(newKey.name)
-		}
-		err := client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).WithConstraintAction(
-			*sdk.NewTableConstraintActionRequest().WithAdd(*sdk.NewTableOutOfLineConstraintRequest().WithUniquePK(*primaryKey)),
-		))
-		if err != nil {
-			return diag.FromErr(fmt.Errorf("error adding primary key on table %v: %w", id.FullyQualifiedName(), err))
 		}
 	}
 	return nil
@@ -769,23 +731,6 @@ func getTableColumnRequests(from any) ([]sdk.TableColumnRequest, error) {
 		to[i] = *cReq
 	}
 	return to, nil
-}
-
-type primarykey struct {
-	name string
-	keys []string
-}
-
-func getPrimaryKey(from any) (to primarykey) {
-	pk := from.([]any)
-	to = primarykey{}
-	if len(pk) > 0 {
-		pkDetails := pk[0].(map[string]any)
-		to.name = pkDetails["name"].(string)
-		to.keys = expandStringList(pkDetails["keys"].([]any))
-		return to
-	}
-	return to
 }
 
 // virtualColumnExpressionSql wraps the expression in the parentheses AS requires. The SDK does not add them.
