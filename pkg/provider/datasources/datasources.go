@@ -19,6 +19,7 @@ const (
 	CortexSearchServices           datasource = "snowflake_cortex_search_services"
 	CurrentAccount                 datasource = "snowflake_current_account"
 	CurrentRole                    datasource = "snowflake_current_role"
+	DataMovementPolicies           datasource = "snowflake_data_movement_policies"
 	Database                       datasource = "snowflake_database"
 	DatabaseRole                   datasource = "snowflake_database_role"
 	DatabaseRoles                  datasource = "snowflake_database_roles"
