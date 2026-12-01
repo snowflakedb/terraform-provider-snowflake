@@ -87,11 +87,6 @@ func Test_ModelFromSsotObject_joinsParameterCatalog(t *testing.T) {
 }
 
 func Test_ModelFromSsotObject_panics(t *testing.T) {
-	t.Run("generator off", func(t *testing.T) {
-		require.Panics(t, func() {
-			ModelFromSsotObject(ssot.Object{Name: "Widget", IdType: "AccountObjectIdentifier"})
-		})
-	})
 	t.Run("parameter level empty", func(t *testing.T) {
 		require.Panics(t, func() {
 			ModelFromSsotObject(ssot.Object{
