@@ -59,14 +59,14 @@ var DataMovementPolicyAttrs = struct {
 		Type:          ssot.AttrSet,
 		Description:   "Specifies the fully qualified names of the data movement rules that block a data movement operation when the operation matches a rule.",
 		Elem:          &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "SchemaObjectIdentifier"},
-		UpdateMapping: ssot.SetValueUpdate("toDataMovementPolicyRule"),
+		UpdateMapping: ssot.SetValueUpdate("toDataMovementPolicyEnforceRules"),
 	},
 	AlertRules: ssot.Attribute{
 		Name:          "alert_rules",
 		Type:          ssot.AttrSet,
 		Description:   "Specifies the fully qualified names of the data movement rules that allow a data movement operation and generate an alert when the operation matches a rule.",
 		Elem:          &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "SchemaObjectIdentifier"},
-		UpdateMapping: ssot.SetValueUpdate("toDataMovementPolicyRule"),
+		UpdateMapping: ssot.SetValueUpdate("toDataMovementPolicyAlertRules"),
 	},
 	Comment: ssot.Attribute{
 		Name:        "comment",
@@ -118,17 +118,29 @@ var (
 )
 
 var DataMovementPolicy = ssot.Object{
-	Name:             "DataMovementPolicy",
-	NamePlural:       "DataMovementPolicies",
-	DescribeFailRead: true,
-	IdType:           "SchemaObjectIdentifier",
-	SupportsRenameTo: true,
+	Name:                "DataMovementPolicy",
+	NamePlural:          "DataMovementPolicies",
+	DescribeFailRead:    true,
+	IdType:              "SchemaObjectIdentifier",
+	SupportsRenameTo:    true,
+	ResourceDescription: "Resource used to manage data movement policies. For more information, check [data movement policy documentation](https://docs.snowflake.com/en/user-guide/data-movement-policies).",
 	Generators: []ssot.GeneratorOption{
 		ssot.WithObjectParametersAssert(),
 		ssot.WithResourceParametersAssert(),
 		ssot.WithObjectAssert(
 			ssot.ObjectAssertShow(),
 			ssot.ObjectAssertDescribe(),
+		),
+		ssot.WithSchema(
+			ssot.SchemaShow(),
+			ssot.SchemaDescribe(),
+		),
+		ssot.WithResource(),
+		ssot.WithModel(),
+		ssot.WithResourceAssert(),
+		ssot.WithShowOutputAssert(
+			ssot.ShowOutputShow(),
+			ssot.ShowOutputDescribe(),
 		),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
@@ -147,6 +159,28 @@ var DataMovementPolicy = ssot.Object{
 				ssot.SdkDescribeDetails(ssot.SdkDescribeDetailsMethod()),
 			),
 		),
+	},
+	// DESCRIBE is a property list, so Read calls DescribeDetails in the ext. The rule lists are kept from config, because
+	// DESCRIBE returns rule names without database and schema. The describe output ext compares the names to detect drift.
+	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithParseIdFromConfig(ssot.Generated()),
+		ssot.WithParseId(ssot.Generated()),
+		ssot.WithNewCreateRequest(ssot.Generated()),
+		ssot.WithApplyCreateOptionals(ssot.Generated()),
+		ssot.WithCreateInSdk(ssot.Generated()),
+		ssot.WithShowByIdInSdk(ssot.Generated()),
+		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
+		ssot.WithDescribeInSdk(ssot.ExtCall()),
+		ssot.WithConstructor(ssot.Generated()),
+		ssot.WithSetConfigFields(ssot.Generated()),
+		ssot.WithSetDescribeOutput(ssot.ExtCall()),
+		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
+		ssot.WithHierarchyRename(ssot.Generated()),
+		ssot.WithApplySetUnset(ssot.Generated()),
+		ssot.WithAlterSetInSdk(ssot.Generated()),
+		ssot.WithAlterUnsetInSdk(ssot.Generated()),
+		ssot.WithHandleExternalChanges(ssot.Omitted()),
+		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{
 		DataMovementPolicyAttrs.EnforceRules,
