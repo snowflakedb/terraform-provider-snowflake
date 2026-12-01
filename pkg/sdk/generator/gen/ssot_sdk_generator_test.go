@@ -225,16 +225,13 @@ func Test_DescribeOperationFromObject_plainShowVariants(t *testing.T) {
 		CustomParser:   "ParseAccountObjectIdentifierExcludingExplicitNullString",
 	}
 	main := ssot.Object{
-		Name:       "Widget",
-		NamePlural: "Widgets",
-		IdType:     "AccountObjectIdentifier",
-		Describe:   ssot.OutputSpec{Columns: []*ssot.Attribute{&name}},
-		Show:       ssot.OutputSpec{Columns: []*ssot.Attribute{&name, &running}},
-		BaseVariant: &ssot.BaseVariant{
-			ShowPlainName: "WidgetRegular",
-			ShowGeneric:   ssot.OutputSpec{Columns: []*ssot.Attribute{&name, &running, &monitor}},
-		},
-		Generators: []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkDescribe())},
+		Name:        "Widget",
+		NamePlural:  "Widgets",
+		IdType:      "AccountObjectIdentifier",
+		Describe:    ssot.OutputSpec{Columns: []*ssot.Attribute{&name}},
+		Show:        ssot.OutputSpec{Columns: []*ssot.Attribute{&name, &running}},
+		BaseVariant: &ssot.BaseVariant{ShowPlainName: "WidgetRegular"},
+		Generators:  []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkDescribe())},
 	}
 	adaptive := ssot.Object{
 		Name:    "WidgetAdaptive",

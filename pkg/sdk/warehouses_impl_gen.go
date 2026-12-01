@@ -358,11 +358,6 @@ func (r warehousesRow) convert() (*Warehouse, error) {
 		UpdatedOn:  r.UpdatedOn,
 		Owner:      r.Owner,
 		Comment:    r.Comment,
-		Actives:    r.Actives,
-		Pendings:   r.Pendings,
-		Failed:     r.Failed,
-		Suspended:  r.Suspended,
-		Uuid:       r.Uuid,
 	}
 	mapNullStringWithMapping(&result.Size, r.Size, ToWarehouseSize)
 	mapNullInt(&result.MinClusterCount, r.MinClusterCount)

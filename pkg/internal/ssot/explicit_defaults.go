@@ -144,8 +144,8 @@ func (obj Object) explicitDefaultRoots() []*Attribute {
 	)
 }
 
-func present(attrs []*Attribute) []*Attribute {
-	return collections.Filter(attrs, func(attr *Attribute) bool { return attr != nil })
+func present[T any](items []*T) []*T {
+	return collections.Filter(items, func(item *T) bool { return item != nil })
 }
 
 func customOperationAttributes(ops []CustomOperationSpec) []*Attribute {

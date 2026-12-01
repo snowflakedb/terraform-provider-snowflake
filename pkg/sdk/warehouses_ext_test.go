@@ -611,7 +611,6 @@ func TestWarehouseShowProjections(t *testing.T) {
 		OwnerRoleType:            "ROLE",
 		MaxQueryPerformanceLevel: &level,
 		Tables:                   tables,
-		Actives:                  "should-not-project",
 	}
 
 	regular := w.AsRegular()
