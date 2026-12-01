@@ -568,6 +568,8 @@ func TestAcc_Database_ComputedValues(t *testing.T) {
 		"user_task_minimum_trigger_interval_in_seconds": config.IntegerVariable(120),
 		"quoted_identifiers_ignore_case":                config.BoolVariable(true),
 		"enable_console_output":                         config.BoolVariable(true),
+		"metric_level":                                  config.StringVariable(string(sdk.MetricLevelAll)),
+		"service_caller_token_validity_secs":            config.IntegerVariable(1800),
 	}
 
 	resource.Test(t, resource.TestCase{
@@ -733,6 +735,8 @@ func TestAcc_Database_Update(t *testing.T) {
 		"user_task_minimum_trigger_interval_in_seconds": config.IntegerVariable(120),
 		"quoted_identifiers_ignore_case":                config.BoolVariable(true),
 		"enable_console_output":                         config.BoolVariable(true),
+		"metric_level":                                  config.StringVariable(string(sdk.MetricLevelAll)),
+		"service_caller_token_validity_secs":            config.IntegerVariable(1800),
 	}
 
 	resource.Test(t, resource.TestCase{
