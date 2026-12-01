@@ -26,14 +26,14 @@ type ResourceModel struct {
 	CreateDoc                           string
 	SupportsRenameTo                    bool
 	AdditionalIdentityNameDescription   string
-	ShowColumns                         []*ssot.Attribute
-	DescribeColumns                     []*ssot.Attribute
+	ShowColumns                         []ssot.Column
+	DescribeColumns                     []ssot.Column
 	SdkCreateRequestObjectName          string
 	VariantOf                           *ssot.Object
 	Attributes                          []ResourceAttribute
 	// ComputedAttributes are the SHOW-sourced computed-only schema fields. ComputedColumns are their SHOW columns.
 	ComputedAttributes []ResourceAttribute
-	ComputedColumns    []*ssot.Attribute
+	ComputedColumns    []ssot.Column
 	// ShowSchemaOwner is the object whose generated SHOW schema and mapper this resource uses. A variant that reuses its base uses the base.
 	ShowSchemaOwner          string
 	AttributesModification   bool
@@ -291,8 +291,8 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 		CreateDoc:                           input.CreateDocURL(),
 		SupportsRenameTo:                    input.SupportsRenameTo,
 		AdditionalIdentityNameDescription:   input.AdditionalIdentityNameDescription,
-		ShowColumns:                         input.Show.Columns,
-		DescribeColumns:                     input.Describe.Columns,
+		ShowColumns:                         input.Object.OutputColumns(ssot.ShowOutput),
+		DescribeColumns:                     input.Object.OutputColumns(ssot.DescribeOutput),
 		SdkCreateRequestObjectName:          input.RequestObjectName(),
 		VariantOf:                           input.VariantBase(),
 		Attributes:                          attributes,
@@ -366,4 +366,15 @@ func suspendForAlterModel(obj ssot.Object) *SuspendForAlterModel {
 		model.Enabled = obj.SuspendForAlter.Enabled.Name
 	}
 	return model
+}
+
+// findColumn is the column with the attribute name. A resource attribute and its SHOW or DESCRIBE column are one
+// attribute, so they share Name.
+func findColumn(columns []ssot.Column, name string) (ssot.Column, bool) {
+	for _, column := range columns {
+		if column.Attr.Name == name {
+			return column, true
+		}
+	}
+	return ssot.Column{}, false
 }

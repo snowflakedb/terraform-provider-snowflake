@@ -384,6 +384,17 @@ whether Update moves parents (`HierarchyRenameParents`), is a method on the gene
 `templates/sub_templates`. A file named `show_by_id_in_sdk.tmpl` is the template `showByIdInSdk`, and it needs no
 registration.
 
+#### Adapters
+
+An adapter turns ssot objects into the input of one generator. What several adapters would otherwise interpret on their
+own lives here once, so an adapter keeps only the translation into its generator:
+
+- [output_columns.go](output_columns.go) - `Object.OutputColumns` gives each SHOW or DESCRIBE column as a `Column`, with
+  its view (`ForShow` or `ForDescribe`), `genhelpers.Field`, Go field name, and output key.
+- `Attribute.Storage` ([storage_kind.go](storage_kind.go)) - how Terraform holds an attribute.
+
+Add a helper here when a second adapter needs it. Until then it stays in the adapter.
+
 `Generators` is per-object enablement, not an implicit `All()` feed. Each generator is one entry. SHOW and DESCRIBE are
 settings of that entry. `WithSchema()`, `WithSdk()`, `WithShowOutputAssert()`, and `WithObjectAssert()` with no settings
 enable nothing.

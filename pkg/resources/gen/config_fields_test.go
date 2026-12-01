@@ -74,14 +74,14 @@ func Test_configFieldSets(t *testing.T) {
 func Test_configFieldCode(t *testing.T) {
 	obj := ssot.Object{Name: "Pool"}
 	autoResume := ssot.Attribute{Name: "auto_resume", Type: ssot.AttrBool}
-	require.Equal(t, "booleanStringFromBool(obj.AutoResume)", configFieldCode(obj, autoResume))
+	require.Equal(t, "booleanStringFromBool(obj.AutoResume)", configFieldCode(obj, ssot.Column{Attr: &autoResume, Kind: ssot.ShowOutput}))
 	autoResume.OptionalInShow = true
-	require.Equal(t, "obj.AutoResume", configFieldCode(obj, autoResume))
+	require.Equal(t, "obj.AutoResume", configFieldCode(obj, ssot.Column{Attr: &autoResume, Kind: ssot.ShowOutput}))
 
 	monitor := ssot.Attribute{Name: "resource_monitor", Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier"}
-	require.Equal(t, "obj.ResourceMonitor.FullyQualifiedName()", configFieldCode(obj, monitor))
+	require.Equal(t, "obj.ResourceMonitor.FullyQualifiedName()", configFieldCode(obj, ssot.Column{Attr: &monitor, Kind: ssot.ShowOutput}))
 	monitor.OptionalInShow = true
-	require.Equal(t, "obj.ResourceMonitor", configFieldCode(obj, monitor))
+	require.Equal(t, "obj.ResourceMonitor", configFieldCode(obj, ssot.Column{Attr: &monitor, Kind: ssot.ShowOutput}))
 }
 
 func Test_setConfigFields_template(t *testing.T) {

@@ -112,11 +112,12 @@ func (m ResourceModel) identityFields() []ssot.ClassifiedField {
 // Nested columns are excluded. A column whose name is not a resource attribute is excluded, except for a read-only column
 // whose ShowName is one (a DESCRIBE-only column that reads the property of that attribute in another type).
 // The key is the resource attribute name, which is what ComputedIfAnyAttributeChanged watches.
-func (m ResourceModel) changedAttributeKeys(columns []*ssot.Attribute) []string {
+func (m ResourceModel) changedAttributeKeys(columns []ssot.Column) []string {
 	names := m.diffAttributeNames()
 	keys := make([]string, 0, len(columns))
-	for _, col := range columns {
-		if col == nil || (len(col.Children) > 0 && !col.SdkString) {
+	for _, column := range columns {
+		col := column.Attr
+		if len(col.Children) > 0 && !col.SdkString {
 			continue
 		}
 		// For now, the set/list fields have to be excluded.

@@ -3,7 +3,6 @@ package gen
 import (
 	"fmt"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 )
 
@@ -36,12 +35,6 @@ func (m ResourceModel) DescribeStateSets() []string {
 	if !m.Hooks.DescribeInSdk.Present || !m.DescribeFailRead {
 		panic(fmt.Sprintf("object %q: a generated SetDescribeOutput needs DescribeInSdk and DescribeFailRead, because it reads the details", m.Name))
 	}
-	inShow := make(map[string]struct{}, len(m.ShowColumns))
-	for _, col := range m.ShowColumns {
-		if col != nil {
-			inShow[col.Name] = struct{}{}
-		}
-	}
 	required := make(map[string]struct{}, len(m.Attributes))
 	for _, attr := range m.Attributes {
 		if attr.Required {
@@ -50,14 +43,12 @@ func (m ResourceModel) DescribeStateSets() []string {
 	}
 	identity := m.identityNames()
 	var sets []string
-	for _, col := range m.DescribeColumns {
-		if col == nil {
-			continue
-		}
+	for _, column := range m.DescribeColumns {
+		col := column.Attr
 		if _, ok := required[col.Name]; !ok {
 			continue
 		}
-		if _, skip := inShow[col.Name]; skip {
+		if _, inShow := findColumn(m.ShowColumns, col.Name); inShow {
 			continue
 		}
 		if _, skip := identity[col.Name]; skip || col.CreateOnly {
@@ -66,7 +57,7 @@ func (m ResourceModel) DescribeStateSets() []string {
 		if col.Type != ssot.AttrString || col.OptionalInShow || len(col.Children) > 0 {
 			panic(fmt.Sprintf("object %q: SetDescribeOutput is not generated for column %q: only a plain string is supported", m.Name, col.Name))
 		}
-		sets = append(sets, fmt.Sprintf("d.Set(%q, %sDetails.%s)", col.Name, m.Prefix(), genhelpers.SnakeCaseToCamel(col.EffectiveShowName())))
+		sets = append(sets, fmt.Sprintf("d.Set(%q, %sDetails.%s)", col.Name, m.Prefix(), column.GoName()))
 	}
 	return sets
 }

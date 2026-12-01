@@ -2,7 +2,6 @@ package gen
 
 import (
 	"fmt"
-	"slices"
 	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
@@ -11,14 +10,14 @@ import (
 // showComputedAttributes returns the computed attributes that are SHOW columns, in ComputedAttributes order.
 // Membership matches Name, like ConfigFieldSets: the SHOW column and the computed attribute are the same attribute reused.
 // One that is not a SHOW column (for example a DESCRIBE-only field) stays hand-written in the schema ext.
-func showComputedAttributes(obj ssot.Object) (attrs []ssot.Attribute, columns []*ssot.Attribute) {
+func showComputedAttributes(obj ssot.Object) (attrs []ssot.Attribute, columns []ssot.Column) {
 	for _, attr := range obj.ComputedAttributes {
-		idx := slices.IndexFunc(obj.Show.Columns, func(col *ssot.Attribute) bool { return col != nil && col.Name == attr.Name })
-		if idx < 0 {
+		col, ok := findColumn(obj.OutputColumns(ssot.ShowOutput), attr.Name)
+		if !ok {
 			continue
 		}
 		attrs = append(attrs, attr)
-		columns = append(columns, obj.Show.Columns[idx])
+		columns = append(columns, col)
 	}
 	return attrs, columns
 }
@@ -44,7 +43,7 @@ func computedResourceAttribute(objectName string, attr ssot.Attribute) ResourceA
 func (m ResourceModel) ComputedFieldSets() []ConfigFieldSet {
 	sets := make([]ConfigFieldSet, 0, len(m.ComputedColumns))
 	for _, col := range m.ComputedColumns {
-		sets = append(sets, ConfigFieldSet{Name: col.Name, Expr: configFieldCode(ssot.Object{Name: m.Name, IdType: m.IdType}, *col)})
+		sets = append(sets, ConfigFieldSet{Name: col.Attr.Name, Expr: configFieldCode(ssot.Object{Name: m.Name, IdType: m.IdType}, col)})
 	}
 	return sets
 }
