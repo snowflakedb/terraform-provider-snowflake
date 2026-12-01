@@ -396,7 +396,10 @@ own lives here once, so an adapter keeps only the translation into its generator
   appends the adapted entries to the legacy ones, and panics when an object is in both: remove the legacy one.
   `MergeSharedByName` puts the adapted entries in place of the legacy ones of the same name. Use it only for legacy
   definitions that another generator reads too.
-- `Attribute.Storage` ([storage_kind.go](storage_kind.go)) - how Terraform holds an attribute.
+- `Attribute.Storage` ([storage_kind.go](storage_kind.go)) and `Object.IsResource` - how Terraform holds an attribute,
+  and which objects the resource generators emit.
+- `defs.ResourceParameters` and `defs.ParameterAttributes` ([resource_parameters.go](defs/resource_parameters.go)) - the
+  catalog parameters that are resource attributes.
 
 Add a helper here when a second adapter needs it. Until then it stays in the adapter.
 
