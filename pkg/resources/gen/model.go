@@ -7,10 +7,11 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
+
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
-	ssotdefs "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
 )
 
 type ResourceModel struct {
@@ -150,8 +151,7 @@ func newAlterStatementsModel(obj ssot.Object) AlterStatementsModel {
 
 // parameterHooks returns the catalog parameters for the object's parameter level, in catalog order.
 func parameterHooks(obj ssot.Object) []ParameterHookModel {
-	parameters := ssot.FilterResourceParameters(ssotdefs.ParameterDefsForLevel(obj.ParameterLevel()), obj.ResourceParameters)
-	return collections.Map(parameters, newParameterHookModel)
+	return collections.Map(defs.ResourceParameters(obj), newParameterHookModel)
 }
 
 // resourceIdentityFields are the identifier fields of the resource. An object without an IdType is an account object.

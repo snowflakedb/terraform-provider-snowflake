@@ -41,7 +41,7 @@ func GetAllObjects() []ResourceObject {
 		log.Fatal("no object definitions registered")
 	}
 	fmt.Println("resource object definitions:")
-	objects := defs.SelectObjects(func(g ssot.Generators) bool { return g.Resource.Enabled }, selectsForResource)
+	objects := defs.SelectObjects(func(g ssot.Generators) bool { return g.Resource.Enabled }, ssot.Object.IsResource)
 	out := make([]ResourceObject, 0, len(objects))
 	for _, def := range objects {
 		fmt.Printf(" - %s\n", def.Name)
@@ -51,9 +51,4 @@ func GetAllObjects() []ResourceObject {
 		})
 	}
 	return out
-}
-
-// selectsForResource is the one filter of the resource generator: the object is a resource and has attributes.
-func selectsForResource(obj ssot.Object) bool {
-	return !obj.IsVariantBaseOnly() && len(obj.Attributes) > 0
 }

@@ -158,6 +158,12 @@ func (obj Object) IsVariantBaseOnly() bool {
 	return obj.BaseVariant != nil && obj.BaseVariant.NotResource
 }
 
+// IsResource reports an object that the resource generators emit: a Terraform resource of its own, not only the base of
+// its variants, with at least one attribute.
+func (obj Object) IsResource() bool {
+	return !obj.IsVariantBaseOnly() && len(obj.Attributes) > 0
+}
+
 // ShowGenericColumns is the union SHOW of a variant base, the one paired SHOW: Show.Columns, then the columns of each
 // ShowVariants entry whose SHOW name is not there yet, in ShowVariants order. The first column of a name wins.
 // It is nil when the object has no ShowVariants.
