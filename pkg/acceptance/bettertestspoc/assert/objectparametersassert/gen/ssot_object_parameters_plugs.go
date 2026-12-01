@@ -1,62 +1,34 @@
 package gen
 
 import (
-	"fmt"
-
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
 )
 
 // SnowflakeObjectParametersForAssertions returns the hand-written definitions merged with objects
-// opted in through WithObjectParametersAssert.
+// opted in through WithObjectParametersAssert. An object asserts every parameter of its catalog level.
 func SnowflakeObjectParametersForAssertions() []SnowflakeObjectParameters {
-	return parametersForAssertions(func(g ssot.Generators) bool {
-		return g.ObjectParametersAssert.Enabled
-	})
+	return parametersForAssertions(func(g ssot.Generators) bool { return g.ObjectParametersAssert.Enabled }, catalogParameters)
 }
 
 // SnowflakeResourceParametersForAssertions returns the hand-written definitions merged with objects
-// opted in through WithResourceParametersAssert.
+// opted in through WithResourceParametersAssert. A resource asserts its resource parameters only.
 func SnowflakeResourceParametersForAssertions() []SnowflakeObjectParameters {
-	return parametersForAssertions(func(g ssot.Generators) bool {
-		return g.ResourceParametersAssert.Enabled
-	})
+	return parametersForAssertions(func(g ssot.Generators) bool { return g.ResourceParametersAssert.Enabled }, defs.ResourceParameters)
 }
 
-func parametersForAssertions(enabled func(ssot.Generators) bool) []SnowflakeObjectParameters {
-	return mergeSnowflakeObjectParameters(GetAllSnowflakeObjectParameters(), ssotObjectParameters(enabled))
+// parametersForAssertions adapts the enabled objects that have parameters, and merges them with the hand-written
+// definitions. An enabled object without parameters is skipped, so the generators can be enabled for every object.
+// The object and the resource parameters assertions read the same hand-written definitions, so an object moved to ssot
+// for one of them may stay in them for the other.
+func parametersForAssertions(enabled func(ssot.Generators) bool, parameters func(ssot.Object) []ssot.ParameterDef) []SnowflakeObjectParameters {
+	objects := defs.SelectObjects(enabled, func(obj ssot.Object) bool { return len(parameters(obj)) > 0 })
+	adapted := collections.Map(objects, func(obj ssot.Object) SnowflakeObjectParameters { return objectParametersFromSsot(obj, parameters(obj)) })
+	return ssot.MergeSharedByName(GetAllSnowflakeObjectParameters(), adapted, SnowflakeObjectParameters.ObjectName, "snowflake object parameters assertion")
 }
 
-func ssotObjectParameters(enabled func(ssot.Generators) bool) []SnowflakeObjectParameters {
-	return collections.Map(defs.SelectObjects(enabled, selectsForParameters), func(obj ssot.Object) SnowflakeObjectParameters {
-		return objectParametersFromSsot(obj, true)
-	})
-}
-
-// selectsForParameters is the one filter of both parameter assertion generators: the catalog has entries at the object's
-// parameter level. An enabled object that fails it is skipped, so the generators can be enabled for every object.
-func selectsForParameters(obj ssot.Object) bool {
-	return len(defs.ParameterDefsForLevel(obj.ParameterLevel())) > 0
-}
-
-// mergeSnowflakeObjectParameters drops hand-written names that ssot emits, then appends the ssot definitions.
-// A repeated ssot name panics.
-func mergeSnowflakeObjectParameters(handWritten, ssotParameters []SnowflakeObjectParameters) []SnowflakeObjectParameters {
-	plugged := make(map[string]struct{}, len(ssotParameters))
-	for _, parameters := range ssotParameters {
-		name := parameters.ObjectName()
-		if _, dup := plugged[name]; dup {
-			panic(fmt.Sprintf("duplicate snowflake object parameters assertion object name %q", name))
-		}
-		plugged[name] = struct{}{}
-	}
-	merged := make([]SnowflakeObjectParameters, 0, len(handWritten)+len(ssotParameters))
-	for _, parameters := range handWritten {
-		if _, ok := plugged[parameters.ObjectName()]; ok {
-			continue
-		}
-		merged = append(merged, parameters)
-	}
-	return append(merged, ssotParameters...)
+// catalogParameters are the parameters of the object's catalog level.
+func catalogParameters(obj ssot.Object) []ssot.ParameterDef {
+	return defs.ParameterDefsForLevel(obj.ParameterLevel())
 }

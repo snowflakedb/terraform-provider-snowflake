@@ -50,11 +50,6 @@ func TablesDatasourceParametersOnIdx(t *testing.T, name string, idx int) *TableR
 // Parameter value checks //
 ////////////////////////////
 
-func (t *TableResourceParametersAssert) HasCatalog(expected string) *TableResourceParametersAssert {
-	t.ParameterValueSet(string(sdk.TableParameterCatalog), expected)
-	return t
-}
-
 func (t *TableResourceParametersAssert) HasDataRetentionTimeInDays(expected int) *TableResourceParametersAssert {
 	t.ParameterIntValueSet(string(sdk.TableParameterDataRetentionTimeInDays), expected)
 	return t
@@ -65,54 +60,14 @@ func (t *TableResourceParametersAssert) HasDefaultDdlCollation(expected string) 
 	return t
 }
 
-func (t *TableResourceParametersAssert) HasEnableConsoleOutput(expected bool) *TableResourceParametersAssert {
-	t.ParameterBoolValueSet(string(sdk.TableParameterEnableConsoleOutput), expected)
-	return t
-}
-
-func (t *TableResourceParametersAssert) HasExternalVolume(expected string) *TableResourceParametersAssert {
-	t.ParameterValueSet(string(sdk.TableParameterExternalVolume), expected)
-	return t
-}
-
-func (t *TableResourceParametersAssert) HasLogEventLevel(expected sdk.LogLevel) *TableResourceParametersAssert {
-	t.ParameterValueSet(string(sdk.TableParameterLogEventLevel), string(expected))
-	return t
-}
-
-func (t *TableResourceParametersAssert) HasLogLevel(expected sdk.LogLevel) *TableResourceParametersAssert {
-	t.ParameterValueSet(string(sdk.TableParameterLogLevel), string(expected))
-	return t
-}
-
 func (t *TableResourceParametersAssert) HasMaxDataExtensionTimeInDays(expected int) *TableResourceParametersAssert {
 	t.ParameterIntValueSet(string(sdk.TableParameterMaxDataExtensionTimeInDays), expected)
-	return t
-}
-
-func (t *TableResourceParametersAssert) HasQuotedIdentifiersIgnoreCase(expected bool) *TableResourceParametersAssert {
-	t.ParameterBoolValueSet(string(sdk.TableParameterQuotedIdentifiersIgnoreCase), expected)
-	return t
-}
-
-func (t *TableResourceParametersAssert) HasReplaceInvalidCharacters(expected bool) *TableResourceParametersAssert {
-	t.ParameterBoolValueSet(string(sdk.TableParameterReplaceInvalidCharacters), expected)
-	return t
-}
-
-func (t *TableResourceParametersAssert) HasStorageSerializationPolicy(expected sdk.StorageSerializationPolicy) *TableResourceParametersAssert {
-	t.ParameterValueSet(string(sdk.TableParameterStorageSerializationPolicy), string(expected))
 	return t
 }
 
 ////////////////////////////
 // Parameter level checks //
 ////////////////////////////
-
-func (t *TableResourceParametersAssert) HasCatalogLevel(expected sdk.ParameterType) *TableResourceParametersAssert {
-	t.ParameterLevelSet(string(sdk.TableParameterCatalog), expected)
-	return t
-}
 
 func (t *TableResourceParametersAssert) HasDataRetentionTimeInDaysLevel(expected sdk.ParameterType) *TableResourceParametersAssert {
 	t.ParameterLevelSet(string(sdk.TableParameterDataRetentionTimeInDays), expected)
@@ -124,42 +79,7 @@ func (t *TableResourceParametersAssert) HasDefaultDdlCollationLevel(expected sdk
 	return t
 }
 
-func (t *TableResourceParametersAssert) HasEnableConsoleOutputLevel(expected sdk.ParameterType) *TableResourceParametersAssert {
-	t.ParameterLevelSet(string(sdk.TableParameterEnableConsoleOutput), expected)
-	return t
-}
-
-func (t *TableResourceParametersAssert) HasExternalVolumeLevel(expected sdk.ParameterType) *TableResourceParametersAssert {
-	t.ParameterLevelSet(string(sdk.TableParameterExternalVolume), expected)
-	return t
-}
-
-func (t *TableResourceParametersAssert) HasLogEventLevelLevel(expected sdk.ParameterType) *TableResourceParametersAssert {
-	t.ParameterLevelSet(string(sdk.TableParameterLogEventLevel), expected)
-	return t
-}
-
-func (t *TableResourceParametersAssert) HasLogLevelLevel(expected sdk.ParameterType) *TableResourceParametersAssert {
-	t.ParameterLevelSet(string(sdk.TableParameterLogLevel), expected)
-	return t
-}
-
 func (t *TableResourceParametersAssert) HasMaxDataExtensionTimeInDaysLevel(expected sdk.ParameterType) *TableResourceParametersAssert {
 	t.ParameterLevelSet(string(sdk.TableParameterMaxDataExtensionTimeInDays), expected)
-	return t
-}
-
-func (t *TableResourceParametersAssert) HasQuotedIdentifiersIgnoreCaseLevel(expected sdk.ParameterType) *TableResourceParametersAssert {
-	t.ParameterLevelSet(string(sdk.TableParameterQuotedIdentifiersIgnoreCase), expected)
-	return t
-}
-
-func (t *TableResourceParametersAssert) HasReplaceInvalidCharactersLevel(expected sdk.ParameterType) *TableResourceParametersAssert {
-	t.ParameterLevelSet(string(sdk.TableParameterReplaceInvalidCharacters), expected)
-	return t
-}
-
-func (t *TableResourceParametersAssert) HasStorageSerializationPolicyLevel(expected sdk.ParameterType) *TableResourceParametersAssert {
-	t.ParameterLevelSet(string(sdk.TableParameterStorageSerializationPolicy), expected)
 	return t
 }
