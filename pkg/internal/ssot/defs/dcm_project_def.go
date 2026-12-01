@@ -108,6 +108,7 @@ var DcmProject = ssot.Object{
 		),
 		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
 		ssot.WithObjectParametersAssert(),
+		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
 	},
 	Attributes: []ssot.Attribute{
 		DcmProjectAttrs.Comment,
