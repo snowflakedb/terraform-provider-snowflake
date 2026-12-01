@@ -59,7 +59,7 @@ func (f CreateRequestFunc) CallArgs() string {
 // IdConfigFields are the config keys for a generated ParseIdFromConfig, in New<IdType> argument order.
 // Account objects use name. Database objects also use database. Schema objects also use schema.
 func (m ResourceModel) IdConfigFields() []string {
-	return collections.Map(ssot.IdentityFields(ssot.Object{Name: m.Name, IdType: m.IdType}), func(field ssot.ClassifiedField) string {
+	return collections.Map(m.Identity, func(field ssot.ClassifiedField) string {
 		return field.Name
 	})
 }
@@ -129,24 +129,22 @@ func (s createScope) key(name string) string {
 	return strconv.Quote(name)
 }
 
-func attachCreateMappings(objectName string, src []ssot.Attribute, dst []ResourceAttribute) {
-	if len(src) != len(dst) {
-		panic(fmt.Sprintf("object %q: %d source attributes and %d resource attributes", objectName, len(src), len(dst)))
-	}
+func attachCreateMappings(objectName string, pairs []attributePair) {
 	scope := createScope{stem: objectName}
-	for i := range src {
-		attachFieldCreate(scope, src[i], &dst[i])
+	for _, pair := range pairs {
+		attachFieldCreate(scope, pair)
 	}
 }
 
 // attachFieldCreate records how one field is created: a constructor argument, a helper call, or a parsed block.
 // The bool is false when the field has no create mapping. An object field is then left out, and a block holding it is not parsed.
-func attachFieldCreate(scope createScope, src ssot.Attribute, dst *ResourceAttribute) bool {
+func attachFieldCreate(scope createScope, pair attributePair) bool {
+	src, dst := pair.def, pair.out
 	if src.SkipCreate {
 		return false
 	}
 	if len(src.NestedFields()) > 0 && src.CreateMapping == nil && (src.Type == ssot.AttrList || src.Type == ssot.AttrObject) {
-		return attachBlockCreate(scope, src, dst)
+		return attachBlockCreate(scope, pair)
 	}
 	if arg, ok := constructorArg(scope, src, *dst); ok {
 		dst.CreateConstructorArg = arg
@@ -162,18 +160,15 @@ func attachFieldCreate(scope createScope, src ssot.Attribute, dst *ResourceAttri
 
 // attachBlockCreate parses an optional list block when every field in it has a create mapping.
 // Its request stem is the parent stem plus the block name, so the fields are mapped like the object's own.
-func attachBlockCreate(scope createScope, src ssot.Attribute, dst *ResourceAttribute) bool {
+func attachBlockCreate(scope createScope, pair attributePair) bool {
+	src, dst := pair.def, pair.out
 	if src.Required {
 		return false
 	}
-	fields := src.NestedFields()
-	if len(fields) != len(dst.Children) {
-		panic(fmt.Sprintf("object %q: attribute %q has %d nested attributes and %d resource attributes", scope.stem, src.Name, len(fields), len(dst.Children)))
-	}
 	blockScope := createScope{stem: scope.stem + genhelpers.SnakeCaseToCamel(src.Name), inBlock: true}
 	children := append([]ResourceAttribute(nil), dst.Children...)
-	for i := range fields {
-		if !attachFieldCreate(blockScope, fields[i], &children[i]) {
+	for _, child := range pairAttributes(src.NestedFields(), children) {
+		if !attachFieldCreate(blockScope, child) {
 			return false
 		}
 	}

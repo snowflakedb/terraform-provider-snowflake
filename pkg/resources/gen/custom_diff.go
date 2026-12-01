@@ -96,18 +96,6 @@ func (m ResourceModel) hookSymbol(base string, hook ssot.ResourceHook) string {
 	return name
 }
 
-func (m ResourceModel) identityFields() []ssot.ClassifiedField {
-	idType := m.IdType
-	if idType == "" {
-		idType = "AccountObjectIdentifier"
-	}
-	return ssot.IdentityFields(ssot.Object{
-		Name:             m.Name,
-		IdType:           idType,
-		SupportsRenameTo: m.SupportsRenameTo,
-	})
-}
-
 // changedAttributeKeys keeps show or describe columns that are top-level resource attributes.
 // Nested columns are excluded. A column whose name is not a resource attribute is excluded, except for a read-only column
 // whose ShowName is one (a DESCRIBE-only column that reads the property of that attribute in another type).
@@ -142,7 +130,7 @@ func (m ResourceModel) changedAttributeKeys(columns []ssot.Column) []string {
 // identifier attributes, plus attributes that are not nested blocks or sets or lists.
 func (m ResourceModel) diffAttributeNames() map[string]struct{} {
 	names := make(map[string]struct{}, len(m.Attributes)+3)
-	for _, field := range m.identityFields() {
+	for _, field := range m.Identity {
 		names[field.Name] = struct{}{}
 	}
 	for _, attr := range m.Attributes {
@@ -157,7 +145,7 @@ func (m ResourceModel) diffAttributeNames() map[string]struct{} {
 // fqnCustomDiffKeys is the identifier attributes that are not ForceNew, in IdentityFields order.
 func (m ResourceModel) fqnCustomDiffKeys() []string {
 	keys := make([]string, 0, 3)
-	for _, field := range m.identityFields() {
+	for _, field := range m.Identity {
 		if !field.ForceNew {
 			keys = append(keys, field.Name)
 		}
