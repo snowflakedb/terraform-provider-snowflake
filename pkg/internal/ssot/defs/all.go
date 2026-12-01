@@ -35,6 +35,7 @@ func All() []ssot.Object {
 		ProjectionPolicy,
 		JoinPolicy,
 		DataMovementRule,
+		DataMovementPolicy,
 		PostgresMirror,
 		Share,
 		ReplicationGroup,

@@ -81,6 +81,7 @@ type Client struct {
 	Pipes                        Pipes
 	PolicyReferences             PolicyReferences
 	ProjectionPolicies           ProjectionPolicies
+	DataMovementPolicies         DataMovementPolicies
 	PostgresInstances            PostgresInstances
 	PostgresMirrors              PostgresMirrors
 	Procedures                   Procedures
@@ -239,6 +240,7 @@ func (c *Client) initialize() {
 	c.Pipes = &pipes{client: c}
 	c.PolicyReferences = &policyReferences{client: c}
 	c.ProjectionPolicies = &projectionPolicies{client: c}
+	c.DataMovementPolicies = &dataMovementPolicies{client: c}
 	c.PostgresInstances = &postgresInstances{client: c}
 	c.PostgresMirrors = &postgresMirrors{client: c}
 	c.Procedures = &procedures{client: c}
