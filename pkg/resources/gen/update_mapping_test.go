@@ -447,3 +447,23 @@ func Test_WidgetApplySetUnset_variantUsesBaseAlter(t *testing.T) {
 	require.Contains(t, renderTemplate(t, "generatedAlterRequests", model), "set *sdk.WidgetSetRequest")
 	require.Contains(t, renderTemplate(t, "alterSetInSdk", model), "sdk.NewAlterWidgetRequest(id).WithSet(*setUnset.set)")
 }
+
+func Test_placeInAlter(t *testing.T) {
+	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
+	body := ssot.Attribute{Name: "body", Type: ssot.AttrString}
+	obj := ssot.Object{Name: "Widget", Alter: ssot.AlterSpec{Clauses: []ssot.AlterClause{
+		ssot.AlterSet(ssot.AlterGroup(ssot.MainAlterGroup, &comment), ssot.AlterGroup("Body", &body)),
+		ssot.AlterUnset(&comment),
+	}}}
+
+	require.Equal(t, alterPlacement{restricted: true, inSet: true, inUnset: true}, placeInAlter(obj, "comment"))
+	bodyPlacement := placeInAlter(obj, "body")
+	require.Equal(t, alterPlacement{restricted: true, inSet: true, setGroup: "Body"}, bodyPlacement)
+	require.True(t, bodyPlacement.setOnly())
+	require.False(t, placeInAlter(obj, "name").updated())
+
+	// Without SET and UNSET blocks, the ALTER is not described, and every attribute may be updated.
+	free := placeInAlter(ssot.Object{Name: "Widget"}, "comment")
+	require.True(t, free.updated())
+	require.False(t, free.setOnly())
+}

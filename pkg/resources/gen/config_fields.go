@@ -1,8 +1,6 @@
 package gen
 
 import (
-	"strings"
-
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 )
 
@@ -25,7 +23,7 @@ func (m ResourceModel) ConfigFieldSets() []ConfigFieldSet {
 	sets := make([]ConfigFieldSet, 0)
 	for _, attr := range m.Attributes {
 		col, ok := findColumn(m.ShowColumns, attr.Name)
-		if !ok || col.Attr.CreateOnly || len(attr.Children) > 0 || len(col.Attr.Children) > 0 || strings.Contains(attr.DiffSuppressExpr, "IgnoreAfterCreation") {
+		if !ok || attr.CreateOnly || len(attr.Children) > 0 || len(col.Attr.Children) > 0 {
 			continue
 		}
 		if _, skip := excluded[attr.Name]; skip {
