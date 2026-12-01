@@ -385,15 +385,17 @@ func resolveResourceAttribute(in ssot.Attribute, ctx resourceAttributeRuleContex
 
 func resourceAttributeBaseline(in ssot.Attribute, ctx resourceAttributeRuleContext) ResourceAttribute {
 	out := ResourceAttribute{
-		Name:      in.Name,
-		TfType:    tfTypeFor(in.Classify()),
-		SdkString: in.SdkString,
+		Name:       in.Name,
+		TfType:     tfTypeFor(in.Classify()),
+		Classified: in.Classify(),
+		SdkString:  in.SdkString,
 	}
 	if !ctx.AsCollectionElem {
 		out.Required = in.Required
 		out.Optional = !in.Required && !in.IsFixed()
 		out.Computed = in.IsFixed()
 		out.ForceNew = in.ForceNew
+		out.CreateOnly = in.CreateOnly
 		out.Sensitive = in.Sensitive
 		if in.Type == ssot.AttrList || in.Type == ssot.AttrSet {
 			out.MinItems = in.Min

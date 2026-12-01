@@ -104,7 +104,7 @@ func (m ResourceModel) identityNames() map[string]struct{} {
 }
 
 func scalarDriftCandidate(attr ssot.Attribute, identity map[string]struct{}) bool {
-	if attr.Required || attr.IsFixed() || attr.CreateOnly || attr.Readonly || attr.SqlOnly || attr.Name == "comment" {
+	if attr.Required || attr.IsFixed() || attr.CreateOnly || attr.Readonly || attr.SqlOnly || readFromShow(attr.Name) {
 		return false
 	}
 	if _, skip := identity[attr.Name]; skip {
@@ -137,7 +137,7 @@ func (m ResourceModel) includeExternalChange(column ssot.Column, identity map[st
 	if !ok || attr.Required || attr.Computed {
 		return false
 	}
-	if _, skip := identity[col.Name]; skip || col.Name == "comment" || col.CreateOnly {
+	if _, skip := identity[col.Name]; skip || readFromShow(col.Name) || col.CreateOnly {
 		return false
 	}
 	if describe && !col.ServerDefault {
@@ -171,14 +171,14 @@ func (m ResourceModel) outputValues(col *ssot.Attribute, resolved ResourceAttrib
 		return goField, goField
 	case ssot.AttrBool:
 		if col.OptionalInShow {
-			if resolved.TfType != SchemaTypeString {
+			if !resolved.Classified.IsBoolString() {
 				m.panicExternal(col.Name, "optional native bool is not generated")
 			}
 			val, str := local+"Val", local+"Str"
 			build.Prepare = append(build.Prepare, fmt.Sprintf("%s, %s := optionalBooleanStringOutputMapping(%s)", val, str, goField))
 			return val, str
 		}
-		if resolved.TfType == SchemaTypeString {
+		if resolved.Classified.IsBoolString() {
 			return goField, "booleanStringFromBool(" + goField + ")"
 		}
 		return goField, goField
@@ -187,7 +187,7 @@ func (m ResourceModel) outputValues(col *ssot.Attribute, resolved ResourceAttrib
 			return goField, goField
 		}
 		helper := "optionalIntOutputMapping"
-		if resolved.DefaultExpr == "IntDefault" {
+		if resolved.Classified.IntDefault {
 			helper = "optionalIntOutputMappingIntDefault"
 		}
 		build.Prepare = append(build.Prepare, fmt.Sprintf("%s := %s(%s)", local, helper, goField))
