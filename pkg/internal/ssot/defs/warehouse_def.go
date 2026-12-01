@@ -291,8 +291,6 @@ var Warehouse = ssot.Object{
 	IdType:           "AccountObjectIdentifier",
 	SupportsRenameTo: true,
 	Validations:      []ssot.Validation{ssot.Conflicting(WarehouseAttrs.ResourceConstraint, WarehouseAttrs.Generation)},
-	// ShowParametersDetails lists interactive parameters such as FALLBACK_WAREHOUSE.
-	ShowParametersDetailsAdditionalLevels: []ssot.ParameterLevel{ssot.ParameterLevelWarehouseInteractive},
 	CustomInterfaceMethods: []ssot.CustomInterfaceMethodSpec{
 		{
 			Name:    "ShowByIDExperimental",

@@ -14,7 +14,7 @@ import (
 // parametersForLevel is the catalog a Parameters entry spreads. Tests replace it with a short list.
 var parametersForLevel = ssotdefs.ParameterDefsForLevel
 
-// variantsOf is the catalog a variant CREATE reads. Tests replace it with a short list.
+// variantsOf is the catalog a variant CREATE and ShowParametersDetails read. Tests replace it with a short list.
 var variantsOf = ssotdefs.VariantsOf
 
 // ShowOperationFromObject adds SHOW and ShowByID from obj.SdkConfig.
@@ -548,14 +548,13 @@ func (i *Interface) ShowParametersFromObject(obj ssot.Object) *Interface {
 }
 
 // ShowParametersDetailsFromObject adds ShowParametersDetails and the typed details struct.
-// The fields are ParameterLevel() plus ShowParametersDetailsAdditionalLevels.
+// The fields are the ShowParametersLevels of the object and its variants.
 // ALTER SET and UNSET stay ParameterLevel(). The body is generated and calls ShowParameters.
 func (i *Interface) ShowParametersDetailsFromObject(obj ssot.Object) *Interface {
 	if !obj.SdkConfig().ShowParametersDetails {
 		panic(fmt.Sprintf("object %q is not enabled for SDK ShowParametersDetails generation", obj.Name))
 	}
-	levels := append([]ssot.ParameterLevel{obj.ParameterLevel()}, obj.ShowParametersDetailsAdditionalLevels...)
-	return i.ShowParametersDetails(parametersForLevels(levels)...)
+	return i.ShowParametersDetails(parametersForLevels(obj.ShowParametersLevels(variantsOf(obj)))...)
 }
 
 // SuspendIfStartedFromObject adds SuspendIfStarted, built from Object.SuspendForAlter.
