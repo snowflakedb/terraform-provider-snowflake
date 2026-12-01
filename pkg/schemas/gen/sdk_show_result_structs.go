@@ -3,6 +3,7 @@ package gen
 import (
 	"fmt"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
@@ -109,7 +110,6 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.StorageLifecyclePolicy{}},
 	{ObjectStruct: sdk.Streamlit{}},
 	{ObjectStruct: sdk.Stream{}},
-	{ObjectStruct: sdk.Table{}},
 	// ManualFields: FK-only scalars (zero-value for PK/UNIQUE; ext leaves them unset).
 	{ObjectStruct: sdk.TableConstraint{}, ManualFields: []string{"referenced_table", "delete_rule", "update_rule"}},
 	{ObjectStruct: sdk.Tag{}, TypeOverrides: map[string]schema.ValueType{"allowed_values": schema.TypeSet}},
@@ -329,34 +329,25 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 }
 
 func GetShowResultSchemaDetails() []ShowResultSchemaDetails {
-	ssotDetails := ssotShowResultSchemaDetails()
-	plugged := make(map[string]struct{}, len(ssotDetails))
-	for _, details := range ssotDetails {
-		plugged[details.Name] = struct{}{}
-	}
-	allDetails := make([]ShowResultSchemaDetails, 0, len(SdkShowResultStructs)+len(ssotDetails))
 	schemaNames := ssot.OutputSchemaKeyIndex(defs.All())
-	for _, d := range SdkShowResultStructs {
-		extracted := stampSchemaNames(genhelpers.ExtractStructDetails(d.ObjectStruct), schemaNames)
-		if _, ok := plugged[extracted.Name]; ok {
-			continue
-		}
-		allDetails = append(allDetails, ShowResultSchemaDetails{
+	reflected := collections.Map(SdkShowResultStructs, func(d ShowResultSchemaDef) ShowResultSchemaDetails {
+		return ShowResultSchemaDetails{
 			IsDescribe:      d.IsDescribe,
 			SkipFields:      d.SkipFields,
 			ManualFields:    d.ManualFields,
 			TypeOverrides:   d.TypeOverrides,
 			UsedAsListEntry: d.UsedAsListEntry,
-			StructDetails:   extracted,
-		})
-	}
-	allDetails = append(allDetails, ssotDetails...)
-	seen := make(map[string]struct{}, len(allDetails))
-	for _, details := range allDetails {
+			StructDetails:   stampSchemaNames(genhelpers.ExtractStructDetails(d.ObjectStruct), schemaNames),
+		}
+	})
+	all := ssot.MergeByName(reflected, ssotShowResultSchemaDetails(), func(d ShowResultSchemaDetails) string { return d.Name }, "SHOW/DESCRIBE schema")
+	// Unlike the assertions, the reflected schemas may not repeat a name either.
+	seen := make(map[string]struct{}, len(all))
+	for _, details := range all {
 		if _, dup := seen[details.Name]; dup {
 			panic(fmt.Sprintf("duplicate SHOW/DESCRIBE schema object name %q", details.Name))
 		}
 		seen[details.Name] = struct{}{}
 	}
-	return allDetails
+	return all
 }

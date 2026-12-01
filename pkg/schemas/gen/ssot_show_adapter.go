@@ -11,83 +11,59 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-func showResultSchemaDetailsFromSsot(obj ssot.Object, isDescribe bool) ShowResultSchemaDetails {
-	g := ssot.ObjectGenerators(obj.Generators...)
-	name := "sdk." + obj.Name
-	attrs := obj.ShowOutputAttributes()
-	manualAttrs := g.Schema.ShowManualFields
-	listAttrs := g.Schema.ShowListFields
-	if isDescribe {
-		name += "Details"
-		attrs = obj.DescribeOutputAttributes()
-		manualAttrs = g.Schema.DescribeManualFields
-		listAttrs = g.Schema.DescribeListFields
+// schemaManualAndListFields are the schema options of one output: the columns that keep a hand-written mapping, and the
+// set columns that stay TypeList.
+func schemaManualAndListFields(g ssot.SchemaGenerator, kind ssot.OutputKind) (manual, list []*ssot.Attribute) {
+	if kind == ssot.DescribeOutput {
+		return g.DescribeManualFields, g.DescribeListFields
 	}
-	fields := make([]genhelpers.Field, 0, len(attrs))
+	return g.ShowManualFields, g.ShowListFields
+}
+
+func showResultSchemaDetailsFromSsot(obj ssot.Object, kind ssot.OutputKind) ShowResultSchemaDetails {
+	manual, list := schemaManualAndListFields(ssot.ObjectGenerators(obj.Generators...).Schema, kind)
+	columns := obj.OutputColumns(kind)
+	fields := make([]genhelpers.Field, 0, len(columns))
 	var skip []string
 	var overrides map[string]schema.ValueType
-	keepList := make(map[*ssot.Attribute]struct{}, len(listAttrs))
-	for _, attr := range listAttrs {
-		keepList[attr] = struct{}{}
-	}
-	manualSet := make(map[*ssot.Attribute]struct{}, len(manualAttrs))
-	for _, attr := range manualAttrs {
-		manualSet[attr] = struct{}{}
-	}
-	for _, attr := range attrs {
-		if attr == nil {
-			kind := "SHOW"
-			if isDescribe {
-				kind = "DESCRIBE"
-			}
-			panic(fmt.Sprintf("object %q: nil %s column", obj.Name, kind))
-		}
-		view := attr.ForShow()
-		if isDescribe {
-			view = attr.ForDescribe()
-		}
-		fields = append(fields, ssot.ColumnField(obj, view))
-		if attr.SkipInSchema {
-			skip = append(skip, attr.EffectiveOutputSchemaKey())
+	for _, col := range columns {
+		fields = append(fields, col.Field(obj))
+		if col.Attr.SkipInSchema {
+			skip = append(skip, col.OutputKey())
+			continue
 		}
 		// The mapper sees only the SDK slice, so a set column needs an explicit override.
-		// Skipped, manual, and list-kept columns are left to the mapper.
-		_, keep := keepList[attr]
-		_, manualAttr := manualSet[attr]
-		if view.Type == ssot.AttrSet && !attr.SkipInSchema && !keep && !manualAttr {
+		// Manual and list-kept columns are left to the mapper.
+		if col.View().Type == ssot.AttrSet && !slices.Contains(list, col.Attr) && !slices.Contains(manual, col.Attr) {
 			if overrides == nil {
 				overrides = make(map[string]schema.ValueType)
 			}
-			overrides[attr.EffectiveOutputSchemaKey()] = schema.TypeSet
+			overrides[col.OutputKey()] = schema.TypeSet
 		}
 	}
-	var manual []string
-	if len(manualAttrs) > 0 {
-		manual = collections.Map(manualAttrs, (*ssot.Attribute).EffectiveOutputSchemaKey)
-	}
 	return ShowResultSchemaDetails{
-		IsDescribe:    isDescribe,
+		IsDescribe:    kind == ssot.DescribeOutput,
 		SkipFields:    skip,
-		ManualFields:  manual,
+		ManualFields:  outputKeys(manual),
 		TypeOverrides: overrides,
-		StructDetails: genhelpers.StructDetails{Name: name, Fields: fields},
+		StructDetails: genhelpers.StructDetails{Name: obj.OutputStruct(kind), Fields: fields},
 	}
 }
 
+// outputKeys are the show_output or describe_output keys of the columns of a schema option. Empty is nil.
+func outputKeys(columns []*ssot.Attribute) []string {
+	if len(columns) == 0 {
+		return nil
+	}
+	return collections.Map(columns, (*ssot.Attribute).EffectiveOutputSchemaKey)
+}
+
 // propertyRowSchemaDetailsFromSsot is the DescribeRows schema used as a list element.
-// The name is the plain DESCRIBE row, such as sdk.AuthenticationPolicyProperty.
+// The name is the plain DESCRIBE row, such as sdk.AuthenticationPolicyProperty. ValidateObject requires the rows.
 func propertyRowSchemaDetailsFromSsot(obj ssot.Object) ShowResultSchemaDetails {
-	attrs := obj.PairedDescribeColumns()
-	if len(attrs) == 0 {
-		panic(fmt.Sprintf("object %q: schema used as a list entry needs DESCRIBE rows", obj.Name))
-	}
-	fields := make([]genhelpers.Field, 0, len(attrs))
-	for _, attr := range attrs {
-		if attr == nil {
-			panic(fmt.Sprintf("object %q: nil DESCRIBE row column", obj.Name))
-		}
-		fields = append(fields, ssot.ColumnField(obj, attr.ForDescribe()))
-	}
+	fields := collections.Map(obj.PairedDescribeColumns(), func(attr *ssot.Attribute) genhelpers.Field {
+		return ssot.Column{Attr: attr, Kind: ssot.DescribeOutput}.Field(obj)
+	})
 	return ShowResultSchemaDetails{
 		UsedAsListEntry: true,
 		StructDetails:   genhelpers.StructDetails{Name: "sdk." + obj.DescribePlainName(), Fields: fields},
