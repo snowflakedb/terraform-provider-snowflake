@@ -3,7 +3,6 @@ package gen
 import (
 	"strings"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 )
 
@@ -17,24 +16,16 @@ type ConfigFieldSet struct {
 
 // ConfigFieldSets is the SHOW values copied into state.
 // A field is included when it is a resource attribute in ShowColumns, not in the
-// set-state list, not CreateOnly, and not a nested block. Names follow Attributes
-// order. Show membership matches Name, because Attributes is a copy of the defs.
+// set-state list, not CreateOnly, and not a nested block. Names follow Attributes order.
 func (m ResourceModel) ConfigFieldSets() []ConfigFieldSet {
 	excluded := map[string]struct{}{}
 	for _, name := range m.SetStateToValueFromConfigFields() {
 		excluded[name] = struct{}{}
 	}
-	columns := map[string]ssot.Attribute{}
-	for _, col := range m.ShowColumns {
-		if col == nil {
-			continue
-		}
-		columns[col.Name] = *col
-	}
 	sets := make([]ConfigFieldSet, 0)
 	for _, attr := range m.Attributes {
-		col, ok := columns[attr.Name]
-		if !ok || col.CreateOnly || len(attr.Children) > 0 || len(col.Children) > 0 || strings.Contains(attr.DiffSuppressExpr, "IgnoreAfterCreation") {
+		col, ok := findColumn(m.ShowColumns, attr.Name)
+		if !ok || col.Attr.CreateOnly || len(attr.Children) > 0 || len(col.Attr.Children) > 0 || strings.Contains(attr.DiffSuppressExpr, "IgnoreAfterCreation") {
 			continue
 		}
 		if _, skip := excluded[attr.Name]; skip {
@@ -48,10 +39,10 @@ func (m ResourceModel) ConfigFieldSets() []ConfigFieldSet {
 	return sets
 }
 
-func configFieldCode(obj ssot.Object, col ssot.Attribute) string {
-	field := "obj." + genhelpers.SnakeCaseToCamel(col.EffectiveShowName())
-	if col.OptionalInShow {
+func configFieldCode(obj ssot.Object, col ssot.Column) string {
+	field := "obj." + col.GoName()
+	if col.Attr.OptionalInShow {
 		return field
 	}
-	return valueConversionFromClassified(ssot.ClassifyAttribute(obj, col)).StateExpression(field)
+	return valueConversionFromClassified(ssot.ClassifyAttribute(obj, *col.Attr)).StateExpression(field)
 }

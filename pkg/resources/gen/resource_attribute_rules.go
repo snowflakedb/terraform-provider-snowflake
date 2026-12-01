@@ -222,7 +222,7 @@ var resourceAttributeRules = []resourceAttributeRule{
 			for _, suppress := range suppressors {
 				key := suppress.Key
 				if key == "" {
-					key = in.EffectiveShowName()
+					key = in.EffectiveOutputSchemaKey()
 				}
 				var expression string
 				switch suppress.Kind {
