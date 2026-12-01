@@ -8,6 +8,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
@@ -21,12 +22,12 @@ import (
 func ReplicationGroupSecondary() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      replicationGroupSecondarySchema,
-		Description: replicationGroupSecondaryDescriptionExt,
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage a replication group replica in the target account. For more information, check [replication group documentation](https://docs.snowflake.com/en/sql-reference/sql/create-replication-group).",
 
-		CreateContext: replicationGroupSecondaryCreateExt,
-		ReadContext:   replicationGroupSecondaryReadExt,
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.ReplicationGroupSecondaryResource), TrackingCreateWrapper(resources.ReplicationGroupSecondary, CreateReplicationGroupSecondary)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.ReplicationGroupSecondaryResource), TrackingReadWrapper(resources.ReplicationGroupSecondary, ReadReplicationGroupSecondaryFunc(true))),
 		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.ReplicationGroupSecondaryResource), TrackingDeleteWrapper(resources.ReplicationGroupSecondary, DeleteReplicationGroupSecondary)),
-		Importer:      replicationGroupSecondaryImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.ReplicationGroupSecondary, ImportReplicationGroupSecondary)},
 
 		CustomizeDiff: replicationGroupSecondaryCustomizeDiff,
 		Timeouts:      defaultTimeouts,

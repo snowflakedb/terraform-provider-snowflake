@@ -18,25 +18,16 @@ import (
 // Constructor
 // =============================================================================
 
-var (
-	warehouseAdaptiveCreateExt        = TrackingCreateWrapper(resources.WarehouseAdaptive, CreateWarehouseAdaptive)
-	warehouseAdaptiveReadExt          = TrackingReadWrapper(resources.WarehouseAdaptive, ReadWarehouseAdaptiveFunc(true))
-	warehouseAdaptiveUpdateExt        = TrackingUpdateWrapper(resources.WarehouseAdaptive, UpdateWarehouseAdaptive)
-	warehouseAdaptiveDescriptionExt   = "Resource used to manage adaptive warehouse objects. Adaptive Compute is a compute service focused on delivering strong performance with effortless operations. It replaces the fixed compute of the Standard Warehouse with a workload-aware one that adapts to your queries automatically. The system decides how to allocate resources for the best performance, eliminating the need for infrastructure tuning."
-	warehouseAdaptiveCustomizeDiffExt = TrackingCustomDiffWrapper(resources.WarehouseAdaptive, customdiff.All(
-		ComputedIfAnyAttributeChanged(warehouseAdaptiveSchema, ShowOutputAttributeName, "name", "comment", "max_query_performance_level", "query_throughput_multiplier", "resource_monitor"),
-		ComputedIfAnyAttributeChanged(
-			warehouseAdaptiveParametersAttributesSchema, ParametersAttributeName,
-			warehouseAdaptiveParametersFieldNames...,
-		),
-		ComputedIfAnyAttributeChanged(warehouseAdaptiveSchema, FullyQualifiedNameAttributeName, "name"),
-		warehouseAdaptiveParametersCustomDiff,
-		HandleWarehouseExternalTypeChange(sdk.WarehouseTypeAdaptive),
-	))
-	warehouseAdaptiveImporterExt = &schema.ResourceImporter{
-		StateContext: TrackingImportWrapper(resources.WarehouseAdaptive, ImportWarehouseAdaptive),
-	}
-)
+var warehouseAdaptiveCustomizeDiffExt = TrackingCustomDiffWrapper(resources.WarehouseAdaptive, customdiff.All(
+	ComputedIfAnyAttributeChanged(warehouseAdaptiveSchema, ShowOutputAttributeName, "name", "comment", "max_query_performance_level", "query_throughput_multiplier", "resource_monitor"),
+	ComputedIfAnyAttributeChanged(
+		warehouseAdaptiveParametersAttributesSchema, ParametersAttributeName,
+		warehouseAdaptiveParametersFieldNames...,
+	),
+	ComputedIfAnyAttributeChanged(warehouseAdaptiveSchema, FullyQualifiedNameAttributeName, "name"),
+	warehouseAdaptiveParametersCustomDiff,
+	HandleWarehouseExternalTypeChange(sdk.WarehouseTypeAdaptive),
+))
 
 // =============================================================================
 // Request / mapping / Read-Update-Import helpers

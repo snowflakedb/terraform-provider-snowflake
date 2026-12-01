@@ -19,13 +19,13 @@ import (
 func WarehouseInteractive() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      warehouseInteractiveSchema,
-		Description: warehouseInteractiveDescriptionExt,
+		Description: "Resource used to manage interactive warehouse objects. Interactive warehouses are optimized for low-latency, high-concurrency queries against a defined set of tables. For more information, check [interactive warehouse documentation](https://docs.snowflake.com/en/user-guide/warehouses-interactive).",
 
-		CreateContext: warehouseInteractiveCreateExt,
-		ReadContext:   warehouseInteractiveReadExt,
-		UpdateContext: warehouseInteractiveUpdateExt,
+		CreateContext: TrackingCreateWrapper(resources.WarehouseInteractive, CreateWarehouseInteractive),
+		ReadContext:   TrackingReadWrapper(resources.WarehouseInteractive, ReadWarehouseInteractiveFunc(true)),
+		UpdateContext: TrackingUpdateWrapper(resources.WarehouseInteractive, UpdateWarehouseInteractive),
 		DeleteContext: TrackingDeleteWrapper(resources.WarehouseInteractive, DeleteWarehouseInteractive),
-		Importer:      warehouseInteractiveImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.WarehouseInteractive, ImportWarehouseInteractive)},
 
 		CustomizeDiff: warehouseInteractiveCustomizeDiffExt,
 		Timeouts:      defaultTimeouts,

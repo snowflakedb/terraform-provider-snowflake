@@ -2,7 +2,7 @@
 page_title: "snowflake_schema Resource - terraform-provider-snowflake"
 subcategory: "Stable"
 description: |-
-  Resource used to manage schema objects. For more information, check schema documentation https://docs.snowflake.com/en/sql-reference/sql/create-schema.
+  Resource used to manage schemas. For more information, check schema documentation https://docs.snowflake.com/en/sql-reference/sql/create-schema.
 ---
 
 <!-- TODO(SNOW-1844996): Remove this note.-->
@@ -13,7 +13,7 @@ description: |-
 
 # snowflake_schema (Resource)
 
-Resource used to manage schema objects. For more information, check [schema documentation](https://docs.snowflake.com/en/sql-reference/sql/create-schema).
+Resource used to manage schemas. For more information, check [schema documentation](https://docs.snowflake.com/en/sql-reference/sql/create-schema).
 
 ## Example Usage
 

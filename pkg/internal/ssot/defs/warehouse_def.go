@@ -364,7 +364,7 @@ var Warehouse = ssot.Object{
 		ssot.WithParametersFieldNames(ssot.Generated()),
 		ssot.WithParametersCustomDiff(ssot.Generated()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 	},
 	// A started warehouse is suspended while its type changes and is resumed afterwards.
 	SuspendForAlter: &ssot.SuspendForAlter{
