@@ -42,6 +42,11 @@ func (c *DataMovementPolicyClient) CreateWithRequest(t *testing.T, request *sdk.
 	return policy, c.DropFunc(t, id)
 }
 
+func (c *DataMovementPolicyClient) Alter(t *testing.T, request *sdk.AlterDataMovementPolicyRequest) error {
+	t.Helper()
+	return c.client().Alter(context.Background(), request)
+}
+
 func (c *DataMovementPolicyClient) Show(t *testing.T, id sdk.SchemaObjectIdentifier) (*sdk.DataMovementPolicy, error) {
 	t.Helper()
 	return c.client().ShowByID(context.Background(), id)
