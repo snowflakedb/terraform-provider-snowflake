@@ -28,6 +28,30 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 
 ## v2.24.x ➞ v2.25.0
 
+### *(new feature)* Permissive import mode rolled out to the stage resources
+
+The [`IMPORT_PERMISSIVE_MODE` opt-in experiment](#new-feature-opt-in-experiment-permissive-import-mode) now supports the following resources. That entry explains the enforcing and permissive import modes and how to enable the experiment.
+
+- [`snowflake_stage_external_azure`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_azure)
+- [`snowflake_stage_external_gcs`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_gcs)
+- [`snowflake_stage_external_s3`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_s3)
+- [`snowflake_stage_external_s3_compatible`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_s3_compatible)
+- [`snowflake_stage_internal`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_internal)
+
+These resources no longer honor the `IMPORT_BOOLEAN_DEFAULT` experiment. If you enabled it for them, switch to `IMPORT_PERMISSIVE_MODE`:
+
+```terraform
+provider "snowflake" {
+  experimental_features_enabled = ["IMPORT_PERMISSIVE_MODE"]
+}
+```
+
+In the permissive mode, the import does not write the optional `directory`, `file_format` (and, for `snowflake_stage_internal`, `encryption`) blocks, and imports `use_privatelink_endpoint` as `default`. The plan after the import is empty for a configuration that omits them. If your configuration sets any of these blocks, the plan after the import proposes adding them to the state, so you can set them in the configuration and apply the plan. Previously, `IMPORT_BOOLEAN_DEFAULT` wrote the `directory` and `file_format` blocks with the `default` value for the boolean fields, so a configuration with these blocks had no changes in the plan after the import.
+
+The default enforcing mode is unchanged. The stream and storage integration resources still use `IMPORT_BOOLEAN_DEFAULT`.
+
+References: [#4705](https://github.com/snowflakedb/terraform-provider-snowflake/issues/4705).
+
 ### *(new feature)* Data movement rule resource and data source
 
 We have added a preview resource for managing data movement rules and a preview data source for listing them. Data movement rules require Snowflake Enterprise Edition or higher.
@@ -78,6 +102,22 @@ The [`snowflake_openflow_runtime`](https://registry.terraform.io/providers/snowf
 No configuration changes are required.
 
 Reference: [#5362](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5362).
+
+### *(improvement)* `snowflake_stage_internal` imports and detects `encryption`
+
+Previously, [`snowflake_stage_internal`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_internal) did not import the `encryption` field and did not detect external changes to it, because Snowflake does not return the encryption in `DESCRIBE STAGE`. Importing a stage with `snowflake_sse` encryption and applying the same configuration planned a replacement of the stage.
+
+Snowflake reflects the encryption in the `type` column of [`SHOW STAGES`](https://docs.snowflake.com/en/sql-reference/sql/show-stages): `INTERNAL` means `snowflake_full` and `INTERNAL NO CSE` means `snowflake_sse`. The provider now reads the `encryption` field from it:
+
+- After `terraform import`, `encryption` is set to the encryption of the imported stage. A configuration with the same `encryption` block plans no replacement.
+- When the stage is recreated outside of Terraform with a different encryption, the next plan replaces the stage to match your configuration.
+- Snowflake uses `snowflake_full` when `encryption` is omitted, so after an import in the default (enforcing) mode, a configuration that omits `encryption` plans a replacement of the stage. Add `encryption { snowflake_full {} }` to the configuration, or enable the opt-in `IMPORT_PERMISSIVE_MODE` experiment (see the entry about permissive import mode above), in which the import does not write `encryption` and the plan is empty.
+
+For the external stages ([`snowflake_stage_external_s3`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_s3), [`snowflake_stage_external_gcs`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_gcs), and [`snowflake_stage_external_azure`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_azure)), nothing changes. Snowflake only reports whether an encryption key is present (`has_encryption_key` in `show_output`), so the encryption variant can't be imported or detected there.
+
+You can remove `ignore_changes` or manual state edits that you used as a workaround.
+
+Reference: [#4705](https://github.com/snowflakedb/terraform-provider-snowflake/issues/4705).
 
 ### *(improvement)* `snowflake_external_volume` rotates S3-compatible credentials in place
 
