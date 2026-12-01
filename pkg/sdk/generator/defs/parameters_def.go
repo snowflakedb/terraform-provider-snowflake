@@ -67,7 +67,7 @@ func parameterEnums() []*g.Enum {
 		g.NewEnum("ParameterType", "ParameterTypes",
 			"SYSTEM", "ACCOUNT", "USER", "SESSION", "OBJECT", "WAREHOUSE",
 			"DATABASE", "SCHEMA", "TABLE", "TASK", "FUNCTION", "PROCEDURE",
-			"OPENFLOW_DEPLOYMENT", "SERVICE", "PIPE",
+			"OPENFLOW_DEPLOYMENT", "SERVICE", "PIPE", "DCM_PROJECT",
 		).WithEmptyValue("SnowflakeDefault"),
 	}
 }

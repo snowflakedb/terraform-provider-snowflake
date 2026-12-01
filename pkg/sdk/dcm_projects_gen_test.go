@@ -16,8 +16,10 @@ const (
 	case_DcmProjects_validation_Alter_name_ValidIdentifier                   testCaseName = "validation_Alter_name_ValidIdentifier"
 	case_DcmProjects_validation_Alter_opts_ExactlyOneValueSet_NoneSet        testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
 	case_DcmProjects_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet testCaseName = "validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_DcmProjects_validation_Alter_RenameTo_ValidIdentifierIfSet          testCaseName = "validation_Alter_RenameTo_ValidIdentifierIfSet"
 	case_DcmProjects_validation_Alter_opts_Set_AtLeastOneValueSet            testCaseName = "validation_Alter_opts_Set_AtLeastOneValueSet"
 	case_DcmProjects_validation_Alter_opts_Unset_AtLeastOneValueSet          testCaseName = "validation_Alter_opts_Unset_AtLeastOneValueSet"
+	case_DcmProjects_sql_Alter_RenameTo                                      testCaseName = "sql_Alter_RenameTo"
 	case_DcmProjects_sql_Alter_Set                                           testCaseName = "sql_Alter_Set"
 	case_DcmProjects_sql_Alter_Unset                                         testCaseName = "sql_Alter_Unset"
 	case_DcmProjects_validation_Drop_name_ValidIdentifier                    testCaseName = "validation_Drop_name_ValidIdentifier"
@@ -27,6 +29,7 @@ const (
 	case_DcmProjects_sql_Show_all                                            testCaseName = "sql_Show_all"
 	case_DcmProjects_sql_Show_Like                                           testCaseName = "sql_Show_Like"
 	case_DcmProjects_sql_Show_In                                             testCaseName = "sql_Show_In"
+	case_DcmProjects_sql_Show_StartsWith                                     testCaseName = "sql_Show_StartsWith"
 	case_DcmProjects_sql_Show_Limit                                          testCaseName = "sql_Show_Limit"
 	case_DcmProjects_validation_Describe_name_ValidIdentifier                testCaseName = "validation_Describe_name_ValidIdentifier"
 	case_DcmProjects_sql_Describe_basic                                      testCaseName = "sql_Describe_basic"
@@ -93,42 +96,51 @@ var dcmProjectsTests = DcmProjectsTestsContext{
 			},
 			validationCase[*AlterDcmProjectOptions]{
 				Name:        case_DcmProjects_validation_Alter_opts_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("AlterDcmProjectOptions", "Set", "Unset"),
+				ExpectedErr: errExactlyOneOf("AlterDcmProjectOptions", "RenameTo", "Set", "Unset"),
 				DefaultModify: func(opts *AlterDcmProjectOptions) {
+					opts.RenameTo = nil
 					opts.Set = nil
 					opts.Unset = nil
 				},
 			},
 			validationCase[*AlterDcmProjectOptions]{
 				Name:        case_DcmProjects_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("AlterDcmProjectOptions", "Set", "Unset"),
+				ExpectedErr: errExactlyOneOf("AlterDcmProjectOptions", "RenameTo", "Set", "Unset"),
 				DefaultModify: func(opts *AlterDcmProjectOptions) {
+					opts.RenameTo = new(randomSchemaObjectIdentifier())
 					opts.Set = &DcmProjectSet{}
-					opts.Unset = &DcmProjectUnset{}
+				},
+			},
+			validationCase[*AlterDcmProjectOptions]{
+				Name:        case_DcmProjects_validation_Alter_RenameTo_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("AlterDcmProjectOptions", "RenameTo"),
+				DefaultModify: func(opts *AlterDcmProjectOptions) {
+					opts.RenameTo = new(emptySchemaObjectIdentifier)
 				},
 			},
 			validationCase[*AlterDcmProjectOptions]{
 				Name:        case_DcmProjects_validation_Alter_opts_Set_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterDcmProjectOptions.Set", "LogEventLevel", "LogLevel", "Comment"),
+				ExpectedErr: errAtLeastOneOf("AlterDcmProjectOptions.Set", "LogLevel", "Comment"),
 				DefaultModify: func(opts *AlterDcmProjectOptions) {
 					opts.Set = &DcmProjectSet{}
-					opts.Set.LogEventLevel = nil
 					opts.Set.LogLevel = nil
 					opts.Set.Comment = nil
 				},
 			},
 			validationCase[*AlterDcmProjectOptions]{
 				Name:        case_DcmProjects_validation_Alter_opts_Unset_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterDcmProjectOptions.Unset", "LogEventLevel", "LogLevel", "Comment"),
+				ExpectedErr: errAtLeastOneOf("AlterDcmProjectOptions.Unset", "LogLevel", "Comment"),
 				DefaultModify: func(opts *AlterDcmProjectOptions) {
 					opts.Unset = &DcmProjectUnset{}
-					opts.Unset.LogEventLevel = nil
 					opts.Unset.LogLevel = nil
 					opts.Unset.Comment = nil
 				},
 			},
 		).
 		withSqlCases(
+			sqlCase[*AlterDcmProjectOptions]{
+				Name: case_DcmProjects_sql_Alter_RenameTo,
+			},
 			sqlCase[*AlterDcmProjectOptions]{
 				Name: case_DcmProjects_sql_Alter_Set,
 			},
@@ -182,6 +194,9 @@ var dcmProjectsTests = DcmProjectsTestsContext{
 			},
 			sqlCase[*ShowDcmProjectOptions]{
 				Name: case_DcmProjects_sql_Show_In,
+			},
+			sqlCase[*ShowDcmProjectOptions]{
+				Name: case_DcmProjects_sql_Show_StartsWith,
 			},
 			sqlCase[*ShowDcmProjectOptions]{
 				Name: case_DcmProjects_sql_Show_Limit,

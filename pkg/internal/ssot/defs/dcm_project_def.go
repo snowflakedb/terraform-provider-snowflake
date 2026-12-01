@@ -5,11 +5,15 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 // DcmProjectAttrs holds reusable DCM project fields.
 //
 // Inconsistencies with the docs:
-//   - The parameters page lists LOG_LEVEL and LOG_EVENT_LEVEL for a DCM project. CREATE and ALTER list only LOG_LEVEL.
-//     CREATE lists DEBUG, INFO, WARN, ERROR, and ALTER lists TRACE, DEBUG, INFO, WARN, ERROR, FATAL, OFF.
-//   - The SHOW and DESCRIBE pages list columns without types. The pages name the DESCRIBE owner a user and the SHOW owner
-//     a role.
-//   - The SHOW page lists no STARTS WITH. The ALTER page lists no RENAME TO. Neither was probed yet.
+//   - The parameters page lists LOG_LEVEL and LOG_EVENT_LEVEL for a DCM project. SHOW PARAMETERS returns only LOG_LEVEL,
+//     ALTER SET LOG_EVENT_LEVEL is accepted without effect, and CREATE with it fails with an insufficient privileges
+//     error. LOG_EVENT_LEVEL is left out.
+//   - CREATE lists the LOG_LEVEL values DEBUG, INFO, WARN, ERROR, and it also accepts TRACE and OFF.
+//   - SHOW PARAMETERS IN DCM PROJECT works, and the SHOW PARAMETERS page does not list it. The level is empty for the
+//     default value and DCM_PROJECT for a value set on the project.
+//   - ALTER RENAME TO is accepted, and the ALTER page does not list it.
+//   - SHOW accepts STARTS WITH, after IN, and the page does not list it.
+//   - SHOW returns a NULL comment, not an empty string, when it is unset.
 var DcmProjectAttrs = struct {
 	Comment                    ssot.Attribute
 	CreatedOn                  ssot.Attribute
@@ -25,9 +29,11 @@ var DcmProjectAttrs = struct {
 	LastExecutedSourcePath     ssot.Attribute
 }{
 	Comment: ssot.Attribute{
-		Name:        "comment",
-		Type:        ssot.AttrString,
-		Description: "Specifies a comment for the DCM project.",
+		Name:           "comment",
+		Type:           ssot.AttrString,
+		OptionalInShow: true,
+		OptionalInDb:   true,
+		Description:    "Specifies a comment for the DCM project.",
 	},
 	CreatedOn:    ssot.Attribute{Name: "created_on", Type: ssot.AttrTime, Readonly: true},
 	Name:         ssot.Attribute{Name: "name", Type: ssot.AttrString, Readonly: true},
@@ -76,6 +82,7 @@ var DcmProject = ssot.Object{
 	NamePlural:       "DcmProjects",
 	DescribeFailRead: true,
 	IdType:           "SchemaObjectIdentifier",
+	SupportsRenameTo: true,
 	Generators: []ssot.GeneratorOption{
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
@@ -94,10 +101,13 @@ var DcmProject = ssot.Object{
 				ssot.SdkShowTerse(),
 				ssot.SdkShowOptionalLike(),
 				ssot.SdkShowOptionalIn(),
+				ssot.SdkShowOptionalStartsWith(),
 				ssot.SdkShowOptionalLimit(),
 				ssot.SdkShowByIDFiltering(ssot.SdkShowByIDLike, ssot.SdkShowByIDIn),
 			),
 		),
+		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
+		ssot.WithObjectParametersAssert(),
 	},
 	Attributes: []ssot.Attribute{
 		DcmProjectAttrs.Comment,
@@ -110,6 +120,7 @@ var DcmProject = ssot.Object{
 	},
 	Alter: ssot.AlterSpec{
 		Clauses: []ssot.AlterClause{
+			ssot.AlterRenameTo(),
 			ssot.AlterSet(&DcmProjectAttrs.Comment, ssot.Parameters),
 			ssot.AlterUnset(&DcmProjectAttrs.Comment, ssot.Parameters),
 		},

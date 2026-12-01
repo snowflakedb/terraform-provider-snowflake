@@ -75,12 +75,11 @@ func (v *dcmProjects) Describe(ctx context.Context, id SchemaObjectIdentifier) (
 
 func (r *CreateDcmProjectRequest) toOpts() *CreateDcmProjectOptions {
 	opts := &CreateDcmProjectOptions{
-		OrReplace:     r.OrReplace,
-		IfNotExists:   r.IfNotExists,
-		name:          r.name,
-		Comment:       r.Comment,
-		LogEventLevel: r.LogEventLevel,
-		LogLevel:      r.LogLevel,
+		OrReplace:   r.OrReplace,
+		IfNotExists: r.IfNotExists,
+		name:        r.name,
+		Comment:     r.Comment,
+		LogLevel:    r.LogLevel,
 	}
 	return opts
 }
@@ -89,19 +88,18 @@ func (r *AlterDcmProjectRequest) toOpts() *AlterDcmProjectOptions {
 	opts := &AlterDcmProjectOptions{
 		IfExists: r.IfExists,
 		name:     r.name,
+		RenameTo: r.RenameTo,
 	}
 	if r.Set != nil {
 		opts.Set = &DcmProjectSet{
-			Comment:       r.Set.Comment,
-			LogEventLevel: r.Set.LogEventLevel,
-			LogLevel:      r.Set.LogLevel,
+			Comment:  r.Set.Comment,
+			LogLevel: r.Set.LogLevel,
 		}
 	}
 	if r.Unset != nil {
 		opts.Unset = &DcmProjectUnset{
-			Comment:       r.Unset.Comment,
-			LogEventLevel: r.Unset.LogEventLevel,
-			LogLevel:      r.Unset.LogLevel,
+			Comment:  r.Unset.Comment,
+			LogLevel: r.Unset.LogLevel,
 		}
 	}
 	return opts
@@ -117,10 +115,11 @@ func (r *DropDcmProjectRequest) toOpts() *DropDcmProjectOptions {
 
 func (r *ShowDcmProjectRequest) toOpts() *ShowDcmProjectOptions {
 	opts := &ShowDcmProjectOptions{
-		Terse: r.Terse,
-		Like:  r.Like,
-		In:    r.In,
-		Limit: r.Limit,
+		Terse:      r.Terse,
+		Like:       r.Like,
+		In:         r.In,
+		StartsWith: r.StartsWith,
+		Limit:      r.Limit,
 	}
 	return opts
 }
@@ -131,10 +130,10 @@ func (r dcmProjectsRow) convert() (*DcmProject, error) {
 		Name:         r.Name,
 		DatabaseName: r.DatabaseName,
 		SchemaName:   r.SchemaName,
-		Comment:      r.Comment,
 		Owner:        r.Owner,
 		Kind:         r.Kind,
 	}
+	mapNullString(&result.Comment, r.Comment)
 	mapNullTimeToNonNullableField(&result.LastExecutedDeploymentTime, r.LastExecutedDeploymentTime)
 	return result, nil
 }
@@ -151,8 +150,8 @@ func (r dcmProjectDescRow) convert() (*DcmProjectDetails, error) {
 		Name:      r.Name,
 		CreatedOn: r.CreatedOn,
 		Owner:     r.Owner,
-		Comment:   r.Comment,
 	}
+	mapNullString(&result.Comment, r.Comment)
 	mapNullString(&result.LastExecutedVersionName, r.LastExecutedVersionName)
 	mapNullString(&result.LastExecutedVersionAlias, r.LastExecutedVersionAlias)
 	mapNullString(&result.LastExecutedVersionPath, r.LastExecutedVersionPath)
@@ -174,7 +173,6 @@ func ToDcmProjectParametersDetails(params []*Parameter) (*DcmProjectParametersDe
 	byKey := parametersByKey(params)
 	var d DcmProjectParametersDetails
 	if err := errors.Join(
-		byKey["LOG_EVENT_LEVEL"].fillTyped(ToLogLevel, &d.LogEventLevel),
 		byKey["LOG_LEVEL"].fillTyped(ToLogLevel, &d.LogLevel),
 	); err != nil {
 		return nil, err

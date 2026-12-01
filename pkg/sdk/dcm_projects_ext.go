@@ -13,3 +13,7 @@ func dcmProjectShowParametersOptions(id SchemaObjectIdentifier) *ShowParametersO
 		},
 	}
 }
+
+func (r *CreateDcmProjectRequest) GetName() SchemaObjectIdentifier {
+	return r.name
+}
