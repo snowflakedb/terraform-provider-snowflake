@@ -90,9 +90,6 @@ type Object struct {
 	// Validations are rules over the optional top-level attributes, such as exactly one of three authentications.
 	// See Validation and the README.
 	Validations []Validation
-	// ShowParametersDetailsAdditionalLevels adds parameters from these levels onto ShowParametersDetails.
-	// A name already in ParameterLevel() is kept once.
-	ShowParametersDetailsAdditionalLevels []ParameterLevel
 }
 
 // ObjectVariant is one role of a base object.
@@ -196,9 +193,19 @@ func (obj Object) RequestObjectName() string {
 
 // ParameterLevelsFor is the catalog levels a Parameters entry spreads.
 // CREATE, SET, and UNSET are ParameterLevel().
-// ShowParametersDetails appends ShowParametersDetailsAdditionalLevels itself.
+// ShowParametersDetails reads ShowParametersLevels instead.
 func (obj Object) ParameterLevelsFor(string) []ParameterLevel {
 	return []ParameterLevel{obj.ParameterLevel()}
+}
+
+// ShowParametersLevels is the catalog levels SHOW PARAMETERS covers: ParameterLevel() and then the level of each variant.
+func (obj Object) ShowParametersLevels(variants []Object) []ParameterLevel {
+	levels := make([]ParameterLevel, 0, 1+len(variants))
+	levels = append(levels, obj.ParameterLevel())
+	for _, variant := range variants {
+		levels = append(levels, variant.ParameterLevel())
+	}
+	return levels
 }
 
 // AlterOwner is the object whose ALTER spec this object's update sends. A variant without an ALTER spec of its own

@@ -138,7 +138,7 @@ func ModelFromInputObject(input DataSourceObject, preamble *genhelpers.PreambleM
 		DescribeSql:            sdkConfig.DescribeSql,
 		DescribeDetailsName:    input.DescribeDetailsName,
 		PreviewFeature:         input.PreviewFeature,
-		ParametersAcrossLevels: len(input.ShowParametersDetailsAdditionalLevels) > 0,
+		ParametersAcrossLevels: input.ParametersAcrossLevels(),
 		Filters:                input.DataSourceFilters(),
 		Describe:               input.DataSourceDescribe(),
 		Hooks:                  input.EffectiveDataSourceHooks(),

@@ -538,8 +538,8 @@ enable nothing.
   `MODIFY ACTION`. `SdkAlterAdditionalValidations()` marks the ALTER query struct. `RenameTo` and `SwapWith` use the
   object's `IdType` and get `ValidIdentifierIfSet`. The attributes of the SET and UNSET blocks are passed to `AlterSet` and `AlterUnset`, directly or in groups. [`Tags`](attribute.go) is the
   optional `TAG` clause (a [`TagsClause`](sql_clause.go) entry) and belongs on `Create.Clauses`, not on `KeywordsBefore`. [`Parameters`](attribute.go) (a `ParametersClause` entry) spreads
-  the parameter catalog for `ParameterLevel()`. `ShowParametersDetailsAdditionalLevels` adds parameters from more levels
-  onto `ShowParametersDetails`. ALTER SET and UNSET stay `ParameterLevel()`. The union is emitted in catalog order, and a name already present is kept once. CREATE does not
+  the parameter catalog for `ParameterLevel()`. `ShowParametersDetails` also takes the `ParameterLevel()` of each variant
+  (`ShowParametersLevels`), because a base and its variants share one SHOW PARAMETERS. ALTER SET and UNSET stay `ParameterLevel()`. The union is emitted in catalog order, and a name already present is kept once. CREATE does not
   take those levels.
   CREATE and SET use `WithParameters`. UNSET uses `WithParametersUnset`. `AtLeastOneValueSet` lists those parameter
   fields first, then the other fields in the struct.
@@ -590,7 +590,7 @@ enable nothing.
   When the setting is off, the method stays in the SDK def. `SdkShowParameters()` emits `ShowParameters` as that kind of
   declaration: an empty doc, `id` of `IdType`, and returns `[]*Parameter` and `error`. The body stays in the SDK ext
   file. `SdkShowParametersDetails()` emits `ShowParametersDetails` and the `{Name}ParametersDetails` struct. The fields
-  come from `ParameterLevel()` plus `ShowParametersDetailsAdditionalLevels`. The generated body calls `ShowParameters`.
+  come from `ParameterLevel()` plus the level of each variant. The generated body calls `ShowParameters`.
   When either setting is off, that call stays in the SDK def. `SdkSuspendIfStarted()` emits `SuspendIfStarted` from
   `SuspendForAlter`; the body is generated. `SdkDefineFromSsot()` defines this object's SDK
   interface from this ssot object alone. The interface contains the operation parts whose flags are on. An object
@@ -919,8 +919,8 @@ The data source follows the object, so a definition lists only the exceptions:
   a generated describe or parameters call skips a SHOW row whose `DroppedOn` is set, because DESCRIBE and SHOW PARAMETERS
   cannot read a dropped object.
 - `with_parameters` and `parameters` exist when the SDK has `SdkShowParameters()`. The parameters schema and mapper are
-  written by hand in `pkg/schemas`. An object with `ShowParametersDetailsAdditionalLevels` covers the parameters of its
-  variants, so the data source uses the union: `ShowAll<Name>ParametersSchema()` and `All<Name>ParametersToSchema`.
+  written by hand in `pkg/schemas`. When a variant level adds parameters that `ParameterLevel()` does not have, the
+  data source uses the union: `ShowAll<Name>ParametersSchema()` and `All<Name>ParametersToSchema`.
 - A base uses its own show and describe schemas. Columns that belong to a variant are part of them.
 - The descriptions name the object. The show, describe and parameters blocks can end with an additional description,
   set as `WithDataSource(DataSourceAdditionalShowOutputDescription("…"))`, or the describe and parameters variants. It is
