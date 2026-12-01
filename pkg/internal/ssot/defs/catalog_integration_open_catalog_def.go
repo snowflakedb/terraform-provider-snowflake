@@ -23,10 +23,9 @@ var CatalogIntegrationOpenCatalogAttrs = struct {
 	CreatedOn              ssot.Attribute
 }{
 	Enabled: ssot.Attribute{
-		Name:          "enabled",
-		UpdateMapping: ssot.BooleanAttributeUpdateSetOnlyBuilder,
-		Type:          ssot.AttrBool,
-		Required:      true,
+		Name:     "enabled",
+		Type:     ssot.AttrBool,
+		Required: true,
 		Description: "Specifies whether the catalog integration is available for use for Iceberg tables. " +
 			"`true` allows users to create new Iceberg tables that reference this integration. Existing Iceberg tables that reference this integration function normally. " +
 			"`false` prevents users from creating new Iceberg tables that reference this integration. Existing Iceberg tables that reference this integration cannot access the catalog in the table definition.",

@@ -114,7 +114,7 @@ Add a new field to the group that matches its purpose, and to this table.
 - `SkipCreate` - leaves the attribute out of generated create, including a list block whose fields could be mapped and a scalar that type deduction would otherwise emit. There is no constructor argument, no `ApplyCreateOptionals` call, and no parse function. Ext create code builds the value when CREATE still needs it. The update helper stays.
 - `UpdateMapping` - the update helper from `pkg/resources/resource_helpers_update.go` used by a generated
   `ApplySetUnset`. Leave it nil whenever the helper can be deduced, as create does: a string, an int, or a boolean string uses the
-  matching `...Builder` helper, an enum uses `AttributeMappedValueUpdate("sdk.To<Enum>")`, an `AccountObjectIdentifier` uses
+  matching `...Builder` helper, a native bool (required, or `NativeBool`) uses `BooleanAttributeUpdateSetOnlyBuilder`, an enum uses `AttributeMappedValueUpdate("sdk.To<Enum>")`, an `AccountObjectIdentifier` uses
   `AccountObjectIdentifierAttributeUpdate`, and a list of enums or account object identifiers uses `ListValueUpdate` with the mapper
   `to<Object><Field>`. An attribute that is in the SET block and not in the UNSET block is only ever set. An int, a native bool, a
   boolean string, a string, and a list of enums or account object identifiers get the set-only helper (`IntAttributeUpdateSetOnlyBuilder`,
@@ -144,6 +144,8 @@ Add a new field to the group that matches its purpose, and to this table.
 - `SkipUpdate` - leaves the attribute out of the generated `ApplySetUnset` and out of the deduction. Use it for an attribute of the SET or
   UNSET block that the update changes some other way, such as the accounts of a share, which a `BeforeAlter` hook adds and removes.
 - `NativeBool` - an optional bool stays Terraform `TypeBool`. Without the mark, an optional bool is a boolean string.
+  `Attribute.Classify()` ([classified_field.go](classified_field.go)) is that rule, with the int sentinel default; the resource
+  schema, the deduced create and update helpers, and the test generators read it.
 - `IncludeAliasedInTheDescription` - the resource description lists enum aliases. Without the mark, the description
   lists canonical values. Warehouse size sets it.
 - `AdditionalDescription` - text appended to the generated description of an enum field or a collection of enums, after
