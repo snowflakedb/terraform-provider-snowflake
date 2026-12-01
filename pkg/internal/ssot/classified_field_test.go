@@ -95,3 +95,32 @@ func Test_ClassifyAttribute_singleBlock(t *testing.T) {
 	got := ClassifyAttribute(Object{Name: "Widget"}, Attribute{Name: "block", Type: AttrObject, Required: true, Children: []Attribute{{Name: "leaf", Type: AttrString}}})
 	require.Equal(t, ClassifiedField{Name: "block", Storage: AttrList, Required: true}, got)
 }
+
+func Test_ClassifyAttribute_storage(t *testing.T) {
+	tests := map[string]struct {
+		attr       Attribute
+		storage    AttributeType
+		intDefault bool
+		boolString bool
+	}{
+		"string":                   {Attribute{Name: "a", Type: AttrString}, AttrString, false, false},
+		"float":                    {Attribute{Name: "a", Type: AttrFloat}, AttrString, false, false},
+		"time":                     {Attribute{Name: "a", Type: AttrTime}, AttrString, false, false},
+		"optional bool":            {Attribute{Name: "a", Type: AttrBool}, AttrString, false, true},
+		"create-only bool":         {Attribute{Name: "a", Type: AttrBool, CreateOnly: true}, AttrString, false, true},
+		"required bool":            {Attribute{Name: "a", Type: AttrBool, Required: true}, AttrBool, false, false},
+		"native bool":              {Attribute{Name: "a", Type: AttrBool, NativeBool: true}, AttrBool, false, false},
+		"int":                      {Attribute{Name: "a", Type: AttrInt}, AttrInt, false, false},
+		"int whose min is above 0": {Attribute{Name: "a", Type: AttrInt, Min: new(1)}, AttrInt, false, false},
+		"int whose min allows 0":   {Attribute{Name: "a", Type: AttrInt, Min: new(0)}, AttrInt, true, false},
+		"required int with min 0":  {Attribute{Name: "a", Type: AttrInt, Min: new(0), Required: true}, AttrInt, false, false},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			got := tt.attr.Classify()
+			require.Equal(t, tt.storage, got.Storage)
+			require.Equal(t, tt.intDefault, got.IntDefault)
+			require.Equal(t, tt.boolString, got.IsBoolString())
+		})
+	}
+}

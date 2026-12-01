@@ -102,6 +102,12 @@ func Test_DeducedUpdateCall(t *testing.T) {
 		require.Equal(t, "booleanStringAttributeUpdateSetOnly", got.Helper)
 		require.False(t, got.Unset)
 	})
+	t.Run("required bool", func(t *testing.T) {
+		got, ok := Attribute{Name: "enabled", Type: AttrBool, Required: true}.DeducedUpdateCall("Widget", false)
+		require.True(t, ok)
+		require.Equal(t, "booleanAttributeUpdateSetOnlyBuilder", got.Helper)
+		require.False(t, got.Unset)
+	})
 	t.Run("set-only int", func(t *testing.T) {
 		got, ok := Attribute{Name: "count", Type: AttrInt}.DeducedUpdateCall("Widget", true)
 		require.True(t, ok)

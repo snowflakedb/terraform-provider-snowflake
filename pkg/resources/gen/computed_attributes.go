@@ -34,7 +34,7 @@ func computedResourceAttribute(objectName string, attr ssot.Attribute) ResourceA
 	}
 	return ResourceAttribute{
 		Name:            attr.Name,
-		TfType:          tfTypeFor(attr.Type),
+		TfType:          tfTypeFor(attr.Classify()),
 		Computed:        true,
 		DescriptionExpr: strconv.Quote(attr.Description),
 	}
