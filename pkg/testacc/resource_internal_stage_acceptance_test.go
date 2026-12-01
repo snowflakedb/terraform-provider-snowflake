@@ -17,9 +17,11 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -59,6 +61,8 @@ func TestAcc_InternalStage_BasicUseCase(t *testing.T) {
 	modelSseEncryption := model.InternalStageWithId(newId).
 		WithEncryptionSnowflakeSse()
 
+	modelDefaultEncryption := model.InternalStageWithId(newId)
+
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -95,11 +99,12 @@ func TestAcc_InternalStage_BasicUseCase(t *testing.T) {
 			},
 			// Import - without optionals
 			{
-				Config:                  accconfig.FromModels(t, modelBasic),
-				ResourceName:            modelBasic.ResourceReference(),
-				ImportState:             true,
-				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"directory", "file_format"},
+				Config:            accconfig.FromModels(t, modelBasic),
+				ResourceName:      modelBasic.ResourceReference(),
+				ImportState:       true,
+				ImportStateVerify: true,
+				// encryption is omitted in the config, so it is not in the state after create, but the import reads the default (snowflake_full) from Snowflake.
+				ImportStateVerifyIgnore: []string{"encryption", "directory", "file_format"},
 			},
 			// Set optionals (complete)
 			{
@@ -139,7 +144,7 @@ func TestAcc_InternalStage_BasicUseCase(t *testing.T) {
 				ResourceName:            modelComplete.ResourceReference(),
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"encryption", "directory", "file_format"},
+				ImportStateVerifyIgnore: []string{"directory", "file_format"},
 			},
 			// Alter (update comment, directory.enable)
 			{
@@ -336,6 +341,46 @@ func TestAcc_InternalStage_BasicUseCase(t *testing.T) {
 					assert.Check(resource.TestCheckResourceAttr(modelSseEncryption.ResourceReference(), "describe_output.0.directory_table.0.auto_refresh", "false")),
 				),
 			},
+			// External encryption change detection (the stage is recreated outside of Terraform with the default encryption)
+			{
+				PreConfig: func() {
+					testClient().Stage.DropStageFunc(t, newId)()
+					testClient().Stage.CreateInternalStageWithId(t, newId)
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(modelSseEncryption.ResourceReference(), plancheck.ResourceActionDestroyBeforeCreate),
+					},
+				},
+				Config: accconfig.FromModels(t, modelSseEncryption),
+				Check: assertThat(
+					t,
+					resourceassert.InternalStageResource(t, modelSseEncryption.ResourceReference()).
+						HasNameString(newId.Name()).
+						HasEncryptionSnowflakeSse().
+						HasStageTypeEnum(sdk.StageTypeInternalNoCse),
+					resourceshowoutputassert.StageShowOutput(t, modelSseEncryption.ResourceReference()).
+						HasType(sdk.StageTypeInternalNoCse),
+				),
+			},
+			// ForceNew - encryption block removed from the config (back to the default encryption)
+			{
+				Config: accconfig.FromModels(t, modelDefaultEncryption),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(modelDefaultEncryption.ResourceReference(), plancheck.ResourceActionDestroyBeforeCreate),
+					},
+				},
+				Check: assertThat(
+					t,
+					resourceassert.InternalStageResource(t, modelDefaultEncryption.ResourceReference()).
+						HasNameString(newId.Name()).
+						HasEncryptionEmpty().
+						HasStageTypeEnum(sdk.StageTypeInternal),
+					resourceshowoutputassert.StageShowOutput(t, modelDefaultEncryption.ResourceReference()).
+						HasType(sdk.StageTypeInternal),
+				),
+			},
 		},
 	})
 }
@@ -388,15 +433,154 @@ func TestAcc_InternalStage_CompleteUseCase(t *testing.T) {
 				ResourceName:            modelComplete.ResourceReference(),
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"encryption", "file_format"},
+				ImportStateVerifyIgnore: []string{"file_format"},
 				ImportStateCheck: assertThatImport(
 					t,
 					resourceassert.ImportedInternalStageResource(t, resourcehelpers.EncodeResourceIdentifier(id)).
-						HasDirectoryAutoRefreshString(r.BooleanFalse),
+						HasDirectoryAutoRefreshString(r.BooleanFalse).
+						HasEncryptionSnowflakeFull(),
 				),
 			},
 		},
 	})
+}
+
+// Regression test for https://github.com/snowflakedb/terraform-provider-snowflake/issues/4705.
+// Encryption is not returned directly by Snowflake, but it can be derived from the stage type in SHOW STAGES.
+func TestAcc_InternalStage_ImportEncryption(t *testing.T) {
+	sseRequest := sdk.NewInternalStageEncryptionRequest().WithSnowflakeSse(*sdk.NewInternalStageEncryptionSnowflakeSseRequest())
+	fullRequest := sdk.NewInternalStageEncryptionRequest().WithSnowflakeFull(*sdk.NewInternalStageEncryptionSnowflakeFullRequest())
+
+	tests := []struct {
+		name             string
+		createEncryption *sdk.InternalStageEncryptionRequest
+		configure        func(m *model.InternalStageModel) *model.InternalStageModel
+		assertImported   func(a *resourceassert.InternalStageResourceAssert) *resourceassert.InternalStageResourceAssert
+		// expectedAction is the action planned for the config after the enforcing import
+		expectedAction plancheck.ResourceActionType
+	}{
+		{
+			name:             "snowflake_sse",
+			createEncryption: sseRequest,
+			configure:        func(m *model.InternalStageModel) *model.InternalStageModel { return m.WithEncryptionSnowflakeSse() },
+			assertImported: func(a *resourceassert.InternalStageResourceAssert) *resourceassert.InternalStageResourceAssert {
+				return a.HasEncryptionSnowflakeSse()
+			},
+			expectedAction: plancheck.ResourceActionUpdate,
+		},
+		{
+			name:             "snowflake_full explicit",
+			createEncryption: fullRequest,
+			configure:        func(m *model.InternalStageModel) *model.InternalStageModel { return m.WithEncryptionSnowflakeFull() },
+			assertImported: func(a *resourceassert.InternalStageResourceAssert) *resourceassert.InternalStageResourceAssert {
+				return a.HasEncryptionSnowflakeFull()
+			},
+			expectedAction: plancheck.ResourceActionUpdate,
+		},
+		{
+			// The enforcing import writes the default encryption and the config omits it, so the stage is replaced.
+			// The permissive import mode avoids it (see TestAcc_InternalStage_ImportEncryption_PermissiveMode).
+			name:             "snowflake_full default (encryption omitted)",
+			createEncryption: nil,
+			configure:        func(m *model.InternalStageModel) *model.InternalStageModel { return m },
+			assertImported: func(a *resourceassert.InternalStageResourceAssert) *resourceassert.InternalStageResourceAssert {
+				return a.HasEncryptionSnowflakeFull()
+			},
+			expectedAction: plancheck.ResourceActionDestroyBeforeCreate,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			id := testClient().Ids.RandomSchemaObjectIdentifier()
+			stageModel := tt.configure(model.InternalStageWithId(id).WithDirectoryEnabledAndAutoRefresh(false, r.BooleanFalse))
+
+			resource.Test(t, resource.TestCase{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+					tfversion.RequireAbove(tfversion.Version1_5_0),
+				},
+				CheckDestroy: CheckDestroy(t, resources.InternalStage),
+				Steps: []resource.TestStep{
+					{
+						PreConfig: func() {
+							request := sdk.NewCreateInternalStageRequest(id)
+							if tt.createEncryption != nil {
+								request.WithEncryption(*tt.createEncryption)
+							}
+							_, cleanup := testClient().Stage.CreateStageWithRequest(t, request)
+							t.Cleanup(cleanup)
+						},
+						Config:             accconfig.FromModels(t, stageModel),
+						ResourceName:       stageModel.ResourceReference(),
+						ImportState:        true,
+						ImportStatePersist: true,
+						ImportStateId:      id.FullyQualifiedName(),
+						ImportStateCheck: assertThatImport(
+							t,
+							tt.assertImported(resourceassert.ImportedInternalStageResource(t, resourcehelpers.EncodeResourceIdentifier(id))),
+						),
+					},
+					// The only other expected change is the imported default file format (not related to encryption).
+					{
+						Config: accconfig.FromModels(t, stageModel),
+						ConfigPlanChecks: resource.ConfigPlanChecks{
+							PreApply: []plancheck.PlanCheck{
+								plancheck.ExpectResourceAction(stageModel.ResourceReference(), tt.expectedAction),
+							},
+						},
+					},
+				},
+			})
+		})
+	}
+}
+
+func TestAcc_InternalStage_ImportEncryption_PermissiveMode(t *testing.T) {
+	providerModelImportPermissiveMode := providermodel.SnowflakeProvider().
+		WithExperimentalFeaturesEnabled(experimentalfeatures.ImportPermissiveMode)
+	sseRequest := sdk.NewInternalStageEncryptionRequest().WithSnowflakeSse(*sdk.NewInternalStageEncryptionSnowflakeSseRequest())
+
+	tests := []struct {
+		name             string
+		createEncryption *sdk.InternalStageEncryptionRequest
+	}{
+		{name: "default encryption", createEncryption: nil},
+		{name: "snowflake_sse", createEncryption: sseRequest},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			id := testClient().Ids.RandomSchemaObjectIdentifier()
+			// the config omits encryption, directory and file_format
+			stageModel := model.InternalStageWithId(id)
+
+			resource.Test(t, resource.TestCase{
+				TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+					tfversion.RequireAbove(tfversion.Version1_5_0),
+				},
+				CheckDestroy: CheckDestroy(t, resources.InternalStage),
+				Steps: []resource.TestStep{
+					{
+						PreConfig: func() {
+							request := sdk.NewCreateInternalStageRequest(id)
+							if tt.createEncryption != nil {
+								request.WithEncryption(*tt.createEncryption)
+							}
+							_, cleanup := testClient().Stage.CreateStageWithRequest(t, request)
+							t.Cleanup(cleanup)
+						},
+						ProtoV6ProviderFactories: importPermissiveModeProviderFactory,
+						Config:                   accconfig.FromModels(t, providerModelImportPermissiveMode, stageModel),
+						ResourceName:             stageModel.ResourceReference(),
+						ImportState:              true,
+						ImportStateKind:          resource.ImportBlockWithID,
+						ImportStateId:            id.FullyQualifiedName(),
+					},
+				},
+			})
+		})
+	}
 }
 
 func TestAcc_InternalStage_Validations(t *testing.T) {

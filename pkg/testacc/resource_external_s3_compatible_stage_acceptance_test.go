@@ -15,11 +15,13 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/importchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -586,6 +588,41 @@ func TestAcc_ExternalS3CompatStage_Validations(t *testing.T) {
 			{
 				Config:      accconfig.FromModels(t, modelInvalidWithEmptyCredentials),
 				ExpectError: regexp.MustCompile(`The argument "aws_secret_key" is required, but no definition was found.`),
+			},
+		},
+	})
+}
+
+func TestAcc_ExternalS3CompatStage_ImportPermissiveMode(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	awsBucketUrl := testenvs.GetOrSkipTest(t, testenvs.AwsExternalBucketUrl)
+	awsKeyId := testenvs.GetOrSkipTest(t, testenvs.AwsExternalKeyId)
+	awsSecretKey := testenvs.GetOrSkipTest(t, testenvs.AwsExternalSecretKey)
+
+	s3CompatUrl := strings.Replace(awsBucketUrl, "s3://", "s3compat://", 1)
+	s3CompatEndpoint := "s3.us-west-2.amazonaws.com"
+
+	stageModel := model.ExternalS3CompatibleStageWithId(id, s3CompatUrl, s3CompatEndpoint)
+	providerModel := providermodel.SnowflakeProvider().WithExperimentalFeaturesEnabled(experimentalfeatures.ImportPermissiveMode)
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.ExternalS3CompatibleStage),
+		Steps: []resource.TestStep{
+			// Import - permissive mode: the optional blocks and attributes reported by Snowflake are not written, so the plan after the import is empty.
+			{
+				PreConfig: func() {
+					_, cleanup := testClient().Stage.CreateStageOnS3CompatibleWithId(t, id, s3CompatUrl, s3CompatEndpoint, awsKeyId, awsSecretKey)
+					t.Cleanup(cleanup)
+				},
+				ProtoV6ProviderFactories: importPermissiveModeProviderFactory,
+				Config:                   accconfig.FromModels(t, providerModel, stageModel),
+				ResourceName:             stageModel.ResourceReference(),
+				ImportState:              true,
+				ImportStateKind:          resource.ImportBlockWithID,
+				ImportStateId:            id.FullyQualifiedName(),
 			},
 		},
 	})

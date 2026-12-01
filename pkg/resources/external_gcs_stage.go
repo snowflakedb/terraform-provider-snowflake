@@ -177,9 +177,9 @@ func ImportExternalGcsStage(ctx context.Context, d *schema.ResourceData, meta an
 		return nil, err
 	}
 
-	setDefaults := providerCtx.Experiments.IsEnabled(experimentalfeatures.ImportBooleanDefault)
+	importPermissiveMode := providerCtx.Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
 
-	if err := importStageCommonFields(d, details, setDefaults); err != nil {
+	if err := importStageCommonFields(d, details, importPermissiveMode); err != nil {
 		return nil, err
 	}
 
