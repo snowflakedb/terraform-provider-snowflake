@@ -87,6 +87,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.DatabaseRole().Schema,
 	},
 	{
+		name:   "DataMovementPolicies",
+		schema: datasources.DataMovementPolicies().Schema,
+	},
+	{
 		name:   "DatabaseRoles",
 		schema: datasources.DatabaseRoles().Schema,
 	},
