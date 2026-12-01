@@ -5,6 +5,7 @@ import "testing"
 func init() {
 	id := dcmProjectsTestIdSchemaObjectIdentifier
 	comment := "some comment"
+	renameTarget := randomSchemaObjectIdentifier()
 
 	dcmProjectsTests.Create.
 		withExpectedSqlf(
@@ -17,10 +18,9 @@ func init() {
 			func(opts *CreateDcmProjectOptions) {
 				opts.IfNotExists = new(true)
 				opts.Comment = new(comment)
-				opts.LogEventLevel = new(LogLevelInfo)
 				opts.LogLevel = new(LogLevelDebug)
 			},
-			"CREATE DCM PROJECT IF NOT EXISTS %s COMMENT = '%s' LOG_EVENT_LEVEL = 'INFO' LOG_LEVEL = 'DEBUG'",
+			"CREATE DCM PROJECT IF NOT EXISTS %s COMMENT = '%s' LOG_LEVEL = 'DEBUG'",
 			id.FullyQualifiedName(), comment,
 		).
 		withAdditionalSqlCasef(
@@ -32,16 +32,21 @@ func init() {
 
 	dcmProjectsTests.Alter.
 		withModifyAndExpectedSqlf(
+			case_DcmProjects_sql_Alter_RenameTo,
+			func(opts *AlterDcmProjectOptions) { opts.RenameTo = &renameTarget },
+			"ALTER DCM PROJECT %s RENAME TO %s",
+			id.FullyQualifiedName(), renameTarget.FullyQualifiedName(),
+		).
+		withModifyAndExpectedSqlf(
 			case_DcmProjects_sql_Alter_Set,
 			func(opts *AlterDcmProjectOptions) {
 				opts.IfExists = new(true)
 				opts.Set = &DcmProjectSet{
-					Comment:       new(comment),
-					LogEventLevel: new(LogLevelInfo),
-					LogLevel:      new(LogLevelDebug),
+					Comment:  new(comment),
+					LogLevel: new(LogLevelDebug),
 				}
 			},
-			"ALTER DCM PROJECT IF EXISTS %s SET COMMENT = '%s' LOG_EVENT_LEVEL = 'INFO' LOG_LEVEL = 'DEBUG'",
+			"ALTER DCM PROJECT IF EXISTS %s SET COMMENT = '%s' LOG_LEVEL = 'DEBUG'",
 			id.FullyQualifiedName(), comment,
 		).
 		withModifyAndExpectedSqlf(
@@ -49,12 +54,11 @@ func init() {
 			func(opts *AlterDcmProjectOptions) {
 				opts.IfExists = new(true)
 				opts.Unset = &DcmProjectUnset{
-					Comment:       new(true),
-					LogEventLevel: new(true),
-					LogLevel:      new(true),
+					Comment:  new(true),
+					LogLevel: new(true),
 				}
 			},
-			"ALTER DCM PROJECT IF EXISTS %s UNSET COMMENT, LOG_EVENT_LEVEL, LOG_LEVEL",
+			"ALTER DCM PROJECT IF EXISTS %s UNSET COMMENT, LOG_LEVEL",
 			id.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
@@ -101,9 +105,10 @@ func init() {
 				opts.Terse = new(true)
 				opts.Like = &Like{Pattern: String("like-pattern")}
 				opts.In = &In{Account: new(true)}
+				opts.StartsWith = new("start")
 				opts.Limit = &LimitFrom{Rows: Int(10)}
 			},
-			"SHOW TERSE DCM PROJECTS LIKE 'like-pattern' IN ACCOUNT LIMIT 10",
+			"SHOW TERSE DCM PROJECTS LIKE 'like-pattern' IN ACCOUNT STARTS WITH 'start' LIMIT 10",
 		).
 		withModifyAndExpectedSqlf(
 			case_DcmProjects_sql_Show_Like,
@@ -114,6 +119,11 @@ func init() {
 			case_DcmProjects_sql_Show_In,
 			func(opts *ShowDcmProjectOptions) { opts.In = &In{Account: new(true)} },
 			"SHOW DCM PROJECTS IN ACCOUNT",
+		).
+		withModifyAndExpectedSqlf(
+			case_DcmProjects_sql_Show_StartsWith,
+			func(opts *ShowDcmProjectOptions) { opts.StartsWith = new("start") },
+			"SHOW DCM PROJECTS STARTS WITH 'start'",
 		).
 		withModifyAndExpectedSqlf(
 			case_DcmProjects_sql_Show_Limit,

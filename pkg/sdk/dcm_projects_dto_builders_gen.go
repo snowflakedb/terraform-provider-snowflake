@@ -27,11 +27,6 @@ func (s *CreateDcmProjectRequest) WithComment(comment string) *CreateDcmProjectR
 	return s
 }
 
-func (s *CreateDcmProjectRequest) WithLogEventLevel(logEventLevel LogLevel) *CreateDcmProjectRequest {
-	s.LogEventLevel = &logEventLevel
-	return s
-}
-
 func (s *CreateDcmProjectRequest) WithLogLevel(logLevel LogLevel) *CreateDcmProjectRequest {
 	s.LogLevel = &logLevel
 	return s
@@ -39,8 +34,6 @@ func (s *CreateDcmProjectRequest) WithLogLevel(logLevel LogLevel) *CreateDcmProj
 
 func (s *CreateDcmProjectRequest) SetParameterFromRaw(key string, value string) error {
 	switch strings.ToUpper(key) {
-	case "LOG_EVENT_LEVEL":
-		return assignParsedEnumParameter(value, ToLogLevel, &s.LogEventLevel)
 	case "LOG_LEVEL":
 		return assignParsedEnumParameter(value, ToLogLevel, &s.LogLevel)
 	default:
@@ -58,6 +51,11 @@ func NewAlterDcmProjectRequest(
 
 func (s *AlterDcmProjectRequest) WithIfExists(ifExists bool) *AlterDcmProjectRequest {
 	s.IfExists = &ifExists
+	return s
+}
+
+func (s *AlterDcmProjectRequest) WithRenameTo(renameTo SchemaObjectIdentifier) *AlterDcmProjectRequest {
+	s.RenameTo = &renameTo
 	return s
 }
 
@@ -81,11 +79,6 @@ func (s *DcmProjectSetRequest) WithComment(comment string) *DcmProjectSetRequest
 	return s
 }
 
-func (s *DcmProjectSetRequest) WithLogEventLevel(logEventLevel LogLevel) *DcmProjectSetRequest {
-	s.LogEventLevel = &logEventLevel
-	return s
-}
-
 func (s *DcmProjectSetRequest) WithLogLevel(logLevel LogLevel) *DcmProjectSetRequest {
 	s.LogLevel = &logLevel
 	return s
@@ -93,8 +86,6 @@ func (s *DcmProjectSetRequest) WithLogLevel(logLevel LogLevel) *DcmProjectSetReq
 
 func (s *DcmProjectSetRequest) SetParameterFromRaw(key string, value string) error {
 	switch strings.ToUpper(key) {
-	case "LOG_EVENT_LEVEL":
-		return assignParsedEnumParameter(value, ToLogLevel, &s.LogEventLevel)
 	case "LOG_LEVEL":
 		return assignParsedEnumParameter(value, ToLogLevel, &s.LogLevel)
 	default:
@@ -112,11 +103,6 @@ func (s *DcmProjectUnsetRequest) WithComment(comment bool) *DcmProjectUnsetReque
 	return s
 }
 
-func (s *DcmProjectUnsetRequest) WithLogEventLevel(logEventLevel bool) *DcmProjectUnsetRequest {
-	s.LogEventLevel = &logEventLevel
-	return s
-}
-
 func (s *DcmProjectUnsetRequest) WithLogLevel(logLevel bool) *DcmProjectUnsetRequest {
 	s.LogLevel = &logLevel
 	return s
@@ -124,8 +110,6 @@ func (s *DcmProjectUnsetRequest) WithLogLevel(logLevel bool) *DcmProjectUnsetReq
 
 func (s *DcmProjectUnsetRequest) UnsetParameterFromRaw(key string) error {
 	switch key {
-	case "LOG_EVENT_LEVEL":
-		s.LogEventLevel = Bool(true)
 	case "LOG_LEVEL":
 		s.LogLevel = Bool(true)
 	default:
@@ -164,6 +148,11 @@ func (s *ShowDcmProjectRequest) WithLike(like Like) *ShowDcmProjectRequest {
 
 func (s *ShowDcmProjectRequest) WithIn(in In) *ShowDcmProjectRequest {
 	s.In = &in
+	return s
+}
+
+func (s *ShowDcmProjectRequest) WithStartsWith(startsWith string) *ShowDcmProjectRequest {
+	s.StartsWith = &startsWith
 	return s
 }
 

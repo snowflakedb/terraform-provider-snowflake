@@ -32,17 +32,20 @@ func (opts *AlterDcmProjectOptions) validate() error {
 	if !ValidObjectIdentifier(opts.name) {
 		errs = append(errs, errInvalidIdentifier("AlterDcmProjectOptions", "name"))
 	}
-	if !exactlyOneValueSet(opts.Set, opts.Unset) {
-		errs = append(errs, errExactlyOneOf("AlterDcmProjectOptions", "Set", "Unset"))
+	if !exactlyOneValueSet(opts.RenameTo, opts.Set, opts.Unset) {
+		errs = append(errs, errExactlyOneOf("AlterDcmProjectOptions", "RenameTo", "Set", "Unset"))
+	}
+	if opts.RenameTo != nil && !ValidObjectIdentifier(opts.RenameTo) {
+		errs = append(errs, errInvalidIdentifier("AlterDcmProjectOptions", "RenameTo"))
 	}
 	if valueSet(opts.Set) {
-		if !anyValueSet(opts.Set.LogEventLevel, opts.Set.LogLevel, opts.Set.Comment) {
-			errs = append(errs, errAtLeastOneOf("AlterDcmProjectOptions.Set", "LogEventLevel", "LogLevel", "Comment"))
+		if !anyValueSet(opts.Set.LogLevel, opts.Set.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterDcmProjectOptions.Set", "LogLevel", "Comment"))
 		}
 	}
 	if valueSet(opts.Unset) {
-		if !anyValueSet(opts.Unset.LogEventLevel, opts.Unset.LogLevel, opts.Unset.Comment) {
-			errs = append(errs, errAtLeastOneOf("AlterDcmProjectOptions.Unset", "LogEventLevel", "LogLevel", "Comment"))
+		if !anyValueSet(opts.Unset.LogLevel, opts.Unset.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterDcmProjectOptions.Unset", "LogLevel", "Comment"))
 		}
 	}
 	return JoinErrors(errs...)

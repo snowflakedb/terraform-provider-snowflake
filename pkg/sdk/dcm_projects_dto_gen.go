@@ -11,31 +11,29 @@ var (
 )
 
 type CreateDcmProjectRequest struct {
-	OrReplace     *bool
-	IfNotExists   *bool
-	name          SchemaObjectIdentifier // required
-	Comment       *string
-	LogEventLevel *LogLevel
-	LogLevel      *LogLevel
+	OrReplace   *bool
+	IfNotExists *bool
+	name        SchemaObjectIdentifier // required
+	Comment     *string
+	LogLevel    *LogLevel
 }
 
 type AlterDcmProjectRequest struct {
 	IfExists *bool
 	name     SchemaObjectIdentifier // required
+	RenameTo *SchemaObjectIdentifier
 	Set      *DcmProjectSetRequest
 	Unset    *DcmProjectUnsetRequest
 }
 
 type DcmProjectSetRequest struct {
-	Comment       *string
-	LogEventLevel *LogLevel
-	LogLevel      *LogLevel
+	Comment  *string
+	LogLevel *LogLevel
 }
 
 type DcmProjectUnsetRequest struct {
-	Comment       *bool
-	LogEventLevel *bool
-	LogLevel      *bool
+	Comment  *bool
+	LogLevel *bool
 }
 
 type DropDcmProjectRequest struct {
@@ -44,10 +42,11 @@ type DropDcmProjectRequest struct {
 }
 
 type ShowDcmProjectRequest struct {
-	Terse *bool
-	Like  *Like
-	In    *In
-	Limit *LimitFrom
+	Terse      *bool
+	Like       *Like
+	In         *In
+	StartsWith *string
+	Limit      *LimitFrom
 }
 
 type DescribeDcmProjectRequest struct {

@@ -24,6 +24,24 @@ func (c *DcmProjectClient) client() sdk.DcmProjects {
 	return c.context.client.DcmProjects
 }
 
+func (c *DcmProjectClient) Create(t *testing.T) (*sdk.DcmProject, func()) {
+	t.Helper()
+	return c.CreateWithRequest(t, sdk.NewCreateDcmProjectRequest(c.ids.RandomSchemaObjectIdentifier()))
+}
+
+func (c *DcmProjectClient) CreateWithRequest(t *testing.T, request *sdk.CreateDcmProjectRequest) (*sdk.DcmProject, func()) {
+	t.Helper()
+	ctx := context.Background()
+
+	err := c.client().Create(ctx, request)
+	require.NoError(t, err)
+
+	id := request.GetName()
+	project, err := c.client().ShowByID(ctx, id)
+	require.NoError(t, err)
+	return project, c.DropFunc(t, id)
+}
+
 func (c *DcmProjectClient) Show(t *testing.T, id sdk.SchemaObjectIdentifier) (*sdk.DcmProject, error) {
 	t.Helper()
 	return c.client().ShowByID(context.Background(), id)

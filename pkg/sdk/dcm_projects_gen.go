@@ -25,42 +25,39 @@ type DcmProjects interface {
 
 // DcmProjectParametersDetails holds the object's parameters with values parsed into their Go types.
 type DcmProjectParametersDetails struct {
-	LogEventLevel TypedParameter[LogLevel]
-	LogLevel      TypedParameter[LogLevel]
+	LogLevel TypedParameter[LogLevel]
 }
 
 // CreateDcmProjectOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-dcm-project.
 type CreateDcmProjectOptions struct {
-	create        bool                   `ddl:"static" sql:"CREATE"`
-	OrReplace     *bool                  `ddl:"keyword" sql:"OR REPLACE"`
-	dcmProject    bool                   `ddl:"static" sql:"DCM PROJECT"`
-	IfNotExists   *bool                  `ddl:"keyword" sql:"IF NOT EXISTS"`
-	name          SchemaObjectIdentifier `ddl:"identifier"`
-	Comment       *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	LogEventLevel *LogLevel              `ddl:"parameter,single_quotes" sql:"LOG_EVENT_LEVEL"`
-	LogLevel      *LogLevel              `ddl:"parameter,single_quotes" sql:"LOG_LEVEL"`
+	create      bool                   `ddl:"static" sql:"CREATE"`
+	OrReplace   *bool                  `ddl:"keyword" sql:"OR REPLACE"`
+	dcmProject  bool                   `ddl:"static" sql:"DCM PROJECT"`
+	IfNotExists *bool                  `ddl:"keyword" sql:"IF NOT EXISTS"`
+	name        SchemaObjectIdentifier `ddl:"identifier"`
+	Comment     *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	LogLevel    *LogLevel              `ddl:"parameter,single_quotes" sql:"LOG_LEVEL"`
 }
 
 // AlterDcmProjectOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-dcm-project.
 type AlterDcmProjectOptions struct {
-	alter      bool                   `ddl:"static" sql:"ALTER"`
-	dcmProject bool                   `ddl:"static" sql:"DCM PROJECT"`
-	IfExists   *bool                  `ddl:"keyword" sql:"IF EXISTS"`
-	name       SchemaObjectIdentifier `ddl:"identifier"`
-	Set        *DcmProjectSet         `ddl:"keyword" sql:"SET"`
-	Unset      *DcmProjectUnset       `ddl:"list,no_parentheses" sql:"UNSET"`
+	alter      bool                    `ddl:"static" sql:"ALTER"`
+	dcmProject bool                    `ddl:"static" sql:"DCM PROJECT"`
+	IfExists   *bool                   `ddl:"keyword" sql:"IF EXISTS"`
+	name       SchemaObjectIdentifier  `ddl:"identifier"`
+	RenameTo   *SchemaObjectIdentifier `ddl:"identifier" sql:"RENAME TO"`
+	Set        *DcmProjectSet          `ddl:"keyword" sql:"SET"`
+	Unset      *DcmProjectUnset        `ddl:"list,no_parentheses" sql:"UNSET"`
 }
 
 type DcmProjectSet struct {
-	Comment       *string   `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	LogEventLevel *LogLevel `ddl:"parameter,single_quotes" sql:"LOG_EVENT_LEVEL"`
-	LogLevel      *LogLevel `ddl:"parameter,single_quotes" sql:"LOG_LEVEL"`
+	Comment  *string   `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	LogLevel *LogLevel `ddl:"parameter,single_quotes" sql:"LOG_LEVEL"`
 }
 
 type DcmProjectUnset struct {
-	Comment       *bool `ddl:"keyword" sql:"COMMENT"`
-	LogEventLevel *bool `ddl:"keyword" sql:"LOG_EVENT_LEVEL"`
-	LogLevel      *bool `ddl:"keyword" sql:"LOG_LEVEL"`
+	Comment  *bool `ddl:"keyword" sql:"COMMENT"`
+	LogLevel *bool `ddl:"keyword" sql:"LOG_LEVEL"`
 }
 
 // DropDcmProjectOptions is based on https://docs.snowflake.com/en/sql-reference/sql/drop-dcm-project.
@@ -78,18 +75,19 @@ type ShowDcmProjectOptions struct {
 	dcmProjects bool       `ddl:"static" sql:"DCM PROJECTS"`
 	Like        *Like      `ddl:"keyword" sql:"LIKE"`
 	In          *In        `ddl:"keyword" sql:"IN"`
+	StartsWith  *string    `ddl:"parameter,single_quotes,no_equals" sql:"STARTS WITH"`
 	Limit       *LimitFrom `ddl:"keyword" sql:"LIMIT"`
 }
 
 type dcmProjectsRow struct {
-	CreatedOn                  time.Time    `db:"created_on"`
-	Name                       string       `db:"name"`
-	DatabaseName               string       `db:"database_name"`
-	SchemaName                 string       `db:"schema_name"`
-	Comment                    string       `db:"comment"`
-	Owner                      string       `db:"owner"`
-	Kind                       string       `db:"kind"`
-	LastExecutedDeploymentTime sql.NullTime `db:"last_executed_deployment_time"`
+	CreatedOn                  time.Time      `db:"created_on"`
+	Name                       string         `db:"name"`
+	DatabaseName               string         `db:"database_name"`
+	SchemaName                 string         `db:"schema_name"`
+	Comment                    sql.NullString `db:"comment"`
+	Owner                      string         `db:"owner"`
+	Kind                       string         `db:"kind"`
+	LastExecutedDeploymentTime sql.NullTime   `db:"last_executed_deployment_time"`
 }
 
 type DcmProject struct {
@@ -97,7 +95,7 @@ type DcmProject struct {
 	Name                       string
 	DatabaseName               string
 	SchemaName                 string
-	Comment                    string
+	Comment                    *string
 	Owner                      string
 	Kind                       string
 	LastExecutedDeploymentTime time.Time
@@ -122,7 +120,7 @@ type dcmProjectDescRow struct {
 	Name                     string         `db:"name"`
 	CreatedOn                time.Time      `db:"created_on"`
 	Owner                    string         `db:"owner"`
-	Comment                  string         `db:"comment"`
+	Comment                  sql.NullString `db:"comment"`
 	LastExecutedVersionName  sql.NullString `db:"last_executed_version_name"`
 	LastExecutedVersionAlias sql.NullString `db:"last_executed_version_alias"`
 	LastExecutedVersionPath  sql.NullString `db:"last_executed_version_path"`
@@ -133,7 +131,7 @@ type DcmProjectDetails struct {
 	Name                     string
 	CreatedOn                time.Time
 	Owner                    string
-	Comment                  string
+	Comment                  *string
 	LastExecutedVersionName  *string
 	LastExecutedVersionAlias *string
 	LastExecutedVersionPath  *string
