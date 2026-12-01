@@ -20,3 +20,12 @@ func Test_ResourceParameters(t *testing.T) {
 	require.Equal(t, names(level[:2]), names(subset), "a subset keeps the catalog order")
 	require.Empty(t, ResourceParameters(ssot.Object{Name: "Widget"}), "a level without parameters")
 }
+
+func Test_ParameterAttributes(t *testing.T) {
+	generated := []ssot.ResourceHookOption{ssot.WithParametersAttributesSchema(ssot.Generated())}
+	require.Empty(t, ParameterAttributes(ssot.Object{Name: "Schema"}), "the parameter attributes are not generated")
+	require.Len(t, ParameterAttributes(ssot.Object{Name: "Schema", ResourceHooks: generated}), len(ResourceParameters(ssot.Object{Name: "Schema"})))
+	require.PanicsWithValue(t, `object "Widget": parameter attributes are generated but level "WIDGET" has no parameters`, func() {
+		ParameterAttributes(ssot.Object{Name: "Widget", ResourceHooks: generated})
+	})
+}

@@ -21,7 +21,7 @@ func AssertionsFromSsotObject(obj ssot.Object) ResourceAssertionsModel {
 		ssot.IdentityFields(obj),
 		collections.Map(obj.ResourceAttributes(), classify),
 		collections.Map(obj.ComputedAttributes, classify),
-		collections.Map(parameterDefsForObject(obj), func(parameter ssot.ParameterDef) ssot.ClassifiedField {
+		collections.Map(defs.ParameterAttributes(obj), func(parameter ssot.ParameterDef) ssot.ClassifiedField {
 			return ssot.ClassifyParameter(parameter.FieldName(), parameter.Kind)
 		}),
 		[]ssot.ClassifiedField{{Name: resources.FullyQualifiedNameAttributeName, Storage: ssot.AttrString}},
@@ -32,18 +32,6 @@ func AssertionsFromSsotObject(obj ssot.Object) ResourceAssertionsModel {
 			return attr.Name
 		}),
 	}
-}
-
-// parameterDefsForObject are the resource parameters, when the object generates the parameter attributes.
-func parameterDefsForObject(obj ssot.Object) []ssot.ParameterDef {
-	if !ssot.DefaultResourceExtHooks(obj.ResourceHooks...).ParametersAttributesSchema.Generate {
-		return nil
-	}
-	parameters := defs.ResourceParameters(obj)
-	if len(parameters) == 0 {
-		panic(fmt.Sprintf("object %q: parameter attributes are generated but level %q has no parameters", obj.Name, obj.ParameterLevel()))
-	}
-	return parameters
 }
 
 func assertionAttributeFromField(field ssot.ClassifiedField) ResourceAttributeAssertionModel {
