@@ -390,7 +390,12 @@ An adapter turns ssot objects into the input of one generator. What several adap
 own lives here once, so an adapter keeps only the translation into its generator:
 
 - [output_columns.go](output_columns.go) - `Object.OutputColumns` gives each SHOW or DESCRIBE column as a `Column`, with
-  its view (`ForShow` or `ForDescribe`), `genhelpers.Field`, Go field name, and output key.
+  its view (`ForShow` or `ForDescribe`), `genhelpers.Field`, Go field name, and output key. `Object.OutputStruct` is the
+  SDK struct of an output.
+- [generator_inputs.go](generator_inputs.go) - `AdaptOutputs` adapts each output a generator emits. `MergeByName`
+  appends the adapted entries to the legacy ones, and panics when an object is in both: remove the legacy one.
+  `MergeSharedByName` puts the adapted entries in place of the legacy ones of the same name. Use it only for legacy
+  definitions that another generator reads too.
 - `Attribute.Storage` ([storage_kind.go](storage_kind.go)) - how Terraform holds an attribute.
 
 Add a helper here when a second adapter needs it. Until then it stays in the adapter.

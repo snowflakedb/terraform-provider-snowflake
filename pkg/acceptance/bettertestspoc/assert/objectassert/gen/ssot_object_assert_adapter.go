@@ -9,115 +9,77 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 )
 
-// SnowflakeObjectAssertionsFromSsot builds the show or describe object assertion model for one opted-in object.
+// SnowflakeObjectAssertionsFromSsot builds the SHOW or DESCRIBE object assertion model for one object.
 // Columns become genhelpers.Field values, then ModelFromSdkObjectDetails, the same mapper the reflected path uses.
-func SnowflakeObjectAssertionsFromSsot(obj ssot.Object, isDescribe bool) SnowflakeObjectAssertionsModel {
-	return ModelFromSdkObjectDetails(objectAssertionDetailsFromSsot(obj, isDescribe), nil, nil)
+func SnowflakeObjectAssertionsFromSsot(obj ssot.Object, kind ssot.OutputKind) SnowflakeObjectAssertionsModel {
+	return ModelFromSdkObjectDetails(objectAssertionDetailsFromSsot(obj, kind), nil, nil)
 }
 
-func objectAssertionDetailsFromSsot(obj ssot.Object, isDescribe bool) genhelpers.SdkObjectDetails {
+// objectAssertOutput is the object assertion options of one output.
+type objectAssertOutput struct {
+	skip                 []*ssot.Attribute
+	nested               []ssot.ObjectAssertNestedField
+	noIdentifiableObject bool
+	fromObjectIDExpr     string
+}
+
+func objectAssertOutputOf(g ssot.ObjectAssertGenerator, kind ssot.OutputKind) objectAssertOutput {
+	if kind == ssot.DescribeOutput {
+		return objectAssertOutput{g.DescribeSkipFields, g.DescribeNestedFields, g.NoIdentifiableObject, g.DescribeFromObjectIDExpr}
+	}
+	return objectAssertOutput{g.ShowSkipFields, g.ShowNestedFields, g.ShowNoIdentifiableObject, g.ShowFromObjectIDExpr}
+}
+
+func objectAssertionDetailsFromSsot(obj ssot.Object, kind ssot.OutputKind) genhelpers.SdkObjectDetails {
 	g := ssot.ObjectGenerators(obj.Generators...)
-	kind := "SHOW"
-	enabled := g.ObjectAssert.Show
-	attrs := obj.ShowOutputAttributes()
-	if isDescribe {
-		kind = "DESCRIBE"
-		enabled = g.ObjectAssert.Describe
-		attrs = obj.DescribeOutputAttributes()
-	}
-	if !enabled {
-		panic(fmt.Sprintf("object %q is not enabled for snowflake object assertion %s generation", obj.Name, kind))
-	}
-	if len(attrs) == 0 {
-		panic(fmt.Sprintf("object %q is enabled for snowflake object assertion %s but has no %s fields", obj.Name, kind, kind))
-	}
-	name := "sdk." + obj.Name
-	if isDescribe {
-		name += "Details"
-	}
-	nested := g.ObjectAssert.ShowNestedFields
-	if isDescribe {
-		nested = g.ObjectAssert.DescribeNestedFields
-	}
-	fields := make([]genhelpers.Field, 0, len(attrs))
-	for _, attr := range attrs {
-		if attr == nil {
-			panic(fmt.Sprintf("object %q: nil %s column", obj.Name, kind))
-		}
-		field := objectAssertColumnField(obj, attr, isDescribe)
-		if nestedField, ok := findNestedField(nested, attr); ok {
+	out := objectAssertOutputOf(g.ObjectAssert, kind)
+	fields := collections.Map(obj.OutputColumns(kind), func(col ssot.Column) genhelpers.Field {
+		field := objectAssertColumnField(obj, col)
+		if nestedField, ok := findNestedField(out.nested, col.Attr); ok {
 			field.ConcreteType, field.UnderlyingType = nestedFieldTypes(nestedFieldGoType(obj, nestedField))
 		}
-		fields = append(fields, field)
-	}
-	var noIdentifiableObject bool
-	noShowById := false
-	var fromObjectIDExpr string
-	skip := objectAssertSkipNames(obj, g.ObjectAssert.ShowSkipFields)
-	var projection *genhelpers.ShowProjectionDef
-	var describeOverride *genhelpers.DescribeOverrideDef
-	var showByParentId *genhelpers.ShowByParentIdDef
-	objectTypeName := ""
-	if isDescribe {
-		noIdentifiableObject = g.ObjectAssert.NoIdentifiableObject
-		fromObjectIDExpr = g.ObjectAssert.DescribeFromObjectIDExpr
-		skip = objectAssertSkipNames(obj, g.ObjectAssert.DescribeSkipFields)
-		if fetch, ok := obj.DescribeFetch(); ok {
-			describeOverride = &genhelpers.DescribeOverrideDef{
-				ClientName: fetch.ClientName,
-				MethodName: fetch.Method,
-			}
-		}
-	} else {
-		noShowById = g.ObjectAssert.NoShowById
-		noIdentifiableObject = g.ObjectAssert.ShowNoIdentifiableObject
-		fromObjectIDExpr = g.ObjectAssert.ShowFromObjectIDExpr
-		objectTypeName = g.ObjectAssert.ShowObjectTypeName
-		if parent := g.ObjectAssert.ShowByParentId; parent != nil {
-			showByParentId = &genhelpers.ShowByParentIdDef{
-				ParentIdType:   parent.ParentIdType,
-				ClientName:     parent.ClientName,
-				ShowMethodName: parent.ShowMethodName,
-			}
-		}
-		if fromBase, ok := obj.ShowFromBase(); ok {
-			projection = &genhelpers.ShowProjectionDef{
-				ClientName: fromBase.ClientName,
-				Method:     fromBase.Method,
-			}
-			if objectTypeName == "" {
-				objectTypeName = fromBase.ClientName
-			}
-		}
-	}
-	return genhelpers.SdkObjectDetails{
-		ObjectTypeName:       objectTypeName,
+		return field
+	})
+	details := genhelpers.SdkObjectDetails{
 		IdType:               "sdk." + obj.IdType,
-		IsDataSourceOutput:   isDescribe,
-		NoShowById:           noShowById,
-		NoIdentifiableObject: noIdentifiableObject,
-		ShowByParentId:       showByParentId,
-		ShowProjection:       projection,
-		DescribeOverride:     describeOverride,
-		FromObjectIDExpr:     fromObjectIDExpr,
-		SkipFields:           skip,
-		NestedAssertFields:   objectAssertNestedNames(obj, nested),
-		StructDetails: genhelpers.StructDetails{
-			Name:   name,
-			Fields: fields,
-		},
+		IsDataSourceOutput:   kind == ssot.DescribeOutput,
+		NoIdentifiableObject: out.noIdentifiableObject,
+		FromObjectIDExpr:     out.fromObjectIDExpr,
+		SkipFields:           ssot.ColumnFieldNames(out.skip),
+		NestedAssertFields:   ssot.ColumnFieldNames(collections.Map(out.nested, func(n ssot.ObjectAssertNestedField) *ssot.Attribute { return n.Attr })),
+		StructDetails:        genhelpers.StructDetails{Name: obj.OutputStruct(kind), Fields: fields},
 	}
+	if kind == ssot.DescribeOutput {
+		if fetch, ok := obj.DescribeFetch(); ok {
+			details.DescribeOverride = &genhelpers.DescribeOverrideDef{ClientName: fetch.ClientName, MethodName: fetch.Method}
+		}
+		return details
+	}
+	details.NoShowById = g.ObjectAssert.NoShowById
+	details.ObjectTypeName = g.ObjectAssert.ShowObjectTypeName
+	if parent := g.ObjectAssert.ShowByParentId; parent != nil {
+		details.ShowByParentId = &genhelpers.ShowByParentIdDef{
+			ParentIdType:   parent.ParentIdType,
+			ClientName:     parent.ClientName,
+			ShowMethodName: parent.ShowMethodName,
+		}
+	}
+	if fromBase, ok := obj.ShowFromBase(); ok {
+		details.ShowProjection = &genhelpers.ShowProjectionDef{ClientName: fromBase.ClientName, Method: fromBase.Method}
+		if details.ObjectTypeName == "" {
+			details.ObjectTypeName = fromBase.ClientName
+		}
+	}
+	return details
 }
 
 // objectAssertColumnField is the SDK field an object assertion reads.
 // A SHOW list or set of enums stays []string, as does a columnar DESCRIBE. SdkDescribeDetails stores
 // that list as a slice of the enum. A SHOW plain-only column uses its plain kind, with the sdk prefix.
-func objectAssertColumnField(obj ssot.Object, attr *ssot.Attribute, isDescribe bool) genhelpers.Field {
-	view := attr.ForShow()
-	if isDescribe {
-		view = attr.ForDescribe()
-	}
-	field := ssot.ColumnField(obj, view)
+func objectAssertColumnField(obj ssot.Object, col ssot.Column) genhelpers.Field {
+	field := col.Field(obj)
+	isDescribe := col.Kind == ssot.DescribeOutput
+	attr := col.Attr
 	concrete, underlying, ok := objectAssertOverrideType(obj, attr, isDescribe)
 	if !ok {
 		return field
@@ -171,24 +133,6 @@ func assertionTypesFromSdkKind(kind string) (concrete, underlying string) {
 		}
 		return pointer + "sdk." + kind, pointer + "struct"
 	}
-}
-
-func objectAssertSkipNames(obj ssot.Object, skipped []*ssot.Attribute) []string {
-	if len(skipped) == 0 {
-		return nil
-	}
-	names := make([]string, len(skipped))
-	for i, attr := range skipped {
-		names[i] = ssot.ColumnField(obj, *attr).Name
-	}
-	return names
-}
-
-func objectAssertNestedNames(obj ssot.Object, nested []ssot.ObjectAssertNestedField) []string {
-	if len(nested) == 0 {
-		return nil
-	}
-	return collections.Map(nested, func(n ssot.ObjectAssertNestedField) string { return ssot.ColumnField(obj, *n.Attr).Name })
 }
 
 func findNestedField(nested []ssot.ObjectAssertNestedField, attr *ssot.Attribute) (ssot.ObjectAssertNestedField, bool) {
