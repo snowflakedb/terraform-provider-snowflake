@@ -110,11 +110,6 @@ var ShowWarehouseSchema = map[string]*schema.Schema{
 		Type:     schema.TypeString,
 		Computed: true,
 	},
-	// actives is skipped and won't be generated
-	// pendings is skipped and won't be generated
-	// failed is skipped and won't be generated
-	// suspended is skipped and won't be generated
-	// uuid is skipped and won't be generated
 	"scaling_policy": {
 		Type:     schema.TypeString,
 		Computed: true,
@@ -193,11 +188,6 @@ func WarehouseToSchema(warehouse *sdk.Warehouse) map[string]any {
 		warehouseSchema["query_acceleration_max_scale_factor"] = (*warehouse.QueryAccelerationMaxScaleFactor)
 	}
 	warehouseSchema["resource_monitor"] = warehouse.ResourceMonitor.Name()
-	// actives is skipped and won't be generated
-	// pendings is skipped and won't be generated
-	// failed is skipped and won't be generated
-	// suspended is skipped and won't be generated
-	// uuid is skipped and won't be generated
 	if warehouse.ScalingPolicy != nil {
 		warehouseSchema["scaling_policy"] = string((*warehouse.ScalingPolicy))
 	}

@@ -2,6 +2,7 @@ package ssot
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
@@ -128,12 +129,8 @@ type BaseVariant struct {
 	// NotResource marks a base that is not a Terraform resource itself: the variants are separate resources
 	// and the base owns what they share, such as the SDK interface. The resource generators skip it.
 	NotResource bool
-	// ShowGeneric is the temporary union of every variant SHOW column.
-	// It is the one paired SHOW. Each variant, including the main one, declares its own show in Show.
-	// TODO [next PRs]: Each variant's Show.Columns becomes a paired SHOW with its dedicated type, and ShowGeneric goes away.
-	ShowGeneric OutputSpec
 	// ShowPlainName is the plain SHOW struct name when it differs from Name.
-	// Empty uses Name. Set it when ShowGeneric uses Name for the paired SHOW struct.
+	// Empty uses Name. Set it when ShowVariants is set, because the union SHOW (ShowGenericColumns) uses Name.
 	// The projection on the paired SHOW struct is As plus this name with Name removed, so WarehouseRegular is AsRegular.
 	// When ShowByID is generated, that suffix also emits ShowByIDRegular and ShowByIDSafelyRegular.
 	ShowPlainName string
@@ -158,12 +155,29 @@ func (obj Object) IsVariantBaseOnly() bool {
 	return obj.BaseVariant != nil && obj.BaseVariant.NotResource
 }
 
-// ShowGenericColumns is the union SHOW of a variant base, or nil when this object is not one.
+// ShowGenericColumns is the union SHOW of a variant base, the one paired SHOW: Show.Columns, then the columns of each
+// ShowVariants entry whose SHOW name is not there yet, in ShowVariants order. The first column of a name wins.
+// It is nil when the object has no ShowVariants.
 func (obj Object) ShowGenericColumns() []*Attribute {
-	if obj.BaseVariant == nil {
+	variants := obj.ShowVariants()
+	if len(variants) == 0 {
 		return nil
 	}
-	return obj.BaseVariant.ShowGeneric.Columns
+	columns := slices.Clone(obj.Show.Columns)
+	seen := make(map[string]struct{}, len(columns))
+	for _, column := range present(columns) {
+		seen[column.EffectiveShowName()] = struct{}{}
+	}
+	for _, variant := range present(variants) {
+		for _, column := range present(variant.Show.Columns) {
+			if _, ok := seen[column.EffectiveShowName()]; ok {
+				continue
+			}
+			seen[column.EffectiveShowName()] = struct{}{}
+			columns = append(columns, column)
+		}
+	}
+	return columns
 }
 
 // ShowPlainName is the plain SHOW struct name of a variant base. Empty uses Name.
