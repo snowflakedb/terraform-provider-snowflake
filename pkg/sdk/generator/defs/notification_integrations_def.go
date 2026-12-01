@@ -1,13 +1,11 @@
 package defs
 
 import (
+	ssotdefs "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
 	g "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/gen"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/gen/sdkcommons"
 )
-
-var NotificationIntegrationAllowedRecipientDef = g.NewQueryStruct("NotificationIntegrationAllowedRecipient").
-	Text("Email", g.KeywordOptions().SingleQuotes().Required())
 
 var NotificationIntegrationWebhookHeaderDef = g.NewQueryStruct("WebhookHeader").
 	Text("Header", g.KeywordOptions().SingleQuotes().Required()).
@@ -20,93 +18,8 @@ var notificationIntegrationsDef = g.NewInterface(
 	"NotificationIntegration",
 	g.KindOfT[sdkcommons.AccountObjectIdentifier](),
 ).
-	CreateOperation(
-		"https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration",
-		g.NewQueryStruct("CreateNotificationIntegration").
-			Create().
-			OrReplace().
-			SQL("NOTIFICATION INTEGRATION").
-			IfNotExists().
-			Name().
-			BooleanAssignment("ENABLED", g.ParameterOptions().Required()).
-			OptionalQueryStructField(
-				"AutomatedDataLoadsParams",
-				g.NewQueryStruct("AutomatedDataLoadsParams").
-					SQLWithCustomFieldName("notificationType", "TYPE = QUEUE").
-					OptionalQueryStructField(
-						"GoogleAutoParams",
-						g.NewQueryStruct("GoogleAutoParams").
-							SQLWithCustomFieldName("notificationProvider", "NOTIFICATION_PROVIDER = GCP_PUBSUB").
-							TextAssignment("GCP_PUBSUB_SUBSCRIPTION_NAME", g.ParameterOptions().SingleQuotes().Required()),
-						g.KeywordOptions(),
-					).
-					OptionalQueryStructField(
-						"AzureAutoParams",
-						g.NewQueryStruct("AzureAutoParams").
-							SQLWithCustomFieldName("notificationProvider", "NOTIFICATION_PROVIDER = AZURE_STORAGE_QUEUE").
-							TextAssignment("AZURE_STORAGE_QUEUE_PRIMARY_URI", g.ParameterOptions().SingleQuotes().Required()).
-							TextAssignment("AZURE_TENANT_ID", g.ParameterOptions().SingleQuotes().Required()),
-						g.KeywordOptions(),
-					).
-					WithValidation(g.ExactlyOneValueSet, "GoogleAutoParams", "AzureAutoParams"),
-				g.KeywordOptions(),
-			).
-			OptionalQueryStructField(
-				"PushNotificationParams",
-				g.NewQueryStruct("PushNotificationParams").
-					SQLWithCustomFieldName("direction", "DIRECTION = OUTBOUND").
-					SQLWithCustomFieldName("notificationType", "TYPE = QUEUE").
-					OptionalQueryStructField(
-						"AmazonPushParams",
-						g.NewQueryStruct("AmazonPushParams").
-							SQLWithCustomFieldName("notificationProvider", "NOTIFICATION_PROVIDER = AWS_SNS").
-							TextAssignment("AWS_SNS_TOPIC_ARN", g.ParameterOptions().SingleQuotes().Required()).
-							TextAssignment("AWS_SNS_ROLE_ARN", g.ParameterOptions().SingleQuotes().Required()),
-						g.KeywordOptions(),
-					).
-					OptionalQueryStructField(
-						"GooglePushParams",
-						g.NewQueryStruct("GooglePushParams").
-							SQLWithCustomFieldName("notificationProvider", "NOTIFICATION_PROVIDER = GCP_PUBSUB").
-							TextAssignment("GCP_PUBSUB_TOPIC_NAME", g.ParameterOptions().SingleQuotes().Required()),
-						g.KeywordOptions(),
-					).
-					OptionalQueryStructField(
-						"AzurePushParams",
-						g.NewQueryStruct("AzurePushParams").
-							SQLWithCustomFieldName("notificationProvider", "NOTIFICATION_PROVIDER = AZURE_EVENT_GRID").
-							TextAssignment("AZURE_EVENT_GRID_TOPIC_ENDPOINT", g.ParameterOptions().SingleQuotes().Required()).
-							TextAssignment("AZURE_TENANT_ID", g.ParameterOptions().SingleQuotes().Required()),
-						g.KeywordOptions(),
-					).
-					WithValidation(g.ExactlyOneValueSet, "AmazonPushParams", "GooglePushParams", "AzurePushParams"),
-				g.KeywordOptions(),
-			).
-			OptionalQueryStructField(
-				"EmailParams",
-				g.NewQueryStruct("EmailParams").
-					SQLWithCustomFieldName("notificationType", "TYPE = EMAIL").
-					ListAssignment("ALLOWED_RECIPIENTS", "NotificationIntegrationAllowedRecipient", g.ParameterOptions().Parentheses()).
-					ListAssignment("DEFAULT_RECIPIENTS", "NotificationIntegrationAllowedRecipient", g.ParameterOptions().Parentheses()).
-					OptionalTextAssignment("DEFAULT_SUBJECT", g.ParameterOptions().SingleQuotes()),
-				g.KeywordOptions(),
-			).
-			OptionalQueryStructField(
-				"WebhookParams",
-				g.NewQueryStruct("WebhookParams").
-					SQLWithCustomFieldName("webhookType", "TYPE = WEBHOOK").
-					TextAssignment("WEBHOOK_URL", g.ParameterOptions().SingleQuotes().Required()).
-					OptionalIdentifier("WebhookSecret", g.KindOfTPointer[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().Equals().SQL("WEBHOOK_SECRET")).
-					OptionalTextAssignment("WEBHOOK_BODY_TEMPLATE", g.ParameterOptions().SingleQuotes()).
-					ListQueryStructField("WebhookHeaders", NotificationIntegrationWebhookHeaderDef, g.ParameterOptions().SQL("WEBHOOK_HEADERS").Parentheses()),
-				g.KeywordOptions(),
-			).
-			OptionalComment().
-			WithValidation(g.ValidIdentifier, "name").
-			WithValidation(g.ConflictingFields, "IfNotExists", "OrReplace").
-			WithValidation(g.ExactlyOneValueSet, "AutomatedDataLoadsParams", "PushNotificationParams", "EmailParams", "WebhookParams"),
-		NotificationIntegrationAllowedRecipientDef,
-		NotificationIntegrationWebhookHeaderDef,
+	CreateVariantOperationsFromObject(
+		ssotdefs.NotificationIntegration,
 	).
 	AlterOperation(
 		"https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration",
@@ -190,28 +103,11 @@ var notificationIntegrationsDef = g.NewInterface(
 			WithValidation(g.ValidIdentifier, "name").
 			WithValidation(g.ExactlyOneValueSet, "Set", "UnsetEmailParams", "UnsetWebhookParams", "SetTags", "UnsetTags"),
 	).
-	DropOperation(
-		"https://docs.snowflake.com/en/sql-reference/sql/drop-integration",
-		g.NewQueryStruct("DropNotificationIntegration").
-			Drop().
-			SQL("NOTIFICATION INTEGRATION").
-			IfExists().
-			Name().
-			WithValidation(g.ValidIdentifier, "name"),
+	DropOperationFromObject(
+		ssotdefs.NotificationIntegration,
 	).
-	ShowOperationWithPairedStructs(
-		"https://docs.snowflake.com/en/sql-reference/sql/show-integrations",
-		g.StructPair("showNotificationIntegrationsDbRow", "NotificationIntegration").
-			Text("name").
-			Text("type", g.WithPlainFieldName("NotificationType")).
-			Text("category").
-			Bool("enabled").
-			OptionalText("comment", g.WithRequiredInPlain()).
-			Time("created_on"),
-		g.NewQueryStruct("ShowNotificationIntegrations").
-			Show().
-			SQL("NOTIFICATION INTEGRATIONS").
-			OptionalLike(),
+	ShowOperationFromObject(
+		ssotdefs.NotificationIntegration,
 	).
 	DescribeOperationWithPairedStructs(
 		g.DescriptionMappingKindSlice,
@@ -227,4 +123,5 @@ var notificationIntegrationsDef = g.NewInterface(
 			Name().
 			WithValidation(g.ValidIdentifier, "name"),
 	).
+	WithEnums(ssotdefs.NotificationIntegrationDirection).
 	WithShowObjectType("Integration")

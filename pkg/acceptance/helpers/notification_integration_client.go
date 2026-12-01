@@ -32,33 +32,37 @@ func (c *NotificationIntegrationClient) client() sdk.NotificationIntegrations {
 
 func (c *NotificationIntegrationClient) CreateWithAmazonPush(t *testing.T) (*sdk.NotificationIntegration, func()) {
 	t.Helper()
-	return c.CreateWithRequest(
-		t, sdk.NewCreateNotificationIntegrationRequest(c.ids.RandomAccountObjectIdentifier(), true).
-			WithPushNotificationParams(*sdk.NewPushNotificationParamsRequest().
-				WithAmazonPushParams(*sdk.NewAmazonPushParamsRequest(
-					"arn:aws:sns:us-east-2:123456789012:MyTopic",
-					"arn:aws:iam::000000000001:/role/test",
-				))),
+	ctx := context.Background()
+
+	id := c.ids.RandomAccountObjectIdentifier()
+	request := sdk.NewCreateOutboundAwsSnsNotificationIntegrationRequest(
+		id,
+		true,
+		"arn:aws:sns:us-east-2:123456789012:MyTopic",
+		"arn:aws:iam::000000000001:/role/test",
 	)
+
+	return c.createAndShow(t, id, c.client().CreateOutboundAwsSns(ctx, request))
 }
 
 func (c *NotificationIntegrationClient) CreateWithGcpPubSub(t *testing.T) (*sdk.NotificationIntegration, func()) {
 	t.Helper()
-	return c.CreateWithRequest(
-		t, sdk.NewCreateNotificationIntegrationRequest(c.ids.RandomAccountObjectIdentifier(), true).
-			WithAutomatedDataLoadsParams(
-				*sdk.NewAutomatedDataLoadsParamsRequest().
-					WithGoogleAutoParams(*sdk.NewGoogleAutoParamsRequest(gcpPubsubSubscriptionName)),
-			),
-	)
+	ctx := context.Background()
+
+	id := c.ids.RandomAccountObjectIdentifier()
+	request := sdk.NewCreateInboundGcpPubsubNotificationIntegrationRequest(id, true, gcpPubsubSubscriptionName)
+
+	return c.createAndShow(t, id, c.client().CreateInboundGcpPubsub(ctx, request))
 }
 
 func (c *NotificationIntegrationClient) CreateWebhook(t *testing.T, webhookUrl string) (*sdk.NotificationIntegration, func()) {
 	t.Helper()
-	return c.CreateWithRequest(
-		t, sdk.NewCreateNotificationIntegrationRequest(c.ids.RandomAccountObjectIdentifier(), true).
-			WithWebhookParams(*sdk.NewWebhookParamsRequest(webhookUrl)),
-	)
+	ctx := context.Background()
+
+	id := c.ids.RandomAccountObjectIdentifier()
+	request := sdk.NewCreateWebhookNotificationIntegrationRequest(id, true, webhookUrl)
+
+	return c.createAndShow(t, id, c.client().CreateWebhook(ctx, request))
 }
 
 func (c *NotificationIntegrationClient) Create(t *testing.T) (*sdk.NotificationIntegration, func()) {
@@ -66,33 +70,24 @@ func (c *NotificationIntegrationClient) Create(t *testing.T) (*sdk.NotificationI
 	ctx := context.Background()
 
 	id := c.ids.RandomAccountObjectIdentifier()
+	request := sdk.NewCreateEmailNotificationIntegrationRequest(id, true).
+		WithAllowedRecipients([]sdk.StringListItemWrapper{{Value: VerifiedEmail}}).
+		WithDefaultRecipients([]sdk.StringListItemWrapper{{Value: VerifiedEmail}}).
+		WithDefaultSubject("Snowflake Email Notification")
 
-	request := sdk.NewCreateNotificationIntegrationRequest(id, true).
-		WithEmailParams(*sdk.NewEmailParamsRequest().
-			WithAllowedRecipients([]sdk.NotificationIntegrationAllowedRecipient{{Email: VerifiedEmail}}).
-			WithDefaultRecipients([]sdk.NotificationIntegrationAllowedRecipient{{Email: VerifiedEmail}}).
-			WithDefaultSubject("Snowflake Email Notification"))
+	return c.createAndShow(t, id, c.client().CreateEmail(ctx, request))
+}
 
-	err := c.client().Create(ctx, request)
-	require.NoError(t, err)
+func (c *NotificationIntegrationClient) createAndShow(t *testing.T, id sdk.AccountObjectIdentifier, createErr error) (*sdk.NotificationIntegration, func()) {
+	t.Helper()
+	ctx := context.Background()
+
+	require.NoError(t, createErr)
 
 	integration, err := c.client().ShowByID(ctx, id)
 	require.NoError(t, err)
 
 	return integration, c.DropFunc(t, id)
-}
-
-func (c *NotificationIntegrationClient) CreateWithRequest(t *testing.T, request *sdk.CreateNotificationIntegrationRequest) (*sdk.NotificationIntegration, func()) {
-	t.Helper()
-	ctx := context.Background()
-
-	err := c.client().Create(ctx, request)
-	require.NoError(t, err)
-
-	networkRule, err := c.client().ShowByID(ctx, request.GetName())
-	require.NoError(t, err)
-
-	return networkRule, c.DropFunc(t, request.GetName())
 }
 
 func (c *NotificationIntegrationClient) DropFunc(t *testing.T, id sdk.AccountObjectIdentifier) func() {

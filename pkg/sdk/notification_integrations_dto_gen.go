@@ -3,75 +3,129 @@
 package sdk
 
 var (
-	_ optionsProvider[CreateNotificationIntegrationOptions]   = new(CreateNotificationIntegrationRequest)
-	_ optionsProvider[AlterNotificationIntegrationOptions]    = new(AlterNotificationIntegrationRequest)
-	_ optionsProvider[DropNotificationIntegrationOptions]     = new(DropNotificationIntegrationRequest)
-	_ optionsProvider[ShowNotificationIntegrationOptions]     = new(ShowNotificationIntegrationRequest)
-	_ optionsProvider[DescribeNotificationIntegrationOptions] = new(DescribeNotificationIntegrationRequest)
+	_ optionsProvider[CreateEmailNotificationIntegrationOptions]                    = new(CreateEmailNotificationIntegrationRequest)
+	_ optionsProvider[CreateWebhookNotificationIntegrationOptions]                  = new(CreateWebhookNotificationIntegrationRequest)
+	_ optionsProvider[CreateInboundAzureStorageQueueNotificationIntegrationOptions] = new(CreateInboundAzureStorageQueueNotificationIntegrationRequest)
+	_ optionsProvider[CreateInboundGcpPubsubNotificationIntegrationOptions]         = new(CreateInboundGcpPubsubNotificationIntegrationRequest)
+	_ optionsProvider[CreateInboundMultiQueueNotificationIntegrationOptions]        = new(CreateInboundMultiQueueNotificationIntegrationRequest)
+	_ optionsProvider[CreateOutboundAwsSnsNotificationIntegrationOptions]           = new(CreateOutboundAwsSnsNotificationIntegrationRequest)
+	_ optionsProvider[CreateOutboundAzureEventGridNotificationIntegrationOptions]   = new(CreateOutboundAzureEventGridNotificationIntegrationRequest)
+	_ optionsProvider[CreateOutboundGcpPubsubNotificationIntegrationOptions]        = new(CreateOutboundGcpPubsubNotificationIntegrationRequest)
+	_ optionsProvider[AlterNotificationIntegrationOptions]                          = new(AlterNotificationIntegrationRequest)
+	_ optionsProvider[DropNotificationIntegrationOptions]                           = new(DropNotificationIntegrationRequest)
+	_ optionsProvider[ShowNotificationIntegrationOptions]                           = new(ShowNotificationIntegrationRequest)
+	_ optionsProvider[DescribeNotificationIntegrationOptions]                       = new(DescribeNotificationIntegrationRequest)
 )
 
-type CreateNotificationIntegrationRequest struct {
-	OrReplace                *bool
-	IfNotExists              *bool
-	name                     AccountObjectIdentifier // required
-	Enabled                  bool                    // required
-	AutomatedDataLoadsParams *AutomatedDataLoadsParamsRequest
-	PushNotificationParams   *PushNotificationParamsRequest
-	EmailParams              *EmailParamsRequest
-	WebhookParams            *WebhookParamsRequest
-	Comment                  *string
-}
-
-type AutomatedDataLoadsParamsRequest struct {
-	GoogleAutoParams *GoogleAutoParamsRequest
-	AzureAutoParams  *AzureAutoParamsRequest
-}
-
-type GoogleAutoParamsRequest struct {
-	GcpPubsubSubscriptionName string // required
-}
-
-type AzureAutoParamsRequest struct {
-	AzureStorageQueuePrimaryUri string // required
-	AzureTenantId               string // required
-}
-
-type PushNotificationParamsRequest struct {
-	AmazonPushParams *AmazonPushParamsRequest
-	GooglePushParams *GooglePushParamsRequest
-	AzurePushParams  *AzurePushParamsRequest
-}
-
-type AmazonPushParamsRequest struct {
-	AwsSnsTopicArn string // required
-	AwsSnsRoleArn  string // required
-}
-
-type GooglePushParamsRequest struct {
-	GcpPubsubTopicName string // required
-}
-
-type AzurePushParamsRequest struct {
-	AzureEventGridTopicEndpoint string // required
-	AzureTenantId               string // required
-}
-
-type EmailParamsRequest struct {
-	AllowedRecipients []NotificationIntegrationAllowedRecipient
-	DefaultRecipients []NotificationIntegrationAllowedRecipient
+type CreateEmailNotificationIntegrationRequest struct {
+	OrReplace         *bool
+	IfNotExists       *bool
+	name              AccountObjectIdentifier // required
+	Enabled           bool                    // required
+	AllowedRecipients []StringListItemWrapper
+	DefaultRecipients []StringListItemWrapper
 	DefaultSubject    *string
+	Comment           *string
 }
 
-type WebhookParamsRequest struct {
-	WebhookUrl          string // required
+type CreateWebhookNotificationIntegrationRequest struct {
+	OrReplace           *bool
+	IfNotExists         *bool
+	name                AccountObjectIdentifier // required
+	Enabled             bool                    // required
+	WebhookUrl          string                  // required
 	WebhookSecret       *SchemaObjectIdentifier
 	WebhookBodyTemplate *string
 	WebhookHeaders      []WebhookHeaderRequest
+	Comment             *string
 }
 
 type WebhookHeaderRequest struct {
 	Header string // required
 	Value  string // required
+}
+
+type CreateInboundAzureStorageQueueNotificationIntegrationRequest struct {
+	OrReplace                   *bool
+	IfNotExists                 *bool
+	name                        AccountObjectIdentifier // required
+	Enabled                     bool                    // required
+	AzureStorageQueuePrimaryUri string                  // required
+	AzureTenantId               string                  // required
+	UsePrivatelinkEndpoint      *bool
+	Comment                     *string
+}
+
+type CreateInboundGcpPubsubNotificationIntegrationRequest struct {
+	OrReplace                 *bool
+	IfNotExists               *bool
+	name                      AccountObjectIdentifier // required
+	Enabled                   bool                    // required
+	GcpPubsubSubscriptionName string                  // required
+	Comment                   *string
+}
+
+type CreateInboundMultiQueueNotificationIntegrationRequest struct {
+	OrReplace   *bool
+	IfNotExists *bool
+	name        AccountObjectIdentifier                                     // required
+	Enabled     bool                                                        // required
+	Queues      []NotificationIntegrationInboundMultiQueueQueuesItemRequest // required
+	Active      string                                                      // required
+	Comment     *string
+}
+
+type NotificationIntegrationInboundMultiQueueQueuesItemRequest struct {
+	NotificationIntegrationInboundMultiQueueQueues NotificationIntegrationInboundMultiQueueQueuesRequest // required
+}
+
+type NotificationIntegrationInboundMultiQueueQueuesRequest struct {
+	Name                          string // required
+	AwsSnsQueuesParams            *AwsSnsQueuesParamsRequest
+	GcpPubsubQueuesParams         *GcpPubsubQueuesParamsRequest
+	AzureStorageQueueQueuesParams *AzureStorageQueueQueuesParamsRequest
+}
+
+type AwsSnsQueuesParamsRequest struct {
+	AwsSnsTopicArn string // required
+}
+
+type GcpPubsubQueuesParamsRequest struct {
+	GcpPubsubSubscriptionName string // required
+}
+
+type AzureStorageQueueQueuesParamsRequest struct {
+	AzureStorageQueuePrimaryUri string // required
+	AzureTenantId               string // required
+}
+
+type CreateOutboundAwsSnsNotificationIntegrationRequest struct {
+	OrReplace      *bool
+	IfNotExists    *bool
+	name           AccountObjectIdentifier // required
+	Enabled        bool                    // required
+	AwsSnsTopicArn string                  // required
+	AwsSnsRoleArn  string                  // required
+	Comment        *string
+}
+
+type CreateOutboundAzureEventGridNotificationIntegrationRequest struct {
+	OrReplace                   *bool
+	IfNotExists                 *bool
+	name                        AccountObjectIdentifier // required
+	Enabled                     bool                    // required
+	AzureEventGridTopicEndpoint string                  // required
+	AzureTenantId               string                  // required
+	Comment                     *string
+}
+
+type CreateOutboundGcpPubsubNotificationIntegrationRequest struct {
+	OrReplace          *bool
+	IfNotExists        *bool
+	name               AccountObjectIdentifier // required
+	Enabled            bool                    // required
+	GcpPubsubTopicName string                  // required
+	Comment            *string
 }
 
 type AlterNotificationIntegrationRequest struct {

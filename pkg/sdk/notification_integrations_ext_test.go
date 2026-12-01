@@ -15,144 +15,224 @@ func init() {
 	email := "some.email@some.com"
 	otherEmail := "some.other.email@some.com"
 
-	notificationIntegrationsTests.Create.
-		withDefaultOpts(func() *CreateNotificationIntegrationOptions {
-			return &CreateNotificationIntegrationOptions{
-				name:        id,
-				Enabled:     true,
-				EmailParams: &EmailParams{},
+	notificationIntegrationsTests.CreateEmail.
+		withDefaultOpts(func() *CreateEmailNotificationIntegrationOptions {
+			return &CreateEmailNotificationIntegrationOptions{
+				name:    id,
+				Enabled: true,
 			}
 		}).
 		withExpectedSqlf(
-			case_NotificationIntegrations_sql_Create_basic,
-			"CREATE NOTIFICATION INTEGRATION %s ENABLED = true TYPE = EMAIL",
+			case_NotificationIntegrations_sql_CreateEmail_basic,
+			"CREATE NOTIFICATION INTEGRATION %s TYPE = EMAIL ENABLED = true",
 			id.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
-			case_NotificationIntegrations_sql_Create_all,
-			func(opts *CreateNotificationIntegrationOptions) {
+			case_NotificationIntegrations_sql_CreateEmail_all,
+			func(opts *CreateEmailNotificationIntegrationOptions) {
 				opts.IfNotExists = new(true)
+				opts.AllowedRecipients = []StringListItemWrapper{{Value: email}, {Value: otherEmail}}
+				opts.DefaultRecipients = []StringListItemWrapper{{Value: email}}
+				opts.DefaultSubject = new("Snowflake Email Notification")
 				opts.Comment = new("some comment")
-				opts.EmailParams.AllowedRecipients = []NotificationIntegrationAllowedRecipient{
-					{Email: email},
-					{Email: otherEmail},
-				}
-				opts.EmailParams.DefaultRecipients = []NotificationIntegrationAllowedRecipient{
-					{Email: email},
-				}
-				opts.EmailParams.DefaultSubject = new("Snowflake Email Notification")
 			},
-			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true TYPE = EMAIL ALLOWED_RECIPIENTS = ('%s', '%s') DEFAULT_RECIPIENTS = ('%s') DEFAULT_SUBJECT = 'Snowflake Email Notification' COMMENT = 'some comment'",
+			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s TYPE = EMAIL ENABLED = true ALLOWED_RECIPIENTS = ('%s', '%s') DEFAULT_RECIPIENTS = ('%s') DEFAULT_SUBJECT = 'Snowflake Email Notification' COMMENT = 'some comment'",
 			id.FullyQualifiedName(), email, otherEmail, email,
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateEmail_orReplace",
+			func(opts *CreateEmailNotificationIntegrationOptions) { opts.OrReplace = new(true) },
+			"CREATE OR REPLACE NOTIFICATION INTEGRATION %s TYPE = EMAIL ENABLED = true",
+			id.FullyQualifiedName(),
 		)
 
-	notificationIntegrationsTests.Create.
-		withAdditionalSqlCasef(
-			"sql_Create_autoGoogle",
-			func(opts *CreateNotificationIntegrationOptions) {
-				opts.EmailParams = nil
+	notificationIntegrationsTests.CreateWebhook.
+		withDefaultOpts(func() *CreateWebhookNotificationIntegrationOptions {
+			return &CreateWebhookNotificationIntegrationOptions{
+				name:       id,
+				Enabled:    true,
+				WebhookUrl: webhookUrl,
+			}
+		}).
+		withExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateWebhook_basic,
+			"CREATE NOTIFICATION INTEGRATION %s TYPE = WEBHOOK ENABLED = true WEBHOOK_URL = '%s'",
+			id.FullyQualifiedName(), webhookUrl,
+		).
+		withModifyAndExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateWebhook_all,
+			func(opts *CreateWebhookNotificationIntegrationOptions) {
+				opts.IfNotExists = new(true)
+				opts.WebhookSecret = &secretId
+				opts.WebhookBodyTemplate = new("SNOWFLAKE_WEBHOOK_MESSAGE")
+				opts.WebhookHeaders = []WebhookHeader{
+					{Header: "Content-Type", Value: "application/json"},
+				}
+				opts.Comment = new("slack webhook")
+			},
+			`CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s TYPE = WEBHOOK ENABLED = true WEBHOOK_URL = '%s' WEBHOOK_SECRET = %s WEBHOOK_BODY_TEMPLATE = 'SNOWFLAKE_WEBHOOK_MESSAGE' WEBHOOK_HEADERS = ('Content-Type' = 'application/json') COMMENT = 'slack webhook'`,
+			id.FullyQualifiedName(), webhookUrl, secretId.FullyQualifiedName(),
+		)
+
+	notificationIntegrationsTests.CreateInboundAzureStorageQueue.
+		withDefaultOpts(func() *CreateInboundAzureStorageQueueNotificationIntegrationOptions {
+			return &CreateInboundAzureStorageQueueNotificationIntegrationOptions{
+				name:                        id,
+				Enabled:                     true,
+				AzureStorageQueuePrimaryUri: azureStorageQueuePrimaryUri,
+				AzureTenantId:               azureTenantId,
+			}
+		}).
+		withExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateInboundAzureStorageQueue_basic,
+			"CREATE NOTIFICATION INTEGRATION %s ENABLED = true TYPE = QUEUE NOTIFICATION_PROVIDER = AZURE_STORAGE_QUEUE AZURE_STORAGE_QUEUE_PRIMARY_URI = '%s' AZURE_TENANT_ID = '%s'",
+			id.FullyQualifiedName(), azureStorageQueuePrimaryUri, azureTenantId,
+		).
+		withModifyAndExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateInboundAzureStorageQueue_all,
+			func(opts *CreateInboundAzureStorageQueueNotificationIntegrationOptions) {
+				opts.IfNotExists = new(true)
+				opts.UsePrivatelinkEndpoint = new(true)
+				opts.Comment = new("some comment")
+			},
+			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true TYPE = QUEUE NOTIFICATION_PROVIDER = AZURE_STORAGE_QUEUE AZURE_STORAGE_QUEUE_PRIMARY_URI = '%s' AZURE_TENANT_ID = '%s' USE_PRIVATELINK_ENDPOINT = true COMMENT = 'some comment'",
+			id.FullyQualifiedName(), azureStorageQueuePrimaryUri, azureTenantId,
+		)
+
+	notificationIntegrationsTests.CreateInboundGcpPubsub.
+		withDefaultOpts(func() *CreateInboundGcpPubsubNotificationIntegrationOptions {
+			return &CreateInboundGcpPubsubNotificationIntegrationOptions{
+				name:                      id,
+				Enabled:                   true,
+				GcpPubsubSubscriptionName: gcpPubsubSubscriptionName,
+			}
+		}).
+		withExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateInboundGcpPubsub_basic,
+			"CREATE NOTIFICATION INTEGRATION %s ENABLED = true TYPE = QUEUE NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '%s'",
+			id.FullyQualifiedName(), gcpPubsubSubscriptionName,
+		).
+		withModifyAndExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateInboundGcpPubsub_all,
+			func(opts *CreateInboundGcpPubsubNotificationIntegrationOptions) {
 				opts.IfNotExists = new(true)
 				opts.Comment = new("some comment")
-				opts.AutomatedDataLoadsParams = &AutomatedDataLoadsParams{
-					GoogleAutoParams: &GoogleAutoParams{GcpPubsubSubscriptionName: gcpPubsubSubscriptionName},
-				}
 			},
 			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true TYPE = QUEUE NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '%s' COMMENT = 'some comment'",
 			id.FullyQualifiedName(), gcpPubsubSubscriptionName,
+		)
+
+	notificationIntegrationsTests.CreateInboundMultiQueue.
+		withDefaultOpts(func() *CreateInboundMultiQueueNotificationIntegrationOptions {
+			return &CreateInboundMultiQueueNotificationIntegrationOptions{
+				name:    id,
+				Enabled: true,
+				Queues: []NotificationIntegrationInboundMultiQueueQueuesItem{
+					{NotificationIntegrationInboundMultiQueueQueues: NotificationIntegrationInboundMultiQueueQueues{
+						Name:               "queue_aws",
+						AwsSnsQueuesParams: &AwsSnsQueuesParams{AwsSnsTopicArn: awsSnsTopicArn},
+					}},
+					{NotificationIntegrationInboundMultiQueueQueues: NotificationIntegrationInboundMultiQueueQueues{
+						Name:                  "queue_gcp",
+						GcpPubsubQueuesParams: &GcpPubsubQueuesParams{GcpPubsubSubscriptionName: gcpPubsubSubscriptionName},
+					}},
+				},
+				Active: "queue_aws",
+			}
+		}).
+		withExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateInboundMultiQueue_basic,
+			"CREATE NOTIFICATION INTEGRATION %s ENABLED = true TYPE = MULTI_QUEUE DIRECTION = INBOUND QUEUES = ((NAME = 'queue_aws' NOTIFICATION_PROVIDER = AWS_SNS AWS_SNS_TOPIC_ARN = '%s'), (NAME = 'queue_gcp' NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '%s')) ACTIVE = 'queue_aws'",
+			id.FullyQualifiedName(), awsSnsTopicArn, gcpPubsubSubscriptionName,
 		).
-		withAdditionalSqlCasef(
-			"sql_Create_autoAzure",
-			func(opts *CreateNotificationIntegrationOptions) {
-				opts.EmailParams = nil
+		withModifyAndExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateInboundMultiQueue_all,
+			func(opts *CreateInboundMultiQueueNotificationIntegrationOptions) {
 				opts.IfNotExists = new(true)
-				opts.Comment = new("some comment")
-				opts.AutomatedDataLoadsParams = &AutomatedDataLoadsParams{
-					AzureAutoParams: &AzureAutoParams{
-						AzureStorageQueuePrimaryUri: azureStorageQueuePrimaryUri,
-						AzureTenantId:               azureTenantId,
+				opts.Queues = append(opts.Queues, NotificationIntegrationInboundMultiQueueQueuesItem{
+					NotificationIntegrationInboundMultiQueueQueues: NotificationIntegrationInboundMultiQueueQueues{
+						Name: "queue_azure",
+						AzureStorageQueueQueuesParams: &AzureStorageQueueQueuesParams{
+							AzureStorageQueuePrimaryUri: azureStorageQueuePrimaryUri,
+							AzureTenantId:               azureTenantId,
+						},
 					},
-				}
-			},
-			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true TYPE = QUEUE NOTIFICATION_PROVIDER = AZURE_STORAGE_QUEUE AZURE_STORAGE_QUEUE_PRIMARY_URI = '%s' AZURE_TENANT_ID = '%s' COMMENT = 'some comment'",
-			id.FullyQualifiedName(), azureStorageQueuePrimaryUri, azureTenantId,
-		).
-		withAdditionalSqlCasef(
-			"sql_Create_pushAmazon",
-			func(opts *CreateNotificationIntegrationOptions) {
-				opts.EmailParams = nil
-				opts.IfNotExists = new(true)
+				})
 				opts.Comment = new("some comment")
-				opts.PushNotificationParams = &PushNotificationParams{
-					AmazonPushParams: &AmazonPushParams{
-						AwsSnsTopicArn: awsSnsTopicArn,
-						AwsSnsRoleArn:  apiAwsRoleArn,
-					},
-				}
 			},
-			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true DIRECTION = OUTBOUND TYPE = QUEUE NOTIFICATION_PROVIDER = AWS_SNS AWS_SNS_TOPIC_ARN = '%s' AWS_SNS_ROLE_ARN = '%s' COMMENT = 'some comment'",
+			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true TYPE = MULTI_QUEUE DIRECTION = INBOUND QUEUES = ((NAME = 'queue_aws' NOTIFICATION_PROVIDER = AWS_SNS AWS_SNS_TOPIC_ARN = '%s'), (NAME = 'queue_gcp' NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '%s'), (NAME = 'queue_azure' NOTIFICATION_PROVIDER = AZURE_STORAGE_QUEUE AZURE_STORAGE_QUEUE_PRIMARY_URI = '%s' AZURE_TENANT_ID = '%s')) ACTIVE = 'queue_aws' COMMENT = 'some comment'",
+			id.FullyQualifiedName(), awsSnsTopicArn, gcpPubsubSubscriptionName, azureStorageQueuePrimaryUri, azureTenantId,
+		)
+
+	notificationIntegrationsTests.CreateOutboundAwsSns.
+		withDefaultOpts(func() *CreateOutboundAwsSnsNotificationIntegrationOptions {
+			return &CreateOutboundAwsSnsNotificationIntegrationOptions{
+				name:           id,
+				Enabled:        true,
+				AwsSnsTopicArn: awsSnsTopicArn,
+				AwsSnsRoleArn:  apiAwsRoleArn,
+			}
+		}).
+		withExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateOutboundAwsSns_basic,
+			"CREATE NOTIFICATION INTEGRATION %s ENABLED = true TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = AWS_SNS AWS_SNS_TOPIC_ARN = '%s' AWS_SNS_ROLE_ARN = '%s'",
 			id.FullyQualifiedName(), awsSnsTopicArn, apiAwsRoleArn,
 		).
-		withAdditionalSqlCasef(
-			"sql_Create_pushGoogle",
-			func(opts *CreateNotificationIntegrationOptions) {
-				opts.EmailParams = nil
+		withModifyAndExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateOutboundAwsSns_all,
+			func(opts *CreateOutboundAwsSnsNotificationIntegrationOptions) {
 				opts.IfNotExists = new(true)
 				opts.Comment = new("some comment")
-				opts.PushNotificationParams = &PushNotificationParams{
-					GooglePushParams: &GooglePushParams{GcpPubsubTopicName: gcpPubsubTopicName},
-				}
 			},
-			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true DIRECTION = OUTBOUND TYPE = QUEUE NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_TOPIC_NAME = '%s' COMMENT = 'some comment'",
-			id.FullyQualifiedName(), gcpPubsubTopicName,
-		).
-		withAdditionalSqlCasef(
-			"sql_Create_pushAzure",
-			func(opts *CreateNotificationIntegrationOptions) {
-				opts.EmailParams = nil
-				opts.IfNotExists = new(true)
-				opts.Comment = new("some comment")
-				opts.PushNotificationParams = &PushNotificationParams{
-					AzurePushParams: &AzurePushParams{
-						AzureEventGridTopicEndpoint: azureEventGridTopicEndpoint,
-						AzureTenantId:               azureTenantId,
-					},
-				}
-			},
-			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true DIRECTION = OUTBOUND TYPE = QUEUE NOTIFICATION_PROVIDER = AZURE_EVENT_GRID AZURE_EVENT_GRID_TOPIC_ENDPOINT = '%s' AZURE_TENANT_ID = '%s' COMMENT = 'some comment'",
+			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = AWS_SNS AWS_SNS_TOPIC_ARN = '%s' AWS_SNS_ROLE_ARN = '%s' COMMENT = 'some comment'",
+			id.FullyQualifiedName(), awsSnsTopicArn, apiAwsRoleArn,
+		)
+
+	notificationIntegrationsTests.CreateOutboundAzureEventGrid.
+		withDefaultOpts(func() *CreateOutboundAzureEventGridNotificationIntegrationOptions {
+			return &CreateOutboundAzureEventGridNotificationIntegrationOptions{
+				name:                        id,
+				Enabled:                     true,
+				AzureEventGridTopicEndpoint: azureEventGridTopicEndpoint,
+				AzureTenantId:               azureTenantId,
+			}
+		}).
+		withExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateOutboundAzureEventGrid_basic,
+			"CREATE NOTIFICATION INTEGRATION %s ENABLED = true TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = AZURE_EVENT_GRID AZURE_EVENT_GRID_TOPIC_ENDPOINT = '%s' AZURE_TENANT_ID = '%s'",
 			id.FullyQualifiedName(), azureEventGridTopicEndpoint, azureTenantId,
 		).
-		withAdditionalSqlCasef(
-			"sql_Create_webhookMinimal",
-			func(opts *CreateNotificationIntegrationOptions) {
-				opts.EmailParams = nil
-				opts.WebhookParams = &WebhookParams{WebhookUrl: webhookUrl}
-			},
-			"CREATE NOTIFICATION INTEGRATION %s ENABLED = true TYPE = WEBHOOK WEBHOOK_URL = '%s'",
-			id.FullyQualifiedName(), webhookUrl,
-		).
-		withAdditionalSqlCasef(
-			"sql_Create_webhookWithSecretAndHeaders",
-			func(opts *CreateNotificationIntegrationOptions) {
-				opts.EmailParams = nil
+		withModifyAndExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateOutboundAzureEventGrid_all,
+			func(opts *CreateOutboundAzureEventGridNotificationIntegrationOptions) {
 				opts.IfNotExists = new(true)
-				opts.Comment = new("slack webhook")
-				opts.WebhookParams = &WebhookParams{
-					WebhookUrl:          webhookUrl,
-					WebhookSecret:       &secretId,
-					WebhookBodyTemplate: new("SNOWFLAKE_WEBHOOK_MESSAGE"),
-					WebhookHeaders: []WebhookHeader{
-						{Header: "Content-Type", Value: "application/json"},
-					},
-				}
+				opts.Comment = new("some comment")
 			},
-			`CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true TYPE = WEBHOOK WEBHOOK_URL = '%s' WEBHOOK_SECRET = %s WEBHOOK_BODY_TEMPLATE = 'SNOWFLAKE_WEBHOOK_MESSAGE' WEBHOOK_HEADERS = ('Content-Type' = 'application/json') COMMENT = 'slack webhook'`,
-			id.FullyQualifiedName(), webhookUrl, secretId.FullyQualifiedName(),
+			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = AZURE_EVENT_GRID AZURE_EVENT_GRID_TOPIC_ENDPOINT = '%s' AZURE_TENANT_ID = '%s' COMMENT = 'some comment'",
+			id.FullyQualifiedName(), azureEventGridTopicEndpoint, azureTenantId,
+		)
+
+	notificationIntegrationsTests.CreateOutboundGcpPubsub.
+		withDefaultOpts(func() *CreateOutboundGcpPubsubNotificationIntegrationOptions {
+			return &CreateOutboundGcpPubsubNotificationIntegrationOptions{
+				name:               id,
+				Enabled:            true,
+				GcpPubsubTopicName: gcpPubsubTopicName,
+			}
+		}).
+		withExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateOutboundGcpPubsub_basic,
+			"CREATE NOTIFICATION INTEGRATION %s ENABLED = true TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_TOPIC_NAME = '%s'",
+			id.FullyQualifiedName(), gcpPubsubTopicName,
 		).
-		withAdditionalSqlCasef(
-			"sql_Create_orReplace",
-			func(opts *CreateNotificationIntegrationOptions) { opts.OrReplace = new(true) },
-			"CREATE OR REPLACE NOTIFICATION INTEGRATION %s ENABLED = true TYPE = EMAIL",
-			id.FullyQualifiedName(),
+		withModifyAndExpectedSqlf(
+			case_NotificationIntegrations_sql_CreateOutboundGcpPubsub_all,
+			func(opts *CreateOutboundGcpPubsubNotificationIntegrationOptions) {
+				opts.IfNotExists = new(true)
+				opts.Comment = new("some comment")
+			},
+			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_TOPIC_NAME = '%s' COMMENT = 'some comment'",
+			id.FullyQualifiedName(), gcpPubsubTopicName,
 		)
 
 	notificationIntegrationsTests.Alter.

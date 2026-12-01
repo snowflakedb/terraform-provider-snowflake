@@ -10,7 +10,7 @@ import (
 
 var (
 	_ NotificationIntegrations                        = (*notificationIntegrations)(nil)
-	_ convertibleRow[NotificationIntegration]         = new(showNotificationIntegrationsDbRow)
+	_ convertibleRow[NotificationIntegration]         = new(notificationIntegrationsRow)
 	_ convertibleRow[NotificationIntegrationProperty] = new(descNotificationIntegrationsDbRow)
 )
 
@@ -18,7 +18,42 @@ type notificationIntegrations struct {
 	client *Client
 }
 
-func (v *notificationIntegrations) Create(ctx context.Context, request *CreateNotificationIntegrationRequest) error {
+func (v *notificationIntegrations) CreateEmail(ctx context.Context, request *CreateEmailNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) CreateWebhook(ctx context.Context, request *CreateWebhookNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) CreateInboundAzureStorageQueue(ctx context.Context, request *CreateInboundAzureStorageQueueNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) CreateInboundGcpPubsub(ctx context.Context, request *CreateInboundGcpPubsubNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) CreateInboundMultiQueue(ctx context.Context, request *CreateInboundMultiQueueNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) CreateOutboundAwsSns(ctx context.Context, request *CreateOutboundAwsSnsNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) CreateOutboundAzureEventGrid(ctx context.Context, request *CreateOutboundAzureEventGridNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) CreateOutboundGcpPubsub(ctx context.Context, request *CreateOutboundGcpPubsubNotificationIntegrationRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
 }
@@ -39,11 +74,11 @@ func (v *notificationIntegrations) DropSafely(ctx context.Context, id AccountObj
 
 func (v *notificationIntegrations) Show(ctx context.Context, request *ShowNotificationIntegrationRequest) ([]NotificationIntegration, error) {
 	opts := request.toOpts()
-	dbRows, err := validateAndQuery[showNotificationIntegrationsDbRow](v.client, ctx, opts)
+	dbRows, err := validateAndQuery[notificationIntegrationsRow](v.client, ctx, opts)
 	if err != nil {
 		return nil, err
 	}
-	return convertRows[showNotificationIntegrationsDbRow, NotificationIntegration](dbRows)
+	return convertRows[notificationIntegrationsRow, NotificationIntegration](dbRows)
 }
 
 func (v *notificationIntegrations) ShowByID(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegration, error) {
@@ -71,71 +106,142 @@ func (v *notificationIntegrations) Describe(ctx context.Context, id AccountObjec
 	return convertRows[descNotificationIntegrationsDbRow, NotificationIntegrationProperty](rows)
 }
 
-func (r *CreateNotificationIntegrationRequest) toOpts() *CreateNotificationIntegrationOptions {
-	opts := &CreateNotificationIntegrationOptions{
+func (r *CreateEmailNotificationIntegrationRequest) toOpts() *CreateEmailNotificationIntegrationOptions {
+	opts := &CreateEmailNotificationIntegrationOptions{
+		OrReplace:         r.OrReplace,
+		IfNotExists:       r.IfNotExists,
+		name:              r.name,
+		Enabled:           r.Enabled,
+		AllowedRecipients: r.AllowedRecipients,
+		DefaultRecipients: r.DefaultRecipients,
+		DefaultSubject:    r.DefaultSubject,
+		Comment:           r.Comment,
+	}
+	return opts
+}
+
+func (r *CreateWebhookNotificationIntegrationRequest) toOpts() *CreateWebhookNotificationIntegrationOptions {
+	opts := &CreateWebhookNotificationIntegrationOptions{
+		OrReplace:           r.OrReplace,
+		IfNotExists:         r.IfNotExists,
+		name:                r.name,
+		Enabled:             r.Enabled,
+		WebhookUrl:          r.WebhookUrl,
+		WebhookSecret:       r.WebhookSecret,
+		WebhookBodyTemplate: r.WebhookBodyTemplate,
+		Comment:             r.Comment,
+	}
+	if r.WebhookHeaders != nil {
+		webhookHeaders := make([]WebhookHeader, len(r.WebhookHeaders))
+		for i, v := range r.WebhookHeaders {
+			webhookHeaders[i] = WebhookHeader{
+				Header: v.Header,
+				Value:  v.Value,
+			}
+		}
+		opts.WebhookHeaders = webhookHeaders
+	}
+	return opts
+}
+
+func (r *CreateInboundAzureStorageQueueNotificationIntegrationRequest) toOpts() *CreateInboundAzureStorageQueueNotificationIntegrationOptions {
+	opts := &CreateInboundAzureStorageQueueNotificationIntegrationOptions{
+		OrReplace:                   r.OrReplace,
+		IfNotExists:                 r.IfNotExists,
+		name:                        r.name,
+		Enabled:                     r.Enabled,
+		AzureStorageQueuePrimaryUri: r.AzureStorageQueuePrimaryUri,
+		AzureTenantId:               r.AzureTenantId,
+		UsePrivatelinkEndpoint:      r.UsePrivatelinkEndpoint,
+		Comment:                     r.Comment,
+	}
+	return opts
+}
+
+func (r *CreateInboundGcpPubsubNotificationIntegrationRequest) toOpts() *CreateInboundGcpPubsubNotificationIntegrationOptions {
+	opts := &CreateInboundGcpPubsubNotificationIntegrationOptions{
+		OrReplace:                 r.OrReplace,
+		IfNotExists:               r.IfNotExists,
+		name:                      r.name,
+		Enabled:                   r.Enabled,
+		GcpPubsubSubscriptionName: r.GcpPubsubSubscriptionName,
+		Comment:                   r.Comment,
+	}
+	return opts
+}
+
+func (r *CreateInboundMultiQueueNotificationIntegrationRequest) toOpts() *CreateInboundMultiQueueNotificationIntegrationOptions {
+	opts := &CreateInboundMultiQueueNotificationIntegrationOptions{
 		OrReplace:   r.OrReplace,
 		IfNotExists: r.IfNotExists,
 		name:        r.name,
 		Enabled:     r.Enabled,
+		Active:      r.Active,
 		Comment:     r.Comment,
 	}
-	if r.AutomatedDataLoadsParams != nil {
-		opts.AutomatedDataLoadsParams = &AutomatedDataLoadsParams{}
-		if r.AutomatedDataLoadsParams.GoogleAutoParams != nil {
-			opts.AutomatedDataLoadsParams.GoogleAutoParams = &GoogleAutoParams{
-				GcpPubsubSubscriptionName: r.AutomatedDataLoadsParams.GoogleAutoParams.GcpPubsubSubscriptionName,
+	if r.Queues != nil {
+		queues := make([]NotificationIntegrationInboundMultiQueueQueuesItem, len(r.Queues))
+		for i, v := range r.Queues {
+			queues[i] = NotificationIntegrationInboundMultiQueueQueuesItem{}
+			queues[i].NotificationIntegrationInboundMultiQueueQueues = NotificationIntegrationInboundMultiQueueQueues{
+				Name: v.NotificationIntegrationInboundMultiQueueQueues.Name,
 			}
-		}
-		if r.AutomatedDataLoadsParams.AzureAutoParams != nil {
-			opts.AutomatedDataLoadsParams.AzureAutoParams = &AzureAutoParams{
-				AzureStorageQueuePrimaryUri: r.AutomatedDataLoadsParams.AzureAutoParams.AzureStorageQueuePrimaryUri,
-				AzureTenantId:               r.AutomatedDataLoadsParams.AzureAutoParams.AzureTenantId,
-			}
-		}
-	}
-	if r.PushNotificationParams != nil {
-		opts.PushNotificationParams = &PushNotificationParams{}
-		if r.PushNotificationParams.AmazonPushParams != nil {
-			opts.PushNotificationParams.AmazonPushParams = &AmazonPushParams{
-				AwsSnsTopicArn: r.PushNotificationParams.AmazonPushParams.AwsSnsTopicArn,
-				AwsSnsRoleArn:  r.PushNotificationParams.AmazonPushParams.AwsSnsRoleArn,
-			}
-		}
-		if r.PushNotificationParams.GooglePushParams != nil {
-			opts.PushNotificationParams.GooglePushParams = &GooglePushParams{
-				GcpPubsubTopicName: r.PushNotificationParams.GooglePushParams.GcpPubsubTopicName,
-			}
-		}
-		if r.PushNotificationParams.AzurePushParams != nil {
-			opts.PushNotificationParams.AzurePushParams = &AzurePushParams{
-				AzureEventGridTopicEndpoint: r.PushNotificationParams.AzurePushParams.AzureEventGridTopicEndpoint,
-				AzureTenantId:               r.PushNotificationParams.AzurePushParams.AzureTenantId,
-			}
-		}
-	}
-	if r.EmailParams != nil {
-		opts.EmailParams = &EmailParams{
-			AllowedRecipients: r.EmailParams.AllowedRecipients,
-			DefaultRecipients: r.EmailParams.DefaultRecipients,
-			DefaultSubject:    r.EmailParams.DefaultSubject,
-		}
-	}
-	if r.WebhookParams != nil {
-		opts.WebhookParams = &WebhookParams{
-			WebhookUrl:          r.WebhookParams.WebhookUrl,
-			WebhookSecret:       r.WebhookParams.WebhookSecret,
-			WebhookBodyTemplate: r.WebhookParams.WebhookBodyTemplate,
-		}
-		if r.WebhookParams.WebhookHeaders != nil {
-			webhookHeaders := make([]WebhookHeader, len(r.WebhookParams.WebhookHeaders))
-			for i, v := range r.WebhookParams.WebhookHeaders {
-				webhookHeaders[i] = WebhookHeader{
-					Header: v.Header,
-					Value:  v.Value,
+			if v.NotificationIntegrationInboundMultiQueueQueues.AwsSnsQueuesParams != nil {
+				queues[i].NotificationIntegrationInboundMultiQueueQueues.AwsSnsQueuesParams = &AwsSnsQueuesParams{
+					AwsSnsTopicArn: v.NotificationIntegrationInboundMultiQueueQueues.AwsSnsQueuesParams.AwsSnsTopicArn,
 				}
 			}
-			opts.WebhookParams.WebhookHeaders = webhookHeaders
+			if v.NotificationIntegrationInboundMultiQueueQueues.GcpPubsubQueuesParams != nil {
+				queues[i].NotificationIntegrationInboundMultiQueueQueues.GcpPubsubQueuesParams = &GcpPubsubQueuesParams{
+					GcpPubsubSubscriptionName: v.NotificationIntegrationInboundMultiQueueQueues.GcpPubsubQueuesParams.GcpPubsubSubscriptionName,
+				}
+			}
+			if v.NotificationIntegrationInboundMultiQueueQueues.AzureStorageQueueQueuesParams != nil {
+				queues[i].NotificationIntegrationInboundMultiQueueQueues.AzureStorageQueueQueuesParams = &AzureStorageQueueQueuesParams{
+					AzureStorageQueuePrimaryUri: v.NotificationIntegrationInboundMultiQueueQueues.AzureStorageQueueQueuesParams.AzureStorageQueuePrimaryUri,
+					AzureTenantId:               v.NotificationIntegrationInboundMultiQueueQueues.AzureStorageQueueQueuesParams.AzureTenantId,
+				}
+			}
 		}
+		opts.Queues = queues
+	}
+	return opts
+}
+
+func (r *CreateOutboundAwsSnsNotificationIntegrationRequest) toOpts() *CreateOutboundAwsSnsNotificationIntegrationOptions {
+	opts := &CreateOutboundAwsSnsNotificationIntegrationOptions{
+		OrReplace:      r.OrReplace,
+		IfNotExists:    r.IfNotExists,
+		name:           r.name,
+		Enabled:        r.Enabled,
+		AwsSnsTopicArn: r.AwsSnsTopicArn,
+		AwsSnsRoleArn:  r.AwsSnsRoleArn,
+		Comment:        r.Comment,
+	}
+	return opts
+}
+
+func (r *CreateOutboundAzureEventGridNotificationIntegrationRequest) toOpts() *CreateOutboundAzureEventGridNotificationIntegrationOptions {
+	opts := &CreateOutboundAzureEventGridNotificationIntegrationOptions{
+		OrReplace:                   r.OrReplace,
+		IfNotExists:                 r.IfNotExists,
+		name:                        r.name,
+		Enabled:                     r.Enabled,
+		AzureEventGridTopicEndpoint: r.AzureEventGridTopicEndpoint,
+		AzureTenantId:               r.AzureTenantId,
+		Comment:                     r.Comment,
+	}
+	return opts
+}
+
+func (r *CreateOutboundGcpPubsubNotificationIntegrationRequest) toOpts() *CreateOutboundGcpPubsubNotificationIntegrationOptions {
+	opts := &CreateOutboundGcpPubsubNotificationIntegrationOptions{
+		OrReplace:          r.OrReplace,
+		IfNotExists:        r.IfNotExists,
+		name:               r.name,
+		Enabled:            r.Enabled,
+		GcpPubsubTopicName: r.GcpPubsubTopicName,
+		Comment:            r.Comment,
 	}
 	return opts
 }
@@ -227,15 +333,16 @@ func (r *ShowNotificationIntegrationRequest) toOpts() *ShowNotificationIntegrati
 	return opts
 }
 
-func (r showNotificationIntegrationsDbRow) convert() (*NotificationIntegration, error) {
+func (r notificationIntegrationsRow) convert() (*NotificationIntegration, error) {
 	result := &NotificationIntegration{
-		Name:             r.Name,
-		NotificationType: r.Type,
-		Category:         r.Category,
-		Enabled:          r.Enabled,
-		CreatedOn:        r.CreatedOn,
+		Name:      r.Name,
+		Type:      r.Type,
+		Category:  r.Category,
+		Enabled:   r.Enabled,
+		CreatedOn: r.CreatedOn,
 	}
 	mapNullStringToNonNullableField(&result.Comment, r.Comment)
+	mapStringWithMapping(&result.Direction, r.Direction, ToNotificationIntegrationDirection)
 	return result, nil
 }
 
