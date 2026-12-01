@@ -82,6 +82,7 @@ func Test_ToObjectType(t *testing.T) {
 		{input: "HYBRID TABLE", want: ObjectTypeHybridTable},
 		{input: "IMAGE REPOSITORY", want: ObjectTypeImageRepository},
 		{input: "PROJECTION POLICY", want: ObjectTypeProjectionPolicy},
+		{input: "DATA MOVEMENT POLICY", want: ObjectTypeDataMovementPolicy},
 		{input: "DATA METRIC FUNCTION", want: ObjectTypeDataMetricFunction},
 		{input: "GIT REPOSITORY", want: ObjectTypeGitRepository},
 		{input: "MODEL", want: ObjectTypeModel},
