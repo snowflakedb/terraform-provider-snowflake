@@ -1090,7 +1090,6 @@ func TestAcc_TableIdentity(t *testing.T) {
 			HasSchemaString(TestSchemaName).
 			HasNoChangeTracking().
 			HasCommentString("Terraform acceptance test").
-			HasPrimaryKeyEmpty().
 			HasColumns(columns...)
 	}
 
@@ -3096,11 +3095,6 @@ func TestAcc_Table_OutOfLineConstraints_InvalidConfig(t *testing.T) {
 			"columns": tfconfig.ListVariable(tfconfig.StringVariable("CODE")),
 			"rely":    tfconfig.StringVariable("invalid"),
 		})))
-	bothPrimaryKeys := tableConstraintModel(id).
-		WithPrimaryKeyConstraintConfig(model.TableConstraintConfig{Columns: []string{"ID"}}).
-		WithPrimaryKeyValue(tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
-			"keys": tfconfig.ListVariable(tfconfig.StringVariable("ID")),
-		})))
 	noReferencedColumns := tableConstraintModel(id).
 		WithForeignKeyConstraintValue(tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
 			"columns":    tfconfig.ListVariable(tfconfig.StringVariable("REF_ID")),
@@ -3117,11 +3111,6 @@ func TestAcc_Table_OutOfLineConstraints_InvalidConfig(t *testing.T) {
 				Config:      accconfig.FromModels(t, invalidRely),
 				PlanOnly:    true,
 				ExpectError: regexp.MustCompile(`(?s)unique_constraint.*rely|invalid`),
-			},
-			{
-				Config:      accconfig.FromModels(t, bothPrimaryKeys),
-				PlanOnly:    true,
-				ExpectError: regexp.MustCompile(`"primary_key_constraint": conflicts with primary_key`),
 			},
 			{
 				Config:      accconfig.FromModels(t, noReferencedColumns),
@@ -3316,6 +3305,74 @@ func TestAcc_Table_migrateFromV2_23_0_existingConstraints(t *testing.T) {
 						{Name: "pk_Id", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"ID"}},
 						uniqueKey,
 						foreignKey,
+					}),
+				),
+			},
+		},
+	})
+}
+
+func TestAcc_Table_migrateFromV2_23_0_primaryKey(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+
+	providerModel := providermodel.SnowflakeProvider().WithPreviewFeaturesEnabled(string(previewfeatures.TableResource))
+	// primary_key is removed from the schema, so the v2.23.0 configuration cannot use the model builder.
+	tableConfigV2_23_0 := accconfig.FromModels(t, providerModel) + fmt.Sprintf(`
+resource "snowflake_table" "test" {
+  database = "%[1]s"
+  schema   = "%[2]s"
+  name     = "%[3]s"
+
+  column {
+    name     = "ID"
+    type     = "NUMBER(38,0)"
+    nullable = false
+  }
+
+  primary_key {
+    name = "pk_Id"
+    keys = ["ID"]
+  }
+}
+`, id.DatabaseName(), id.SchemaName(), id.Name())
+	tableModel := model.TableWithId("test", id, nil).
+		WithColumnConfigs(model.TableColumnConfig{Name: "ID", Type: testdatatypes.DataTypeNumber_38_0, NotNull: new(true)}).
+		WithPrimaryKeyConstraintConfig(model.TableConstraintConfig{Name: "pk_Id", Columns: []string{"ID"}})
+	ref := tableModel.ResourceReference()
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Table),
+		Steps: []resource.TestStep{
+			// primary_key is not sent with CREATE TABLE, so the table has no primary key.
+			{
+				ExternalProviders: ExternalProviderWithExactVersion("2.23.0"),
+				Config:            tableConfigV2_23_0,
+				Check: assertThat(t,
+					assert.Check(resource.TestCheckResourceAttr(ref, "primary_key.0.name", "pk_Id")),
+					invokeactionassert.TableHasConstraints(t, id, nil),
+				),
+			},
+			// The upgraded primary_key_constraint is read back and found missing, so the apply adds it in place.
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, providerModel, tableModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: assertThat(t,
+					assert.Check(resource.TestCheckNoResourceAttr(ref, "primary_key.#")),
+					resourceassert.TableResource(t, ref).
+						HasPrimaryKeyConstraint(resourceassert.ExpectedTableConstraint{Name: "pk_Id", Columns: []string{"ID"}}),
+					invokeactionassert.TableHasConstraints(t, id, []sdk.TableConstraint{
+						{Name: "pk_Id", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"ID"}},
 					}),
 				),
 			},

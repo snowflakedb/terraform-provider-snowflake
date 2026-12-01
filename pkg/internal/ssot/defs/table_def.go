@@ -5,7 +5,6 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 // TableAttrs holds reusable table fields.
 //
 // Omitted from Attributes and added in tableAttributesModificationExt:
-//   - primary_key stays a deprecated field until the constraint-block PR.
 //   - column.schema_evolution_record: a computed child. Nested attributes have no computed shape.
 //
 // row_access_policy, aggregation_policy, and join_policy are TableAttrs entries too. Their ALTER statements are separate
@@ -31,7 +30,6 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 //   - column.default.expression: rejects an empty value and suppresses quoting differences of <sequence>.NEXTVAL.
 //   - column.as: suppresses the normalization DESCRIBE TABLE applies to virtual column expressions.
 //   - column.identity start_num and step_num: Default 1.
-//   - primary_key: Deprecated.
 //   - primary_key_constraint, unique_constraint, and foreign_key_constraint: name rejects an empty value, and
 //     foreign_key_constraint.table_name validates the identifier.
 //
@@ -46,7 +44,6 @@ var TableAttrs = struct {
 	ClusterBy                  ssot.Attribute
 	Column                     ssot.Attribute
 	Comment                    ssot.Attribute
-	PrimaryKey                 ssot.Attribute
 	PrimaryKeyConstraint       ssot.Attribute
 	UniqueConstraint           ssot.Attribute
 	ForeignKeyConstraint       ssot.Attribute
@@ -210,25 +207,6 @@ var TableAttrs = struct {
 		Type:        ssot.AttrList,
 		Description: "Defines table-level FOREIGN KEY constraints.",
 		Elem:        ssot.ObjectElem(tableForeignKeyConstraintFields()),
-	},
-	PrimaryKey: ssot.Attribute{
-		Name:        "primary_key",
-		Type:        ssot.AttrObject,
-		Description: "Definitions of primary key constraint to create on table",
-		Children: []ssot.Attribute{
-			{
-				Name:        "name",
-				Type:        ssot.AttrString,
-				Description: "Name of constraint",
-			},
-			{
-				Name:        "keys",
-				Type:        ssot.AttrList,
-				Required:    true,
-				Description: "Columns to use in primary key",
-				Elem:        &ssot.Attribute{Type: ssot.AttrString},
-			},
-		},
 	},
 	DataRetentionTimeInDays: ssot.Attribute{
 		Name:        "data_retention_time_in_days",
@@ -1031,7 +1009,7 @@ var Table = ssot.Object{
 	},
 	// Column stays in NewCreateRequestExt: it is a required list block. Tag stays there too, because it is not an attribute.
 	// Describe uses DescribeColumns. describe_output is the DESCRIBE column list; SetDescribeOutput also copies those
-	// rows onto column. SetConfigFields copies owner and cluster keys. Column diffs, primary key, and tags stay in the
+	// rows onto column. SetConfigFields copies owner and cluster keys. Column diffs, constraints, and tags stay in the
 	// extension. Generated AfterAlter is unimplemented. Import is generated (SHOW BY ID, then SetFieldsNotSetByRead).
 	// ResourceParameters is the three CREATE/ALTER table parameters; the rest of SHOW PARAMETERS IN TABLE is Iceberg-only.
 	ResourceHooks: []ssot.ResourceHookOption{
@@ -1077,7 +1055,8 @@ var Table = ssot.Object{
 	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
 		"tableVirtualColumnConflicts",
 	},
-	// v2.24.0 added fields and changed the shape of column fields. One upgrader covers every change of that release.
+	// v2.24.0 added fields, changed the shape of column fields, and replaced primary_key with primary_key_constraint. One
+	// upgrader covers every change of that release.
 	SchemaStateUpgraders: []ssot.StateUpgraderFunc{
 		"migratePipeSeparatedObjectIdentifierResourceIdToFullyQualifiedName",
 		"migrateTableToV2_24_0",
@@ -1094,7 +1073,6 @@ var Table = ssot.Object{
 		TableAttrs.ClusterBy,
 		TableAttrs.Column,
 		TableAttrs.Comment,
-		TableAttrs.PrimaryKey,
 		TableAttrs.PrimaryKeyConstraint,
 		TableAttrs.UniqueConstraint,
 		TableAttrs.ForeignKeyConstraint,

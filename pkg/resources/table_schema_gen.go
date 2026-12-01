@@ -146,30 +146,6 @@ var tableAttributesSchema = tableAttributesModificationExt(map[string]*tfschema.
 		Optional:    true,
 		Description: "Specifies a comment for the table.",
 	},
-	"primary_key": {
-		Type:     tfschema.TypeList,
-		Optional: true,
-		MaxItems: 1,
-		Elem: &tfschema.Resource{
-			Schema: map[string]*tfschema.Schema{
-				"name": {
-					Type:        tfschema.TypeString,
-					Optional:    true,
-					Description: "Name of constraint",
-				},
-				"keys": {
-					Type:     tfschema.TypeList,
-					Required: true,
-					MinItems: 1,
-					Elem: &tfschema.Schema{
-						Type: tfschema.TypeString,
-					},
-					Description: "Columns to use in primary key",
-				},
-			},
-		},
-		Description: "Definitions of primary key constraint to create on table",
-	},
 	"primary_key_constraint": {
 		Type:     tfschema.TypeList,
 		Optional: true,

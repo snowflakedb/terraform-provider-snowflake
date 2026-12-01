@@ -208,7 +208,6 @@ resource "snowflake_sequence" "sequence" {
 - `is_transient` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Specifies a transient table. Transient tables participate in time travel to a limited degree, but they do not have a Fail-safe period, so they do not incur additional storage costs once they leave Time Travel. Changing this value recreates the table. Temporary and volatile tables are not supported by the resource. Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
 - `join_policy` (Block List, Max: 1) Specifies the join policy to set on a table. (see [below for nested schema](#nestedblock--join_policy))
 - `max_data_extension_time_in_days` (Number) Object parameter that specifies the maximum number of days for which Snowflake can extend the data retention period for tables in the database to prevent streams on the tables from becoming stale. For more information, check [MAX_DATA_EXTENSION_TIME_IN_DAYS docs](https://docs.snowflake.com/en/sql-reference/parameters#max-data-extension-time-in-days).
-- `primary_key` (Block List, Max: 1, Deprecated) Definitions of primary key constraint to create on table (see [below for nested schema](#nestedblock--primary_key))
 - `primary_key_constraint` (Block List, Max: 1) Defines a table-level PRIMARY KEY constraint. Snowflake makes the key columns NOT NULL, so set `not_null = true` on them to avoid a diff. (see [below for nested schema](#nestedblock--primary_key_constraint))
 - `row_access_policy` (Block List, Max: 1) Specifies the row access policy to set on a table. (see [below for nested schema](#nestedblock--row_access_policy))
 - `row_timestamp` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Specifies whether to enable row timestamps on the table. You must use a role with the OWNERSHIP privilege on the table. **Note:** setting it to `false` permanently deletes all stored `METADATA$ROW_LAST_COMMIT_TIME` values. Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
@@ -319,18 +318,6 @@ Required:
 Optional:
 
 - `allowed_join_keys` (Set of String) Defines which columns can be used as join keys on the table.
-
-
-<a id="nestedblock--primary_key"></a>
-### Nested Schema for `primary_key`
-
-Required:
-
-- `keys` (List of String) Columns to use in primary key
-
-Optional:
-
-- `name` (String) Name of constraint
 
 
 <a id="nestedblock--primary_key_constraint"></a>

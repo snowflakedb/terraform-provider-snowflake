@@ -29,7 +29,6 @@ type TableModel struct {
 	IsTransient                tfconfig.Variable `json:"is_transient,omitempty"`
 	JoinPolicy                 tfconfig.Variable `json:"join_policy,omitempty"`
 	MaxDataExtensionTimeInDays tfconfig.Variable `json:"max_data_extension_time_in_days,omitempty"`
-	PrimaryKey                 tfconfig.Variable `json:"primary_key,omitempty"`
 	PrimaryKeyConstraint       tfconfig.Variable `json:"primary_key_constraint,omitempty"`
 	RowAccessPolicy            tfconfig.Variable `json:"row_access_policy,omitempty"`
 	RowTimestamp               tfconfig.Variable `json:"row_timestamp,omitempty"`
@@ -189,8 +188,6 @@ func (t *TableModel) WithMaxDataExtensionTimeInDays(maxDataExtensionTimeInDays i
 	return t
 }
 
-// primary_key attribute type is not yet supported, so WithPrimaryKey can't be generated
-
 // primary_key_constraint attribute type is not yet supported, so WithPrimaryKeyConstraint can't be generated
 
 // row_access_policy attribute type is not yet supported, so WithRowAccessPolicy can't be generated
@@ -288,11 +285,6 @@ func (t *TableModel) WithJoinPolicyValue(value tfconfig.Variable) *TableModel {
 
 func (t *TableModel) WithMaxDataExtensionTimeInDaysValue(value tfconfig.Variable) *TableModel {
 	t.MaxDataExtensionTimeInDays = value
-	return t
-}
-
-func (t *TableModel) WithPrimaryKeyValue(value tfconfig.Variable) *TableModel {
-	t.PrimaryKey = value
 	return t
 }
 
