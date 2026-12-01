@@ -3,6 +3,7 @@ package gen
 import (
 	"fmt"
 	"log"
+	"slices"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
@@ -15,31 +16,24 @@ type ResourceObject struct {
 	*genhelpers.ObjectGenerationSettings
 }
 
-var resourceGenerationSettings = map[string]*genhelpers.ObjectGenerationSettings{
-	"Pipe": {
-		AllowedGenerationParts: []genhelpers.GenerationPartNamer{PartDefault, PartSchema, PartParameters},
-		EnabledGenerationParts: []genhelpers.GenerationPartNamer{PartParameters},
-	},
-	"Schema": {
-		AllowedGenerationParts: []genhelpers.GenerationPartNamer{PartDefault, PartSchema, PartParameters},
-		EnabledGenerationParts: []genhelpers.GenerationPartNamer{PartParameters},
-	},
-	"Table": {
-		AllowedGenerationParts: []genhelpers.GenerationPartNamer{PartDefault, PartSchema, PartParameters},
-		EnabledGenerationParts: []genhelpers.GenerationPartNamer{PartParameters},
-	},
-	"Warehouse": {
-		AllowedGenerationParts: []genhelpers.GenerationPartNamer{PartDefault, PartSchema, PartParameters},
-		EnabledGenerationParts: []genhelpers.GenerationPartNamer{PartParameters},
-	},
-	"WarehouseAdaptive": {
-		AllowedGenerationParts: []genhelpers.GenerationPartNamer{PartDefault, PartSchema, PartParameters},
-		EnabledGenerationParts: []genhelpers.GenerationPartNamer{PartParameters},
-	},
-	"WarehouseInteractive": {
-		AllowedGenerationParts: []genhelpers.GenerationPartNamer{PartDefault, PartSchema, PartParameters},
-		EnabledGenerationParts: []genhelpers.GenerationPartNamer{PartParameters},
-	},
+// generationSettings enables the optional parameters file of an object whose parameters hooks it renders: the parameters
+// schema, field names, create, changes, custom diff, or fields set from SHOW PARAMETERS. Every other object keeps the
+// default parts.
+func generationSettings(obj ssot.Object) *genhelpers.ObjectGenerationSettings {
+	hooks := ssot.DefaultResourceExtHooks(obj.ResourceHooks...)
+	parametersFile := []ssot.ResourceHook{
+		hooks.ParametersAttributesSchema,
+		hooks.ParametersOutputSchema,
+		hooks.ParametersFieldNames,
+		hooks.ApplyParametersCreate,
+		hooks.ApplyParametersChanges,
+		hooks.ParametersCustomDiff,
+		hooks.SetParametersFields,
+	}
+	if !slices.ContainsFunc(parametersFile, func(hook ssot.ResourceHook) bool { return hook.Present }) {
+		return nil
+	}
+	return &genhelpers.ObjectGenerationSettings{EnabledGenerationParts: []genhelpers.GenerationPartNamer{PartParameters}}
 }
 
 func GetAllObjects() []ResourceObject {
@@ -53,7 +47,7 @@ func GetAllObjects() []ResourceObject {
 		fmt.Printf(" - %s\n", def.Name)
 		out = append(out, ResourceObject{
 			Object:                   def,
-			ObjectGenerationSettings: resourceGenerationSettings[def.Name],
+			ObjectGenerationSettings: generationSettings(def),
 		})
 	}
 	return out

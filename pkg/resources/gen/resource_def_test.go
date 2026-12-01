@@ -14,6 +14,20 @@ func Test_ResourceObject_implementsHasObjectGenerationSettings(t *testing.T) {
 	require.True(t, ok)
 }
 
+func Test_generationSettings_enablesTheParametersFileForParametersHooks(t *testing.T) {
+	require.Nil(t, generationSettings(ssot.Object{Name: "Widget"}))
+	for name, hook := range map[string]ssot.ResourceHookOption{
+		"generated": ssot.WithParametersAttributesSchema(ssot.Generated()),
+		"ext":       ssot.WithParametersCustomDiff(ssot.ExtCall()),
+	} {
+		t.Run(name, func(t *testing.T) {
+			settings := generationSettings(ssot.Object{Name: "Widget", ResourceHooks: []ssot.ResourceHookOption{hook}})
+			require.Equal(t, []genhelpers.GenerationPartNamer{PartParameters}, settings.EnabledGenerationParts)
+			require.Empty(t, settings.AllowedGenerationParts)
+		})
+	}
+}
+
 func Test_GetAllObjects_skipsVariantBaseOnlyObjects(t *testing.T) {
 	for _, obj := range GetAllObjects() {
 		require.False(t, obj.IsVariantBaseOnly(), obj.Name)
