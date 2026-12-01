@@ -84,19 +84,22 @@ func CreateEmailNotificationIntegration(ctx context.Context, d *schema.ResourceD
 	id := sdk.NewAccountObjectIdentifier(name)
 	enabled := d.Get("enabled").(bool)
 
-	createRequest := sdk.NewCreateNotificationIntegrationRequest(id, enabled)
+	createRequest := sdk.NewCreateEmailNotificationIntegrationRequest(id, enabled)
 
 	if v, ok := d.GetOk("comment"); ok {
 		createRequest.WithComment(v.(string))
 	}
 
-	emailParamsRequest := sdk.NewEmailParamsRequest()
 	if v, ok := d.GetOk("allowed_recipients"); ok {
-		emailParamsRequest.WithAllowedRecipients(toAllowedRecipients(expandStringList(v.(*schema.Set).List())))
+		recipients := expandStringList(v.(*schema.Set).List())
+		allowedRecipients := make([]sdk.StringListItemWrapper, len(recipients))
+		for i, recipient := range recipients {
+			allowedRecipients[i] = sdk.StringListItemWrapper{Value: recipient}
+		}
+		createRequest.WithAllowedRecipients(allowedRecipients)
 	}
-	createRequest.WithEmailParams(*emailParamsRequest)
 
-	err := client.NotificationIntegrations.Create(ctx, createRequest)
+	err := client.NotificationIntegrations.CreateEmail(ctx, createRequest)
 	if err != nil {
 		return diag.FromErr(fmt.Errorf("error creating notification integration: %w", err))
 	}

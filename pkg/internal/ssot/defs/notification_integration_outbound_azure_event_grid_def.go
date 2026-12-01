@@ -1,0 +1,83 @@
+package defs
+
+import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
+
+var NotificationIntegrationOutboundAzureEventGridAttrs = struct {
+	NotificationProvider        ssot.Attribute
+	Direction                   ssot.Attribute
+	AzureEventGridTopicEndpoint ssot.Attribute
+	AzureTenantId               ssot.Attribute
+}{
+	NotificationProvider: notificationIntegrationFixedNotificationProvider("AZURE_EVENT_GRID"),
+	Direction:            notificationIntegrationFixedDirection("OUTBOUND"),
+	AzureEventGridTopicEndpoint: ssot.Attribute{
+		Name:        "azure_event_grid_topic_endpoint",
+		Type:        ssot.AttrString,
+		Required:    true,
+		Description: "Specifies the endpoint of the Event Grid topic that Snowflake sends the notifications to.",
+	},
+	AzureTenantId: ssot.Attribute{
+		Name:        "azure_tenant_id",
+		Type:        ssot.AttrString,
+		Required:    true,
+		Description: "Specifies the ID of the Azure Active Directory tenant that Snowflake uses to generate the consent URL for the topic.",
+	},
+}
+
+// NotificationIntegrationOutboundAzureEventGrid documentation gaps:
+//   - The CREATE syntax block has a semicolon before COMMENT.
+//   - The feature is limited to Snowflake accounts hosted on Azure.
+var NotificationIntegrationOutboundAzureEventGrid = ssot.Object{
+	Name:       "NotificationIntegrationOutboundAzureEventGrid",
+	NamePlural: "NotificationIntegrations",
+	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration},
+	IdType:     "AccountObjectIdentifier",
+	Attributes: []ssot.Attribute{
+		NotificationIntegrationAttrs.Enabled,
+		NotificationIntegrationOutboundAzureEventGridAttrs.NotificationProvider,
+		NotificationIntegrationOutboundAzureEventGridAttrs.Direction,
+		NotificationIntegrationOutboundAzureEventGridAttrs.AzureEventGridTopicEndpoint,
+		NotificationIntegrationOutboundAzureEventGridAttrs.AzureTenantId,
+		NotificationIntegrationAttrs.Comment,
+	},
+	Create: ssot.CreateSpec{
+		Doc: "https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-outbound-azure",
+		Clauses: []*ssot.Attribute{
+			&NotificationIntegrationAttrs.Enabled,
+			&notificationIntegrationTypeQueue,
+			&NotificationIntegrationOutboundAzureEventGridAttrs.Direction,
+			&NotificationIntegrationOutboundAzureEventGridAttrs.NotificationProvider,
+			&NotificationIntegrationOutboundAzureEventGridAttrs.AzureEventGridTopicEndpoint,
+			&NotificationIntegrationOutboundAzureEventGridAttrs.AzureTenantId,
+			&NotificationIntegrationAttrs.Comment,
+		},
+	},
+	Alter: ssot.AlterSpec{
+		Doc: "https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-queue-outbound-azure",
+		Clauses: []ssot.AlterClause{
+			ssot.AlterSet(
+				&NotificationIntegrationAttrs.Enabled,
+				&NotificationIntegrationOutboundAzureEventGridAttrs.AzureEventGridTopicEndpoint,
+				&NotificationIntegrationOutboundAzureEventGridAttrs.AzureTenantId,
+				&NotificationIntegrationAttrs.Comment,
+			),
+			ssot.AlterUnset(
+				&NotificationIntegrationAttrs.Comment,
+			),
+			ssot.AlterSetTags(),
+			ssot.AlterUnsetTags(),
+		},
+	},
+	Show: ssot.OutputSpec{Columns: notificationIntegrationShowColumns},
+	Describe: ssot.OutputSpec{
+		Columns: []*ssot.Attribute{
+			&NotificationIntegrationAttrs.Id,
+			&NotificationIntegrationAttrs.Enabled,
+			&NotificationIntegrationOutboundAzureEventGridAttrs.Direction,
+			&NotificationIntegrationOutboundAzureEventGridAttrs.NotificationProvider,
+			&NotificationIntegrationAttrs.Comment,
+			&NotificationIntegrationOutboundAzureEventGridAttrs.AzureEventGridTopicEndpoint,
+			&NotificationIntegrationOutboundAzureEventGridAttrs.AzureTenantId,
+		},
+	},
+}

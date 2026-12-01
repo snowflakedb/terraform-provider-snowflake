@@ -13,7 +13,7 @@ var ShowNotificationIntegrationSchema = map[string]*schema.Schema{
 		Type:     schema.TypeString,
 		Computed: true,
 	},
-	"notification_type": {
+	"type": {
 		Type:     schema.TypeString,
 		Computed: true,
 	},
@@ -33,6 +33,10 @@ var ShowNotificationIntegrationSchema = map[string]*schema.Schema{
 		Type:     schema.TypeString,
 		Computed: true,
 	},
+	"direction": {
+		Type:     schema.TypeString,
+		Computed: true,
+	},
 }
 
 var _ = ShowNotificationIntegrationSchema
@@ -40,11 +44,12 @@ var _ = ShowNotificationIntegrationSchema
 func NotificationIntegrationToSchema(notificationIntegration *sdk.NotificationIntegration) map[string]any {
 	notificationIntegrationSchema := make(map[string]any)
 	notificationIntegrationSchema["name"] = notificationIntegration.Name
-	notificationIntegrationSchema["notification_type"] = notificationIntegration.NotificationType
+	notificationIntegrationSchema["type"] = notificationIntegration.Type
 	notificationIntegrationSchema["category"] = notificationIntegration.Category
 	notificationIntegrationSchema["enabled"] = notificationIntegration.Enabled
 	notificationIntegrationSchema["comment"] = notificationIntegration.Comment
 	notificationIntegrationSchema["created_on"] = notificationIntegration.CreatedOn.String()
+	notificationIntegrationSchema["direction"] = string(notificationIntegration.Direction)
 	return notificationIntegrationSchema
 }
 

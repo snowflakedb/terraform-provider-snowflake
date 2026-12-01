@@ -54,12 +54,8 @@ func (c *TestClient) CreateTestGcpPubSubNotificationIntegration(ctx context.Cont
 	cleanup := func() {
 		_ = c.context.client.NotificationIntegrations.DropSafely(ctx, id)
 	}
-	req := sdk.NewCreateNotificationIntegrationRequest(id, true).
-		WithAutomatedDataLoadsParams(
-			*sdk.NewAutomatedDataLoadsParamsRequest().
-				WithGoogleAutoParams(*sdk.NewGoogleAutoParamsRequest(gcpPubsubSubscriptionName)),
-		)
-	err := c.context.client.NotificationIntegrations.Create(ctx, req)
+	req := sdk.NewCreateInboundGcpPubsubNotificationIntegrationRequest(id, true, gcpPubsubSubscriptionName)
+	err := c.context.client.NotificationIntegrations.CreateInboundGcpPubsub(ctx, req)
 	if err != nil {
 		return nil, cleanup, err
 	}
