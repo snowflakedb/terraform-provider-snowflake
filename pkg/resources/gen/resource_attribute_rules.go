@@ -345,6 +345,25 @@ func composeDiffSuppress(existing, ignore string) string {
 	return fmt.Sprintf("SuppressIfAny(%s, %s)", existing, ignore)
 }
 
+// attributePair is one attribute definition and the schema chrome the rules resolved from it. The adapter walks the pairs
+// while it builds the model. The model keeps only the ResourceAttribute.
+type attributePair struct {
+	def ssot.Attribute
+	out *ResourceAttribute
+}
+
+// pairAttributes pairs the definitions with the attributes resolved from them, which are in the same order.
+func pairAttributes(defs []ssot.Attribute, out []ResourceAttribute) []attributePair {
+	if len(defs) != len(out) {
+		panic(fmt.Sprintf("%d attribute definitions and %d resolved attributes", len(defs), len(out)))
+	}
+	pairs := make([]attributePair, len(defs))
+	for i := range defs {
+		pairs[i] = attributePair{def: defs[i], out: &out[i]}
+	}
+	return pairs
+}
+
 // applyResourceAttributeRules is the dedicated processing step from written Attribute intent to ResourceAttribute schema chrome.
 func applyResourceAttributeRules(idType string, in []ssot.Attribute) []ResourceAttribute {
 	ctx := resourceAttributeRuleContext{IdType: idType}

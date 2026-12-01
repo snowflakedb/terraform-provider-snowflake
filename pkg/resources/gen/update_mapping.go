@@ -20,32 +20,30 @@ type UpdateCall struct {
 
 // attachUpdateMappings records the update helper of each attribute, where the ALTER of the object writes it (see
 // placeInAlter). An attribute that no group holds is sent with the main request.
-func attachUpdateMappings(obj ssot.Object, src []ssot.Attribute, dst []ResourceAttribute) {
+func attachUpdateMappings(obj ssot.Object, pairs []attributePair) {
 	objectName := obj.Name
 	// A variant without an ALTER spec is updated with the ALTER of its base.
 	obj = obj.AlterOwner()
-	if len(src) != len(dst) {
-		panic(fmt.Sprintf("object %q: %d source attributes and %d resource attributes", objectName, len(src), len(dst)))
-	}
-	for i := range src {
+	for _, pair := range pairs {
+		src := pair.def
 		// TODO (next PRs): Support nested attributes whose fields are updated one by one. A nested attribute is updated as one
 		// value only when its mapping says so.
-		if len(src[i].NestedFields()) > 0 && !ssot.UpdatesWholeValue(src[i].UpdateMapping) {
+		if len(src.NestedFields()) > 0 && !ssot.UpdatesWholeValue(src.UpdateMapping) {
 			continue
 		}
-		name := src[i].Name
+		name := src.Name
 		placement := placeInAlter(obj, name)
 		// A custom update decides itself, so it can fill a SET attribute from a field of a nested block.
-		_, custom := src[i].UpdateMapping.(ssot.CustomUpdateMapping)
+		_, custom := src.UpdateMapping.(ssot.CustomUpdateMapping)
 		if !custom && !placement.updated() {
-			if src[i].UpdateMapping != nil {
+			if src.UpdateMapping != nil {
 				panic(fmt.Sprintf("object %q: attribute %q has an UpdateMapping, but it is in neither the SET nor the UNSET block", objectName, name))
 			}
 			continue
 		}
-		call, ok := updateCallFor(objectName, src[i], placement.setOnly())
+		call, ok := updateCallFor(objectName, src, placement.setOnly())
 		if !ok {
-			if placement.restricted && src[i].CanUpdate() {
+			if placement.restricted && src.CanUpdate() {
 				panic(fmt.Sprintf("object %q: attribute %q is in the SET or UNSET block, but no update helper can be deduced for it, so give it an UpdateMapping or SkipUpdate", objectName, name))
 			}
 			continue
@@ -55,13 +53,13 @@ func attachUpdateMappings(obj ssot.Object, src []ssot.Attribute, dst []ResourceA
 			call.Unset = false
 		}
 		if call.Set && obj.HasAlterSpec() && !obj.HasAlterSetBlock() {
-			panic(fmt.Sprintf("object %q: attribute %q is updated with SET, but the ALTER spec has no SET block", objectName, src[i].Name))
+			panic(fmt.Sprintf("object %q: attribute %q is updated with SET, but the ALTER spec has no SET block", objectName, src.Name))
 		}
 		if call.Unset && obj.HasAlterSpec() && !obj.HasAlterUnsetBlock() {
-			panic(fmt.Sprintf("object %q: attribute %q is updated with UNSET, but the ALTER spec has no UNSET block, so give it a set-only UpdateMapping or SkipUpdate", objectName, src[i].Name))
+			panic(fmt.Sprintf("object %q: attribute %q is updated with UNSET, but the ALTER spec has no UNSET block, so give it a set-only UpdateMapping or SkipUpdate", objectName, src.Name))
 		}
-		target := updateTarget(call, src[i], "set"+placement.setGroup, "unset"+placement.unsetGroup)
-		dst[i].UpdateCall = &UpdateCall{Helper: call.Helper, Target: target, NoKey: call.Requests}
+		target := updateTarget(call, src, "set"+placement.setGroup, "unset"+placement.unsetGroup)
+		pair.out.UpdateCall = &UpdateCall{Helper: call.Helper, Target: target, NoKey: call.Requests}
 	}
 }
 

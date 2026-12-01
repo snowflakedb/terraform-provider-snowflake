@@ -68,12 +68,10 @@ func (m ResourceModel) externalChanges(columns []ssot.Column, receiver string) E
 // applyDerivedOutputDiffSuppress adds the show or describe output suppressor for every
 // drift-tracked scalar. SHOW wins. A describe-only field needs ServerDefault.
 // An explicit SuppressShow or SuppressDescribe on the attribute is left as written.
-func (m *ResourceModel) applyDerivedOutputDiffSuppress(attrs []ssot.Attribute) {
-	if len(attrs) != len(m.Attributes) {
-		panic(fmt.Sprintf("object %q: %d resource attributes and %d schema attributes", m.Name, len(attrs), len(m.Attributes)))
-	}
+func (m ResourceModel) applyDerivedOutputDiffSuppress(pairs []attributePair) {
 	identity := m.identityNames()
-	for i, attr := range attrs {
+	for _, pair := range pairs {
+		attr, out := pair.def, pair.out
 		if !scalarDriftCandidate(attr, identity) {
 			continue
 		}
@@ -82,7 +80,7 @@ func (m *ResourceModel) applyDerivedOutputDiffSuppress(attrs []ssot.Attribute) {
 				continue
 			}
 			expr := fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInShow(%q)", col.OutputKey())
-			m.Attributes[i].DiffSuppressExpr = composeDiffSuppress(m.Attributes[i].DiffSuppressExpr, expr)
+			out.DiffSuppressExpr = composeDiffSuppress(out.DiffSuppressExpr, expr)
 			continue
 		}
 		col, ok := findColumn(m.DescribeColumns, attr.Name)
@@ -90,12 +88,12 @@ func (m *ResourceModel) applyDerivedOutputDiffSuppress(attrs []ssot.Attribute) {
 			continue
 		}
 		expr := fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInDescribe(%q)", col.OutputKey())
-		m.Attributes[i].DiffSuppressExpr = composeDiffSuppress(m.Attributes[i].DiffSuppressExpr, expr)
+		out.DiffSuppressExpr = composeDiffSuppress(out.DiffSuppressExpr, expr)
 	}
 }
 
 func (m ResourceModel) identityNames() map[string]struct{} {
-	fields := m.identityFields()
+	fields := m.Identity
 	names := make(map[string]struct{}, len(fields))
 	for _, field := range fields {
 		names[field.Name] = struct{}{}

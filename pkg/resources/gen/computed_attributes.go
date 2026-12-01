@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 )
 
@@ -40,11 +42,9 @@ func computedResourceAttribute(objectName string, attr ssot.Attribute) ResourceA
 	}
 }
 
-// ComputedFieldSets is the SHOW values copied into the computed attributes. Names follow ComputedAttributes order.
-func (m ResourceModel) ComputedFieldSets() []ConfigFieldSet {
-	sets := make([]ConfigFieldSet, 0, len(m.ComputedColumns))
-	for _, col := range m.ComputedColumns {
-		sets = append(sets, ConfigFieldSet{Name: col.Attr.Name, Expr: configFieldCode(ssot.Object{Name: m.Name, IdType: m.IdType}, col)})
-	}
-	return sets
+// computedFieldSets is the SHOW values copied into the computed attributes. Names follow ComputedAttributes order.
+func computedFieldSets(obj ssot.Object, columns []ssot.Column) []ConfigFieldSet {
+	return collections.Map(columns, func(col ssot.Column) ConfigFieldSet {
+		return ConfigFieldSet{Name: col.Attr.Name, Expr: configFieldCode(obj, col)}
+	})
 }

@@ -12,10 +12,10 @@ type ConfigFieldSet struct {
 	List bool
 }
 
-// ConfigFieldSets is the SHOW values copied into state.
+// configFieldSets is the SHOW values copied into state.
 // A field is included when it is a resource attribute in ShowColumns, not in the
 // set-state list, not CreateOnly, and not a nested block. Names follow Attributes order.
-func (m ResourceModel) ConfigFieldSets() []ConfigFieldSet {
+func configFieldSets(obj ssot.Object, m ResourceModel) []ConfigFieldSet {
 	excluded := map[string]struct{}{}
 	for _, name := range m.SetStateToValueFromConfigFields() {
 		excluded[name] = struct{}{}
@@ -29,7 +29,7 @@ func (m ResourceModel) ConfigFieldSets() []ConfigFieldSet {
 		if _, skip := excluded[attr.Name]; skip {
 			continue
 		}
-		sets = append(sets, ConfigFieldSet{Name: attr.Name, Expr: configFieldCode(ssot.Object{Name: m.Name, IdType: m.IdType}, col), List: attr.TfType == SchemaTypeList})
+		sets = append(sets, ConfigFieldSet{Name: attr.Name, Expr: configFieldCode(obj, col), List: attr.TfType == SchemaTypeList})
 	}
 	if len(sets) == 0 {
 		return nil

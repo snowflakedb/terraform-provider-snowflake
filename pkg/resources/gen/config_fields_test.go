@@ -68,7 +68,7 @@ func Test_configFieldSets(t *testing.T) {
 		{Name: "backup_instance_families", Expr: "obj.BackupInstanceFamilies", List: true},
 		{Name: "resource_monitor", Expr: "obj.ResourceMonitor.FullyQualifiedName()"},
 		{Name: "enabled", Expr: "obj.Enabled"},
-	}, model.ConfigFieldSets())
+	}, model.ConfigFieldSets)
 }
 
 func Test_configFieldCode(t *testing.T) {
