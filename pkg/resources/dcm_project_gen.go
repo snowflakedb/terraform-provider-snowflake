@@ -9,6 +9,8 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -20,12 +22,12 @@ import (
 func DcmProject() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      dcmProjectSchema,
-		Description: "Resource used to manage dcm projects. For more information, check [dcm project documentation](https://docs.snowflake.com/en/sql-reference/sql/create-dcm-project).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage DCM projects. For more information, check [DCM project documentation](https://docs.snowflake.com/en/sql-reference/sql/create-dcm-project). The resource manages the project object only: dropping it does not drop the objects that were deployed with it.",
 
-		CreateContext: TrackingCreateWrapper(resources.DcmProject, CreateDcmProject),
-		ReadContext:   TrackingReadWrapper(resources.DcmProject, ReadDcmProjectFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.DcmProject, UpdateDcmProject),
-		DeleteContext: TrackingDeleteWrapper(resources.DcmProject, DeleteDcmProject),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.DcmProjectResource), TrackingCreateWrapper(resources.DcmProject, CreateDcmProject)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.DcmProjectResource), TrackingReadWrapper(resources.DcmProject, ReadDcmProjectFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.DcmProjectResource), TrackingUpdateWrapper(resources.DcmProject, UpdateDcmProject)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.DcmProjectResource), TrackingDeleteWrapper(resources.DcmProject, DeleteDcmProject)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.DcmProject, ImportDcmProject)},
 
 		CustomizeDiff: dcmProjectCustomizeDiff,

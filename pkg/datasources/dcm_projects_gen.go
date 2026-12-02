@@ -7,7 +7,9 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -44,9 +46,9 @@ var dcmProjectsSchema = collections.MergeMaps(
 
 func DcmProjects() *schema.Resource {
 	return &schema.Resource{
-		ReadContext: TrackingReadWrapper(datasources.DcmProjects, ReadDcmProjects),
+		ReadContext: PreviewFeatureReadWrapper(string(previewfeatures.DcmProjectsDatasource), TrackingReadWrapper(datasources.DcmProjects, ReadDcmProjects)),
 		Schema:      dcmProjectsSchema,
-		Description: "Data source used to get details of filtered dcm projects. Filtering is aligned with the current possibilities for [SHOW DCM PROJECTS](https://docs.snowflake.com/en/sql-reference/sql/show-dcm-projects) query. The results of SHOW, DESCRIBE, and SHOW PARAMETERS are encapsulated in one output collection `dcm_projects`.",
+		Description: docs.WithPreviewFeatureMark() + "Data source used to get details of filtered dcm projects. Filtering is aligned with the current possibilities for [SHOW DCM PROJECTS](https://docs.snowflake.com/en/sql-reference/sql/show-dcm-projects) query. The results of SHOW, DESCRIBE, and SHOW PARAMETERS are encapsulated in one output collection `dcm_projects`.",
 	}
 }
 

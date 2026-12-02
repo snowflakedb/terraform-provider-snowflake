@@ -82,8 +82,6 @@ func acceptanceTestsProvider() *schema.Provider {
 	// add resources and data sources that are not ready here like:
 	// p.ResourcesMap["snowflake_semantic_view"] = resources.SemanticView()
 	p.ResourcesMap["snowflake_aggregation_policy"] = resources.AggregationPolicy()
-	p.ResourcesMap["snowflake_dcm_project"] = resources.DcmProject()
-	p.DataSourcesMap["snowflake_dcm_projects"] = datasources.DcmProjects()
 	p.DataSourcesMap["snowflake_aggregation_policies"] = datasources.AggregationPolicies()
 	// TODO(next postgres prs): Remove postgres resources from here
 	p.ResourcesMap["snowflake_postgres_fork"] = resources.PostgresFork()

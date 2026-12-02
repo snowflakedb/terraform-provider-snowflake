@@ -64,6 +64,8 @@ func Test_StringToFeature(t *testing.T) {
 		{input: "snowflake_data_movement_rules_datasource", want: DataMovementRulesDatasource},
 		{input: "snowflake_database_datasource", want: DatabaseDatasource},
 		{input: "snowflake_database_role_datasource", want: DatabaseRoleDatasource},
+		{input: "snowflake_dcm_project_resource", want: DcmProjectResource},
+		{input: "snowflake_dcm_projects_datasource", want: DcmProjectsDatasource},
 		{input: "snowflake_dynamic_table_resource", want: DynamicTableResource},
 		{input: "snowflake_dynamic_tables_datasource", want: DynamicTablesDatasource},
 		{input: "snowflake_email_notification_integration_resource", want: EmailNotificationIntegrationResource},

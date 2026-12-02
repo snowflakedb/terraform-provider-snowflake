@@ -28,6 +28,19 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 
 ## v2.24.x ➞ v2.25.0
 
+### *(new feature)* DCM project resource and data source
+
+We have added a new preview resource, [`snowflake_dcm_project`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/dcm_project), for managing [DCM projects](https://docs.snowflake.com/en/sql-reference/sql/create-dcm-project). It supports `comment` and `log_level`, which is a Snowflake parameter, so the `parameters` output shows its value and level. A DCM project is renamed in place. The resource manages the project object only: it does not deploy anything, and dropping a project does not drop the objects that were deployed with it.
+
+We have also added a new preview data source, [`snowflake_dcm_projects`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/dcm_projects), for listing DCM projects. It supports `like`, `starts_with`, `limit` (`rows` and `from`), and `in` (`account`, `database`, or `schema`). `with_describe` and `with_parameters` are on by default and run DESCRIBE and SHOW PARAMETERS for each project returned by SHOW.
+
+These features will be marked as stable in future releases. Breaking changes are expected, even without bumping the major version. To use them, add the corresponding value to the `preview_features_enabled` field in the provider configuration:
+
+- `snowflake_dcm_project_resource` for `snowflake_dcm_project`;
+- `snowflake_dcm_projects_datasource` for `snowflake_dcm_projects`.
+
+No changes are required for existing configurations unless you want to adopt these preview features with Terraform.
+
 ### *(new feature)* Permissive import mode rolled out to the stage resources
 
 The [`IMPORT_PERMISSIVE_MODE` opt-in experiment](#new-feature-opt-in-experiment-permissive-import-mode) now supports the following resources. That entry explains the enforcing and permissive import modes and how to enable the experiment.

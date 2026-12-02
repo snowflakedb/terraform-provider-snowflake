@@ -57,6 +57,8 @@ const (
 	DataMovementRulesDatasource                    feature = "snowflake_data_movement_rules_datasource"
 	DatabaseDatasource                             feature = "snowflake_database_datasource"
 	DatabaseRoleDatasource                         feature = "snowflake_database_role_datasource"
+	DcmProjectResource                             feature = "snowflake_dcm_project_resource"
+	DcmProjectsDatasource                          feature = "snowflake_dcm_projects_datasource"
 	DynamicTableResource                           feature = "snowflake_dynamic_table_resource"
 	DynamicTablesDatasource                        feature = "snowflake_dynamic_tables_datasource"
 	EmailNotificationIntegrationResource           feature = "snowflake_email_notification_integration_resource"
@@ -210,6 +212,8 @@ var allPreviewFeatures = []feature{
 	DataMovementRulesDatasource,
 	DatabaseDatasource,
 	DatabaseRoleDatasource,
+	DcmProjectResource,
+	DcmProjectsDatasource,
 	DynamicTableResource,
 	DynamicTablesDatasource,
 	ExternalAccessIntegrationResource,

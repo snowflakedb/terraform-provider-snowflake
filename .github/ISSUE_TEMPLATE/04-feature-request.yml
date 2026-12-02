@@ -121,6 +121,7 @@ body:
         - resource:data_movement_rule
         - resource:database
         - resource:database_role
+        - resource:dcm_project
         - resource:dynamic_table
         - resource:email_notification_integration
         - resource:execute
@@ -274,6 +275,7 @@ body:
         - data_source:database_role
         - data_source:database_roles
         - data_source:databases
+        - data_source:dcm_projects
         - data_source:dynamic_tables
         - data_source:external_access_integrations
         - data_source:external_functions

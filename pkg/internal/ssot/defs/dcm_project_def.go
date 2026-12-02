@@ -137,11 +137,13 @@ func dcmProjectExecuteOperation(kind string, action ssot.CustomOperationClause, 
 }
 
 var DcmProject = ssot.Object{
-	Name:             "DcmProject",
-	NamePlural:       "DcmProjects",
-	DescribeFailRead: true,
-	IdType:           "SchemaObjectIdentifier",
-	SupportsRenameTo: true,
+	Name:                "DcmProject",
+	NamePlural:          "DcmProjects",
+	DescribeFailRead:    true,
+	IdType:              "SchemaObjectIdentifier",
+	PreviewFeature:      true,
+	ResourceDescription: "Resource used to manage DCM projects. For more information, check [DCM project documentation](https://docs.snowflake.com/en/sql-reference/sql/create-dcm-project). The resource manages the project object only: dropping it does not drop the objects that were deployed with it.",
+	SupportsRenameTo:    true,
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(),
 		ssot.WithSdk(
