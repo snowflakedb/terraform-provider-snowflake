@@ -9,7 +9,9 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -21,12 +23,12 @@ import (
 func DataMovementPolicy() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      dataMovementPolicySchema,
-		Description: "Resource used to manage data movement policies. For more information, check [data movement policy documentation](https://docs.snowflake.com/en/user-guide/data-movement-policies).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage data movement policies. For more information, check [data movement policy documentation](https://docs.snowflake.com/en/user-guide/data-movement-policies).",
 
-		CreateContext: TrackingCreateWrapper(resources.DataMovementPolicy, CreateDataMovementPolicy),
-		ReadContext:   TrackingReadWrapper(resources.DataMovementPolicy, ReadDataMovementPolicyFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.DataMovementPolicy, UpdateDataMovementPolicy),
-		DeleteContext: TrackingDeleteWrapper(resources.DataMovementPolicy, DeleteDataMovementPolicy),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.DataMovementPolicyResource), TrackingCreateWrapper(resources.DataMovementPolicy, CreateDataMovementPolicy)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.DataMovementPolicyResource), TrackingReadWrapper(resources.DataMovementPolicy, ReadDataMovementPolicyFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.DataMovementPolicyResource), TrackingUpdateWrapper(resources.DataMovementPolicy, UpdateDataMovementPolicy)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.DataMovementPolicyResource), TrackingDeleteWrapper(resources.DataMovementPolicy, DeleteDataMovementPolicy)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.DataMovementPolicy, ImportDataMovementPolicy)},
 
 		CustomizeDiff: dataMovementPolicyCustomizeDiff,

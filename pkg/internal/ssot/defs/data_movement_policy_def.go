@@ -123,6 +123,7 @@ var DataMovementPolicy = ssot.Object{
 	DescribeFailRead:    true,
 	IdType:              "SchemaObjectIdentifier",
 	SupportsRenameTo:    true,
+	PreviewFeature:      true,
 	ResourceDescription: "Resource used to manage data movement policies. For more information, check [data movement policy documentation](https://docs.snowflake.com/en/user-guide/data-movement-policies).",
 	Generators: []ssot.GeneratorOption{
 		ssot.WithObjectParametersAssert(),

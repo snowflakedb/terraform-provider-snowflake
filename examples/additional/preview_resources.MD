@@ -9,6 +9,7 @@
 - [snowflake_backup_set](./docs/resources/backup_set)
 - [snowflake_code_bundle](./docs/resources/code_bundle)
 - [snowflake_cortex_search_service](./docs/resources/cortex_search_service)
+- [snowflake_data_movement_policy](./docs/resources/data_movement_policy)
 - [snowflake_data_movement_rule](./docs/resources/data_movement_rule)
 - [snowflake_dynamic_table](./docs/resources/dynamic_table)
 - [snowflake_email_notification_integration](./docs/resources/email_notification_integration)

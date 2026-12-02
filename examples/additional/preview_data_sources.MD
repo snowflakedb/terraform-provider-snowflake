@@ -9,6 +9,7 @@
 - [snowflake_cortex_search_services](./docs/data-sources/cortex_search_services)
 - [snowflake_current_account](./docs/data-sources/current_account)
 - [snowflake_current_role](./docs/data-sources/current_role)
+- [snowflake_data_movement_policies](./docs/data-sources/data_movement_policies)
 - [snowflake_data_movement_rules](./docs/data-sources/data_movement_rules)
 - [snowflake_database](./docs/data-sources/database)
 - [snowflake_database_role](./docs/data-sources/database_role)

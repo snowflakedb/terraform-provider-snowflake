@@ -58,6 +58,8 @@ func Test_StringToFeature(t *testing.T) {
 		{input: "snowflake_current_account_resource", want: CurrentAccountResource},
 		{input: "snowflake_current_account_datasource", want: CurrentAccountDatasource},
 		{input: "snowflake_current_organization_account_resource", want: CurrentOrganizationAccountResource},
+		{input: "snowflake_data_movement_policies_datasource", want: DataMovementPoliciesDatasource},
+		{input: "snowflake_data_movement_policy_resource", want: DataMovementPolicyResource},
 		{input: "snowflake_data_movement_rule_resource", want: DataMovementRuleResource},
 		{input: "snowflake_data_movement_rules_datasource", want: DataMovementRulesDatasource},
 		{input: "snowflake_database_datasource", want: DatabaseDatasource},

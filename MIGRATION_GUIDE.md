@@ -61,6 +61,17 @@ To use these features, add the corresponding value to `preview_features_enabled`
 - `snowflake_data_movement_rule_resource` for [`snowflake_data_movement_rule`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/data_movement_rule).
 - `snowflake_data_movement_rules_datasource` for [`snowflake_data_movement_rules`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/data_movement_rules).
 
+### *(new feature)* Data movement policy resource and data source
+
+We have added a preview resource for managing data movement policies and a preview data source for listing them. The policy takes the data movement rules to enforce and to alert on in `enforce_rules` and `alert_rules`, so it needs the rules from the entry above.
+
+Snowflake upper-cases every part of a rule name, so a rule whose database, schema, or name has lower-case letters can't be used in a policy. `DESCRIBE DATA MOVEMENT POLICY` returns rule names without database and schema, so an import sets the rules in the database and schema of the policy.
+
+To use these features, add the corresponding value to `preview_features_enabled` in the provider configuration.
+
+- `snowflake_data_movement_policy_resource` for [`snowflake_data_movement_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/data_movement_policy).
+- `snowflake_data_movement_policies_datasource` for [`snowflake_data_movement_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/data_movement_policies).
+
 ### *(new feature)* Join policy resource and data source
 
 We have added a new preview resource, [`snowflake_join_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/join_policy), for managing [join policies](https://docs.snowflake.com/en/sql-reference/sql/create-join-policy). CREATE requires a body, an SQL expression that calls `JOIN_CONSTRAINT`. Changes to the body and the comment are applied in separate `ALTER JOIN POLICY ... SET` statements, because Snowflake does not accept both in one statement.

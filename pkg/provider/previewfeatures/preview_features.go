@@ -51,6 +51,8 @@ const (
 	CurrentAccountResource                         feature = "snowflake_current_account_resource"
 	CurrentAccountDatasource                       feature = "snowflake_current_account_datasource"
 	CurrentOrganizationAccountResource             feature = "snowflake_current_organization_account_resource"
+	DataMovementPoliciesDatasource                 feature = "snowflake_data_movement_policies_datasource"
+	DataMovementPolicyResource                     feature = "snowflake_data_movement_policy_resource"
 	DataMovementRuleResource                       feature = "snowflake_data_movement_rule_resource"
 	DataMovementRulesDatasource                    feature = "snowflake_data_movement_rules_datasource"
 	DatabaseDatasource                             feature = "snowflake_database_datasource"
@@ -202,6 +204,8 @@ var allPreviewFeatures = []feature{
 	CortexSearchServiceResource,
 	CortexSearchServicesDatasource,
 	CurrentAccountDatasource,
+	DataMovementPoliciesDatasource,
+	DataMovementPolicyResource,
 	DataMovementRuleResource,
 	DataMovementRulesDatasource,
 	DatabaseDatasource,
