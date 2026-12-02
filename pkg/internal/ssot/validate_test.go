@@ -2461,4 +2461,16 @@ func Test_ValidateObject_constructor(t *testing.T) {
 			ValidateObject(Object{Name: "Widget", IdType: "SchemaObjectIdentifier", ResourceHooks: hooks()})
 		})
 	})
+
+	t.Run("resource description is read by the generated constructor", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			ValidateObject(Object{Name: "Widget", IdType: "SchemaObjectIdentifier", ResourceDescription: "Custom.", ResourceHooks: hooks()})
+		})
+	})
+
+	t.Run("resource description needs the generated constructor", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Widget": ResourceDescription needs WithConstructor(Generated()), because only the generated constructor reads it`, func() {
+			ValidateObject(Object{Name: "Widget", IdType: "SchemaObjectIdentifier", ResourceDescription: "Custom."})
+		})
+	})
 }

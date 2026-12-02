@@ -191,6 +191,42 @@ func ToMatchType(s string) (MatchType, error) {
 	}
 }
 
+type ForeignKeyAction string
+
+const (
+	ForeignKeyActionCascade    ForeignKeyAction = "CASCADE"
+	ForeignKeyActionSetNull    ForeignKeyAction = "SET NULL"
+	ForeignKeyActionSetDefault ForeignKeyAction = "SET DEFAULT"
+	ForeignKeyActionRestrict   ForeignKeyAction = "RESTRICT"
+	ForeignKeyActionNoAction   ForeignKeyAction = "NO ACTION"
+)
+
+var AllForeignKeyActions = []ForeignKeyAction{
+	ForeignKeyActionCascade,
+	ForeignKeyActionSetNull,
+	ForeignKeyActionSetDefault,
+	ForeignKeyActionRestrict,
+	ForeignKeyActionNoAction,
+}
+
+func ToForeignKeyAction(s string) (ForeignKeyAction, error) {
+	s = strings.ToUpper(s)
+	switch s {
+	case string(ForeignKeyActionCascade):
+		return ForeignKeyActionCascade, nil
+	case string(ForeignKeyActionSetNull):
+		return ForeignKeyActionSetNull, nil
+	case string(ForeignKeyActionSetDefault):
+		return ForeignKeyActionSetDefault, nil
+	case string(ForeignKeyActionRestrict):
+		return ForeignKeyActionRestrict, nil
+	case string(ForeignKeyActionNoAction):
+		return ForeignKeyActionNoAction, nil
+	default:
+		return "", fmt.Errorf("invalid foreign key action: %s", s)
+	}
+}
+
 type TableSearchMethod string
 
 const (

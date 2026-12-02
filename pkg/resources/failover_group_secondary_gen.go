@@ -8,6 +8,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
@@ -21,12 +22,12 @@ import (
 func FailoverGroupSecondary() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      failoverGroupSecondarySchema,
-		Description: failoverGroupSecondaryDescriptionExt,
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage a failover group replica in the target account. For more information, check [failover group documentation](https://docs.snowflake.com/en/sql-reference/sql/create-failover-group).",
 
-		CreateContext: failoverGroupSecondaryCreateExt,
-		ReadContext:   failoverGroupSecondaryReadExt,
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.FailoverGroupSecondaryResource), TrackingCreateWrapper(resources.FailoverGroupSecondary, CreateFailoverGroupSecondary)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.FailoverGroupSecondaryResource), TrackingReadWrapper(resources.FailoverGroupSecondary, ReadFailoverGroupSecondaryFunc(true))),
 		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.FailoverGroupSecondaryResource), TrackingDeleteWrapper(resources.FailoverGroupSecondary, DeleteFailoverGroupSecondary)),
-		Importer:      failoverGroupSecondaryImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.FailoverGroupSecondary, ImportFailoverGroupSecondary)},
 
 		CustomizeDiff: failoverGroupSecondaryCustomizeDiff,
 		Timeouts:      defaultTimeouts,

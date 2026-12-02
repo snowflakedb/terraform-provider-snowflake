@@ -135,3 +135,56 @@ func (t *TableResourceAssert) HasNoJoinPolicy() *TableResourceAssert {
 	t.ValueNotSet("join_policy.#")
 	return t
 }
+
+// ExpectedTableConstraint describes an element of `primary_key_constraint`, `unique_constraint`, or
+// `foreign_key_constraint`. An empty Name is an unnamed constraint, and an empty Rely is "default".
+type ExpectedTableConstraint struct {
+	Name    string
+	Columns []string
+	Rely    string
+	Comment string
+	// ReferencedTable and ReferencedColumns are the references of a foreign key.
+	ReferencedTable   *sdk.SchemaObjectIdentifier
+	ReferencedColumns []string
+}
+
+// HasPrimaryKeyConstraint asserts the `primary_key_constraint` block.
+func (t *TableResourceAssert) HasPrimaryKeyConstraint(constraint ExpectedTableConstraint) *TableResourceAssert {
+	return t.hasConstraints("primary_key_constraint", constraint)
+}
+
+// HasUniqueConstraints asserts all the `unique_constraint` blocks, in the order of the configuration.
+func (t *TableResourceAssert) HasUniqueConstraints(constraints ...ExpectedTableConstraint) *TableResourceAssert {
+	return t.hasConstraints("unique_constraint", constraints...)
+}
+
+// HasForeignKeyConstraints asserts all the `foreign_key_constraint` blocks, in the order of the configuration.
+func (t *TableResourceAssert) HasForeignKeyConstraints(constraints ...ExpectedTableConstraint) *TableResourceAssert {
+	return t.hasConstraints("foreign_key_constraint", constraints...)
+}
+
+func (t *TableResourceAssert) hasConstraints(key string, constraints ...ExpectedTableConstraint) *TableResourceAssert {
+	t.CollectionLength(key, len(constraints))
+	for index, constraint := range constraints {
+		prefix := fmt.Sprintf("%s.%d.", key, index)
+		t.ValueSet(prefix+"name", constraint.Name)
+		t.CollectionLength(prefix+"columns", len(constraint.Columns))
+		for i, column := range constraint.Columns {
+			t.ValueSet(fmt.Sprintf("%scolumns.%d", prefix, i), column)
+		}
+		rely := constraint.Rely
+		if rely == "" {
+			rely = "default"
+		}
+		t.ValueSet(prefix+"rely", rely)
+		t.ValueSet(prefix+"comment", constraint.Comment)
+		if constraint.ReferencedTable != nil {
+			t.ValueSet(prefix+"table_name", constraint.ReferencedTable.FullyQualifiedName())
+			t.CollectionLength(prefix+"ref_columns", len(constraint.ReferencedColumns))
+			for i, column := range constraint.ReferencedColumns {
+				t.ValueSet(fmt.Sprintf("%sref_columns.%d", prefix, i), column)
+			}
+		}
+	}
+	return t
+}

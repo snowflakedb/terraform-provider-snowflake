@@ -95,6 +95,7 @@ var WarehouseAdaptive = ssot.Object{
 			ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
 		),
 	},
+	ResourceDescription: "Resource used to manage adaptive warehouse objects. Adaptive Compute is a compute service focused on delivering strong performance with effortless operations. It replaces the fixed compute of the Standard Warehouse with a workload-aware one that adapts to your queries automatically. The system decides how to allocate resources for the best performance, eliminating the need for infrastructure tuning.",
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
@@ -103,7 +104,7 @@ var WarehouseAdaptive = ssot.Object{
 		ssot.WithShowOutputSet(ssot.Omitted()),
 		ssot.WithShowOutputSchema(ssot.ExtCall()),
 		ssot.WithHierarchyRename(ssot.ExtCall()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithApplyParametersCreate(ssot.Generated()),
 		ssot.WithShowParametersInSdk(ssot.Generated()),
 		ssot.WithParametersDetailsFromRaw(ssot.Generated()),

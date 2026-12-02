@@ -22,23 +22,14 @@ import (
 // Constructor
 // =============================================================================
 
-var (
-	schemaCreateExt        = TrackingCreateWrapper(resources.Schema, CreateSchema)
-	schemaReadExt          = TrackingReadWrapper(resources.Schema, ReadSchemaFunc(true))
-	schemaUpdateExt        = TrackingUpdateWrapper(resources.Schema, UpdateSchema)
-	schemaDescriptionExt   = "Resource used to manage schema objects. For more information, check [schema documentation](https://docs.snowflake.com/en/sql-reference/sql/create-schema)."
-	schemaCustomizeDiffExt = TrackingCustomDiffWrapper(resources.Schema, customdiff.All(
-		TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("database"),
-		ComputedIfAnyAttributeChanged(schemaSchema, ShowOutputAttributeName, "name", "database", "comment", "with_managed_access", "is_transient"),
-		ComputedIfAnyAttributeChanged(schemaSchema, DescribeOutputAttributeName, "name", "database"),
-		ComputedIfAnyAttributeChanged(schemaSchema, FullyQualifiedNameAttributeName, "name", "database"),
-		ComputedIfAnyAttributeChanged(schemaParametersAttributesSchema, ParametersAttributeName, schemaParametersFieldNames...),
-		schemaParametersCustomDiff,
-	))
-	schemaImporterExt = &schema.ResourceImporter{
-		StateContext: TrackingImportWrapper(resources.Schema, ImportSchema),
-	}
-)
+var schemaCustomizeDiffExt = TrackingCustomDiffWrapper(resources.Schema, customdiff.All(
+	TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("database"),
+	ComputedIfAnyAttributeChanged(schemaSchema, ShowOutputAttributeName, "name", "database", "comment", "with_managed_access", "is_transient"),
+	ComputedIfAnyAttributeChanged(schemaSchema, DescribeOutputAttributeName, "name", "database"),
+	ComputedIfAnyAttributeChanged(schemaSchema, FullyQualifiedNameAttributeName, "name", "database"),
+	ComputedIfAnyAttributeChanged(schemaParametersAttributesSchema, ParametersAttributeName, schemaParametersFieldNames...),
+	schemaParametersCustomDiff,
+))
 
 // =============================================================================
 // Request / mapping / Read-Update-Import helpers

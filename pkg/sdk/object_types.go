@@ -72,6 +72,7 @@ const (
 	ObjectTypeColumn                 ObjectType = "COLUMN"
 	ObjectTypeIcebergTable           ObjectType = "ICEBERG TABLE"
 	ObjectTypeJoinPolicy             ObjectType = "JOIN POLICY"
+	ObjectTypeDcmProject             ObjectType = "DCM PROJECT"
 	ObjectTypeExternalVolume         ObjectType = "EXTERNAL VOLUME"
 	ObjectTypeNetworkRule            ObjectType = "NETWORK RULE"
 	ObjectTypeNotebook               ObjectType = "NOTEBOOK"
@@ -86,6 +87,7 @@ const (
 	ObjectTypeHybridTable            ObjectType = "HYBRID TABLE"
 	ObjectTypeImageRepository        ObjectType = "IMAGE REPOSITORY"
 	ObjectTypeProjectionPolicy       ObjectType = "PROJECTION POLICY"
+	ObjectTypeDataMovementPolicy     ObjectType = "DATA MOVEMENT POLICY"
 	ObjectTypeDataMetricFunction     ObjectType = "DATA METRIC FUNCTION"
 	ObjectTypeGitRepository          ObjectType = "GIT REPOSITORY"
 	ObjectTypeModel                  ObjectType = "MODEL"
@@ -120,11 +122,12 @@ const (
 	ObjectTypeSecurityIntegration ObjectType = "SECURITY INTEGRATION"
 	// TODO(SNOW-2683939): Remove in the following prs
 	ObjectTypeListingDetails ObjectType = "LISTING DETAILS"
-	// ObjectTypeApiIntegration, ObjectTypeCatalogIntegration, and ObjectTypeExternalAccessIntegration are pseudo-objects, only used in object and invoke action assertions.
+	// ObjectTypeApiIntegration, ObjectTypeCatalogIntegration, ObjectTypeExternalAccessIntegration, and ObjectTypeNotificationIntegration are pseudo-objects, only used in object and invoke action assertions.
 	// For actual Snowflake operations where object type is needed, ObjectTypeIntegration should be used.
 	ObjectTypeApiIntegration            ObjectType = "API INTEGRATION"
 	ObjectTypeCatalogIntegration        ObjectType = "CATALOG INTEGRATION"
 	ObjectTypeExternalAccessIntegration ObjectType = "EXTERNAL ACCESS INTEGRATION"
+	ObjectTypeNotificationIntegration   ObjectType = "NOTIFICATION INTEGRATION"
 	// ObjectTypeIcebergTableColumn is a pseudo-object, only used in in handling iceberg table column tags - in generic SET and UNSET,
 	// and as a helper in GET TAG.
 	ObjectTypeIcebergTableColumn ObjectType = "ICEBERG TABLE COLUMN"
@@ -199,6 +202,7 @@ var allObjectTypes = []ObjectType{
 	ObjectTypeIcebergTable,
 	ObjectTypeIcebergTableColumn,
 	ObjectTypeJoinPolicy,
+	ObjectTypeDcmProject,
 	ObjectTypeExternalVolume,
 	ObjectTypeNetworkRule,
 	ObjectTypeNotebook,
@@ -213,6 +217,7 @@ var allObjectTypes = []ObjectType{
 	ObjectTypeHybridTable,
 	ObjectTypeImageRepository,
 	ObjectTypeProjectionPolicy,
+	ObjectTypeDataMovementPolicy,
 	ObjectTypeDataMetricFunction,
 	ObjectTypeGitRepository,
 	ObjectTypeModel,
@@ -231,6 +236,7 @@ var allObjectTypes = []ObjectType{
 	ObjectTypeOpenflowConnectorDefinition,
 	ObjectTypeProgrammaticAccessToken,
 	ObjectTypeCatalogIntegration,
+	ObjectTypeNotificationIntegration,
 	ObjectTypeBackupPolicy,
 	ObjectTypeBackupSet,
 }
@@ -324,6 +330,7 @@ func objectTypeSingularToPluralMap() map[ObjectType]PluralObjectType {
 		ObjectTypeOnlineFeatureTable:          PluralObjectTypeOnlineFeatureTables,
 		ObjectTypeIcebergTable:                PluralObjectTypeIcebergTables,
 		ObjectTypeJoinPolicy:                  PluralObjectTypeJoinPolicies,
+		ObjectTypeDcmProject:                  PluralObjectTypeDcmProjects,
 		ObjectTypeExternalVolume:              PluralObjectTypeExternalVolumes,
 		ObjectTypeNetworkRule:                 PluralObjectTypeNetworkRules,
 		ObjectTypeNotebook:                    PluralObjectTypeNotebooks,
@@ -338,6 +345,7 @@ func objectTypeSingularToPluralMap() map[ObjectType]PluralObjectType {
 		ObjectTypeHybridTable:                 PluralObjectTypeHybridTables,
 		ObjectTypeImageRepository:             PluralObjectTypeImageRepositories,
 		ObjectTypeProjectionPolicy:            PluralObjectTypeProjectionPolicies,
+		ObjectTypeDataMovementPolicy:          PluralObjectTypeDataMovementPolicies,
 		ObjectTypeDataMetricFunction:          PluralObjectTypeDataMetricFunctions,
 		ObjectTypeGitRepository:               PluralObjectTypeGitRepositories,
 		ObjectTypeModel:                       PluralObjectTypeModels,
@@ -355,6 +363,7 @@ func objectTypeSingularToPluralMap() map[ObjectType]PluralObjectType {
 		ObjectTypeOpenflowConnector:           PluralObjectTypeOpenflowConnectors,
 		ObjectTypeOpenflowConnectorDefinition: PluralObjectTypeOpenflowConnectorDefinitions,
 		ObjectTypeCatalogIntegration:          PluralObjectTypeCatalogIntegrations,
+		ObjectTypeNotificationIntegration:     PluralObjectTypeNotificationIntegrations,
 		ObjectTypeBackupPolicy:                PluralObjectTypeBackupPolicies,
 		ObjectTypeBackupSet:                   PluralObjectTypeBackupSets,
 	}
@@ -463,6 +472,7 @@ const (
 	PluralObjectTypeOnlineFeatureTables          PluralObjectType = "ONLINE FEATURE TABLES"
 	PluralObjectTypeIcebergTables                PluralObjectType = "ICEBERG TABLES"
 	PluralObjectTypeJoinPolicies                 PluralObjectType = "JOIN POLICIES"
+	PluralObjectTypeDcmProjects                  PluralObjectType = "DCM PROJECTS"
 	PluralObjectTypeExternalVolumes              PluralObjectType = "EXTERNAL VOLUMES"
 	PluralObjectTypeNetworkRules                 PluralObjectType = "NETWORK RULES"
 	PluralObjectTypeNotebooks                    PluralObjectType = "NOTEBOOKS"
@@ -477,6 +487,7 @@ const (
 	PluralObjectTypeHybridTables                 PluralObjectType = "HYBRID TABLES"
 	PluralObjectTypeImageRepositories            PluralObjectType = "IMAGE REPOSITORIES"
 	PluralObjectTypeProjectionPolicies           PluralObjectType = "PROJECTION POLICIES"
+	PluralObjectTypeDataMovementPolicies         PluralObjectType = "DATA MOVEMENT POLICIES"
 	PluralObjectTypeDataMetricFunctions          PluralObjectType = "DATA METRIC FUNCTIONS"
 	PluralObjectTypeGitRepositories              PluralObjectType = "GIT REPOSITORIES"
 	PluralObjectTypeModels                       PluralObjectType = "MODELS"
@@ -490,6 +501,7 @@ const (
 	PluralObjectTypeGateways                     PluralObjectType = "GATEWAYS"
 	PluralObjectTypeMcpServers                   PluralObjectType = "MCP SERVERS"
 	PluralObjectTypeCatalogIntegrations          PluralObjectType = "CATALOG INTEGRATIONS"
+	PluralObjectTypeNotificationIntegrations     PluralObjectType = "NOTIFICATION INTEGRATIONS"
 	PluralObjectTypeOpenflowDeployments          PluralObjectType = "OPENFLOW DEPLOYMENTS"
 	PluralObjectTypeOpenflowRuntimes             PluralObjectType = "OPENFLOW RUNTIMES"
 	PluralObjectTypeOpenflowConnectors           PluralObjectType = "OPENFLOW CONNECTORS"

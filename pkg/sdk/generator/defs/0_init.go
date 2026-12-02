@@ -45,7 +45,6 @@ func init() {
 		networkPoliciesDef,
 		networkRulesDef,
 		notebooksDef,
-		notificationIntegrationsDef,
 		openflowConnectorDefinitionsDef,
 		openflowConnectorsDef,
 		openflowDeploymentsDef,

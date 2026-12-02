@@ -292,11 +292,6 @@ type warehousesRow struct {
 	EnableQueryAcceleration         sql.NullBool   `db:"enable_query_acceleration"`
 	QueryAccelerationMaxScaleFactor sql.NullInt64  `db:"query_acceleration_max_scale_factor"`
 	ResourceMonitor                 string         `db:"resource_monitor"`
-	Actives                         string         `db:"actives"`
-	Pendings                        string         `db:"pendings"`
-	Failed                          string         `db:"failed"`
-	Suspended                       string         `db:"suspended"`
-	Uuid                            string         `db:"uuid"`
 	ScalingPolicy                   sql.NullString `db:"scaling_policy"`
 	OwnerRoleType                   sql.NullString `db:"owner_role_type"`
 	ResourceConstraint              sql.NullString `db:"resource_constraint"`
@@ -332,11 +327,6 @@ type Warehouse struct {
 	EnableQueryAcceleration         *bool
 	QueryAccelerationMaxScaleFactor *int
 	ResourceMonitor                 AccountObjectIdentifier
-	Actives                         string
-	Pendings                        string
-	Failed                          string
-	Suspended                       string
-	Uuid                            string
 	ScalingPolicy                   *ScalingPolicy
 	OwnerRoleType                   string
 	ResourceConstraint              *WarehouseResourceConstraint

@@ -70,6 +70,14 @@ func hierarchyRenameSchemaObjectTestCases(t *testing.T) []hierarchyRenameSchemaO
 			exists: showError(testClient().BackupSet.Show),
 		},
 		{
+			name:     "DcmProject",
+			resource: resources.DcmProject,
+			model: func(t *testing.T, id sdk.SchemaObjectIdentifier) accconfig.ResourceModel {
+				return model.DcmProject("t", id.DatabaseName(), id.SchemaName(), id.Name())
+			},
+			exists: showError(testClient().DcmProject.Show),
+		},
+		{
 			name:     "ExternalAzureStage",
 			resource: resources.ExternalAzureStage,
 			model: func(t *testing.T, id sdk.SchemaObjectIdentifier) accconfig.ResourceModel {

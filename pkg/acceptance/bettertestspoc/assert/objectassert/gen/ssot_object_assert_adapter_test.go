@@ -25,7 +25,7 @@ func Test_objectAssertionDetailsFromSsot_showConstructorOptions(t *testing.T) {
 		Show: ssot.OutputSpec{Columns: []*ssot.Attribute{&comment}},
 	}
 
-	details := objectAssertionDetailsFromSsot(obj, false)
+	details := objectAssertionDetailsFromSsot(obj, ssot.ShowOutput)
 	require.True(t, details.NoShowById)
 	require.True(t, details.NoIdentifiableObject)
 	require.Equal(t, "Account", details.ObjectTypeName)
@@ -48,7 +48,7 @@ func Test_objectAssertionDetailsFromSsot_describeFromObjectIDExpr(t *testing.T) 
 		Describe: ssot.OutputSpec{Columns: []*ssot.Attribute{&comment}},
 	}
 
-	details := objectAssertionDetailsFromSsot(obj, true)
+	details := objectAssertionDetailsFromSsot(obj, ssot.DescribeOutput)
 	require.Equal(t, "userDetails.Name", details.FromObjectIDExpr)
 	require.False(t, details.NoShowById)
 	require.Nil(t, details.ShowByParentId)
@@ -79,7 +79,7 @@ func Test_SnowflakeObjectAssertionsFromSsot_usesShowAndDescribeColumns(t *testin
 	}
 
 	t.Run("show", func(t *testing.T) {
-		details := objectAssertionDetailsFromSsot(obj, false)
+		details := objectAssertionDetailsFromSsot(obj, ssot.ShowOutput)
 		require.Equal(t, genhelpers.SdkObjectDetails{
 			IdType: "sdk.AccountObjectIdentifier",
 			StructDetails: genhelpers.StructDetails{
@@ -90,7 +90,7 @@ func Test_SnowflakeObjectAssertionsFromSsot_usesShowAndDescribeColumns(t *testin
 			},
 		}, details)
 
-		show := SnowflakeObjectAssertionsFromSsot(obj, false)
+		show := SnowflakeObjectAssertionsFromSsot(obj, ssot.ShowOutput)
 		require.Equal(t, "Widget", show.Name)
 		require.Equal(t, "sdk.Widget", show.SdkType)
 		require.Equal(t, details.IdType, show.IdType)
@@ -100,7 +100,7 @@ func Test_SnowflakeObjectAssertionsFromSsot_usesShowAndDescribeColumns(t *testin
 	})
 
 	t.Run("describe", func(t *testing.T) {
-		details := objectAssertionDetailsFromSsot(obj, true)
+		details := objectAssertionDetailsFromSsot(obj, ssot.DescribeOutput)
 		require.Equal(t, genhelpers.SdkObjectDetails{
 			IdType:             "sdk.AccountObjectIdentifier",
 			IsDataSourceOutput: true,
@@ -112,7 +112,7 @@ func Test_SnowflakeObjectAssertionsFromSsot_usesShowAndDescribeColumns(t *testin
 			},
 		}, details)
 
-		desc := SnowflakeObjectAssertionsFromSsot(obj, true)
+		desc := SnowflakeObjectAssertionsFromSsot(obj, ssot.DescribeOutput)
 		require.Equal(t, "WidgetDetails", desc.Name)
 		require.Equal(t, "sdk.WidgetDetails", desc.SdkType)
 		require.True(t, desc.IsDataSourceOutput)
@@ -151,7 +151,7 @@ func Test_objectAssertionDetailsFromSsot_passesSkipFields(t *testing.T) {
 		},
 	}
 
-	show := objectAssertionDetailsFromSsot(obj, false)
+	show := objectAssertionDetailsFromSsot(obj, ssot.ShowOutput)
 	require.Equal(t, []string{"Tables"}, show.SkipFields)
 
 	withoutSkips := ssot.Object{
@@ -168,13 +168,13 @@ func Test_objectAssertionDetailsFromSsot_passesSkipFields(t *testing.T) {
 			},
 		},
 	}
-	unskipped := objectAssertionDetailsFromSsot(withoutSkips, false)
+	unskipped := objectAssertionDetailsFromSsot(withoutSkips, ssot.ShowOutput)
 	require.Nil(t, unskipped.SkipFields)
 
-	desc := objectAssertionDetailsFromSsot(obj, true)
+	desc := objectAssertionDetailsFromSsot(obj, ssot.DescribeOutput)
 	require.Equal(t, []string{"Password"}, desc.SkipFields)
 
-	model := SnowflakeObjectAssertionsFromSsot(obj, false)
+	model := SnowflakeObjectAssertionsFromSsot(obj, ssot.ShowOutput)
 	require.False(t, fieldByName(t, model, "Comment").SkipGeneration)
 	require.True(t, fieldByName(t, model, "Tables").SkipGeneration)
 }
@@ -198,7 +198,7 @@ func Test_objectAssertionDetailsFromSsot_passesNoIdentifiableObject(t *testing.T
 		},
 	}
 
-	details := objectAssertionDetailsFromSsot(obj, true)
+	details := objectAssertionDetailsFromSsot(obj, ssot.DescribeOutput)
 	require.Equal(t, "sdk.WidgetDetails", details.ObjectName())
 	require.True(t, details.IsDataSourceOutput)
 	require.True(t, details.NoIdentifiableObject)
@@ -224,87 +224,15 @@ func Test_objectAssertionDetailsFromSsot_showProjection(t *testing.T) {
 		},
 	}
 
-	details := objectAssertionDetailsFromSsot(obj, false)
+	details := objectAssertionDetailsFromSsot(obj, ssot.ShowOutput)
 	require.Equal(t, "Widget", details.ObjectTypeName)
 	require.Equal(t, &genhelpers.ShowProjectionDef{
 		ClientName: "Widget",
 		Method:     "ShowByIDAdaptive",
 	}, details.ShowProjection)
-	model := SnowflakeObjectAssertionsFromSsot(obj, false)
+	model := SnowflakeObjectAssertionsFromSsot(obj, ssot.ShowOutput)
 	require.Equal(t, "Widget", model.ObjectTypeName)
 	require.Equal(t, details.ShowProjection, model.ShowProjection)
-}
-
-func Test_SnowflakeObjectAssertionsFromSsot_panics(t *testing.T) {
-	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
-	enabled := []ssot.GeneratorOption{
-		ssot.WithObjectAssert(
-			ssot.ObjectAssertShow(),
-		),
-	}
-
-	t.Run("show option off", func(t *testing.T) {
-		obj := ssot.Object{
-			Name:   "Widget",
-			IdType: "AccountObjectIdentifier",
-			Show: ssot.OutputSpec{
-				Columns: []*ssot.Attribute{
-					&comment,
-				},
-			},
-		}
-		require.Panics(t, func() {
-			SnowflakeObjectAssertionsFromSsot(obj, false)
-		})
-	})
-
-	t.Run("describe option off", func(t *testing.T) {
-		obj := ssot.Object{
-			Name:       "Widget",
-			IdType:     "AccountObjectIdentifier",
-			Generators: enabled,
-			Show: ssot.OutputSpec{
-				Columns: []*ssot.Attribute{
-					&comment,
-				},
-			},
-			Describe: ssot.OutputSpec{
-				Columns: []*ssot.Attribute{
-					&comment,
-				},
-			},
-		}
-		require.Panics(t, func() {
-			SnowflakeObjectAssertionsFromSsot(obj, true)
-		})
-	})
-
-	t.Run("empty columns", func(t *testing.T) {
-		obj := ssot.Object{
-			Name:       "Widget",
-			IdType:     "AccountObjectIdentifier",
-			Generators: enabled,
-		}
-		require.Panics(t, func() {
-			SnowflakeObjectAssertionsFromSsot(obj, false)
-		})
-	})
-
-	t.Run("nil column", func(t *testing.T) {
-		obj := ssot.Object{
-			Name:       "Widget",
-			IdType:     "AccountObjectIdentifier",
-			Generators: enabled,
-			Show: ssot.OutputSpec{
-				Columns: []*ssot.Attribute{
-					nil,
-				},
-			},
-		}
-		require.Panics(t, func() {
-			SnowflakeObjectAssertionsFromSsot(obj, false)
-		})
-	})
 }
 
 func fieldAssertionNames(model SnowflakeObjectAssertionsModel) []string {
@@ -336,13 +264,13 @@ func Test_objectAssertionDetailsFromSsot_passesNestedFields(t *testing.T) {
 		},
 	}
 
-	desc := objectAssertionDetailsFromSsot(obj, true)
+	desc := objectAssertionDetailsFromSsot(obj, ssot.DescribeOutput)
 	require.Equal(t, []string{"StorageLocations"}, desc.NestedAssertFields)
 	require.Equal(t, "[]sdk.WidgetStorageLocationDetails", desc.Fields[1].ConcreteType)
 	require.Equal(t, "slice", desc.Fields[1].UnderlyingType)
 	require.Equal(t, "string", desc.Fields[0].ConcreteType)
 
-	model := SnowflakeObjectAssertionsFromSsot(obj, true)
+	model := SnowflakeObjectAssertionsFromSsot(obj, ssot.DescribeOutput)
 	require.False(t, model.Fields[0].GenerateNestedAdapter)
 	require.True(t, model.Fields[1].GenerateNestedAdapter)
 }
@@ -366,30 +294,8 @@ func Test_objectAssertionDetailsFromSsot_nestedFieldGoTypeOverride(t *testing.T)
 		},
 	}
 
-	desc := objectAssertionDetailsFromSsot(obj, true)
+	desc := objectAssertionDetailsFromSsot(obj, ssot.DescribeOutput)
 	require.Equal(t, "[]sdk.Custom", desc.Fields[0].ConcreteType)
-}
-
-func Test_selectsForObjectAssertShow(t *testing.T) {
-	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
-	base := ssot.Object{
-		Name:       "Widget",
-		Show:       ssot.OutputSpec{Columns: []*ssot.Attribute{&comment}},
-		Generators: []ssot.GeneratorOption{ssot.WithObjectAssert(ssot.ObjectAssertShow())},
-	}
-	variant := func(fromBase bool) ssot.Object {
-		return ssot.Object{
-			Name:       "WidgetGlue",
-			Variant:    &ssot.ObjectVariant{Of: &base, ObjectAssertShowRowFromBase: fromBase},
-			Show:       ssot.OutputSpec{Columns: []*ssot.Attribute{&comment}},
-			Generators: []ssot.GeneratorOption{ssot.WithObjectAssert(ssot.ObjectAssertShow())},
-		}
-	}
-
-	require.True(t, selectsForObjectAssertShow(base))
-	require.True(t, selectsForObjectAssertShow(variant(false)))
-	require.False(t, selectsForObjectAssertShow(variant(true)), "a variant reusing the base assertion is not generated")
-	require.False(t, selectsForObjectAssertShow(ssot.Object{Name: "Empty"}), "no SHOW columns")
 }
 
 func Test_objectAssertionDetailsFromSsot_describeFetch(t *testing.T) {
@@ -413,10 +319,10 @@ func Test_objectAssertionDetailsFromSsot_describeFetch(t *testing.T) {
 		Describe: ssot.OutputSpec{Columns: []*ssot.Attribute{&comment}},
 	}
 
-	fromBase := objectAssertionDetailsFromSsot(variant, true)
+	fromBase := objectAssertionDetailsFromSsot(variant, ssot.DescribeOutput)
 	require.Equal(t, &genhelpers.DescribeOverrideDef{ClientName: "Widget", MethodName: "DescribeGlue"}, fromBase.DescribeOverride)
 	require.Equal(t, "sdk.WidgetGlueDetails", fromBase.Name)
-	ownDetails := objectAssertionDetailsFromSsot(own, true)
+	ownDetails := objectAssertionDetailsFromSsot(own, ssot.DescribeOutput)
 	require.Equal(t, &genhelpers.DescribeOverrideDef{ClientName: "Widget", MethodName: "DescribeDetails"}, ownDetails.DescribeOverride)
 }
 
@@ -435,7 +341,7 @@ func Test_objectAssertionDetailsFromSsot_nestedObjectColumn(t *testing.T) {
 		Describe: ssot.OutputSpec{Columns: []*ssot.Attribute{&required, &optional}},
 	}
 
-	desc := objectAssertionDetailsFromSsot(obj, true)
+	desc := objectAssertionDetailsFromSsot(obj, ssot.DescribeOutput)
 	require.Equal(t, "sdk.WidgetRestConfigDetails", desc.Fields[0].ConcreteType)
 	require.Equal(t, "struct", desc.Fields[0].UnderlyingType)
 	require.Equal(t, "*sdk.WidgetOauthRestAuthenticationDetails", desc.Fields[1].ConcreteType)
@@ -469,11 +375,11 @@ func Test_objectAssertionDetailsFromSsot_enumSlicesUseSdkTypes(t *testing.T) {
 		Describe: ssot.OutputSpec{Columns: []*ssot.Attribute{&methods}},
 	}
 
-	show := objectAssertionDetailsFromSsot(obj, false)
+	show := objectAssertionDetailsFromSsot(obj, ssot.ShowOutput)
 	require.Equal(t, "[]sdk.Scope", show.Fields[0].ConcreteType)
 	require.Equal(t, "slice", show.Fields[0].UnderlyingType)
 
-	desc := objectAssertionDetailsFromSsot(obj, true)
+	desc := objectAssertionDetailsFromSsot(obj, ssot.DescribeOutput)
 	require.Equal(t, "[]sdk.Method", desc.Fields[0].ConcreteType)
 	require.Equal(t, "slice", desc.Fields[0].UnderlyingType)
 
@@ -482,7 +388,7 @@ func Test_objectAssertionDetailsFromSsot_enumSlicesUseSdkTypes(t *testing.T) {
 		ssot.WithObjectAssert(ssot.ObjectAssertDescribe()),
 		ssot.WithSdk(ssot.SdkDescribe()),
 	}
-	columnarDesc := objectAssertionDetailsFromSsot(columnar, true)
+	columnarDesc := objectAssertionDetailsFromSsot(columnar, ssot.DescribeOutput)
 	require.Equal(t, "[]string", columnarDesc.Fields[0].ConcreteType)
 }
 

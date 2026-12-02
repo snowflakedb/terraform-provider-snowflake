@@ -20,13 +20,13 @@ import (
 func CatalogIntegrationObjectStorage() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      catalogIntegrationObjectStorageSchema,
-		Description: catalogIntegrationObjectStorageDescriptionExt,
+		Description: "Resource used to manage catalog integration objects for Apache Iceberg™ table files or Delta table files in object storage. For more information, check [catalog integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-object-storage).",
 
-		CreateContext: catalogIntegrationObjectStorageCreateExt,
-		ReadContext:   catalogIntegrationObjectStorageReadExt,
-		UpdateContext: catalogIntegrationObjectStorageUpdateExt,
+		CreateContext: TrackingCreateWrapper(resources.CatalogIntegrationObjectStorage, CreateCatalogIntegrationObjectStorage),
+		ReadContext:   TrackingReadWrapper(resources.CatalogIntegrationObjectStorage, ReadCatalogIntegrationObjectStorageFunc(true)),
+		UpdateContext: TrackingUpdateWrapper(resources.CatalogIntegrationObjectStorage, UpdateCatalogIntegrationObjectStorage),
 		DeleteContext: TrackingDeleteWrapper(resources.CatalogIntegrationObjectStorage, DeleteCatalogIntegrationObjectStorage),
-		Importer:      catalogIntegrationObjectStorageImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.CatalogIntegrationObjectStorage, ImportCatalogIntegrationObjectStorage)},
 
 		CustomizeDiff: catalogIntegrationObjectStorageCustomizeDiffExt,
 		Timeouts:      defaultTimeouts,

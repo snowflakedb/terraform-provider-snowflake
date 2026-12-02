@@ -19,32 +19,23 @@ import (
 // Constructor
 // =============================================================================
 
-var (
-	warehouseInteractiveCreateExt        = TrackingCreateWrapper(resources.WarehouseInteractive, CreateWarehouseInteractive)
-	warehouseInteractiveReadExt          = TrackingReadWrapper(resources.WarehouseInteractive, ReadWarehouseInteractiveFunc(true))
-	warehouseInteractiveUpdateExt        = TrackingUpdateWrapper(resources.WarehouseInteractive, UpdateWarehouseInteractive)
-	warehouseInteractiveDescriptionExt   = "Resource used to manage interactive warehouse objects. Interactive warehouses are optimized for low-latency, high-concurrency queries against a defined set of tables. For more information, check [interactive warehouse documentation](https://docs.snowflake.com/en/user-guide/warehouses-interactive)."
-	warehouseInteractiveCustomizeDiffExt = TrackingCustomDiffWrapper(resources.WarehouseInteractive, customdiff.All(
-		ComputedIfAnyAttributeChanged(warehouseInteractiveSchema, ShowOutputAttributeName, "name", "warehouse_size", "max_cluster_count", "min_cluster_count", "auto_suspend", "auto_resume", "resource_monitor", "comment", "tables"),
-		ComputedIfAnyAttributeChanged(
-			warehouseInteractiveParametersAttributesSchema, ParametersAttributeName,
-			warehouseInteractiveParametersFieldNames...,
-		),
-		ComputedIfAnyAttributeChanged(warehouseInteractiveSchema, FullyQualifiedNameAttributeName, "name"),
-		// A resize between two concrete sizes is applied in place via suspend/alter/resume (see
-		// UpdateWarehouseInteractive), mirroring how a regular warehouse handles it. Only removing
-		// the size forces replacement: Snowflake has no UNSET WAREHOUSE_SIZE, so recreation is the
-		// only way to fall back to the account default.
-		customdiff.ForceNewIfChange("warehouse_size", func(ctx context.Context, old, new, meta any) bool {
-			return old.(string) != "" && new.(string) == ""
-		}),
-		warehouseInteractiveParametersCustomDiff,
-		HandleWarehouseExternalTypeChange(sdk.WarehouseTypeInteractive),
-	))
-	warehouseInteractiveImporterExt = &schema.ResourceImporter{
-		StateContext: TrackingImportWrapper(resources.WarehouseInteractive, ImportWarehouseInteractive),
-	}
-)
+var warehouseInteractiveCustomizeDiffExt = TrackingCustomDiffWrapper(resources.WarehouseInteractive, customdiff.All(
+	ComputedIfAnyAttributeChanged(warehouseInteractiveSchema, ShowOutputAttributeName, "name", "warehouse_size", "max_cluster_count", "min_cluster_count", "auto_suspend", "auto_resume", "resource_monitor", "comment", "tables"),
+	ComputedIfAnyAttributeChanged(
+		warehouseInteractiveParametersAttributesSchema, ParametersAttributeName,
+		warehouseInteractiveParametersFieldNames...,
+	),
+	ComputedIfAnyAttributeChanged(warehouseInteractiveSchema, FullyQualifiedNameAttributeName, "name"),
+	// A resize between two concrete sizes is applied in place via suspend/alter/resume (see
+	// UpdateWarehouseInteractive), mirroring how a regular warehouse handles it. Only removing
+	// the size forces replacement: Snowflake has no UNSET WAREHOUSE_SIZE, so recreation is the
+	// only way to fall back to the account default.
+	customdiff.ForceNewIfChange("warehouse_size", func(ctx context.Context, old, new, meta any) bool {
+		return old.(string) != "" && new.(string) == ""
+	}),
+	warehouseInteractiveParametersCustomDiff,
+	HandleWarehouseExternalTypeChange(sdk.WarehouseTypeInteractive),
+))
 
 // =============================================================================
 // Request / mapping / Read-Update-Import helpers

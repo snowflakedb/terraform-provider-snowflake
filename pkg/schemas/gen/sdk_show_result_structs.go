@@ -3,6 +3,7 @@ package gen
 import (
 	"fmt"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
@@ -80,7 +81,6 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.NetworkPolicy{}},
 	{ObjectStruct: sdk.NetworkRule{}},
 	{ObjectStruct: sdk.Notebook{}},
-	{ObjectStruct: sdk.NotificationIntegration{}},
 	{ObjectStruct: sdk.OpenflowConnectorDefinition{}},
 	{ObjectStruct: sdk.OpenflowConnector{}},
 	{ObjectStruct: sdk.OpenflowDeployment{}},
@@ -110,6 +110,8 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.StorageLifecyclePolicy{}},
 	{ObjectStruct: sdk.Streamlit{}},
 	{ObjectStruct: sdk.Stream{}},
+	// ManualFields: FK-only scalars (zero-value for PK/UNIQUE; ext leaves them unset).
+	{ObjectStruct: sdk.TableConstraint{}, ManualFields: []string{"referenced_table", "delete_rule", "update_rule"}},
 	{ObjectStruct: sdk.Tag{}, TypeOverrides: map[string]schema.ValueType{"allowed_values": schema.TypeSet}},
 	{ObjectStruct: sdk.Task{}, ManualFields: []string{"task_relations", "target_completion_interval"}, TypeOverrides: map[string]schema.ValueType{"predecessors": schema.TypeSet}},
 	{ObjectStruct: sdk.User{}},
@@ -279,6 +281,7 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.SecurityIntegrationProperty{}, UsedAsListEntry: true},
 	{ObjectStruct: sdk.ServiceDetails{}, IsDescribe: true, TypeOverrides: map[string]schema.ValueType{"external_access_integrations": schema.TypeSet}},
 	{ObjectStruct: sdk.SessionPolicyDetails{}, IsDescribe: true},
+	{ObjectStruct: sdk.SnowflakeEgressIpRange{}, UsedAsListEntry: true},
 	// Nested directory_table / file_format / location / privatelink in ext (public key privatelink, not private_link).
 	// Keep omitted: id (SDK identifier), credentials (secret).
 	// TODO [next PRs]: first move only - generated schemas are empty (every public key is nested/slice).
@@ -331,34 +334,25 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 }
 
 func GetShowResultSchemaDetails() []ShowResultSchemaDetails {
-	ssotDetails := ssotShowResultSchemaDetails()
-	plugged := make(map[string]struct{}, len(ssotDetails))
-	for _, details := range ssotDetails {
-		plugged[details.Name] = struct{}{}
-	}
-	allDetails := make([]ShowResultSchemaDetails, 0, len(SdkShowResultStructs)+len(ssotDetails))
 	schemaNames := ssot.OutputSchemaKeyIndex(defs.All())
-	for _, d := range SdkShowResultStructs {
-		extracted := stampSchemaNames(genhelpers.ExtractStructDetails(d.ObjectStruct), schemaNames)
-		if _, ok := plugged[extracted.Name]; ok {
-			continue
-		}
-		allDetails = append(allDetails, ShowResultSchemaDetails{
+	reflected := collections.Map(SdkShowResultStructs, func(d ShowResultSchemaDef) ShowResultSchemaDetails {
+		return ShowResultSchemaDetails{
 			IsDescribe:      d.IsDescribe,
 			SkipFields:      d.SkipFields,
 			ManualFields:    d.ManualFields,
 			TypeOverrides:   d.TypeOverrides,
 			UsedAsListEntry: d.UsedAsListEntry,
-			StructDetails:   extracted,
-		})
-	}
-	allDetails = append(allDetails, ssotDetails...)
-	seen := make(map[string]struct{}, len(allDetails))
-	for _, details := range allDetails {
+			StructDetails:   stampSchemaNames(genhelpers.ExtractStructDetails(d.ObjectStruct), schemaNames),
+		}
+	})
+	all := ssot.MergeByName(reflected, ssotShowResultSchemaDetails(), func(d ShowResultSchemaDetails) string { return d.Name }, "SHOW/DESCRIBE schema")
+	// Unlike the assertions, the reflected schemas may not repeat a name either.
+	seen := make(map[string]struct{}, len(all))
+	for _, details := range all {
 		if _, dup := seen[details.Name]; dup {
 			panic(fmt.Sprintf("duplicate SHOW/DESCRIBE schema object name %q", details.Name))
 		}
 		seen[details.Name] = struct{}{}
 	}
-	return allDetails
+	return all
 }

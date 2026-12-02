@@ -186,12 +186,9 @@ func CreateNotificationIntegration(ctx context.Context, d *schema.ResourceData, 
 	id := sdk.NewAccountObjectIdentifier(name)
 	enabled := d.Get("enabled").(bool)
 
-	createRequest := sdk.NewCreateNotificationIntegrationRequest(id, enabled)
+	comment, hasComment := d.GetOk("comment")
 
-	if v, ok := d.GetOk("comment"); ok {
-		createRequest.WithComment(v.(string))
-	}
-
+	var err error
 	notificationProvider := strings.ToUpper(d.Get("notification_provider").(string))
 	switch notificationProvider {
 	case "AWS_SNS":
@@ -203,19 +200,31 @@ func CreateNotificationIntegration(ctx context.Context, d *schema.ResourceData, 
 		if !ok {
 			return diag.FromErr(fmt.Errorf("if you use AWS_SNS provider you must specify an aws_sns_role_arn"))
 		}
-		createRequest.WithPushNotificationParams(
-			*sdk.NewPushNotificationParamsRequest().WithAmazonPushParams(*sdk.NewAmazonPushParamsRequest(topic.(string), role.(string))),
-		)
-	case "GCP_PUBSUB":
-		if v, ok := d.GetOk("gcp_pubsub_subscription_name"); ok {
-			createRequest.WithAutomatedDataLoadsParams(
-				*sdk.NewAutomatedDataLoadsParamsRequest().WithGoogleAutoParams(*sdk.NewGoogleAutoParamsRequest(v.(string))),
-			)
+		createRequest := sdk.NewCreateOutboundAwsSnsNotificationIntegrationRequest(id, enabled, topic.(string), role.(string))
+		if hasComment {
+			createRequest.WithComment(comment.(string))
 		}
-		if v, ok := d.GetOk("gcp_pubsub_topic_name"); ok {
-			createRequest.WithPushNotificationParams(
-				*sdk.NewPushNotificationParamsRequest().WithGooglePushParams(*sdk.NewGooglePushParamsRequest(v.(string))),
-			)
+		err = client.NotificationIntegrations.CreateOutboundAwsSns(ctx, createRequest)
+	case "GCP_PUBSUB":
+		subscription, hasSubscription := d.GetOk("gcp_pubsub_subscription_name")
+		topic, hasTopic := d.GetOk("gcp_pubsub_topic_name")
+		switch {
+		case hasSubscription && hasTopic:
+			return diag.FromErr(fmt.Errorf("if you use GCP_PUBSUB provider you must specify either gcp_pubsub_subscription_name or gcp_pubsub_topic_name, not both"))
+		case hasSubscription:
+			createRequest := sdk.NewCreateInboundGcpPubsubNotificationIntegrationRequest(id, enabled, subscription.(string))
+			if hasComment {
+				createRequest.WithComment(comment.(string))
+			}
+			err = client.NotificationIntegrations.CreateInboundGcpPubsub(ctx, createRequest)
+		case hasTopic:
+			createRequest := sdk.NewCreateOutboundGcpPubsubNotificationIntegrationRequest(id, enabled, topic.(string))
+			if hasComment {
+				createRequest.WithComment(comment.(string))
+			}
+			err = client.NotificationIntegrations.CreateOutboundGcpPubsub(ctx, createRequest)
+		default:
+			return diag.FromErr(fmt.Errorf("if you use GCP_PUBSUB provider you must specify either gcp_pubsub_subscription_name or gcp_pubsub_topic_name"))
 		}
 	case "AZURE_STORAGE_QUEUE":
 		uri, ok := d.GetOk("azure_storage_queue_primary_uri")
@@ -226,14 +235,14 @@ func CreateNotificationIntegration(ctx context.Context, d *schema.ResourceData, 
 		if !ok {
 			return diag.FromErr(fmt.Errorf("if you use AZURE_STORAGE_QUEUE provider you must specify an azure_tenant_id"))
 		}
-		createRequest.WithAutomatedDataLoadsParams(
-			*sdk.NewAutomatedDataLoadsParamsRequest().WithAzureAutoParams(*sdk.NewAzureAutoParamsRequest(uri.(string), tenantId.(string))),
-		)
+		createRequest := sdk.NewCreateInboundAzureStorageQueueNotificationIntegrationRequest(id, enabled, uri.(string), tenantId.(string))
+		if hasComment {
+			createRequest.WithComment(comment.(string))
+		}
+		err = client.NotificationIntegrations.CreateInboundAzureStorageQueue(ctx, createRequest)
 	default:
 		return diag.FromErr(fmt.Errorf("unexpected provider %v", notificationProvider))
 	}
-
-	err := client.NotificationIntegrations.Create(ctx, createRequest)
 	if err != nil {
 		return diag.FromErr(fmt.Errorf("error creating notification integration: %w", err))
 	}
@@ -289,7 +298,7 @@ func ReadNotificationIntegration(ctx context.Context, d *schema.ResourceData, me
 
 	// Snowflake returns "QUEUE - AZURE_STORAGE_QUEUE" instead of simple "QUEUE" as a type
 	// It needs to be parsed in order to not show a diff in Terraform.
-	typeParts := strings.Split(integration.NotificationType, "-")
+	typeParts := strings.Split(integration.Type, "-")
 	parsedType := strings.TrimSpace(typeParts[0])
 	if err := d.Set("type", parsedType); err != nil {
 		return diag.FromErr(err)
@@ -301,8 +310,8 @@ func ReadNotificationIntegration(ctx context.Context, d *schema.ResourceData, me
 		return diag.FromErr(fmt.Errorf("could not describe notification integration: %w", err))
 	}
 	for _, property := range integrationProperties {
-		name := property.Name
-		value := property.Value
+		name := property.Property
+		value := property.PropertyValue
 		switch name {
 		case "ENABLED":
 			// We set this using the SHOW INTEGRATION call so let's ignore it here
@@ -376,39 +385,68 @@ func UpdateNotificationIntegration(ctx context.Context, d *schema.ResourceData, 
 
 	id := helpers.DecodeSnowflakeIDLegacy(d.Id()).(sdk.AccountObjectIdentifier)
 
-	var runSetStatement bool
-	setRequest := sdk.NewNotificationIntegrationSetRequest()
-	if d.HasChange("comment") {
-		runSetStatement = true
-		setRequest.WithComment(d.Get("comment").(string))
-	}
+	commentChanged := d.HasChange("comment")
+	enabledChanged := d.HasChange("enabled")
 
-	if d.HasChange("enabled") {
-		runSetStatement = true
-		setRequest.WithEnabled(d.Get("enabled").(bool))
-	}
-
+	var err error
 	notificationProvider := strings.ToUpper(d.Get("notification_provider").(string))
 	switch notificationProvider {
 	case "AWS_SNS":
+		setRequest := sdk.NewNotificationIntegrationOutboundAwsSnsSetRequest()
+		runSetStatement := commentChanged || enabledChanged
+		if commentChanged {
+			setRequest.WithComment(sdk.StringAllowEmpty{Value: d.Get("comment").(string)})
+		}
+		if enabledChanged {
+			setRequest.WithEnabled(d.Get("enabled").(bool))
+		}
 		if d.HasChange("aws_sns_topic_arn") || d.HasChange("aws_sns_role_arn") {
 			runSetStatement = true
-			setAmazonPush := sdk.NewSetAmazonPushRequest(d.Get("aws_sns_topic_arn").(string), d.Get("aws_sns_role_arn").(string))
-			setRequest.WithSetPushParams(*sdk.NewSetPushParamsRequest().WithSetAmazonPush(*setAmazonPush))
+			setRequest.WithAwsSnsTopicArn(d.Get("aws_sns_topic_arn").(string)).WithAwsSnsRoleArn(d.Get("aws_sns_role_arn").(string))
+		}
+		if runSetStatement {
+			err = client.NotificationIntegrations.AlterOutboundAwsSns(ctx, sdk.NewAlterOutboundAwsSnsNotificationIntegrationRequest(id).WithSet(*setRequest))
 		}
 	case "GCP_PUBSUB":
 		log.Printf("[WARN] all GCP_PUBSUB properties should recreate the resource")
+		if commentChanged || enabledChanged {
+			if _, isOutbound := d.GetOk("gcp_pubsub_topic_name"); isOutbound {
+				setRequest := sdk.NewNotificationIntegrationOutboundGcpPubsubSetRequest()
+				if commentChanged {
+					setRequest.WithComment(sdk.StringAllowEmpty{Value: d.Get("comment").(string)})
+				}
+				if enabledChanged {
+					setRequest.WithEnabled(d.Get("enabled").(bool))
+				}
+				err = client.NotificationIntegrations.AlterOutboundGcpPubsub(ctx, sdk.NewAlterOutboundGcpPubsubNotificationIntegrationRequest(id).WithSet(*setRequest))
+			} else {
+				setRequest := sdk.NewNotificationIntegrationInboundGcpPubsubSetRequest()
+				if commentChanged {
+					setRequest.WithComment(sdk.StringAllowEmpty{Value: d.Get("comment").(string)})
+				}
+				if enabledChanged {
+					setRequest.WithEnabled(d.Get("enabled").(bool))
+				}
+				err = client.NotificationIntegrations.AlterInboundGcpPubsub(ctx, sdk.NewAlterInboundGcpPubsubNotificationIntegrationRequest(id).WithSet(*setRequest))
+			}
+		}
 	case "AZURE_STORAGE_QUEUE":
 		log.Printf("[WARN] all AZURE_STORAGE_QUEUE properties should recreate the resource")
+		if commentChanged || enabledChanged {
+			setRequest := sdk.NewNotificationIntegrationInboundAzureStorageQueueSetRequest()
+			if commentChanged {
+				setRequest.WithComment(sdk.StringAllowEmpty{Value: d.Get("comment").(string)})
+			}
+			if enabledChanged {
+				setRequest.WithEnabled(d.Get("enabled").(bool))
+			}
+			err = client.NotificationIntegrations.AlterInboundAzureStorageQueue(ctx, sdk.NewAlterInboundAzureStorageQueueNotificationIntegrationRequest(id).WithSet(*setRequest))
+		}
 	default:
 		return diag.FromErr(fmt.Errorf("unexpected provider %v", notificationProvider))
 	}
-
-	if runSetStatement {
-		err := client.NotificationIntegrations.Alter(ctx, sdk.NewAlterNotificationIntegrationRequest(id).WithSet(*setRequest))
-		if err != nil {
-			return diag.FromErr(fmt.Errorf("error updating notification integration: %w", err))
-		}
+	if err != nil {
+		return diag.FromErr(fmt.Errorf("error updating notification integration: %w", err))
 	}
 
 	return ReadNotificationIntegration(ctx, d, meta)

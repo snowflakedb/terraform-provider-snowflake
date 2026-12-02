@@ -10,6 +10,45 @@ resource "snowflake_table" "basic" {
   }
 }
 
+# With constraints - Snowflake makes the primary key columns NOT NULL, so they are set to not_null.
+resource "snowflake_table" "constraints" {
+  database = "DATABASE"
+  schema   = "SCHEMA"
+  name     = "ORDERS"
+
+  column {
+    name     = "id"
+    type     = "NUMBER(38,0)"
+    not_null = true
+  }
+  column {
+    name = "code"
+    type = "VARCHAR(16)"
+  }
+  column {
+    name = "customer_id"
+    type = "NUMBER(38,0)"
+  }
+
+  primary_key_constraint {
+    name    = "PK_ORDERS"
+    columns = ["id"]
+    rely    = true
+    comment = "The primary key."
+  }
+
+  unique_constraint {
+    columns = ["code"]
+  }
+
+  foreign_key_constraint {
+    name        = "FK_ORDERS_CUSTOMERS"
+    columns     = ["customer_id"]
+    table_name  = "DATABASE.SCHEMA.CUSTOMERS"
+    ref_columns = ["id"]
+  }
+}
+
 # Complete - every configurable field set. column.default and column.identity are
 # mutually exclusive. column.default.expression is a raw SQL expression, so string
 # literals keep their quotes and a sequence is referenced with NEXTVAL. An empty

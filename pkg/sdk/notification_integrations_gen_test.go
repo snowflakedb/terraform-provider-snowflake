@@ -6,272 +6,973 @@ import (
 	"testing"
 )
 
+func init() {
+	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[NotificationIntegrationDirection]{"NotificationIntegrationDirection", AllNotificationIntegrationDirections, ToNotificationIntegrationDirection})
+	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[NotificationIntegrationNotificationProvider]{"NotificationIntegrationNotificationProvider", AllNotificationIntegrationNotificationProviders, ToNotificationIntegrationNotificationProvider})
+}
+
 var notificationIntegrationsTestIdAccountObjectIdentifier = randomAccountObjectIdentifier()
 
 const (
-	case_NotificationIntegrations_validation_Create_name_ValidIdentifier                                            testCaseName = "validation_Create_name_ValidIdentifier"
-	case_NotificationIntegrations_validation_Create_opts_ConflictingFields                                          testCaseName = "validation_Create_opts_ConflictingFields"
-	case_NotificationIntegrations_validation_Create_opts_ExactlyOneValueSet_NoneSet                                 testCaseName = "validation_Create_opts_ExactlyOneValueSet_NoneSet"
-	case_NotificationIntegrations_validation_Create_opts_ExactlyOneValueSet_MoreThanOneSet                          testCaseName = "validation_Create_opts_ExactlyOneValueSet_MoreThanOneSet"
-	case_NotificationIntegrations_validation_Create_opts_AutomatedDataLoadsParams_ExactlyOneValueSet_NoneSet        testCaseName = "validation_Create_opts_AutomatedDataLoadsParams_ExactlyOneValueSet_NoneSet"
-	case_NotificationIntegrations_validation_Create_opts_AutomatedDataLoadsParams_ExactlyOneValueSet_MoreThanOneSet testCaseName = "validation_Create_opts_AutomatedDataLoadsParams_ExactlyOneValueSet_MoreThanOneSet"
-	case_NotificationIntegrations_validation_Create_opts_PushNotificationParams_ExactlyOneValueSet_NoneSet          testCaseName = "validation_Create_opts_PushNotificationParams_ExactlyOneValueSet_NoneSet"
-	case_NotificationIntegrations_validation_Create_opts_PushNotificationParams_ExactlyOneValueSet_MoreThanOneSet   testCaseName = "validation_Create_opts_PushNotificationParams_ExactlyOneValueSet_MoreThanOneSet"
-	case_NotificationIntegrations_sql_Create_basic                                                                  testCaseName = "sql_Create_basic"
-	case_NotificationIntegrations_sql_Create_all                                                                    testCaseName = "sql_Create_all"
-	case_NotificationIntegrations_validation_Alter_name_ValidIdentifier                                             testCaseName = "validation_Alter_name_ValidIdentifier"
-	case_NotificationIntegrations_validation_Alter_opts_ExactlyOneValueSet_NoneSet                                  testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
-	case_NotificationIntegrations_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet                           testCaseName = "validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet"
-	case_NotificationIntegrations_validation_Alter_opts_Set_MoreThanOneValueSet_MoreThanOneSet                      testCaseName = "validation_Alter_opts_Set_MoreThanOneValueSet_MoreThanOneSet"
-	case_NotificationIntegrations_validation_Alter_opts_Set_AtLeastOneValueSet                                      testCaseName = "validation_Alter_opts_Set_AtLeastOneValueSet"
-	case_NotificationIntegrations_validation_Alter_opts_Set_SetPushParams_ExactlyOneValueSet_NoneSet                testCaseName = "validation_Alter_opts_Set_SetPushParams_ExactlyOneValueSet_NoneSet"
-	case_NotificationIntegrations_validation_Alter_opts_Set_SetPushParams_ExactlyOneValueSet_MoreThanOneSet         testCaseName = "validation_Alter_opts_Set_SetPushParams_ExactlyOneValueSet_MoreThanOneSet"
-	case_NotificationIntegrations_validation_Alter_Set_SetEmailParams_AllowedRecipients_ValidateValueSet            testCaseName = "validation_Alter_Set_SetEmailParams_AllowedRecipients_ValidateValueSet"
-	case_NotificationIntegrations_validation_Alter_opts_UnsetEmailParams_AtLeastOneValueSet                         testCaseName = "validation_Alter_opts_UnsetEmailParams_AtLeastOneValueSet"
-	case_NotificationIntegrations_validation_Alter_opts_UnsetWebhookParams_AtLeastOneValueSet                       testCaseName = "validation_Alter_opts_UnsetWebhookParams_AtLeastOneValueSet"
-	case_NotificationIntegrations_validation_Alter_SetTags_ValidIdentifier                                          testCaseName = "validation_Alter_SetTags_ValidIdentifier"
-	case_NotificationIntegrations_sql_Alter_Set                                                                     testCaseName = "sql_Alter_Set"
-	case_NotificationIntegrations_sql_Alter_UnsetEmailParams                                                        testCaseName = "sql_Alter_UnsetEmailParams"
-	case_NotificationIntegrations_sql_Alter_UnsetWebhookParams                                                      testCaseName = "sql_Alter_UnsetWebhookParams"
-	case_NotificationIntegrations_sql_Alter_SetTags                                                                 testCaseName = "sql_Alter_SetTags"
-	case_NotificationIntegrations_sql_Alter_UnsetTags                                                               testCaseName = "sql_Alter_UnsetTags"
-	case_NotificationIntegrations_validation_Drop_name_ValidIdentifier                                              testCaseName = "validation_Drop_name_ValidIdentifier"
-	case_NotificationIntegrations_sql_Drop_basic                                                                    testCaseName = "sql_Drop_basic"
-	case_NotificationIntegrations_sql_Drop_all                                                                      testCaseName = "sql_Drop_all"
-	case_NotificationIntegrations_sql_Show_basic                                                                    testCaseName = "sql_Show_basic"
-	case_NotificationIntegrations_sql_Show_all                                                                      testCaseName = "sql_Show_all"
-	case_NotificationIntegrations_sql_Show_Like                                                                     testCaseName = "sql_Show_Like"
-	case_NotificationIntegrations_validation_Describe_name_ValidIdentifier                                          testCaseName = "validation_Describe_name_ValidIdentifier"
-	case_NotificationIntegrations_sql_Describe_basic                                                                testCaseName = "sql_Describe_basic"
+	case_NotificationIntegrations_validation_CreateEmail_name_ValidIdentifier                                                                                     testCaseName = "validation_CreateEmail_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_CreateEmail_opts_ConflictingFields                                                                                   testCaseName = "validation_CreateEmail_opts_ConflictingFields"
+	case_NotificationIntegrations_sql_CreateEmail_basic                                                                                                           testCaseName = "sql_CreateEmail_basic"
+	case_NotificationIntegrations_sql_CreateEmail_all                                                                                                             testCaseName = "sql_CreateEmail_all"
+	case_NotificationIntegrations_validation_CreateWebhook_WebhookSecret_ValidIdentifierIfSet                                                                     testCaseName = "validation_CreateWebhook_WebhookSecret_ValidIdentifierIfSet"
+	case_NotificationIntegrations_validation_CreateWebhook_name_ValidIdentifier                                                                                   testCaseName = "validation_CreateWebhook_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_CreateWebhook_opts_ConflictingFields                                                                                 testCaseName = "validation_CreateWebhook_opts_ConflictingFields"
+	case_NotificationIntegrations_sql_CreateWebhook_basic                                                                                                         testCaseName = "sql_CreateWebhook_basic"
+	case_NotificationIntegrations_sql_CreateWebhook_all                                                                                                           testCaseName = "sql_CreateWebhook_all"
+	case_NotificationIntegrations_validation_CreateInboundAzureStorageQueue_name_ValidIdentifier                                                                  testCaseName = "validation_CreateInboundAzureStorageQueue_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_CreateInboundAzureStorageQueue_opts_ConflictingFields                                                                testCaseName = "validation_CreateInboundAzureStorageQueue_opts_ConflictingFields"
+	case_NotificationIntegrations_sql_CreateInboundAzureStorageQueue_basic                                                                                        testCaseName = "sql_CreateInboundAzureStorageQueue_basic"
+	case_NotificationIntegrations_sql_CreateInboundAzureStorageQueue_all                                                                                          testCaseName = "sql_CreateInboundAzureStorageQueue_all"
+	case_NotificationIntegrations_validation_CreateInboundGcpPubsub_name_ValidIdentifier                                                                          testCaseName = "validation_CreateInboundGcpPubsub_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_CreateInboundGcpPubsub_opts_ConflictingFields                                                                        testCaseName = "validation_CreateInboundGcpPubsub_opts_ConflictingFields"
+	case_NotificationIntegrations_sql_CreateInboundGcpPubsub_basic                                                                                                testCaseName = "sql_CreateInboundGcpPubsub_basic"
+	case_NotificationIntegrations_sql_CreateInboundGcpPubsub_all                                                                                                  testCaseName = "sql_CreateInboundGcpPubsub_all"
+	case_NotificationIntegrations_validation_CreateInboundMultiQueue_Queues_ValidateValueSet                                                                      testCaseName = "validation_CreateInboundMultiQueue_Queues_ValidateValueSet"
+	case_NotificationIntegrations_validation_CreateInboundMultiQueue_name_ValidIdentifier                                                                         testCaseName = "validation_CreateInboundMultiQueue_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_CreateInboundMultiQueue_opts_ConflictingFields                                                                       testCaseName = "validation_CreateInboundMultiQueue_opts_ConflictingFields"
+	case_NotificationIntegrations_validation_CreateInboundMultiQueue_opts_Queues_NotificationIntegrationInboundMultiQueueQueues_ExactlyOneValueSet_NoneSet        testCaseName = "validation_CreateInboundMultiQueue_opts_Queues_NotificationIntegrationInboundMultiQueueQueues_ExactlyOneValueSet_NoneSet"
+	case_NotificationIntegrations_validation_CreateInboundMultiQueue_opts_Queues_NotificationIntegrationInboundMultiQueueQueues_ExactlyOneValueSet_MoreThanOneSet testCaseName = "validation_CreateInboundMultiQueue_opts_Queues_NotificationIntegrationInboundMultiQueueQueues_ExactlyOneValueSet_MoreThanOneSet"
+	case_NotificationIntegrations_sql_CreateInboundMultiQueue_basic                                                                                               testCaseName = "sql_CreateInboundMultiQueue_basic"
+	case_NotificationIntegrations_sql_CreateInboundMultiQueue_all                                                                                                 testCaseName = "sql_CreateInboundMultiQueue_all"
+	case_NotificationIntegrations_validation_CreateOutboundAwsSns_name_ValidIdentifier                                                                            testCaseName = "validation_CreateOutboundAwsSns_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_CreateOutboundAwsSns_opts_ConflictingFields                                                                          testCaseName = "validation_CreateOutboundAwsSns_opts_ConflictingFields"
+	case_NotificationIntegrations_sql_CreateOutboundAwsSns_basic                                                                                                  testCaseName = "sql_CreateOutboundAwsSns_basic"
+	case_NotificationIntegrations_sql_CreateOutboundAwsSns_all                                                                                                    testCaseName = "sql_CreateOutboundAwsSns_all"
+	case_NotificationIntegrations_validation_CreateOutboundAzureEventGrid_name_ValidIdentifier                                                                    testCaseName = "validation_CreateOutboundAzureEventGrid_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_CreateOutboundAzureEventGrid_opts_ConflictingFields                                                                  testCaseName = "validation_CreateOutboundAzureEventGrid_opts_ConflictingFields"
+	case_NotificationIntegrations_sql_CreateOutboundAzureEventGrid_basic                                                                                          testCaseName = "sql_CreateOutboundAzureEventGrid_basic"
+	case_NotificationIntegrations_sql_CreateOutboundAzureEventGrid_all                                                                                            testCaseName = "sql_CreateOutboundAzureEventGrid_all"
+	case_NotificationIntegrations_validation_CreateOutboundGcpPubsub_name_ValidIdentifier                                                                         testCaseName = "validation_CreateOutboundGcpPubsub_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_CreateOutboundGcpPubsub_opts_ConflictingFields                                                                       testCaseName = "validation_CreateOutboundGcpPubsub_opts_ConflictingFields"
+	case_NotificationIntegrations_sql_CreateOutboundGcpPubsub_basic                                                                                               testCaseName = "sql_CreateOutboundGcpPubsub_basic"
+	case_NotificationIntegrations_sql_CreateOutboundGcpPubsub_all                                                                                                 testCaseName = "sql_CreateOutboundGcpPubsub_all"
+	case_NotificationIntegrations_validation_AlterEmail_name_ValidIdentifier                                                                                      testCaseName = "validation_AlterEmail_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_AlterEmail_opts_ExactlyOneValueSet_NoneSet                                                                           testCaseName = "validation_AlterEmail_opts_ExactlyOneValueSet_NoneSet"
+	case_NotificationIntegrations_validation_AlterEmail_opts_ExactlyOneValueSet_MoreThanOneSet                                                                    testCaseName = "validation_AlterEmail_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_NotificationIntegrations_validation_AlterEmail_opts_Set_AtLeastOneValueSet                                                                               testCaseName = "validation_AlterEmail_opts_Set_AtLeastOneValueSet"
+	case_NotificationIntegrations_validation_AlterEmail_opts_Unset_AtLeastOneValueSet                                                                             testCaseName = "validation_AlterEmail_opts_Unset_AtLeastOneValueSet"
+	case_NotificationIntegrations_validation_AlterEmail_SetTags_ValidIdentifier                                                                                   testCaseName = "validation_AlterEmail_SetTags_ValidIdentifier"
+	case_NotificationIntegrations_sql_AlterEmail_Set                                                                                                              testCaseName = "sql_AlterEmail_Set"
+	case_NotificationIntegrations_sql_AlterEmail_Unset                                                                                                            testCaseName = "sql_AlterEmail_Unset"
+	case_NotificationIntegrations_sql_AlterEmail_SetTags                                                                                                          testCaseName = "sql_AlterEmail_SetTags"
+	case_NotificationIntegrations_sql_AlterEmail_UnsetTags                                                                                                        testCaseName = "sql_AlterEmail_UnsetTags"
+	case_NotificationIntegrations_validation_AlterWebhook_name_ValidIdentifier                                                                                    testCaseName = "validation_AlterWebhook_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_AlterWebhook_opts_ExactlyOneValueSet_NoneSet                                                                         testCaseName = "validation_AlterWebhook_opts_ExactlyOneValueSet_NoneSet"
+	case_NotificationIntegrations_validation_AlterWebhook_opts_ExactlyOneValueSet_MoreThanOneSet                                                                  testCaseName = "validation_AlterWebhook_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_NotificationIntegrations_validation_AlterWebhook_Set_WebhookSecret_ValidIdentifierIfSet                                                                  testCaseName = "validation_AlterWebhook_Set_WebhookSecret_ValidIdentifierIfSet"
+	case_NotificationIntegrations_validation_AlterWebhook_opts_Set_AtLeastOneValueSet                                                                             testCaseName = "validation_AlterWebhook_opts_Set_AtLeastOneValueSet"
+	case_NotificationIntegrations_validation_AlterWebhook_opts_Unset_AtLeastOneValueSet                                                                           testCaseName = "validation_AlterWebhook_opts_Unset_AtLeastOneValueSet"
+	case_NotificationIntegrations_validation_AlterWebhook_SetTags_ValidIdentifier                                                                                 testCaseName = "validation_AlterWebhook_SetTags_ValidIdentifier"
+	case_NotificationIntegrations_sql_AlterWebhook_Set                                                                                                            testCaseName = "sql_AlterWebhook_Set"
+	case_NotificationIntegrations_sql_AlterWebhook_Unset                                                                                                          testCaseName = "sql_AlterWebhook_Unset"
+	case_NotificationIntegrations_sql_AlterWebhook_SetTags                                                                                                        testCaseName = "sql_AlterWebhook_SetTags"
+	case_NotificationIntegrations_sql_AlterWebhook_UnsetTags                                                                                                      testCaseName = "sql_AlterWebhook_UnsetTags"
+	case_NotificationIntegrations_validation_AlterInboundAzureStorageQueue_name_ValidIdentifier                                                                   testCaseName = "validation_AlterInboundAzureStorageQueue_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_AlterInboundAzureStorageQueue_opts_ExactlyOneValueSet_NoneSet                                                        testCaseName = "validation_AlterInboundAzureStorageQueue_opts_ExactlyOneValueSet_NoneSet"
+	case_NotificationIntegrations_validation_AlterInboundAzureStorageQueue_opts_ExactlyOneValueSet_MoreThanOneSet                                                 testCaseName = "validation_AlterInboundAzureStorageQueue_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_NotificationIntegrations_validation_AlterInboundAzureStorageQueue_opts_Set_AtLeastOneValueSet                                                            testCaseName = "validation_AlterInboundAzureStorageQueue_opts_Set_AtLeastOneValueSet"
+	case_NotificationIntegrations_validation_AlterInboundAzureStorageQueue_SetTags_ValidIdentifier                                                                testCaseName = "validation_AlterInboundAzureStorageQueue_SetTags_ValidIdentifier"
+	case_NotificationIntegrations_sql_AlterInboundAzureStorageQueue_Set                                                                                           testCaseName = "sql_AlterInboundAzureStorageQueue_Set"
+	case_NotificationIntegrations_sql_AlterInboundAzureStorageQueue_SetTags                                                                                       testCaseName = "sql_AlterInboundAzureStorageQueue_SetTags"
+	case_NotificationIntegrations_sql_AlterInboundAzureStorageQueue_UnsetTags                                                                                     testCaseName = "sql_AlterInboundAzureStorageQueue_UnsetTags"
+	case_NotificationIntegrations_validation_AlterInboundGcpPubsub_name_ValidIdentifier                                                                           testCaseName = "validation_AlterInboundGcpPubsub_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_AlterInboundGcpPubsub_opts_ExactlyOneValueSet_NoneSet                                                                testCaseName = "validation_AlterInboundGcpPubsub_opts_ExactlyOneValueSet_NoneSet"
+	case_NotificationIntegrations_validation_AlterInboundGcpPubsub_opts_ExactlyOneValueSet_MoreThanOneSet                                                         testCaseName = "validation_AlterInboundGcpPubsub_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_NotificationIntegrations_validation_AlterInboundGcpPubsub_opts_Set_AtLeastOneValueSet                                                                    testCaseName = "validation_AlterInboundGcpPubsub_opts_Set_AtLeastOneValueSet"
+	case_NotificationIntegrations_validation_AlterInboundGcpPubsub_SetTags_ValidIdentifier                                                                        testCaseName = "validation_AlterInboundGcpPubsub_SetTags_ValidIdentifier"
+	case_NotificationIntegrations_sql_AlterInboundGcpPubsub_Set                                                                                                   testCaseName = "sql_AlterInboundGcpPubsub_Set"
+	case_NotificationIntegrations_sql_AlterInboundGcpPubsub_SetTags                                                                                               testCaseName = "sql_AlterInboundGcpPubsub_SetTags"
+	case_NotificationIntegrations_sql_AlterInboundGcpPubsub_UnsetTags                                                                                             testCaseName = "sql_AlterInboundGcpPubsub_UnsetTags"
+	case_NotificationIntegrations_validation_AlterInboundMultiQueue_name_ValidIdentifier                                                                          testCaseName = "validation_AlterInboundMultiQueue_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_AlterInboundMultiQueue_opts_ExactlyOneValueSet_NoneSet                                                               testCaseName = "validation_AlterInboundMultiQueue_opts_ExactlyOneValueSet_NoneSet"
+	case_NotificationIntegrations_validation_AlterInboundMultiQueue_opts_ExactlyOneValueSet_MoreThanOneSet                                                        testCaseName = "validation_AlterInboundMultiQueue_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_NotificationIntegrations_validation_AlterInboundMultiQueue_opts_Set_AtLeastOneValueSet                                                                   testCaseName = "validation_AlterInboundMultiQueue_opts_Set_AtLeastOneValueSet"
+	case_NotificationIntegrations_validation_AlterInboundMultiQueue_SetTags_ValidIdentifier                                                                       testCaseName = "validation_AlterInboundMultiQueue_SetTags_ValidIdentifier"
+	case_NotificationIntegrations_sql_AlterInboundMultiQueue_Set                                                                                                  testCaseName = "sql_AlterInboundMultiQueue_Set"
+	case_NotificationIntegrations_sql_AlterInboundMultiQueue_SetTags                                                                                              testCaseName = "sql_AlterInboundMultiQueue_SetTags"
+	case_NotificationIntegrations_sql_AlterInboundMultiQueue_UnsetTags                                                                                            testCaseName = "sql_AlterInboundMultiQueue_UnsetTags"
+	case_NotificationIntegrations_validation_AlterOutboundAwsSns_name_ValidIdentifier                                                                             testCaseName = "validation_AlterOutboundAwsSns_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_AlterOutboundAwsSns_opts_ExactlyOneValueSet_NoneSet                                                                  testCaseName = "validation_AlterOutboundAwsSns_opts_ExactlyOneValueSet_NoneSet"
+	case_NotificationIntegrations_validation_AlterOutboundAwsSns_opts_ExactlyOneValueSet_MoreThanOneSet                                                           testCaseName = "validation_AlterOutboundAwsSns_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_NotificationIntegrations_validation_AlterOutboundAwsSns_opts_Set_AtLeastOneValueSet                                                                      testCaseName = "validation_AlterOutboundAwsSns_opts_Set_AtLeastOneValueSet"
+	case_NotificationIntegrations_validation_AlterOutboundAwsSns_SetTags_ValidIdentifier                                                                          testCaseName = "validation_AlterOutboundAwsSns_SetTags_ValidIdentifier"
+	case_NotificationIntegrations_sql_AlterOutboundAwsSns_Set                                                                                                     testCaseName = "sql_AlterOutboundAwsSns_Set"
+	case_NotificationIntegrations_sql_AlterOutboundAwsSns_SetTags                                                                                                 testCaseName = "sql_AlterOutboundAwsSns_SetTags"
+	case_NotificationIntegrations_sql_AlterOutboundAwsSns_UnsetTags                                                                                               testCaseName = "sql_AlterOutboundAwsSns_UnsetTags"
+	case_NotificationIntegrations_validation_AlterOutboundAzureEventGrid_name_ValidIdentifier                                                                     testCaseName = "validation_AlterOutboundAzureEventGrid_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_AlterOutboundAzureEventGrid_opts_ExactlyOneValueSet_NoneSet                                                          testCaseName = "validation_AlterOutboundAzureEventGrid_opts_ExactlyOneValueSet_NoneSet"
+	case_NotificationIntegrations_validation_AlterOutboundAzureEventGrid_opts_ExactlyOneValueSet_MoreThanOneSet                                                   testCaseName = "validation_AlterOutboundAzureEventGrid_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_NotificationIntegrations_validation_AlterOutboundAzureEventGrid_opts_Set_AtLeastOneValueSet                                                              testCaseName = "validation_AlterOutboundAzureEventGrid_opts_Set_AtLeastOneValueSet"
+	case_NotificationIntegrations_validation_AlterOutboundAzureEventGrid_SetTags_ValidIdentifier                                                                  testCaseName = "validation_AlterOutboundAzureEventGrid_SetTags_ValidIdentifier"
+	case_NotificationIntegrations_sql_AlterOutboundAzureEventGrid_Set                                                                                             testCaseName = "sql_AlterOutboundAzureEventGrid_Set"
+	case_NotificationIntegrations_sql_AlterOutboundAzureEventGrid_SetTags                                                                                         testCaseName = "sql_AlterOutboundAzureEventGrid_SetTags"
+	case_NotificationIntegrations_sql_AlterOutboundAzureEventGrid_UnsetTags                                                                                       testCaseName = "sql_AlterOutboundAzureEventGrid_UnsetTags"
+	case_NotificationIntegrations_validation_AlterOutboundGcpPubsub_name_ValidIdentifier                                                                          testCaseName = "validation_AlterOutboundGcpPubsub_name_ValidIdentifier"
+	case_NotificationIntegrations_validation_AlterOutboundGcpPubsub_opts_ExactlyOneValueSet_NoneSet                                                               testCaseName = "validation_AlterOutboundGcpPubsub_opts_ExactlyOneValueSet_NoneSet"
+	case_NotificationIntegrations_validation_AlterOutboundGcpPubsub_opts_ExactlyOneValueSet_MoreThanOneSet                                                        testCaseName = "validation_AlterOutboundGcpPubsub_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_NotificationIntegrations_validation_AlterOutboundGcpPubsub_opts_Set_AtLeastOneValueSet                                                                   testCaseName = "validation_AlterOutboundGcpPubsub_opts_Set_AtLeastOneValueSet"
+	case_NotificationIntegrations_validation_AlterOutboundGcpPubsub_SetTags_ValidIdentifier                                                                       testCaseName = "validation_AlterOutboundGcpPubsub_SetTags_ValidIdentifier"
+	case_NotificationIntegrations_sql_AlterOutboundGcpPubsub_Set                                                                                                  testCaseName = "sql_AlterOutboundGcpPubsub_Set"
+	case_NotificationIntegrations_sql_AlterOutboundGcpPubsub_SetTags                                                                                              testCaseName = "sql_AlterOutboundGcpPubsub_SetTags"
+	case_NotificationIntegrations_sql_AlterOutboundGcpPubsub_UnsetTags                                                                                            testCaseName = "sql_AlterOutboundGcpPubsub_UnsetTags"
+	case_NotificationIntegrations_validation_Drop_name_ValidIdentifier                                                                                            testCaseName = "validation_Drop_name_ValidIdentifier"
+	case_NotificationIntegrations_sql_Drop_basic                                                                                                                  testCaseName = "sql_Drop_basic"
+	case_NotificationIntegrations_sql_Drop_all                                                                                                                    testCaseName = "sql_Drop_all"
+	case_NotificationIntegrations_sql_Show_basic                                                                                                                  testCaseName = "sql_Show_basic"
+	case_NotificationIntegrations_sql_Show_all                                                                                                                    testCaseName = "sql_Show_all"
+	case_NotificationIntegrations_sql_Show_Like                                                                                                                   testCaseName = "sql_Show_Like"
+	case_NotificationIntegrations_validation_Describe_name_ValidIdentifier                                                                                        testCaseName = "validation_Describe_name_ValidIdentifier"
+	case_NotificationIntegrations_sql_Describe_basic                                                                                                              testCaseName = "sql_Describe_basic"
 )
 
 type NotificationIntegrationsTestsContext struct {
-	Create   *sdkTestCtx[*CreateNotificationIntegrationOptions]
-	Alter    *sdkTestCtx[*AlterNotificationIntegrationOptions]
-	Drop     *sdkTestCtx[*DropNotificationIntegrationOptions]
-	Show     *sdkTestCtx[*ShowNotificationIntegrationOptions]
-	Describe *sdkTestCtx[*DescribeNotificationIntegrationOptions]
+	CreateEmail                    *sdkTestCtx[*CreateEmailNotificationIntegrationOptions]
+	CreateWebhook                  *sdkTestCtx[*CreateWebhookNotificationIntegrationOptions]
+	CreateInboundAzureStorageQueue *sdkTestCtx[*CreateInboundAzureStorageQueueNotificationIntegrationOptions]
+	CreateInboundGcpPubsub         *sdkTestCtx[*CreateInboundGcpPubsubNotificationIntegrationOptions]
+	CreateInboundMultiQueue        *sdkTestCtx[*CreateInboundMultiQueueNotificationIntegrationOptions]
+	CreateOutboundAwsSns           *sdkTestCtx[*CreateOutboundAwsSnsNotificationIntegrationOptions]
+	CreateOutboundAzureEventGrid   *sdkTestCtx[*CreateOutboundAzureEventGridNotificationIntegrationOptions]
+	CreateOutboundGcpPubsub        *sdkTestCtx[*CreateOutboundGcpPubsubNotificationIntegrationOptions]
+	AlterEmail                     *sdkTestCtx[*AlterEmailNotificationIntegrationOptions]
+	AlterWebhook                   *sdkTestCtx[*AlterWebhookNotificationIntegrationOptions]
+	AlterInboundAzureStorageQueue  *sdkTestCtx[*AlterInboundAzureStorageQueueNotificationIntegrationOptions]
+	AlterInboundGcpPubsub          *sdkTestCtx[*AlterInboundGcpPubsubNotificationIntegrationOptions]
+	AlterInboundMultiQueue         *sdkTestCtx[*AlterInboundMultiQueueNotificationIntegrationOptions]
+	AlterOutboundAwsSns            *sdkTestCtx[*AlterOutboundAwsSnsNotificationIntegrationOptions]
+	AlterOutboundAzureEventGrid    *sdkTestCtx[*AlterOutboundAzureEventGridNotificationIntegrationOptions]
+	AlterOutboundGcpPubsub         *sdkTestCtx[*AlterOutboundGcpPubsubNotificationIntegrationOptions]
+	Drop                           *sdkTestCtx[*DropNotificationIntegrationOptions]
+	Show                           *sdkTestCtx[*ShowNotificationIntegrationOptions]
+	Describe                       *sdkTestCtx[*DescribeNotificationIntegrationOptions]
 }
 
 var notificationIntegrationsTests = NotificationIntegrationsTestsContext{
-	Create: newSdkTestCtx[*CreateNotificationIntegrationOptions](
-		"NotificationIntegrations", "Create",
+	CreateEmail: newSdkTestCtx[*CreateEmailNotificationIntegrationOptions](
+		"NotificationIntegrations", "CreateEmail",
 	).
-		withDefaultOpts(func() *CreateNotificationIntegrationOptions {
-			return &CreateNotificationIntegrationOptions{
+		withDefaultOpts(func() *CreateEmailNotificationIntegrationOptions {
+			return &CreateEmailNotificationIntegrationOptions{
 				name: notificationIntegrationsTestIdAccountObjectIdentifier,
 			}
 		}).
 		withValidationCases(
-			validationCase[*CreateNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Create_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateNotificationIntegrationOptions", "name"),
-				DefaultModify: func(opts *CreateNotificationIntegrationOptions) {
+			validationCase[*CreateEmailNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateEmail_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateEmailNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *CreateEmailNotificationIntegrationOptions) {
 					opts.name = emptyAccountObjectIdentifier
 				},
 			},
-			validationCase[*CreateNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Create_opts_ConflictingFields,
-				ExpectedErr: errOneOf("CreateNotificationIntegrationOptions", "IfNotExists", "OrReplace"),
-				DefaultModify: func(opts *CreateNotificationIntegrationOptions) {
-					opts.IfNotExists = new(true)
+			validationCase[*CreateEmailNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateEmail_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateEmailNotificationIntegrationOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateEmailNotificationIntegrationOptions) {
 					opts.OrReplace = new(true)
-				},
-			},
-			validationCase[*CreateNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Create_opts_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("CreateNotificationIntegrationOptions", "AutomatedDataLoadsParams", "PushNotificationParams", "EmailParams", "WebhookParams"),
-				DefaultModify: func(opts *CreateNotificationIntegrationOptions) {
-					opts.AutomatedDataLoadsParams = nil
-					opts.PushNotificationParams = nil
-					opts.EmailParams = nil
-					opts.WebhookParams = nil
-				},
-			},
-			validationCase[*CreateNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Create_opts_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("CreateNotificationIntegrationOptions", "AutomatedDataLoadsParams", "PushNotificationParams", "EmailParams", "WebhookParams"),
-				DefaultModify: func(opts *CreateNotificationIntegrationOptions) {
-					opts.AutomatedDataLoadsParams = &AutomatedDataLoadsParams{}
-					opts.PushNotificationParams = &PushNotificationParams{}
-				},
-			},
-			validationCase[*CreateNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Create_opts_AutomatedDataLoadsParams_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("CreateNotificationIntegrationOptions.AutomatedDataLoadsParams", "GoogleAutoParams", "AzureAutoParams"),
-				DefaultModify: func(opts *CreateNotificationIntegrationOptions) {
-					opts.AutomatedDataLoadsParams = &AutomatedDataLoadsParams{}
-					opts.AutomatedDataLoadsParams.GoogleAutoParams = nil
-					opts.AutomatedDataLoadsParams.AzureAutoParams = nil
-				},
-			},
-			validationCase[*CreateNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Create_opts_AutomatedDataLoadsParams_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("CreateNotificationIntegrationOptions.AutomatedDataLoadsParams", "GoogleAutoParams", "AzureAutoParams"),
-				DefaultModify: func(opts *CreateNotificationIntegrationOptions) {
-					opts.AutomatedDataLoadsParams = &AutomatedDataLoadsParams{}
-					opts.AutomatedDataLoadsParams.GoogleAutoParams = &GoogleAutoParams{}
-					opts.AutomatedDataLoadsParams.AzureAutoParams = &AzureAutoParams{}
-				},
-			},
-			validationCase[*CreateNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Create_opts_PushNotificationParams_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("CreateNotificationIntegrationOptions.PushNotificationParams", "AmazonPushParams", "GooglePushParams", "AzurePushParams"),
-				DefaultModify: func(opts *CreateNotificationIntegrationOptions) {
-					opts.PushNotificationParams = &PushNotificationParams{}
-					opts.PushNotificationParams.AmazonPushParams = nil
-					opts.PushNotificationParams.GooglePushParams = nil
-					opts.PushNotificationParams.AzurePushParams = nil
-				},
-			},
-			validationCase[*CreateNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Create_opts_PushNotificationParams_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("CreateNotificationIntegrationOptions.PushNotificationParams", "AmazonPushParams", "GooglePushParams", "AzurePushParams"),
-				DefaultModify: func(opts *CreateNotificationIntegrationOptions) {
-					opts.PushNotificationParams = &PushNotificationParams{}
-					opts.PushNotificationParams.AmazonPushParams = &AmazonPushParams{}
-					opts.PushNotificationParams.GooglePushParams = &GooglePushParams{}
+					opts.IfNotExists = new(true)
 				},
 			},
 		).
 		withSqlCases(
-			sqlCase[*CreateNotificationIntegrationOptions]{
-				Name:           case_NotificationIntegrations_sql_Create_basic,
+			sqlCase[*CreateEmailNotificationIntegrationOptions]{
+				Name:           case_NotificationIntegrations_sql_CreateEmail_basic,
 				NoModifyNeeded: true,
 			},
-			sqlCase[*CreateNotificationIntegrationOptions]{
-				Name: case_NotificationIntegrations_sql_Create_all,
+			sqlCase[*CreateEmailNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_CreateEmail_all,
 			},
 		),
-	Alter: newSdkTestCtx[*AlterNotificationIntegrationOptions](
-		"NotificationIntegrations", "Alter",
+	CreateWebhook: newSdkTestCtx[*CreateWebhookNotificationIntegrationOptions](
+		"NotificationIntegrations", "CreateWebhook",
 	).
-		withDefaultOpts(func() *AlterNotificationIntegrationOptions {
-			return &AlterNotificationIntegrationOptions{
+		withDefaultOpts(func() *CreateWebhookNotificationIntegrationOptions {
+			return &CreateWebhookNotificationIntegrationOptions{
 				name: notificationIntegrationsTestIdAccountObjectIdentifier,
 			}
 		}).
 		withValidationCases(
-			validationCase[*AlterNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Alter_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("AlterNotificationIntegrationOptions", "name"),
-				DefaultModify: func(opts *AlterNotificationIntegrationOptions) {
+			validationCase[*CreateWebhookNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateWebhook_WebhookSecret_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("CreateWebhookNotificationIntegrationOptions", "WebhookSecret"),
+				DefaultModify: func(opts *CreateWebhookNotificationIntegrationOptions) {
+					opts.WebhookSecret = new(emptySchemaObjectIdentifier)
+				},
+			},
+			validationCase[*CreateWebhookNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateWebhook_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateWebhookNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *CreateWebhookNotificationIntegrationOptions) {
 					opts.name = emptyAccountObjectIdentifier
 				},
 			},
-			validationCase[*AlterNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Alter_opts_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("AlterNotificationIntegrationOptions", "Set", "UnsetEmailParams", "UnsetWebhookParams", "SetTags", "UnsetTags"),
-				DefaultModify: func(opts *AlterNotificationIntegrationOptions) {
+			validationCase[*CreateWebhookNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateWebhook_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateWebhookNotificationIntegrationOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateWebhookNotificationIntegrationOptions) {
+					opts.OrReplace = new(true)
+					opts.IfNotExists = new(true)
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*CreateWebhookNotificationIntegrationOptions]{
+				Name:           case_NotificationIntegrations_sql_CreateWebhook_basic,
+				NoModifyNeeded: true,
+			},
+			sqlCase[*CreateWebhookNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_CreateWebhook_all,
+			},
+		),
+	CreateInboundAzureStorageQueue: newSdkTestCtx[*CreateInboundAzureStorageQueueNotificationIntegrationOptions](
+		"NotificationIntegrations", "CreateInboundAzureStorageQueue",
+	).
+		withDefaultOpts(func() *CreateInboundAzureStorageQueueNotificationIntegrationOptions {
+			return &CreateInboundAzureStorageQueueNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*CreateInboundAzureStorageQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateInboundAzureStorageQueue_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateInboundAzureStorageQueueNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *CreateInboundAzureStorageQueueNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*CreateInboundAzureStorageQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateInboundAzureStorageQueue_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateInboundAzureStorageQueueNotificationIntegrationOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateInboundAzureStorageQueueNotificationIntegrationOptions) {
+					opts.OrReplace = new(true)
+					opts.IfNotExists = new(true)
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*CreateInboundAzureStorageQueueNotificationIntegrationOptions]{
+				Name:           case_NotificationIntegrations_sql_CreateInboundAzureStorageQueue_basic,
+				NoModifyNeeded: true,
+			},
+			sqlCase[*CreateInboundAzureStorageQueueNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_CreateInboundAzureStorageQueue_all,
+			},
+		),
+	CreateInboundGcpPubsub: newSdkTestCtx[*CreateInboundGcpPubsubNotificationIntegrationOptions](
+		"NotificationIntegrations", "CreateInboundGcpPubsub",
+	).
+		withDefaultOpts(func() *CreateInboundGcpPubsubNotificationIntegrationOptions {
+			return &CreateInboundGcpPubsubNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*CreateInboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateInboundGcpPubsub_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateInboundGcpPubsubNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *CreateInboundGcpPubsubNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*CreateInboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateInboundGcpPubsub_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateInboundGcpPubsubNotificationIntegrationOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateInboundGcpPubsubNotificationIntegrationOptions) {
+					opts.OrReplace = new(true)
+					opts.IfNotExists = new(true)
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*CreateInboundGcpPubsubNotificationIntegrationOptions]{
+				Name:           case_NotificationIntegrations_sql_CreateInboundGcpPubsub_basic,
+				NoModifyNeeded: true,
+			},
+			sqlCase[*CreateInboundGcpPubsubNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_CreateInboundGcpPubsub_all,
+			},
+		),
+	CreateInboundMultiQueue: newSdkTestCtx[*CreateInboundMultiQueueNotificationIntegrationOptions](
+		"NotificationIntegrations", "CreateInboundMultiQueue",
+	).
+		withDefaultOpts(func() *CreateInboundMultiQueueNotificationIntegrationOptions {
+			return &CreateInboundMultiQueueNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*CreateInboundMultiQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateInboundMultiQueue_Queues_ValidateValueSet,
+				ExpectedErr: errNotSet("CreateInboundMultiQueueNotificationIntegrationOptions", "Queues"),
+				DefaultModify: func(opts *CreateInboundMultiQueueNotificationIntegrationOptions) {
+					opts.Queues = nil
+				},
+			},
+			validationCase[*CreateInboundMultiQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateInboundMultiQueue_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateInboundMultiQueueNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *CreateInboundMultiQueueNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*CreateInboundMultiQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateInboundMultiQueue_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateInboundMultiQueueNotificationIntegrationOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateInboundMultiQueueNotificationIntegrationOptions) {
+					opts.OrReplace = new(true)
+					opts.IfNotExists = new(true)
+				},
+			},
+			validationCase[*CreateInboundMultiQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateInboundMultiQueue_opts_Queues_NotificationIntegrationInboundMultiQueueQueues_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("CreateInboundMultiQueueNotificationIntegrationOptions.Queues[0].NotificationIntegrationInboundMultiQueueQueues", "AwsSnsQueuesParams", "GcpPubsubQueuesParams", "AzureStorageQueueQueuesParams"),
+				DefaultModify: func(opts *CreateInboundMultiQueueNotificationIntegrationOptions) {
+					opts.Queues = []NotificationIntegrationInboundMultiQueueQueuesItem{{}}
+					opts.Queues[0].NotificationIntegrationInboundMultiQueueQueues.AwsSnsQueuesParams = nil
+					opts.Queues[0].NotificationIntegrationInboundMultiQueueQueues.GcpPubsubQueuesParams = nil
+					opts.Queues[0].NotificationIntegrationInboundMultiQueueQueues.AzureStorageQueueQueuesParams = nil
+				},
+			},
+			validationCase[*CreateInboundMultiQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateInboundMultiQueue_opts_Queues_NotificationIntegrationInboundMultiQueueQueues_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("CreateInboundMultiQueueNotificationIntegrationOptions.Queues[0].NotificationIntegrationInboundMultiQueueQueues", "AwsSnsQueuesParams", "GcpPubsubQueuesParams", "AzureStorageQueueQueuesParams"),
+				DefaultModify: func(opts *CreateInboundMultiQueueNotificationIntegrationOptions) {
+					opts.Queues = []NotificationIntegrationInboundMultiQueueQueuesItem{{}}
+					opts.Queues[0].NotificationIntegrationInboundMultiQueueQueues.AwsSnsQueuesParams = &AwsSnsQueuesParams{}
+					opts.Queues[0].NotificationIntegrationInboundMultiQueueQueues.GcpPubsubQueuesParams = &GcpPubsubQueuesParams{}
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*CreateInboundMultiQueueNotificationIntegrationOptions]{
+				Name:           case_NotificationIntegrations_sql_CreateInboundMultiQueue_basic,
+				NoModifyNeeded: true,
+			},
+			sqlCase[*CreateInboundMultiQueueNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_CreateInboundMultiQueue_all,
+			},
+		),
+	CreateOutboundAwsSns: newSdkTestCtx[*CreateOutboundAwsSnsNotificationIntegrationOptions](
+		"NotificationIntegrations", "CreateOutboundAwsSns",
+	).
+		withDefaultOpts(func() *CreateOutboundAwsSnsNotificationIntegrationOptions {
+			return &CreateOutboundAwsSnsNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*CreateOutboundAwsSnsNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateOutboundAwsSns_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateOutboundAwsSnsNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *CreateOutboundAwsSnsNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*CreateOutboundAwsSnsNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateOutboundAwsSns_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateOutboundAwsSnsNotificationIntegrationOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateOutboundAwsSnsNotificationIntegrationOptions) {
+					opts.OrReplace = new(true)
+					opts.IfNotExists = new(true)
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*CreateOutboundAwsSnsNotificationIntegrationOptions]{
+				Name:           case_NotificationIntegrations_sql_CreateOutboundAwsSns_basic,
+				NoModifyNeeded: true,
+			},
+			sqlCase[*CreateOutboundAwsSnsNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_CreateOutboundAwsSns_all,
+			},
+		),
+	CreateOutboundAzureEventGrid: newSdkTestCtx[*CreateOutboundAzureEventGridNotificationIntegrationOptions](
+		"NotificationIntegrations", "CreateOutboundAzureEventGrid",
+	).
+		withDefaultOpts(func() *CreateOutboundAzureEventGridNotificationIntegrationOptions {
+			return &CreateOutboundAzureEventGridNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*CreateOutboundAzureEventGridNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateOutboundAzureEventGrid_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateOutboundAzureEventGridNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *CreateOutboundAzureEventGridNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*CreateOutboundAzureEventGridNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateOutboundAzureEventGrid_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateOutboundAzureEventGridNotificationIntegrationOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateOutboundAzureEventGridNotificationIntegrationOptions) {
+					opts.OrReplace = new(true)
+					opts.IfNotExists = new(true)
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*CreateOutboundAzureEventGridNotificationIntegrationOptions]{
+				Name:           case_NotificationIntegrations_sql_CreateOutboundAzureEventGrid_basic,
+				NoModifyNeeded: true,
+			},
+			sqlCase[*CreateOutboundAzureEventGridNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_CreateOutboundAzureEventGrid_all,
+			},
+		),
+	CreateOutboundGcpPubsub: newSdkTestCtx[*CreateOutboundGcpPubsubNotificationIntegrationOptions](
+		"NotificationIntegrations", "CreateOutboundGcpPubsub",
+	).
+		withDefaultOpts(func() *CreateOutboundGcpPubsubNotificationIntegrationOptions {
+			return &CreateOutboundGcpPubsubNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*CreateOutboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateOutboundGcpPubsub_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateOutboundGcpPubsubNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *CreateOutboundGcpPubsubNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*CreateOutboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_CreateOutboundGcpPubsub_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateOutboundGcpPubsubNotificationIntegrationOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateOutboundGcpPubsubNotificationIntegrationOptions) {
+					opts.OrReplace = new(true)
+					opts.IfNotExists = new(true)
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*CreateOutboundGcpPubsubNotificationIntegrationOptions]{
+				Name:           case_NotificationIntegrations_sql_CreateOutboundGcpPubsub_basic,
+				NoModifyNeeded: true,
+			},
+			sqlCase[*CreateOutboundGcpPubsubNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_CreateOutboundGcpPubsub_all,
+			},
+		),
+	AlterEmail: newSdkTestCtx[*AlterEmailNotificationIntegrationOptions](
+		"NotificationIntegrations", "AlterEmail",
+	).
+		withDefaultOpts(func() *AlterEmailNotificationIntegrationOptions {
+			return &AlterEmailNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*AlterEmailNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterEmail_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterEmailNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *AlterEmailNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*AlterEmailNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterEmail_opts_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("AlterEmailNotificationIntegrationOptions", "Set", "Unset", "SetTags", "UnsetTags"),
+				DefaultModify: func(opts *AlterEmailNotificationIntegrationOptions) {
 					opts.Set = nil
-					opts.UnsetEmailParams = nil
-					opts.UnsetWebhookParams = nil
+					opts.Unset = nil
 					opts.SetTags = nil
 					opts.UnsetTags = nil
 				},
 			},
-			validationCase[*AlterNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("AlterNotificationIntegrationOptions", "Set", "UnsetEmailParams", "UnsetWebhookParams", "SetTags", "UnsetTags"),
-				DefaultModify: func(opts *AlterNotificationIntegrationOptions) {
-					opts.Set = &NotificationIntegrationSet{}
-					opts.UnsetEmailParams = &NotificationIntegrationUnsetEmailParams{}
+			validationCase[*AlterEmailNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterEmail_opts_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("AlterEmailNotificationIntegrationOptions", "Set", "Unset", "SetTags", "UnsetTags"),
+				DefaultModify: func(opts *AlterEmailNotificationIntegrationOptions) {
+					opts.Set = &NotificationIntegrationEmailSet{}
+					opts.Unset = &NotificationIntegrationEmailUnset{}
 				},
 			},
-			validationCase[*AlterNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Alter_opts_Set_MoreThanOneValueSet_MoreThanOneSet,
-				ExpectedErr: errMoreThanOneOf("AlterNotificationIntegrationOptions.Set", "SetPushParams", "SetEmailParams", "SetWebhookParams"),
-				DefaultModify: func(opts *AlterNotificationIntegrationOptions) {
-					opts.Set = &NotificationIntegrationSet{}
-					opts.Set.SetPushParams = &SetPushParams{}
-					opts.Set.SetEmailParams = &SetEmailParams{}
-				},
-			},
-			validationCase[*AlterNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Alter_opts_Set_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterNotificationIntegrationOptions.Set", "Enabled", "SetPushParams", "SetEmailParams", "SetWebhookParams", "Comment"),
-				DefaultModify: func(opts *AlterNotificationIntegrationOptions) {
-					opts.Set = &NotificationIntegrationSet{}
+			validationCase[*AlterEmailNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterEmail_opts_Set_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterEmailNotificationIntegrationOptions.Set", "Enabled", "AllowedRecipients", "DefaultRecipients", "DefaultSubject", "Comment"),
+				DefaultModify: func(opts *AlterEmailNotificationIntegrationOptions) {
+					opts.Set = &NotificationIntegrationEmailSet{}
 					opts.Set.Enabled = nil
-					opts.Set.SetPushParams = nil
-					opts.Set.SetEmailParams = nil
-					opts.Set.SetWebhookParams = nil
+					opts.Set.AllowedRecipients = nil
+					opts.Set.DefaultRecipients = nil
+					opts.Set.DefaultSubject = nil
 					opts.Set.Comment = nil
 				},
 			},
-			validationCase[*AlterNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Alter_opts_Set_SetPushParams_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("AlterNotificationIntegrationOptions.Set.SetPushParams", "SetAmazonPush", "SetGooglePush", "SetAzurePush"),
-				DefaultModify: func(opts *AlterNotificationIntegrationOptions) {
-					opts.Set = &NotificationIntegrationSet{}
-					opts.Set.SetPushParams = &SetPushParams{}
-					opts.Set.SetPushParams.SetAmazonPush = nil
-					opts.Set.SetPushParams.SetGooglePush = nil
-					opts.Set.SetPushParams.SetAzurePush = nil
+			validationCase[*AlterEmailNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterEmail_opts_Unset_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterEmailNotificationIntegrationOptions.Unset", "Enabled", "AllowedRecipients", "DefaultRecipients", "DefaultSubject", "Comment"),
+				DefaultModify: func(opts *AlterEmailNotificationIntegrationOptions) {
+					opts.Unset = &NotificationIntegrationEmailUnset{}
+					opts.Unset.Enabled = nil
+					opts.Unset.AllowedRecipients = nil
+					opts.Unset.DefaultRecipients = nil
+					opts.Unset.DefaultSubject = nil
+					opts.Unset.Comment = nil
 				},
 			},
-			validationCase[*AlterNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Alter_opts_Set_SetPushParams_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("AlterNotificationIntegrationOptions.Set.SetPushParams", "SetAmazonPush", "SetGooglePush", "SetAzurePush"),
-				DefaultModify: func(opts *AlterNotificationIntegrationOptions) {
-					opts.Set = &NotificationIntegrationSet{}
-					opts.Set.SetPushParams = &SetPushParams{}
-					opts.Set.SetPushParams.SetAmazonPush = &SetAmazonPush{}
-					opts.Set.SetPushParams.SetGooglePush = &SetGooglePush{}
-				},
-			},
-			validationCase[*AlterNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Alter_Set_SetEmailParams_AllowedRecipients_ValidateValueSet,
-				ExpectedErr: errNotSet("AlterNotificationIntegrationOptions.Set.SetEmailParams", "AllowedRecipients"),
-				DefaultModify: func(opts *AlterNotificationIntegrationOptions) {
-					opts.Set = &NotificationIntegrationSet{}
-					opts.Set.SetEmailParams = &SetEmailParams{}
-					opts.Set.SetEmailParams.AllowedRecipients = nil
-				},
-			},
-			validationCase[*AlterNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Alter_opts_UnsetEmailParams_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterNotificationIntegrationOptions.UnsetEmailParams", "AllowedRecipients", "Comment"),
-				DefaultModify: func(opts *AlterNotificationIntegrationOptions) {
-					opts.UnsetEmailParams = &NotificationIntegrationUnsetEmailParams{}
-					opts.UnsetEmailParams.AllowedRecipients = nil
-					opts.UnsetEmailParams.Comment = nil
-				},
-			},
-			validationCase[*AlterNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Alter_opts_UnsetWebhookParams_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterNotificationIntegrationOptions.UnsetWebhookParams", "WebhookSecret", "WebhookBodyTemplate", "WebhookHeaders", "Comment"),
-				DefaultModify: func(opts *AlterNotificationIntegrationOptions) {
-					opts.UnsetWebhookParams = &NotificationIntegrationUnsetWebhookParams{}
-					opts.UnsetWebhookParams.WebhookSecret = nil
-					opts.UnsetWebhookParams.WebhookBodyTemplate = nil
-					opts.UnsetWebhookParams.WebhookHeaders = nil
-					opts.UnsetWebhookParams.Comment = nil
-				},
-			},
-			validationCase[*AlterNotificationIntegrationOptions]{
-				Name:        case_NotificationIntegrations_validation_Alter_SetTags_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("AlterNotificationIntegrationOptions.SetTags[0]", "Name"),
-				DefaultModify: func(opts *AlterNotificationIntegrationOptions) {
+			validationCase[*AlterEmailNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterEmail_SetTags_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterEmailNotificationIntegrationOptions.SetTags[0]", "Name"),
+				DefaultModify: func(opts *AlterEmailNotificationIntegrationOptions) {
 					opts.SetTags = []TagAssociation{{Name: emptyAccountObjectIdentifier}}
 				},
 			},
 		).
 		withSqlCases(
-			sqlCase[*AlterNotificationIntegrationOptions]{
-				Name: case_NotificationIntegrations_sql_Alter_Set,
+			sqlCase[*AlterEmailNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterEmail_Set,
 			},
-			sqlCase[*AlterNotificationIntegrationOptions]{
-				Name: case_NotificationIntegrations_sql_Alter_UnsetEmailParams,
+			sqlCase[*AlterEmailNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterEmail_Unset,
 			},
-			sqlCase[*AlterNotificationIntegrationOptions]{
-				Name: case_NotificationIntegrations_sql_Alter_UnsetWebhookParams,
+			sqlCase[*AlterEmailNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterEmail_SetTags,
 			},
-			sqlCase[*AlterNotificationIntegrationOptions]{
-				Name: case_NotificationIntegrations_sql_Alter_SetTags,
+			sqlCase[*AlterEmailNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterEmail_UnsetTags,
 			},
-			sqlCase[*AlterNotificationIntegrationOptions]{
-				Name: case_NotificationIntegrations_sql_Alter_UnsetTags,
+		),
+	AlterWebhook: newSdkTestCtx[*AlterWebhookNotificationIntegrationOptions](
+		"NotificationIntegrations", "AlterWebhook",
+	).
+		withDefaultOpts(func() *AlterWebhookNotificationIntegrationOptions {
+			return &AlterWebhookNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*AlterWebhookNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterWebhook_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterWebhookNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *AlterWebhookNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*AlterWebhookNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterWebhook_opts_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("AlterWebhookNotificationIntegrationOptions", "Set", "Unset", "SetTags", "UnsetTags"),
+				DefaultModify: func(opts *AlterWebhookNotificationIntegrationOptions) {
+					opts.Set = nil
+					opts.Unset = nil
+					opts.SetTags = nil
+					opts.UnsetTags = nil
+				},
+			},
+			validationCase[*AlterWebhookNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterWebhook_opts_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("AlterWebhookNotificationIntegrationOptions", "Set", "Unset", "SetTags", "UnsetTags"),
+				DefaultModify: func(opts *AlterWebhookNotificationIntegrationOptions) {
+					opts.Set = &NotificationIntegrationWebhookSet{}
+					opts.Unset = &NotificationIntegrationWebhookUnset{}
+				},
+			},
+			validationCase[*AlterWebhookNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterWebhook_Set_WebhookSecret_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("AlterWebhookNotificationIntegrationOptions.Set", "WebhookSecret"),
+				DefaultModify: func(opts *AlterWebhookNotificationIntegrationOptions) {
+					opts.Set = &NotificationIntegrationWebhookSet{}
+					opts.Set.WebhookSecret = new(emptySchemaObjectIdentifier)
+				},
+			},
+			validationCase[*AlterWebhookNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterWebhook_opts_Set_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterWebhookNotificationIntegrationOptions.Set", "Enabled", "WebhookUrl", "WebhookSecret", "WebhookBodyTemplate", "WebhookHeaders", "Comment"),
+				DefaultModify: func(opts *AlterWebhookNotificationIntegrationOptions) {
+					opts.Set = &NotificationIntegrationWebhookSet{}
+					opts.Set.Enabled = nil
+					opts.Set.WebhookUrl = nil
+					opts.Set.WebhookSecret = nil
+					opts.Set.WebhookBodyTemplate = nil
+					opts.Set.WebhookHeaders = nil
+					opts.Set.Comment = nil
+				},
+			},
+			validationCase[*AlterWebhookNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterWebhook_opts_Unset_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterWebhookNotificationIntegrationOptions.Unset", "Enabled", "WebhookSecret", "WebhookBodyTemplate", "WebhookHeaders", "Comment"),
+				DefaultModify: func(opts *AlterWebhookNotificationIntegrationOptions) {
+					opts.Unset = &NotificationIntegrationWebhookUnset{}
+					opts.Unset.Enabled = nil
+					opts.Unset.WebhookSecret = nil
+					opts.Unset.WebhookBodyTemplate = nil
+					opts.Unset.WebhookHeaders = nil
+					opts.Unset.Comment = nil
+				},
+			},
+			validationCase[*AlterWebhookNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterWebhook_SetTags_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterWebhookNotificationIntegrationOptions.SetTags[0]", "Name"),
+				DefaultModify: func(opts *AlterWebhookNotificationIntegrationOptions) {
+					opts.SetTags = []TagAssociation{{Name: emptyAccountObjectIdentifier}}
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*AlterWebhookNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterWebhook_Set,
+			},
+			sqlCase[*AlterWebhookNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterWebhook_Unset,
+			},
+			sqlCase[*AlterWebhookNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterWebhook_SetTags,
+			},
+			sqlCase[*AlterWebhookNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterWebhook_UnsetTags,
+			},
+		),
+	AlterInboundAzureStorageQueue: newSdkTestCtx[*AlterInboundAzureStorageQueueNotificationIntegrationOptions](
+		"NotificationIntegrations", "AlterInboundAzureStorageQueue",
+	).
+		withDefaultOpts(func() *AlterInboundAzureStorageQueueNotificationIntegrationOptions {
+			return &AlterInboundAzureStorageQueueNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*AlterInboundAzureStorageQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundAzureStorageQueue_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterInboundAzureStorageQueueNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *AlterInboundAzureStorageQueueNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*AlterInboundAzureStorageQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundAzureStorageQueue_opts_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("AlterInboundAzureStorageQueueNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"),
+				DefaultModify: func(opts *AlterInboundAzureStorageQueueNotificationIntegrationOptions) {
+					opts.Set = nil
+					opts.SetTags = nil
+					opts.UnsetTags = nil
+				},
+			},
+			validationCase[*AlterInboundAzureStorageQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundAzureStorageQueue_opts_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("AlterInboundAzureStorageQueueNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"),
+			},
+			validationCase[*AlterInboundAzureStorageQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundAzureStorageQueue_opts_Set_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterInboundAzureStorageQueueNotificationIntegrationOptions.Set", "Enabled", "AzureTenantId", "Comment"),
+				DefaultModify: func(opts *AlterInboundAzureStorageQueueNotificationIntegrationOptions) {
+					opts.Set = &NotificationIntegrationInboundAzureStorageQueueSet{}
+					opts.Set.Enabled = nil
+					opts.Set.AzureTenantId = nil
+					opts.Set.Comment = nil
+				},
+			},
+			validationCase[*AlterInboundAzureStorageQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundAzureStorageQueue_SetTags_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterInboundAzureStorageQueueNotificationIntegrationOptions.SetTags[0]", "Name"),
+				DefaultModify: func(opts *AlterInboundAzureStorageQueueNotificationIntegrationOptions) {
+					opts.SetTags = []TagAssociation{{Name: emptyAccountObjectIdentifier}}
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*AlterInboundAzureStorageQueueNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterInboundAzureStorageQueue_Set,
+			},
+			sqlCase[*AlterInboundAzureStorageQueueNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterInboundAzureStorageQueue_SetTags,
+			},
+			sqlCase[*AlterInboundAzureStorageQueueNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterInboundAzureStorageQueue_UnsetTags,
+			},
+		),
+	AlterInboundGcpPubsub: newSdkTestCtx[*AlterInboundGcpPubsubNotificationIntegrationOptions](
+		"NotificationIntegrations", "AlterInboundGcpPubsub",
+	).
+		withDefaultOpts(func() *AlterInboundGcpPubsubNotificationIntegrationOptions {
+			return &AlterInboundGcpPubsubNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*AlterInboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundGcpPubsub_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterInboundGcpPubsubNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *AlterInboundGcpPubsubNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*AlterInboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundGcpPubsub_opts_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("AlterInboundGcpPubsubNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"),
+				DefaultModify: func(opts *AlterInboundGcpPubsubNotificationIntegrationOptions) {
+					opts.Set = nil
+					opts.SetTags = nil
+					opts.UnsetTags = nil
+				},
+			},
+			validationCase[*AlterInboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundGcpPubsub_opts_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("AlterInboundGcpPubsubNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"),
+			},
+			validationCase[*AlterInboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundGcpPubsub_opts_Set_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterInboundGcpPubsubNotificationIntegrationOptions.Set", "Enabled", "Comment"),
+				DefaultModify: func(opts *AlterInboundGcpPubsubNotificationIntegrationOptions) {
+					opts.Set = &NotificationIntegrationInboundGcpPubsubSet{}
+					opts.Set.Enabled = nil
+					opts.Set.Comment = nil
+				},
+			},
+			validationCase[*AlterInboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundGcpPubsub_SetTags_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterInboundGcpPubsubNotificationIntegrationOptions.SetTags[0]", "Name"),
+				DefaultModify: func(opts *AlterInboundGcpPubsubNotificationIntegrationOptions) {
+					opts.SetTags = []TagAssociation{{Name: emptyAccountObjectIdentifier}}
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*AlterInboundGcpPubsubNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterInboundGcpPubsub_Set,
+			},
+			sqlCase[*AlterInboundGcpPubsubNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterInboundGcpPubsub_SetTags,
+			},
+			sqlCase[*AlterInboundGcpPubsubNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterInboundGcpPubsub_UnsetTags,
+			},
+		),
+	AlterInboundMultiQueue: newSdkTestCtx[*AlterInboundMultiQueueNotificationIntegrationOptions](
+		"NotificationIntegrations", "AlterInboundMultiQueue",
+	).
+		withDefaultOpts(func() *AlterInboundMultiQueueNotificationIntegrationOptions {
+			return &AlterInboundMultiQueueNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*AlterInboundMultiQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundMultiQueue_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterInboundMultiQueueNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *AlterInboundMultiQueueNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*AlterInboundMultiQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundMultiQueue_opts_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("AlterInboundMultiQueueNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"),
+				DefaultModify: func(opts *AlterInboundMultiQueueNotificationIntegrationOptions) {
+					opts.Set = nil
+					opts.SetTags = nil
+					opts.UnsetTags = nil
+				},
+			},
+			validationCase[*AlterInboundMultiQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundMultiQueue_opts_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("AlterInboundMultiQueueNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"),
+			},
+			validationCase[*AlterInboundMultiQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundMultiQueue_opts_Set_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterInboundMultiQueueNotificationIntegrationOptions.Set", "Active", "Enabled", "Comment"),
+				DefaultModify: func(opts *AlterInboundMultiQueueNotificationIntegrationOptions) {
+					opts.Set = &NotificationIntegrationInboundMultiQueueSet{}
+					opts.Set.Active = nil
+					opts.Set.Enabled = nil
+					opts.Set.Comment = nil
+				},
+			},
+			validationCase[*AlterInboundMultiQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundMultiQueue_SetTags_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterInboundMultiQueueNotificationIntegrationOptions.SetTags[0]", "Name"),
+				DefaultModify: func(opts *AlterInboundMultiQueueNotificationIntegrationOptions) {
+					opts.SetTags = []TagAssociation{{Name: emptyAccountObjectIdentifier}}
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*AlterInboundMultiQueueNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterInboundMultiQueue_Set,
+			},
+			sqlCase[*AlterInboundMultiQueueNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterInboundMultiQueue_SetTags,
+			},
+			sqlCase[*AlterInboundMultiQueueNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterInboundMultiQueue_UnsetTags,
+			},
+		),
+	AlterOutboundAwsSns: newSdkTestCtx[*AlterOutboundAwsSnsNotificationIntegrationOptions](
+		"NotificationIntegrations", "AlterOutboundAwsSns",
+	).
+		withDefaultOpts(func() *AlterOutboundAwsSnsNotificationIntegrationOptions {
+			return &AlterOutboundAwsSnsNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*AlterOutboundAwsSnsNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundAwsSns_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterOutboundAwsSnsNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *AlterOutboundAwsSnsNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*AlterOutboundAwsSnsNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundAwsSns_opts_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("AlterOutboundAwsSnsNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"),
+				DefaultModify: func(opts *AlterOutboundAwsSnsNotificationIntegrationOptions) {
+					opts.Set = nil
+					opts.SetTags = nil
+					opts.UnsetTags = nil
+				},
+			},
+			validationCase[*AlterOutboundAwsSnsNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundAwsSns_opts_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("AlterOutboundAwsSnsNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"),
+			},
+			validationCase[*AlterOutboundAwsSnsNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundAwsSns_opts_Set_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterOutboundAwsSnsNotificationIntegrationOptions.Set", "Enabled", "AwsSnsTopicArn", "AwsSnsRoleArn", "Comment"),
+				DefaultModify: func(opts *AlterOutboundAwsSnsNotificationIntegrationOptions) {
+					opts.Set = &NotificationIntegrationOutboundAwsSnsSet{}
+					opts.Set.Enabled = nil
+					opts.Set.AwsSnsTopicArn = nil
+					opts.Set.AwsSnsRoleArn = nil
+					opts.Set.Comment = nil
+				},
+			},
+			validationCase[*AlterOutboundAwsSnsNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundAwsSns_SetTags_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterOutboundAwsSnsNotificationIntegrationOptions.SetTags[0]", "Name"),
+				DefaultModify: func(opts *AlterOutboundAwsSnsNotificationIntegrationOptions) {
+					opts.SetTags = []TagAssociation{{Name: emptyAccountObjectIdentifier}}
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*AlterOutboundAwsSnsNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterOutboundAwsSns_Set,
+			},
+			sqlCase[*AlterOutboundAwsSnsNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterOutboundAwsSns_SetTags,
+			},
+			sqlCase[*AlterOutboundAwsSnsNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterOutboundAwsSns_UnsetTags,
+			},
+		),
+	AlterOutboundAzureEventGrid: newSdkTestCtx[*AlterOutboundAzureEventGridNotificationIntegrationOptions](
+		"NotificationIntegrations", "AlterOutboundAzureEventGrid",
+	).
+		withDefaultOpts(func() *AlterOutboundAzureEventGridNotificationIntegrationOptions {
+			return &AlterOutboundAzureEventGridNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*AlterOutboundAzureEventGridNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundAzureEventGrid_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterOutboundAzureEventGridNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *AlterOutboundAzureEventGridNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*AlterOutboundAzureEventGridNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundAzureEventGrid_opts_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("AlterOutboundAzureEventGridNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"),
+				DefaultModify: func(opts *AlterOutboundAzureEventGridNotificationIntegrationOptions) {
+					opts.Set = nil
+					opts.SetTags = nil
+					opts.UnsetTags = nil
+				},
+			},
+			validationCase[*AlterOutboundAzureEventGridNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundAzureEventGrid_opts_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("AlterOutboundAzureEventGridNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"),
+			},
+			validationCase[*AlterOutboundAzureEventGridNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundAzureEventGrid_opts_Set_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterOutboundAzureEventGridNotificationIntegrationOptions.Set", "Enabled", "AzureEventGridTopicEndpoint", "AzureTenantId", "Comment"),
+				DefaultModify: func(opts *AlterOutboundAzureEventGridNotificationIntegrationOptions) {
+					opts.Set = &NotificationIntegrationOutboundAzureEventGridSet{}
+					opts.Set.Enabled = nil
+					opts.Set.AzureEventGridTopicEndpoint = nil
+					opts.Set.AzureTenantId = nil
+					opts.Set.Comment = nil
+				},
+			},
+			validationCase[*AlterOutboundAzureEventGridNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundAzureEventGrid_SetTags_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterOutboundAzureEventGridNotificationIntegrationOptions.SetTags[0]", "Name"),
+				DefaultModify: func(opts *AlterOutboundAzureEventGridNotificationIntegrationOptions) {
+					opts.SetTags = []TagAssociation{{Name: emptyAccountObjectIdentifier}}
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*AlterOutboundAzureEventGridNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterOutboundAzureEventGrid_Set,
+			},
+			sqlCase[*AlterOutboundAzureEventGridNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterOutboundAzureEventGrid_SetTags,
+			},
+			sqlCase[*AlterOutboundAzureEventGridNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterOutboundAzureEventGrid_UnsetTags,
+			},
+		),
+	AlterOutboundGcpPubsub: newSdkTestCtx[*AlterOutboundGcpPubsubNotificationIntegrationOptions](
+		"NotificationIntegrations", "AlterOutboundGcpPubsub",
+	).
+		withDefaultOpts(func() *AlterOutboundGcpPubsubNotificationIntegrationOptions {
+			return &AlterOutboundGcpPubsubNotificationIntegrationOptions{
+				name: notificationIntegrationsTestIdAccountObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*AlterOutboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundGcpPubsub_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterOutboundGcpPubsubNotificationIntegrationOptions", "name"),
+				DefaultModify: func(opts *AlterOutboundGcpPubsubNotificationIntegrationOptions) {
+					opts.name = emptyAccountObjectIdentifier
+				},
+			},
+			validationCase[*AlterOutboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundGcpPubsub_opts_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("AlterOutboundGcpPubsubNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"),
+				DefaultModify: func(opts *AlterOutboundGcpPubsubNotificationIntegrationOptions) {
+					opts.Set = nil
+					opts.SetTags = nil
+					opts.UnsetTags = nil
+				},
+			},
+			validationCase[*AlterOutboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundGcpPubsub_opts_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("AlterOutboundGcpPubsubNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"),
+			},
+			validationCase[*AlterOutboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundGcpPubsub_opts_Set_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterOutboundGcpPubsubNotificationIntegrationOptions.Set", "Enabled", "GcpPubsubTopicName", "Comment"),
+				DefaultModify: func(opts *AlterOutboundGcpPubsubNotificationIntegrationOptions) {
+					opts.Set = &NotificationIntegrationOutboundGcpPubsubSet{}
+					opts.Set.Enabled = nil
+					opts.Set.GcpPubsubTopicName = nil
+					opts.Set.Comment = nil
+				},
+			},
+			validationCase[*AlterOutboundGcpPubsubNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterOutboundGcpPubsub_SetTags_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterOutboundGcpPubsubNotificationIntegrationOptions.SetTags[0]", "Name"),
+				DefaultModify: func(opts *AlterOutboundGcpPubsubNotificationIntegrationOptions) {
+					opts.SetTags = []TagAssociation{{Name: emptyAccountObjectIdentifier}}
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*AlterOutboundGcpPubsubNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterOutboundGcpPubsub_Set,
+			},
+			sqlCase[*AlterOutboundGcpPubsubNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterOutboundGcpPubsub_SetTags,
+			},
+			sqlCase[*AlterOutboundGcpPubsubNotificationIntegrationOptions]{
+				Name: case_NotificationIntegrations_sql_AlterOutboundGcpPubsub_UnsetTags,
 			},
 		),
 	Drop: newSdkTestCtx[*DropNotificationIntegrationOptions](
@@ -344,14 +1045,84 @@ var notificationIntegrationsTests = NotificationIntegrationsTestsContext{
 		),
 }
 
-func TestNotificationIntegrations_Create(t *testing.T) {
-	notificationIntegrationsTests.Create.RunValidationCases(t)
-	notificationIntegrationsTests.Create.RunSqlCases(t)
+func TestNotificationIntegrations_CreateEmail(t *testing.T) {
+	notificationIntegrationsTests.CreateEmail.RunValidationCases(t)
+	notificationIntegrationsTests.CreateEmail.RunSqlCases(t)
 }
 
-func TestNotificationIntegrations_Alter(t *testing.T) {
-	notificationIntegrationsTests.Alter.RunValidationCases(t)
-	notificationIntegrationsTests.Alter.RunSqlCases(t)
+func TestNotificationIntegrations_CreateWebhook(t *testing.T) {
+	notificationIntegrationsTests.CreateWebhook.RunValidationCases(t)
+	notificationIntegrationsTests.CreateWebhook.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_CreateInboundAzureStorageQueue(t *testing.T) {
+	notificationIntegrationsTests.CreateInboundAzureStorageQueue.RunValidationCases(t)
+	notificationIntegrationsTests.CreateInboundAzureStorageQueue.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_CreateInboundGcpPubsub(t *testing.T) {
+	notificationIntegrationsTests.CreateInboundGcpPubsub.RunValidationCases(t)
+	notificationIntegrationsTests.CreateInboundGcpPubsub.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_CreateInboundMultiQueue(t *testing.T) {
+	notificationIntegrationsTests.CreateInboundMultiQueue.RunValidationCases(t)
+	notificationIntegrationsTests.CreateInboundMultiQueue.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_CreateOutboundAwsSns(t *testing.T) {
+	notificationIntegrationsTests.CreateOutboundAwsSns.RunValidationCases(t)
+	notificationIntegrationsTests.CreateOutboundAwsSns.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_CreateOutboundAzureEventGrid(t *testing.T) {
+	notificationIntegrationsTests.CreateOutboundAzureEventGrid.RunValidationCases(t)
+	notificationIntegrationsTests.CreateOutboundAzureEventGrid.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_CreateOutboundGcpPubsub(t *testing.T) {
+	notificationIntegrationsTests.CreateOutboundGcpPubsub.RunValidationCases(t)
+	notificationIntegrationsTests.CreateOutboundGcpPubsub.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_AlterEmail(t *testing.T) {
+	notificationIntegrationsTests.AlterEmail.RunValidationCases(t)
+	notificationIntegrationsTests.AlterEmail.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_AlterWebhook(t *testing.T) {
+	notificationIntegrationsTests.AlterWebhook.RunValidationCases(t)
+	notificationIntegrationsTests.AlterWebhook.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_AlterInboundAzureStorageQueue(t *testing.T) {
+	notificationIntegrationsTests.AlterInboundAzureStorageQueue.RunValidationCases(t)
+	notificationIntegrationsTests.AlterInboundAzureStorageQueue.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_AlterInboundGcpPubsub(t *testing.T) {
+	notificationIntegrationsTests.AlterInboundGcpPubsub.RunValidationCases(t)
+	notificationIntegrationsTests.AlterInboundGcpPubsub.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_AlterInboundMultiQueue(t *testing.T) {
+	notificationIntegrationsTests.AlterInboundMultiQueue.RunValidationCases(t)
+	notificationIntegrationsTests.AlterInboundMultiQueue.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_AlterOutboundAwsSns(t *testing.T) {
+	notificationIntegrationsTests.AlterOutboundAwsSns.RunValidationCases(t)
+	notificationIntegrationsTests.AlterOutboundAwsSns.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_AlterOutboundAzureEventGrid(t *testing.T) {
+	notificationIntegrationsTests.AlterOutboundAzureEventGrid.RunValidationCases(t)
+	notificationIntegrationsTests.AlterOutboundAzureEventGrid.RunSqlCases(t)
+}
+
+func TestNotificationIntegrations_AlterOutboundGcpPubsub(t *testing.T) {
+	notificationIntegrationsTests.AlterOutboundGcpPubsub.RunValidationCases(t)
+	notificationIntegrationsTests.AlterOutboundGcpPubsub.RunSqlCases(t)
 }
 
 func TestNotificationIntegrations_Drop(t *testing.T) {

@@ -87,12 +87,20 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.DatabaseRole().Schema,
 	},
 	{
+		name:   "DataMovementPolicies",
+		schema: datasources.DataMovementPolicies().Schema,
+	},
+	{
 		name:   "DatabaseRoles",
 		schema: datasources.DatabaseRoles().Schema,
 	},
 	{
 		name:   "Databases",
 		schema: datasources.Databases().Schema,
+	},
+	{
+		name:   "DcmProjects",
+		schema: datasources.DcmProjects().Schema,
 	},
 	{
 		name:   "ExternalAccessIntegrations",
@@ -253,6 +261,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 	{
 		name:   "Streams",
 		schema: datasources.Streams().Schema,
+	},
+	{
+		name:   "SystemGetSnowflakeEgressIpRanges",
+		schema: datasources.SystemGetSnowflakeEgressIpRanges().Schema,
 	},
 	{
 		name:   "Tables",

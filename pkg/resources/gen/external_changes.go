@@ -33,7 +33,7 @@ func (m ResourceModel) ShowExternalChanges() ExternalChangeBuild {
 	if !m.Hooks.ShowByIdSafelyInSdk.Present {
 		panic(fmt.Sprintf("object %q: HandleExternalChanges requires ShowByIdSafelyInSdk", m.Name))
 	}
-	return m.externalChanges(m.ShowColumns, nil, false, m.Prefix())
+	return m.externalChanges(m.ShowColumns, m.Prefix())
 }
 
 // DescribeExternalChanges is the DESCRIBE mappings for a generated HandleExternalChangesInDescribe.
@@ -46,16 +46,10 @@ func (m ResourceModel) DescribeExternalChanges() ExternalChangeBuild {
 	if !m.Hooks.DescribeInSdk.Present {
 		panic(fmt.Sprintf("object %q: HandleExternalChangesInDescribe requires DescribeInSdk", m.Name))
 	}
-	covered := make(map[string]struct{}, len(m.ShowColumns))
-	for _, col := range m.ShowColumns {
-		if col != nil {
-			covered[col.Name] = struct{}{}
-		}
-	}
-	return m.externalChanges(m.DescribeColumns, covered, true, "details")
+	return m.externalChanges(m.DescribeColumns, "details")
 }
 
-func (m ResourceModel) externalChanges(columns []*ssot.Attribute, covered map[string]struct{}, describe bool, receiver string) ExternalChangeBuild {
+func (m ResourceModel) externalChanges(columns []ssot.Column, receiver string) ExternalChangeBuild {
 	attrs := make(map[string]ResourceAttribute, len(m.Attributes))
 	for _, attr := range m.Attributes {
 		attrs[attr.Name] = attr
@@ -63,10 +57,10 @@ func (m ResourceModel) externalChanges(columns []*ssot.Attribute, covered map[st
 	identity := m.identityNames()
 	var build ExternalChangeBuild
 	for _, col := range columns {
-		if col == nil || !m.includeExternalChange(col, covered, identity, attrs, describe) {
+		if !m.includeExternalChange(col, identity, attrs) {
 			continue
 		}
-		build.Mappings = append(build.Mappings, m.mappingFor(col, attrs[col.Name], receiver, &build))
+		build.Mappings = append(build.Mappings, m.mappingFor(col, attrs[col.Attr.Name], receiver, &build))
 	}
 	return build
 }
@@ -74,36 +68,32 @@ func (m ResourceModel) externalChanges(columns []*ssot.Attribute, covered map[st
 // applyDerivedOutputDiffSuppress adds the show or describe output suppressor for every
 // drift-tracked scalar. SHOW wins. A describe-only field needs ServerDefault.
 // An explicit SuppressShow or SuppressDescribe on the attribute is left as written.
-func (m *ResourceModel) applyDerivedOutputDiffSuppress(attrs []ssot.Attribute) {
-	if len(attrs) != len(m.Attributes) {
-		panic(fmt.Sprintf("object %q: %d resource attributes and %d schema attributes", m.Name, len(attrs), len(m.Attributes)))
-	}
-	show := columnByName(m.ShowColumns)
-	describe := columnByName(m.DescribeColumns)
+func (m ResourceModel) applyDerivedOutputDiffSuppress(pairs []attributePair) {
 	identity := m.identityNames()
-	for i, attr := range attrs {
+	for _, pair := range pairs {
+		attr, out := pair.def, pair.out
 		if !scalarDriftCandidate(attr, identity) {
 			continue
 		}
-		if col, ok := show[attr.Name]; ok {
+		if col, ok := findColumn(m.ShowColumns, attr.Name); ok {
 			if hasSuppressKind(attr.DiffSuppress, ssot.SuppressShow) {
 				continue
 			}
-			expr := fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInShow(%q)", col.EffectiveShowName())
-			m.Attributes[i].DiffSuppressExpr = composeDiffSuppress(m.Attributes[i].DiffSuppressExpr, expr)
+			expr := fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInShow(%q)", col.OutputKey())
+			out.DiffSuppressExpr = composeDiffSuppress(out.DiffSuppressExpr, expr)
 			continue
 		}
-		col, ok := describe[attr.Name]
+		col, ok := findColumn(m.DescribeColumns, attr.Name)
 		if !ok || !attr.ServerDefault || hasSuppressKind(attr.DiffSuppress, ssot.SuppressDescribe) {
 			continue
 		}
-		expr := fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInDescribe(%q)", col.EffectiveShowName())
-		m.Attributes[i].DiffSuppressExpr = composeDiffSuppress(m.Attributes[i].DiffSuppressExpr, expr)
+		expr := fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInDescribe(%q)", col.OutputKey())
+		out.DiffSuppressExpr = composeDiffSuppress(out.DiffSuppressExpr, expr)
 	}
 }
 
 func (m ResourceModel) identityNames() map[string]struct{} {
-	fields := m.identityFields()
+	fields := m.Identity
 	names := make(map[string]struct{}, len(fields))
 	for _, field := range fields {
 		names[field.Name] = struct{}{}
@@ -111,18 +101,8 @@ func (m ResourceModel) identityNames() map[string]struct{} {
 	return names
 }
 
-func columnByName(columns []*ssot.Attribute) map[string]*ssot.Attribute {
-	byName := make(map[string]*ssot.Attribute, len(columns))
-	for _, col := range columns {
-		if col != nil {
-			byName[col.Name] = col
-		}
-	}
-	return byName
-}
-
 func scalarDriftCandidate(attr ssot.Attribute, identity map[string]struct{}) bool {
-	if attr.Required || attr.IsFixed() || attr.CreateOnly || attr.Readonly || attr.SqlOnly || attr.Name == "comment" {
+	if attr.Required || attr.IsFixed() || attr.CreateOnly || attr.Readonly || attr.SqlOnly || readFromShow(attr.Name) {
 		return false
 	}
 	if _, skip := identity[attr.Name]; skip {
@@ -143,15 +123,19 @@ func hasSuppressKind(suppress ssot.DiffSuppress, kind ssot.DiffSuppressKind) boo
 	return false
 }
 
-func (m ResourceModel) includeExternalChange(col *ssot.Attribute, covered, identity map[string]struct{}, attrs map[string]ResourceAttribute, describe bool) bool {
-	if _, skip := covered[col.Name]; skip {
+// includeExternalChange reports a column that the generated external changes compare with the config. A DESCRIBE column is
+// left to SHOW when SHOW has it too, and is compared only when Snowflake fills it in (ServerDefault).
+func (m ResourceModel) includeExternalChange(column ssot.Column, identity map[string]struct{}, attrs map[string]ResourceAttribute) bool {
+	col := column.Attr
+	describe := column.Kind == ssot.DescribeOutput
+	if _, inShow := findColumn(m.ShowColumns, col.Name); describe && inShow {
 		return false
 	}
 	attr, ok := attrs[col.Name]
 	if !ok || attr.Required || attr.Computed {
 		return false
 	}
-	if _, skip := identity[col.Name]; skip || col.Name == "comment" || col.CreateOnly {
+	if _, skip := identity[col.Name]; skip || readFromShow(col.Name) || col.CreateOnly {
 		return false
 	}
 	if describe && !col.ServerDefault {
@@ -163,10 +147,9 @@ func (m ResourceModel) includeExternalChange(col *ssot.Attribute, covered, ident
 	return true
 }
 
-func (m ResourceModel) mappingFor(col *ssot.Attribute, resolved ResourceAttribute, receiver string, build *ExternalChangeBuild) ExternalChangeMapping {
-	goField := receiver + "." + genhelpers.SnakeCaseToCamel(col.EffectiveShowName())
-	compare, set := m.outputValues(col, resolved, goField, build)
-	return ExternalChangeMapping{OutputKey: col.EffectiveShowName(), ConfigKey: col.Name, Compare: compare, Set: set}
+func (m ResourceModel) mappingFor(col ssot.Column, resolved ResourceAttribute, receiver string, build *ExternalChangeBuild) ExternalChangeMapping {
+	compare, set := m.outputValues(col.Attr, resolved, receiver+"."+col.GoName(), build)
+	return ExternalChangeMapping{OutputKey: col.OutputKey(), ConfigKey: col.Attr.Name, Compare: compare, Set: set}
 }
 
 // outputValues is the compare and set expressions for one outputMapping.
@@ -186,14 +169,14 @@ func (m ResourceModel) outputValues(col *ssot.Attribute, resolved ResourceAttrib
 		return goField, goField
 	case ssot.AttrBool:
 		if col.OptionalInShow {
-			if resolved.TfType != SchemaTypeString {
+			if !resolved.Classified.IsBoolString() {
 				m.panicExternal(col.Name, "optional native bool is not generated")
 			}
 			val, str := local+"Val", local+"Str"
 			build.Prepare = append(build.Prepare, fmt.Sprintf("%s, %s := optionalBooleanStringOutputMapping(%s)", val, str, goField))
 			return val, str
 		}
-		if resolved.TfType == SchemaTypeString {
+		if resolved.Classified.IsBoolString() {
 			return goField, "booleanStringFromBool(" + goField + ")"
 		}
 		return goField, goField
@@ -202,7 +185,7 @@ func (m ResourceModel) outputValues(col *ssot.Attribute, resolved ResourceAttrib
 			return goField, goField
 		}
 		helper := "optionalIntOutputMapping"
-		if resolved.DefaultExpr == "IntDefault" {
+		if resolved.Classified.IntDefault {
 			helper = "optionalIntOutputMappingIntDefault"
 		}
 		build.Prepare = append(build.Prepare, fmt.Sprintf("%s := %s(%s)", local, helper, goField))

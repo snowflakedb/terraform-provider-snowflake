@@ -93,15 +93,7 @@ var WarehouseAttrs = struct {
 	ResumedOn                       ssot.Attribute
 	UpdatedOn                       ssot.Attribute
 	Owner                           ssot.Attribute
-	Actives                         ssot.Attribute
-	Pendings                        ssot.Attribute
-	Failed                          ssot.Attribute
-	Suspended                       ssot.Attribute
-	Uuid                            ssot.Attribute
 	OwnerRoleType                   ssot.Attribute
-	MaxQueryPerformanceLevel        ssot.Attribute
-	QueryThroughputMultiplier       ssot.Attribute
-	Tables                          ssot.Attribute
 	Kind                            ssot.Attribute
 	WaitForCompletion               ssot.Attribute
 }{
@@ -259,25 +251,8 @@ var WarehouseAttrs = struct {
 	ResumedOn:       ssot.Attribute{Name: "resumed_on", Type: ssot.AttrTime, Readonly: true},
 	UpdatedOn:       ssot.Attribute{Name: "updated_on", Type: ssot.AttrTime, Readonly: true},
 	Owner:           ssot.Attribute{Name: "owner", Type: ssot.AttrString, Readonly: true},
-	Actives:         ssot.Attribute{Name: "actives", Type: ssot.AttrString, Readonly: true, SkipInSchema: true},
-	Pendings:        ssot.Attribute{Name: "pendings", Type: ssot.AttrString, Readonly: true, SkipInSchema: true},
-	Failed:          ssot.Attribute{Name: "failed", Type: ssot.AttrString, Readonly: true, SkipInSchema: true},
-	Suspended:       ssot.Attribute{Name: "suspended", Type: ssot.AttrString, Readonly: true, SkipInSchema: true},
-	Uuid:            ssot.Attribute{Name: "uuid", Type: ssot.AttrString, Readonly: true, SkipInSchema: true},
 	OwnerRoleType:   ssot.Attribute{Name: "owner_role_type", Type: ssot.AttrString, Readonly: true, OptionalInDb: true},
-	// SHOW columns for the union warehouse row. Adaptive ALTER writes the adaptive attributes, not these copies.
-	MaxQueryPerformanceLevel: ssot.Attribute{
-		Name: "max_query_performance_level", Type: ssot.AttrEnum, Enum: MaxQueryPerformanceLevel, Readonly: true, OptionalInShow: true, OptionalInDb: true,
-	},
-	QueryThroughputMultiplier: ssot.Attribute{
-		Name: "query_throughput_multiplier", Type: ssot.AttrInt, Readonly: true, OptionalInShow: true, OptionalInDb: true,
-	},
-	Tables: ssot.Attribute{
-		Name: "tables", Type: ssot.AttrList, Readonly: true, OptionalInDb: true,
-		CustomParser: "ParseCommaSeparatedSchemaObjectIdentifierArray",
-		Elem:         &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "SchemaObjectIdentifier"},
-	},
-	Kind: ssot.Attribute{Name: "kind", Type: ssot.AttrString, Readonly: true},
+	Kind:            ssot.Attribute{Name: "kind", Type: ssot.AttrString, Readonly: true},
 }
 
 // ShowVariants points back at objects that are declared after Warehouse, so it is set here.
@@ -291,8 +266,6 @@ var Warehouse = ssot.Object{
 	IdType:           "AccountObjectIdentifier",
 	SupportsRenameTo: true,
 	Validations:      []ssot.Validation{ssot.Conflicting(WarehouseAttrs.ResourceConstraint, WarehouseAttrs.Generation)},
-	// ShowParametersDetails lists interactive parameters such as FALLBACK_WAREHOUSE.
-	ShowParametersDetailsAdditionalLevels: []ssot.ParameterLevel{ssot.ParameterLevelWarehouseInteractive},
 	CustomInterfaceMethods: []ssot.CustomInterfaceMethodSpec{
 		{
 			Name:    "ShowByIDExperimental",
@@ -331,14 +304,16 @@ var Warehouse = ssot.Object{
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
 			ssot.WithShowOutputAssert(
-				ssot.ShowOutputShow(ssot.ShowOutputShowSkipFields(&WarehouseAttrs.Tables)),
+				ssot.ShowOutputShow(ssot.ShowOutputShowSkipFields(&WarehouseInteractiveAttrs.Tables)),
 				ssot.ShowOutputDescribe(),
 			),
 			ssot.WithObjectAssert(
-				ssot.ObjectAssertShow(ssot.ObjectAssertShowSkipFields(&WarehouseAttrs.Tables)),
+				ssot.ObjectAssertShow(ssot.ObjectAssertShowSkipFields(&WarehouseInteractiveAttrs.Tables)),
 				ssot.ObjectAssertDescribe(),
 			),
 		),
+		// show_output.tables was released as a list. A set would break indexing, so SHOW stays TypeList.
+		ssot.WithSchema(ssot.SchemaShow(ssot.SchemaShowListFields(&WarehouseInteractiveAttrs.Tables))),
 		// TODO [SNOW-4491301]: offer starts_with and limit when Snowflake applies STARTS WITH and LIMIT in SHOW WAREHOUSES; it ignores them today.
 		ssot.WithDataSource(ssot.DataSourceWithoutFilters(ssot.DataSourceFilterStartsWith, ssot.DataSourceFilterLimit)),
 		ssot.WithSdk(
@@ -389,7 +364,7 @@ var Warehouse = ssot.Object{
 		ssot.WithParametersFieldNames(ssot.Generated()),
 		ssot.WithParametersCustomDiff(ssot.Generated()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 	},
 	// A started warehouse is suspended while its type changes and is resumed afterwards.
 	SuspendForAlter: &ssot.SuspendForAlter{
@@ -517,51 +492,8 @@ var Warehouse = ssot.Object{
 			&WarehouseAttrs.Generation,
 		},
 	},
-	// Union of all SHOW WAREHOUSES columns (AllDetails analog).
-	// Keep omitted: actives / pendings / failed / suspended / uuid (Snowflake: internal use, will be removed).
 	BaseVariant: &ssot.BaseVariant{
 		ShowPlainName: "WarehouseRegular",
-		ShowGeneric: ssot.OutputSpec{
-			Columns: []*ssot.Attribute{
-				&WarehouseAttrs.Name,
-				&WarehouseAttrs.State,
-				&WarehouseAttrs.WarehouseType,
-				&WarehouseAttrs.WarehouseSize,
-				&WarehouseAttrs.MinClusterCount,
-				&WarehouseAttrs.MaxClusterCount,
-				&WarehouseAttrs.StartedClusters,
-				&WarehouseAttrs.Running,
-				&WarehouseAttrs.Queued,
-				&WarehouseAttrs.IsDefault,
-				&WarehouseAttrs.IsCurrent,
-				&WarehouseAttrs.AutoSuspend,
-				&WarehouseAttrs.AutoResume,
-				&WarehouseAttrs.Available,
-				&WarehouseAttrs.Provisioning,
-				&WarehouseAttrs.Quiescing,
-				&WarehouseAttrs.Other,
-				&WarehouseAttrs.CreatedOn,
-				&WarehouseAttrs.ResumedOn,
-				&WarehouseAttrs.UpdatedOn,
-				&WarehouseAttrs.Owner,
-				&WarehouseAttrs.Comment,
-				&WarehouseAttrs.EnableQueryAcceleration,
-				&WarehouseAttrs.QueryAccelerationMaxScaleFactor,
-				&WarehouseAttrs.ResourceMonitor,
-				&WarehouseAttrs.Actives,
-				&WarehouseAttrs.Pendings,
-				&WarehouseAttrs.Failed,
-				&WarehouseAttrs.Suspended,
-				&WarehouseAttrs.Uuid,
-				&WarehouseAttrs.ScalingPolicy,
-				&WarehouseAttrs.OwnerRoleType,
-				&WarehouseAttrs.ResourceConstraint,
-				&WarehouseAttrs.Generation,
-				&WarehouseAttrs.MaxQueryPerformanceLevel,
-				&WarehouseAttrs.QueryThroughputMultiplier,
-				&WarehouseAttrs.Tables,
-			},
-		},
 	},
 	Describe: ssot.OutputSpec{
 		Columns: []*ssot.Attribute{

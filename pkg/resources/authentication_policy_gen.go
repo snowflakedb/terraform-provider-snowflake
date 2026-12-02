@@ -22,13 +22,13 @@ import (
 func AuthenticationPolicy() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      authenticationPolicySchema,
-		Description: authenticationPolicyDescriptionExt,
+		Description: "Resource used to manage authentication policies. For more information, check [authentication policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-authentication-policy).",
 
-		CreateContext: authenticationPolicyCreateExt,
-		ReadContext:   authenticationPolicyReadExt,
-		UpdateContext: authenticationPolicyUpdateExt,
+		CreateContext: TrackingCreateWrapper(resources.AuthenticationPolicy, CreateAuthenticationPolicy),
+		ReadContext:   TrackingReadWrapper(resources.AuthenticationPolicy, ReadAuthenticationPolicyFunc(true)),
+		UpdateContext: TrackingUpdateWrapper(resources.AuthenticationPolicy, UpdateAuthenticationPolicy),
 		DeleteContext: TrackingDeleteWrapper(resources.AuthenticationPolicy, DeleteAuthenticationPolicy),
-		Importer:      authenticationPolicyImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.AuthenticationPolicy, ImportAuthenticationPolicy)},
 
 		CustomizeDiff: authenticationPolicyCustomizeDiff,
 		Timeouts:      defaultTimeouts,

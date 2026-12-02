@@ -62,6 +62,8 @@ func handleDatabaseParametersCreate(d *schema.ResourceData, createOpts *sdk.Crea
 		handleParameterCreate(d, defs.UserTaskMinimumTriggerIntervalInSeconds.FieldName(), &createOpts.UserTaskMinimumTriggerIntervalInSeconds),
 		handleParameterCreate(d, defs.QuotedIdentifiersIgnoreCase.FieldName(), &createOpts.QuotedIdentifiersIgnoreCase),
 		handleParameterCreate(d, defs.EnableConsoleOutput.FieldName(), &createOpts.EnableConsoleOutput),
+		handleParameterCreateWithMapping(d, defs.MetricLevel.FieldName(), &createOpts.MetricLevel, sdk.ToMetricLevel),
+		handleParameterCreate(d, defs.ServiceCallerTokenValiditySecs.FieldName(), &createOpts.ServiceCallerTokenValiditySecs),
 	)
 }
 
@@ -86,6 +88,8 @@ func handleDatabaseParametersUpdate(d *schema.ResourceData, set *sdk.DatabaseSet
 		handleParameterUpdate(d, defs.UserTaskMinimumTriggerIntervalInSeconds.FieldName(), &set.UserTaskMinimumTriggerIntervalInSeconds, &unset.UserTaskMinimumTriggerIntervalInSeconds),
 		handleParameterUpdate(d, defs.QuotedIdentifiersIgnoreCase.FieldName(), &set.QuotedIdentifiersIgnoreCase, &unset.QuotedIdentifiersIgnoreCase),
 		handleParameterUpdate(d, defs.EnableConsoleOutput.FieldName(), &set.EnableConsoleOutput, &unset.EnableConsoleOutput),
+		handleParameterUpdateWithMapping(d, defs.MetricLevel.FieldName(), &set.MetricLevel, &unset.MetricLevel, sdk.ToMetricLevel),
+		handleParameterUpdate(d, defs.ServiceCallerTokenValiditySecs.FieldName(), &set.ServiceCallerTokenValiditySecs, &unset.ServiceCallerTokenValiditySecs),
 	)
 }
 
@@ -118,8 +122,10 @@ func handleDatabaseParameterReadWithSkip(d *schema.ResourceData, databaseParamet
 		set(defs.LogEventLevel.FieldName(), databaseParameters.LogEventLevel.Value),
 		set(defs.LogLevel.FieldName(), databaseParameters.LogLevel.Value),
 		set(defs.MaxDataExtensionTimeInDays.FieldName(), databaseParameters.MaxDataExtensionTimeInDays.Value),
+		set(defs.MetricLevel.FieldName(), databaseParameters.MetricLevel.Value),
 		set(defs.QuotedIdentifiersIgnoreCase.FieldName(), databaseParameters.QuotedIdentifiersIgnoreCase.Value),
 		set(defs.ReplaceInvalidCharacters.FieldName(), databaseParameters.ReplaceInvalidCharacters.Value),
+		set(defs.ServiceCallerTokenValiditySecs.FieldName(), databaseParameters.ServiceCallerTokenValiditySecs.Value),
 		set(defs.StorageSerializationPolicy.FieldName(), databaseParameters.StorageSerializationPolicy.Value),
 		set(defs.SuspendTaskAfterNumFailures.FieldName(), databaseParameters.SuspendTaskAfterNumFailures.Value),
 		set(defs.TaskAutoRetryAttempts.FieldName(), databaseParameters.TaskAutoRetryAttempts.Value),
@@ -155,8 +161,10 @@ func databaseParameterDiffFunctions(parameters *sdk.DatabaseParametersDetails) [
 		StringTypedParameterValueComputedIf(defs.LogEventLevel.FieldName(), parameters.LogEventLevel, sdk.ParameterTypeDatabase),
 		StringTypedParameterValueComputedIf(defs.LogLevel.FieldName(), parameters.LogLevel, sdk.ParameterTypeDatabase),
 		IntTypedParameterValueComputedIf(defs.MaxDataExtensionTimeInDays.FieldName(), parameters.MaxDataExtensionTimeInDays, sdk.ParameterTypeDatabase),
+		StringTypedParameterValueComputedIf(defs.MetricLevel.FieldName(), parameters.MetricLevel, sdk.ParameterTypeDatabase),
 		BoolTypedParameterValueComputedIf(defs.QuotedIdentifiersIgnoreCase.FieldName(), parameters.QuotedIdentifiersIgnoreCase, sdk.ParameterTypeDatabase),
 		BoolTypedParameterValueComputedIf(defs.ReplaceInvalidCharacters.FieldName(), parameters.ReplaceInvalidCharacters, sdk.ParameterTypeDatabase),
+		IntTypedParameterValueComputedIf(defs.ServiceCallerTokenValiditySecs.FieldName(), parameters.ServiceCallerTokenValiditySecs, sdk.ParameterTypeDatabase),
 		StringTypedParameterValueComputedIf(defs.StorageSerializationPolicy.FieldName(), parameters.StorageSerializationPolicy, sdk.ParameterTypeDatabase),
 		IntTypedParameterValueComputedIf(defs.SuspendTaskAfterNumFailures.FieldName(), parameters.SuspendTaskAfterNumFailures, sdk.ParameterTypeDatabase),
 		IntTypedParameterValueComputedIf(defs.TaskAutoRetryAttempts.FieldName(), parameters.TaskAutoRetryAttempts, sdk.ParameterTypeDatabase),

@@ -20,6 +20,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	resourcehelpers "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	r "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
@@ -1024,4 +1025,34 @@ func checkDirectoryNotificationChannel(resourceReference string) resource.TestCh
 		return resource.TestCheckResourceAttr(resourceReference, attribute, "")
 	}
 	return resource.TestCheckResourceAttrSet(resourceReference, attribute)
+}
+
+func TestAcc_ExternalS3Stage_ImportPermissiveMode(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	awsUrl := testenvs.GetOrSkipTest(t, testenvs.AwsExternalBucketUrl)
+
+	stageModel := model.ExternalS3StageWithId(id, awsUrl).WithStorageIntegration(ids.PrecreatedS3StorageIntegration.Name())
+	providerModel := providermodel.SnowflakeProvider().WithExperimentalFeaturesEnabled(experimentalfeatures.ImportPermissiveMode)
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.ExternalS3Stage),
+		Steps: []resource.TestStep{
+			// Import - permissive mode: the optional blocks and attributes reported by Snowflake are not written, so the plan after the import is empty.
+			{
+				PreConfig: func() {
+					_, cleanup := testClient().Stage.CreateStageOnS3WithId(t, id, awsUrl)
+					t.Cleanup(cleanup)
+				},
+				ProtoV6ProviderFactories: importPermissiveModeProviderFactory,
+				Config:                   accconfig.FromModels(t, providerModel, stageModel),
+				ResourceName:             stageModel.ResourceReference(),
+				ImportState:              true,
+				ImportStateKind:          resource.ImportBlockWithID,
+				ImportStateId:            id.FullyQualifiedName(),
+			},
+		},
+	})
 }

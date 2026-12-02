@@ -176,31 +176,6 @@ func (w *WarehouseShowOutputAssert) HasResourceMonitor(expected sdk.AccountObjec
 	return w
 }
 
-func (w *WarehouseShowOutputAssert) HasActives(expected string) *WarehouseShowOutputAssert {
-	w.StringValueSet("actives", expected)
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasPendings(expected string) *WarehouseShowOutputAssert {
-	w.StringValueSet("pendings", expected)
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasFailed(expected string) *WarehouseShowOutputAssert {
-	w.StringValueSet("failed", expected)
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasSuspended(expected string) *WarehouseShowOutputAssert {
-	w.StringValueSet("suspended", expected)
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasUuid(expected string) *WarehouseShowOutputAssert {
-	w.StringValueSet("uuid", expected)
-	return w
-}
-
 func (w *WarehouseShowOutputAssert) HasScalingPolicy(expected sdk.ScalingPolicy) *WarehouseShowOutputAssert {
 	w.StringValueSet("scaling_policy", string(expected))
 	return w
@@ -371,31 +346,6 @@ func (w *WarehouseShowOutputAssert) HasNoQueryAccelerationMaxScaleFactor() *Ware
 
 func (w *WarehouseShowOutputAssert) HasNoResourceMonitor() *WarehouseShowOutputAssert {
 	w.ValueNotSet("resource_monitor")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasNoActives() *WarehouseShowOutputAssert {
-	w.ValueNotSet("actives")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasNoPendings() *WarehouseShowOutputAssert {
-	w.ValueNotSet("pendings")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasNoFailed() *WarehouseShowOutputAssert {
-	w.ValueNotSet("failed")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasNoSuspended() *WarehouseShowOutputAssert {
-	w.ValueNotSet("suspended")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasNoUuid() *WarehouseShowOutputAssert {
-	w.ValueNotSet("uuid")
 	return w
 }
 

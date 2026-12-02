@@ -48,6 +48,7 @@ func parameterEnums() []*g.Enum {
 		g.NewEnum("ProcedureParameter", "ProcedureParameters", parameterNamesForLevels(parameterdefs.ParameterLevelProcedure)...),
 		g.NewEnum("ServiceParameter", "ServiceParameters", parameterNamesForLevels(parameterdefs.ParameterLevelService)...),
 		g.NewEnum("PipeParameter", "PipeParameters", parameterNamesForLevels(parameterdefs.ParameterLevelPipe)...),
+		g.NewEnum("DcmProjectParameter", "DcmProjectParameters", parameterNamesForLevels(parameterdefs.ParameterLevelDcmProject)...),
 		g.NewEnum("TableParameter", "TableParameters", parameterNamesForLevels(parameterdefs.ParameterLevelTable)...),
 		g.NewEnum("IcebergTableParameter", "IcebergTableParameters", parameterNamesForLevels(parameterdefs.ParameterLevelIcebergTable)...),
 		g.NewEnum("HybridTableParameter", "HybridTableParameters", parameterNamesForLevels(parameterdefs.ParameterLevelHybridTable)...),
@@ -66,7 +67,7 @@ func parameterEnums() []*g.Enum {
 		g.NewEnum("ParameterType", "ParameterTypes",
 			"SYSTEM", "ACCOUNT", "USER", "SESSION", "OBJECT", "WAREHOUSE",
 			"DATABASE", "SCHEMA", "TABLE", "TASK", "FUNCTION", "PROCEDURE",
-			"OPENFLOW_DEPLOYMENT", "SERVICE", "PIPE",
+			"OPENFLOW_DEPLOYMENT", "SERVICE", "PIPE", "DCM_PROJECT",
 		).WithEmptyValue("SnowflakeDefault"),
 	}
 }

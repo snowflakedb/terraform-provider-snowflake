@@ -613,7 +613,7 @@ func SdkShowParameters() SdkOption {
 }
 
 // SdkShowParametersDetails emits the typed parameters-details struct and ShowParametersDetails.
-// The fields are ParameterLevel() plus ShowParametersDetailsAdditionalLevels.
+// The fields are the ShowParametersLevels of the object and its variants.
 // The struct name is Name plus ParametersDetails. The generated body calls ShowParameters.
 func SdkShowParametersDetails() SdkOption {
 	return func(s *SdkGenerator) { s.ShowParametersDetails = true }

@@ -1,6 +1,7 @@
 package resources
 
 import (
+	"maps"
 	"slices"
 	"testing"
 
@@ -55,4 +56,44 @@ func Test_toColumnConfig_virtualColumn(t *testing.T) {
 	assert.NotContains(t, got[0].(map[string]any), "as")
 	assert.Equal(t, "ID * 2", got[1].(map[string]any)["as"])
 	assert.NotContains(t, got[1].(map[string]any), "default")
+}
+
+// constraintElement is a block element as the schema returns it.
+func constraintElement(name string, columns ...string) map[string]any {
+	element := map[string]any{"name": name, "columns": []any{}, "rely": BooleanDefault, "comment": ""}
+	for _, column := range columns {
+		element["columns"] = append(element["columns"].([]any), column)
+	}
+	return element
+}
+
+func foreignKeyElement(name string, columns ...string) map[string]any {
+	element := constraintElement(name, columns...)
+	element["table_name"] = "DB.SCH.REF"
+	element["ref_columns"] = []any{"ID"}
+	return element
+}
+
+func withField(element map[string]any, key string, value any) map[string]any {
+	copied := maps.Clone(element)
+	copied[key] = value
+	return copied
+}
+
+func addAction(t *testing.T, request sdk.TableOutOfLineConstraintRequest, err error) sdk.TableConstraintActionRequest {
+	t.Helper()
+	require.NoError(t, err)
+	return *sdk.NewTableConstraintActionRequest().WithAdd(request)
+}
+
+func dropAction(drop sdk.TableConstraintDropActionRequest) sdk.TableConstraintActionRequest {
+	return *sdk.NewTableConstraintActionRequest().WithDrop(drop)
+}
+
+func renameAction(oldName, newName string) sdk.TableConstraintActionRequest {
+	return *sdk.NewTableConstraintActionRequest().WithRename(*sdk.NewTableConstraintRenameActionRequest(oldName, newName))
+}
+
+func alterAction(alter *sdk.TableConstraintAlterActionRequest) sdk.TableConstraintActionRequest {
+	return *sdk.NewTableConstraintActionRequest().WithAlter(*alter)
 }

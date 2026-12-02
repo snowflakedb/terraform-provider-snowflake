@@ -68,10 +68,10 @@ func EmailNotificationIntegration() *schema.Resource {
 	}
 }
 
-func toAllowedRecipients(emails []string) []sdk.NotificationIntegrationAllowedRecipient {
-	allowedRecipients := make([]sdk.NotificationIntegrationAllowedRecipient, len(emails))
-	for i, prefix := range emails {
-		allowedRecipients[i] = sdk.NotificationIntegrationAllowedRecipient{Email: prefix}
+func toAllowedRecipients(emails []string) []sdk.StringListItemWrapper {
+	allowedRecipients := make([]sdk.StringListItemWrapper, len(emails))
+	for i, email := range emails {
+		allowedRecipients[i] = sdk.StringListItemWrapper{Value: email}
 	}
 	return allowedRecipients
 }
@@ -84,19 +84,17 @@ func CreateEmailNotificationIntegration(ctx context.Context, d *schema.ResourceD
 	id := sdk.NewAccountObjectIdentifier(name)
 	enabled := d.Get("enabled").(bool)
 
-	createRequest := sdk.NewCreateNotificationIntegrationRequest(id, enabled)
+	createRequest := sdk.NewCreateEmailNotificationIntegrationRequest(id, enabled)
 
 	if v, ok := d.GetOk("comment"); ok {
 		createRequest.WithComment(v.(string))
 	}
 
-	emailParamsRequest := sdk.NewEmailParamsRequest()
 	if v, ok := d.GetOk("allowed_recipients"); ok {
-		emailParamsRequest.WithAllowedRecipients(toAllowedRecipients(expandStringList(v.(*schema.Set).List())))
+		createRequest.WithAllowedRecipients(toAllowedRecipients(expandStringList(v.(*schema.Set).List())))
 	}
-	createRequest.WithEmailParams(*emailParamsRequest)
 
-	err := client.NotificationIntegrations.Create(ctx, createRequest)
+	err := client.NotificationIntegrations.CreateEmail(ctx, createRequest)
 	if err != nil {
 		return diag.FromErr(fmt.Errorf("error creating notification integration: %w", err))
 	}
@@ -148,8 +146,8 @@ func ReadEmailNotificationIntegration(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(fmt.Errorf("could not describe notification integration: %w", err))
 	}
 	for _, property := range integrationProperties {
-		name := property.Name
-		value := property.Value
+		name := property.Property
+		value := property.PropertyValue
 
 		switch name {
 		case "ALLOWED_RECIPIENTS":
@@ -177,8 +175,8 @@ func UpdateEmailNotificationIntegration(ctx context.Context, d *schema.ResourceD
 
 	var runSetStatement bool
 	var runUnsetStatement bool
-	setRequest := sdk.NewNotificationIntegrationSetRequest()
-	unsetRequest := sdk.NewNotificationIntegrationUnsetEmailParamsRequest()
+	setRequest := sdk.NewNotificationIntegrationEmailSetRequest()
+	unsetRequest := sdk.NewNotificationIntegrationEmailUnsetRequest()
 	if d.HasChange("comment") {
 		v := d.Get("comment").(string)
 		if v == "" {
@@ -202,19 +200,19 @@ func UpdateEmailNotificationIntegration(ctx context.Context, d *schema.ResourceD
 			unsetRequest.WithAllowedRecipients(true)
 		} else {
 			runSetStatement = true
-			setRequest.WithSetEmailParams(*sdk.NewSetEmailParamsRequest(toAllowedRecipients(expandStringList(v))))
+			setRequest.WithAllowedRecipients(toAllowedRecipients(expandStringList(v)))
 		}
 	}
 
 	if runSetStatement {
-		err := client.NotificationIntegrations.Alter(ctx, sdk.NewAlterNotificationIntegrationRequest(id).WithSet(*setRequest))
+		err := client.NotificationIntegrations.AlterEmail(ctx, sdk.NewAlterEmailNotificationIntegrationRequest(id).WithSet(*setRequest))
 		if err != nil {
 			return diag.FromErr(fmt.Errorf("error updating notification integration: %w", err))
 		}
 	}
 
 	if runUnsetStatement {
-		err := client.NotificationIntegrations.Alter(ctx, sdk.NewAlterNotificationIntegrationRequest(id).WithUnsetEmailParams(*unsetRequest))
+		err := client.NotificationIntegrations.AlterEmail(ctx, sdk.NewAlterEmailNotificationIntegrationRequest(id).WithUnset(*unsetRequest))
 		if err != nil {
 			return diag.FromErr(fmt.Errorf("error updating notification integration: %w", err))
 		}
