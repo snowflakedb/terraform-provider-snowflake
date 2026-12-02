@@ -71,7 +71,7 @@ GitHub issue reference: [#2432](https://github.com/snowflakedb/terraform-provide
 * `account_name` (`accountname` if you're sourcing it from `config` TOML)
 * `organization_name` (`organizationname` if you're sourcing it from `config` TOML)
 
-Note that in v1.2.0, we have added a new TOML file format which renames the TOML fields to be consistent with the provider schema (see the [migration guide entry](https://github.com/snowflakedb/terraform-provider-snowflake/blob/dev/MIGRATION_GUIDE.md#new-toml-file-schema) for v1.2.0). In v2, this format is used by default and it is recommended (see the [migration guide entry](https://github.com/snowflakedb/terraform-provider-snowflake/blob/dev/MIGRATION_GUIDE.md#breaking-change-changes-in-default-toml-format) for v2.0.0). In this case, the TOML configuration looks like:
+Note that in v1.2.0, we have added a new TOML file format which renames the TOML fields to be consistent with the provider schema (see the [migration guide entry](https://github.com/snowflakedb/terraform-provider-snowflake/blob/main/MIGRATION_GUIDE.md#new-toml-file-schema) for v1.2.0). In v2, this format is used by default and it is recommended (see the [migration guide entry](https://github.com/snowflakedb/terraform-provider-snowflake/blob/main/MIGRATION_GUIDE.md#breaking-change-changes-in-default-toml-format) for v2.0.0). In this case, the TOML configuration looks like:
 ```toml
 [example]
 account_name = 'account_name'
