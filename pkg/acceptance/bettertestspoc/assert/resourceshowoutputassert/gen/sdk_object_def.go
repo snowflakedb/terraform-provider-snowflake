@@ -139,7 +139,6 @@ var (
 		sdk.NotificationIntegrationQueueDetails{},
 		sdk.NotificationIntegrationWebhookHeaderDetails{},
 		sdk.PolicyReference{},
-		sdk.Quota{},
 		sdk.QuotaConfig{},
 		sdk.QuotaCustomAction{},
 		sdk.QuotaCycleStartAction{},
