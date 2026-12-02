@@ -17,13 +17,29 @@ type NotificationIntegrations interface {
 	CreateOutboundAwsSns(ctx context.Context, request *CreateOutboundAwsSnsNotificationIntegrationRequest) error
 	CreateOutboundAzureEventGrid(ctx context.Context, request *CreateOutboundAzureEventGridNotificationIntegrationRequest) error
 	CreateOutboundGcpPubsub(ctx context.Context, request *CreateOutboundGcpPubsubNotificationIntegrationRequest) error
-	Alter(ctx context.Context, request *AlterNotificationIntegrationRequest) error
+	AlterEmail(ctx context.Context, request *AlterEmailNotificationIntegrationRequest) error
+	AlterWebhook(ctx context.Context, request *AlterWebhookNotificationIntegrationRequest) error
+	AlterInboundAzureStorageQueue(ctx context.Context, request *AlterInboundAzureStorageQueueNotificationIntegrationRequest) error
+	AlterInboundGcpPubsub(ctx context.Context, request *AlterInboundGcpPubsubNotificationIntegrationRequest) error
+	AlterInboundMultiQueue(ctx context.Context, request *AlterInboundMultiQueueNotificationIntegrationRequest) error
+	AlterOutboundAwsSns(ctx context.Context, request *AlterOutboundAwsSnsNotificationIntegrationRequest) error
+	AlterOutboundAzureEventGrid(ctx context.Context, request *AlterOutboundAzureEventGridNotificationIntegrationRequest) error
+	AlterOutboundGcpPubsub(ctx context.Context, request *AlterOutboundGcpPubsubNotificationIntegrationRequest) error
 	Drop(ctx context.Context, request *DropNotificationIntegrationRequest) error
 	DropSafely(ctx context.Context, id AccountObjectIdentifier) error
 	Show(ctx context.Context, request *ShowNotificationIntegrationRequest) ([]NotificationIntegration, error)
 	ShowByID(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegration, error)
 	ShowByIDSafely(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegration, error)
 	Describe(ctx context.Context, id AccountObjectIdentifier) ([]NotificationIntegrationProperty, error)
+	DescribeDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationDetails, error)
+	DescribeEmailDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationEmailDetails, error)
+	DescribeWebhookDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationWebhookDetails, error)
+	DescribeInboundAzureStorageQueueDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationInboundAzureStorageQueueDetails, error)
+	DescribeInboundGcpPubsubDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationInboundGcpPubsubDetails, error)
+	DescribeInboundMultiQueueDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationInboundMultiQueueDetails, error)
+	DescribeOutboundAwsSnsDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationOutboundAwsSnsDetails, error)
+	DescribeOutboundAzureEventGridDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationOutboundAzureEventGridDetails, error)
+	DescribeOutboundGcpPubsubDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationOutboundGcpPubsubDetails, error)
 }
 
 // CreateEmailNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-email.
@@ -182,68 +198,164 @@ type CreateOutboundGcpPubsubNotificationIntegrationOptions struct {
 	Comment                 *string                 `ddl:"parameter,single_quotes" sql:"COMMENT"`
 }
 
-// AlterNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration.
-type AlterNotificationIntegrationOptions struct {
-	alter                   bool                                       `ddl:"static" sql:"ALTER"`
-	notificationIntegration bool                                       `ddl:"static" sql:"NOTIFICATION INTEGRATION"`
-	IfExists                *bool                                      `ddl:"keyword" sql:"IF EXISTS"`
-	name                    AccountObjectIdentifier                    `ddl:"identifier"`
-	Set                     *NotificationIntegrationSet                `ddl:"keyword" sql:"SET"`
-	UnsetEmailParams        *NotificationIntegrationUnsetEmailParams   `ddl:"list,no_parentheses" sql:"UNSET"`
-	UnsetWebhookParams      *NotificationIntegrationUnsetWebhookParams `ddl:"list,no_parentheses" sql:"UNSET"`
-	SetTags                 []TagAssociation                           `ddl:"keyword" sql:"SET TAG"`
-	UnsetTags               []ObjectIdentifier                         `ddl:"keyword" sql:"UNSET TAG"`
+// AlterEmailNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-email.
+type AlterEmailNotificationIntegrationOptions struct {
+	alter                   bool                               `ddl:"static" sql:"ALTER"`
+	notificationIntegration bool                               `ddl:"static" sql:"NOTIFICATION INTEGRATION"`
+	IfExists                *bool                              `ddl:"keyword" sql:"IF EXISTS"`
+	name                    AccountObjectIdentifier            `ddl:"identifier"`
+	Set                     *NotificationIntegrationEmailSet   `ddl:"keyword" sql:"SET"`
+	Unset                   *NotificationIntegrationEmailUnset `ddl:"list,no_parentheses" sql:"UNSET"`
+	SetTags                 []TagAssociation                   `ddl:"keyword" sql:"SET TAG"`
+	UnsetTags               []ObjectIdentifier                 `ddl:"keyword" sql:"UNSET TAG"`
 }
 
-type NotificationIntegrationSet struct {
-	Enabled          *bool             `ddl:"parameter" sql:"ENABLED"`
-	SetPushParams    *SetPushParams    `ddl:"keyword"`
-	SetEmailParams   *SetEmailParams   `ddl:"keyword"`
-	SetWebhookParams *SetWebhookParams `ddl:"keyword"`
-	Comment          *string           `ddl:"parameter,single_quotes" sql:"COMMENT"`
+type NotificationIntegrationEmailSet struct {
+	Enabled           *bool                   `ddl:"parameter" sql:"ENABLED"`
+	AllowedRecipients []StringListItemWrapper `ddl:"parameter,parentheses" sql:"ALLOWED_RECIPIENTS"`
+	DefaultRecipients []StringListItemWrapper `ddl:"parameter,parentheses" sql:"DEFAULT_RECIPIENTS"`
+	DefaultSubject    *string                 `ddl:"parameter,single_quotes" sql:"DEFAULT_SUBJECT"`
+	Comment           *string                 `ddl:"parameter,single_quotes" sql:"COMMENT"`
 }
 
-type SetPushParams struct {
-	SetAmazonPush *SetAmazonPush `ddl:"keyword"`
-	SetGooglePush *SetGooglePush `ddl:"keyword"`
-	SetAzurePush  *SetAzurePush  `ddl:"keyword"`
+type NotificationIntegrationEmailUnset struct {
+	Enabled           *bool `ddl:"keyword" sql:"ENABLED"`
+	AllowedRecipients *bool `ddl:"keyword" sql:"ALLOWED_RECIPIENTS"`
+	DefaultRecipients *bool `ddl:"keyword" sql:"DEFAULT_RECIPIENTS"`
+	DefaultSubject    *bool `ddl:"keyword" sql:"DEFAULT_SUBJECT"`
+	Comment           *bool `ddl:"keyword" sql:"COMMENT"`
 }
 
-type SetAmazonPush struct {
-	AwsSnsTopicArn string `ddl:"parameter,single_quotes" sql:"AWS_SNS_TOPIC_ARN"`
-	AwsSnsRoleArn  string `ddl:"parameter,single_quotes" sql:"AWS_SNS_ROLE_ARN"`
+// AlterWebhookNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-webhooks.
+type AlterWebhookNotificationIntegrationOptions struct {
+	alter                   bool                                 `ddl:"static" sql:"ALTER"`
+	notificationIntegration bool                                 `ddl:"static" sql:"NOTIFICATION INTEGRATION"`
+	IfExists                *bool                                `ddl:"keyword" sql:"IF EXISTS"`
+	name                    AccountObjectIdentifier              `ddl:"identifier"`
+	Set                     *NotificationIntegrationWebhookSet   `ddl:"keyword" sql:"SET"`
+	Unset                   *NotificationIntegrationWebhookUnset `ddl:"list,no_parentheses" sql:"UNSET"`
+	SetTags                 []TagAssociation                     `ddl:"keyword" sql:"SET TAG"`
+	UnsetTags               []ObjectIdentifier                   `ddl:"keyword" sql:"UNSET TAG"`
 }
 
-type SetGooglePush struct {
-	GcpPubsubSubscriptionName string `ddl:"parameter,single_quotes" sql:"GCP_PUBSUB_SUBSCRIPTION_NAME"`
-}
-
-type SetAzurePush struct {
-	AzureStorageQueuePrimaryUri string `ddl:"parameter,single_quotes" sql:"AZURE_STORAGE_QUEUE_PRIMARY_URI"`
-	AzureTenantId               string `ddl:"parameter,single_quotes" sql:"AZURE_TENANT_ID"`
-}
-
-type SetEmailParams struct {
-	AllowedRecipients []NotificationIntegrationAllowedRecipient `ddl:"parameter,parentheses" sql:"ALLOWED_RECIPIENTS"`
-}
-
-type SetWebhookParams struct {
+type NotificationIntegrationWebhookSet struct {
+	Enabled             *bool                   `ddl:"parameter" sql:"ENABLED"`
 	WebhookUrl          *string                 `ddl:"parameter,single_quotes" sql:"WEBHOOK_URL"`
 	WebhookSecret       *SchemaObjectIdentifier `ddl:"identifier,equals" sql:"WEBHOOK_SECRET"`
 	WebhookBodyTemplate *string                 `ddl:"parameter,single_quotes" sql:"WEBHOOK_BODY_TEMPLATE"`
 	WebhookHeaders      []WebhookHeader         `ddl:"parameter,parentheses" sql:"WEBHOOK_HEADERS"`
+	Comment             *string                 `ddl:"parameter,single_quotes" sql:"COMMENT"`
 }
 
-type NotificationIntegrationUnsetEmailParams struct {
-	AllowedRecipients *bool `ddl:"keyword" sql:"ALLOWED_RECIPIENTS"`
-	Comment           *bool `ddl:"keyword" sql:"COMMENT"`
-}
-
-type NotificationIntegrationUnsetWebhookParams struct {
+type NotificationIntegrationWebhookUnset struct {
+	Enabled             *bool `ddl:"keyword" sql:"ENABLED"`
 	WebhookSecret       *bool `ddl:"keyword" sql:"WEBHOOK_SECRET"`
 	WebhookBodyTemplate *bool `ddl:"keyword" sql:"WEBHOOK_BODY_TEMPLATE"`
 	WebhookHeaders      *bool `ddl:"keyword" sql:"WEBHOOK_HEADERS"`
 	Comment             *bool `ddl:"keyword" sql:"COMMENT"`
+}
+
+// AlterInboundAzureStorageQueueNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-queue-inbound-azure.
+type AlterInboundAzureStorageQueueNotificationIntegrationOptions struct {
+	alter                   bool                                                `ddl:"static" sql:"ALTER"`
+	notificationIntegration bool                                                `ddl:"static" sql:"NOTIFICATION INTEGRATION"`
+	IfExists                *bool                                               `ddl:"keyword" sql:"IF EXISTS"`
+	name                    AccountObjectIdentifier                             `ddl:"identifier"`
+	Set                     *NotificationIntegrationInboundAzureStorageQueueSet `ddl:"keyword" sql:"SET"`
+	SetTags                 []TagAssociation                                    `ddl:"keyword" sql:"SET TAG"`
+	UnsetTags               []ObjectIdentifier                                  `ddl:"keyword" sql:"UNSET TAG"`
+}
+
+type NotificationIntegrationInboundAzureStorageQueueSet struct {
+	Enabled       *bool             `ddl:"parameter" sql:"ENABLED"`
+	AzureTenantId *string           `ddl:"parameter,single_quotes" sql:"AZURE_TENANT_ID"`
+	Comment       *StringAllowEmpty `ddl:"parameter" sql:"COMMENT"`
+}
+
+// AlterInboundGcpPubsubNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-queue-inbound-gcp.
+type AlterInboundGcpPubsubNotificationIntegrationOptions struct {
+	alter                   bool                                        `ddl:"static" sql:"ALTER"`
+	notificationIntegration bool                                        `ddl:"static" sql:"NOTIFICATION INTEGRATION"`
+	IfExists                *bool                                       `ddl:"keyword" sql:"IF EXISTS"`
+	name                    AccountObjectIdentifier                     `ddl:"identifier"`
+	Set                     *NotificationIntegrationInboundGcpPubsubSet `ddl:"keyword" sql:"SET"`
+	SetTags                 []TagAssociation                            `ddl:"keyword" sql:"SET TAG"`
+	UnsetTags               []ObjectIdentifier                          `ddl:"keyword" sql:"UNSET TAG"`
+}
+
+type NotificationIntegrationInboundGcpPubsubSet struct {
+	Enabled *bool             `ddl:"parameter" sql:"ENABLED"`
+	Comment *StringAllowEmpty `ddl:"parameter" sql:"COMMENT"`
+}
+
+// AlterInboundMultiQueueNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-multi-queue.
+type AlterInboundMultiQueueNotificationIntegrationOptions struct {
+	alter                   bool                                         `ddl:"static" sql:"ALTER"`
+	notificationIntegration bool                                         `ddl:"static" sql:"NOTIFICATION INTEGRATION"`
+	IfExists                *bool                                        `ddl:"keyword" sql:"IF EXISTS"`
+	name                    AccountObjectIdentifier                      `ddl:"identifier"`
+	Set                     *NotificationIntegrationInboundMultiQueueSet `ddl:"keyword" sql:"SET"`
+	SetTags                 []TagAssociation                             `ddl:"keyword" sql:"SET TAG"`
+	UnsetTags               []ObjectIdentifier                           `ddl:"keyword" sql:"UNSET TAG"`
+}
+
+type NotificationIntegrationInboundMultiQueueSet struct {
+	Active  *string           `ddl:"parameter,single_quotes" sql:"ACTIVE"`
+	Enabled *bool             `ddl:"parameter" sql:"ENABLED"`
+	Comment *StringAllowEmpty `ddl:"parameter" sql:"COMMENT"`
+}
+
+// AlterOutboundAwsSnsNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-queue-outbound-aws.
+type AlterOutboundAwsSnsNotificationIntegrationOptions struct {
+	alter                   bool                                      `ddl:"static" sql:"ALTER"`
+	notificationIntegration bool                                      `ddl:"static" sql:"NOTIFICATION INTEGRATION"`
+	IfExists                *bool                                     `ddl:"keyword" sql:"IF EXISTS"`
+	name                    AccountObjectIdentifier                   `ddl:"identifier"`
+	Set                     *NotificationIntegrationOutboundAwsSnsSet `ddl:"keyword" sql:"SET"`
+	SetTags                 []TagAssociation                          `ddl:"keyword" sql:"SET TAG"`
+	UnsetTags               []ObjectIdentifier                        `ddl:"keyword" sql:"UNSET TAG"`
+}
+
+type NotificationIntegrationOutboundAwsSnsSet struct {
+	Enabled        *bool             `ddl:"parameter" sql:"ENABLED"`
+	AwsSnsTopicArn *string           `ddl:"parameter,single_quotes" sql:"AWS_SNS_TOPIC_ARN"`
+	AwsSnsRoleArn  *string           `ddl:"parameter,single_quotes" sql:"AWS_SNS_ROLE_ARN"`
+	Comment        *StringAllowEmpty `ddl:"parameter" sql:"COMMENT"`
+}
+
+// AlterOutboundAzureEventGridNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-queue-outbound-azure.
+type AlterOutboundAzureEventGridNotificationIntegrationOptions struct {
+	alter                   bool                                              `ddl:"static" sql:"ALTER"`
+	notificationIntegration bool                                              `ddl:"static" sql:"NOTIFICATION INTEGRATION"`
+	IfExists                *bool                                             `ddl:"keyword" sql:"IF EXISTS"`
+	name                    AccountObjectIdentifier                           `ddl:"identifier"`
+	Set                     *NotificationIntegrationOutboundAzureEventGridSet `ddl:"keyword" sql:"SET"`
+	SetTags                 []TagAssociation                                  `ddl:"keyword" sql:"SET TAG"`
+	UnsetTags               []ObjectIdentifier                                `ddl:"keyword" sql:"UNSET TAG"`
+}
+
+type NotificationIntegrationOutboundAzureEventGridSet struct {
+	Enabled                     *bool             `ddl:"parameter" sql:"ENABLED"`
+	AzureEventGridTopicEndpoint *string           `ddl:"parameter,single_quotes" sql:"AZURE_EVENT_GRID_TOPIC_ENDPOINT"`
+	AzureTenantId               *string           `ddl:"parameter,single_quotes" sql:"AZURE_TENANT_ID"`
+	Comment                     *StringAllowEmpty `ddl:"parameter" sql:"COMMENT"`
+}
+
+// AlterOutboundGcpPubsubNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-queue-outbound-gcp.
+type AlterOutboundGcpPubsubNotificationIntegrationOptions struct {
+	alter                   bool                                         `ddl:"static" sql:"ALTER"`
+	notificationIntegration bool                                         `ddl:"static" sql:"NOTIFICATION INTEGRATION"`
+	IfExists                *bool                                        `ddl:"keyword" sql:"IF EXISTS"`
+	name                    AccountObjectIdentifier                      `ddl:"identifier"`
+	Set                     *NotificationIntegrationOutboundGcpPubsubSet `ddl:"keyword" sql:"SET"`
+	SetTags                 []TagAssociation                             `ddl:"keyword" sql:"SET TAG"`
+	UnsetTags               []ObjectIdentifier                           `ddl:"keyword" sql:"UNSET TAG"`
+}
+
+type NotificationIntegrationOutboundGcpPubsubSet struct {
+	Enabled            *bool             `ddl:"parameter" sql:"ENABLED"`
+	GcpPubsubTopicName *string           `ddl:"parameter,single_quotes" sql:"GCP_PUBSUB_TOPIC_NAME"`
+	Comment            *StringAllowEmpty `ddl:"parameter" sql:"COMMENT"`
 }
 
 // DropNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/drop-integration.
@@ -286,17 +398,17 @@ func (v *NotificationIntegration) ID() AccountObjectIdentifier {
 }
 
 func (v *NotificationIntegration) ObjectType() ObjectType {
-	return ObjectTypeIntegration
+	return ObjectTypeNotificationIntegration
 }
 
-// DescribeNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/desc-integration.
+// DescribeNotificationIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/desc-notification-integration.
 type DescribeNotificationIntegrationOptions struct {
 	describe                bool                    `ddl:"static" sql:"DESCRIBE"`
 	notificationIntegration bool                    `ddl:"static" sql:"NOTIFICATION INTEGRATION"`
 	name                    AccountObjectIdentifier `ddl:"identifier"`
 }
 
-type descNotificationIntegrationsDbRow struct {
+type notificationIntegrationDescRow struct {
 	Property        string `db:"property"`
 	PropertyType    string `db:"property_type"`
 	PropertyValue   string `db:"property_value"`
@@ -304,8 +416,122 @@ type descNotificationIntegrationsDbRow struct {
 }
 
 type NotificationIntegrationProperty struct {
-	Name    string
-	Type    string
-	Value   string
-	Default string
+	Property        string
+	PropertyType    string
+	PropertyValue   string
+	PropertyDefault string
+}
+
+type NotificationIntegrationDetails struct {
+	Id                          AccountObjectIdentifier
+	Enabled                     bool
+	Direction                   NotificationIntegrationDirection
+	NotificationProvider        NotificationIntegrationNotificationProvider
+	Comment                     string
+	AllowedRecipients           []string
+	DefaultRecipients           []string
+	DefaultSubject              string
+	WebhookUrl                  string
+	WebhookSecret               *SchemaObjectIdentifier
+	WebhookBodyTemplate         string
+	WebhookHeaders              []NotificationIntegrationWebhookHeaderDetails
+	AzureStorageQueuePrimaryUri string
+	UsePrivatelinkEndpoint      bool
+	GcpPubsubSubscriptionName   string
+	GcpPubsubTopicName          string
+	AwsSnsTopicArn              string
+	AwsSnsRoleArn               string
+	AzureEventGridTopicEndpoint string
+	Queues                      []NotificationIntegrationQueueDetails
+	Active                      string
+	AwsSnsIamUserArn            string
+	AwsSnsExternalId            string
+	AzureConsentUrl             string
+	AzureMultiTenantAppName     string
+	GcpPubsubServiceAccount     string
+}
+
+type NotificationIntegrationEmailDetails struct {
+	Id                AccountObjectIdentifier
+	Enabled           bool
+	Direction         NotificationIntegrationDirection
+	Comment           string
+	AllowedRecipients []string
+	DefaultRecipients []string
+	DefaultSubject    string
+}
+
+type NotificationIntegrationWebhookDetails struct {
+	Id                  AccountObjectIdentifier
+	Enabled             bool
+	Direction           NotificationIntegrationDirection
+	Comment             string
+	WebhookUrl          string
+	WebhookSecret       *SchemaObjectIdentifier
+	WebhookBodyTemplate string
+	WebhookHeaders      []NotificationIntegrationWebhookWebhookHeaderDetails
+}
+
+type NotificationIntegrationInboundAzureStorageQueueDetails struct {
+	Id                          AccountObjectIdentifier
+	Enabled                     bool
+	Direction                   NotificationIntegrationDirection
+	NotificationProvider        NotificationIntegrationNotificationProvider
+	Comment                     string
+	AzureStorageQueuePrimaryUri string
+	UsePrivatelinkEndpoint      bool
+	AzureConsentUrl             string
+	AzureMultiTenantAppName     string
+}
+
+type NotificationIntegrationInboundGcpPubsubDetails struct {
+	Id                        AccountObjectIdentifier
+	Enabled                   bool
+	Direction                 NotificationIntegrationDirection
+	NotificationProvider      NotificationIntegrationNotificationProvider
+	Comment                   string
+	GcpPubsubSubscriptionName string
+	GcpPubsubServiceAccount   string
+}
+
+type NotificationIntegrationInboundMultiQueueDetails struct {
+	Id        AccountObjectIdentifier
+	Enabled   bool
+	Direction NotificationIntegrationDirection
+	Comment   string
+	Queues    []NotificationIntegrationInboundMultiQueueQueueDetails
+	Active    string
+}
+
+type NotificationIntegrationOutboundAwsSnsDetails struct {
+	Id                   AccountObjectIdentifier
+	Enabled              bool
+	Direction            NotificationIntegrationDirection
+	NotificationProvider NotificationIntegrationNotificationProvider
+	Comment              string
+	AwsSnsTopicArn       string
+	AwsSnsRoleArn        string
+	AwsSnsIamUserArn     string
+	AwsSnsExternalId     string
+}
+
+type NotificationIntegrationOutboundAzureEventGridDetails struct {
+	Id                          AccountObjectIdentifier
+	Enabled                     bool
+	Direction                   NotificationIntegrationDirection
+	NotificationProvider        NotificationIntegrationNotificationProvider
+	Comment                     string
+	AzureEventGridTopicEndpoint string
+	AzureConsentUrl             string
+	AzureMultiTenantAppName     string
+}
+
+type NotificationIntegrationOutboundGcpPubsubDetails struct {
+	Id                      AccountObjectIdentifier
+	Enabled                 bool
+	Direction               NotificationIntegrationDirection
+	NotificationProvider    NotificationIntegrationNotificationProvider
+	Comment                 string
+	GcpPubsubTopicName      string
+	GcpPubsubServiceAccount string
 }

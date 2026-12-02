@@ -66,26 +66,24 @@ var (
 	notificationIntegrationTypeMultiQueue                      = ssot.Attribute{Name: "type_multi_queue", SqlOnly: true, CreateSql: ssot.StaticSQL("notificationType", "TYPE = MULTI_QUEUE")}
 )
 
-// NotificationIntegrationInboundMultiQueue documentation gaps:
-//   - ALTER requires ACTIVE in every SET that changes the integration, but not in SET TAG. The SDK cannot require an
-//     attribute of a SET, so a SET without ACTIVE is rejected by Snowflake only.
-//   - ALTER has no UNSET, and no rename.
-//   - QUEUES and DIRECTION cannot be changed after creation.
-//   - The DESCRIBE properties are not documented, only that the QUEUES row has the values to grant access on Google
-//     Cloud and Azure.
-//   - The SHOW type string of this variant is not documented.
-//   - The queue has a NAME, a provider, and the provider fields, but how DESCRIBE shows them is unknown.
+// NotificationIntegrationInboundMultiQueue:
+//   - ALTER SET without ACTIVE is rejected (394234), also for ENABLED and COMMENT alone.
+//   - ALTER UNSET COMMENT and UNSET ENABLED succeed and do not change the value, although the page has no UNSET.
+//   - DESCRIBE returns QUEUES as a list of maps in an order that is not the one of CREATE. An Azure queue also has AZURE_TENANT_ID, USE_PRIVATELINK_ENDPOINT, AZURE_CONSENT_URL, and AZURE_MULTI_TENANT_APP_NAME.
 var NotificationIntegrationInboundMultiQueue = ssot.Object{
 	Name:       "NotificationIntegrationInboundMultiQueue",
 	NamePlural: "NotificationIntegrations",
 	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration},
 	IdType:     "AccountObjectIdentifier",
+	Generators: []ssot.GeneratorOption{
+		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails(ssot.SdkDescribeDetailsNestedField(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues)))),
+	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
 		NotificationIntegrationInboundMultiQueueAttrs.Direction,
 		NotificationIntegrationInboundMultiQueueAttrs.Queues,
 		NotificationIntegrationInboundMultiQueueAttrs.Active,
-		NotificationIntegrationAttrs.Comment,
+		notificationIntegrationQueueComment,
 	},
 	Create: ssot.CreateSpec{
 		Doc: "https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-multi-queue",
@@ -95,16 +93,20 @@ var NotificationIntegrationInboundMultiQueue = ssot.Object{
 			&NotificationIntegrationInboundMultiQueueAttrs.Direction,
 			&NotificationIntegrationInboundMultiQueueAttrs.Queues,
 			&NotificationIntegrationInboundMultiQueueAttrs.Active,
-			&NotificationIntegrationAttrs.Comment,
+			&notificationIntegrationQueueComment,
 		},
 	},
+	// TODO [next PRs]: support an ALTER attribute that every SET has to send (ACTIVE here), instead of the hand-written
+	// additional validation of the SET struct and the resource sending the current value on every update.
+	// TODO(SNOW-4663124): drop both once Snowflake accepts a SET without ACTIVE.
 	Alter: ssot.AlterSpec{
-		Doc: "https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-multi-queue",
+		Doc:                      "https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-multi-queue",
+		SetAdditionalValidations: true,
 		Clauses: []ssot.AlterClause{
 			ssot.AlterSet(
 				&NotificationIntegrationInboundMultiQueueAttrs.Active,
 				&NotificationIntegrationAttrs.Enabled,
-				&NotificationIntegrationAttrs.Comment,
+				&notificationIntegrationQueueComment,
 			),
 			ssot.AlterSetTags(),
 			ssot.AlterUnsetTags(),
@@ -116,7 +118,7 @@ var NotificationIntegrationInboundMultiQueue = ssot.Object{
 			&NotificationIntegrationAttrs.Id,
 			&NotificationIntegrationAttrs.Enabled,
 			&NotificationIntegrationInboundMultiQueueAttrs.Direction,
-			&NotificationIntegrationAttrs.Comment,
+			&notificationIntegrationQueueComment,
 			&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues,
 			&NotificationIntegrationInboundMultiQueueAttrs.Active,
 		},

@@ -109,6 +109,18 @@ role = "<your role on the Azure account>"
 host="<host of your Azure account, e.g. organisation-azure_account_name.snowflakecomputing.com>"
 ```
 
+Some tests also require a Google Cloud account profile `[gcp_test_account]`. This is only used in non-prod environments for tests of the objects that Snowflake supports only on Google Cloud (e.g. outbound Google Cloud Pub/Sub notification integrations). The SDK integration tests that need it are skipped when the profile is missing:
+
+```toml
+[gcp_test_account]
+account_name = "<your Google Cloud account name>"
+organization_name = "<organization in which your Google Cloud account is located>"
+user = "<your user on the Google Cloud account>"
+password = "<your password on the Google Cloud account>"
+role = "<your role on the Google Cloud account>"
+host="<host of your Google Cloud account, e.g. organisation-gcp_account_name.snowflakecomputing.com>"
+```
+
 Some tests also require a Snowflake defaults account profile `[snowflake_defaults_test_account]`. This is only used in non-prod environments for tests that check for Snowflake default behavior (e.g. having the built-in account authentication policy on account when no user-defined policy is attached):
 
 ```toml

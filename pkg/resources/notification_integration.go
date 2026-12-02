@@ -310,8 +310,8 @@ func ReadNotificationIntegration(ctx context.Context, d *schema.ResourceData, me
 		return diag.FromErr(fmt.Errorf("could not describe notification integration: %w", err))
 	}
 	for _, property := range integrationProperties {
-		name := property.Name
-		value := property.Value
+		name := property.Property
+		value := property.PropertyValue
 		switch name {
 		case "ENABLED":
 			// We set this using the SHOW INTEGRATION call so let's ignore it here
@@ -385,39 +385,68 @@ func UpdateNotificationIntegration(ctx context.Context, d *schema.ResourceData, 
 
 	id := helpers.DecodeSnowflakeIDLegacy(d.Id()).(sdk.AccountObjectIdentifier)
 
-	var runSetStatement bool
-	setRequest := sdk.NewNotificationIntegrationSetRequest()
-	if d.HasChange("comment") {
-		runSetStatement = true
-		setRequest.WithComment(d.Get("comment").(string))
-	}
+	commentChanged := d.HasChange("comment")
+	enabledChanged := d.HasChange("enabled")
 
-	if d.HasChange("enabled") {
-		runSetStatement = true
-		setRequest.WithEnabled(d.Get("enabled").(bool))
-	}
-
+	var err error
 	notificationProvider := strings.ToUpper(d.Get("notification_provider").(string))
 	switch notificationProvider {
 	case "AWS_SNS":
+		setRequest := sdk.NewNotificationIntegrationOutboundAwsSnsSetRequest()
+		runSetStatement := commentChanged || enabledChanged
+		if commentChanged {
+			setRequest.WithComment(sdk.StringAllowEmpty{Value: d.Get("comment").(string)})
+		}
+		if enabledChanged {
+			setRequest.WithEnabled(d.Get("enabled").(bool))
+		}
 		if d.HasChange("aws_sns_topic_arn") || d.HasChange("aws_sns_role_arn") {
 			runSetStatement = true
-			setAmazonPush := sdk.NewSetAmazonPushRequest(d.Get("aws_sns_topic_arn").(string), d.Get("aws_sns_role_arn").(string))
-			setRequest.WithSetPushParams(*sdk.NewSetPushParamsRequest().WithSetAmazonPush(*setAmazonPush))
+			setRequest.WithAwsSnsTopicArn(d.Get("aws_sns_topic_arn").(string)).WithAwsSnsRoleArn(d.Get("aws_sns_role_arn").(string))
+		}
+		if runSetStatement {
+			err = client.NotificationIntegrations.AlterOutboundAwsSns(ctx, sdk.NewAlterOutboundAwsSnsNotificationIntegrationRequest(id).WithSet(*setRequest))
 		}
 	case "GCP_PUBSUB":
 		log.Printf("[WARN] all GCP_PUBSUB properties should recreate the resource")
+		if commentChanged || enabledChanged {
+			if _, isOutbound := d.GetOk("gcp_pubsub_topic_name"); isOutbound {
+				setRequest := sdk.NewNotificationIntegrationOutboundGcpPubsubSetRequest()
+				if commentChanged {
+					setRequest.WithComment(sdk.StringAllowEmpty{Value: d.Get("comment").(string)})
+				}
+				if enabledChanged {
+					setRequest.WithEnabled(d.Get("enabled").(bool))
+				}
+				err = client.NotificationIntegrations.AlterOutboundGcpPubsub(ctx, sdk.NewAlterOutboundGcpPubsubNotificationIntegrationRequest(id).WithSet(*setRequest))
+			} else {
+				setRequest := sdk.NewNotificationIntegrationInboundGcpPubsubSetRequest()
+				if commentChanged {
+					setRequest.WithComment(sdk.StringAllowEmpty{Value: d.Get("comment").(string)})
+				}
+				if enabledChanged {
+					setRequest.WithEnabled(d.Get("enabled").(bool))
+				}
+				err = client.NotificationIntegrations.AlterInboundGcpPubsub(ctx, sdk.NewAlterInboundGcpPubsubNotificationIntegrationRequest(id).WithSet(*setRequest))
+			}
+		}
 	case "AZURE_STORAGE_QUEUE":
 		log.Printf("[WARN] all AZURE_STORAGE_QUEUE properties should recreate the resource")
+		if commentChanged || enabledChanged {
+			setRequest := sdk.NewNotificationIntegrationInboundAzureStorageQueueSetRequest()
+			if commentChanged {
+				setRequest.WithComment(sdk.StringAllowEmpty{Value: d.Get("comment").(string)})
+			}
+			if enabledChanged {
+				setRequest.WithEnabled(d.Get("enabled").(bool))
+			}
+			err = client.NotificationIntegrations.AlterInboundAzureStorageQueue(ctx, sdk.NewAlterInboundAzureStorageQueueNotificationIntegrationRequest(id).WithSet(*setRequest))
+		}
 	default:
 		return diag.FromErr(fmt.Errorf("unexpected provider %v", notificationProvider))
 	}
-
-	if runSetStatement {
-		err := client.NotificationIntegrations.Alter(ctx, sdk.NewAlterNotificationIntegrationRequest(id).WithSet(*setRequest))
-		if err != nil {
-			return diag.FromErr(fmt.Errorf("error updating notification integration: %w", err))
-		}
+	if err != nil {
+		return diag.FromErr(fmt.Errorf("error updating notification integration: %w", err))
 	}
 
 	return ReadNotificationIntegration(ctx, d, meta)

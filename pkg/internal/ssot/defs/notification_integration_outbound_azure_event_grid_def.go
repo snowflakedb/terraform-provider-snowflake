@@ -24,21 +24,24 @@ var NotificationIntegrationOutboundAzureEventGridAttrs = struct {
 	},
 }
 
-// NotificationIntegrationOutboundAzureEventGrid documentation gaps:
+// NotificationIntegrationOutboundAzureEventGrid:
 //   - The CREATE syntax block has a semicolon before COMMENT.
-//   - The feature is limited to Snowflake accounts hosted on Azure.
+//   - DESCRIBE has AZURE_CONSENT_URL and AZURE_MULTI_TENANT_APP_NAME, and does not return AZURE_TENANT_ID.
 var NotificationIntegrationOutboundAzureEventGrid = ssot.Object{
 	Name:       "NotificationIntegrationOutboundAzureEventGrid",
 	NamePlural: "NotificationIntegrations",
 	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration},
 	IdType:     "AccountObjectIdentifier",
+	Generators: []ssot.GeneratorOption{
+		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
+	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
 		NotificationIntegrationOutboundAzureEventGridAttrs.NotificationProvider,
 		NotificationIntegrationOutboundAzureEventGridAttrs.Direction,
 		NotificationIntegrationOutboundAzureEventGridAttrs.AzureEventGridTopicEndpoint,
 		NotificationIntegrationOutboundAzureEventGridAttrs.AzureTenantId,
-		NotificationIntegrationAttrs.Comment,
+		notificationIntegrationQueueComment,
 	},
 	Create: ssot.CreateSpec{
 		Doc: "https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-outbound-azure",
@@ -49,7 +52,7 @@ var NotificationIntegrationOutboundAzureEventGrid = ssot.Object{
 			&NotificationIntegrationOutboundAzureEventGridAttrs.NotificationProvider,
 			&NotificationIntegrationOutboundAzureEventGridAttrs.AzureEventGridTopicEndpoint,
 			&NotificationIntegrationOutboundAzureEventGridAttrs.AzureTenantId,
-			&NotificationIntegrationAttrs.Comment,
+			&notificationIntegrationQueueComment,
 		},
 	},
 	Alter: ssot.AlterSpec{
@@ -59,10 +62,7 @@ var NotificationIntegrationOutboundAzureEventGrid = ssot.Object{
 				&NotificationIntegrationAttrs.Enabled,
 				&NotificationIntegrationOutboundAzureEventGridAttrs.AzureEventGridTopicEndpoint,
 				&NotificationIntegrationOutboundAzureEventGridAttrs.AzureTenantId,
-				&NotificationIntegrationAttrs.Comment,
-			),
-			ssot.AlterUnset(
-				&NotificationIntegrationAttrs.Comment,
+				&notificationIntegrationQueueComment,
 			),
 			ssot.AlterSetTags(),
 			ssot.AlterUnsetTags(),
@@ -75,9 +75,10 @@ var NotificationIntegrationOutboundAzureEventGrid = ssot.Object{
 			&NotificationIntegrationAttrs.Enabled,
 			&NotificationIntegrationOutboundAzureEventGridAttrs.Direction,
 			&NotificationIntegrationOutboundAzureEventGridAttrs.NotificationProvider,
-			&NotificationIntegrationAttrs.Comment,
+			&notificationIntegrationQueueComment,
 			&NotificationIntegrationOutboundAzureEventGridAttrs.AzureEventGridTopicEndpoint,
-			&NotificationIntegrationOutboundAzureEventGridAttrs.AzureTenantId,
+			&NotificationIntegrationAttrs.AzureConsentUrl,
+			&NotificationIntegrationAttrs.AzureMultiTenantAppName,
 		},
 	},
 }

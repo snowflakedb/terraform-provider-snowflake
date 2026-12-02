@@ -11,7 +11,14 @@ var (
 	_ optionsProvider[CreateOutboundAwsSnsNotificationIntegrationOptions]           = new(CreateOutboundAwsSnsNotificationIntegrationRequest)
 	_ optionsProvider[CreateOutboundAzureEventGridNotificationIntegrationOptions]   = new(CreateOutboundAzureEventGridNotificationIntegrationRequest)
 	_ optionsProvider[CreateOutboundGcpPubsubNotificationIntegrationOptions]        = new(CreateOutboundGcpPubsubNotificationIntegrationRequest)
-	_ optionsProvider[AlterNotificationIntegrationOptions]                          = new(AlterNotificationIntegrationRequest)
+	_ optionsProvider[AlterEmailNotificationIntegrationOptions]                     = new(AlterEmailNotificationIntegrationRequest)
+	_ optionsProvider[AlterWebhookNotificationIntegrationOptions]                   = new(AlterWebhookNotificationIntegrationRequest)
+	_ optionsProvider[AlterInboundAzureStorageQueueNotificationIntegrationOptions]  = new(AlterInboundAzureStorageQueueNotificationIntegrationRequest)
+	_ optionsProvider[AlterInboundGcpPubsubNotificationIntegrationOptions]          = new(AlterInboundGcpPubsubNotificationIntegrationRequest)
+	_ optionsProvider[AlterInboundMultiQueueNotificationIntegrationOptions]         = new(AlterInboundMultiQueueNotificationIntegrationRequest)
+	_ optionsProvider[AlterOutboundAwsSnsNotificationIntegrationOptions]            = new(AlterOutboundAwsSnsNotificationIntegrationRequest)
+	_ optionsProvider[AlterOutboundAzureEventGridNotificationIntegrationOptions]    = new(AlterOutboundAzureEventGridNotificationIntegrationRequest)
+	_ optionsProvider[AlterOutboundGcpPubsubNotificationIntegrationOptions]         = new(AlterOutboundGcpPubsubNotificationIntegrationRequest)
 	_ optionsProvider[DropNotificationIntegrationOptions]                           = new(DropNotificationIntegrationRequest)
 	_ optionsProvider[ShowNotificationIntegrationOptions]                           = new(ShowNotificationIntegrationRequest)
 	_ optionsProvider[DescribeNotificationIntegrationOptions]                       = new(DescribeNotificationIntegrationRequest)
@@ -128,65 +135,140 @@ type CreateOutboundGcpPubsubNotificationIntegrationRequest struct {
 	Comment            *string
 }
 
-type AlterNotificationIntegrationRequest struct {
-	IfExists           *bool
-	name               AccountObjectIdentifier // required
-	Set                *NotificationIntegrationSetRequest
-	UnsetEmailParams   *NotificationIntegrationUnsetEmailParamsRequest
-	UnsetWebhookParams *NotificationIntegrationUnsetWebhookParamsRequest
-	SetTags            []TagAssociation
-	UnsetTags          []ObjectIdentifier
+type AlterEmailNotificationIntegrationRequest struct {
+	IfExists  *bool
+	name      AccountObjectIdentifier // required
+	Set       *NotificationIntegrationEmailSetRequest
+	Unset     *NotificationIntegrationEmailUnsetRequest
+	SetTags   []TagAssociation
+	UnsetTags []ObjectIdentifier
 }
 
-type NotificationIntegrationSetRequest struct {
-	Enabled          *bool
-	SetPushParams    *SetPushParamsRequest
-	SetEmailParams   *SetEmailParamsRequest
-	SetWebhookParams *SetWebhookParamsRequest
-	Comment          *string
+type NotificationIntegrationEmailSetRequest struct {
+	Enabled           *bool
+	AllowedRecipients []StringListItemWrapper
+	DefaultRecipients []StringListItemWrapper
+	DefaultSubject    *string
+	Comment           *string
 }
 
-type SetPushParamsRequest struct {
-	SetAmazonPush *SetAmazonPushRequest
-	SetGooglePush *SetGooglePushRequest
-	SetAzurePush  *SetAzurePushRequest
+type NotificationIntegrationEmailUnsetRequest struct {
+	Enabled           *bool
+	AllowedRecipients *bool
+	DefaultRecipients *bool
+	DefaultSubject    *bool
+	Comment           *bool
 }
 
-type SetAmazonPushRequest struct {
-	AwsSnsTopicArn string // required
-	AwsSnsRoleArn  string // required
+type AlterWebhookNotificationIntegrationRequest struct {
+	IfExists  *bool
+	name      AccountObjectIdentifier // required
+	Set       *NotificationIntegrationWebhookSetRequest
+	Unset     *NotificationIntegrationWebhookUnsetRequest
+	SetTags   []TagAssociation
+	UnsetTags []ObjectIdentifier
 }
 
-type SetGooglePushRequest struct {
-	GcpPubsubSubscriptionName string // required
-}
-
-type SetAzurePushRequest struct {
-	AzureStorageQueuePrimaryUri string // required
-	AzureTenantId               string // required
-}
-
-type SetEmailParamsRequest struct {
-	AllowedRecipients []NotificationIntegrationAllowedRecipient // required
-}
-
-type SetWebhookParamsRequest struct {
+type NotificationIntegrationWebhookSetRequest struct {
+	Enabled             *bool
 	WebhookUrl          *string
 	WebhookSecret       *SchemaObjectIdentifier
 	WebhookBodyTemplate *string
 	WebhookHeaders      []WebhookHeaderRequest
+	Comment             *string
 }
 
-type NotificationIntegrationUnsetEmailParamsRequest struct {
-	AllowedRecipients *bool
-	Comment           *bool
-}
-
-type NotificationIntegrationUnsetWebhookParamsRequest struct {
+type NotificationIntegrationWebhookUnsetRequest struct {
+	Enabled             *bool
 	WebhookSecret       *bool
 	WebhookBodyTemplate *bool
 	WebhookHeaders      *bool
 	Comment             *bool
+}
+
+type AlterInboundAzureStorageQueueNotificationIntegrationRequest struct {
+	IfExists  *bool
+	name      AccountObjectIdentifier // required
+	Set       *NotificationIntegrationInboundAzureStorageQueueSetRequest
+	SetTags   []TagAssociation
+	UnsetTags []ObjectIdentifier
+}
+
+type NotificationIntegrationInboundAzureStorageQueueSetRequest struct {
+	Enabled       *bool
+	AzureTenantId *string
+	Comment       *StringAllowEmpty
+}
+
+type AlterInboundGcpPubsubNotificationIntegrationRequest struct {
+	IfExists  *bool
+	name      AccountObjectIdentifier // required
+	Set       *NotificationIntegrationInboundGcpPubsubSetRequest
+	SetTags   []TagAssociation
+	UnsetTags []ObjectIdentifier
+}
+
+type NotificationIntegrationInboundGcpPubsubSetRequest struct {
+	Enabled *bool
+	Comment *StringAllowEmpty
+}
+
+type AlterInboundMultiQueueNotificationIntegrationRequest struct {
+	IfExists  *bool
+	name      AccountObjectIdentifier // required
+	Set       *NotificationIntegrationInboundMultiQueueSetRequest
+	SetTags   []TagAssociation
+	UnsetTags []ObjectIdentifier
+}
+
+type NotificationIntegrationInboundMultiQueueSetRequest struct {
+	Active  *string
+	Enabled *bool
+	Comment *StringAllowEmpty
+}
+
+type AlterOutboundAwsSnsNotificationIntegrationRequest struct {
+	IfExists  *bool
+	name      AccountObjectIdentifier // required
+	Set       *NotificationIntegrationOutboundAwsSnsSetRequest
+	SetTags   []TagAssociation
+	UnsetTags []ObjectIdentifier
+}
+
+type NotificationIntegrationOutboundAwsSnsSetRequest struct {
+	Enabled        *bool
+	AwsSnsTopicArn *string
+	AwsSnsRoleArn  *string
+	Comment        *StringAllowEmpty
+}
+
+type AlterOutboundAzureEventGridNotificationIntegrationRequest struct {
+	IfExists  *bool
+	name      AccountObjectIdentifier // required
+	Set       *NotificationIntegrationOutboundAzureEventGridSetRequest
+	SetTags   []TagAssociation
+	UnsetTags []ObjectIdentifier
+}
+
+type NotificationIntegrationOutboundAzureEventGridSetRequest struct {
+	Enabled                     *bool
+	AzureEventGridTopicEndpoint *string
+	AzureTenantId               *string
+	Comment                     *StringAllowEmpty
+}
+
+type AlterOutboundGcpPubsubNotificationIntegrationRequest struct {
+	IfExists  *bool
+	name      AccountObjectIdentifier // required
+	Set       *NotificationIntegrationOutboundGcpPubsubSetRequest
+	SetTags   []TagAssociation
+	UnsetTags []ObjectIdentifier
+}
+
+type NotificationIntegrationOutboundGcpPubsubSetRequest struct {
+	Enabled            *bool
+	GcpPubsubTopicName *string
+	Comment            *StringAllowEmpty
 }
 
 type DropNotificationIntegrationRequest struct {

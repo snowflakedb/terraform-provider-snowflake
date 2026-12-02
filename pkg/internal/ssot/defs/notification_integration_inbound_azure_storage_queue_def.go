@@ -20,7 +20,6 @@ var NotificationIntegrationInboundAzureStorageQueueAttrs = struct {
 		Name:        "azure_tenant_id",
 		Type:        ssot.AttrString,
 		Required:    true,
-		ForceNew:    true,
 		Description: "Specifies the ID of the Azure Active Directory tenant that Snowflake uses to generate the consent URL for the Event Grid subscription.",
 	},
 	UsePrivatelinkEndpoint: ssot.Attribute{
@@ -31,23 +30,25 @@ var NotificationIntegrationInboundAzureStorageQueueAttrs = struct {
 	},
 }
 
-// NotificationIntegrationInboundAzureStorageQueue documentation gaps:
-//   - The page title and the intro say Azure Event Grid, the syntax says AZURE_STORAGE_QUEUE.
-//   - ALTER cannot change the queue URI and the tenant ID, so both are ForceNew.
-//   - There is no ALTER UNSET ENABLED, so ENABLED is only set.
-//   - The DESCRIBE properties, and whether USE_PRIVATELINK_ENDPOINT is among them, are not documented.
+// NotificationIntegrationInboundAzureStorageQueue:
+//   - ALTER SET AZURE_TENANT_ID is accepted and not documented. SET AZURE_STORAGE_QUEUE_PRIMARY_URI and USE_PRIVATELINK_ENDPOINT are rejected (001420).
+//   - USE_PRIVATELINK_ENDPOINT = TRUE fails on the default account (0A000) and on the Azure account (000005, privatelink not provisioned).
+//   - ALTER UNSET ENABLED and UNSET COMMENT succeed and do not change the value.
 var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
 	Name:       "NotificationIntegrationInboundAzureStorageQueue",
 	NamePlural: "NotificationIntegrations",
 	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration},
 	IdType:     "AccountObjectIdentifier",
+	Generators: []ssot.GeneratorOption{
+		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
+	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
 		NotificationIntegrationInboundAzureStorageQueueAttrs.NotificationProvider,
 		NotificationIntegrationInboundAzureStorageQueueAttrs.AzureStorageQueuePrimaryUri,
 		NotificationIntegrationInboundAzureStorageQueueAttrs.AzureTenantId,
 		NotificationIntegrationInboundAzureStorageQueueAttrs.UsePrivatelinkEndpoint,
-		NotificationIntegrationAttrs.Comment,
+		notificationIntegrationQueueComment,
 	},
 	Create: ssot.CreateSpec{
 		Doc: "https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-inbound-azure",
@@ -58,7 +59,7 @@ var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
 			&NotificationIntegrationInboundAzureStorageQueueAttrs.AzureStorageQueuePrimaryUri,
 			&NotificationIntegrationInboundAzureStorageQueueAttrs.AzureTenantId,
 			&NotificationIntegrationInboundAzureStorageQueueAttrs.UsePrivatelinkEndpoint,
-			&NotificationIntegrationAttrs.Comment,
+			&notificationIntegrationQueueComment,
 		},
 	},
 	Alter: ssot.AlterSpec{
@@ -66,10 +67,8 @@ var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
 		Clauses: []ssot.AlterClause{
 			ssot.AlterSet(
 				&NotificationIntegrationAttrs.Enabled,
-				&NotificationIntegrationAttrs.Comment,
-			),
-			ssot.AlterUnset(
-				&NotificationIntegrationAttrs.Comment,
+				&NotificationIntegrationInboundAzureStorageQueueAttrs.AzureTenantId,
+				&notificationIntegrationQueueComment,
 			),
 			ssot.AlterSetTags(),
 			ssot.AlterUnsetTags(),
@@ -82,10 +81,11 @@ var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
 			&NotificationIntegrationAttrs.Enabled,
 			&NotificationIntegrationAttrs.Direction,
 			&NotificationIntegrationInboundAzureStorageQueueAttrs.NotificationProvider,
-			&NotificationIntegrationAttrs.Comment,
+			&notificationIntegrationQueueComment,
 			&NotificationIntegrationInboundAzureStorageQueueAttrs.AzureStorageQueuePrimaryUri,
-			&NotificationIntegrationInboundAzureStorageQueueAttrs.AzureTenantId,
 			&NotificationIntegrationInboundAzureStorageQueueAttrs.UsePrivatelinkEndpoint,
+			&NotificationIntegrationAttrs.AzureConsentUrl,
+			&NotificationIntegrationAttrs.AzureMultiTenantAppName,
 		},
 	},
 }

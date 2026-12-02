@@ -24,22 +24,23 @@ var NotificationIntegrationOutboundAwsSnsAttrs = struct {
 	},
 }
 
-// NotificationIntegrationOutboundAwsSns documentation gaps:
-//   - The ALTER syntax block lists AWS_SNS_TOPIC_ARN and AWS_SNS_ROLE_ARN without brackets, which may mean that both
-//     have to be in every SET. They are optional here, and a probe has to confirm it.
-//   - The feature is limited to Snowflake accounts hosted on AWS.
+// NotificationIntegrationOutboundAwsSns:
+//   - The ALTER syntax shows AWS_SNS_TOPIC_ARN and AWS_SNS_ROLE_ARN as required, but Snowflake accepts each alone.
 var NotificationIntegrationOutboundAwsSns = ssot.Object{
 	Name:       "NotificationIntegrationOutboundAwsSns",
 	NamePlural: "NotificationIntegrations",
 	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration},
 	IdType:     "AccountObjectIdentifier",
+	Generators: []ssot.GeneratorOption{
+		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
+	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
 		NotificationIntegrationOutboundAwsSnsAttrs.NotificationProvider,
 		NotificationIntegrationOutboundAwsSnsAttrs.Direction,
 		NotificationIntegrationOutboundAwsSnsAttrs.AwsSnsTopicArn,
 		NotificationIntegrationOutboundAwsSnsAttrs.AwsSnsRoleArn,
-		NotificationIntegrationAttrs.Comment,
+		notificationIntegrationQueueComment,
 	},
 	Create: ssot.CreateSpec{
 		Doc: "https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-outbound-aws",
@@ -50,7 +51,7 @@ var NotificationIntegrationOutboundAwsSns = ssot.Object{
 			&NotificationIntegrationOutboundAwsSnsAttrs.NotificationProvider,
 			&NotificationIntegrationOutboundAwsSnsAttrs.AwsSnsTopicArn,
 			&NotificationIntegrationOutboundAwsSnsAttrs.AwsSnsRoleArn,
-			&NotificationIntegrationAttrs.Comment,
+			&notificationIntegrationQueueComment,
 		},
 	},
 	Alter: ssot.AlterSpec{
@@ -60,10 +61,7 @@ var NotificationIntegrationOutboundAwsSns = ssot.Object{
 				&NotificationIntegrationAttrs.Enabled,
 				&NotificationIntegrationOutboundAwsSnsAttrs.AwsSnsTopicArn,
 				&NotificationIntegrationOutboundAwsSnsAttrs.AwsSnsRoleArn,
-				&NotificationIntegrationAttrs.Comment,
-			),
-			ssot.AlterUnset(
-				&NotificationIntegrationAttrs.Comment,
+				&notificationIntegrationQueueComment,
 			),
 			ssot.AlterSetTags(),
 			ssot.AlterUnsetTags(),
@@ -76,9 +74,11 @@ var NotificationIntegrationOutboundAwsSns = ssot.Object{
 			&NotificationIntegrationAttrs.Enabled,
 			&NotificationIntegrationOutboundAwsSnsAttrs.Direction,
 			&NotificationIntegrationOutboundAwsSnsAttrs.NotificationProvider,
-			&NotificationIntegrationAttrs.Comment,
+			&notificationIntegrationQueueComment,
 			&NotificationIntegrationOutboundAwsSnsAttrs.AwsSnsTopicArn,
 			&NotificationIntegrationOutboundAwsSnsAttrs.AwsSnsRoleArn,
+			&NotificationIntegrationAttrs.AwsSnsIamUserArn,
+			&NotificationIntegrationAttrs.AwsSnsExternalId,
 		},
 	},
 }

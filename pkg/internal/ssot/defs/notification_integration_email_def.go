@@ -37,12 +37,17 @@ var notificationIntegrationTypeEmail = ssot.Attribute{
 	CreateSql: ssot.StaticSQL("notificationType", "TYPE = EMAIL"),
 }
 
-// NotificationIntegrationEmail has no documentation gaps in its CREATE and ALTER. Its DESCRIBE properties are not documented.
+// NotificationIntegrationEmail:
+//   - SHOW and DESCRIBE report DIRECTION = OUTBOUND.
+//   - DESCRIBE lists ALLOWED_RECIPIENTS and DEFAULT_RECIPIENTS as comma-separated text.
 var NotificationIntegrationEmail = ssot.Object{
 	Name:       "NotificationIntegrationEmail",
 	NamePlural: "NotificationIntegrations",
 	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration},
 	IdType:     "AccountObjectIdentifier",
+	Generators: []ssot.GeneratorOption{
+		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
+	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
 		NotificationIntegrationEmailAttrs.AllowedRecipients,

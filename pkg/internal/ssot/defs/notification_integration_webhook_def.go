@@ -10,6 +10,8 @@ var NotificationIntegrationWebhookAttrs = struct {
 	// DescribeWebhookHeaders is the WEBHOOK_HEADERS property of DESCRIBE. The elements are parsed from the property text of DESCRIBE.
 	DescribeWebhookHeaders ssot.Attribute
 }{
+	// TODO [next PRs]: decide whether webhook_url (a Slack URL contains the token) and the header values (they can hold a
+	// token) are sensitive. webhook_secret is only the name of a secret, so it is not.
 	WebhookUrl: ssot.Attribute{
 		Name:        "webhook_url",
 		Type:        ssot.AttrString,
@@ -20,10 +22,10 @@ var NotificationIntegrationWebhookAttrs = struct {
 		Name:           "webhook_secret",
 		Type:           ssot.AttrIdentifier,
 		IdentifierType: "SchemaObjectIdentifier",
+		OptionalInShow: true,
 		CreateSql:      ssot.IdentifierKeyword("SchemaObjectIdentifier", ssot.Equals()),
 		SetSql:         ssot.IdentifierKeyword("SchemaObjectIdentifier", ssot.Equals()),
 		Description:    "Specifies the secret that replaces the `SNOWFLAKE_WEBHOOK_SECRET` placeholder in the URL, the body template, and the headers.",
-		Sensitive:      true,
 	},
 	WebhookBodyTemplate: ssot.Attribute{
 		Name:        "webhook_body_template",
@@ -54,15 +56,19 @@ var notificationIntegrationTypeWebhook = ssot.Attribute{
 	CreateSql: ssot.StaticSQL("notificationType", "TYPE = WEBHOOK"),
 }
 
-// NotificationIntegrationWebhook documentation gaps:
-//   - ALTER SET WEBHOOK_URL is documented, but UNSET of it is not, and neither is SET TAG, UNSET TAG, or RENAME TO.
-//     SET TAG and UNSET TAG are taken from the other variants.
-//   - The DESCRIBE properties are not documented. Whether headers and the body template are masked is unknown.
+// NotificationIntegrationWebhook:
+//   - The ALTER page does not list SET TAG and UNSET TAG.
+//   - SHOW and DESCRIBE report DIRECTION = OUTBOUND.
+//   - DESCRIBE returns WEBHOOK_HEADERS as a map without escaping, so a value with ", " cannot be told from the next entry.
+//   - DESCRIBE returns WEBHOOK_SECRET as the fully qualified name, with a quoted name kept quoted, and empty when it is not set.
 var NotificationIntegrationWebhook = ssot.Object{
 	Name:       "NotificationIntegrationWebhook",
 	NamePlural: "NotificationIntegrations",
 	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration},
 	IdType:     "AccountObjectIdentifier",
+	Generators: []ssot.GeneratorOption{
+		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails(ssot.SdkDescribeDetailsNestedField(&NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders)))),
+	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
 		NotificationIntegrationWebhookAttrs.WebhookUrl,
