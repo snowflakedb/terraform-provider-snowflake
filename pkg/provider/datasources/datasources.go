@@ -57,6 +57,7 @@ const (
 	Procedures                       datasource = "snowflake_procedures"
 	DataMovementRules                datasource = "snowflake_data_movement_rules"
 	ProjectionPolicies               datasource = "snowflake_projection_policies"
+	Quotas                           datasource = "snowflake_quotas"
 	ReplicationGroups                datasource = "snowflake_replication_groups"
 	ResourceMonitors                 datasource = "snowflake_resource_monitors"
 	RowAccessPolicies                datasource = "snowflake_row_access_policies"
