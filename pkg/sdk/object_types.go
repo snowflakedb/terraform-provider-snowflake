@@ -122,11 +122,12 @@ const (
 	ObjectTypeSecurityIntegration ObjectType = "SECURITY INTEGRATION"
 	// TODO(SNOW-2683939): Remove in the following prs
 	ObjectTypeListingDetails ObjectType = "LISTING DETAILS"
-	// ObjectTypeApiIntegration, ObjectTypeCatalogIntegration, and ObjectTypeExternalAccessIntegration are pseudo-objects, only used in object and invoke action assertions.
+	// ObjectTypeApiIntegration, ObjectTypeCatalogIntegration, ObjectTypeExternalAccessIntegration, and ObjectTypeNotificationIntegration are pseudo-objects, only used in object and invoke action assertions.
 	// For actual Snowflake operations where object type is needed, ObjectTypeIntegration should be used.
 	ObjectTypeApiIntegration            ObjectType = "API INTEGRATION"
 	ObjectTypeCatalogIntegration        ObjectType = "CATALOG INTEGRATION"
 	ObjectTypeExternalAccessIntegration ObjectType = "EXTERNAL ACCESS INTEGRATION"
+	ObjectTypeNotificationIntegration   ObjectType = "NOTIFICATION INTEGRATION"
 	// ObjectTypeIcebergTableColumn is a pseudo-object, only used in in handling iceberg table column tags - in generic SET and UNSET,
 	// and as a helper in GET TAG.
 	ObjectTypeIcebergTableColumn ObjectType = "ICEBERG TABLE COLUMN"
@@ -235,6 +236,7 @@ var allObjectTypes = []ObjectType{
 	ObjectTypeOpenflowConnectorDefinition,
 	ObjectTypeProgrammaticAccessToken,
 	ObjectTypeCatalogIntegration,
+	ObjectTypeNotificationIntegration,
 	ObjectTypeBackupPolicy,
 	ObjectTypeBackupSet,
 }
@@ -361,6 +363,7 @@ func objectTypeSingularToPluralMap() map[ObjectType]PluralObjectType {
 		ObjectTypeOpenflowConnector:           PluralObjectTypeOpenflowConnectors,
 		ObjectTypeOpenflowConnectorDefinition: PluralObjectTypeOpenflowConnectorDefinitions,
 		ObjectTypeCatalogIntegration:          PluralObjectTypeCatalogIntegrations,
+		ObjectTypeNotificationIntegration:     PluralObjectTypeNotificationIntegrations,
 		ObjectTypeBackupPolicy:                PluralObjectTypeBackupPolicies,
 		ObjectTypeBackupSet:                   PluralObjectTypeBackupSets,
 	}
@@ -498,6 +501,7 @@ const (
 	PluralObjectTypeGateways                     PluralObjectType = "GATEWAYS"
 	PluralObjectTypeMcpServers                   PluralObjectType = "MCP SERVERS"
 	PluralObjectTypeCatalogIntegrations          PluralObjectType = "CATALOG INTEGRATIONS"
+	PluralObjectTypeNotificationIntegrations     PluralObjectType = "NOTIFICATION INTEGRATIONS"
 	PluralObjectTypeOpenflowDeployments          PluralObjectType = "OPENFLOW DEPLOYMENTS"
 	PluralObjectTypeOpenflowRuntimes             PluralObjectType = "OPENFLOW RUNTIMES"
 	PluralObjectTypeOpenflowConnectors           PluralObjectType = "OPENFLOW CONNECTORS"

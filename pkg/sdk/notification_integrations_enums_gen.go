@@ -30,3 +30,35 @@ func ToNotificationIntegrationDirection(s string) (NotificationIntegrationDirect
 		return "", fmt.Errorf("invalid notification integration direction: %s", s)
 	}
 }
+
+type NotificationIntegrationNotificationProvider string
+
+const (
+	NotificationIntegrationNotificationProviderAwsSns            NotificationIntegrationNotificationProvider = "AWS_SNS"
+	NotificationIntegrationNotificationProviderGcpPubsub         NotificationIntegrationNotificationProvider = "GCP_PUBSUB"
+	NotificationIntegrationNotificationProviderAzureStorageQueue NotificationIntegrationNotificationProvider = "AZURE_STORAGE_QUEUE"
+	NotificationIntegrationNotificationProviderAzureEventGrid    NotificationIntegrationNotificationProvider = "AZURE_EVENT_GRID"
+)
+
+var AllNotificationIntegrationNotificationProviders = []NotificationIntegrationNotificationProvider{
+	NotificationIntegrationNotificationProviderAwsSns,
+	NotificationIntegrationNotificationProviderGcpPubsub,
+	NotificationIntegrationNotificationProviderAzureStorageQueue,
+	NotificationIntegrationNotificationProviderAzureEventGrid,
+}
+
+func ToNotificationIntegrationNotificationProvider(s string) (NotificationIntegrationNotificationProvider, error) {
+	s = strings.ToUpper(s)
+	switch s {
+	case string(NotificationIntegrationNotificationProviderAwsSns):
+		return NotificationIntegrationNotificationProviderAwsSns, nil
+	case string(NotificationIntegrationNotificationProviderGcpPubsub):
+		return NotificationIntegrationNotificationProviderGcpPubsub, nil
+	case string(NotificationIntegrationNotificationProviderAzureStorageQueue):
+		return NotificationIntegrationNotificationProviderAzureStorageQueue, nil
+	case string(NotificationIntegrationNotificationProviderAzureEventGrid):
+		return NotificationIntegrationNotificationProviderAzureEventGrid, nil
+	default:
+		return "", fmt.Errorf("invalid notification integration notification provider: %s", s)
+	}
+}

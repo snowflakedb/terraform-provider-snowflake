@@ -4,6 +4,7 @@ package sdk
 
 import (
 	"context"
+	"log"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 )
@@ -11,7 +12,7 @@ import (
 var (
 	_ NotificationIntegrations                        = (*notificationIntegrations)(nil)
 	_ convertibleRow[NotificationIntegration]         = new(notificationIntegrationsRow)
-	_ convertibleRow[NotificationIntegrationProperty] = new(descNotificationIntegrationsDbRow)
+	_ convertibleRow[NotificationIntegrationProperty] = new(notificationIntegrationDescRow)
 )
 
 type notificationIntegrations struct {
@@ -58,7 +59,42 @@ func (v *notificationIntegrations) CreateOutboundGcpPubsub(ctx context.Context, 
 	return validateAndExec(v.client, ctx, opts)
 }
 
-func (v *notificationIntegrations) Alter(ctx context.Context, request *AlterNotificationIntegrationRequest) error {
+func (v *notificationIntegrations) AlterEmail(ctx context.Context, request *AlterEmailNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) AlterWebhook(ctx context.Context, request *AlterWebhookNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) AlterInboundAzureStorageQueue(ctx context.Context, request *AlterInboundAzureStorageQueueNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) AlterInboundGcpPubsub(ctx context.Context, request *AlterInboundGcpPubsubNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) AlterInboundMultiQueue(ctx context.Context, request *AlterInboundMultiQueueNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) AlterOutboundAwsSns(ctx context.Context, request *AlterOutboundAwsSnsNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) AlterOutboundAzureEventGrid(ctx context.Context, request *AlterOutboundAzureEventGridNotificationIntegrationRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
+func (v *notificationIntegrations) AlterOutboundGcpPubsub(ctx context.Context, request *AlterOutboundGcpPubsubNotificationIntegrationRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
 }
@@ -99,11 +135,11 @@ func (v *notificationIntegrations) Describe(ctx context.Context, id AccountObjec
 	opts := &DescribeNotificationIntegrationOptions{
 		name: id,
 	}
-	rows, err := validateAndQuery[descNotificationIntegrationsDbRow](v.client, ctx, opts)
+	rows, err := validateAndQuery[notificationIntegrationDescRow](v.client, ctx, opts)
 	if err != nil {
 		return nil, err
 	}
-	return convertRows[descNotificationIntegrationsDbRow, NotificationIntegrationProperty](rows)
+	return convertRows[notificationIntegrationDescRow, NotificationIntegrationProperty](rows)
 }
 
 func (r *CreateEmailNotificationIntegrationRequest) toOpts() *CreateEmailNotificationIntegrationOptions {
@@ -246,73 +282,170 @@ func (r *CreateOutboundGcpPubsubNotificationIntegrationRequest) toOpts() *Create
 	return opts
 }
 
-func (r *AlterNotificationIntegrationRequest) toOpts() *AlterNotificationIntegrationOptions {
-	opts := &AlterNotificationIntegrationOptions{
+func (r *AlterEmailNotificationIntegrationRequest) toOpts() *AlterEmailNotificationIntegrationOptions {
+	opts := &AlterEmailNotificationIntegrationOptions{
 		IfExists:  r.IfExists,
 		name:      r.name,
 		SetTags:   r.SetTags,
 		UnsetTags: r.UnsetTags,
 	}
 	if r.Set != nil {
-		opts.Set = &NotificationIntegrationSet{
+		opts.Set = &NotificationIntegrationEmailSet{
+			Enabled:           r.Set.Enabled,
+			AllowedRecipients: r.Set.AllowedRecipients,
+			DefaultRecipients: r.Set.DefaultRecipients,
+			DefaultSubject:    r.Set.DefaultSubject,
+			Comment:           r.Set.Comment,
+		}
+	}
+	if r.Unset != nil {
+		opts.Unset = &NotificationIntegrationEmailUnset{
+			Enabled:           r.Unset.Enabled,
+			AllowedRecipients: r.Unset.AllowedRecipients,
+			DefaultRecipients: r.Unset.DefaultRecipients,
+			DefaultSubject:    r.Unset.DefaultSubject,
+			Comment:           r.Unset.Comment,
+		}
+	}
+	return opts
+}
+
+func (r *AlterWebhookNotificationIntegrationRequest) toOpts() *AlterWebhookNotificationIntegrationOptions {
+	opts := &AlterWebhookNotificationIntegrationOptions{
+		IfExists:  r.IfExists,
+		name:      r.name,
+		SetTags:   r.SetTags,
+		UnsetTags: r.UnsetTags,
+	}
+	if r.Set != nil {
+		opts.Set = &NotificationIntegrationWebhookSet{
+			Enabled:             r.Set.Enabled,
+			WebhookUrl:          r.Set.WebhookUrl,
+			WebhookSecret:       r.Set.WebhookSecret,
+			WebhookBodyTemplate: r.Set.WebhookBodyTemplate,
+			Comment:             r.Set.Comment,
+		}
+		if r.Set.WebhookHeaders != nil {
+			webhookHeaders := make([]WebhookHeader, len(r.Set.WebhookHeaders))
+			for i, v := range r.Set.WebhookHeaders {
+				webhookHeaders[i] = WebhookHeader{
+					Header: v.Header,
+					Value:  v.Value,
+				}
+			}
+			opts.Set.WebhookHeaders = webhookHeaders
+		}
+	}
+	if r.Unset != nil {
+		opts.Unset = &NotificationIntegrationWebhookUnset{
+			Enabled:             r.Unset.Enabled,
+			WebhookSecret:       r.Unset.WebhookSecret,
+			WebhookBodyTemplate: r.Unset.WebhookBodyTemplate,
+			WebhookHeaders:      r.Unset.WebhookHeaders,
+			Comment:             r.Unset.Comment,
+		}
+	}
+	return opts
+}
+
+func (r *AlterInboundAzureStorageQueueNotificationIntegrationRequest) toOpts() *AlterInboundAzureStorageQueueNotificationIntegrationOptions {
+	opts := &AlterInboundAzureStorageQueueNotificationIntegrationOptions{
+		IfExists:  r.IfExists,
+		name:      r.name,
+		SetTags:   r.SetTags,
+		UnsetTags: r.UnsetTags,
+	}
+	if r.Set != nil {
+		opts.Set = &NotificationIntegrationInboundAzureStorageQueueSet{
+			Enabled:       r.Set.Enabled,
+			AzureTenantId: r.Set.AzureTenantId,
+			Comment:       r.Set.Comment,
+		}
+	}
+	return opts
+}
+
+func (r *AlterInboundGcpPubsubNotificationIntegrationRequest) toOpts() *AlterInboundGcpPubsubNotificationIntegrationOptions {
+	opts := &AlterInboundGcpPubsubNotificationIntegrationOptions{
+		IfExists:  r.IfExists,
+		name:      r.name,
+		SetTags:   r.SetTags,
+		UnsetTags: r.UnsetTags,
+	}
+	if r.Set != nil {
+		opts.Set = &NotificationIntegrationInboundGcpPubsubSet{
 			Enabled: r.Set.Enabled,
 			Comment: r.Set.Comment,
 		}
-		if r.Set.SetPushParams != nil {
-			opts.Set.SetPushParams = &SetPushParams{}
-			if r.Set.SetPushParams.SetAmazonPush != nil {
-				opts.Set.SetPushParams.SetAmazonPush = &SetAmazonPush{
-					AwsSnsTopicArn: r.Set.SetPushParams.SetAmazonPush.AwsSnsTopicArn,
-					AwsSnsRoleArn:  r.Set.SetPushParams.SetAmazonPush.AwsSnsRoleArn,
-				}
-			}
-			if r.Set.SetPushParams.SetGooglePush != nil {
-				opts.Set.SetPushParams.SetGooglePush = &SetGooglePush{
-					GcpPubsubSubscriptionName: r.Set.SetPushParams.SetGooglePush.GcpPubsubSubscriptionName,
-				}
-			}
-			if r.Set.SetPushParams.SetAzurePush != nil {
-				opts.Set.SetPushParams.SetAzurePush = &SetAzurePush{
-					AzureStorageQueuePrimaryUri: r.Set.SetPushParams.SetAzurePush.AzureStorageQueuePrimaryUri,
-					AzureTenantId:               r.Set.SetPushParams.SetAzurePush.AzureTenantId,
-				}
-			}
-		}
-		if r.Set.SetEmailParams != nil {
-			opts.Set.SetEmailParams = &SetEmailParams{
-				AllowedRecipients: r.Set.SetEmailParams.AllowedRecipients,
-			}
-		}
-		if r.Set.SetWebhookParams != nil {
-			opts.Set.SetWebhookParams = &SetWebhookParams{
-				WebhookUrl:          r.Set.SetWebhookParams.WebhookUrl,
-				WebhookSecret:       r.Set.SetWebhookParams.WebhookSecret,
-				WebhookBodyTemplate: r.Set.SetWebhookParams.WebhookBodyTemplate,
-			}
-			if r.Set.SetWebhookParams.WebhookHeaders != nil {
-				webhookHeaders := make([]WebhookHeader, len(r.Set.SetWebhookParams.WebhookHeaders))
-				for i, v := range r.Set.SetWebhookParams.WebhookHeaders {
-					webhookHeaders[i] = WebhookHeader{
-						Header: v.Header,
-						Value:  v.Value,
-					}
-				}
-				opts.Set.SetWebhookParams.WebhookHeaders = webhookHeaders
-			}
+	}
+	return opts
+}
+
+func (r *AlterInboundMultiQueueNotificationIntegrationRequest) toOpts() *AlterInboundMultiQueueNotificationIntegrationOptions {
+	opts := &AlterInboundMultiQueueNotificationIntegrationOptions{
+		IfExists:  r.IfExists,
+		name:      r.name,
+		SetTags:   r.SetTags,
+		UnsetTags: r.UnsetTags,
+	}
+	if r.Set != nil {
+		opts.Set = &NotificationIntegrationInboundMultiQueueSet{
+			Active:  r.Set.Active,
+			Enabled: r.Set.Enabled,
+			Comment: r.Set.Comment,
 		}
 	}
-	if r.UnsetEmailParams != nil {
-		opts.UnsetEmailParams = &NotificationIntegrationUnsetEmailParams{
-			AllowedRecipients: r.UnsetEmailParams.AllowedRecipients,
-			Comment:           r.UnsetEmailParams.Comment,
+	return opts
+}
+
+func (r *AlterOutboundAwsSnsNotificationIntegrationRequest) toOpts() *AlterOutboundAwsSnsNotificationIntegrationOptions {
+	opts := &AlterOutboundAwsSnsNotificationIntegrationOptions{
+		IfExists:  r.IfExists,
+		name:      r.name,
+		SetTags:   r.SetTags,
+		UnsetTags: r.UnsetTags,
+	}
+	if r.Set != nil {
+		opts.Set = &NotificationIntegrationOutboundAwsSnsSet{
+			Enabled:        r.Set.Enabled,
+			AwsSnsTopicArn: r.Set.AwsSnsTopicArn,
+			AwsSnsRoleArn:  r.Set.AwsSnsRoleArn,
+			Comment:        r.Set.Comment,
 		}
 	}
-	if r.UnsetWebhookParams != nil {
-		opts.UnsetWebhookParams = &NotificationIntegrationUnsetWebhookParams{
-			WebhookSecret:       r.UnsetWebhookParams.WebhookSecret,
-			WebhookBodyTemplate: r.UnsetWebhookParams.WebhookBodyTemplate,
-			WebhookHeaders:      r.UnsetWebhookParams.WebhookHeaders,
-			Comment:             r.UnsetWebhookParams.Comment,
+	return opts
+}
+
+func (r *AlterOutboundAzureEventGridNotificationIntegrationRequest) toOpts() *AlterOutboundAzureEventGridNotificationIntegrationOptions {
+	opts := &AlterOutboundAzureEventGridNotificationIntegrationOptions{
+		IfExists:  r.IfExists,
+		name:      r.name,
+		SetTags:   r.SetTags,
+		UnsetTags: r.UnsetTags,
+	}
+	if r.Set != nil {
+		opts.Set = &NotificationIntegrationOutboundAzureEventGridSet{
+			Enabled:                     r.Set.Enabled,
+			AzureEventGridTopicEndpoint: r.Set.AzureEventGridTopicEndpoint,
+			AzureTenantId:               r.Set.AzureTenantId,
+			Comment:                     r.Set.Comment,
+		}
+	}
+	return opts
+}
+
+func (r *AlterOutboundGcpPubsubNotificationIntegrationRequest) toOpts() *AlterOutboundGcpPubsubNotificationIntegrationOptions {
+	opts := &AlterOutboundGcpPubsubNotificationIntegrationOptions{
+		IfExists:  r.IfExists,
+		name:      r.name,
+		SetTags:   r.SetTags,
+		UnsetTags: r.UnsetTags,
+	}
+	if r.Set != nil {
+		opts.Set = &NotificationIntegrationOutboundGcpPubsubSet{
+			Enabled:            r.Set.Enabled,
+			GcpPubsubTopicName: r.Set.GcpPubsubTopicName,
+			Comment:            r.Set.Comment,
 		}
 	}
 	return opts
@@ -353,12 +486,229 @@ func (r *DescribeNotificationIntegrationRequest) toOpts() *DescribeNotificationI
 	return opts
 }
 
-func (r descNotificationIntegrationsDbRow) convert() (*NotificationIntegrationProperty, error) {
+func (r notificationIntegrationDescRow) convert() (*NotificationIntegrationProperty, error) {
 	result := &NotificationIntegrationProperty{
-		Name:    r.Property,
-		Type:    r.PropertyType,
-		Value:   r.PropertyValue,
-		Default: r.PropertyDefault,
+		Property:        r.Property,
+		PropertyType:    r.PropertyType,
+		PropertyValue:   r.PropertyValue,
+		PropertyDefault: r.PropertyDefault,
 	}
 	return result, nil
+}
+
+func ParseNotificationIntegrationDescribed(rows []NotificationIntegrationProperty) (NotificationIntegrationDetails, error) {
+	details := NotificationIntegrationDetails{}
+	for _, row := range rows {
+		switch {
+		case row.Property == "ENABLED":
+			value, err := ParseNotificationIntegrationEnabledDescribed(row.PropertyValue)
+			if err != nil {
+				return NotificationIntegrationDetails{}, err
+			}
+			details.Enabled = value
+		case row.Property == "DIRECTION":
+			value, err := ParseNotificationIntegrationDirectionDescribed(row.PropertyValue)
+			if err != nil {
+				return NotificationIntegrationDetails{}, err
+			}
+			details.Direction = value
+		case row.Property == "NOTIFICATION_PROVIDER":
+			value, err := ParseNotificationIntegrationNotificationProviderDescribed(row.PropertyValue)
+			if err != nil {
+				return NotificationIntegrationDetails{}, err
+			}
+			details.NotificationProvider = value
+		case row.Property == "COMMENT":
+			details.Comment = row.PropertyValue
+		case row.Property == "ALLOWED_RECIPIENTS":
+			value, err := ParseNotificationIntegrationAllowedRecipientsDescribed(row.PropertyValue)
+			if err != nil {
+				return NotificationIntegrationDetails{}, err
+			}
+			details.AllowedRecipients = value
+		case row.Property == "DEFAULT_RECIPIENTS":
+			value, err := ParseNotificationIntegrationDefaultRecipientsDescribed(row.PropertyValue)
+			if err != nil {
+				return NotificationIntegrationDetails{}, err
+			}
+			details.DefaultRecipients = value
+		case row.Property == "DEFAULT_SUBJECT":
+			details.DefaultSubject = row.PropertyValue
+		case row.Property == "WEBHOOK_URL":
+			details.WebhookUrl = row.PropertyValue
+		case row.Property == "WEBHOOK_SECRET":
+			value, err := ParseNotificationIntegrationWebhookSecretDescribed(row.PropertyValue)
+			if err != nil {
+				return NotificationIntegrationDetails{}, err
+			}
+			details.WebhookSecret = value
+		case row.Property == "WEBHOOK_BODY_TEMPLATE":
+			details.WebhookBodyTemplate = row.PropertyValue
+		case row.Property == "WEBHOOK_HEADERS":
+			value, err := ParseNotificationIntegrationWebhookHeadersDescribed(row.PropertyValue)
+			if err != nil {
+				return NotificationIntegrationDetails{}, err
+			}
+			details.WebhookHeaders = value
+		case row.Property == "AZURE_STORAGE_QUEUE_PRIMARY_URI":
+			details.AzureStorageQueuePrimaryUri = row.PropertyValue
+		case row.Property == "USE_PRIVATELINK_ENDPOINT":
+			value, err := ParseNotificationIntegrationUsePrivatelinkEndpointDescribed(row.PropertyValue)
+			if err != nil {
+				return NotificationIntegrationDetails{}, err
+			}
+			details.UsePrivatelinkEndpoint = value
+		case row.Property == "GCP_PUBSUB_SUBSCRIPTION_NAME":
+			details.GcpPubsubSubscriptionName = row.PropertyValue
+		case row.Property == "GCP_PUBSUB_TOPIC_NAME":
+			details.GcpPubsubTopicName = row.PropertyValue
+		case row.Property == "AWS_SNS_TOPIC_ARN":
+			details.AwsSnsTopicArn = row.PropertyValue
+		case row.Property == "AWS_SNS_ROLE_ARN":
+			details.AwsSnsRoleArn = row.PropertyValue
+		case row.Property == "AZURE_EVENT_GRID_TOPIC_ENDPOINT":
+			details.AzureEventGridTopicEndpoint = row.PropertyValue
+		case row.Property == "QUEUES":
+			value, err := ParseNotificationIntegrationQueuesDescribed(row.PropertyValue)
+			if err != nil {
+				return NotificationIntegrationDetails{}, err
+			}
+			details.Queues = value
+		case row.Property == "ACTIVE":
+			details.Active = row.PropertyValue
+		case row.Property == "SF_AWS_IAM_USER_ARN":
+			details.AwsSnsIamUserArn = row.PropertyValue
+		case row.Property == "SF_AWS_EXTERNAL_ID":
+			details.AwsSnsExternalId = row.PropertyValue
+		case row.Property == "AZURE_CONSENT_URL":
+			details.AzureConsentUrl = row.PropertyValue
+		case row.Property == "AZURE_MULTI_TENANT_APP_NAME":
+			details.AzureMultiTenantAppName = row.PropertyValue
+		case row.Property == "GCP_PUBSUB_SERVICE_ACCOUNT":
+			details.GcpPubsubServiceAccount = row.PropertyValue
+		default:
+			log.Printf("[WARN] unrecognized notification integration property: %s", row.Property)
+		}
+	}
+	if err := validateNotificationIntegrationDescribed(details); err != nil {
+		return NotificationIntegrationDetails{}, err
+	}
+	return details, nil
+}
+
+func (v *notificationIntegrations) DescribeDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationDetails, error) {
+	rows, err := v.Describe(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	details, err := ParseNotificationIntegrationDescribed(rows)
+	if err != nil {
+		return nil, err
+	}
+	details.Id = id
+	return &details, nil
+}
+
+func (v *notificationIntegrations) DescribeEmailDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationEmailDetails, error) {
+	rows, err := v.Describe(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	details, err := ParseNotificationIntegrationEmailDescribed(rows)
+	if err != nil {
+		return nil, err
+	}
+	details.Id = id
+	return &details, nil
+}
+
+func (v *notificationIntegrations) DescribeWebhookDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationWebhookDetails, error) {
+	rows, err := v.Describe(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	details, err := ParseNotificationIntegrationWebhookDescribed(rows)
+	if err != nil {
+		return nil, err
+	}
+	details.Id = id
+	return &details, nil
+}
+
+func (v *notificationIntegrations) DescribeInboundAzureStorageQueueDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationInboundAzureStorageQueueDetails, error) {
+	rows, err := v.Describe(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	details, err := ParseNotificationIntegrationInboundAzureStorageQueueDescribed(rows)
+	if err != nil {
+		return nil, err
+	}
+	details.Id = id
+	return &details, nil
+}
+
+func (v *notificationIntegrations) DescribeInboundGcpPubsubDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationInboundGcpPubsubDetails, error) {
+	rows, err := v.Describe(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	details, err := ParseNotificationIntegrationInboundGcpPubsubDescribed(rows)
+	if err != nil {
+		return nil, err
+	}
+	details.Id = id
+	return &details, nil
+}
+
+func (v *notificationIntegrations) DescribeInboundMultiQueueDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationInboundMultiQueueDetails, error) {
+	rows, err := v.Describe(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	details, err := ParseNotificationIntegrationInboundMultiQueueDescribed(rows)
+	if err != nil {
+		return nil, err
+	}
+	details.Id = id
+	return &details, nil
+}
+
+func (v *notificationIntegrations) DescribeOutboundAwsSnsDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationOutboundAwsSnsDetails, error) {
+	rows, err := v.Describe(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	details, err := ParseNotificationIntegrationOutboundAwsSnsDescribed(rows)
+	if err != nil {
+		return nil, err
+	}
+	details.Id = id
+	return &details, nil
+}
+
+func (v *notificationIntegrations) DescribeOutboundAzureEventGridDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationOutboundAzureEventGridDetails, error) {
+	rows, err := v.Describe(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	details, err := ParseNotificationIntegrationOutboundAzureEventGridDescribed(rows)
+	if err != nil {
+		return nil, err
+	}
+	details.Id = id
+	return &details, nil
+}
+
+func (v *notificationIntegrations) DescribeOutboundGcpPubsubDetails(ctx context.Context, id AccountObjectIdentifier) (*NotificationIntegrationOutboundGcpPubsubDetails, error) {
+	rows, err := v.Describe(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	details, err := ParseNotificationIntegrationOutboundGcpPubsubDescribed(rows)
+	if err != nil {
+		return nil, err
+	}
+	details.Id = id
+	return &details, nil
 }

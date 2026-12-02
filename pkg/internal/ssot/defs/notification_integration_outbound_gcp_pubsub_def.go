@@ -13,26 +13,26 @@ var NotificationIntegrationOutboundGcpPubsubAttrs = struct {
 		Name:        "gcp_pubsub_topic_name",
 		Type:        ssot.AttrString,
 		Required:    true,
-		ForceNew:    true,
 		Description: "Specifies the ID of the Pub/Sub topic that Snowflake sends the notifications to.",
 	},
 }
 
-// NotificationIntegrationOutboundGcpPubsub documentation gaps:
-//   - The ALTER syntax block has GCP_PUBSUB_SUBSCRIPTION_NAME, which belongs to the inbound variant, and the parameter
-//     description names GCP_PUBSUB_TOPIC_NAME. The topic is treated as not alterable (ForceNew) until a probe shows otherwise.
-//   - The feature is limited to Snowflake accounts hosted on Google Cloud.
+// NotificationIntegrationOutboundGcpPubsub:
+//   - The ALTER syntax lists GCP_PUBSUB_SUBSCRIPTION_NAME in SET, which Snowflake rejects (001420). GCP_PUBSUB_TOPIC_NAME is accepted.
 var NotificationIntegrationOutboundGcpPubsub = ssot.Object{
 	Name:       "NotificationIntegrationOutboundGcpPubsub",
 	NamePlural: "NotificationIntegrations",
 	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration},
 	IdType:     "AccountObjectIdentifier",
+	Generators: []ssot.GeneratorOption{
+		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
+	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
 		NotificationIntegrationOutboundGcpPubsubAttrs.NotificationProvider,
 		NotificationIntegrationOutboundGcpPubsubAttrs.Direction,
 		NotificationIntegrationOutboundGcpPubsubAttrs.GcpPubsubTopicName,
-		NotificationIntegrationAttrs.Comment,
+		notificationIntegrationQueueComment,
 	},
 	Create: ssot.CreateSpec{
 		Doc: "https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-outbound-gcp",
@@ -42,7 +42,7 @@ var NotificationIntegrationOutboundGcpPubsub = ssot.Object{
 			&NotificationIntegrationOutboundGcpPubsubAttrs.Direction,
 			&NotificationIntegrationOutboundGcpPubsubAttrs.NotificationProvider,
 			&NotificationIntegrationOutboundGcpPubsubAttrs.GcpPubsubTopicName,
-			&NotificationIntegrationAttrs.Comment,
+			&notificationIntegrationQueueComment,
 		},
 	},
 	Alter: ssot.AlterSpec{
@@ -50,10 +50,8 @@ var NotificationIntegrationOutboundGcpPubsub = ssot.Object{
 		Clauses: []ssot.AlterClause{
 			ssot.AlterSet(
 				&NotificationIntegrationAttrs.Enabled,
-				&NotificationIntegrationAttrs.Comment,
-			),
-			ssot.AlterUnset(
-				&NotificationIntegrationAttrs.Comment,
+				&NotificationIntegrationOutboundGcpPubsubAttrs.GcpPubsubTopicName,
+				&notificationIntegrationQueueComment,
 			),
 			ssot.AlterSetTags(),
 			ssot.AlterUnsetTags(),
@@ -66,8 +64,9 @@ var NotificationIntegrationOutboundGcpPubsub = ssot.Object{
 			&NotificationIntegrationAttrs.Enabled,
 			&NotificationIntegrationOutboundGcpPubsubAttrs.Direction,
 			&NotificationIntegrationOutboundGcpPubsubAttrs.NotificationProvider,
-			&NotificationIntegrationAttrs.Comment,
+			&notificationIntegrationQueueComment,
 			&NotificationIntegrationOutboundGcpPubsubAttrs.GcpPubsubTopicName,
+			&NotificationIntegrationAttrs.GcpPubsubServiceAccount,
 		},
 	},
 }

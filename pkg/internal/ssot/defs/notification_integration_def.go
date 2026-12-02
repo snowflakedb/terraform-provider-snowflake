@@ -25,7 +25,14 @@ var NotificationIntegrationAttrs = struct {
 	Direction ssot.Attribute
 	// NotificationProvider is a DESCRIBE property of the queue variants.
 	NotificationProvider ssot.Attribute
+	// The access values that Snowflake generates for the integration. They are only in DESCRIBE.
+	AwsSnsIamUserArn        ssot.Attribute
+	AwsSnsExternalId        ssot.Attribute
+	AzureConsentUrl         ssot.Attribute
+	AzureMultiTenantAppName ssot.Attribute
+	GcpPubsubServiceAccount ssot.Attribute
 }{
+	// TODO(SNOW-4663123): ENABLED is required in CREATE although the docs give it a default, and UNSET ENABLED does not reset it on the queue variants.
 	Enabled: ssot.Attribute{
 		Name:        "enabled",
 		Type:        ssot.AttrBool,
@@ -55,6 +62,25 @@ var NotificationIntegrationAttrs = struct {
 		Enum:     NotificationIntegrationNotificationProvider,
 		Readonly: true,
 	},
+	AwsSnsIamUserArn:        ssot.Attribute{Name: "aws_sns_iam_user_arn", Type: ssot.AttrString, Readonly: true},
+	AwsSnsExternalId:        ssot.Attribute{Name: "aws_sns_external_id", Type: ssot.AttrString, Readonly: true},
+	AzureConsentUrl:         ssot.Attribute{Name: "azure_consent_url", Type: ssot.AttrString, Readonly: true},
+	AzureMultiTenantAppName: ssot.Attribute{Name: "azure_multi_tenant_app_name", Type: ssot.AttrString, Readonly: true},
+	GcpPubsubServiceAccount: ssot.Attribute{Name: "gcp_pubsub_service_account", Type: ssot.AttrString, Readonly: true},
+}
+
+// notificationIntegrationDescribeRowAttrs are the columns of a DESCRIBE row. Snowflake describes every notification
+// integration as a list of properties, which the details of each variant are parsed from.
+var notificationIntegrationDescribeRowAttrs = struct {
+	Property        ssot.Attribute
+	PropertyType    ssot.Attribute
+	PropertyValue   ssot.Attribute
+	PropertyDefault ssot.Attribute
+}{
+	Property:        ssot.Attribute{Name: "property", Type: ssot.AttrString, Readonly: true},
+	PropertyType:    ssot.Attribute{Name: "property_type", Type: ssot.AttrString, Readonly: true},
+	PropertyValue:   ssot.Attribute{Name: "property_value", Type: ssot.AttrString, Readonly: true},
+	PropertyDefault: ssot.Attribute{Name: "property_default", Type: ssot.AttrString, Readonly: true},
 }
 
 // The fixed texts of the queue variants. TYPE is not a fixed attribute because its SHOW value differs from the one that CREATE sends.
@@ -84,6 +110,18 @@ func notificationIntegrationFixedNotificationProvider(value string) ssot.Attribu
 	}
 }
 
+// notificationIntegrationQueueComment is the comment of the queue variants. Their ALTER UNSET COMMENT succeeds and does not
+// change the comment, and neither does UNSET ENABLED, so the comment is removed with SET COMMENT = ”.
+// TODO(SNOW-4663121): use UNSET COMMENT once Snowflake applies it for queue notification integrations.
+var notificationIntegrationQueueComment = ssot.Attribute{
+	Name:          "comment",
+	Type:          ssot.AttrString,
+	Description:   "Specifies a comment for the notification integration.",
+	OptionalInDb:  true,
+	UpdateMapping: ssot.StringAttributeUpdateSetOnly,
+	SetSql:        ssot.StringParameter(ssot.AllowEmpty()),
+}
+
 // notificationIntegrationShowColumns are the SHOW columns of the variants, which are the same for every one of them.
 var notificationIntegrationShowColumns = []*ssot.Attribute{
 	&NotificationIntegrationAttrs.Name,
@@ -108,7 +146,6 @@ var notificationIntegrationDescribeColumns = struct {
 	WebhookBodyTemplate         ssot.Attribute
 	WebhookHeaders              ssot.Attribute
 	AzureStorageQueuePrimaryUri ssot.Attribute
-	AzureTenantId               ssot.Attribute
 	UsePrivatelinkEndpoint      ssot.Attribute
 	GcpPubsubSubscriptionName   ssot.Attribute
 	GcpPubsubTopicName          ssot.Attribute
@@ -128,7 +165,6 @@ var notificationIntegrationDescribeColumns = struct {
 	WebhookBodyTemplate:         readonlyColumn(NotificationIntegrationWebhookAttrs.WebhookBodyTemplate),
 	WebhookHeaders:              readonlyColumn(NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders),
 	AzureStorageQueuePrimaryUri: readonlyColumn(NotificationIntegrationInboundAzureStorageQueueAttrs.AzureStorageQueuePrimaryUri),
-	AzureTenantId:               readonlyColumn(NotificationIntegrationInboundAzureStorageQueueAttrs.AzureTenantId),
 	UsePrivatelinkEndpoint:      readonlyColumn(NotificationIntegrationInboundAzureStorageQueueAttrs.UsePrivatelinkEndpoint),
 	GcpPubsubSubscriptionName:   readonlyColumn(NotificationIntegrationInboundGcpPubsubAttrs.GcpPubsubSubscriptionName),
 	GcpPubsubTopicName:          readonlyColumn(NotificationIntegrationOutboundGcpPubsubAttrs.GcpPubsubTopicName),
@@ -142,7 +178,10 @@ var notificationIntegrationDescribeColumns = struct {
 // NotificationIntegration is the base of the notification integration variants. All of them are the same Snowflake object,
 // NOTIFICATION INTEGRATION, and share one SDK interface, which is built from this object.
 //
-// The documentation gaps are in the definitions of the variants.
+// TODO(SNOW-1016561): all integrations reuse almost the same show, drop, and describe. For now each definition copies them. Consider reusing.
+//
+// ALTER RENAME TO is rejected for every variant (001003).
+// ALTER UNSET ENABLED resets it on email and webhook only. The other variants accept it and keep the value.
 var NotificationIntegration = ssot.Object{
 	Name:        "NotificationIntegration",
 	NamePlural:  "NotificationIntegrations",
@@ -151,8 +190,43 @@ var NotificationIntegration = ssot.Object{
 	Generators: []ssot.GeneratorOption{
 		ssot.WithSdk(
 			ssot.SdkCreateForVariants(),
+			ssot.SdkAlterForVariants(),
 			ssot.SdkShow(ssot.SdkShowOptionalLike()),
 			ssot.SdkDrop(ssot.SdkDropDoc("https://docs.snowflake.com/en/sql-reference/sql/drop-integration")),
+			ssot.SdkDescribe(ssot.SdkDescribeDetailsForVariants(), ssot.SdkDescribeDetails(
+				ssot.SdkDescribeDetailsMethod(),
+				ssot.SdkDescribeDetailsNestedField(&notificationIntegrationDescribeColumns.WebhookHeaders, &notificationIntegrationDescribeColumns.Queues),
+				// Snowflake can add DESCRIBE properties without a provider release.
+				ssot.SdkDescribeDetailsParseIgnoreUnknown(),
+				ssot.SdkDescribeDetailsParse(
+					ssot.DescribePropertyParsed(&notificationIntegrationDescribeColumns.Enabled, "ENABLED"),
+					ssot.DescribePropertyParsed(&NotificationIntegrationAttrs.Direction, "DIRECTION"),
+					ssot.DescribePropertyParsed(&NotificationIntegrationAttrs.NotificationProvider, "NOTIFICATION_PROVIDER"),
+					ssot.DescribeProperty(&notificationIntegrationDescribeColumns.Comment, "COMMENT"),
+					ssot.DescribePropertyParsed(&notificationIntegrationDescribeColumns.AllowedRecipients, "ALLOWED_RECIPIENTS"),
+					ssot.DescribePropertyParsed(&notificationIntegrationDescribeColumns.DefaultRecipients, "DEFAULT_RECIPIENTS"),
+					ssot.DescribeProperty(&notificationIntegrationDescribeColumns.DefaultSubject, "DEFAULT_SUBJECT"),
+					ssot.DescribeProperty(&notificationIntegrationDescribeColumns.WebhookUrl, "WEBHOOK_URL"),
+					ssot.DescribePropertyParsed(&notificationIntegrationDescribeColumns.WebhookSecret, "WEBHOOK_SECRET"),
+					ssot.DescribeProperty(&notificationIntegrationDescribeColumns.WebhookBodyTemplate, "WEBHOOK_BODY_TEMPLATE"),
+					ssot.DescribePropertyParsed(&notificationIntegrationDescribeColumns.WebhookHeaders, "WEBHOOK_HEADERS"),
+					ssot.DescribeProperty(&notificationIntegrationDescribeColumns.AzureStorageQueuePrimaryUri, "AZURE_STORAGE_QUEUE_PRIMARY_URI"),
+					ssot.DescribePropertyParsed(&notificationIntegrationDescribeColumns.UsePrivatelinkEndpoint, "USE_PRIVATELINK_ENDPOINT"),
+					ssot.DescribeProperty(&notificationIntegrationDescribeColumns.GcpPubsubSubscriptionName, "GCP_PUBSUB_SUBSCRIPTION_NAME"),
+					ssot.DescribeProperty(&notificationIntegrationDescribeColumns.GcpPubsubTopicName, "GCP_PUBSUB_TOPIC_NAME"),
+					ssot.DescribeProperty(&notificationIntegrationDescribeColumns.AwsSnsTopicArn, "AWS_SNS_TOPIC_ARN"),
+					ssot.DescribeProperty(&notificationIntegrationDescribeColumns.AwsSnsRoleArn, "AWS_SNS_ROLE_ARN"),
+					ssot.DescribeProperty(&notificationIntegrationDescribeColumns.AzureEventGridTopicEndpoint, "AZURE_EVENT_GRID_TOPIC_ENDPOINT"),
+					ssot.DescribePropertyParsed(&notificationIntegrationDescribeColumns.Queues, "QUEUES"),
+					ssot.DescribeProperty(&notificationIntegrationDescribeColumns.Active, "ACTIVE"),
+					ssot.DescribeProperty(&NotificationIntegrationAttrs.AwsSnsIamUserArn, "SF_AWS_IAM_USER_ARN"),
+					ssot.DescribeProperty(&NotificationIntegrationAttrs.AwsSnsExternalId, "SF_AWS_EXTERNAL_ID"),
+					ssot.DescribeProperty(&NotificationIntegrationAttrs.AzureConsentUrl, "AZURE_CONSENT_URL"),
+					ssot.DescribeProperty(&NotificationIntegrationAttrs.AzureMultiTenantAppName, "AZURE_MULTI_TENANT_APP_NAME"),
+					ssot.DescribeProperty(&NotificationIntegrationAttrs.GcpPubsubServiceAccount, "GCP_PUBSUB_SERVICE_ACCOUNT"),
+				),
+			)),
+			ssot.SdkDefineFromSsot(),
 		),
 	},
 	AdditionalEnums: []*ssot.Enum{
@@ -185,7 +259,6 @@ var NotificationIntegration = ssot.Object{
 			&notificationIntegrationDescribeColumns.WebhookBodyTemplate,
 			&notificationIntegrationDescribeColumns.WebhookHeaders,
 			&notificationIntegrationDescribeColumns.AzureStorageQueuePrimaryUri,
-			&notificationIntegrationDescribeColumns.AzureTenantId,
 			&notificationIntegrationDescribeColumns.UsePrivatelinkEndpoint,
 			&notificationIntegrationDescribeColumns.GcpPubsubSubscriptionName,
 			&notificationIntegrationDescribeColumns.GcpPubsubTopicName,
@@ -194,6 +267,19 @@ var NotificationIntegration = ssot.Object{
 			&notificationIntegrationDescribeColumns.AzureEventGridTopicEndpoint,
 			&notificationIntegrationDescribeColumns.Queues,
 			&notificationIntegrationDescribeColumns.Active,
+			&NotificationIntegrationAttrs.AwsSnsIamUserArn,
+			&NotificationIntegrationAttrs.AwsSnsExternalId,
+			&NotificationIntegrationAttrs.AzureConsentUrl,
+			&NotificationIntegrationAttrs.AzureMultiTenantAppName,
+			&NotificationIntegrationAttrs.GcpPubsubServiceAccount,
+		},
+	},
+	DescribeRows: ssot.OutputSpec{
+		Columns: []*ssot.Attribute{
+			&notificationIntegrationDescribeRowAttrs.Property,
+			&notificationIntegrationDescribeRowAttrs.PropertyType,
+			&notificationIntegrationDescribeRowAttrs.PropertyValue,
+			&notificationIntegrationDescribeRowAttrs.PropertyDefault,
 		},
 	},
 }

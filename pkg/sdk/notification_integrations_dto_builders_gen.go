@@ -326,191 +326,486 @@ func (s *CreateOutboundGcpPubsubNotificationIntegrationRequest) WithComment(comm
 	return s
 }
 
-func NewAlterNotificationIntegrationRequest(
+func NewAlterEmailNotificationIntegrationRequest(
 	name AccountObjectIdentifier,
-) *AlterNotificationIntegrationRequest {
-	s := AlterNotificationIntegrationRequest{}
+) *AlterEmailNotificationIntegrationRequest {
+	s := AlterEmailNotificationIntegrationRequest{}
 	s.name = name
 	return &s
 }
 
-func (s *AlterNotificationIntegrationRequest) WithIfExists(ifExists bool) *AlterNotificationIntegrationRequest {
+func (s *AlterEmailNotificationIntegrationRequest) WithIfExists(ifExists bool) *AlterEmailNotificationIntegrationRequest {
 	s.IfExists = &ifExists
 	return s
 }
 
-func (s *AlterNotificationIntegrationRequest) WithSet(set NotificationIntegrationSetRequest) *AlterNotificationIntegrationRequest {
+func (s *AlterEmailNotificationIntegrationRequest) WithSet(set NotificationIntegrationEmailSetRequest) *AlterEmailNotificationIntegrationRequest {
 	s.Set = &set
 	return s
 }
 
-func (s *AlterNotificationIntegrationRequest) WithUnsetEmailParams(unsetEmailParams NotificationIntegrationUnsetEmailParamsRequest) *AlterNotificationIntegrationRequest {
-	s.UnsetEmailParams = &unsetEmailParams
+func (s *AlterEmailNotificationIntegrationRequest) WithUnset(unset NotificationIntegrationEmailUnsetRequest) *AlterEmailNotificationIntegrationRequest {
+	s.Unset = &unset
 	return s
 }
 
-func (s *AlterNotificationIntegrationRequest) WithUnsetWebhookParams(unsetWebhookParams NotificationIntegrationUnsetWebhookParamsRequest) *AlterNotificationIntegrationRequest {
-	s.UnsetWebhookParams = &unsetWebhookParams
-	return s
-}
-
-func (s *AlterNotificationIntegrationRequest) WithSetTags(setTags []TagAssociation) *AlterNotificationIntegrationRequest {
+func (s *AlterEmailNotificationIntegrationRequest) WithSetTags(setTags []TagAssociation) *AlterEmailNotificationIntegrationRequest {
 	s.SetTags = setTags
 	return s
 }
 
-func (s *AlterNotificationIntegrationRequest) WithUnsetTags(unsetTags []ObjectIdentifier) *AlterNotificationIntegrationRequest {
+func (s *AlterEmailNotificationIntegrationRequest) WithUnsetTags(unsetTags []ObjectIdentifier) *AlterEmailNotificationIntegrationRequest {
 	s.UnsetTags = unsetTags
 	return s
 }
 
-func NewNotificationIntegrationSetRequest() *NotificationIntegrationSetRequest {
-	s := NotificationIntegrationSetRequest{}
+func NewNotificationIntegrationEmailSetRequest() *NotificationIntegrationEmailSetRequest {
+	s := NotificationIntegrationEmailSetRequest{}
 	return &s
 }
 
-func (s *NotificationIntegrationSetRequest) WithEnabled(enabled bool) *NotificationIntegrationSetRequest {
+func (s *NotificationIntegrationEmailSetRequest) WithEnabled(enabled bool) *NotificationIntegrationEmailSetRequest {
 	s.Enabled = &enabled
 	return s
 }
 
-func (s *NotificationIntegrationSetRequest) WithSetPushParams(setPushParams SetPushParamsRequest) *NotificationIntegrationSetRequest {
-	s.SetPushParams = &setPushParams
+func (s *NotificationIntegrationEmailSetRequest) WithAllowedRecipients(allowedRecipients []StringListItemWrapper) *NotificationIntegrationEmailSetRequest {
+	s.AllowedRecipients = allowedRecipients
 	return s
 }
 
-func (s *NotificationIntegrationSetRequest) WithSetEmailParams(setEmailParams SetEmailParamsRequest) *NotificationIntegrationSetRequest {
-	s.SetEmailParams = &setEmailParams
+func (s *NotificationIntegrationEmailSetRequest) WithDefaultRecipients(defaultRecipients []StringListItemWrapper) *NotificationIntegrationEmailSetRequest {
+	s.DefaultRecipients = defaultRecipients
 	return s
 }
 
-func (s *NotificationIntegrationSetRequest) WithSetWebhookParams(setWebhookParams SetWebhookParamsRequest) *NotificationIntegrationSetRequest {
-	s.SetWebhookParams = &setWebhookParams
+func (s *NotificationIntegrationEmailSetRequest) WithDefaultSubject(defaultSubject string) *NotificationIntegrationEmailSetRequest {
+	s.DefaultSubject = &defaultSubject
 	return s
 }
 
-func (s *NotificationIntegrationSetRequest) WithComment(comment string) *NotificationIntegrationSetRequest {
+func (s *NotificationIntegrationEmailSetRequest) WithComment(comment string) *NotificationIntegrationEmailSetRequest {
 	s.Comment = &comment
 	return s
 }
 
-func NewSetPushParamsRequest() *SetPushParamsRequest {
-	s := SetPushParamsRequest{}
+func NewNotificationIntegrationEmailUnsetRequest() *NotificationIntegrationEmailUnsetRequest {
+	s := NotificationIntegrationEmailUnsetRequest{}
 	return &s
 }
 
-func (s *SetPushParamsRequest) WithSetAmazonPush(setAmazonPush SetAmazonPushRequest) *SetPushParamsRequest {
-	s.SetAmazonPush = &setAmazonPush
+func (s *NotificationIntegrationEmailUnsetRequest) WithEnabled(enabled bool) *NotificationIntegrationEmailUnsetRequest {
+	s.Enabled = &enabled
 	return s
 }
 
-func (s *SetPushParamsRequest) WithSetGooglePush(setGooglePush SetGooglePushRequest) *SetPushParamsRequest {
-	s.SetGooglePush = &setGooglePush
-	return s
-}
-
-func (s *SetPushParamsRequest) WithSetAzurePush(setAzurePush SetAzurePushRequest) *SetPushParamsRequest {
-	s.SetAzurePush = &setAzurePush
-	return s
-}
-
-func NewSetAmazonPushRequest(
-	awsSnsTopicArn string,
-	awsSnsRoleArn string,
-) *SetAmazonPushRequest {
-	s := SetAmazonPushRequest{}
-	s.AwsSnsTopicArn = awsSnsTopicArn
-	s.AwsSnsRoleArn = awsSnsRoleArn
-	return &s
-}
-
-func NewSetGooglePushRequest(
-	gcpPubsubSubscriptionName string,
-) *SetGooglePushRequest {
-	s := SetGooglePushRequest{}
-	s.GcpPubsubSubscriptionName = gcpPubsubSubscriptionName
-	return &s
-}
-
-func NewSetAzurePushRequest(
-	azureStorageQueuePrimaryUri string,
-	azureTenantId string,
-) *SetAzurePushRequest {
-	s := SetAzurePushRequest{}
-	s.AzureStorageQueuePrimaryUri = azureStorageQueuePrimaryUri
-	s.AzureTenantId = azureTenantId
-	return &s
-}
-
-func NewSetEmailParamsRequest(
-	allowedRecipients []NotificationIntegrationAllowedRecipient,
-) *SetEmailParamsRequest {
-	s := SetEmailParamsRequest{}
-	s.AllowedRecipients = allowedRecipients
-	return &s
-}
-
-func NewSetWebhookParamsRequest() *SetWebhookParamsRequest {
-	s := SetWebhookParamsRequest{}
-	return &s
-}
-
-func (s *SetWebhookParamsRequest) WithWebhookUrl(webhookUrl string) *SetWebhookParamsRequest {
-	s.WebhookUrl = &webhookUrl
-	return s
-}
-
-func (s *SetWebhookParamsRequest) WithWebhookSecret(webhookSecret SchemaObjectIdentifier) *SetWebhookParamsRequest {
-	s.WebhookSecret = &webhookSecret
-	return s
-}
-
-func (s *SetWebhookParamsRequest) WithWebhookBodyTemplate(webhookBodyTemplate string) *SetWebhookParamsRequest {
-	s.WebhookBodyTemplate = &webhookBodyTemplate
-	return s
-}
-
-func (s *SetWebhookParamsRequest) WithWebhookHeaders(webhookHeaders []WebhookHeaderRequest) *SetWebhookParamsRequest {
-	s.WebhookHeaders = webhookHeaders
-	return s
-}
-
-func NewNotificationIntegrationUnsetEmailParamsRequest() *NotificationIntegrationUnsetEmailParamsRequest {
-	s := NotificationIntegrationUnsetEmailParamsRequest{}
-	return &s
-}
-
-func (s *NotificationIntegrationUnsetEmailParamsRequest) WithAllowedRecipients(allowedRecipients bool) *NotificationIntegrationUnsetEmailParamsRequest {
+func (s *NotificationIntegrationEmailUnsetRequest) WithAllowedRecipients(allowedRecipients bool) *NotificationIntegrationEmailUnsetRequest {
 	s.AllowedRecipients = &allowedRecipients
 	return s
 }
 
-func (s *NotificationIntegrationUnsetEmailParamsRequest) WithComment(comment bool) *NotificationIntegrationUnsetEmailParamsRequest {
+func (s *NotificationIntegrationEmailUnsetRequest) WithDefaultRecipients(defaultRecipients bool) *NotificationIntegrationEmailUnsetRequest {
+	s.DefaultRecipients = &defaultRecipients
+	return s
+}
+
+func (s *NotificationIntegrationEmailUnsetRequest) WithDefaultSubject(defaultSubject bool) *NotificationIntegrationEmailUnsetRequest {
+	s.DefaultSubject = &defaultSubject
+	return s
+}
+
+func (s *NotificationIntegrationEmailUnsetRequest) WithComment(comment bool) *NotificationIntegrationEmailUnsetRequest {
 	s.Comment = &comment
 	return s
 }
 
-func NewNotificationIntegrationUnsetWebhookParamsRequest() *NotificationIntegrationUnsetWebhookParamsRequest {
-	s := NotificationIntegrationUnsetWebhookParamsRequest{}
+func NewAlterWebhookNotificationIntegrationRequest(
+	name AccountObjectIdentifier,
+) *AlterWebhookNotificationIntegrationRequest {
+	s := AlterWebhookNotificationIntegrationRequest{}
+	s.name = name
 	return &s
 }
 
-func (s *NotificationIntegrationUnsetWebhookParamsRequest) WithWebhookSecret(webhookSecret bool) *NotificationIntegrationUnsetWebhookParamsRequest {
+func (s *AlterWebhookNotificationIntegrationRequest) WithIfExists(ifExists bool) *AlterWebhookNotificationIntegrationRequest {
+	s.IfExists = &ifExists
+	return s
+}
+
+func (s *AlterWebhookNotificationIntegrationRequest) WithSet(set NotificationIntegrationWebhookSetRequest) *AlterWebhookNotificationIntegrationRequest {
+	s.Set = &set
+	return s
+}
+
+func (s *AlterWebhookNotificationIntegrationRequest) WithUnset(unset NotificationIntegrationWebhookUnsetRequest) *AlterWebhookNotificationIntegrationRequest {
+	s.Unset = &unset
+	return s
+}
+
+func (s *AlterWebhookNotificationIntegrationRequest) WithSetTags(setTags []TagAssociation) *AlterWebhookNotificationIntegrationRequest {
+	s.SetTags = setTags
+	return s
+}
+
+func (s *AlterWebhookNotificationIntegrationRequest) WithUnsetTags(unsetTags []ObjectIdentifier) *AlterWebhookNotificationIntegrationRequest {
+	s.UnsetTags = unsetTags
+	return s
+}
+
+func NewNotificationIntegrationWebhookSetRequest() *NotificationIntegrationWebhookSetRequest {
+	s := NotificationIntegrationWebhookSetRequest{}
+	return &s
+}
+
+func (s *NotificationIntegrationWebhookSetRequest) WithEnabled(enabled bool) *NotificationIntegrationWebhookSetRequest {
+	s.Enabled = &enabled
+	return s
+}
+
+func (s *NotificationIntegrationWebhookSetRequest) WithWebhookUrl(webhookUrl string) *NotificationIntegrationWebhookSetRequest {
+	s.WebhookUrl = &webhookUrl
+	return s
+}
+
+func (s *NotificationIntegrationWebhookSetRequest) WithWebhookSecret(webhookSecret SchemaObjectIdentifier) *NotificationIntegrationWebhookSetRequest {
 	s.WebhookSecret = &webhookSecret
 	return s
 }
 
-func (s *NotificationIntegrationUnsetWebhookParamsRequest) WithWebhookBodyTemplate(webhookBodyTemplate bool) *NotificationIntegrationUnsetWebhookParamsRequest {
+func (s *NotificationIntegrationWebhookSetRequest) WithWebhookBodyTemplate(webhookBodyTemplate string) *NotificationIntegrationWebhookSetRequest {
 	s.WebhookBodyTemplate = &webhookBodyTemplate
 	return s
 }
 
-func (s *NotificationIntegrationUnsetWebhookParamsRequest) WithWebhookHeaders(webhookHeaders bool) *NotificationIntegrationUnsetWebhookParamsRequest {
+func (s *NotificationIntegrationWebhookSetRequest) WithWebhookHeaders(webhookHeaders []WebhookHeaderRequest) *NotificationIntegrationWebhookSetRequest {
+	s.WebhookHeaders = webhookHeaders
+	return s
+}
+
+func (s *NotificationIntegrationWebhookSetRequest) WithComment(comment string) *NotificationIntegrationWebhookSetRequest {
+	s.Comment = &comment
+	return s
+}
+
+func NewNotificationIntegrationWebhookUnsetRequest() *NotificationIntegrationWebhookUnsetRequest {
+	s := NotificationIntegrationWebhookUnsetRequest{}
+	return &s
+}
+
+func (s *NotificationIntegrationWebhookUnsetRequest) WithEnabled(enabled bool) *NotificationIntegrationWebhookUnsetRequest {
+	s.Enabled = &enabled
+	return s
+}
+
+func (s *NotificationIntegrationWebhookUnsetRequest) WithWebhookSecret(webhookSecret bool) *NotificationIntegrationWebhookUnsetRequest {
+	s.WebhookSecret = &webhookSecret
+	return s
+}
+
+func (s *NotificationIntegrationWebhookUnsetRequest) WithWebhookBodyTemplate(webhookBodyTemplate bool) *NotificationIntegrationWebhookUnsetRequest {
+	s.WebhookBodyTemplate = &webhookBodyTemplate
+	return s
+}
+
+func (s *NotificationIntegrationWebhookUnsetRequest) WithWebhookHeaders(webhookHeaders bool) *NotificationIntegrationWebhookUnsetRequest {
 	s.WebhookHeaders = &webhookHeaders
 	return s
 }
 
-func (s *NotificationIntegrationUnsetWebhookParamsRequest) WithComment(comment bool) *NotificationIntegrationUnsetWebhookParamsRequest {
+func (s *NotificationIntegrationWebhookUnsetRequest) WithComment(comment bool) *NotificationIntegrationWebhookUnsetRequest {
+	s.Comment = &comment
+	return s
+}
+
+func NewAlterInboundAzureStorageQueueNotificationIntegrationRequest(
+	name AccountObjectIdentifier,
+) *AlterInboundAzureStorageQueueNotificationIntegrationRequest {
+	s := AlterInboundAzureStorageQueueNotificationIntegrationRequest{}
+	s.name = name
+	return &s
+}
+
+func (s *AlterInboundAzureStorageQueueNotificationIntegrationRequest) WithIfExists(ifExists bool) *AlterInboundAzureStorageQueueNotificationIntegrationRequest {
+	s.IfExists = &ifExists
+	return s
+}
+
+func (s *AlterInboundAzureStorageQueueNotificationIntegrationRequest) WithSet(set NotificationIntegrationInboundAzureStorageQueueSetRequest) *AlterInboundAzureStorageQueueNotificationIntegrationRequest {
+	s.Set = &set
+	return s
+}
+
+func (s *AlterInboundAzureStorageQueueNotificationIntegrationRequest) WithSetTags(setTags []TagAssociation) *AlterInboundAzureStorageQueueNotificationIntegrationRequest {
+	s.SetTags = setTags
+	return s
+}
+
+func (s *AlterInboundAzureStorageQueueNotificationIntegrationRequest) WithUnsetTags(unsetTags []ObjectIdentifier) *AlterInboundAzureStorageQueueNotificationIntegrationRequest {
+	s.UnsetTags = unsetTags
+	return s
+}
+
+func NewNotificationIntegrationInboundAzureStorageQueueSetRequest() *NotificationIntegrationInboundAzureStorageQueueSetRequest {
+	s := NotificationIntegrationInboundAzureStorageQueueSetRequest{}
+	return &s
+}
+
+func (s *NotificationIntegrationInboundAzureStorageQueueSetRequest) WithEnabled(enabled bool) *NotificationIntegrationInboundAzureStorageQueueSetRequest {
+	s.Enabled = &enabled
+	return s
+}
+
+func (s *NotificationIntegrationInboundAzureStorageQueueSetRequest) WithAzureTenantId(azureTenantId string) *NotificationIntegrationInboundAzureStorageQueueSetRequest {
+	s.AzureTenantId = &azureTenantId
+	return s
+}
+
+func (s *NotificationIntegrationInboundAzureStorageQueueSetRequest) WithComment(comment StringAllowEmpty) *NotificationIntegrationInboundAzureStorageQueueSetRequest {
+	s.Comment = &comment
+	return s
+}
+
+func NewAlterInboundGcpPubsubNotificationIntegrationRequest(
+	name AccountObjectIdentifier,
+) *AlterInboundGcpPubsubNotificationIntegrationRequest {
+	s := AlterInboundGcpPubsubNotificationIntegrationRequest{}
+	s.name = name
+	return &s
+}
+
+func (s *AlterInboundGcpPubsubNotificationIntegrationRequest) WithIfExists(ifExists bool) *AlterInboundGcpPubsubNotificationIntegrationRequest {
+	s.IfExists = &ifExists
+	return s
+}
+
+func (s *AlterInboundGcpPubsubNotificationIntegrationRequest) WithSet(set NotificationIntegrationInboundGcpPubsubSetRequest) *AlterInboundGcpPubsubNotificationIntegrationRequest {
+	s.Set = &set
+	return s
+}
+
+func (s *AlterInboundGcpPubsubNotificationIntegrationRequest) WithSetTags(setTags []TagAssociation) *AlterInboundGcpPubsubNotificationIntegrationRequest {
+	s.SetTags = setTags
+	return s
+}
+
+func (s *AlterInboundGcpPubsubNotificationIntegrationRequest) WithUnsetTags(unsetTags []ObjectIdentifier) *AlterInboundGcpPubsubNotificationIntegrationRequest {
+	s.UnsetTags = unsetTags
+	return s
+}
+
+func NewNotificationIntegrationInboundGcpPubsubSetRequest() *NotificationIntegrationInboundGcpPubsubSetRequest {
+	s := NotificationIntegrationInboundGcpPubsubSetRequest{}
+	return &s
+}
+
+func (s *NotificationIntegrationInboundGcpPubsubSetRequest) WithEnabled(enabled bool) *NotificationIntegrationInboundGcpPubsubSetRequest {
+	s.Enabled = &enabled
+	return s
+}
+
+func (s *NotificationIntegrationInboundGcpPubsubSetRequest) WithComment(comment StringAllowEmpty) *NotificationIntegrationInboundGcpPubsubSetRequest {
+	s.Comment = &comment
+	return s
+}
+
+func NewAlterInboundMultiQueueNotificationIntegrationRequest(
+	name AccountObjectIdentifier,
+) *AlterInboundMultiQueueNotificationIntegrationRequest {
+	s := AlterInboundMultiQueueNotificationIntegrationRequest{}
+	s.name = name
+	return &s
+}
+
+func (s *AlterInboundMultiQueueNotificationIntegrationRequest) WithIfExists(ifExists bool) *AlterInboundMultiQueueNotificationIntegrationRequest {
+	s.IfExists = &ifExists
+	return s
+}
+
+func (s *AlterInboundMultiQueueNotificationIntegrationRequest) WithSet(set NotificationIntegrationInboundMultiQueueSetRequest) *AlterInboundMultiQueueNotificationIntegrationRequest {
+	s.Set = &set
+	return s
+}
+
+func (s *AlterInboundMultiQueueNotificationIntegrationRequest) WithSetTags(setTags []TagAssociation) *AlterInboundMultiQueueNotificationIntegrationRequest {
+	s.SetTags = setTags
+	return s
+}
+
+func (s *AlterInboundMultiQueueNotificationIntegrationRequest) WithUnsetTags(unsetTags []ObjectIdentifier) *AlterInboundMultiQueueNotificationIntegrationRequest {
+	s.UnsetTags = unsetTags
+	return s
+}
+
+func NewNotificationIntegrationInboundMultiQueueSetRequest() *NotificationIntegrationInboundMultiQueueSetRequest {
+	s := NotificationIntegrationInboundMultiQueueSetRequest{}
+	return &s
+}
+
+func (s *NotificationIntegrationInboundMultiQueueSetRequest) WithActive(active string) *NotificationIntegrationInboundMultiQueueSetRequest {
+	s.Active = &active
+	return s
+}
+
+func (s *NotificationIntegrationInboundMultiQueueSetRequest) WithEnabled(enabled bool) *NotificationIntegrationInboundMultiQueueSetRequest {
+	s.Enabled = &enabled
+	return s
+}
+
+func (s *NotificationIntegrationInboundMultiQueueSetRequest) WithComment(comment StringAllowEmpty) *NotificationIntegrationInboundMultiQueueSetRequest {
+	s.Comment = &comment
+	return s
+}
+
+func NewAlterOutboundAwsSnsNotificationIntegrationRequest(
+	name AccountObjectIdentifier,
+) *AlterOutboundAwsSnsNotificationIntegrationRequest {
+	s := AlterOutboundAwsSnsNotificationIntegrationRequest{}
+	s.name = name
+	return &s
+}
+
+func (s *AlterOutboundAwsSnsNotificationIntegrationRequest) WithIfExists(ifExists bool) *AlterOutboundAwsSnsNotificationIntegrationRequest {
+	s.IfExists = &ifExists
+	return s
+}
+
+func (s *AlterOutboundAwsSnsNotificationIntegrationRequest) WithSet(set NotificationIntegrationOutboundAwsSnsSetRequest) *AlterOutboundAwsSnsNotificationIntegrationRequest {
+	s.Set = &set
+	return s
+}
+
+func (s *AlterOutboundAwsSnsNotificationIntegrationRequest) WithSetTags(setTags []TagAssociation) *AlterOutboundAwsSnsNotificationIntegrationRequest {
+	s.SetTags = setTags
+	return s
+}
+
+func (s *AlterOutboundAwsSnsNotificationIntegrationRequest) WithUnsetTags(unsetTags []ObjectIdentifier) *AlterOutboundAwsSnsNotificationIntegrationRequest {
+	s.UnsetTags = unsetTags
+	return s
+}
+
+func NewNotificationIntegrationOutboundAwsSnsSetRequest() *NotificationIntegrationOutboundAwsSnsSetRequest {
+	s := NotificationIntegrationOutboundAwsSnsSetRequest{}
+	return &s
+}
+
+func (s *NotificationIntegrationOutboundAwsSnsSetRequest) WithEnabled(enabled bool) *NotificationIntegrationOutboundAwsSnsSetRequest {
+	s.Enabled = &enabled
+	return s
+}
+
+func (s *NotificationIntegrationOutboundAwsSnsSetRequest) WithAwsSnsTopicArn(awsSnsTopicArn string) *NotificationIntegrationOutboundAwsSnsSetRequest {
+	s.AwsSnsTopicArn = &awsSnsTopicArn
+	return s
+}
+
+func (s *NotificationIntegrationOutboundAwsSnsSetRequest) WithAwsSnsRoleArn(awsSnsRoleArn string) *NotificationIntegrationOutboundAwsSnsSetRequest {
+	s.AwsSnsRoleArn = &awsSnsRoleArn
+	return s
+}
+
+func (s *NotificationIntegrationOutboundAwsSnsSetRequest) WithComment(comment StringAllowEmpty) *NotificationIntegrationOutboundAwsSnsSetRequest {
+	s.Comment = &comment
+	return s
+}
+
+func NewAlterOutboundAzureEventGridNotificationIntegrationRequest(
+	name AccountObjectIdentifier,
+) *AlterOutboundAzureEventGridNotificationIntegrationRequest {
+	s := AlterOutboundAzureEventGridNotificationIntegrationRequest{}
+	s.name = name
+	return &s
+}
+
+func (s *AlterOutboundAzureEventGridNotificationIntegrationRequest) WithIfExists(ifExists bool) *AlterOutboundAzureEventGridNotificationIntegrationRequest {
+	s.IfExists = &ifExists
+	return s
+}
+
+func (s *AlterOutboundAzureEventGridNotificationIntegrationRequest) WithSet(set NotificationIntegrationOutboundAzureEventGridSetRequest) *AlterOutboundAzureEventGridNotificationIntegrationRequest {
+	s.Set = &set
+	return s
+}
+
+func (s *AlterOutboundAzureEventGridNotificationIntegrationRequest) WithSetTags(setTags []TagAssociation) *AlterOutboundAzureEventGridNotificationIntegrationRequest {
+	s.SetTags = setTags
+	return s
+}
+
+func (s *AlterOutboundAzureEventGridNotificationIntegrationRequest) WithUnsetTags(unsetTags []ObjectIdentifier) *AlterOutboundAzureEventGridNotificationIntegrationRequest {
+	s.UnsetTags = unsetTags
+	return s
+}
+
+func NewNotificationIntegrationOutboundAzureEventGridSetRequest() *NotificationIntegrationOutboundAzureEventGridSetRequest {
+	s := NotificationIntegrationOutboundAzureEventGridSetRequest{}
+	return &s
+}
+
+func (s *NotificationIntegrationOutboundAzureEventGridSetRequest) WithEnabled(enabled bool) *NotificationIntegrationOutboundAzureEventGridSetRequest {
+	s.Enabled = &enabled
+	return s
+}
+
+func (s *NotificationIntegrationOutboundAzureEventGridSetRequest) WithAzureEventGridTopicEndpoint(azureEventGridTopicEndpoint string) *NotificationIntegrationOutboundAzureEventGridSetRequest {
+	s.AzureEventGridTopicEndpoint = &azureEventGridTopicEndpoint
+	return s
+}
+
+func (s *NotificationIntegrationOutboundAzureEventGridSetRequest) WithAzureTenantId(azureTenantId string) *NotificationIntegrationOutboundAzureEventGridSetRequest {
+	s.AzureTenantId = &azureTenantId
+	return s
+}
+
+func (s *NotificationIntegrationOutboundAzureEventGridSetRequest) WithComment(comment StringAllowEmpty) *NotificationIntegrationOutboundAzureEventGridSetRequest {
+	s.Comment = &comment
+	return s
+}
+
+func NewAlterOutboundGcpPubsubNotificationIntegrationRequest(
+	name AccountObjectIdentifier,
+) *AlterOutboundGcpPubsubNotificationIntegrationRequest {
+	s := AlterOutboundGcpPubsubNotificationIntegrationRequest{}
+	s.name = name
+	return &s
+}
+
+func (s *AlterOutboundGcpPubsubNotificationIntegrationRequest) WithIfExists(ifExists bool) *AlterOutboundGcpPubsubNotificationIntegrationRequest {
+	s.IfExists = &ifExists
+	return s
+}
+
+func (s *AlterOutboundGcpPubsubNotificationIntegrationRequest) WithSet(set NotificationIntegrationOutboundGcpPubsubSetRequest) *AlterOutboundGcpPubsubNotificationIntegrationRequest {
+	s.Set = &set
+	return s
+}
+
+func (s *AlterOutboundGcpPubsubNotificationIntegrationRequest) WithSetTags(setTags []TagAssociation) *AlterOutboundGcpPubsubNotificationIntegrationRequest {
+	s.SetTags = setTags
+	return s
+}
+
+func (s *AlterOutboundGcpPubsubNotificationIntegrationRequest) WithUnsetTags(unsetTags []ObjectIdentifier) *AlterOutboundGcpPubsubNotificationIntegrationRequest {
+	s.UnsetTags = unsetTags
+	return s
+}
+
+func NewNotificationIntegrationOutboundGcpPubsubSetRequest() *NotificationIntegrationOutboundGcpPubsubSetRequest {
+	s := NotificationIntegrationOutboundGcpPubsubSetRequest{}
+	return &s
+}
+
+func (s *NotificationIntegrationOutboundGcpPubsubSetRequest) WithEnabled(enabled bool) *NotificationIntegrationOutboundGcpPubsubSetRequest {
+	s.Enabled = &enabled
+	return s
+}
+
+func (s *NotificationIntegrationOutboundGcpPubsubSetRequest) WithGcpPubsubTopicName(gcpPubsubTopicName string) *NotificationIntegrationOutboundGcpPubsubSetRequest {
+	s.GcpPubsubTopicName = &gcpPubsubTopicName
+	return s
+}
+
+func (s *NotificationIntegrationOutboundGcpPubsubSetRequest) WithComment(comment StringAllowEmpty) *NotificationIntegrationOutboundGcpPubsubSetRequest {
 	s.Comment = &comment
 	return s
 }

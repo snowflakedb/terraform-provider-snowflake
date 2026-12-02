@@ -11,23 +11,26 @@ var NotificationIntegrationInboundGcpPubsubAttrs = struct {
 		Name:        "gcp_pubsub_subscription_name",
 		Type:        ssot.AttrString,
 		Required:    true,
+		ForceNew:    true,
 		Description: "Specifies the ID of the Pub/Sub topic subscription that Snowflake reads the event messages from. One integration supports one subscription.",
 	},
 }
 
-// NotificationIntegrationInboundGcpPubsub documentation gaps:
-//   - The ALTER syntax block has GCP_PUBSUB_SUBSCRIPTION_NAME in SET, but the parameter description names GCP_PUBSUB_TOPIC_NAME.
-//     The syntax is followed, and a probe has to confirm that the subscription can be changed.
+// NotificationIntegrationInboundGcpPubsub:
+//   - The ALTER syntax lists GCP_PUBSUB_SUBSCRIPTION_NAME in SET, but Snowflake rejects it (001420).
 var NotificationIntegrationInboundGcpPubsub = ssot.Object{
 	Name:       "NotificationIntegrationInboundGcpPubsub",
 	NamePlural: "NotificationIntegrations",
 	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration},
 	IdType:     "AccountObjectIdentifier",
+	Generators: []ssot.GeneratorOption{
+		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
+	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
 		NotificationIntegrationInboundGcpPubsubAttrs.NotificationProvider,
 		NotificationIntegrationInboundGcpPubsubAttrs.GcpPubsubSubscriptionName,
-		NotificationIntegrationAttrs.Comment,
+		notificationIntegrationQueueComment,
 	},
 	Create: ssot.CreateSpec{
 		Doc: "https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-inbound-gcp",
@@ -36,7 +39,7 @@ var NotificationIntegrationInboundGcpPubsub = ssot.Object{
 			&notificationIntegrationTypeQueue,
 			&NotificationIntegrationInboundGcpPubsubAttrs.NotificationProvider,
 			&NotificationIntegrationInboundGcpPubsubAttrs.GcpPubsubSubscriptionName,
-			&NotificationIntegrationAttrs.Comment,
+			&notificationIntegrationQueueComment,
 		},
 	},
 	Alter: ssot.AlterSpec{
@@ -44,11 +47,7 @@ var NotificationIntegrationInboundGcpPubsub = ssot.Object{
 		Clauses: []ssot.AlterClause{
 			ssot.AlterSet(
 				&NotificationIntegrationAttrs.Enabled,
-				&NotificationIntegrationInboundGcpPubsubAttrs.GcpPubsubSubscriptionName,
-				&NotificationIntegrationAttrs.Comment,
-			),
-			ssot.AlterUnset(
-				&NotificationIntegrationAttrs.Comment,
+				&notificationIntegrationQueueComment,
 			),
 			ssot.AlterSetTags(),
 			ssot.AlterUnsetTags(),
@@ -61,8 +60,9 @@ var NotificationIntegrationInboundGcpPubsub = ssot.Object{
 			&NotificationIntegrationAttrs.Enabled,
 			&NotificationIntegrationAttrs.Direction,
 			&NotificationIntegrationInboundGcpPubsubAttrs.NotificationProvider,
-			&NotificationIntegrationAttrs.Comment,
+			&notificationIntegrationQueueComment,
 			&NotificationIntegrationInboundGcpPubsubAttrs.GcpPubsubSubscriptionName,
+			&NotificationIntegrationAttrs.GcpPubsubServiceAccount,
 		},
 	},
 }
