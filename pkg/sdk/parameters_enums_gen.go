@@ -2387,6 +2387,26 @@ func ToPipeParameter(s string) (PipeParameter, error) {
 	}
 }
 
+type DcmProjectParameter string
+
+const (
+	DcmProjectParameterLogLevel DcmProjectParameter = "LOG_LEVEL"
+)
+
+var AllDcmProjectParameters = []DcmProjectParameter{
+	DcmProjectParameterLogLevel,
+}
+
+func ToDcmProjectParameter(s string) (DcmProjectParameter, error) {
+	s = strings.ToUpper(s)
+	switch s {
+	case string(DcmProjectParameterLogLevel):
+		return DcmProjectParameterLogLevel, nil
+	default:
+		return "", fmt.Errorf("invalid dcm project parameter: %s", s)
+	}
+}
+
 type TableParameter string
 
 const (
@@ -2904,6 +2924,7 @@ const (
 	ParameterTypeOpenflowDeployment ParameterType = "OPENFLOW_DEPLOYMENT"
 	ParameterTypeService            ParameterType = "SERVICE"
 	ParameterTypePipe               ParameterType = "PIPE"
+	ParameterTypeDcmProject         ParameterType = "DCM_PROJECT"
 	ParameterTypeSnowflakeDefault   ParameterType = ""
 )
 
@@ -2923,6 +2944,7 @@ var AllParameterTypes = []ParameterType{
 	ParameterTypeOpenflowDeployment,
 	ParameterTypeService,
 	ParameterTypePipe,
+	ParameterTypeDcmProject,
 	ParameterTypeSnowflakeDefault,
 }
 
@@ -2959,6 +2981,8 @@ func ToParameterType(s string) (ParameterType, error) {
 		return ParameterTypeService, nil
 	case string(ParameterTypePipe):
 		return ParameterTypePipe, nil
+	case string(ParameterTypeDcmProject):
+		return ParameterTypeDcmProject, nil
 	case string(ParameterTypeSnowflakeDefault):
 		return ParameterTypeSnowflakeDefault, nil
 	default:

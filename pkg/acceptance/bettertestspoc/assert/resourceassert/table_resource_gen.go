@@ -97,6 +97,8 @@ func (t *TableResourceAssert) HasErrorLoggingBool(expected bool) *TableResourceA
 	return t
 }
 
+// typed assert for "foreign_key_constraint" (type: List) is not currently supported
+
 func (t *TableResourceAssert) HasFullyQualifiedName(expected string) *TableResourceAssert {
 	t.StringValueSet("fully_qualified_name", expected)
 	return t
@@ -119,7 +121,7 @@ func (t *TableResourceAssert) HasMaxDataExtensionTimeInDays(expected int) *Table
 	return t
 }
 
-// typed assert for "primary_key" (type: List) is not currently supported
+// typed assert for "primary_key_constraint" (type: List) is not currently supported
 
 // typed assert for "row_access_policy" (type: List) is not currently supported
 
@@ -132,6 +134,8 @@ func (t *TableResourceAssert) HasRowTimestampBool(expected bool) *TableResourceA
 	t.StringValueSet("row_timestamp", strconv.FormatBool(expected))
 	return t
 }
+
+// typed assert for "unique_constraint" (type: List) is not currently supported
 
 ///////////////////////////////////
 // Attribute value string checks //
@@ -315,6 +319,11 @@ func (t *TableResourceAssert) HasErrorLoggingEmpty() *TableResourceAssert {
 	return t
 }
 
+func (t *TableResourceAssert) HasForeignKeyConstraintEmpty() *TableResourceAssert {
+	t.ValueSet("foreign_key_constraint.#", "0")
+	return t
+}
+
 func (t *TableResourceAssert) HasFullyQualifiedNameEmpty() *TableResourceAssert {
 	t.ValueSet("fully_qualified_name", "")
 	return t
@@ -335,8 +344,8 @@ func (t *TableResourceAssert) HasMaxDataExtensionTimeInDaysEmpty() *TableResourc
 	return t
 }
 
-func (t *TableResourceAssert) HasPrimaryKeyEmpty() *TableResourceAssert {
-	t.ValueSet("primary_key.#", "0")
+func (t *TableResourceAssert) HasPrimaryKeyConstraintEmpty() *TableResourceAssert {
+	t.ValueSet("primary_key_constraint.#", "0")
 	return t
 }
 
@@ -347,6 +356,11 @@ func (t *TableResourceAssert) HasRowAccessPolicyEmpty() *TableResourceAssert {
 
 func (t *TableResourceAssert) HasRowTimestampEmpty() *TableResourceAssert {
 	t.ValueSet("row_timestamp", "")
+	return t
+}
+
+func (t *TableResourceAssert) HasUniqueConstraintEmpty() *TableResourceAssert {
+	t.ValueSet("unique_constraint.#", "0")
 	return t
 }
 

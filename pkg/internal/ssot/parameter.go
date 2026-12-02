@@ -21,6 +21,7 @@ const (
 	ParameterLevelFunction             ParameterLevel = "FUNCTION"
 	ParameterLevelProcedure            ParameterLevel = "PROCEDURE"
 	ParameterLevelProject              ParameterLevel = "PROJECT"
+	ParameterLevelDcmProject           ParameterLevel = "DCM_PROJECT"
 	ParameterLevelService              ParameterLevel = "SERVICE"
 	ParameterLevelPipe                 ParameterLevel = "PIPE"
 	ParameterLevelUser                 ParameterLevel = "USER"

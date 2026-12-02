@@ -9,6 +9,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
@@ -21,13 +22,13 @@ import (
 func JoinPolicy() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      joinPolicySchema,
-		Description: joinPolicyDescriptionExt,
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage join policies. For more information, check [join policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-join-policy).",
 
-		CreateContext: joinPolicyCreateExt,
-		ReadContext:   joinPolicyReadExt,
-		UpdateContext: joinPolicyUpdateExt,
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.JoinPolicyResource), TrackingCreateWrapper(resources.JoinPolicy, CreateJoinPolicy)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.JoinPolicyResource), TrackingReadWrapper(resources.JoinPolicy, ReadJoinPolicyFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.JoinPolicyResource), TrackingUpdateWrapper(resources.JoinPolicy, UpdateJoinPolicy)),
 		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.JoinPolicyResource), TrackingDeleteWrapper(resources.JoinPolicy, DeleteJoinPolicy)),
-		Importer:      joinPolicyImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.JoinPolicy, ImportJoinPolicy)},
 
 		CustomizeDiff: joinPolicyCustomizeDiff,
 		Timeouts:      defaultTimeouts,

@@ -197,7 +197,7 @@ var Schema = ssot.Object{
 		ssot.WithParametersOutputSchema(ssot.Generated()),
 		ssot.WithParametersFieldNames(ssot.Generated()),
 		ssot.WithParametersCustomDiff(ssot.Generated()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
 		ssot.WithShowByIdInSdk(ssot.Generated()),
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),

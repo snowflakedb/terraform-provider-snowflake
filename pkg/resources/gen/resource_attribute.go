@@ -1,5 +1,7 @@
 package gen
 
+import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
+
 // SchemaValueType is the plugin-sdk schema.ValueType name without the package prefix.
 type SchemaValueType string
 
@@ -13,8 +15,12 @@ const (
 
 // ResourceAttribute is schema chrome after applying resource attribute rules.
 type ResourceAttribute struct {
-	Name             string
-	TfType           SchemaValueType
+	Name   string
+	TfType SchemaValueType
+	// Classified is how Terraform holds the value, such as a boolean string or an int with a sentinel default.
+	Classified ssot.ClassifiedField
+	// CreateOnly is a top-level field applied only on create. Its changes are ignored afterwards.
+	CreateOnly       bool
 	Required         bool
 	Optional         bool
 	Computed         bool

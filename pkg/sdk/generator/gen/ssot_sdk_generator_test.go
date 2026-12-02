@@ -225,16 +225,13 @@ func Test_DescribeOperationFromObject_plainShowVariants(t *testing.T) {
 		CustomParser:   "ParseAccountObjectIdentifierExcludingExplicitNullString",
 	}
 	main := ssot.Object{
-		Name:       "Widget",
-		NamePlural: "Widgets",
-		IdType:     "AccountObjectIdentifier",
-		Describe:   ssot.OutputSpec{Columns: []*ssot.Attribute{&name}},
-		Show:       ssot.OutputSpec{Columns: []*ssot.Attribute{&name, &running}},
-		BaseVariant: &ssot.BaseVariant{
-			ShowPlainName: "WidgetRegular",
-			ShowGeneric:   ssot.OutputSpec{Columns: []*ssot.Attribute{&name, &running, &monitor}},
-		},
-		Generators: []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkDescribe())},
+		Name:        "Widget",
+		NamePlural:  "Widgets",
+		IdType:      "AccountObjectIdentifier",
+		Describe:    ssot.OutputSpec{Columns: []*ssot.Attribute{&name}},
+		Show:        ssot.OutputSpec{Columns: []*ssot.Attribute{&name, &running}},
+		BaseVariant: &ssot.BaseVariant{ShowPlainName: "WidgetRegular"},
+		Generators:  []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkDescribe())},
 	}
 	adaptive := ssot.Object{
 		Name:    "WidgetAdaptive",
@@ -956,12 +953,14 @@ func Test_parametersForStatement_addsAlterLevels(t *testing.T) {
 		}
 		return base
 	}
+	origVariants := variantsOf
+	t.Cleanup(func() { variantsOf = origVariants })
+	variantsOf = func(ssot.Object) []ssot.Object { return []ssot.Object{{Name: "WarehouseInteractive"}} }
 	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
 	obj := ssot.Object{
-		Name:                                  "Widget",
-		ShowParametersDetailsAdditionalLevels: []ssot.ParameterLevel{ssot.ParameterLevelWarehouseInteractive},
-		Attributes:                            []ssot.Attribute{comment},
-		Create:                                ssot.CreateSpec{Clauses: []*ssot.Attribute{ssot.Parameters}},
+		Name:       "Widget",
+		Attributes: []ssot.Attribute{comment},
+		Create:     ssot.CreateSpec{Clauses: []*ssot.Attribute{ssot.Parameters}},
 		Alter: ssot.AlterSpec{Clauses: []ssot.AlterClause{
 			ssot.AlterSet(
 				ssot.Parameters,
@@ -1659,12 +1658,14 @@ func Test_ShowParametersFromObject_fakeObject(t *testing.T) {
 	}, got.ParametersDetails)
 }
 
-func Test_ShowParametersDetailsFromObject_includesAlterLevels(t *testing.T) {
+func Test_ShowParametersDetailsFromObject_includesVariantLevels(t *testing.T) {
+	orig := variantsOf
+	t.Cleanup(func() { variantsOf = orig })
+	variantsOf = func(ssot.Object) []ssot.Object { return []ssot.Object{{Name: "WarehouseInteractive"}} }
 	obj := ssot.Object{
-		Name:                                  "Widget",
-		IdType:                                "DatabaseObjectIdentifier",
-		ShowParametersDetailsAdditionalLevels: []ssot.ParameterLevel{ssot.ParameterLevelWarehouseInteractive},
-		Generators:                            []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkShowParametersDetails())},
+		Name:       "Widget",
+		IdType:     "DatabaseObjectIdentifier",
+		Generators: []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkShowParametersDetails())},
 	}
 	got := NewInterface("Widgets", "Widget", "DatabaseObjectIdentifier").ShowParametersDetailsFromObject(obj)
 	keys := make([]string, len(got.ParametersDetails.Fields))

@@ -11,10 +11,12 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/ids"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	r "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -680,6 +682,36 @@ func TestAcc_ExternalGcsStage_Validations(t *testing.T) {
 				Config:      accconfig.FromModels(t, modelEncryptionNoneTypeSpecified),
 				PlanOnly:    true,
 				ExpectError: regexp.MustCompile("one of `encryption.0.gcs_sse_kms,encryption.0.none`"),
+			},
+		},
+	})
+}
+
+func TestAcc_ExternalGcsStage_ImportPermissiveMode(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	gcsUrl := testenvs.GetOrSkipTest(t, testenvs.GcsExternalBucketUrl)
+
+	stageModel := model.ExternalGcsStageWithId(id, ids.PrecreatedGcpStorageIntegration.Name(), gcsUrl)
+	providerModel := providermodel.SnowflakeProvider().WithExperimentalFeaturesEnabled(experimentalfeatures.ImportPermissiveMode)
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.ExternalGcsStage),
+		Steps: []resource.TestStep{
+			// Import - permissive mode: the optional blocks and attributes reported by Snowflake are not written, so the plan after the import is empty.
+			{
+				PreConfig: func() {
+					_, cleanup := testClient().Stage.CreateStageOnGCSWithId(t, id, gcsUrl)
+					t.Cleanup(cleanup)
+				},
+				ProtoV6ProviderFactories: importPermissiveModeProviderFactory,
+				Config:                   accconfig.FromModels(t, providerModel, stageModel),
+				ResourceName:             stageModel.ResourceReference(),
+				ImportState:              true,
+				ImportStateKind:          resource.ImportBlockWithID,
+				ImportStateId:            id.FullyQualifiedName(),
 			},
 		},
 	})

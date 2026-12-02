@@ -197,6 +197,14 @@ func (c *TableClient) DropFunc(t *testing.T, id sdk.SchemaObjectIdentifier) func
 	}
 }
 
+// GetConstraints returns the primary, unique, and foreign keys of the table.
+func (c *TableClient) GetConstraints(t *testing.T, id sdk.SchemaObjectIdentifier) []sdk.TableConstraint {
+	t.Helper()
+	constraints, err := c.client().GetConstraints(context.Background(), id)
+	require.NoError(t, err)
+	return constraints
+}
+
 func (c *TableClient) Show(t *testing.T, id sdk.SchemaObjectIdentifier) (*sdk.Table, error) {
 	t.Helper()
 	ctx := context.Background()

@@ -7,7 +7,6 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
@@ -18,20 +17,11 @@ import (
 // Constructor
 // =============================================================================
 
-var (
-	catalogIntegrationAwsGlueCreateExt      = TrackingCreateWrapper(resources.CatalogIntegrationAwsGlue, CreateCatalogIntegrationAwsGlue)
-	catalogIntegrationAwsGlueReadExt        = TrackingReadWrapper(resources.CatalogIntegrationAwsGlue, ReadCatalogIntegrationAwsGlueFunc(true))
-	catalogIntegrationAwsGlueUpdateExt      = TrackingUpdateWrapper(resources.CatalogIntegrationAwsGlue, UpdateCatalogIntegrationAwsGlue)
-	catalogIntegrationAwsGlueDescriptionExt = "Resource used to manage AWS Glue catalog integration objects. For more information, check [catalog integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-glue)."
-	// CustomizeDiff was not wrapped in TrackingCustomDiffWrapper.
-	catalogIntegrationAwsGlueCustomizeDiffExt = customdiff.All(
-		ComputedIfAnyAttributeChanged(catalogIntegrationAwsGlueSchema, ShowOutputAttributeName, "enabled", "comment"),
-		ComputedIfAnyAttributeChanged(catalogIntegrationAwsGlueSchema, DescribeOutputAttributeName, "enabled", "refresh_interval_seconds", "comment"),
-		RecreateWhenCatalogSourceChangedExternally(sdk.CatalogIntegrationCatalogSourceTypeGlue),
-	)
-	catalogIntegrationAwsGlueImporterExt = &schema.ResourceImporter{
-		StateContext: TrackingImportWrapper(resources.CatalogIntegrationAwsGlue, ImportCatalogIntegrationAwsGlue),
-	}
+// CustomizeDiff was not wrapped in TrackingCustomDiffWrapper.
+var catalogIntegrationAwsGlueCustomizeDiffExt = customdiff.All(
+	ComputedIfAnyAttributeChanged(catalogIntegrationAwsGlueSchema, ShowOutputAttributeName, "enabled", "comment"),
+	ComputedIfAnyAttributeChanged(catalogIntegrationAwsGlueSchema, DescribeOutputAttributeName, "enabled", "refresh_interval_seconds", "comment"),
+	RecreateWhenCatalogSourceChangedExternally(sdk.CatalogIntegrationCatalogSourceTypeGlue),
 )
 
 // =============================================================================

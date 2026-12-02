@@ -34,3 +34,10 @@ func Test_AlterClause_BlockProjection(t *testing.T) {
 		})
 	}
 }
+
+func Test_Object_IsResource(t *testing.T) {
+	attrs := []Attribute{{Name: "comment", Type: AttrString}}
+	require.True(t, Object{Name: "Widget", Attributes: attrs}.IsResource())
+	require.False(t, Object{Name: "Widget"}.IsResource(), "no attributes")
+	require.False(t, Object{Name: "Widget", Attributes: attrs, BaseVariant: &BaseVariant{NotResource: true}}.IsResource(), "only a variant base")
+}

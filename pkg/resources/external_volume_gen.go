@@ -20,13 +20,13 @@ import (
 func ExternalVolume() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      externalVolumeSchema,
-		Description: externalVolumeDescriptionExt,
+		Description: "Resource used to manage external volumes. For more information, check [external volume documentation](https://docs.snowflake.com/en/sql-reference/sql/create-external-volume).",
 
-		CreateContext: externalVolumeCreateExt,
-		ReadContext:   externalVolumeReadExt,
-		UpdateContext: externalVolumeUpdateExt,
+		CreateContext: TrackingCreateWrapper(resources.ExternalVolume, CreateExternalVolume),
+		ReadContext:   TrackingReadWrapper(resources.ExternalVolume, ReadExternalVolumeFunc(true)),
+		UpdateContext: TrackingUpdateWrapper(resources.ExternalVolume, UpdateExternalVolume),
 		DeleteContext: TrackingDeleteWrapper(resources.ExternalVolume, DeleteExternalVolume),
-		Importer:      externalVolumeImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.ExternalVolume, ImportExternalVolume)},
 
 		CustomizeDiff: externalVolumeCustomizeDiffExt,
 		Timeouts:      defaultTimeouts,

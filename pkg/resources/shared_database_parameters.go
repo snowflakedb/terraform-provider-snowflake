@@ -26,5 +26,7 @@ func handleSharedDatabaseParametersCreate(d *schema.ResourceData, createOpts *sd
 		handleParameterCreate(d, defs.UserTaskMinimumTriggerIntervalInSeconds.FieldName(), &createOpts.UserTaskMinimumTriggerIntervalInSeconds),
 		handleParameterCreate(d, defs.QuotedIdentifiersIgnoreCase.FieldName(), &createOpts.QuotedIdentifiersIgnoreCase),
 		handleParameterCreate(d, defs.EnableConsoleOutput.FieldName(), &createOpts.EnableConsoleOutput),
+		handleParameterCreateWithMapping(d, defs.MetricLevel.FieldName(), &createOpts.MetricLevel, sdk.ToMetricLevel),
+		handleParameterCreate(d, defs.ServiceCallerTokenValiditySecs.FieldName(), &createOpts.ServiceCallerTokenValiditySecs),
 	)
 }

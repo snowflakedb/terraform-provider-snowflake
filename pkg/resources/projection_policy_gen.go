@@ -9,6 +9,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
@@ -22,13 +23,13 @@ import (
 func ProjectionPolicy() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      projectionPolicySchema,
-		Description: projectionPolicyDescriptionExt,
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage projection policies. For more information, check [projection policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-projection-policy).",
 
-		CreateContext: projectionPolicyCreateExt,
-		ReadContext:   projectionPolicyReadExt,
-		UpdateContext: projectionPolicyUpdateExt,
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.ProjectionPolicyResource), TrackingCreateWrapper(resources.ProjectionPolicy, CreateProjectionPolicy)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.ProjectionPolicyResource), TrackingReadWrapper(resources.ProjectionPolicy, ReadProjectionPolicyFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.ProjectionPolicyResource), TrackingUpdateWrapper(resources.ProjectionPolicy, UpdateProjectionPolicy)),
 		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.ProjectionPolicyResource), TrackingDeleteWrapper(resources.ProjectionPolicy, DeleteProjectionPolicy)),
-		Importer:      projectionPolicyImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.ProjectionPolicy, ImportProjectionPolicy)},
 
 		CustomizeDiff: projectionPolicyCustomizeDiff,
 		Timeouts:      defaultTimeouts,

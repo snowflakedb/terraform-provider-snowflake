@@ -1,63 +1,24 @@
 package gen
 
 import (
-	"fmt"
-
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
 )
 
+// ShowOutputAssertionDetails is the reflected show output assertions, with the ssot ones in place of those of the same
+// name. The reflected list repeats some sdk types that are not opted in, and those repeats stay. It is the object
+// assertion generator's list, so an object moved to ssot here may stay in it.
 func ShowOutputAssertionDetails() []SdkObjectShowOutputDetails {
-	return mergeShowOutputAssertionDetails(GetFilteredSdkObjectDetails(), ssotShowOutputDetails())
+	ssotDetails := ssot.AdaptOutputs(defs.All(), emitsShowOutputAssert, showOutputDetailsFromSsot)
+	return ssot.MergeSharedByName(GetFilteredSdkObjectDetails(), ssotDetails, SdkObjectShowOutputDetails.ObjectName, "show output assertion")
 }
 
-func ssotShowOutputDetails() []SdkObjectShowOutputDetails {
-	var details []SdkObjectShowOutputDetails
-	for _, obj := range defs.All() {
-		g := ssot.ObjectGenerators(obj.Generators...)
-		if g.ShowOutputAssert.Show && selectsForShowOutputShow(obj) {
-			details = append(details, showOutputDetailsFromSsot(obj, false))
-		}
-		if g.ShowOutputAssert.Describe && selectsForShowOutputDescribe(obj) {
-			details = append(details, showOutputDetailsFromSsot(obj, true))
-		}
+// emitsShowOutputAssert is the switch and the filter of the show output assertion generator for one output: the option is
+// on and the object has columns in that output.
+func emitsShowOutputAssert(obj ssot.Object, kind ssot.OutputKind) bool {
+	g := ssot.ObjectGenerators(obj.Generators...).ShowOutputAssert
+	if kind == ssot.DescribeOutput {
+		return g.Describe && obj.HasDescribeOutput()
 	}
-	return details
-}
-
-// selectsForShowOutputShow is the one filter of the SHOW output assertion generator: the object has SHOW output columns.
-func selectsForShowOutputShow(obj ssot.Object) bool {
-	return obj.HasShowOutput()
-}
-
-// selectsForShowOutputDescribe is the one filter of the DESCRIBE output assertion generator: the object has DESCRIBE output columns.
-func selectsForShowOutputDescribe(obj ssot.Object) bool {
-	return obj.HasDescribeOutput()
-}
-
-// mergeShowOutputAssertionDetails drops reflected names that ssot emits, then appends the ssot models.
-// allStructs already repeats some sdk types that are not opted in. Those repeats stay.
-// A repeated ssot ObjectName, or an ssot name still present after the skip, panics.
-func mergeShowOutputAssertionDetails(reflected, ssotDetails []SdkObjectShowOutputDetails) []SdkObjectShowOutputDetails {
-	plugged := make(map[string]struct{}, len(ssotDetails))
-	for _, details := range ssotDetails {
-		name := details.ObjectName()
-		if _, dup := plugged[name]; dup {
-			panic(fmt.Sprintf("duplicate show output assertion object name %q", name))
-		}
-		plugged[name] = struct{}{}
-	}
-	merged := make([]SdkObjectShowOutputDetails, 0, len(reflected)+len(ssotDetails))
-	for _, details := range reflected {
-		if _, ok := plugged[details.ObjectName()]; ok {
-			continue
-		}
-		merged = append(merged, details)
-	}
-	for _, details := range merged {
-		if _, ok := plugged[details.ObjectName()]; ok {
-			panic(fmt.Sprintf("show output assertion object name %q is still reflected after the ssot skip", details.ObjectName()))
-		}
-	}
-	return append(merged, ssotDetails...)
+	return g.Show && obj.HasShowOutput()
 }

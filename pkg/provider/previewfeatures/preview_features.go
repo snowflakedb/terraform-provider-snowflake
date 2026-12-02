@@ -51,10 +51,14 @@ const (
 	CurrentAccountResource                         feature = "snowflake_current_account_resource"
 	CurrentAccountDatasource                       feature = "snowflake_current_account_datasource"
 	CurrentOrganizationAccountResource             feature = "snowflake_current_organization_account_resource"
+	DataMovementPoliciesDatasource                 feature = "snowflake_data_movement_policies_datasource"
+	DataMovementPolicyResource                     feature = "snowflake_data_movement_policy_resource"
 	DataMovementRuleResource                       feature = "snowflake_data_movement_rule_resource"
 	DataMovementRulesDatasource                    feature = "snowflake_data_movement_rules_datasource"
 	DatabaseDatasource                             feature = "snowflake_database_datasource"
 	DatabaseRoleDatasource                         feature = "snowflake_database_role_datasource"
+	DcmProjectResource                             feature = "snowflake_dcm_project_resource"
+	DcmProjectsDatasource                          feature = "snowflake_dcm_projects_datasource"
 	DynamicTableResource                           feature = "snowflake_dynamic_table_resource"
 	DynamicTablesDatasource                        feature = "snowflake_dynamic_tables_datasource"
 	EmailNotificationIntegrationResource           feature = "snowflake_email_notification_integration_resource"
@@ -169,6 +173,7 @@ const (
 	SystemGenerateSCIMAccessTokenDatasource        feature = "snowflake_system_generate_scim_access_token_datasource"
 	SystemGetAWSSNSIAMPolicyDatasource             feature = "snowflake_system_get_aws_sns_iam_policy_datasource"
 	SystemGetPrivateLinkConfigDatasource           feature = "snowflake_system_get_privatelink_config_datasource"
+	SystemGetSnowflakeEgressIpRangesDatasource     feature = "snowflake_system_get_snowflake_egress_ip_ranges_datasource"
 	SystemGetSnowflakePlatformInfoDatasource       feature = "snowflake_system_get_snowflake_platform_info_datasource"
 	TableResource                                  feature = "snowflake_table_resource"
 	TablesDatasource                               feature = "snowflake_tables_datasource"
@@ -201,10 +206,14 @@ var allPreviewFeatures = []feature{
 	CortexSearchServiceResource,
 	CortexSearchServicesDatasource,
 	CurrentAccountDatasource,
+	DataMovementPoliciesDatasource,
+	DataMovementPolicyResource,
 	DataMovementRuleResource,
 	DataMovementRulesDatasource,
 	DatabaseDatasource,
 	DatabaseRoleDatasource,
+	DcmProjectResource,
+	DcmProjectsDatasource,
 	DynamicTableResource,
 	DynamicTablesDatasource,
 	ExternalAccessIntegrationResource,
@@ -275,6 +284,7 @@ var allPreviewFeatures = []feature{
 	SystemGenerateSCIMAccessTokenDatasource,
 	SystemGetAWSSNSIAMPolicyDatasource,
 	SystemGetPrivateLinkConfigDatasource,
+	SystemGetSnowflakeEgressIpRangesDatasource,
 	SystemGetSnowflakePlatformInfoDatasource,
 	TableColumnMaskingPolicyApplicationResource,
 	TableConstraintResource,

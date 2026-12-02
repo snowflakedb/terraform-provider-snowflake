@@ -17,11 +17,10 @@ var CatalogIntegrationObjectStorageAttrs = struct {
 	CatalogSource          ssot.Attribute
 }{
 	Enabled: ssot.Attribute{
-		Name:          "enabled",
-		UpdateMapping: ssot.BooleanAttributeUpdateSetOnlyBuilder,
-		Type:          ssot.AttrBool,
-		Required:      true,
-		Description:   "Specifies whether the catalog integration is available for use for Iceberg tables. `true` allows users to create new Iceberg tables that reference this integration. Existing Iceberg tables that reference this integration function normally. `false` prevents users from creating new Iceberg tables that reference this integration. Existing Iceberg tables that reference this integration cannot access the catalog in the table definition.",
+		Name:        "enabled",
+		Type:        ssot.AttrBool,
+		Required:    true,
+		Description: "Specifies whether the catalog integration is available for use for Iceberg tables. `true` allows users to create new Iceberg tables that reference this integration. Existing Iceberg tables that reference this integration function normally. `false` prevents users from creating new Iceberg tables that reference this integration. Existing Iceberg tables that reference this integration cannot access the catalog in the table definition.",
 	},
 	RefreshIntervalSeconds: ssot.Attribute{
 		Name:          "refresh_interval_seconds",
@@ -101,6 +100,7 @@ var CatalogIntegrationObjectStorage = ssot.Object{
 		// DESCRIBE CATALOG INTEGRATION is shared by every catalog integration variant.
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("CATALOG INTEGRATION"), ssot.SdkDescribeDetails())),
 	},
+	ResourceDescription: "Resource used to manage catalog integration objects for Apache Iceberg™ table files or Delta table files in object storage. For more information, check [catalog integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-object-storage).",
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
@@ -109,7 +109,7 @@ var CatalogIntegrationObjectStorage = ssot.Object{
 		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),
 		ssot.WithHandleExternalChanges(ssot.Omitted()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{
 		CatalogIntegrationObjectStorageAttrs.Enabled,

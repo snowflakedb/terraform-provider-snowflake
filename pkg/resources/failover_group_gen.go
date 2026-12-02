@@ -8,6 +8,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
@@ -22,13 +23,13 @@ import (
 func FailoverGroup() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      failoverGroupSchema,
-		Description: failoverGroupDescriptionExt,
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage failover groups in the source account. To manage a failover group in a target account, use `snowflake_failover_group_secondary`. For more information, check [failover group documentation](https://docs.snowflake.com/en/sql-reference/sql/create-failover-group).",
 
-		CreateContext: failoverGroupCreateExt,
-		ReadContext:   failoverGroupReadExt,
-		UpdateContext: failoverGroupUpdateExt,
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.FailoverGroupResource), TrackingCreateWrapper(resources.FailoverGroup, CreateFailoverGroup)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.FailoverGroupResource), TrackingReadWrapper(resources.FailoverGroup, ReadFailoverGroupFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.FailoverGroupResource), TrackingUpdateWrapper(resources.FailoverGroup, UpdateFailoverGroup)),
 		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.FailoverGroupResource), TrackingDeleteWrapper(resources.FailoverGroup, DeleteFailoverGroup)),
-		Importer:      failoverGroupImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.FailoverGroup, ImportFailoverGroup)},
 
 		CustomizeDiff: failoverGroupCustomizeDiff,
 		Timeouts:      defaultTimeouts,

@@ -20,6 +20,9 @@ var (
 	_ convertibleRow[TableSearchOptimizationDetails] = new(tableSearchOptimizationDetailsRow)
 	_ convertibleRow[TableConstraintDetails]         = new(tableConstraintDetailsRow)
 	_ convertibleRow[TableCheckConstraintDetails]    = new(tableCheckConstraintDetailsRow)
+	_ convertibleRow[TablePrimaryKey]                = new(tablePrimaryKeyRow)
+	_ convertibleRow[TableUniqueKey]                 = new(tableUniqueKeyRow)
+	_ convertibleRow[TableImportedKey]               = new(tableImportedKeyRow)
 )
 
 type tables struct {
@@ -132,6 +135,33 @@ func (v *tables) SelectCheckConstraints(ctx context.Context, request *SelectChec
 		return nil, err
 	}
 	return convertRows[tableCheckConstraintDetailsRow, TableCheckConstraintDetails](dbRows)
+}
+
+func (v *tables) ShowPrimaryKeys(ctx context.Context, request *ShowPrimaryKeysTableRequest) ([]TablePrimaryKey, error) {
+	opts := request.toOpts()
+	dbRows, err := validateAndQuery[tablePrimaryKeyRow](v.client, ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return convertRows[tablePrimaryKeyRow, TablePrimaryKey](dbRows)
+}
+
+func (v *tables) ShowUniqueKeys(ctx context.Context, request *ShowUniqueKeysTableRequest) ([]TableUniqueKey, error) {
+	opts := request.toOpts()
+	dbRows, err := validateAndQuery[tableUniqueKeyRow](v.client, ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return convertRows[tableUniqueKeyRow, TableUniqueKey](dbRows)
+}
+
+func (v *tables) ShowImportedKeys(ctx context.Context, request *ShowImportedKeysTableRequest) ([]TableImportedKey, error) {
+	opts := request.toOpts()
+	dbRows, err := validateAndQuery[tableImportedKeyRow](v.client, ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return convertRows[tableImportedKeyRow, TableImportedKey](dbRows)
 }
 
 func (r *CreateTableRequest) toOpts() *CreateTableOptions {
@@ -377,6 +407,7 @@ func (r *AlterTableRequest) toOpts() *AlterTableOptions {
 				Novalidate:     r.ConstraintAction.Alter.Novalidate,
 				Rely:           r.ConstraintAction.Alter.Rely,
 				Norely:         r.ConstraintAction.Alter.Norely,
+				Comment:        r.ConstraintAction.Alter.Comment,
 			}
 		}
 		if r.ConstraintAction.Drop != nil {
@@ -797,6 +828,80 @@ func (r tableCheckConstraintDetailsRow) convert() (*TableCheckConstraintDetails,
 		ConstraintName:    r.ConstraintName,
 		CheckClause:       r.CheckClause,
 	}
+	return result, nil
+}
+
+func (r *ShowPrimaryKeysTableRequest) toOpts() *ShowPrimaryKeysTableOptions {
+	opts := &ShowPrimaryKeysTableOptions{
+		name: r.name,
+	}
+	return opts
+}
+
+func (r tablePrimaryKeyRow) convert() (*TablePrimaryKey, error) {
+	result := &TablePrimaryKey{
+		CreatedOn:      r.CreatedOn,
+		DatabaseName:   r.DatabaseName,
+		SchemaName:     r.SchemaName,
+		TableName:      r.TableName,
+		ColumnName:     r.ColumnName,
+		KeySequence:    r.KeySequence,
+		ConstraintName: r.ConstraintName,
+		Rely:           r.Rely == "true",
+	}
+	mapNullString(&result.Comment, r.Comment)
+	return result, nil
+}
+
+func (r *ShowUniqueKeysTableRequest) toOpts() *ShowUniqueKeysTableOptions {
+	opts := &ShowUniqueKeysTableOptions{
+		name: r.name,
+	}
+	return opts
+}
+
+func (r tableUniqueKeyRow) convert() (*TableUniqueKey, error) {
+	result := &TableUniqueKey{
+		CreatedOn:      r.CreatedOn,
+		DatabaseName:   r.DatabaseName,
+		SchemaName:     r.SchemaName,
+		TableName:      r.TableName,
+		ColumnName:     r.ColumnName,
+		KeySequence:    r.KeySequence,
+		ConstraintName: r.ConstraintName,
+		Rely:           r.Rely == "true",
+	}
+	mapNullString(&result.Comment, r.Comment)
+	return result, nil
+}
+
+func (r *ShowImportedKeysTableRequest) toOpts() *ShowImportedKeysTableOptions {
+	opts := &ShowImportedKeysTableOptions{
+		name: r.name,
+	}
+	return opts
+}
+
+func (r tableImportedKeyRow) convert() (*TableImportedKey, error) {
+	result := &TableImportedKey{
+		CreatedOn:      r.CreatedOn,
+		PkDatabaseName: r.PkDatabaseName,
+		PkSchemaName:   r.PkSchemaName,
+		PkTableName:    r.PkTableName,
+		PkColumnName:   r.PkColumnName,
+		FkDatabaseName: r.FkDatabaseName,
+		FkSchemaName:   r.FkSchemaName,
+		FkTableName:    r.FkTableName,
+		FkColumnName:   r.FkColumnName,
+		KeySequence:    r.KeySequence,
+		FkName:         r.FkName,
+		PkName:         r.PkName,
+		Deferrability:  r.Deferrability,
+		Rely:           r.Rely == "true",
+	}
+	mapStringWithMapping(&result.UpdateRule, r.UpdateRule, ToForeignKeyAction)
+	mapStringWithMapping(&result.DeleteRule, r.DeleteRule, ToForeignKeyAction)
+	mapNullString(&result.Comment, r.Comment)
 	return result, nil
 }
 

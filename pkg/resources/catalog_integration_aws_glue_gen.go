@@ -20,13 +20,13 @@ import (
 func CatalogIntegrationAwsGlue() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      catalogIntegrationAwsGlueSchema,
-		Description: catalogIntegrationAwsGlueDescriptionExt,
+		Description: "Resource used to manage AWS Glue catalog integration objects. For more information, check [catalog integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-glue).",
 
-		CreateContext: catalogIntegrationAwsGlueCreateExt,
-		ReadContext:   catalogIntegrationAwsGlueReadExt,
-		UpdateContext: catalogIntegrationAwsGlueUpdateExt,
+		CreateContext: TrackingCreateWrapper(resources.CatalogIntegrationAwsGlue, CreateCatalogIntegrationAwsGlue),
+		ReadContext:   TrackingReadWrapper(resources.CatalogIntegrationAwsGlue, ReadCatalogIntegrationAwsGlueFunc(true)),
+		UpdateContext: TrackingUpdateWrapper(resources.CatalogIntegrationAwsGlue, UpdateCatalogIntegrationAwsGlue),
 		DeleteContext: TrackingDeleteWrapper(resources.CatalogIntegrationAwsGlue, DeleteCatalogIntegrationAwsGlue),
-		Importer:      catalogIntegrationAwsGlueImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.CatalogIntegrationAwsGlue, ImportCatalogIntegrationAwsGlue)},
 
 		CustomizeDiff: catalogIntegrationAwsGlueCustomizeDiffExt,
 		Timeouts:      defaultTimeouts,

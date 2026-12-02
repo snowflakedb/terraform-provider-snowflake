@@ -17,6 +17,7 @@ const (
 	ParameterLevelFunction             = ssot.ParameterLevelFunction
 	ParameterLevelProcedure            = ssot.ParameterLevelProcedure
 	ParameterLevelProject              = ssot.ParameterLevelProject
+	ParameterLevelDcmProject           = ssot.ParameterLevelDcmProject
 	ParameterLevelService              = ssot.ParameterLevelService
 	ParameterLevelPipe                 = ssot.ParameterLevelPipe
 	ParameterLevelUser                 = ssot.ParameterLevelUser

@@ -7,7 +7,6 @@ import (
 	"log"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -20,10 +19,6 @@ import (
 // =============================================================================
 
 var (
-	warehouseCreateExt      = TrackingCreateWrapper(resources.Warehouse, CreateWarehouse)
-	warehouseReadExt        = TrackingReadWrapper(resources.Warehouse, ReadWarehouseFunc(true))
-	warehouseUpdateExt      = TrackingUpdateWrapper(resources.Warehouse, UpdateWarehouse)
-	warehouseDescriptionExt = "Resource used to manage warehouse objects. For more information, check [warehouse documentation](https://docs.snowflake.com/en/sql-reference/commands-warehouse)."
 	// Listed on the warehouse SSOT object and appended to the generated customdiff.All.
 	warehouseForceNewIfSizeRemoved = customdiff.ForceNewIfChange("warehouse_size", func(_ context.Context, old, new, _ any) bool {
 		return old.(string) != "" && new.(string) == ""
@@ -36,9 +31,6 @@ var (
 		oldType, err := sdk.ToWarehouseType(oldRaw)
 		return err == nil && oldType == sdk.WarehouseTypeInteractive
 	})
-	warehouseImporterExt = &schema.ResourceImporter{
-		StateContext: TrackingImportWrapper(resources.Warehouse, ImportWarehouse),
-	}
 )
 
 // =============================================================================

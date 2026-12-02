@@ -20,13 +20,13 @@ import (
 func CatalogIntegrationOpenCatalog() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      catalogIntegrationOpenCatalogSchema,
-		Description: catalogIntegrationOpenCatalogDescriptionExt,
+		Description: "Resource used to manage catalog integration objects for Apache Iceberg™ tables that integrate with Snowflake Open Catalog. For more information, check [catalog integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-open-catalog).",
 
-		CreateContext: catalogIntegrationOpenCatalogCreateExt,
-		ReadContext:   catalogIntegrationOpenCatalogReadExt,
-		UpdateContext: catalogIntegrationOpenCatalogUpdateExt,
+		CreateContext: TrackingCreateWrapper(resources.CatalogIntegrationOpenCatalog, CreateCatalogIntegrationOpenCatalog),
+		ReadContext:   TrackingReadWrapper(resources.CatalogIntegrationOpenCatalog, ReadCatalogIntegrationOpenCatalogFunc(true)),
+		UpdateContext: TrackingUpdateWrapper(resources.CatalogIntegrationOpenCatalog, UpdateCatalogIntegrationOpenCatalog),
 		DeleteContext: TrackingDeleteWrapper(resources.CatalogIntegrationOpenCatalog, DeleteCatalogIntegrationOpenCatalog),
-		Importer:      catalogIntegrationOpenCatalogImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.CatalogIntegrationOpenCatalog, ImportCatalogIntegrationOpenCatalog)},
 
 		CustomizeDiff: catalogIntegrationOpenCatalogCustomizeDiffExt,
 		Timeouts:      defaultTimeouts,

@@ -16,6 +16,7 @@ func migrateTableToV2_24_0(_ context.Context, rawState map[string]any, _ any) (m
 		return rawState, nil
 	}
 	upgradeTableBooleanStringDefaults(rawState)
+	upgradeTablePrimaryKey(rawState)
 	columns, ok := rawState["column"].([]any)
 	if !ok {
 		return rawState, nil
@@ -106,4 +107,24 @@ func upgradeColumnDefault(column map[string]any) {
 		return
 	}
 	column["default"] = []any{map[string]any{"expression": expression}}
+}
+
+// upgradeTablePrimaryKey moves the primary_key used through v2.23.0 to primary_key_constraint: name stays, keys becomes
+// columns, and rely and comment are unset, because primary_key did not send them.
+func upgradeTablePrimaryKey(rawState map[string]any) {
+	primaryKey, _ := rawState["primary_key"].([]any)
+	delete(rawState, "primary_key")
+	if len(primaryKey) == 0 {
+		return
+	}
+	old, ok := primaryKey[0].(map[string]any)
+	if !ok {
+		return
+	}
+	rawState["primary_key_constraint"] = []any{map[string]any{
+		"name":    old["name"],
+		"columns": old["keys"],
+		"rely":    BooleanDefault,
+		"comment": "",
+	}}
 }

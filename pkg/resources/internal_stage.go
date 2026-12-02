@@ -135,13 +135,37 @@ func ImportInternalStage(ctx context.Context, d *schema.ResourceData, meta any) 
 		return nil, err
 	}
 
-	setDefaults := providerCtx.Experiments.IsEnabled(experimentalfeatures.ImportBooleanDefault)
+	stage, err := client.Stages.ShowByIDSafely(ctx, id)
+	if err != nil {
+		return nil, err
+	}
 
-	if err := importStageCommonFields(d, details, setDefaults); err != nil {
+	importPermissiveMode := providerCtx.Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
+
+	errs := []error{importStageCommonFields(d, details, importPermissiveMode)}
+	if encryption, ok := internalStageEncryptionFromType(stage.Type); ok {
+		errs = append(errs, importBlockAttribute(d, "encryption", importPermissiveMode, encryption))
+	}
+	if err := errors.Join(errs...); err != nil {
 		return nil, err
 	}
 
 	return []*schema.ResourceData{d}, nil
+}
+
+// internalStageEncryptionFromType maps the stage type returned by SHOW STAGES to the value of the encryption block.
+// Snowflake does not return the encryption directly, but it is reflected in the type:
+// INTERNAL is SNOWFLAKE_FULL and INTERNAL NO CSE is SNOWFLAKE_SSE.
+// The second returned value is false when the type does not allow to determine the encryption.
+func internalStageEncryptionFromType(stageType sdk.StageType) ([]map[string]any, bool) {
+	switch stageType {
+	case sdk.StageTypeInternal:
+		return []map[string]any{{"snowflake_full": []any{map[string]any{}}}}, true
+	case sdk.StageTypeInternalNoCse:
+		return []map[string]any{{"snowflake_sse": []any{map[string]any{}}}}, true
+	default:
+		return nil, false
+	}
 }
 
 func CreateInternalStage(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
@@ -251,6 +275,14 @@ func ReadInternalStageFunc(withExternalChangesMarking bool) schema.ReadContextFu
 			}
 			if err := handleStageFileFormatRead(d, details); err != nil {
 				return diag.FromErr(err)
+			}
+			// Snowflake does not return the encryption directly, so it is set only when the stage type changed.
+			if encryption, ok := internalStageEncryptionFromType(stage.Type); ok {
+				if err := handleExternalChangesToObjectInShow(d,
+					outputMapping{"type", "encryption", string(stage.Type), encryption, nil},
+				); err != nil {
+					return diag.FromErr(err)
+				}
 			}
 		}
 

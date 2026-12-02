@@ -9,12 +9,16 @@ import (
 
 // ClassifiedField is one attribute or parameter as a test generator should see it.
 // Storage is the Terraform storage kind. Elem is set for a list or set.
+// The resource generator and the create and update helper deduction read it too, so every generator agrees on how
+// Terraform holds an attribute.
 type ClassifiedField struct {
 	Name     string
 	Storage  AttributeType
 	Elem     AttributeType
 	Required bool
-	ForceNew bool // set on identity fields when the object does not support RENAME TO
+	// IntDefault marks an optional int whose Min allows 0. It is held with a sentinel default, because 0 is a value.
+	IntDefault bool
+	ForceNew   bool // set on identity fields when the object does not support RENAME TO
 	genhelpers.SdkValueType
 }
 
@@ -40,22 +44,37 @@ func IdentityFields(obj Object) []ClassifiedField {
 	}
 }
 
-// ClassifyAttribute classifies one attribute for test generators.
+// IsBoolString is an optional bool held as a boolean string, because a native bool cannot tell unset from false.
+func (f ClassifiedField) IsBoolString() bool {
+	return f.Storage == AttrString && f.SdkKind == "bool"
+}
+
+// Classify is ClassifyAttribute without an object, for the callers that have only the attribute.
+func (a Attribute) Classify() ClassifiedField {
+	return ClassifyAttribute(Object{}, a)
+}
+
+// ClassifyAttribute classifies one attribute: how Terraform holds it in state, and the SDK value it maps to.
 func ClassifyAttribute(obj Object, attr Attribute) ClassifiedField {
 	switch attr.Type {
 	case AttrInt:
-		return ClassifiedField{Name: attr.Name, Storage: AttrInt, Required: attr.Required}
+		return ClassifiedField{Name: attr.Name, Storage: AttrInt, Required: attr.Required, IntDefault: !attr.Required && attr.Min != nil && *attr.Min <= 0}
 	case AttrBool:
+		// A required bool, or one marked NativeBool, stays a native bool. Any other bool is a boolean string.
 		if attr.Required || attr.NativeBool {
 			return ClassifiedField{Name: attr.Name, Storage: AttrBool, Required: attr.Required}
 		}
 		return ClassifiedField{Name: attr.Name, Storage: AttrString, SdkValueType: genhelpers.SdkValueType{SdkType: "bool", SdkKind: "bool"}}
 	case AttrEnum:
+		sdkType := ""
+		if attr.Enum != nil {
+			sdkType = "sdk." + attr.Enum.sdkTypeName()
+		}
 		return ClassifiedField{
 			Name:         attr.Name,
 			Storage:      AttrString,
 			Required:     attr.Required,
-			SdkValueType: genhelpers.SdkValueType{SdkType: "sdk." + attr.Enum.sdkTypeName(), SdkKind: "enum"},
+			SdkValueType: genhelpers.SdkValueType{SdkType: sdkType, SdkKind: "enum"},
 		}
 	case AttrIdentifier:
 		return ClassifiedField{
@@ -64,7 +83,8 @@ func ClassifyAttribute(obj Object, attr Attribute) ClassifiedField {
 			Required:     attr.Required,
 			SdkValueType: genhelpers.SdkValueType{SdkType: "sdk." + attr.IdentifierType, SdkKind: "identifier"},
 		}
-	case AttrString:
+	case AttrString, AttrFloat, AttrTime:
+		// A float and a time are held as a string too.
 		return stringField(attr.Name, attr.Required)
 	case AttrObject:
 		// A single block is a list of at most one object in the Terraform state.
@@ -105,22 +125,20 @@ func ClassifyParameter(name, kind string) ClassifiedField {
 
 func collectionField(obj Object, attr Attribute, storage AttributeType) ClassifiedField {
 	if attr.Elem == nil || attr.IsObjectList() {
-		if attr.IsObjectList() {
-			// Nested block (list/set of objects): no scalar Elem to classify. The generator consuming
-			// this (model builder, resource assertion) decides what a Storage with no Elem means —
-			// e.g. an unsupported-type stub, or a Required constructor using a generator-level type
-			// override (ModelRequestType) since there is no mechanical mapping from a nested block to
-			// a concrete Go request type.
-			return ClassifiedField{Name: attr.Name, Storage: storage, Required: attr.Required}
-		}
-		panic(fmt.Sprintf("object %q: attribute %q has no Elem", obj.Name, attr.Name))
+		// Nested block (list/set of objects, or a list/set with no scalar Elem): nothing to classify as an element. The
+		// generator consuming this (model builder, resource assertion) decides what a Storage with no Elem means —
+		// e.g. an unsupported-type stub, or a Required constructor using a generator-level type
+		// override (ModelRequestType) since there is no mechanical mapping from a nested block to
+		// a concrete Go request type. A malformed definition is rejected by validation, not here.
+		return ClassifiedField{Name: attr.Name, Storage: storage, Required: attr.Required}
 	}
 	var elem AttributeType
 	switch attr.Elem.Type {
 	case AttrString, AttrEnum, AttrIdentifier:
 		elem = AttrString
 	case AttrBool:
-		elem = AttrBool
+		// A collection element is never required, so an element bool is a boolean string.
+		elem = AttrString
 	case AttrInt:
 		elem = AttrInt
 	default:

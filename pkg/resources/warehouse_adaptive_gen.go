@@ -19,13 +19,13 @@ import (
 func WarehouseAdaptive() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      warehouseAdaptiveSchema,
-		Description: warehouseAdaptiveDescriptionExt,
+		Description: "Resource used to manage adaptive warehouse objects. Adaptive Compute is a compute service focused on delivering strong performance with effortless operations. It replaces the fixed compute of the Standard Warehouse with a workload-aware one that adapts to your queries automatically. The system decides how to allocate resources for the best performance, eliminating the need for infrastructure tuning.",
 
-		CreateContext: warehouseAdaptiveCreateExt,
-		ReadContext:   warehouseAdaptiveReadExt,
-		UpdateContext: warehouseAdaptiveUpdateExt,
+		CreateContext: TrackingCreateWrapper(resources.WarehouseAdaptive, CreateWarehouseAdaptive),
+		ReadContext:   TrackingReadWrapper(resources.WarehouseAdaptive, ReadWarehouseAdaptiveFunc(true)),
+		UpdateContext: TrackingUpdateWrapper(resources.WarehouseAdaptive, UpdateWarehouseAdaptive),
 		DeleteContext: TrackingDeleteWrapper(resources.WarehouseAdaptive, DeleteWarehouseAdaptive),
-		Importer:      warehouseAdaptiveImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.WarehouseAdaptive, ImportWarehouseAdaptive)},
 
 		CustomizeDiff: warehouseAdaptiveCustomizeDiffExt,
 		Timeouts:      defaultTimeouts,

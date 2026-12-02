@@ -7,10 +7,11 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
+
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
-	ssotdefs "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
 )
 
 type ResourceModel struct {
@@ -24,16 +25,21 @@ type ResourceModel struct {
 	IdType                              string
 	PreviewFeature                      bool
 	CreateDoc                           string
+	ResourceDescription                 string
 	SupportsRenameTo                    bool
 	AdditionalIdentityNameDescription   string
-	ShowColumns                         []*ssot.Attribute
-	DescribeColumns                     []*ssot.Attribute
+	ShowColumns                         []ssot.Column
+	DescribeColumns                     []ssot.Column
 	SdkCreateRequestObjectName          string
 	VariantOf                           *ssot.Object
 	Attributes                          []ResourceAttribute
-	// ComputedAttributes are the SHOW-sourced computed-only schema fields. ComputedColumns are their SHOW columns.
+	// Identity is the name, database, and schema fields of the identifier, in New<IdType> argument order.
+	Identity []ssot.ClassifiedField
+	// ComputedAttributes are the SHOW-sourced computed-only schema fields.
 	ComputedAttributes []ResourceAttribute
-	ComputedColumns    []*ssot.Attribute
+	// ConfigFieldSets and ComputedFieldSets are the SHOW values that SetConfigFields copies into state, see configFieldSets.
+	ConfigFieldSets   []ConfigFieldSet
+	ComputedFieldSets []ConfigFieldSet
 	// ShowSchemaOwner is the object whose generated SHOW schema and mapper this resource uses. A variant that reuses its base uses the base.
 	ShowSchemaOwner          string
 	AttributesModification   bool
@@ -41,8 +47,9 @@ type ResourceModel struct {
 	Hooks                    ssot.ResourceHooks
 	SchemaStateUpgraders     []ssot.StateUpgraderFunc
 	AdditionalCustomizeDiffs []ssot.CustomizeDiffFunc
-	ResourceParameters       []ssot.ParameterDef
-	BeforeCreateSteps        BeforeCreateSteps
+	// ParameterHooks are the catalog parameters of the resource, in catalog order.
+	ParameterHooks    []ParameterHookModel
+	BeforeCreateSteps BeforeCreateSteps
 	// SuspendForAlter is the data of WithSuspendForAlter(Generated()). See SuspendForAlterModel.
 	SuspendForAlter  *SuspendForAlterModel
 	AfterCreateSteps AfterCreateSteps
@@ -142,17 +149,17 @@ func newAlterStatementsModel(obj ssot.Object) AlterStatementsModel {
 	return model
 }
 
-// ParameterHooks returns the catalog parameters for this object's parameter level, in catalog order.
-func (m ResourceModel) ParameterHooks() []ParameterHookModel {
-	parameters := ssot.FilterResourceParameters(
-		ssotdefs.ParameterDefsForLevel(ssot.Object{Name: m.Name}.ParameterLevel()),
-		m.ResourceParameters,
-	)
-	hooks := make([]ParameterHookModel, 0, len(parameters))
-	for _, parameter := range parameters {
-		hooks = append(hooks, newParameterHookModel(parameter))
+// parameterHooks returns the catalog parameters for the object's parameter level, in catalog order.
+func parameterHooks(obj ssot.Object) []ParameterHookModel {
+	return collections.Map(defs.ResourceParameters(obj), newParameterHookModel)
+}
+
+// resourceIdentityFields are the identifier fields of the resource. An object without an IdType is an account object.
+func resourceIdentityFields(obj ssot.Object) []ssot.ClassifiedField {
+	if obj.IdType == "" {
+		obj.IdType = "AccountObjectIdentifier"
 	}
-	return hooks
+	return ssot.IdentityFields(obj)
 }
 
 func (m ResourceModel) Prefix() string {
@@ -271,12 +278,13 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 	hooks := ssot.DefaultResourceExtHooks(input.ResourceHooks...)
 	resourceAttributes := input.ResourceAttributes()
 	attributes := applyResourceAttributeRules(input.IdType, resourceAttributes)
+	pairs := pairAttributes(resourceAttributes, attributes)
 	applyValidations(input.Validations, input.ValidationFields, "", attributes)
 	if hooks.NewCreateRequest.Generate || hooks.ApplyCreateOptionals.Generate {
-		attachCreateMappings(input.Name, resourceAttributes, attributes)
+		attachCreateMappings(input.Name, pairs)
 	}
 	if hooks.ApplySetUnset.Generate {
-		attachUpdateMappings(input.Object, resourceAttributes, attributes)
+		attachUpdateMappings(input.Object, pairs)
 	}
 	model := ResourceModel{
 		Name:                                input.Name,
@@ -289,20 +297,22 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 		IdType:                              input.IdType,
 		PreviewFeature:                      input.PreviewFeature,
 		CreateDoc:                           input.CreateDocURL(),
+		ResourceDescription:                 input.ResourceDescription,
 		SupportsRenameTo:                    input.SupportsRenameTo,
 		AdditionalIdentityNameDescription:   input.AdditionalIdentityNameDescription,
-		ShowColumns:                         input.Show.Columns,
-		DescribeColumns:                     input.Describe.Columns,
+		ShowColumns:                         input.Object.OutputColumns(ssot.ShowOutput),
+		DescribeColumns:                     input.Object.OutputColumns(ssot.DescribeOutput),
 		SdkCreateRequestObjectName:          input.RequestObjectName(),
 		VariantOf:                           input.VariantBase(),
 		Attributes:                          attributes,
+		Identity:                            resourceIdentityFields(input.Object),
 		ShowSchemaOwner:                     input.SchemaShowOwnerName(),
 		AttributesModification:              input.AttributesModification,
 		ObjectType:                          input.ObjectType(),
 		Hooks:                               hooks,
 		SchemaStateUpgraders:                input.SchemaStateUpgraders,
 		AdditionalCustomizeDiffs:            input.AdditionalCustomizeDiffs,
-		ResourceParameters:                  input.ResourceParameters,
+		ParameterHooks:                      parameterHooks(input.Object),
 		BeforeCreateSteps:                   beforeCreateSteps(input.Object),
 		SuspendForAlter:                     suspendForAlterModel(input.Object),
 		AfterCreateSteps:                    afterCreateSteps(input.Object, resourceAttributes),
@@ -313,12 +323,13 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 		if !hooks.ShowByIdSafelyInSdk.Present {
 			panic(fmt.Sprintf("object %q: computed attributes are set from SHOW and need ShowByIdSafelyInSdk", input.Name))
 		}
-		model.ComputedColumns = columns
 		model.ComputedAttributes = collections.Map(computed, func(attr ssot.Attribute) ResourceAttribute {
 			return computedResourceAttribute(input.Name, attr)
 		})
+		model.ComputedFieldSets = computedFieldSets(input.Object, columns)
 	}
-	model.applyDerivedOutputDiffSuppress(resourceAttributes)
+	model.applyDerivedOutputDiffSuppress(pairs)
+	model.ConfigFieldSets = configFieldSets(input.Object, model)
 	// Building the mappings panics when a generated hook cannot describe a column.
 	model.ShowExternalChanges()
 	model.DescribeExternalChanges()
@@ -366,4 +377,15 @@ func suspendForAlterModel(obj ssot.Object) *SuspendForAlterModel {
 		model.Enabled = obj.SuspendForAlter.Enabled.Name
 	}
 	return model
+}
+
+// findColumn is the column with the attribute name. A resource attribute and its SHOW or DESCRIBE column are one
+// attribute, so they share Name.
+func findColumn(columns []ssot.Column, name string) (ssot.Column, bool) {
+	for _, column := range columns {
+		if column.Attr.Name == name {
+			return column, true
+		}
+	}
+	return ssot.Column{}, false
 }

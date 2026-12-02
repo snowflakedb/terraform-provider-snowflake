@@ -414,7 +414,7 @@ func parseStageFileFormatStringOrAuto(v string) *sdk.StageFileFormatStringOrAuto
 }
 
 // stageFileFormatToSchema converts the SDK details to a Terraform schema.
-func stageFileFormatToSchema(details *sdk.StageDetails, setDefaults bool) []map[string]any {
+func stageFileFormatToSchema(details *sdk.StageDetails) []map[string]any {
 	if details == nil {
 		return nil
 	}
@@ -428,7 +428,7 @@ func stageFileFormatToSchema(details *sdk.StageDetails, setDefaults bool) []map[
 	}
 
 	if details.FileFormatCsv != nil {
-		csvSchema := csvFileFormatToSchema(details.FileFormatCsv, setDefaults)
+		csvSchema := csvFileFormatToSchema(details.FileFormatCsv, false)
 		return []map[string]any{
 			{
 				"csv": []map[string]any{csvSchema},
@@ -437,7 +437,7 @@ func stageFileFormatToSchema(details *sdk.StageDetails, setDefaults bool) []map[
 	}
 
 	if details.FileFormatJson != nil {
-		jsonSchema := jsonFileFormatToSchema(details.FileFormatJson, setDefaults)
+		jsonSchema := jsonFileFormatToSchema(details.FileFormatJson, false)
 		return []map[string]any{
 			{
 				"json": []map[string]any{jsonSchema},
@@ -446,7 +446,7 @@ func stageFileFormatToSchema(details *sdk.StageDetails, setDefaults bool) []map[
 	}
 
 	if details.FileFormatAvro != nil {
-		avroSchema := avroFileFormatToSchema(details.FileFormatAvro, setDefaults)
+		avroSchema := avroFileFormatToSchema(details.FileFormatAvro, false)
 		return []map[string]any{
 			{
 				"avro": []map[string]any{avroSchema},
@@ -455,7 +455,7 @@ func stageFileFormatToSchema(details *sdk.StageDetails, setDefaults bool) []map[
 	}
 
 	if details.FileFormatOrc != nil {
-		orcSchema := orcFileFormatToSchema(details.FileFormatOrc, setDefaults)
+		orcSchema := orcFileFormatToSchema(details.FileFormatOrc, false)
 		return []map[string]any{
 			{
 				"orc": []map[string]any{orcSchema},
@@ -464,7 +464,7 @@ func stageFileFormatToSchema(details *sdk.StageDetails, setDefaults bool) []map[
 	}
 
 	if details.FileFormatParquet != nil {
-		parquetSchema := parquetFileFormatToSchema(details.FileFormatParquet, setDefaults)
+		parquetSchema := parquetFileFormatToSchema(details.FileFormatParquet, false)
 		return []map[string]any{
 			{
 				"parquet": []map[string]any{parquetSchema},
@@ -473,7 +473,7 @@ func stageFileFormatToSchema(details *sdk.StageDetails, setDefaults bool) []map[
 	}
 
 	if details.FileFormatXml != nil {
-		xmlSchema := xmlFileFormatToSchema(details.FileFormatXml, setDefaults)
+		xmlSchema := xmlFileFormatToSchema(details.FileFormatXml, false)
 		return []map[string]any{
 			{
 				"xml": []map[string]any{xmlSchema},
@@ -489,7 +489,7 @@ func handleStageFileFormatRead(d *schema.ResourceData, details *sdk.StageDetails
 	fileFormatToCompare := collections.Map(fileFormatSchema["file_format"].([]map[string]any), func(v map[string]any) any {
 		return v
 	})
-	fileFormatToSet := stageFileFormatToSchema(details, false)
+	fileFormatToSet := stageFileFormatToSchema(details)
 	return handleExternalChangesToObjectInFlatDescribeDeepEqual(
 		d,
 		outputMapping{"file_format", "file_format", fileFormatToCompare, fileFormatToSet, nil},

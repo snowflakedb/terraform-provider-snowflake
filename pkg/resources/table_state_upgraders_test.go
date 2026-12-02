@@ -258,3 +258,36 @@ func Test_suppressColumnDefaultExpressionDifferences(t *testing.T) {
 		})
 	}
 }
+
+func Test_migrateTableToV2_24_0_primaryKey(t *testing.T) {
+	t.Run("moves primary_key to primary_key_constraint", func(t *testing.T) {
+		state := map[string]any{
+			"name": "TABLE",
+			"primary_key": []any{
+				map[string]any{"name": "pk_Id", "keys": []any{"ID", "CODE"}},
+			},
+		}
+
+		result, err := migrateTableToV2_24_0(context.Background(), state, nil)
+		require.NoError(t, err)
+
+		require.NotContains(t, result, "primary_key")
+		require.Equal(t, "TABLE", result["name"])
+		require.Equal(t, []any{map[string]any{
+			"name":    "pk_Id",
+			"columns": []any{"ID", "CODE"},
+			"rely":    BooleanDefault,
+			"comment": "",
+		}}, result["primary_key_constraint"])
+	})
+
+	t.Run("without primary_key", func(t *testing.T) {
+		state := map[string]any{"name": "TABLE", "primary_key": []any{}}
+
+		result, err := migrateTableToV2_24_0(context.Background(), state, nil)
+		require.NoError(t, err)
+
+		require.NotContains(t, result, "primary_key")
+		require.NotContains(t, result, "primary_key_constraint")
+	})
+}

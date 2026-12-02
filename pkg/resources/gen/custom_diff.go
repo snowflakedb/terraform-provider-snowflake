@@ -96,27 +96,16 @@ func (m ResourceModel) hookSymbol(base string, hook ssot.ResourceHook) string {
 	return name
 }
 
-func (m ResourceModel) identityFields() []ssot.ClassifiedField {
-	idType := m.IdType
-	if idType == "" {
-		idType = "AccountObjectIdentifier"
-	}
-	return ssot.IdentityFields(ssot.Object{
-		Name:             m.Name,
-		IdType:           idType,
-		SupportsRenameTo: m.SupportsRenameTo,
-	})
-}
-
 // changedAttributeKeys keeps show or describe columns that are top-level resource attributes.
 // Nested columns are excluded. A column whose name is not a resource attribute is excluded, except for a read-only column
 // whose ShowName is one (a DESCRIBE-only column that reads the property of that attribute in another type).
 // The key is the resource attribute name, which is what ComputedIfAnyAttributeChanged watches.
-func (m ResourceModel) changedAttributeKeys(columns []*ssot.Attribute) []string {
+func (m ResourceModel) changedAttributeKeys(columns []ssot.Column) []string {
 	names := m.diffAttributeNames()
 	keys := make([]string, 0, len(columns))
-	for _, col := range columns {
-		if col == nil || (len(col.Children) > 0 && !col.SdkString) {
+	for _, column := range columns {
+		col := column.Attr
+		if len(col.Children) > 0 && !col.SdkString {
 			continue
 		}
 		// For now, the set/list fields have to be excluded.
@@ -141,7 +130,7 @@ func (m ResourceModel) changedAttributeKeys(columns []*ssot.Attribute) []string 
 // identifier attributes, plus attributes that are not nested blocks or sets or lists.
 func (m ResourceModel) diffAttributeNames() map[string]struct{} {
 	names := make(map[string]struct{}, len(m.Attributes)+3)
-	for _, field := range m.identityFields() {
+	for _, field := range m.Identity {
 		names[field.Name] = struct{}{}
 	}
 	for _, attr := range m.Attributes {
@@ -156,7 +145,7 @@ func (m ResourceModel) diffAttributeNames() map[string]struct{} {
 // fqnCustomDiffKeys is the identifier attributes that are not ForceNew, in IdentityFields order.
 func (m ResourceModel) fqnCustomDiffKeys() []string {
 	keys := make([]string, 0, 3)
-	for _, field := range m.identityFields() {
+	for _, field := range m.Identity {
 		if !field.ForceNew {
 			keys = append(keys, field.Name)
 		}

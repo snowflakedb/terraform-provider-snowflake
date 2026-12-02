@@ -33,6 +33,7 @@ const (
 	case_SystemFunctions_sql_GetCatalogLinkedDatabaseConfig_basic                                 testCaseName = "sql_GetCatalogLinkedDatabaseConfig_basic"
 	case_SystemFunctions_validation_GetCatalogLinkStatus_Arguments_Name_ValidIdentifier           testCaseName = "validation_GetCatalogLinkStatus_Arguments_Name_ValidIdentifier"
 	case_SystemFunctions_sql_GetCatalogLinkStatus_basic                                           testCaseName = "sql_GetCatalogLinkStatus_basic"
+	case_SystemFunctions_sql_GetSnowflakeEgressIpRanges_basic                                     testCaseName = "sql_GetSnowflakeEgressIpRanges_basic"
 )
 
 type SystemFunctionsTestsContext struct {
@@ -47,6 +48,7 @@ type SystemFunctionsTestsContext struct {
 	GetClusteringInformation        *sdkTestCtx[*GetClusteringInformationOptions]
 	GetCatalogLinkedDatabaseConfig  *sdkTestCtx[*GetCatalogLinkedDatabaseConfigOptions]
 	GetCatalogLinkStatus            *sdkTestCtx[*GetCatalogLinkStatusOptions]
+	GetSnowflakeEgressIpRanges      *sdkTestCtx[*GetSnowflakeEgressIpRangesOptions]
 }
 
 var systemFunctionsTests = SystemFunctionsTestsContext{
@@ -259,6 +261,19 @@ var systemFunctionsTests = SystemFunctionsTestsContext{
 				NoModifyNeeded: true,
 			},
 		),
+	GetSnowflakeEgressIpRanges: newSdkTestCtx[*GetSnowflakeEgressIpRangesOptions](
+		"SystemFunctions", "GetSnowflakeEgressIpRanges",
+	).
+		withDefaultOpts(func() *GetSnowflakeEgressIpRangesOptions {
+			return &GetSnowflakeEgressIpRangesOptions{}
+		}).
+		withValidationCases().
+		withSqlCases(
+			sqlCase[*GetSnowflakeEgressIpRangesOptions]{
+				Name:           case_SystemFunctions_sql_GetSnowflakeEgressIpRanges_basic,
+				NoModifyNeeded: true,
+			},
+		),
 }
 
 func TestSystemFunctions_GetTag(t *testing.T) {
@@ -314,4 +329,9 @@ func TestSystemFunctions_GetCatalogLinkedDatabaseConfig(t *testing.T) {
 func TestSystemFunctions_GetCatalogLinkStatus(t *testing.T) {
 	systemFunctionsTests.GetCatalogLinkStatus.RunValidationCases(t)
 	systemFunctionsTests.GetCatalogLinkStatus.RunSqlCases(t)
+}
+
+func TestSystemFunctions_GetSnowflakeEgressIpRanges(t *testing.T) {
+	systemFunctionsTests.GetSnowflakeEgressIpRanges.RunValidationCases(t)
+	systemFunctionsTests.GetSnowflakeEgressIpRanges.RunSqlCases(t)
 }

@@ -19,6 +19,7 @@ func init() {
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[ProcedureParameter]{"ProcedureParameter", AllProcedureParameters, ToProcedureParameter})
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[ServiceParameter]{"ServiceParameter", AllServiceParameters, ToServiceParameter})
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[PipeParameter]{"PipeParameter", AllPipeParameters, ToPipeParameter})
+	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[DcmProjectParameter]{"DcmProjectParameter", AllDcmProjectParameters, ToDcmProjectParameter})
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[TableParameter]{"TableParameter", AllTableParameters, ToTableParameter})
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[IcebergTableParameter]{"IcebergTableParameter", AllIcebergTableParameters, ToIcebergTableParameter})
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[HybridTableParameter]{"HybridTableParameter", AllHybridTableParameters, ToHybridTableParameter})

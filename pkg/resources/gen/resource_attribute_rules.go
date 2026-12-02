@@ -13,8 +13,6 @@ import (
 const (
 	RuleOptionalBoolIsBooleanString            = "optional_bool_is_boolean_string"
 	RuleCreateOnlyBoolIgnoresChanges           = "create_only_bool_ignores_changes"
-	RuleCreateOnlyNativeBoolIsNative           = "create_only_native_bool_is_native"
-	RuleRequiredBoolIsNative                   = "required_bool_is_native"
 	RuleOptionalIntMinAllowsZeroUsesIntDefault = "optional_int_min_allows_zero_uses_int_default"
 	RuleIdentifierSuppressesQuoting            = "identifier_suppresses_quoting"
 	RuleIdentifierValidates                    = "identifier_validates"
@@ -54,18 +52,15 @@ type resourceAttributeRule struct {
 // When two rules could touch the same field they are disjoint in When.
 var resourceAttributeRules = []resourceAttributeRule{
 	{
-		// NativeBool skips this rule. Create-only bools still use boolean strings, plus IgnoreAfterCreation.
-		// CreateOnly together with NativeBool is RuleCreateOnlyNativeBoolIsNative (warehouse initially_suspended).
-		// Discriminator flags inside blocks (snowflake_session_policy.allowed_secondary_roles.0.all)
-		// are still boolean strings.
-		// TODO [next PRs]: adjust the logic if needed with next objects migrations
+		// Classify decides the bool type: a boolean string, unless the bool is required or NativeBool. Create-only bools still
+		// use boolean strings, plus IgnoreAfterCreation. Discriminator flags inside blocks
+		// (snowflake_session_policy.allowed_secondary_roles.0.all) are still boolean strings.
 		Name:        RuleOptionalBoolIsBooleanString,
 		Description: "Optional bools use boolean-string chrome because TF TypeBool cannot distinguish unset from false.",
 		When: func(in ssot.Attribute, _ resourceAttributeRuleContext) bool {
-			return in.Type == ssot.AttrBool && !in.Required && !in.NativeBool
+			return in.Classify().IsBoolString()
 		},
 		Then: func(in ssot.Attribute, _ resourceAttributeRuleContext, out *ResourceAttribute) {
-			out.TfType = SchemaTypeString
 			out.DefaultExpr = "BooleanDefault"
 			out.ValidateDiagExpr = "validateBooleanString"
 			if !in.RawDescription && in.Description != "" {
@@ -77,39 +72,17 @@ var resourceAttributeRules = []resourceAttributeRule{
 		Name:        RuleCreateOnlyBoolIgnoresChanges,
 		Description: "Create-only optional bools ignore changes after creation.",
 		When: func(in ssot.Attribute, ctx resourceAttributeRuleContext) bool {
-			return in.Type == ssot.AttrBool && !in.Required && in.CreateOnly && !ctx.AsCollectionElem
+			return in.CreateOnly && !ctx.AsCollectionElem
 		},
 		Then: func(_ ssot.Attribute, _ resourceAttributeRuleContext, out *ResourceAttribute) {
 			out.DiffSuppressExpr = "IgnoreAfterCreation"
 		},
 	},
 	{
-		// Warehouse initially_suspended was native TypeBool because CreateOnly used to select that type.
-		// NativeBool marks the attributes that keep that schema.
-		Name:        RuleCreateOnlyNativeBoolIsNative,
-		Description: "Create-only optional bools with NativeBool stay native TypeBool.",
-		When: func(in ssot.Attribute, ctx resourceAttributeRuleContext) bool {
-			return in.Type == ssot.AttrBool && !in.Required && in.CreateOnly && in.NativeBool && !ctx.AsCollectionElem
-		},
-		Then: func(_ ssot.Attribute, _ resourceAttributeRuleContext, out *ResourceAttribute) {
-			out.TfType = SchemaTypeBool
-		},
-	},
-	{
-		Name:        RuleRequiredBoolIsNative,
-		Description: "Required bools use native TF TypeBool; the user must set them, so no sentinel default is needed.",
-		When: func(in ssot.Attribute, _ resourceAttributeRuleContext) bool {
-			return in.Type == ssot.AttrBool && in.Required
-		},
-		Then: func(_ ssot.Attribute, _ resourceAttributeRuleContext, out *ResourceAttribute) {
-			out.TfType = SchemaTypeBool
-		},
-	},
-	{
 		Name:        RuleOptionalIntMinAllowsZeroUsesIntDefault,
 		Description: "Optional ints use IntDefault only when Min shows 0 is an acceptable value (otherwise 0 already means unset).",
 		When: func(in ssot.Attribute, _ resourceAttributeRuleContext) bool {
-			return in.Type == ssot.AttrInt && !in.Required && in.Min != nil && *in.Min <= 0
+			return in.Classify().IntDefault
 		},
 		Then: func(_ ssot.Attribute, _ resourceAttributeRuleContext, out *ResourceAttribute) {
 			out.DefaultExpr = "IntDefault"
@@ -217,7 +190,6 @@ var resourceAttributeRules = []resourceAttributeRule{
 			return in.Type == ssot.AttrObject
 		},
 		Then: func(in ssot.Attribute, _ resourceAttributeRuleContext, out *ResourceAttribute) {
-			out.TfType = SchemaTypeList
 			out.MaxItems = new(1)
 			// SDKv2 ignores MinItems on Optional attributes (core_schema.go resets it to 0), so only Required sets MinItems: 1.
 			if in.Required {
@@ -250,7 +222,7 @@ var resourceAttributeRules = []resourceAttributeRule{
 			for _, suppress := range suppressors {
 				key := suppress.Key
 				if key == "" {
-					key = in.EffectiveShowName()
+					key = in.EffectiveOutputSchemaKey()
 				}
 				var expression string
 				switch suppress.Kind {
@@ -373,6 +345,25 @@ func composeDiffSuppress(existing, ignore string) string {
 	return fmt.Sprintf("SuppressIfAny(%s, %s)", existing, ignore)
 }
 
+// attributePair is one attribute definition and the schema chrome the rules resolved from it. The adapter walks the pairs
+// while it builds the model. The model keeps only the ResourceAttribute.
+type attributePair struct {
+	def ssot.Attribute
+	out *ResourceAttribute
+}
+
+// pairAttributes pairs the definitions with the attributes resolved from them, which are in the same order.
+func pairAttributes(defs []ssot.Attribute, out []ResourceAttribute) []attributePair {
+	if len(defs) != len(out) {
+		panic(fmt.Sprintf("%d attribute definitions and %d resolved attributes", len(defs), len(out)))
+	}
+	pairs := make([]attributePair, len(defs))
+	for i := range defs {
+		pairs[i] = attributePair{def: defs[i], out: &out[i]}
+	}
+	return pairs
+}
+
 // applyResourceAttributeRules is the dedicated processing step from written Attribute intent to ResourceAttribute schema chrome.
 func applyResourceAttributeRules(idType string, in []ssot.Attribute) []ResourceAttribute {
 	ctx := resourceAttributeRuleContext{IdType: idType}
@@ -413,15 +404,17 @@ func resolveResourceAttribute(in ssot.Attribute, ctx resourceAttributeRuleContex
 
 func resourceAttributeBaseline(in ssot.Attribute, ctx resourceAttributeRuleContext) ResourceAttribute {
 	out := ResourceAttribute{
-		Name:      in.Name,
-		TfType:    tfTypeFor(in.Type),
-		SdkString: in.SdkString,
+		Name:       in.Name,
+		TfType:     tfTypeFor(in.Classify()),
+		Classified: in.Classify(),
+		SdkString:  in.SdkString,
 	}
 	if !ctx.AsCollectionElem {
 		out.Required = in.Required
 		out.Optional = !in.Required && !in.IsFixed()
 		out.Computed = in.IsFixed()
 		out.ForceNew = in.ForceNew
+		out.CreateOnly = in.CreateOnly
 		out.Sensitive = in.Sensitive
 		if in.Type == ssot.AttrList || in.Type == ssot.AttrSet {
 			out.MinItems = in.Min
@@ -450,8 +443,10 @@ func resourceAttributeBaseline(in ssot.Attribute, ctx resourceAttributeRuleConte
 	return out
 }
 
-func tfTypeFor(t ssot.AttributeType) SchemaValueType {
-	switch t {
+// tfTypeFor is the schema type of a classified field. A boolean string and every scalar but an int or a native bool are
+// strings. A single object is a list of at most one element.
+func tfTypeFor(field ssot.ClassifiedField) SchemaValueType {
+	switch field.Storage {
 	case ssot.AttrInt:
 		return SchemaTypeInt
 	case ssot.AttrBool:

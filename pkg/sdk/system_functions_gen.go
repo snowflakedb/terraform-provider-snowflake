@@ -20,6 +20,7 @@ type SystemFunctions interface {
 	GetClusteringInformation(ctx context.Context, request *GetClusteringInformationRequest) (*ClusteringInformation, error)
 	GetCatalogLinkedDatabaseConfig(ctx context.Context, request *GetCatalogLinkedDatabaseConfigRequest) (*CatalogLinkedDatabaseConfig, error)
 	GetCatalogLinkStatus(ctx context.Context, request *GetCatalogLinkStatusRequest) (*CatalogLinkStatus, error)
+	GetSnowflakeEgressIpRanges(ctx context.Context) (*SnowflakeEgressIpRanges, error)
 }
 
 // GetTagOptions is based on https://docs.snowflake.com/en/sql-reference/functions/system_get_tag.
@@ -233,4 +234,26 @@ type CatalogLinkFailureDetail struct {
 
 type GetCatalogLinkStatusArguments struct {
 	Name AccountObjectIdentifier `ddl:"identifier,single_quotes"`
+}
+
+// GetSnowflakeEgressIpRangesOptions is based on https://docs.snowflake.com/en/sql-reference/functions/system_get_snowflake_egress_ip_ranges.
+type GetSnowflakeEgressIpRangesOptions struct {
+	selectExpr bool `ddl:"static" sql:"SELECT SYSTEM$GET_SNOWFLAKE_EGRESS_IP_RANGES() AS \"RANGES\""`
+}
+
+type snowflakeEgressIpRangesRow struct {
+	Ranges string `db:"RANGES"`
+}
+
+type SnowflakeEgressIpRanges struct {
+	raw    string
+	Ranges []SnowflakeEgressIpRange
+}
+
+type SnowflakeEgressIpRange struct {
+	Ipv4Prefix string
+	Effective  *string
+	Expires    *string
+	Published  *string
+	Usage      []string
 }

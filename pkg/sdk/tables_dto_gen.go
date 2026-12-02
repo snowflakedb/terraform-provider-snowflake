@@ -18,6 +18,9 @@ var (
 	_ optionsProvider[DescribeSearchOptimizationTableOptions] = new(DescribeSearchOptimizationTableRequest)
 	_ optionsProvider[SelectTableConstraintsTableOptions]     = new(SelectTableConstraintsTableRequest)
 	_ optionsProvider[SelectCheckConstraintsTableOptions]     = new(SelectCheckConstraintsTableRequest)
+	_ optionsProvider[ShowPrimaryKeysTableOptions]            = new(ShowPrimaryKeysTableRequest)
+	_ optionsProvider[ShowUniqueKeysTableOptions]             = new(ShowUniqueKeysTableRequest)
+	_ optionsProvider[ShowImportedKeysTableOptions]           = new(ShowImportedKeysTableRequest)
 )
 
 type CreateTableRequest struct {
@@ -371,13 +374,14 @@ type TableConstraintAlterActionRequest struct {
 	PrimaryKey     *bool
 	Unique         *bool
 	ForeignKey     *bool
-	Columns        []string
+	Columns        []Column
 	Enforced       *bool
 	NotEnforced    *bool
 	Validate       *bool
 	Novalidate     *bool
 	Rely           *bool
 	Norely         *bool
+	Comment        *string
 }
 
 type TableConstraintDropActionRequest struct {
@@ -385,7 +389,7 @@ type TableConstraintDropActionRequest struct {
 	PrimaryKey     *bool
 	Unique         *bool
 	ForeignKey     *bool
-	Columns        []string
+	Columns        []Column
 	Cascade        *bool
 	Restrict       *bool
 }
@@ -643,4 +647,16 @@ type SelectCheckConstraintsTableRequest struct {
 	Database         AccountObjectIdentifier // required
 	ConstraintSchema string                  // required
 	ConstraintTable  string                  // required
+}
+
+type ShowPrimaryKeysTableRequest struct {
+	name SchemaObjectIdentifier // required
+}
+
+type ShowUniqueKeysTableRequest struct {
+	name SchemaObjectIdentifier // required
+}
+
+type ShowImportedKeysTableRequest struct {
+	name SchemaObjectIdentifier // required
 }

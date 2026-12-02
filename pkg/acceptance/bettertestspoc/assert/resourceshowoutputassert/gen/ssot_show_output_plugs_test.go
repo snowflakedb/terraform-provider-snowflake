@@ -3,43 +3,21 @@ package gen
 import (
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 	"github.com/stretchr/testify/require"
 )
 
-func Test_mergeShowOutputAssertionDetails_skipsReflectedAndKeepsRepeats(t *testing.T) {
-	reflected := []SdkObjectShowOutputDetails{
-		detailsNamed("sdk.Alpha"),
-		detailsNamed("sdk.Beta"),
-		detailsNamed("sdk.Alpha"),
-		detailsNamed("sdk.Gamma"),
+func Test_emitsShowOutputAssert(t *testing.T) {
+	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
+	obj := ssot.Object{
+		Name:       "Widget",
+		Show:       ssot.OutputSpec{Columns: []*ssot.Attribute{&comment}},
+		Describe:   ssot.OutputSpec{Columns: []*ssot.Attribute{&comment}},
+		Generators: []ssot.GeneratorOption{ssot.WithShowOutputAssert(ssot.ShowOutputShow())},
 	}
-	ssotDetails := []SdkObjectShowOutputDetails{{
-		SdkObjectDetails: genhelpers.SdkObjectDetails{StructDetails: genhelpers.StructDetails{
-			Name:   "sdk.Beta",
-			Fields: []genhelpers.Field{{Name: "FromSsot"}},
-		}},
-	}}
 
-	merged := mergeShowOutputAssertionDetails(reflected, ssotDetails)
-	require.Equal(t, []string{"sdk.Alpha", "sdk.Alpha", "sdk.Gamma", "sdk.Beta"}, objectNames(merged))
-	require.Equal(t, "FromSsot", merged[3].Fields[0].Name)
-}
-
-func Test_mergeShowOutputAssertionDetails_panicsOnDuplicateSsotName(t *testing.T) {
-	ssotDetails := []SdkObjectShowOutputDetails{detailsNamed("sdk.Beta"), detailsNamed("sdk.Beta")}
-	require.Panics(t, func() {
-		mergeShowOutputAssertionDetails(nil, ssotDetails)
-	})
-}
-
-func detailsNamed(name string) SdkObjectShowOutputDetails {
-	return SdkObjectShowOutputDetails{
-		SdkObjectDetails: genhelpers.SdkObjectDetails{StructDetails: genhelpers.StructDetails{Name: name}},
-	}
-}
-
-func objectNames(details []SdkObjectShowOutputDetails) []string {
-	return collections.Map(details, func(d SdkObjectShowOutputDetails) string { return d.ObjectName() })
+	require.True(t, emitsShowOutputAssert(obj, ssot.ShowOutput))
+	require.False(t, emitsShowOutputAssert(obj, ssot.DescribeOutput), "the DESCRIBE option is off")
+	require.False(t, emitsShowOutputAssert(ssot.Object{Name: "Empty", Generators: obj.Generators}, ssot.ShowOutput), "no SHOW columns")
+	require.False(t, emitsShowOutputAssert(ssot.Object{Name: "Off", Show: obj.Show}, ssot.ShowOutput), "the generator is off")
 }

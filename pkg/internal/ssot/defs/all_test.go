@@ -34,13 +34,17 @@ func objectNames(objs []ssot.Object) []string {
 	return names
 }
 
-// A generated constructor is opt-in. Add an object here only when its ext file no longer defines the constructor values.
-func Test_All_generatedConstructorObjects(t *testing.T) {
+// Every resource object generates its constructor, except the ones listed here. Their ext file still defines
+// the constructor values, because it has a custom read, importer, or delete.
+func Test_All_objectsWithoutGeneratedConstructor(t *testing.T) {
 	var names []string
 	for _, obj := range All() {
-		if ssot.DefaultResourceExtHooks(obj.ResourceHooks...).Constructor.Generate {
+		if !ssot.ObjectGenerators(obj.Generators...).Resource.Enabled || (obj.BaseVariant != nil && obj.BaseVariant.NotResource) {
+			continue
+		}
+		if !ssot.DefaultResourceExtHooks(obj.ResourceHooks...).Constructor.Generate {
 			names = append(names, obj.Name)
 		}
 	}
-	require.ElementsMatch(t, []string{"AggregationPolicy", "CodeBundle"}, names)
+	require.ElementsMatch(t, []string{"BackupSet", "PostgresMirror", "Table"}, names)
 }

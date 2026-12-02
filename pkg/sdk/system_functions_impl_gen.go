@@ -18,6 +18,7 @@ var (
 	_ convertibleRow[ClusteringInformation]            = new(clusteringInformationRow)
 	_ convertibleRow[CatalogLinkedDatabaseConfig]      = new(catalogLinkedDatabaseConfigRow)
 	_ convertibleRow[CatalogLinkStatus]                = new(catalogLinkStatusRow)
+	_ convertibleRow[SnowflakeEgressIpRanges]          = new(snowflakeEgressIpRangesRow)
 )
 
 type systemFunctions struct {
@@ -106,6 +107,15 @@ func (v *systemFunctions) GetCatalogLinkedDatabaseConfig(ctx context.Context, re
 func (v *systemFunctions) GetCatalogLinkStatus(ctx context.Context, request *GetCatalogLinkStatusRequest) (*CatalogLinkStatus, error) {
 	opts := request.toOpts()
 	result, err := validateAndQueryOne[catalogLinkStatusRow](v.client, ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return conversionErrorWrapped(result.convert())
+}
+
+func (v *systemFunctions) GetSnowflakeEgressIpRanges(ctx context.Context) (*SnowflakeEgressIpRanges, error) {
+	opts := &GetSnowflakeEgressIpRangesOptions{}
+	result, err := validateAndQueryOne[snowflakeEgressIpRangesRow](v.client, ctx, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -262,6 +272,14 @@ func (r *GetCatalogLinkStatusRequest) toOpts() *GetCatalogLinkStatusOptions {
 
 func (r catalogLinkStatusRow) convert() (*CatalogLinkStatus, error) {
 	result := &CatalogLinkStatus{}
+	if err := r.additionalConvert(result); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+func (r snowflakeEgressIpRangesRow) convert() (*SnowflakeEgressIpRanges, error) {
+	result := &SnowflakeEgressIpRanges{}
 	if err := r.additionalConvert(result); err != nil {
 		return nil, err
 	}

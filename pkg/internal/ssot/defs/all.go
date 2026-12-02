@@ -13,6 +13,15 @@ func All() []ssot.Object {
 		CatalogIntegrationIcebergRest,
 		CatalogIntegrationObjectStorage,
 		CatalogIntegrationOpenCatalog,
+		NotificationIntegration,
+		NotificationIntegrationEmail,
+		NotificationIntegrationWebhook,
+		NotificationIntegrationInboundAzureStorageQueue,
+		NotificationIntegrationInboundGcpPubsub,
+		NotificationIntegrationInboundMultiQueue,
+		NotificationIntegrationOutboundAwsSns,
+		NotificationIntegrationOutboundAzureEventGrid,
+		NotificationIntegrationOutboundGcpPubsub,
 		Warehouse,
 		WarehouseAdaptive,
 		WarehouseInteractive,
@@ -26,6 +35,7 @@ func All() []ssot.Object {
 		ProjectionPolicy,
 		JoinPolicy,
 		DataMovementRule,
+		DataMovementPolicy,
 		PostgresMirror,
 		Share,
 		ReplicationGroup,
@@ -33,6 +43,7 @@ func All() []ssot.Object {
 		FailoverGroup,
 		FailoverGroupSecondary,
 		DatabaseRole,
+		DcmProject,
 	}
 	for _, obj := range objs {
 		ssot.ValidateObject(obj)
