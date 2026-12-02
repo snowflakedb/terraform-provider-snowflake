@@ -34,14 +34,14 @@ This repository (`snowflakedb/terraform-provider-snowflake`) is a mirror. Develo
 
 This does not change how you reach us:
 - **Issues and [discussions](https://github.com/snowflakedb/terraform-provider-snowflake/discussions)** remain the way to report bugs, request features, or ask questions.
-- **Pull requests** are still opened here, against the [dev](https://github.com/snowflakedb/terraform-provider-snowflake/tree/dev) branch, following the process described below.
+- **Pull requests** are still opened here, against the [main](https://github.com/snowflakedb/terraform-provider-snowflake/tree/main) branch, following the process described below.
 
 What's different is how a PR gets merged — see [How your PR gets merged](#how-your-pr-gets-merged).
 
 ## Setting up the development environment
 
 1. Install Golang environment (check instructions on the official page https://go.dev/doc/install depending on your OS). Go 1.27.3+ is required — see `go.mod` for the exact version.
-2. Fork this repo and clone it. Base your changes on the [dev](https://github.com/snowflakedb/terraform-provider-snowflake/tree/dev) branch as it contains the latest unreleased changes.
+2. Fork this repo and clone it. Base your changes on the [main](https://github.com/snowflakedb/terraform-provider-snowflake/tree/main) branch as it contains the latest unreleased changes.
 3. Run `make dev-setup` in the main directory of the cloned repository.
 4. You can clean up the dev setup by running `make dev-cleanup`.
 
