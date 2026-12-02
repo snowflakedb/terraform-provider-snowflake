@@ -99,6 +99,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.Databases().Schema,
 	},
 	{
+		name:   "DcmProjects",
+		schema: datasources.DcmProjects().Schema,
+	},
+	{
 		name:   "ExternalAccessIntegrations",
 		schema: datasources.ExternalAccessIntegrations().Schema,
 	},

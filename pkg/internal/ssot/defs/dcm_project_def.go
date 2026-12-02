@@ -12,13 +12,15 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 //   - SHOW PARAMETERS IN DCM PROJECT works, and the SHOW PARAMETERS page does not list it. The level is empty for the
 //     default value and DCM_PROJECT for a value set on the project.
 //   - ALTER RENAME TO is accepted, and the ALTER page does not list it.
-//   - SHOW accepts STARTS WITH, after IN, and the page does not list it.
+//   - SHOW accepts STARTS WITH, after IN, and the page does not list it. LIMIT accepts FROM and applies it: the result
+//     starts after the given name. The page lists FROM for neither.
 //   - SHOW returns a NULL comment, not an empty string, when it is unset.
 //   - DESCRIBE returns last_executed_deployment_name, last_executed_deployment_alias, and last_executed_deployment_path,
 //     and the page lists last_executed_version_name, last_executed_version_alias, and last_executed_version_path. It also
 //     returns last_executed_deployment_time, and the page does not list it.
-//   - The deployment alias must be an identifier, and it cannot be FIRST, LAST, LIVE, or DEFAULT, start with version$, or
-//     contain slashes. The page shows an alias with a space.
+//   - The deployment alias is rejected when it is FIRST, LAST, LIVE, or DEFAULT in any case, contains a slash, or is
+//     DEPLOYMENT$N or VERSION$N. The error says that it must be an identifier and cannot start with version$. The page
+//     shows an alias with a space.
 //   - A failed deployment still sets the SHOW last_executed_deployment_time, and leaves the DESCRIBE deployment columns NULL.
 //   - Dropping a deployed project leaves the objects it deployed, and PURGE drops them.
 var DcmProjectAttrs = struct {
@@ -141,6 +143,7 @@ var DcmProject = ssot.Object{
 	IdType:           "SchemaObjectIdentifier",
 	SupportsRenameTo: true,
 	Generators: []ssot.GeneratorOption{
+		ssot.WithAllGenerators(),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkCreate(),
@@ -164,14 +167,6 @@ var DcmProject = ssot.Object{
 				ssot.SdkShowByIDFiltering(ssot.SdkShowByIDLike, ssot.SdkShowByIDIn),
 			),
 		),
-		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
-		ssot.WithObjectParametersAssert(),
-		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
-		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
-		ssot.WithResourceParametersAssert(),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseIdFromConfig(ssot.Generated()),

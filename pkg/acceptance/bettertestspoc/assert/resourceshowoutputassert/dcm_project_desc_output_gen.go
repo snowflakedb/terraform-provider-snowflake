@@ -31,6 +31,21 @@ func ImportedDcmProjectDescribeOutput(t *testing.T, id string) *DcmProjectDescri
 	return &dcmProjectAssert
 }
 
+func DcmProjectsDatasourceDescribeOutput(t *testing.T, name string) *DcmProjectDescribeOutputAssert {
+	t.Helper()
+
+	return DcmProjectsDatasourceDescribeOutputOnIdx(t, name, 0)
+}
+
+func DcmProjectsDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *DcmProjectDescribeOutputAssert {
+	t.Helper()
+
+	dcmProjectAssert := DcmProjectDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssert(name, "dcm_projects", idx),
+	}
+	return &dcmProjectAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

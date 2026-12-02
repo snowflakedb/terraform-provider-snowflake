@@ -35,6 +35,7 @@ var dataSourceMappingNormalized = map[string]dataSourceDef{
 	normalized(sdk.DataMovementPolicy{}):          {"DataMovementPolicies"},
 	normalized(sdk.Database{}):                    {"Databases"},
 	normalized(sdk.DatabaseRole{}):                {"DatabaseRoles"},
+	normalized(sdk.DcmProject{}):                  {"DcmProjects"},
 	normalized(sdk.ExternalAccessIntegration{}):   {"ExternalAccessIntegrations"},
 	normalized(sdk.ExternalVolume{}):              {"ExternalVolumes"},
 	normalized(sdk.FileFormat{}):                  {"FileFormats"},
@@ -84,6 +85,7 @@ var dataSourceMappingNormalized = map[string]dataSourceDef{
 	// Describe output:
 	normalized(sdk.AggregationPolicyDetails{}):      {"AggregationPolicies"},
 	normalized(sdk.DataMovementRuleDetails{}):       {"DataMovementRules"},
+	normalized(sdk.DcmProjectDetails{}):             {"DcmProjects"},
 	normalized(sdk.AlertDetails{}):                  {"Alerts"},
 	normalized(sdk.ApiIntegrationAllDetails{}):      {"ApiIntegrations"},
 	normalized(sdk.BackupPolicyDetails{}):           {"BackupPolicies"},

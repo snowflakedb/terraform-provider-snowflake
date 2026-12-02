@@ -431,10 +431,27 @@ func TestInt_DcmProjectsExecute(t *testing.T) {
 	t.Run("deploy: invalid alias", func(t *testing.T) {
 		p := setup(t)
 
-		_, err := client.DcmProjects.ExecuteDeploy(ctx, sdk.NewExecuteDeployDcmProjectRequest(p.id, p.from).WithAlias("first"))
-		require.ErrorContains(t, err, "Invalid version alias")
+		// The SDK does not check the alias, so Snowflake returns the error. FIRST, LAST, LIVE, and DEFAULT are reserved in
+		// any case, and DEPLOYMENT$N and VERSION$N are rejected because they look like generated deployment names.
+		for _, tc := range []struct {
+			alias   string
+			message string
+		}{
+			{"first", "Invalid version alias"},
+			{"FIRST", "Invalid version alias"},
+			{"last", "Invalid version alias"},
+			{"live", "Invalid version alias"},
+			{"default", "Invalid version alias"},
+			{"version$1", "Invalid deployment alias"},
+			{"DEPLOYMENT$2", "Invalid deployment alias"},
+			{"a/b", "Invalid version alias"},
+		} {
+			_, err := client.DcmProjects.ExecuteDeploy(ctx, sdk.NewExecuteDeployDcmProjectRequest(p.id, p.from).WithAlias(tc.alias))
+			require.ErrorContains(t, err, tc.message, "alias %q", tc.alias)
+		}
 
-		_, err = testClientHelper().Table.Show(t, p.tableId)
+		// A rejected alias fails before anything is applied.
+		_, err := testClientHelper().Table.Show(t, p.tableId)
 		require.ErrorIs(t, err, collections.ErrObjectNotFound)
 	})
 
