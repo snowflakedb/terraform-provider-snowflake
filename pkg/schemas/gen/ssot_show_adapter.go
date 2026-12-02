@@ -28,6 +28,7 @@ func showResultSchemaDetailsFromSsot(obj ssot.Object, kind ssot.OutputKind) Show
 	var overrides map[string]schema.ValueType
 	for _, col := range columns {
 		fields = append(fields, col.Field(obj))
+		// TODO [next PRs]: skip a column marked Sensitive too. The SDK ignores Sensitive on a field of show_output and describe_output.
 		if col.Attr.SkipInSchema {
 			skip = append(skip, col.OutputKey())
 			continue

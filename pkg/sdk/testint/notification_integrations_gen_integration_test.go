@@ -718,6 +718,119 @@ func TestInt_NotificationIntegrations(t *testing.T) {
 			HasComment(""))
 	})
 
+	// ---- variants cannot be converted ----
+	// Snowflake fixes the type, the direction, and the notification provider at creation, so every combination is its own variant.
+
+	t.Run("alter notification integration: variants cannot be converted", func(t *testing.T) {
+		c := defaultCloud(t)
+
+		multiQueueId := func(t *testing.T) sdk.AccountObjectIdentifier {
+			t.Helper()
+			return createInboundMultiQueue(t, c, sdk.NewCreateInboundMultiQueueNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true,
+				[]sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest{awsQueue("q_aws")}, "q_aws"))
+		}
+
+		testCases := []struct {
+			name            string
+			create          func(t *testing.T) sdk.AccountObjectIdentifier
+			set             string
+			invalidProp     string
+			assertUnchanged func(t *testing.T, id sdk.AccountObjectIdentifier)
+		}{
+			{
+				name:        "email to webhook type",
+				create:      basicEmail,
+				set:         "TYPE = WEBHOOK",
+				invalidProp: "TYPE",
+				assertUnchanged: func(t *testing.T, id sdk.AccountObjectIdentifier) {
+					t.Helper()
+					assertShow(t, c, id, "EMAIL", sdk.NotificationIntegrationDirectionOutbound, true, "")
+				},
+			},
+			{
+				name:        "email to webhook url",
+				create:      basicEmail,
+				set:         "WEBHOOK_URL = '" + webhookUrl + "'",
+				invalidProp: "WEBHOOK_URL",
+				assertUnchanged: func(t *testing.T, id sdk.AccountObjectIdentifier) {
+					t.Helper()
+					assertShow(t, c, id, "EMAIL", sdk.NotificationIntegrationDirectionOutbound, true, "")
+				},
+			},
+			{
+				name:        "webhook to queue type",
+				create:      basicWebhook,
+				set:         "TYPE = QUEUE",
+				invalidProp: "TYPE",
+				assertUnchanged: func(t *testing.T, id sdk.AccountObjectIdentifier) {
+					t.Helper()
+					assertShow(t, c, id, "WEBHOOK", sdk.NotificationIntegrationDirectionOutbound, true, "")
+				},
+			},
+			{
+				name:        "inbound gcp to outbound direction",
+				create:      basicInboundGcpPubsub,
+				set:         "DIRECTION = OUTBOUND",
+				invalidProp: "DIRECTION",
+				assertUnchanged: func(t *testing.T, id sdk.AccountObjectIdentifier) {
+					t.Helper()
+					assertShow(t, c, id, "QUEUE - GCP_PUBSUB", sdk.NotificationIntegrationDirectionInbound, true, "")
+				},
+			},
+			{
+				name:        "inbound gcp to aws sns provider",
+				create:      basicInboundGcpPubsub,
+				set:         "NOTIFICATION_PROVIDER = AWS_SNS",
+				invalidProp: "NOTIFICATION_PROVIDER",
+				assertUnchanged: func(t *testing.T, id sdk.AccountObjectIdentifier) {
+					t.Helper()
+					assertShow(t, c, id, "QUEUE - GCP_PUBSUB", sdk.NotificationIntegrationDirectionInbound, true, "")
+				},
+			},
+			{
+				name:        "outbound aws sns to inbound direction",
+				create:      basicOutboundAwsSns,
+				set:         "DIRECTION = INBOUND",
+				invalidProp: "DIRECTION",
+				assertUnchanged: func(t *testing.T, id sdk.AccountObjectIdentifier) {
+					t.Helper()
+					assertShow(t, c, id, "QUEUE - AWS_SNS", sdk.NotificationIntegrationDirectionOutbound, true, "")
+				},
+			},
+			{
+				name:        "inbound azure to gcp provider",
+				create:      basicInboundAzureStorageQueue,
+				set:         "NOTIFICATION_PROVIDER = GCP_PUBSUB",
+				invalidProp: "NOTIFICATION_PROVIDER",
+				assertUnchanged: func(t *testing.T, id sdk.AccountObjectIdentifier) {
+					t.Helper()
+					assertShow(t, c, id, "QUEUE - AZURE_STORAGE_QUEUE", sdk.NotificationIntegrationDirectionInbound, true, "")
+				},
+			},
+			{
+				name:        "multi queue to queue type",
+				create:      multiQueueId,
+				set:         "ACTIVE = 'q_aws' TYPE = QUEUE",
+				invalidProp: "TYPE",
+				assertUnchanged: func(t *testing.T, id sdk.AccountObjectIdentifier) {
+					t.Helper()
+					c.assertThat(t, objectassert.NotificationIntegrationInboundMultiQueueDetails(t, id).HasActive("q_aws"))
+				},
+			},
+		}
+
+		for _, tc := range testCases {
+			t.Run(tc.name, func(t *testing.T) {
+				id := tc.create(t)
+
+				_, err := c.client.ExecUnsafe(ctx, "ALTER NOTIFICATION INTEGRATION "+id.FullyQualifiedName()+" SET "+tc.set)
+				require.ErrorContains(t, err, "invalid property '"+tc.invalidProp+"'")
+
+				tc.assertUnchanged(t, id)
+			})
+		}
+	})
+
 	// ---- alter, drop ----
 
 	t.Run("alter notification integration: non-existing", func(t *testing.T) {

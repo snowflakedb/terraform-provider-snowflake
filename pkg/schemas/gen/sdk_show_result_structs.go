@@ -81,7 +81,6 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.NetworkPolicy{}},
 	{ObjectStruct: sdk.NetworkRule{}},
 	{ObjectStruct: sdk.Notebook{}},
-	{ObjectStruct: sdk.NotificationIntegration{}},
 	{ObjectStruct: sdk.OpenflowConnectorDefinition{}},
 	{ObjectStruct: sdk.OpenflowConnector{}},
 	{ObjectStruct: sdk.OpenflowDeployment{}},

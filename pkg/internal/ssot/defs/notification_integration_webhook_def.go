@@ -10,13 +10,14 @@ var NotificationIntegrationWebhookAttrs = struct {
 	// DescribeWebhookHeaders is the WEBHOOK_HEADERS property of DESCRIBE. The elements are parsed from the property text of DESCRIBE.
 	DescribeWebhookHeaders ssot.Attribute
 }{
-	// TODO [next PRs]: decide whether webhook_url (a Slack URL contains the token) and the header values (they can hold a
-	// token) are sensitive. webhook_secret is only the name of a secret, so it is not.
+	// webhook_url (a Slack URL contains the token) and the header values (they can hold a token) are left out of the DESCRIBE
+	// schemas: the SDK cannot mark a field of describe_output sensitive. webhook_secret is only the name of a secret.
 	WebhookUrl: ssot.Attribute{
-		Name:        "webhook_url",
-		Type:        ssot.AttrString,
-		Required:    true,
-		Description: "Specifies the URL of the webhook. It has to use HTTPS and match one of the supported services (Slack, Microsoft Teams, PagerDuty, Jira automation, ServiceNow). A secret in the URL can be replaced with the `SNOWFLAKE_WEBHOOK_SECRET` placeholder.",
+		Name:         "webhook_url",
+		Type:         ssot.AttrString,
+		Required:     true,
+		SkipInSchema: true,
+		Description:  "Specifies the URL of the webhook. It has to use HTTPS and match one of the supported services (Slack, Microsoft Teams, PagerDuty, Jira automation, ServiceNow). A secret in the URL can be replaced with the `SNOWFLAKE_WEBHOOK_SECRET` placeholder.",
 	},
 	WebhookSecret: ssot.Attribute{
 		Name:           "webhook_secret",
@@ -47,7 +48,7 @@ var NotificationIntegrationWebhookAttrs = struct {
 			},
 		},
 	},
-	DescribeWebhookHeaders: ssot.Attribute{Name: "describe_webhook_headers", ShowName: "webhook_headers", Type: ssot.AttrList, Readonly: true, Elem: &ssot.Attribute{Type: ssot.AttrString}},
+	DescribeWebhookHeaders: ssot.Attribute{Name: "describe_webhook_headers", ShowName: "webhook_headers", Type: ssot.AttrList, Readonly: true, SkipInSchema: true, Elem: &ssot.Attribute{Type: ssot.AttrString}},
 }
 
 var notificationIntegrationTypeWebhook = ssot.Attribute{
@@ -64,9 +65,10 @@ var notificationIntegrationTypeWebhook = ssot.Attribute{
 var NotificationIntegrationWebhook = ssot.Object{
 	Name:       "NotificationIntegrationWebhook",
 	NamePlural: "NotificationIntegrations",
-	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration, ObjectAssertShowRowFromBase: true},
+	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true},
 	IdType:     "AccountObjectIdentifier",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
 		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeWebhook"), ssot.ObjectAssertDescribeNestedField(&NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders))),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails(ssot.SdkDescribeDetailsNestedField(&NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders)))),
 	},
