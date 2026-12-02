@@ -168,3 +168,51 @@ func NewDescribeDcmProjectRequest(
 	s.name = name
 	return &s
 }
+
+func NewExecutePlanDcmProjectRequest(
+	name SchemaObjectIdentifier,
+	from string,
+) *ExecutePlanDcmProjectRequest {
+	s := ExecutePlanDcmProjectRequest{}
+	s.name = name
+	s.From = from
+	return &s
+}
+
+func (s *ExecutePlanDcmProjectRequest) WithConfiguration(configuration AccountObjectIdentifier) *ExecutePlanDcmProjectRequest {
+	s.Configuration = &configuration
+	return s
+}
+
+func NewExecuteDeployDcmProjectRequest(
+	name SchemaObjectIdentifier,
+	from string,
+) *ExecuteDeployDcmProjectRequest {
+	s := ExecuteDeployDcmProjectRequest{}
+	s.name = name
+	s.From = from
+	return &s
+}
+
+func (s *ExecuteDeployDcmProjectRequest) WithAlias(alias string) *ExecuteDeployDcmProjectRequest {
+	s.Alias = &alias
+	return s
+}
+
+func (s *ExecuteDeployDcmProjectRequest) WithConfiguration(configuration AccountObjectIdentifier) *ExecuteDeployDcmProjectRequest {
+	s.Configuration = &configuration
+	return s
+}
+
+func NewExecutePurgeDcmProjectRequest(
+	name SchemaObjectIdentifier,
+) *ExecutePurgeDcmProjectRequest {
+	s := ExecutePurgeDcmProjectRequest{}
+	s.name = name
+	return &s
+}
+
+func (s *ExecutePurgeDcmProjectRequest) WithAlias(alias string) *ExecutePurgeDcmProjectRequest {
+	s.Alias = &alias
+	return s
+}

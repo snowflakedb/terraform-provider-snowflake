@@ -3,11 +3,14 @@
 package sdk
 
 var (
-	_ optionsProvider[CreateDcmProjectOptions]   = new(CreateDcmProjectRequest)
-	_ optionsProvider[AlterDcmProjectOptions]    = new(AlterDcmProjectRequest)
-	_ optionsProvider[DropDcmProjectOptions]     = new(DropDcmProjectRequest)
-	_ optionsProvider[ShowDcmProjectOptions]     = new(ShowDcmProjectRequest)
-	_ optionsProvider[DescribeDcmProjectOptions] = new(DescribeDcmProjectRequest)
+	_ optionsProvider[CreateDcmProjectOptions]        = new(CreateDcmProjectRequest)
+	_ optionsProvider[AlterDcmProjectOptions]         = new(AlterDcmProjectRequest)
+	_ optionsProvider[DropDcmProjectOptions]          = new(DropDcmProjectRequest)
+	_ optionsProvider[ShowDcmProjectOptions]          = new(ShowDcmProjectRequest)
+	_ optionsProvider[DescribeDcmProjectOptions]      = new(DescribeDcmProjectRequest)
+	_ optionsProvider[ExecutePlanDcmProjectOptions]   = new(ExecutePlanDcmProjectRequest)
+	_ optionsProvider[ExecuteDeployDcmProjectOptions] = new(ExecuteDeployDcmProjectRequest)
+	_ optionsProvider[ExecutePurgeDcmProjectOptions]  = new(ExecutePurgeDcmProjectRequest)
 )
 
 type CreateDcmProjectRequest struct {
@@ -51,4 +54,22 @@ type ShowDcmProjectRequest struct {
 
 type DescribeDcmProjectRequest struct {
 	name SchemaObjectIdentifier // required
+}
+
+type ExecutePlanDcmProjectRequest struct {
+	name          SchemaObjectIdentifier // required
+	Configuration *AccountObjectIdentifier
+	From          string // required
+}
+
+type ExecuteDeployDcmProjectRequest struct {
+	name          SchemaObjectIdentifier // required
+	Alias         *string
+	Configuration *AccountObjectIdentifier
+	From          string // required
+}
+
+type ExecutePurgeDcmProjectRequest struct {
+	name  SchemaObjectIdentifier // required
+	Alias *string
 }

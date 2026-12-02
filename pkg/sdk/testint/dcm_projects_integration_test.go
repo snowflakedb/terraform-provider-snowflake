@@ -3,6 +3,7 @@
 package testint
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -47,10 +48,11 @@ func TestInt_DcmProjects(t *testing.T) {
 			HasCreatedOnNotEmpty().
 			HasOwner(snowflakeroles.Accountadmin.Name()).
 			HasNoComment().
-			HasNoLastExecutedVersionName().
-			HasNoLastExecutedVersionAlias().
-			HasNoLastExecutedVersionPath().
-			HasNoLastExecutedSourcePath(),
+			HasNoLastExecutedDeploymentName().
+			HasNoLastExecutedDeploymentAlias().
+			HasNoLastExecutedDeploymentPath().
+			HasNoLastExecutedSourcePath().
+			HasLastExecutedDeploymentTime(time.Time{}),
 		)
 		assertThatObject(t, objectparametersassert.DcmProjectParameters(t, id).
 			HasAllDefaults(),
@@ -346,6 +348,131 @@ func TestInt_DcmProjects(t *testing.T) {
 
 	t.Run("drop safely: non-existing", func(t *testing.T) {
 		err := client.DcmProjects.DropSafely(ctx, NonExistingSchemaObjectIdentifier)
+		require.NoError(t, err)
+	})
+}
+
+func TestInt_DcmProjectsExecute(t *testing.T) {
+	client := testClient(t)
+	ctx := testContext(t)
+
+	// Every test works in its own schema, so the table that a deployment creates is dropped with it.
+	type deployedProject struct {
+		id      sdk.SchemaObjectIdentifier
+		tableId sdk.SchemaObjectIdentifier
+		from    string
+	}
+	setup := func(t *testing.T) deployedProject {
+		t.Helper()
+		schema, schemaCleanup := testClientHelper().Schema.CreateSchema(t)
+		t.Cleanup(schemaCleanup)
+		stage, stageCleanup := testClientHelper().Stage.CreateStageInSchema(t, schema.ID())
+		t.Cleanup(stageCleanup)
+
+		project, projectCleanup := testClientHelper().DcmProject.CreateWithRequest(t, sdk.NewCreateDcmProjectRequest(testClientHelper().Ids.RandomSchemaObjectIdentifierInSchema(schema.ID())))
+		t.Cleanup(projectCleanup)
+
+		tableId := testClientHelper().Ids.RandomSchemaObjectIdentifierInSchema(schema.ID())
+		from := testClientHelper().DcmProjectPutSource(t, stage.ID(), fmt.Sprintf("DEFINE TABLE %s (ID INT);\n", tableId.FullyQualifiedName()))
+		return deployedProject{id: project.ID(), tableId: tableId, from: from}
+	}
+
+	t.Run("plan", func(t *testing.T) {
+		p := setup(t)
+
+		result, err := client.DcmProjects.ExecutePlan(ctx, sdk.NewExecutePlanDcmProjectRequest(p.id, p.from))
+		require.NoError(t, err)
+		require.Len(t, result, 1)
+		require.Contains(t, result[0].Result, `"command":"PLAN"`)
+
+		_, err = testClientHelper().Table.Show(t, p.tableId)
+		require.ErrorIs(t, err, collections.ErrObjectNotFound)
+		assertThatObject(t, objectassert.DcmProjectDetails(t, p.id).
+			HasNoLastExecutedDeploymentName().
+			HasNoLastExecutedDeploymentAlias().
+			HasNoLastExecutedDeploymentPath().
+			HasNoLastExecutedSourcePath(),
+		)
+	})
+
+	t.Run("deploy", func(t *testing.T) {
+		p := setup(t)
+
+		result, err := client.DcmProjects.ExecuteDeploy(ctx, sdk.NewExecuteDeployDcmProjectRequest(p.id, p.from).WithAlias("my_update"))
+		require.NoError(t, err)
+		require.Len(t, result, 1)
+		require.Contains(t, result[0].Result, `"command":"DEPLOY"`)
+
+		_, err = testClientHelper().Table.Show(t, p.tableId)
+		require.NoError(t, err)
+		assertThatObject(t, objectassert.DcmProject(t, p.id).
+			HasLastExecutedDeploymentTimeNotEmpty(),
+		)
+		assertThatObject(t, objectassert.DcmProjectDetails(t, p.id).
+			HasLastExecutedDeploymentName("DEPLOYMENT$1").
+			HasLastExecutedDeploymentAlias("my_update").
+			HasLastExecutedSourcePath(p.from).
+			HasLastExecutedDeploymentTimeNotEmpty(),
+		)
+	})
+
+	t.Run("deploy: second deployment", func(t *testing.T) {
+		p := setup(t)
+
+		testClientHelper().DcmProject.Deploy(t, sdk.NewExecuteDeployDcmProjectRequest(p.id, p.from))
+		testClientHelper().DcmProject.Deploy(t, sdk.NewExecuteDeployDcmProjectRequest(p.id, p.from).WithAlias("second"))
+
+		assertThatObject(t, objectassert.DcmProjectDetails(t, p.id).
+			HasLastExecutedDeploymentName("DEPLOYMENT$2").
+			HasLastExecutedDeploymentAlias("second"),
+		)
+	})
+
+	t.Run("deploy: invalid alias", func(t *testing.T) {
+		p := setup(t)
+
+		_, err := client.DcmProjects.ExecuteDeploy(ctx, sdk.NewExecuteDeployDcmProjectRequest(p.id, p.from).WithAlias("first"))
+		require.ErrorContains(t, err, "Invalid version alias")
+
+		_, err = testClientHelper().Table.Show(t, p.tableId)
+		require.ErrorIs(t, err, collections.ErrObjectNotFound)
+	})
+
+	t.Run("execute: non-existing project", func(t *testing.T) {
+		p := setup(t)
+
+		_, err := client.DcmProjects.ExecutePlan(ctx, sdk.NewExecutePlanDcmProjectRequest(NonExistingSchemaObjectIdentifier, p.from))
+		require.ErrorIs(t, err, sdk.ErrObjectNotExistOrAuthorized)
+	})
+
+	t.Run("purge", func(t *testing.T) {
+		p := setup(t)
+		testClientHelper().DcmProject.Deploy(t, sdk.NewExecuteDeployDcmProjectRequest(p.id, p.from))
+
+		result, err := client.DcmProjects.ExecutePurge(ctx, sdk.NewExecutePurgeDcmProjectRequest(p.id).WithAlias("cleanup"))
+		require.NoError(t, err)
+		require.Len(t, result, 1)
+		require.Contains(t, result[0].Result, `"command":"PURGE"`)
+
+		_, err = testClientHelper().Table.Show(t, p.tableId)
+		require.ErrorIs(t, err, collections.ErrObjectNotFound)
+		assertThatObject(t, objectassert.DcmProjectDetails(t, p.id).
+			HasLastExecutedDeploymentName("DEPLOYMENT$2").
+			HasLastExecutedDeploymentAlias("cleanup").
+			HasNoLastExecutedSourcePath(),
+		)
+	})
+
+	t.Run("drop: deployed project keeps the deployed objects", func(t *testing.T) {
+		p := setup(t)
+		testClientHelper().DcmProject.Deploy(t, sdk.NewExecuteDeployDcmProjectRequest(p.id, p.from))
+
+		err := client.DcmProjects.Drop(ctx, sdk.NewDropDcmProjectRequest(p.id))
+		require.NoError(t, err)
+		_, err = client.DcmProjects.ShowByID(ctx, p.id)
+		require.ErrorIs(t, err, collections.ErrObjectNotFound)
+
+		_, err = testClientHelper().Table.Show(t, p.tableId)
 		require.NoError(t, err)
 	})
 }

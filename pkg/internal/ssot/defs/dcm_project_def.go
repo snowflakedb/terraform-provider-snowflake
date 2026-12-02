@@ -14,19 +14,26 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 //   - ALTER RENAME TO is accepted, and the ALTER page does not list it.
 //   - SHOW accepts STARTS WITH, after IN, and the page does not list it.
 //   - SHOW returns a NULL comment, not an empty string, when it is unset.
+//   - DESCRIBE returns last_executed_deployment_name, last_executed_deployment_alias, and last_executed_deployment_path,
+//     and the page lists last_executed_version_name, last_executed_version_alias, and last_executed_version_path. It also
+//     returns last_executed_deployment_time, and the page does not list it.
+//   - The deployment alias must be an identifier, and it cannot be FIRST, LAST, LIVE, or DEFAULT, start with version$, or
+//     contain slashes. The page shows an alias with a space.
+//   - A failed deployment still sets the SHOW last_executed_deployment_time, and leaves the DESCRIBE deployment columns NULL.
+//   - Dropping a deployed project leaves the objects it deployed, and PURGE drops them.
 var DcmProjectAttrs = struct {
-	Comment                    ssot.Attribute
-	CreatedOn                  ssot.Attribute
-	Name                       ssot.Attribute
-	DatabaseName               ssot.Attribute
-	SchemaName                 ssot.Attribute
-	Owner                      ssot.Attribute
-	Kind                       ssot.Attribute
-	LastExecutedDeploymentTime ssot.Attribute
-	LastExecutedVersionName    ssot.Attribute
-	LastExecutedVersionAlias   ssot.Attribute
-	LastExecutedVersionPath    ssot.Attribute
-	LastExecutedSourcePath     ssot.Attribute
+	Comment                     ssot.Attribute
+	CreatedOn                   ssot.Attribute
+	Name                        ssot.Attribute
+	DatabaseName                ssot.Attribute
+	SchemaName                  ssot.Attribute
+	Owner                       ssot.Attribute
+	Kind                        ssot.Attribute
+	LastExecutedDeploymentTime  ssot.Attribute
+	LastExecutedDeploymentName  ssot.Attribute
+	LastExecutedDeploymentAlias ssot.Attribute
+	LastExecutedDeploymentPath  ssot.Attribute
+	LastExecutedSourcePath      ssot.Attribute
 }{
 	Comment: ssot.Attribute{
 		Name:           "comment",
@@ -47,22 +54,22 @@ var DcmProjectAttrs = struct {
 		Readonly:     true,
 		OptionalInDb: true,
 	},
-	LastExecutedVersionName: ssot.Attribute{
-		Name:           "last_executed_version_name",
+	LastExecutedDeploymentName: ssot.Attribute{
+		Name:           "last_executed_deployment_name",
 		Type:           ssot.AttrString,
 		Readonly:       true,
 		OptionalInShow: true,
 		OptionalInDb:   true,
 	},
-	LastExecutedVersionAlias: ssot.Attribute{
-		Name:           "last_executed_version_alias",
+	LastExecutedDeploymentAlias: ssot.Attribute{
+		Name:           "last_executed_deployment_alias",
 		Type:           ssot.AttrString,
 		Readonly:       true,
 		OptionalInShow: true,
 		OptionalInDb:   true,
 	},
-	LastExecutedVersionPath: ssot.Attribute{
-		Name:           "last_executed_version_path",
+	LastExecutedDeploymentPath: ssot.Attribute{
+		Name:           "last_executed_deployment_path",
 		Type:           ssot.AttrString,
 		Readonly:       true,
 		OptionalInShow: true,
@@ -75,6 +82,56 @@ var DcmProjectAttrs = struct {
 		OptionalInShow: true,
 		OptionalInDb:   true,
 	},
+}
+
+// dcmProjectExecuteAttrs are the clauses of EXECUTE DCM PROJECT. They are not resource attributes.
+var dcmProjectExecuteAttrs = struct {
+	Alias         ssot.Attribute
+	Configuration ssot.Attribute
+	From          ssot.Attribute
+	Result        ssot.Attribute
+}{
+	Alias: ssot.Attribute{
+		Name:      "alias",
+		Type:      ssot.AttrString,
+		CreateSql: ssot.StringParameter(ssot.Sql("AS"), ssot.NoEquals(), ssot.DoubleQuotes(), ssot.FieldName("Alias")),
+	},
+	Configuration: ssot.Attribute{
+		Name:           "configuration",
+		Type:           ssot.AttrIdentifier,
+		IdentifierType: "AccountObjectIdentifier",
+		CreateSql:      ssot.IdentifierKeyword("AccountObjectIdentifier", ssot.Sql("USING CONFIGURATION"), ssot.FieldName("Configuration")),
+	},
+	From: ssot.Attribute{
+		Name:      "from",
+		Type:      ssot.AttrString,
+		Required:  true,
+		CreateSql: ssot.StringParameter(ssot.NoEquals(), ssot.SingleQuotes(), ssot.Required(), ssot.FieldName("From")),
+	},
+	Result: ssot.Attribute{Name: "result", Type: ssot.AttrString, Readonly: true},
+}
+
+func dcmProjectExecuteOperation(kind string, action ssot.CustomOperationClause, attrs ...*ssot.Attribute) ssot.CustomOperationSpec {
+	clauses := make([]ssot.CustomOperationClause, 0, 4+len(attrs))
+	clauses = append(clauses,
+		ssot.CustomStaticSQL("EXECUTE"),
+		ssot.CustomObjectWords(),
+		ssot.CustomName(),
+		action,
+	)
+	for _, attr := range attrs {
+		clauses = append(clauses, ssot.CustomAttribute(attr))
+	}
+	return ssot.CustomOperationSpec{
+		Kind:    kind,
+		Doc:     "https://docs.snowflake.com/en/sql-reference/sql/execute-dcm-project",
+		Clauses: clauses,
+		Paired: &ssot.CustomPairedShow{
+			DbRow:   "dcmProjectExecuteDBRow",
+			Plain:   "DcmProjectExecution",
+			Columns: []*ssot.Attribute{&dcmProjectExecuteAttrs.Result},
+		},
+	}
 }
 
 var DcmProject = ssot.Object{
@@ -91,6 +148,7 @@ var DcmProject = ssot.Object{
 			ssot.SdkAlter(),
 			ssot.SdkShowParameters(),
 			ssot.SdkShowParametersDetails(),
+			ssot.SdkCustomOperations(),
 			ssot.SdkDescribe(
 				ssot.SdkDescribeDoc("https://docs.snowflake.com/en/sql-reference/sql/desc-dcm-project"),
 				ssot.SdkDescribePlainOnlyField("DatabaseName", "string"),
@@ -146,6 +204,12 @@ var DcmProject = ssot.Object{
 		ssot.WithCustomizeDiff(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),
 	},
+	// PLAN, DEPLOY, and PURGE are three statements with their own clauses, so each one is a custom operation.
+	CustomOperations: []ssot.CustomOperationSpec{
+		dcmProjectExecuteOperation("ExecutePlan", ssot.CustomStaticSQL("PLAN"), &dcmProjectExecuteAttrs.Configuration, &dcmProjectExecuteAttrs.From),
+		dcmProjectExecuteOperation("ExecuteDeploy", ssot.CustomStaticSQL("DEPLOY"), &dcmProjectExecuteAttrs.Alias, &dcmProjectExecuteAttrs.Configuration, &dcmProjectExecuteAttrs.From),
+		dcmProjectExecuteOperation("ExecutePurge", ssot.CustomStaticSQL("PURGE"), &dcmProjectExecuteAttrs.Alias),
+	},
 	Attributes: []ssot.Attribute{
 		DcmProjectAttrs.Comment,
 	},
@@ -180,10 +244,11 @@ var DcmProject = ssot.Object{
 			&DcmProjectAttrs.CreatedOn,
 			&DcmProjectAttrs.Owner,
 			&DcmProjectAttrs.Comment,
-			&DcmProjectAttrs.LastExecutedVersionName,
-			&DcmProjectAttrs.LastExecutedVersionAlias,
-			&DcmProjectAttrs.LastExecutedVersionPath,
+			&DcmProjectAttrs.LastExecutedDeploymentName,
+			&DcmProjectAttrs.LastExecutedDeploymentAlias,
+			&DcmProjectAttrs.LastExecutedDeploymentPath,
 			&DcmProjectAttrs.LastExecutedSourcePath,
+			&DcmProjectAttrs.LastExecutedDeploymentTime,
 		},
 	},
 }

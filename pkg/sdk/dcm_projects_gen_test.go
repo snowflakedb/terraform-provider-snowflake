@@ -9,38 +9,51 @@ import (
 var dcmProjectsTestIdSchemaObjectIdentifier = randomSchemaObjectIdentifier()
 
 const (
-	case_DcmProjects_validation_Create_name_ValidIdentifier                  testCaseName = "validation_Create_name_ValidIdentifier"
-	case_DcmProjects_validation_Create_opts_ConflictingFields                testCaseName = "validation_Create_opts_ConflictingFields"
-	case_DcmProjects_sql_Create_basic                                        testCaseName = "sql_Create_basic"
-	case_DcmProjects_sql_Create_all                                          testCaseName = "sql_Create_all"
-	case_DcmProjects_validation_Alter_name_ValidIdentifier                   testCaseName = "validation_Alter_name_ValidIdentifier"
-	case_DcmProjects_validation_Alter_opts_ExactlyOneValueSet_NoneSet        testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
-	case_DcmProjects_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet testCaseName = "validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet"
-	case_DcmProjects_validation_Alter_RenameTo_ValidIdentifierIfSet          testCaseName = "validation_Alter_RenameTo_ValidIdentifierIfSet"
-	case_DcmProjects_validation_Alter_opts_Set_AtLeastOneValueSet            testCaseName = "validation_Alter_opts_Set_AtLeastOneValueSet"
-	case_DcmProjects_validation_Alter_opts_Unset_AtLeastOneValueSet          testCaseName = "validation_Alter_opts_Unset_AtLeastOneValueSet"
-	case_DcmProjects_sql_Alter_RenameTo                                      testCaseName = "sql_Alter_RenameTo"
-	case_DcmProjects_sql_Alter_Set                                           testCaseName = "sql_Alter_Set"
-	case_DcmProjects_sql_Alter_Unset                                         testCaseName = "sql_Alter_Unset"
-	case_DcmProjects_validation_Drop_name_ValidIdentifier                    testCaseName = "validation_Drop_name_ValidIdentifier"
-	case_DcmProjects_sql_Drop_basic                                          testCaseName = "sql_Drop_basic"
-	case_DcmProjects_sql_Drop_all                                            testCaseName = "sql_Drop_all"
-	case_DcmProjects_sql_Show_basic                                          testCaseName = "sql_Show_basic"
-	case_DcmProjects_sql_Show_all                                            testCaseName = "sql_Show_all"
-	case_DcmProjects_sql_Show_Like                                           testCaseName = "sql_Show_Like"
-	case_DcmProjects_sql_Show_In                                             testCaseName = "sql_Show_In"
-	case_DcmProjects_sql_Show_StartsWith                                     testCaseName = "sql_Show_StartsWith"
-	case_DcmProjects_sql_Show_Limit                                          testCaseName = "sql_Show_Limit"
-	case_DcmProjects_validation_Describe_name_ValidIdentifier                testCaseName = "validation_Describe_name_ValidIdentifier"
-	case_DcmProjects_sql_Describe_basic                                      testCaseName = "sql_Describe_basic"
+	case_DcmProjects_validation_Create_name_ValidIdentifier                      testCaseName = "validation_Create_name_ValidIdentifier"
+	case_DcmProjects_validation_Create_opts_ConflictingFields                    testCaseName = "validation_Create_opts_ConflictingFields"
+	case_DcmProjects_sql_Create_basic                                            testCaseName = "sql_Create_basic"
+	case_DcmProjects_sql_Create_all                                              testCaseName = "sql_Create_all"
+	case_DcmProjects_validation_Alter_name_ValidIdentifier                       testCaseName = "validation_Alter_name_ValidIdentifier"
+	case_DcmProjects_validation_Alter_opts_ExactlyOneValueSet_NoneSet            testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
+	case_DcmProjects_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet     testCaseName = "validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_DcmProjects_validation_Alter_RenameTo_ValidIdentifierIfSet              testCaseName = "validation_Alter_RenameTo_ValidIdentifierIfSet"
+	case_DcmProjects_validation_Alter_opts_Set_AtLeastOneValueSet                testCaseName = "validation_Alter_opts_Set_AtLeastOneValueSet"
+	case_DcmProjects_validation_Alter_opts_Unset_AtLeastOneValueSet              testCaseName = "validation_Alter_opts_Unset_AtLeastOneValueSet"
+	case_DcmProjects_sql_Alter_RenameTo                                          testCaseName = "sql_Alter_RenameTo"
+	case_DcmProjects_sql_Alter_Set                                               testCaseName = "sql_Alter_Set"
+	case_DcmProjects_sql_Alter_Unset                                             testCaseName = "sql_Alter_Unset"
+	case_DcmProjects_validation_Drop_name_ValidIdentifier                        testCaseName = "validation_Drop_name_ValidIdentifier"
+	case_DcmProjects_sql_Drop_basic                                              testCaseName = "sql_Drop_basic"
+	case_DcmProjects_sql_Drop_all                                                testCaseName = "sql_Drop_all"
+	case_DcmProjects_sql_Show_basic                                              testCaseName = "sql_Show_basic"
+	case_DcmProjects_sql_Show_all                                                testCaseName = "sql_Show_all"
+	case_DcmProjects_sql_Show_Like                                               testCaseName = "sql_Show_Like"
+	case_DcmProjects_sql_Show_In                                                 testCaseName = "sql_Show_In"
+	case_DcmProjects_sql_Show_StartsWith                                         testCaseName = "sql_Show_StartsWith"
+	case_DcmProjects_sql_Show_Limit                                              testCaseName = "sql_Show_Limit"
+	case_DcmProjects_validation_Describe_name_ValidIdentifier                    testCaseName = "validation_Describe_name_ValidIdentifier"
+	case_DcmProjects_sql_Describe_basic                                          testCaseName = "sql_Describe_basic"
+	case_DcmProjects_validation_ExecutePlan_Configuration_ValidIdentifierIfSet   testCaseName = "validation_ExecutePlan_Configuration_ValidIdentifierIfSet"
+	case_DcmProjects_validation_ExecutePlan_name_ValidIdentifier                 testCaseName = "validation_ExecutePlan_name_ValidIdentifier"
+	case_DcmProjects_validation_ExecutePlan_From_ValidateValueSet                testCaseName = "validation_ExecutePlan_From_ValidateValueSet"
+	case_DcmProjects_sql_ExecutePlan_basic                                       testCaseName = "sql_ExecutePlan_basic"
+	case_DcmProjects_validation_ExecuteDeploy_Configuration_ValidIdentifierIfSet testCaseName = "validation_ExecuteDeploy_Configuration_ValidIdentifierIfSet"
+	case_DcmProjects_validation_ExecuteDeploy_name_ValidIdentifier               testCaseName = "validation_ExecuteDeploy_name_ValidIdentifier"
+	case_DcmProjects_validation_ExecuteDeploy_From_ValidateValueSet              testCaseName = "validation_ExecuteDeploy_From_ValidateValueSet"
+	case_DcmProjects_sql_ExecuteDeploy_basic                                     testCaseName = "sql_ExecuteDeploy_basic"
+	case_DcmProjects_validation_ExecutePurge_name_ValidIdentifier                testCaseName = "validation_ExecutePurge_name_ValidIdentifier"
+	case_DcmProjects_sql_ExecutePurge_basic                                      testCaseName = "sql_ExecutePurge_basic"
 )
 
 type DcmProjectsTestsContext struct {
-	Create   *sdkTestCtx[*CreateDcmProjectOptions]
-	Alter    *sdkTestCtx[*AlterDcmProjectOptions]
-	Drop     *sdkTestCtx[*DropDcmProjectOptions]
-	Show     *sdkTestCtx[*ShowDcmProjectOptions]
-	Describe *sdkTestCtx[*DescribeDcmProjectOptions]
+	Create        *sdkTestCtx[*CreateDcmProjectOptions]
+	Alter         *sdkTestCtx[*AlterDcmProjectOptions]
+	Drop          *sdkTestCtx[*DropDcmProjectOptions]
+	Show          *sdkTestCtx[*ShowDcmProjectOptions]
+	Describe      *sdkTestCtx[*DescribeDcmProjectOptions]
+	ExecutePlan   *sdkTestCtx[*ExecutePlanDcmProjectOptions]
+	ExecuteDeploy *sdkTestCtx[*ExecuteDeployDcmProjectOptions]
+	ExecutePurge  *sdkTestCtx[*ExecutePurgeDcmProjectOptions]
 }
 
 var dcmProjectsTests = DcmProjectsTestsContext{
@@ -225,6 +238,103 @@ var dcmProjectsTests = DcmProjectsTestsContext{
 				NoModifyNeeded: true,
 			},
 		),
+	ExecutePlan: newSdkTestCtx[*ExecutePlanDcmProjectOptions](
+		"DcmProjects", "ExecutePlan",
+	).
+		withDefaultOpts(func() *ExecutePlanDcmProjectOptions {
+			return &ExecutePlanDcmProjectOptions{
+				name: dcmProjectsTestIdSchemaObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*ExecutePlanDcmProjectOptions]{
+				Name:        case_DcmProjects_validation_ExecutePlan_Configuration_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("ExecutePlanDcmProjectOptions", "Configuration"),
+				DefaultModify: func(opts *ExecutePlanDcmProjectOptions) {
+					opts.Configuration = new(emptyAccountObjectIdentifier)
+				},
+			},
+			validationCase[*ExecutePlanDcmProjectOptions]{
+				Name:        case_DcmProjects_validation_ExecutePlan_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("ExecutePlanDcmProjectOptions", "name"),
+				DefaultModify: func(opts *ExecutePlanDcmProjectOptions) {
+					opts.name = emptySchemaObjectIdentifier
+				},
+			},
+			validationCase[*ExecutePlanDcmProjectOptions]{
+				Name:        case_DcmProjects_validation_ExecutePlan_From_ValidateValueSet,
+				ExpectedErr: errNotSet("ExecutePlanDcmProjectOptions", "From"),
+				DefaultModify: func(opts *ExecutePlanDcmProjectOptions) {
+					opts.From = ""
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*ExecutePlanDcmProjectOptions]{
+				Name:           case_DcmProjects_sql_ExecutePlan_basic,
+				NoModifyNeeded: true,
+			},
+		),
+	ExecuteDeploy: newSdkTestCtx[*ExecuteDeployDcmProjectOptions](
+		"DcmProjects", "ExecuteDeploy",
+	).
+		withDefaultOpts(func() *ExecuteDeployDcmProjectOptions {
+			return &ExecuteDeployDcmProjectOptions{
+				name: dcmProjectsTestIdSchemaObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*ExecuteDeployDcmProjectOptions]{
+				Name:        case_DcmProjects_validation_ExecuteDeploy_Configuration_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("ExecuteDeployDcmProjectOptions", "Configuration"),
+				DefaultModify: func(opts *ExecuteDeployDcmProjectOptions) {
+					opts.Configuration = new(emptyAccountObjectIdentifier)
+				},
+			},
+			validationCase[*ExecuteDeployDcmProjectOptions]{
+				Name:        case_DcmProjects_validation_ExecuteDeploy_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("ExecuteDeployDcmProjectOptions", "name"),
+				DefaultModify: func(opts *ExecuteDeployDcmProjectOptions) {
+					opts.name = emptySchemaObjectIdentifier
+				},
+			},
+			validationCase[*ExecuteDeployDcmProjectOptions]{
+				Name:        case_DcmProjects_validation_ExecuteDeploy_From_ValidateValueSet,
+				ExpectedErr: errNotSet("ExecuteDeployDcmProjectOptions", "From"),
+				DefaultModify: func(opts *ExecuteDeployDcmProjectOptions) {
+					opts.From = ""
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*ExecuteDeployDcmProjectOptions]{
+				Name:           case_DcmProjects_sql_ExecuteDeploy_basic,
+				NoModifyNeeded: true,
+			},
+		),
+	ExecutePurge: newSdkTestCtx[*ExecutePurgeDcmProjectOptions](
+		"DcmProjects", "ExecutePurge",
+	).
+		withDefaultOpts(func() *ExecutePurgeDcmProjectOptions {
+			return &ExecutePurgeDcmProjectOptions{
+				name: dcmProjectsTestIdSchemaObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*ExecutePurgeDcmProjectOptions]{
+				Name:        case_DcmProjects_validation_ExecutePurge_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("ExecutePurgeDcmProjectOptions", "name"),
+				DefaultModify: func(opts *ExecutePurgeDcmProjectOptions) {
+					opts.name = emptySchemaObjectIdentifier
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*ExecutePurgeDcmProjectOptions]{
+				Name:           case_DcmProjects_sql_ExecutePurge_basic,
+				NoModifyNeeded: true,
+			},
+		),
 }
 
 func TestDcmProjects_Create(t *testing.T) {
@@ -250,4 +360,19 @@ func TestDcmProjects_Show(t *testing.T) {
 func TestDcmProjects_Describe(t *testing.T) {
 	dcmProjectsTests.Describe.RunValidationCases(t)
 	dcmProjectsTests.Describe.RunSqlCases(t)
+}
+
+func TestDcmProjects_ExecutePlan(t *testing.T) {
+	dcmProjectsTests.ExecutePlan.RunValidationCases(t)
+	dcmProjectsTests.ExecutePlan.RunSqlCases(t)
+}
+
+func TestDcmProjects_ExecuteDeploy(t *testing.T) {
+	dcmProjectsTests.ExecuteDeploy.RunValidationCases(t)
+	dcmProjectsTests.ExecuteDeploy.RunSqlCases(t)
+}
+
+func TestDcmProjects_ExecutePurge(t *testing.T) {
+	dcmProjectsTests.ExecutePurge.RunValidationCases(t)
+	dcmProjectsTests.ExecutePurge.RunSqlCases(t)
 }
