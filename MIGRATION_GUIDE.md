@@ -146,6 +146,20 @@ No configuration changes are required. If you rotate the credentials outside of 
 
 Reference: [#5386](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5386).
 
+### *(bug fix)* `snowflake_external_table` and `snowflake_external_tables` handle external tables with no region
+
+Previously, [`snowflake_external_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/external_table) and [`snowflake_external_tables`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/external_tables) failed when [`SHOW EXTERNAL TABLES`](https://docs.snowflake.com/en/sql-reference/sql/show-external-tables) returned `NULL` in the `region` column. This happens, for example, when the stage points to an S3 bucket that did not exist when the stage was created. `terraform plan` failed with:
+
+```text
+sql: Scan error on column index 13, name "region": converting NULL to string is unsupported
+```
+
+The provider now reads a `NULL` region as an empty string. This resource and data source are still in preview and will be reworked in the future.
+
+No configuration changes are required.
+
+Reference: [#3493](https://github.com/snowflakedb/terraform-provider-snowflake/issues/3493).
+
 ### *(bug fix)* `snowflake_api_integration_git_repository_oauth2` accepts provider-specific OAuth scopes
 
 Previously, [`snowflake_api_integration_git_repository_oauth2`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_oauth2) rejected `oauth_allowed_scopes` values other than `read_api`, `read_repository`, and `write_repository`. `terraform plan` failed with:
