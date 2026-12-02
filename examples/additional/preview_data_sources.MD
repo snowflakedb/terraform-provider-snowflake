@@ -36,5 +36,6 @@
 - [snowflake_system_generate_scim_access_token](./docs/data-sources/system_generate_scim_access_token)
 - [snowflake_system_get_aws_sns_iam_policy](./docs/data-sources/system_get_aws_sns_iam_policy)
 - [snowflake_system_get_privatelink_config](./docs/data-sources/system_get_privatelink_config)
+- [snowflake_system_get_snowflake_egress_ip_ranges](./docs/data-sources/system_get_snowflake_egress_ip_ranges)
 - [snowflake_system_get_snowflake_platform_info](./docs/data-sources/system_get_snowflake_platform_info)
 - [snowflake_tables](./docs/data-sources/tables)

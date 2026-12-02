@@ -277,6 +277,7 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.SecurityIntegrationProperty{}, UsedAsListEntry: true},
 	{ObjectStruct: sdk.ServiceDetails{}, IsDescribe: true, TypeOverrides: map[string]schema.ValueType{"external_access_integrations": schema.TypeSet}},
 	{ObjectStruct: sdk.SessionPolicyDetails{}, IsDescribe: true},
+	{ObjectStruct: sdk.SnowflakeEgressIpRange{}, UsedAsListEntry: true},
 	// Nested directory_table / file_format / location / privatelink in ext (public key privatelink, not private_link).
 	// Keep omitted: id (SDK identifier), credentials (secret).
 	// TODO [next PRs]: first move only - generated schemas are empty (every public key is nested/slice).

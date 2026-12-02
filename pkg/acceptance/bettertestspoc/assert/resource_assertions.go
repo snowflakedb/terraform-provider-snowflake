@@ -177,16 +177,18 @@ func NewDatasourceParametersAssert(name string, objectsPath string, idx int) *Re
 type resourceAssertionType string
 
 const (
-	resourceAssertionTypeValuePresent  = "VALUE_PRESENT"
-	resourceAssertionTypeValueSet      = "VALUE_SET"
-	resourceAssertionTypeValueNotSet   = "VALUE_NOT_SET"
-	resourceAssertionTypeSetElem       = "SET_ELEM"
-	resourceAssertionTypeSetElemNested = "SET_ELEM_NESTED"
+	resourceAssertionTypeValuePresent   = "VALUE_PRESENT"
+	resourceAssertionTypeValueSet       = "VALUE_SET"
+	resourceAssertionTypeValueNotSet    = "VALUE_NOT_SET"
+	resourceAssertionTypeSetElem        = "SET_ELEM"
+	resourceAssertionTypeSetElemNested  = "SET_ELEM_NESTED"
+	resourceAssertionTypeValueSatisfies = "VALUE_SATISFIES"
 )
 
 type ResourceAssertion struct {
 	fieldName             string
 	expectedValue         string
+	checkValue            resource.CheckResourceAttrWithFunc
 	nestedAttrs           map[string]string
 	resourceAssertionType resourceAssertionType
 
@@ -212,6 +214,11 @@ func ValuePresent(fieldName string) ResourceAssertion {
 
 func ValueSet(fieldName string, expected string) ResourceAssertion {
 	return ResourceAssertion{fieldName: fieldName, expectedValue: expected, resourceAssertionType: resourceAssertionTypeValueSet}
+}
+
+// ValueSatisfies asserts that the value of the given field passes the check. Use it for values that are not deterministic.
+func ValueSatisfies(fieldName string, check func(value string) error) ResourceAssertion {
+	return ResourceAssertion{fieldName: fieldName, checkValue: check, resourceAssertionType: resourceAssertionTypeValueSatisfies}
 }
 
 func ValueSetFullPath(fieldName string, expected string) ResourceAssertion {
@@ -268,6 +275,25 @@ func (r *ResourceAssert) ValueNotSet(fieldName string) {
 
 func (r *ResourceAssert) ValuePresent(fieldName string) {
 	r.AddAssertion(ValuePresent(fieldName))
+}
+
+// ValueSatisfies asserts that the value of the given field passes the check. Use it for values that are not deterministic.
+func (r *ResourceAssert) ValueSatisfies(fieldName string, check func(value string) error) {
+	r.AddAssertion(ValueSatisfies(fieldName, check))
+}
+
+// CollectionNotEmpty asserts that the list, set or map has at least one element.
+func (r *ResourceAssert) CollectionNotEmpty(fieldName string) {
+	r.AddAssertion(ValueSatisfies(fieldName+".#", func(value string) error {
+		length, err := strconv.Atoi(value)
+		if err != nil {
+			return fmt.Errorf("expected the collection length to be a number, got %q: %w", value, err)
+		}
+		if length < 1 {
+			return fmt.Errorf("expected the collection to have at least one element, got %d", length)
+		}
+		return nil
+	}))
 }
 
 // TODO [SNOW-3113138]: do we want to generate assertions for the length only?
@@ -392,6 +418,11 @@ func (r *ResourceAssert) ToTerraformTestCheckFunc(t *testing.T, _ *helpers.TestC
 				}
 			case resourceAssertionTypeValueSet:
 				if err := resource.TestCheckResourceAttr(r.name, a.fullPath, a.expectedValue)(s); err != nil {
+					errCut, _ := strings.CutPrefix(err.Error(), fmt.Sprintf("%s: ", r.name))
+					result = append(result, fmt.Errorf("%s %s assertion [%d/%d]: failed with error: %s", r.name, a.fullPath, i+1, len(r.assertions), errCut))
+				}
+			case resourceAssertionTypeValueSatisfies:
+				if err := resource.TestCheckResourceAttrWith(r.name, a.fullPath, a.checkValue)(s); err != nil {
 					errCut, _ := strings.CutPrefix(err.Error(), fmt.Sprintf("%s: ", r.name))
 					result = append(result, fmt.Errorf("%s %s assertion [%d/%d]: failed with error: %s", r.name, a.fullPath, i+1, len(r.assertions), errCut))
 				}

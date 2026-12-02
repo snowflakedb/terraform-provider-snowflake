@@ -259,6 +259,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.Streams().Schema,
 	},
 	{
+		name:   "SystemGetSnowflakeEgressIpRanges",
+		schema: datasources.SystemGetSnowflakeEgressIpRanges().Schema,
+	},
+	{
 		name:   "Tables",
 		schema: datasources.Tables().Schema,
 	},

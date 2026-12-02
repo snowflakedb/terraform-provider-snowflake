@@ -169,6 +169,7 @@ const (
 	SystemGenerateSCIMAccessTokenDatasource        feature = "snowflake_system_generate_scim_access_token_datasource"
 	SystemGetAWSSNSIAMPolicyDatasource             feature = "snowflake_system_get_aws_sns_iam_policy_datasource"
 	SystemGetPrivateLinkConfigDatasource           feature = "snowflake_system_get_privatelink_config_datasource"
+	SystemGetSnowflakeEgressIpRangesDatasource     feature = "snowflake_system_get_snowflake_egress_ip_ranges_datasource"
 	SystemGetSnowflakePlatformInfoDatasource       feature = "snowflake_system_get_snowflake_platform_info_datasource"
 	TableResource                                  feature = "snowflake_table_resource"
 	TablesDatasource                               feature = "snowflake_tables_datasource"
@@ -275,6 +276,7 @@ var allPreviewFeatures = []feature{
 	SystemGenerateSCIMAccessTokenDatasource,
 	SystemGetAWSSNSIAMPolicyDatasource,
 	SystemGetPrivateLinkConfigDatasource,
+	SystemGetSnowflakeEgressIpRangesDatasource,
 	SystemGetSnowflakePlatformInfoDatasource,
 	TableColumnMaskingPolicyApplicationResource,
 	TableConstraintResource,

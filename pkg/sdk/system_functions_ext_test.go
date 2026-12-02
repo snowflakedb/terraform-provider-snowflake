@@ -181,6 +181,12 @@ func init() {
 			`SELECT SYSTEM$CATALOG_LINK_STATUS ('%s') AS "STATUS"`,
 			singleQuotedIdentifier(databaseId),
 		)
+
+	systemFunctionsTests.GetSnowflakeEgressIpRanges.
+		withExpectedSql(
+			case_SystemFunctions_sql_GetSnowflakeEgressIpRanges_basic,
+			`SELECT SYSTEM$GET_SNOWFLAKE_EGRESS_IP_RANGES() AS "RANGES"`,
+		)
 }
 
 func singleQuotedIdentifier(id ObjectIdentifier) string {
@@ -354,4 +360,201 @@ func Test_parseCatalogLinkStatus(t *testing.T) {
 		_, err := parseCatalogLinkStatus("not json")
 		require.Error(t, err)
 	})
+}
+
+func Test_parseSnowflakeEgressIpRanges(t *testing.T) {
+	// The outputs follow the Snowflake documentation: the default output on AWS and GCP, the extended output on Azure
+	// with and without annotations (hideAnnotations), and the single object sample. The case without effective
+	// checks that the parser tolerates the field being absent.
+	testCases := []struct {
+		name     string
+		raw      string
+		expected []SnowflakeEgressIpRange
+	}{
+		{
+			name: "default output",
+			raw:  `[{"ipv4_prefix":"153.45.151.0/24","effective":"2025-06-30T23:59:59Z","expires":"2026-08-30T23:59:59Z"},{"ipv4_prefix":"153.45.152.0/24","effective":"2025-07-30T23:59:59Z","expires":"2026-09-30T23:59:59Z"}]`,
+			expected: []SnowflakeEgressIpRange{
+				{Ipv4Prefix: "153.45.151.0/24", Effective: new("2025-06-30T23:59:59Z"), Expires: new("2026-08-30T23:59:59Z")},
+				{Ipv4Prefix: "153.45.152.0/24", Effective: new("2025-07-30T23:59:59Z"), Expires: new("2026-09-30T23:59:59Z")},
+			},
+		},
+		{
+			name: "legacy output without effective",
+			raw:  `[{"ipv4_prefix":"153.45.151.0/24","expires":"2026-08-30T23:59:59Z"}]`,
+			expected: []SnowflakeEgressIpRange{
+				{Ipv4Prefix: "153.45.151.0/24", Expires: new("2026-08-30T23:59:59Z")},
+			},
+		},
+		{
+			name: "extended output with annotations",
+			raw: `[ {
+  "ipv4_prefix" : "153.45.139.0/24",
+  "effective" : "2026-08-19T00:00:00Z", // Allowlist this IP range before this date
+  "published" : "2026-07-15T14:38:56.923Z", // This IP range was published on this date, refresh allowlists if updated before this date.
+  "expires" : "2026-11-17T00:00:00Z",
+  "usage" : ["Network Identifier - use for Azure services such as Storage, Key Vault", "Stable Egress IP - use for endpoints hosted outside of Azure"]
+}, {
+  "ipv4_prefix" : "153.45.182.0/24",
+  "effective" : "2026-08-19T00:00:00Z", // Allowlist this IP range before this date
+  "published" : "2026-07-15T14:38:56.923Z", // This IP range was published on this date, refresh allowlists if updated before this date.
+  "expires" : "2026-11-17T00:00:00Z",
+  "usage" : ["Network Identifier - use for Azure services such as Storage, Key Vault"]
+} ]`,
+			expected: []SnowflakeEgressIpRange{
+				{
+					Ipv4Prefix: "153.45.139.0/24",
+					Effective:  new("2026-08-19T00:00:00Z"),
+					Expires:    new("2026-11-17T00:00:00Z"),
+					Published:  new("2026-07-15T14:38:56.923Z"),
+					Usage:      []string{"Network Identifier - use for Azure services such as Storage, Key Vault", "Stable Egress IP - use for endpoints hosted outside of Azure"},
+				},
+				{
+					Ipv4Prefix: "153.45.182.0/24",
+					Effective:  new("2026-08-19T00:00:00Z"),
+					Expires:    new("2026-11-17T00:00:00Z"),
+					Published:  new("2026-07-15T14:38:56.923Z"),
+					Usage:      []string{"Network Identifier - use for Azure services such as Storage, Key Vault"},
+				},
+			},
+		},
+		{
+			name: "extended output without annotations",
+			raw: `[ {
+  "ipv4_prefix" : "153.45.139.0/24",
+  "effective" : "2026-08-19T00:00:00Z",
+  "published" : "2026-07-15T14:38:56.923Z",
+  "expires" : "2026-11-17T00:00:00Z",
+  "usage" : [
+    "Network Identifier - use for Azure services such as Storage, Key Vault",
+    "Stable Egress IP - use for endpoints hosted outside of Azure"
+  ]
+}, {
+  "ipv4_prefix" : "153.45.182.0/24",
+  "effective" : "2026-08-19T00:00:00Z",
+  "published" : "2026-07-15T14:38:56.923Z",
+  "expires" : "2026-11-17T00:00:00Z",
+  "usage" : [
+    "Network Identifier - use for Azure services such as Storage, Key Vault"
+  ]
+} ]`,
+			expected: []SnowflakeEgressIpRange{
+				{
+					Ipv4Prefix: "153.45.139.0/24",
+					Effective:  new("2026-08-19T00:00:00Z"),
+					Expires:    new("2026-11-17T00:00:00Z"),
+					Published:  new("2026-07-15T14:38:56.923Z"),
+					Usage:      []string{"Network Identifier - use for Azure services such as Storage, Key Vault", "Stable Egress IP - use for endpoints hosted outside of Azure"},
+				},
+				{
+					Ipv4Prefix: "153.45.182.0/24",
+					Effective:  new("2026-08-19T00:00:00Z"),
+					Expires:    new("2026-11-17T00:00:00Z"),
+					Published:  new("2026-07-15T14:38:56.923Z"),
+					Usage:      []string{"Network Identifier - use for Azure services such as Storage, Key Vault"},
+				},
+			},
+		},
+		{
+			name: "extended output with an empty usage",
+			raw: `[ {
+  "ipv4_prefix" : "153.45.139.0/24",
+  "effective" : "2026-08-19T00:00:00Z",
+  "published" : "2026-07-15T14:38:56.923Z",
+  "expires" : "2026-11-17T00:00:00Z",
+  "usage" : [ ]
+} ]`,
+			expected: []SnowflakeEgressIpRange{
+				{Ipv4Prefix: "153.45.139.0/24", Effective: new("2026-08-19T00:00:00Z"), Expires: new("2026-11-17T00:00:00Z"), Published: new("2026-07-15T14:38:56.923Z"), Usage: []string{}},
+			},
+		},
+		{
+			name: "single object as in the Snowflake documentation",
+			raw:  `{"ipv4_prefix": "153.45.151.0/24", "effective": "2025-06-30T23:59:59Z", "expires": "2026-08-30T23:59:59Z"}`,
+			expected: []SnowflakeEgressIpRange{
+				{Ipv4Prefix: "153.45.151.0/24", Effective: new("2025-06-30T23:59:59Z"), Expires: new("2026-08-30T23:59:59Z")},
+			},
+		},
+		{
+			name:     "empty array",
+			raw:      `[]`,
+			expected: []SnowflakeEgressIpRange{},
+		},
+		{
+			name: "urls and escaped quotes in strings are kept",
+			raw: `[{"ipv4_prefix": "153.45.151.0/24", // comment
+  "usage": ["see https://docs.snowflake.com", "quoted \" // text", "backslash \\", "after \\\" escaped // quote"]}]`,
+			expected: []SnowflakeEgressIpRange{
+				{Ipv4Prefix: "153.45.151.0/24", Usage: []string{"see https://docs.snowflake.com", `quoted " // text`, `backslash \`, `after \" escaped // quote`}},
+			},
+		},
+		{
+			name: "comment on the last line without a newline",
+			raw:  `[{"ipv4_prefix": "153.45.151.0/24"}] // trailing comment`,
+			expected: []SnowflakeEgressIpRange{
+				{Ipv4Prefix: "153.45.151.0/24"},
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			ranges, err := parseSnowflakeEgressIpRanges(tc.raw)
+			require.NoError(t, err)
+			require.Equal(t, tc.expected, ranges.Ranges)
+		})
+	}
+
+	invalidCases := []struct {
+		name          string
+		raw           string
+		expectedError string
+	}{
+		{name: "empty output", raw: ``, expectedError: "unexpected end of JSON input"},
+		{name: "truncated array", raw: `[{"ipv4_prefix": "153.45.151.0/24"`, expectedError: "unexpected end of JSON input"},
+		{name: "wrong field type", raw: `[{"ipv4_prefix": 5}]`, expectedError: "ipv4_prefix of type string"},
+		{name: "comment hides the closing bracket", raw: `[{"ipv4_prefix": "153.45.151.0/24"} // ]`, expectedError: "unexpected end of JSON input"},
+		{name: "unterminated string", raw: `[{"ipv4_prefix": "153.45.151.0/24}]`, expectedError: "unexpected end of JSON input"},
+	}
+
+	for _, tc := range invalidCases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := parseSnowflakeEgressIpRanges(tc.raw)
+			require.ErrorContains(t, err, tc.expectedError)
+		})
+	}
+}
+
+func Test_stripJsonLineComments(t *testing.T) {
+	testCases := []struct {
+		name     string
+		input    string
+		expected string
+	}{
+		{name: "empty input", input: ``, expected: ``},
+		{name: "no comments", input: `{"a": "b"}`, expected: `{"a": "b"}`},
+		{name: "comment after a value", input: "{\"a\": 1, // note\n\"b\": 2}", expected: "{\"a\": 1, \n\"b\": 2}"},
+		{name: "comment on its own line", input: "[\n// note\n1]", expected: "[\n\n1]"},
+		{name: "comment at the end without a newline", input: `[1] // note`, expected: `[1] `},
+		{name: "only a comment", input: `// note`, expected: ``},
+		{name: "windows line endings keep the newline", input: "[1, // note\r\n2]", expected: "[1, \n2]"},
+		{name: "quote inside a comment does not start a string", input: "[1, // it's \"quoted\n2]", expected: "[1, \n2]"},
+		{name: "double slash inside a string", input: `["https://docs.snowflake.com"]`, expected: `["https://docs.snowflake.com"]`},
+		{name: "comment after a string with a double slash", input: "[\"a//b\", // note\n1]", expected: "[\"a//b\", \n1]"},
+		{name: "escaped quote inside a string", input: `["a \" // b"]`, expected: `["a \" // b"]`},
+		{name: "escaped backslash before the closing quote", input: "[\"a\\\\\", // note \"\n1]", expected: "[\"a\\\\\", \n1]"},
+		{name: "escaped backslash and escaped quote", input: `["a \\\" // b"]`, expected: `["a \\\" // b"]`},
+		{name: "unicode escape for a quote stays inside the string", input: `["\u0022 // b"]`, expected: `["\u0022 // b"]`},
+		{name: "non-ASCII text in a string and a comment", input: "[\"Zürich // €\", // café\n1]", expected: "[\"Zürich // €\", \n1]"},
+		{name: "triple slash", input: "[1, /// note\n2]", expected: "[1, \n2]"},
+		{name: "single slash outside a string is kept", input: `[1 / 2]`, expected: `[1 / 2]`},
+		{name: "block comment is not removed", input: `[1, /* note */ 2]`, expected: `[1, /* note */ 2]`},
+		{name: "unterminated string keeps the rest", input: `["a // b`, expected: `["a // b`},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			require.Equal(t, tc.expected, stripJsonLineComments(tc.input))
+		})
+	}
 }
