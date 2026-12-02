@@ -114,6 +114,7 @@ func (opts *RevokeDatabaseRoleOptions) validate() error {
 	if !ValidObjectIdentifier(opts.name) {
 		errs = append(errs, errInvalidIdentifier("RevokeDatabaseRoleOptions", "name"))
 	}
+	errs = append(errs, opts.additionalValidations())
 	if valueSet(opts.From) {
 		if opts.From.DatabaseRoleName != nil && !ValidObjectIdentifier(opts.From.DatabaseRoleName) {
 			errs = append(errs, errInvalidIdentifier("RevokeDatabaseRoleOptions.From", "DatabaseRoleName"))

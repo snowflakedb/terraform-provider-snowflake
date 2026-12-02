@@ -180,6 +180,23 @@ func init() {
 			},
 			`GRANT DATABASE ROLE %s TO ROLE %s`,
 			id.FullyQualifiedName(), accountRoleId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Grant_toDatabaseRole_withGrantOption",
+			func(opts *GrantDatabaseRoleOptions) {
+				opts.WithGrantOption = new(true)
+			},
+			`GRANT DATABASE ROLE %s TO DATABASE ROLE %s WITH GRANT OPTION`,
+			id.FullyQualifiedName(), databaseRoleId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Grant_toAccountRole_withGrantOption",
+			func(opts *GrantDatabaseRoleOptions) {
+				opts.To = DatabaseRoleKindOfRole{AccountRoleName: &accountRoleId}
+				opts.WithGrantOption = new(true)
+			},
+			`GRANT DATABASE ROLE %s TO ROLE %s WITH GRANT OPTION`,
+			id.FullyQualifiedName(), accountRoleId.FullyQualifiedName(),
 		)
 
 	databaseRolesTests.Revoke.
@@ -201,6 +218,47 @@ func init() {
 			},
 			`REVOKE DATABASE ROLE %s FROM ROLE %s`,
 			id.FullyQualifiedName(), accountRoleId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Revoke_grantOptionFor_fromAccountRole",
+			func(opts *RevokeDatabaseRoleOptions) {
+				opts.From = DatabaseRoleKindOfRole{AccountRoleName: &accountRoleId}
+				opts.GrantOptionFor = new(true)
+			},
+			`REVOKE GRANT OPTION FOR DATABASE ROLE %s FROM ROLE %s`,
+			id.FullyQualifiedName(), accountRoleId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Revoke_grantOptionFor_fromDatabaseRole",
+			func(opts *RevokeDatabaseRoleOptions) {
+				opts.GrantOptionFor = new(true)
+			},
+			`REVOKE GRANT OPTION FOR DATABASE ROLE %s FROM DATABASE ROLE %s`,
+			id.FullyQualifiedName(), databaseRoleId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Revoke_restrict",
+			func(opts *RevokeDatabaseRoleOptions) {
+				opts.Restrict = new(true)
+			},
+			`REVOKE DATABASE ROLE %s FROM DATABASE ROLE %s RESTRICT`,
+			id.FullyQualifiedName(), databaseRoleId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Revoke_cascade",
+			func(opts *RevokeDatabaseRoleOptions) {
+				opts.Cascade = new(true)
+			},
+			`REVOKE DATABASE ROLE %s FROM DATABASE ROLE %s CASCADE`,
+			id.FullyQualifiedName(), databaseRoleId.FullyQualifiedName(),
+		).
+		withAdditionalValidationCase(
+			"validation_Revoke_restrictAndCascade",
+			func(opts *RevokeDatabaseRoleOptions) {
+				opts.Restrict = new(true)
+				opts.Cascade = new(true)
+			},
+			errOneOf("RevokeDatabaseRoleOptions", "Restrict", "Cascade"),
 		)
 
 	databaseRolesTests.GrantToShare.

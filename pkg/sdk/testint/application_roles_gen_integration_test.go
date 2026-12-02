@@ -122,6 +122,28 @@ func TestInt_ApplicationRoles(t *testing.T) {
 		require.Empty(t, grants)
 	})
 
+	t.Run("grant application role to role with grant option and revoke grant option for", func(t *testing.T) {
+		role, cleanupRole := testClientHelper().Role.CreateRole(t)
+		t.Cleanup(cleanupRole)
+		id := sdk.NewDatabaseObjectIdentifier(application.Name, testvars.ApplicationRole1)
+		kindOfRole := sdk.NewKindOfRoleRequest().WithRoleName(role.ID())
+		to := *sdk.NewShowGrantsToRequest().WithRole(role.ID())
+
+		err := client.ApplicationRoles.Grant(ctx, sdk.NewGrantApplicationRoleRequest(id).WithTo(*kindOfRole).WithWithGrantOption(true))
+		require.NoError(t, err)
+
+		rows := showRoleGrantRows(t, to, sdk.ObjectTypeApplicationRole, id)
+		require.Len(t, rows, 1)
+		assert.True(t, rows[0].GrantOption)
+
+		err = client.ApplicationRoles.Revoke(ctx, sdk.NewRevokeApplicationRoleRequest(id).WithFrom(*kindOfRole).WithGrantOptionFor(true))
+		require.NoError(t, err)
+
+		rows = showRoleGrantRows(t, to, sdk.ObjectTypeApplicationRole, id)
+		require.Len(t, rows, 1)
+		assert.False(t, rows[0].GrantOption)
+	})
+
 	t.Run("show grants to application - grant to application", func(t *testing.T) {
 		application2 := createApp(t)
 

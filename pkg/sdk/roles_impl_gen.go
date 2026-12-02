@@ -132,7 +132,8 @@ func (r roleDBRow) convert() (*Role, error) {
 
 func (r *GrantRoleRequest) toOpts() *GrantRoleOptions {
 	opts := &GrantRoleOptions{
-		name: r.name,
+		name:            r.name,
+		WithGrantOption: r.WithGrantOption,
 	}
 	opts.Grant = GrantRoleTo{
 		Role: r.Grant.Role,
@@ -143,7 +144,10 @@ func (r *GrantRoleRequest) toOpts() *GrantRoleOptions {
 
 func (r *RevokeRoleRequest) toOpts() *RevokeRoleOptions {
 	opts := &RevokeRoleOptions{
-		name: r.name,
+		GrantOptionFor: r.GrantOptionFor,
+		name:           r.name,
+		Restrict:       r.Restrict,
+		Cascade:        r.Cascade,
 	}
 	opts.Revoke = RevokeRoleFrom{
 		User: r.Revoke.User,
