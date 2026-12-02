@@ -3,6 +3,7 @@
 package testacc
 
 import (
+	"fmt"
 	"regexp"
 	"testing"
 
@@ -258,9 +259,9 @@ func dcmProjectAssertions(t *testing.T, ref string, id sdk.SchemaObjectIdentifie
 		HasCreatedOnNotEmpty().
 		HasName(id.Name()).
 		HasOwner(snowflakeroles.Accountadmin.Name()).
-		HasLastExecutedVersionName("").
-		HasLastExecutedVersionAlias("").
-		HasLastExecutedVersionPath("").
+		HasLastExecutedDeploymentName("").
+		HasLastExecutedDeploymentAlias("").
+		HasLastExecutedDeploymentPath("").
 		HasLastExecutedSourcePath("")
 	objectAsserts := objectassert.DcmProject(t, id).
 		HasCreatedOnNotEmpty().
@@ -273,9 +274,9 @@ func dcmProjectAssertions(t *testing.T, ref string, id sdk.SchemaObjectIdentifie
 		HasCreatedOnNotEmpty().
 		HasName(id.Name()).
 		HasOwner(snowflakeroles.Accountadmin.Name()).
-		HasNoLastExecutedVersionName().
-		HasNoLastExecutedVersionAlias().
-		HasNoLastExecutedVersionPath().
+		HasNoLastExecutedDeploymentName().
+		HasNoLastExecutedDeploymentAlias().
+		HasNoLastExecutedDeploymentPath().
 		HasNoLastExecutedSourcePath()
 	objectParametersAsserts := objectparametersassert.DcmProjectParameters(t, id).
 		HasLogLevel(logLevel)
@@ -311,4 +312,67 @@ func dcmProjectAssertions(t *testing.T, ref string, id sdk.SchemaObjectIdentifie
 			HasLogLevelLevel(logLevelType),
 		objectParametersAsserts,
 	}
+}
+
+func TestAcc_DcmProject_ExternalDeployment(t *testing.T) {
+	schema, schemaCleanup := testClient().Schema.CreateSchema(t)
+	t.Cleanup(schemaCleanup)
+	stage, stageCleanup := testClient().Stage.CreateStageInSchema(t, schema.ID())
+	t.Cleanup(stageCleanup)
+
+	id := testClient().Ids.RandomSchemaObjectIdentifierInSchema(schema.ID())
+	tableId := testClient().Ids.RandomSchemaObjectIdentifierInSchema(schema.ID())
+	const alias = "my_update"
+
+	basic := model.DcmProject("t", id.DatabaseName(), id.SchemaName(), id.Name())
+	ref := basic.ResourceReference()
+
+	from := testClient().DcmProjectPutSource(t, stage.ID(), fmt.Sprintf("DEFINE TABLE %s (ID INT);\n", tableId.FullyQualifiedName()))
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.DcmProject),
+		Steps: []resource.TestStep{
+			// Create a project that has no deployment.
+			{
+				Config: config.FromModels(t, basic),
+				Check: assertThat(t,
+					resourceshowoutputassert.DcmProjectDescribeOutput(t, ref).
+						HasLastExecutedDeploymentName("").
+						HasLastExecutedDeploymentAlias("").
+						HasLastExecutedDeploymentPath("").
+						HasLastExecutedSourcePath(""),
+				),
+			},
+			// Read the deployment that was made outside Terraform.
+			{
+				PreConfig: func() {
+					testClient().DcmProject.Deploy(t, sdk.NewExecuteDeployDcmProjectRequest(id, from).WithAlias(alias))
+				},
+				Config: config.FromModels(t, basic),
+				Check: assertThat(t,
+					assert.Check(resource.TestCheckResourceAttrSet(ref, "show_output.0.last_executed_deployment_time")),
+					assert.Check(resource.TestCheckResourceAttrSet(ref, "describe_output.0.last_executed_deployment_time")),
+					resourceshowoutputassert.DcmProjectDescribeOutput(t, ref).
+						HasLastExecutedDeploymentName("DEPLOYMENT$1").
+						HasLastExecutedDeploymentAlias(alias),
+					objectassert.DcmProject(t, id).
+						HasLastExecutedDeploymentTimeNotEmpty(),
+					objectassert.DcmProjectDetails(t, id).
+						HasLastExecutedDeploymentName("DEPLOYMENT$1").
+						HasLastExecutedDeploymentAlias(alias).
+						HasLastExecutedSourcePath(from).
+						HasLastExecutedDeploymentTimeNotEmpty(),
+				),
+			},
+			// Destroy the project. The deployed table is dropped with the schema.
+			{
+				Config:  config.FromModels(t, basic),
+				Destroy: true,
+			},
+		},
+	})
 }

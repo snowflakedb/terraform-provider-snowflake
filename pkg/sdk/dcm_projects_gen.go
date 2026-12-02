@@ -17,6 +17,9 @@ type DcmProjects interface {
 	ShowByID(ctx context.Context, id SchemaObjectIdentifier) (*DcmProject, error)
 	ShowByIDSafely(ctx context.Context, id SchemaObjectIdentifier) (*DcmProject, error)
 	Describe(ctx context.Context, id SchemaObjectIdentifier) (*DcmProjectDetails, error)
+	ExecutePlan(ctx context.Context, request *ExecutePlanDcmProjectRequest) ([]DcmProjectExecution, error)
+	ExecuteDeploy(ctx context.Context, request *ExecuteDeployDcmProjectRequest) ([]DcmProjectExecution, error)
+	ExecutePurge(ctx context.Context, request *ExecutePurgeDcmProjectRequest) ([]DcmProjectExecution, error)
 	// DescribeDetails calls Describe and sets database and schema from the identifier. DESCRIBE does not return those columns.
 	DescribeDetails(ctx context.Context, id SchemaObjectIdentifier) (*DcmProjectDetails, error)
 	ShowParameters(ctx context.Context, id SchemaObjectIdentifier) ([]*Parameter, error)
@@ -117,29 +120,69 @@ type DescribeDcmProjectOptions struct {
 }
 
 type dcmProjectDescRow struct {
-	Name                     string         `db:"name"`
-	CreatedOn                time.Time      `db:"created_on"`
-	Owner                    string         `db:"owner"`
-	Comment                  sql.NullString `db:"comment"`
-	LastExecutedVersionName  sql.NullString `db:"last_executed_version_name"`
-	LastExecutedVersionAlias sql.NullString `db:"last_executed_version_alias"`
-	LastExecutedVersionPath  sql.NullString `db:"last_executed_version_path"`
-	LastExecutedSourcePath   sql.NullString `db:"last_executed_source_path"`
+	Name                        string         `db:"name"`
+	CreatedOn                   time.Time      `db:"created_on"`
+	Owner                       string         `db:"owner"`
+	Comment                     sql.NullString `db:"comment"`
+	LastExecutedDeploymentName  sql.NullString `db:"last_executed_deployment_name"`
+	LastExecutedDeploymentAlias sql.NullString `db:"last_executed_deployment_alias"`
+	LastExecutedDeploymentPath  sql.NullString `db:"last_executed_deployment_path"`
+	LastExecutedSourcePath      sql.NullString `db:"last_executed_source_path"`
+	LastExecutedDeploymentTime  sql.NullTime   `db:"last_executed_deployment_time"`
 }
 
 type DcmProjectDetails struct {
-	Name                     string
-	CreatedOn                time.Time
-	Owner                    string
-	Comment                  *string
-	LastExecutedVersionName  *string
-	LastExecutedVersionAlias *string
-	LastExecutedVersionPath  *string
-	LastExecutedSourcePath   *string
-	DatabaseName             string
-	SchemaName               string
+	Name                        string
+	CreatedOn                   time.Time
+	Owner                       string
+	Comment                     *string
+	LastExecutedDeploymentName  *string
+	LastExecutedDeploymentAlias *string
+	LastExecutedDeploymentPath  *string
+	LastExecutedSourcePath      *string
+	LastExecutedDeploymentTime  time.Time
+	DatabaseName                string
+	SchemaName                  string
 }
 
 func (v *DcmProjectDetails) ID() SchemaObjectIdentifier {
 	return NewSchemaObjectIdentifier(v.DatabaseName, v.SchemaName, v.Name)
+}
+
+// ExecutePlanDcmProjectOptions is based on https://docs.snowflake.com/en/sql-reference/sql/execute-dcm-project.
+type ExecutePlanDcmProjectOptions struct {
+	execute       bool                     `ddl:"static" sql:"EXECUTE"`
+	dcmProject    bool                     `ddl:"static" sql:"DCM PROJECT"`
+	name          SchemaObjectIdentifier   `ddl:"identifier"`
+	plan          bool                     `ddl:"static" sql:"PLAN"`
+	Configuration *AccountObjectIdentifier `ddl:"identifier" sql:"USING CONFIGURATION"`
+	From          string                   `ddl:"parameter,single_quotes,no_equals" sql:"FROM"`
+}
+
+type dcmProjectExecuteDBRow struct {
+	Result string `db:"result"`
+}
+
+type DcmProjectExecution struct {
+	Result string
+}
+
+// ExecuteDeployDcmProjectOptions is based on https://docs.snowflake.com/en/sql-reference/sql/execute-dcm-project.
+type ExecuteDeployDcmProjectOptions struct {
+	execute       bool                     `ddl:"static" sql:"EXECUTE"`
+	dcmProject    bool                     `ddl:"static" sql:"DCM PROJECT"`
+	name          SchemaObjectIdentifier   `ddl:"identifier"`
+	deploy        bool                     `ddl:"static" sql:"DEPLOY"`
+	Alias         *string                  `ddl:"parameter,double_quotes,no_equals" sql:"AS"`
+	Configuration *AccountObjectIdentifier `ddl:"identifier" sql:"USING CONFIGURATION"`
+	From          string                   `ddl:"parameter,single_quotes,no_equals" sql:"FROM"`
+}
+
+// ExecutePurgeDcmProjectOptions is based on https://docs.snowflake.com/en/sql-reference/sql/execute-dcm-project.
+type ExecutePurgeDcmProjectOptions struct {
+	execute    bool                   `ddl:"static" sql:"EXECUTE"`
+	dcmProject bool                   `ddl:"static" sql:"DCM PROJECT"`
+	name       SchemaObjectIdentifier `ddl:"identifier"`
+	purge      bool                   `ddl:"static" sql:"PURGE"`
+	Alias      *string                `ddl:"parameter,double_quotes,no_equals" sql:"AS"`
 }

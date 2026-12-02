@@ -94,6 +94,58 @@ func init() {
 			id.FullyQualifiedName(),
 		)
 
+	from := "@db.sch.stg/project"
+	configuration := NewAccountObjectIdentifier("DEV")
+	alias := "my update"
+
+	dcmProjectsTests.ExecutePlan.
+		withDefaultOpts(func() *ExecutePlanDcmProjectOptions {
+			return &ExecutePlanDcmProjectOptions{name: id, From: from}
+		}).
+		withExpectedSqlf(
+			case_DcmProjects_sql_ExecutePlan_basic,
+			"EXECUTE DCM PROJECT %s PLAN FROM '%s'",
+			id.FullyQualifiedName(), from,
+		).
+		withAdditionalSqlCasef(
+			"sql_ExecutePlan_all",
+			func(opts *ExecutePlanDcmProjectOptions) { opts.Configuration = &configuration },
+			`EXECUTE DCM PROJECT %s PLAN USING CONFIGURATION "DEV" FROM '%s'`,
+			id.FullyQualifiedName(), from,
+		)
+
+	dcmProjectsTests.ExecuteDeploy.
+		withDefaultOpts(func() *ExecuteDeployDcmProjectOptions {
+			return &ExecuteDeployDcmProjectOptions{name: id, From: from}
+		}).
+		withExpectedSqlf(
+			case_DcmProjects_sql_ExecuteDeploy_basic,
+			"EXECUTE DCM PROJECT %s DEPLOY FROM '%s'",
+			id.FullyQualifiedName(), from,
+		).
+		withAdditionalSqlCasef(
+			"sql_ExecuteDeploy_all",
+			func(opts *ExecuteDeployDcmProjectOptions) {
+				opts.Alias = &alias
+				opts.Configuration = &configuration
+			},
+			`EXECUTE DCM PROJECT %s DEPLOY AS "my update" USING CONFIGURATION "DEV" FROM '%s'`,
+			id.FullyQualifiedName(), from,
+		)
+
+	dcmProjectsTests.ExecutePurge.
+		withExpectedSqlf(
+			case_DcmProjects_sql_ExecutePurge_basic,
+			"EXECUTE DCM PROJECT %s PURGE",
+			id.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_ExecutePurge_all",
+			func(opts *ExecutePurgeDcmProjectOptions) { opts.Alias = &alias },
+			`EXECUTE DCM PROJECT %s PURGE AS "my update"`,
+			id.FullyQualifiedName(),
+		)
+
 	dcmProjectsTests.Show.
 		withExpectedSql(
 			case_DcmProjects_sql_Show_basic,

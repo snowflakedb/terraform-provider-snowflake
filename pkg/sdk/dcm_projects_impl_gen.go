@@ -10,9 +10,10 @@ import (
 )
 
 var (
-	_ DcmProjects                       = (*dcmProjects)(nil)
-	_ convertibleRow[DcmProject]        = new(dcmProjectsRow)
-	_ convertibleRow[DcmProjectDetails] = new(dcmProjectDescRow)
+	_ DcmProjects                         = (*dcmProjects)(nil)
+	_ convertibleRow[DcmProject]          = new(dcmProjectsRow)
+	_ convertibleRow[DcmProjectDetails]   = new(dcmProjectDescRow)
+	_ convertibleRow[DcmProjectExecution] = new(dcmProjectExecuteDBRow)
 )
 
 type dcmProjects struct {
@@ -71,6 +72,33 @@ func (v *dcmProjects) Describe(ctx context.Context, id SchemaObjectIdentifier) (
 		return nil, err
 	}
 	return conversionErrorWrapped(result.convert())
+}
+
+func (v *dcmProjects) ExecutePlan(ctx context.Context, request *ExecutePlanDcmProjectRequest) ([]DcmProjectExecution, error) {
+	opts := request.toOpts()
+	dbRows, err := validateAndQuery[dcmProjectExecuteDBRow](v.client, ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return convertRows[dcmProjectExecuteDBRow, DcmProjectExecution](dbRows)
+}
+
+func (v *dcmProjects) ExecuteDeploy(ctx context.Context, request *ExecuteDeployDcmProjectRequest) ([]DcmProjectExecution, error) {
+	opts := request.toOpts()
+	dbRows, err := validateAndQuery[dcmProjectExecuteDBRow](v.client, ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return convertRows[dcmProjectExecuteDBRow, DcmProjectExecution](dbRows)
+}
+
+func (v *dcmProjects) ExecutePurge(ctx context.Context, request *ExecutePurgeDcmProjectRequest) ([]DcmProjectExecution, error) {
+	opts := request.toOpts()
+	dbRows, err := validateAndQuery[dcmProjectExecuteDBRow](v.client, ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return convertRows[dcmProjectExecuteDBRow, DcmProjectExecution](dbRows)
 }
 
 func (r *CreateDcmProjectRequest) toOpts() *CreateDcmProjectOptions {
@@ -152,11 +180,46 @@ func (r dcmProjectDescRow) convert() (*DcmProjectDetails, error) {
 		Owner:     r.Owner,
 	}
 	mapNullString(&result.Comment, r.Comment)
-	mapNullString(&result.LastExecutedVersionName, r.LastExecutedVersionName)
-	mapNullString(&result.LastExecutedVersionAlias, r.LastExecutedVersionAlias)
-	mapNullString(&result.LastExecutedVersionPath, r.LastExecutedVersionPath)
+	mapNullString(&result.LastExecutedDeploymentName, r.LastExecutedDeploymentName)
+	mapNullString(&result.LastExecutedDeploymentAlias, r.LastExecutedDeploymentAlias)
+	mapNullString(&result.LastExecutedDeploymentPath, r.LastExecutedDeploymentPath)
 	mapNullString(&result.LastExecutedSourcePath, r.LastExecutedSourcePath)
+	mapNullTimeToNonNullableField(&result.LastExecutedDeploymentTime, r.LastExecutedDeploymentTime)
 	return result, nil
+}
+
+func (r *ExecutePlanDcmProjectRequest) toOpts() *ExecutePlanDcmProjectOptions {
+	opts := &ExecutePlanDcmProjectOptions{
+		name:          r.name,
+		Configuration: r.Configuration,
+		From:          r.From,
+	}
+	return opts
+}
+
+func (r dcmProjectExecuteDBRow) convert() (*DcmProjectExecution, error) {
+	result := &DcmProjectExecution{
+		Result: r.Result,
+	}
+	return result, nil
+}
+
+func (r *ExecuteDeployDcmProjectRequest) toOpts() *ExecuteDeployDcmProjectOptions {
+	opts := &ExecuteDeployDcmProjectOptions{
+		name:          r.name,
+		Alias:         r.Alias,
+		Configuration: r.Configuration,
+		From:          r.From,
+	}
+	return opts
+}
+
+func (r *ExecutePurgeDcmProjectRequest) toOpts() *ExecutePurgeDcmProjectOptions {
+	opts := &ExecutePurgeDcmProjectOptions{
+		name:  r.name,
+		Alias: r.Alias,
+	}
+	return opts
 }
 
 func (v *dcmProjects) DescribeDetails(ctx context.Context, id SchemaObjectIdentifier) (*DcmProjectDetails, error) {

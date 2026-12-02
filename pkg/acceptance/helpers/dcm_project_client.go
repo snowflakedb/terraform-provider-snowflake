@@ -2,11 +2,15 @@ package helpers
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/stretchr/testify/require"
 )
+
+// dcmProjectManifest is the smallest manifest that EXECUTE DCM PROJECT accepts.
+const dcmProjectManifest = "manifest_version: 2\ntype: DCM_PROJECT\n"
 
 type DcmProjectClient struct {
 	context *TestClientContext
@@ -66,4 +70,19 @@ func (c *DcmProjectClient) Alter(t *testing.T, request *sdk.AlterDcmProjectReque
 func (c *DcmProjectClient) Describe(t *testing.T, id sdk.SchemaObjectIdentifier) (*sdk.DcmProjectDetails, error) {
 	t.Helper()
 	return c.client().DescribeDetails(context.Background(), id)
+}
+
+func (c *DcmProjectClient) Deploy(t *testing.T, request *sdk.ExecuteDeployDcmProjectRequest) {
+	t.Helper()
+	_, err := c.client().ExecuteDeploy(context.Background(), request)
+	require.NoError(t, err)
+}
+
+// DcmProjectPutSource uploads a project with the given definitions to the stage and returns the path to use in FROM.
+func (c *TestClient) DcmProjectPutSource(t *testing.T, stageId sdk.SchemaObjectIdentifier, definitions string) string {
+	t.Helper()
+	location := fmt.Sprintf("@%s/project", stageId.FullyQualifiedName())
+	c.Stage.PutInLocationWithContent(t, location, "manifest.yml", dcmProjectManifest)
+	c.Stage.PutInLocationWithContent(t, location+"/sources/definitions", "definitions.sql", definitions)
+	return location
 }

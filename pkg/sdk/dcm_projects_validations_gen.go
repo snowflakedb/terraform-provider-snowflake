@@ -8,6 +8,9 @@ var (
 	_ validatable = new(DropDcmProjectOptions)
 	_ validatable = new(ShowDcmProjectOptions)
 	_ validatable = new(DescribeDcmProjectOptions)
+	_ validatable = new(ExecutePlanDcmProjectOptions)
+	_ validatable = new(ExecuteDeployDcmProjectOptions)
+	_ validatable = new(ExecutePurgeDcmProjectOptions)
 )
 
 func (opts *CreateDcmProjectOptions) validate() error {
@@ -77,6 +80,51 @@ func (opts *DescribeDcmProjectOptions) validate() error {
 	var errs []error
 	if !ValidObjectIdentifier(opts.name) {
 		errs = append(errs, errInvalidIdentifier("DescribeDcmProjectOptions", "name"))
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *ExecutePlanDcmProjectOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if opts.Configuration != nil && !ValidObjectIdentifier(opts.Configuration) {
+		errs = append(errs, errInvalidIdentifier("ExecutePlanDcmProjectOptions", "Configuration"))
+	}
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("ExecutePlanDcmProjectOptions", "name"))
+	}
+	if !valueSet(opts.From) {
+		errs = append(errs, errNotSet("ExecutePlanDcmProjectOptions", "From"))
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *ExecuteDeployDcmProjectOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if opts.Configuration != nil && !ValidObjectIdentifier(opts.Configuration) {
+		errs = append(errs, errInvalidIdentifier("ExecuteDeployDcmProjectOptions", "Configuration"))
+	}
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("ExecuteDeployDcmProjectOptions", "name"))
+	}
+	if !valueSet(opts.From) {
+		errs = append(errs, errNotSet("ExecuteDeployDcmProjectOptions", "From"))
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *ExecutePurgeDcmProjectOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("ExecutePurgeDcmProjectOptions", "name"))
 	}
 	return JoinErrors(errs...)
 }

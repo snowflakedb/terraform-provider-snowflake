@@ -25,19 +25,23 @@ var DescribeDcmProjectDetailsSchema = map[string]*schema.Schema{
 		Type:     schema.TypeString,
 		Computed: true,
 	},
-	"last_executed_version_name": {
+	"last_executed_deployment_name": {
 		Type:     schema.TypeString,
 		Computed: true,
 	},
-	"last_executed_version_alias": {
+	"last_executed_deployment_alias": {
 		Type:     schema.TypeString,
 		Computed: true,
 	},
-	"last_executed_version_path": {
+	"last_executed_deployment_path": {
 		Type:     schema.TypeString,
 		Computed: true,
 	},
 	"last_executed_source_path": {
+		Type:     schema.TypeString,
+		Computed: true,
+	},
+	"last_executed_deployment_time": {
 		Type:     schema.TypeString,
 		Computed: true,
 	},
@@ -53,18 +57,19 @@ func DcmProjectDetailsToSchema(dcmProjectDetails *sdk.DcmProjectDetails) map[str
 	if dcmProjectDetails.Comment != nil {
 		dcmProjectDetailsSchema["comment"] = (*dcmProjectDetails.Comment)
 	}
-	if dcmProjectDetails.LastExecutedVersionName != nil {
-		dcmProjectDetailsSchema["last_executed_version_name"] = (*dcmProjectDetails.LastExecutedVersionName)
+	if dcmProjectDetails.LastExecutedDeploymentName != nil {
+		dcmProjectDetailsSchema["last_executed_deployment_name"] = (*dcmProjectDetails.LastExecutedDeploymentName)
 	}
-	if dcmProjectDetails.LastExecutedVersionAlias != nil {
-		dcmProjectDetailsSchema["last_executed_version_alias"] = (*dcmProjectDetails.LastExecutedVersionAlias)
+	if dcmProjectDetails.LastExecutedDeploymentAlias != nil {
+		dcmProjectDetailsSchema["last_executed_deployment_alias"] = (*dcmProjectDetails.LastExecutedDeploymentAlias)
 	}
-	if dcmProjectDetails.LastExecutedVersionPath != nil {
-		dcmProjectDetailsSchema["last_executed_version_path"] = (*dcmProjectDetails.LastExecutedVersionPath)
+	if dcmProjectDetails.LastExecutedDeploymentPath != nil {
+		dcmProjectDetailsSchema["last_executed_deployment_path"] = (*dcmProjectDetails.LastExecutedDeploymentPath)
 	}
 	if dcmProjectDetails.LastExecutedSourcePath != nil {
 		dcmProjectDetailsSchema["last_executed_source_path"] = (*dcmProjectDetails.LastExecutedSourcePath)
 	}
+	dcmProjectDetailsSchema["last_executed_deployment_time"] = dcmProjectDetails.LastExecutedDeploymentTime.String()
 	return dcmProjectDetailsSchema
 }
 

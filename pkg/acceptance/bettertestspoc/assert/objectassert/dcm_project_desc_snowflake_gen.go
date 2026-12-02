@@ -123,75 +123,75 @@ func (d *DcmProjectDetailsAssert) HasNoComment() *DcmProjectDetailsAssert {
 	return d
 }
 
-func (d *DcmProjectDetailsAssert) HasLastExecutedVersionName(expected string) *DcmProjectDetailsAssert {
+func (d *DcmProjectDetailsAssert) HasLastExecutedDeploymentName(expected string) *DcmProjectDetailsAssert {
 	d.AddAssertion(func(t *testing.T, o *sdk.DcmProjectDetails) error {
 		t.Helper()
-		if o.LastExecutedVersionName == nil {
-			return fmt.Errorf("expected last executed version name to have value; got: nil")
+		if o.LastExecutedDeploymentName == nil {
+			return fmt.Errorf("expected last executed deployment name to have value; got: nil")
 		}
-		if *o.LastExecutedVersionName != expected {
-			return fmt.Errorf("expected last executed version name: %v; got: %v", expected, *o.LastExecutedVersionName)
+		if *o.LastExecutedDeploymentName != expected {
+			return fmt.Errorf("expected last executed deployment name: %v; got: %v", expected, *o.LastExecutedDeploymentName)
 		}
 		return nil
 	})
 	return d
 }
 
-func (d *DcmProjectDetailsAssert) HasNoLastExecutedVersionName() *DcmProjectDetailsAssert {
+func (d *DcmProjectDetailsAssert) HasNoLastExecutedDeploymentName() *DcmProjectDetailsAssert {
 	d.AddAssertion(func(t *testing.T, o *sdk.DcmProjectDetails) error {
 		t.Helper()
-		if o.LastExecutedVersionName != nil {
-			return fmt.Errorf("expected last executed version name to be nil; got: %v", *o.LastExecutedVersionName)
+		if o.LastExecutedDeploymentName != nil {
+			return fmt.Errorf("expected last executed deployment name to be nil; got: %v", *o.LastExecutedDeploymentName)
 		}
 		return nil
 	})
 	return d
 }
 
-func (d *DcmProjectDetailsAssert) HasLastExecutedVersionAlias(expected string) *DcmProjectDetailsAssert {
+func (d *DcmProjectDetailsAssert) HasLastExecutedDeploymentAlias(expected string) *DcmProjectDetailsAssert {
 	d.AddAssertion(func(t *testing.T, o *sdk.DcmProjectDetails) error {
 		t.Helper()
-		if o.LastExecutedVersionAlias == nil {
-			return fmt.Errorf("expected last executed version alias to have value; got: nil")
+		if o.LastExecutedDeploymentAlias == nil {
+			return fmt.Errorf("expected last executed deployment alias to have value; got: nil")
 		}
-		if *o.LastExecutedVersionAlias != expected {
-			return fmt.Errorf("expected last executed version alias: %v; got: %v", expected, *o.LastExecutedVersionAlias)
+		if *o.LastExecutedDeploymentAlias != expected {
+			return fmt.Errorf("expected last executed deployment alias: %v; got: %v", expected, *o.LastExecutedDeploymentAlias)
 		}
 		return nil
 	})
 	return d
 }
 
-func (d *DcmProjectDetailsAssert) HasNoLastExecutedVersionAlias() *DcmProjectDetailsAssert {
+func (d *DcmProjectDetailsAssert) HasNoLastExecutedDeploymentAlias() *DcmProjectDetailsAssert {
 	d.AddAssertion(func(t *testing.T, o *sdk.DcmProjectDetails) error {
 		t.Helper()
-		if o.LastExecutedVersionAlias != nil {
-			return fmt.Errorf("expected last executed version alias to be nil; got: %v", *o.LastExecutedVersionAlias)
+		if o.LastExecutedDeploymentAlias != nil {
+			return fmt.Errorf("expected last executed deployment alias to be nil; got: %v", *o.LastExecutedDeploymentAlias)
 		}
 		return nil
 	})
 	return d
 }
 
-func (d *DcmProjectDetailsAssert) HasLastExecutedVersionPath(expected string) *DcmProjectDetailsAssert {
+func (d *DcmProjectDetailsAssert) HasLastExecutedDeploymentPath(expected string) *DcmProjectDetailsAssert {
 	d.AddAssertion(func(t *testing.T, o *sdk.DcmProjectDetails) error {
 		t.Helper()
-		if o.LastExecutedVersionPath == nil {
-			return fmt.Errorf("expected last executed version path to have value; got: nil")
+		if o.LastExecutedDeploymentPath == nil {
+			return fmt.Errorf("expected last executed deployment path to have value; got: nil")
 		}
-		if *o.LastExecutedVersionPath != expected {
-			return fmt.Errorf("expected last executed version path: %v; got: %v", expected, *o.LastExecutedVersionPath)
+		if *o.LastExecutedDeploymentPath != expected {
+			return fmt.Errorf("expected last executed deployment path: %v; got: %v", expected, *o.LastExecutedDeploymentPath)
 		}
 		return nil
 	})
 	return d
 }
 
-func (d *DcmProjectDetailsAssert) HasNoLastExecutedVersionPath() *DcmProjectDetailsAssert {
+func (d *DcmProjectDetailsAssert) HasNoLastExecutedDeploymentPath() *DcmProjectDetailsAssert {
 	d.AddAssertion(func(t *testing.T, o *sdk.DcmProjectDetails) error {
 		t.Helper()
-		if o.LastExecutedVersionPath != nil {
-			return fmt.Errorf("expected last executed version path to be nil; got: %v", *o.LastExecutedVersionPath)
+		if o.LastExecutedDeploymentPath != nil {
+			return fmt.Errorf("expected last executed deployment path to be nil; got: %v", *o.LastExecutedDeploymentPath)
 		}
 		return nil
 	})
@@ -217,6 +217,28 @@ func (d *DcmProjectDetailsAssert) HasNoLastExecutedSourcePath() *DcmProjectDetai
 		t.Helper()
 		if o.LastExecutedSourcePath != nil {
 			return fmt.Errorf("expected last executed source path to be nil; got: %v", *o.LastExecutedSourcePath)
+		}
+		return nil
+	})
+	return d
+}
+
+func (d *DcmProjectDetailsAssert) HasLastExecutedDeploymentTime(expected time.Time) *DcmProjectDetailsAssert {
+	d.AddAssertion(func(t *testing.T, o *sdk.DcmProjectDetails) error {
+		t.Helper()
+		if o.LastExecutedDeploymentTime != expected {
+			return fmt.Errorf("expected last executed deployment time: %v; got: %v", expected, o.LastExecutedDeploymentTime)
+		}
+		return nil
+	})
+	return d
+}
+
+func (d *DcmProjectDetailsAssert) HasLastExecutedDeploymentTimeNotEmpty() *DcmProjectDetailsAssert {
+	d.AddAssertion(func(t *testing.T, o *sdk.DcmProjectDetails) error {
+		t.Helper()
+		if o.LastExecutedDeploymentTime.IsZero() {
+			return fmt.Errorf("expected last executed deployment time to be set; got zero value")
 		}
 		return nil
 	})

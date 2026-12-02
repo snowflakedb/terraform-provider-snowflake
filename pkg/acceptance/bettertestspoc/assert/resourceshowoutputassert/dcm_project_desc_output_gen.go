@@ -55,23 +55,28 @@ func (d *DcmProjectDescribeOutputAssert) HasComment(expected string) *DcmProject
 	return d
 }
 
-func (d *DcmProjectDescribeOutputAssert) HasLastExecutedVersionName(expected string) *DcmProjectDescribeOutputAssert {
-	d.StringValueSet("last_executed_version_name", expected)
+func (d *DcmProjectDescribeOutputAssert) HasLastExecutedDeploymentName(expected string) *DcmProjectDescribeOutputAssert {
+	d.StringValueSet("last_executed_deployment_name", expected)
 	return d
 }
 
-func (d *DcmProjectDescribeOutputAssert) HasLastExecutedVersionAlias(expected string) *DcmProjectDescribeOutputAssert {
-	d.StringValueSet("last_executed_version_alias", expected)
+func (d *DcmProjectDescribeOutputAssert) HasLastExecutedDeploymentAlias(expected string) *DcmProjectDescribeOutputAssert {
+	d.StringValueSet("last_executed_deployment_alias", expected)
 	return d
 }
 
-func (d *DcmProjectDescribeOutputAssert) HasLastExecutedVersionPath(expected string) *DcmProjectDescribeOutputAssert {
-	d.StringValueSet("last_executed_version_path", expected)
+func (d *DcmProjectDescribeOutputAssert) HasLastExecutedDeploymentPath(expected string) *DcmProjectDescribeOutputAssert {
+	d.StringValueSet("last_executed_deployment_path", expected)
 	return d
 }
 
 func (d *DcmProjectDescribeOutputAssert) HasLastExecutedSourcePath(expected string) *DcmProjectDescribeOutputAssert {
 	d.StringValueSet("last_executed_source_path", expected)
+	return d
+}
+
+func (d *DcmProjectDescribeOutputAssert) HasLastExecutedDeploymentTime(expected time.Time) *DcmProjectDescribeOutputAssert {
+	d.StringValueSet("last_executed_deployment_time", expected.String())
 	return d
 }
 
@@ -108,22 +113,27 @@ func (d *DcmProjectDescribeOutputAssert) HasNoComment() *DcmProjectDescribeOutpu
 	return d
 }
 
-func (d *DcmProjectDescribeOutputAssert) HasNoLastExecutedVersionName() *DcmProjectDescribeOutputAssert {
-	d.ValueNotSet("last_executed_version_name")
+func (d *DcmProjectDescribeOutputAssert) HasNoLastExecutedDeploymentName() *DcmProjectDescribeOutputAssert {
+	d.ValueNotSet("last_executed_deployment_name")
 	return d
 }
 
-func (d *DcmProjectDescribeOutputAssert) HasNoLastExecutedVersionAlias() *DcmProjectDescribeOutputAssert {
-	d.ValueNotSet("last_executed_version_alias")
+func (d *DcmProjectDescribeOutputAssert) HasNoLastExecutedDeploymentAlias() *DcmProjectDescribeOutputAssert {
+	d.ValueNotSet("last_executed_deployment_alias")
 	return d
 }
 
-func (d *DcmProjectDescribeOutputAssert) HasNoLastExecutedVersionPath() *DcmProjectDescribeOutputAssert {
-	d.ValueNotSet("last_executed_version_path")
+func (d *DcmProjectDescribeOutputAssert) HasNoLastExecutedDeploymentPath() *DcmProjectDescribeOutputAssert {
+	d.ValueNotSet("last_executed_deployment_path")
 	return d
 }
 
 func (d *DcmProjectDescribeOutputAssert) HasNoLastExecutedSourcePath() *DcmProjectDescribeOutputAssert {
 	d.ValueNotSet("last_executed_source_path")
+	return d
+}
+
+func (d *DcmProjectDescribeOutputAssert) HasNoLastExecutedDeploymentTime() *DcmProjectDescribeOutputAssert {
+	d.ValueNotSet("last_executed_deployment_time")
 	return d
 }
