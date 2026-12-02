@@ -15,6 +15,11 @@ func (s *GrantApplicationRoleRequest) WithTo(to KindOfRoleRequest) *GrantApplica
 	return s
 }
 
+func (s *GrantApplicationRoleRequest) WithWithGrantOption(withGrantOption bool) *GrantApplicationRoleRequest {
+	s.WithGrantOption = &withGrantOption
+	return s
+}
+
 func NewKindOfRoleRequest() *KindOfRoleRequest {
 	s := KindOfRoleRequest{}
 	return &s
@@ -43,8 +48,23 @@ func NewRevokeApplicationRoleRequest(
 	return &s
 }
 
+func (s *RevokeApplicationRoleRequest) WithGrantOptionFor(grantOptionFor bool) *RevokeApplicationRoleRequest {
+	s.GrantOptionFor = &grantOptionFor
+	return s
+}
+
 func (s *RevokeApplicationRoleRequest) WithFrom(from KindOfRoleRequest) *RevokeApplicationRoleRequest {
 	s.From = from
+	return s
+}
+
+func (s *RevokeApplicationRoleRequest) WithRestrict(restrict bool) *RevokeApplicationRoleRequest {
+	s.Restrict = &restrict
+	return s
+}
+
+func (s *RevokeApplicationRoleRequest) WithCascade(cascade bool) *RevokeApplicationRoleRequest {
+	s.Cascade = &cascade
 	return s
 }
 

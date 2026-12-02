@@ -32,6 +32,9 @@ func (opts *RevokeApplicationRoleOptions) validate() error {
 	if !ValidObjectIdentifier(opts.name) {
 		errs = append(errs, errInvalidIdentifier("RevokeApplicationRoleOptions", "name"))
 	}
+	if everyValueSet(opts.Restrict, opts.Cascade) {
+		errs = append(errs, errOneOf("RevokeApplicationRoleOptions", "Restrict", "Cascade"))
+	}
 	if valueSet(opts.From) {
 		if !exactlyOneValueSet(opts.From.RoleName, opts.From.ApplicationRoleName, opts.From.ApplicationName) {
 			errs = append(errs, errExactlyOneOf("RevokeApplicationRoleOptions.From", "RoleName", "ApplicationRoleName", "ApplicationName"))

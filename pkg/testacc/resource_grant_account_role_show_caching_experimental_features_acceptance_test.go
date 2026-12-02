@@ -50,6 +50,9 @@ func TestAcc_GrantAccountRole_ShowCaching_RoleToRole(t *testing.T) {
 		WithExperimentalFeaturesEnabled(experimentalfeatures.GrantAccountRoleShowCaching)
 	grantModel := model.GrantAccountRole("test", role.ID().Name()).
 		WithParentRoleName(parentRole.ID().Name())
+	grantWithGrantOptionModel := model.GrantAccountRole("test", role.ID().Name()).
+		WithParentRoleName(parentRole.ID().Name()).
+		WithWithGrantOption(true)
 
 	resourceName := "snowflake_grant_account_role.test"
 	resource.Test(t, resource.TestCase{
@@ -83,6 +86,22 @@ func TestAcc_GrantAccountRole_ShowCaching_RoleToRole(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateId:     fmt.Sprintf(`"%s"|%s|"%s"`, role.ID().Name(), sdk.ObjectTypeRole, parentRole.ID().Name()),
+			},
+			// update with_grant_option: the Read after Update must not return the SHOW GRANTS TO ROLE result
+			// cached before the change, otherwise the applied value would be inconsistent with the config.
+			{
+				Config: config.FromModels(t, experimentProviderModel, grantWithGrantOptionModel),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "with_grant_option", "true"),
+					checkAccountRoleGrantOption(t, role.ID(), parentRole.ID(), true),
+				),
+			},
+			{
+				Config: config.FromModels(t, experimentProviderModel, grantModel),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "with_grant_option", "false"),
+					checkAccountRoleGrantOption(t, role.ID(), parentRole.ID(), false),
+				),
 			},
 		},
 	})

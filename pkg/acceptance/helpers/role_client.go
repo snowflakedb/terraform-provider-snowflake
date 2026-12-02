@@ -118,6 +118,64 @@ func (c *RoleClient) GrantRoleToRole(t *testing.T, id sdk.AccountObjectIdentifie
 	require.NoError(t, err)
 }
 
+func (c *RoleClient) GrantRoleToRoleWithGrantOption(t *testing.T, id sdk.AccountObjectIdentifier, parentId sdk.AccountObjectIdentifier) {
+	t.Helper()
+	ctx := context.Background()
+
+	err := c.client().Grant(ctx, sdk.NewGrantRoleRequest(id, *sdk.NewGrantRoleToRequest().WithRole(parentId)).WithWithGrantOption(true))
+	require.NoError(t, err)
+}
+
+func (c *RoleClient) RevokeGrantOptionForRoleFromRole(t *testing.T, id sdk.AccountObjectIdentifier, parentId sdk.AccountObjectIdentifier) {
+	t.Helper()
+	ctx := context.Background()
+
+	err := c.client().Revoke(ctx, sdk.NewRevokeRoleRequest(id, *sdk.NewRevokeRoleFromRequest().WithRole(parentId)).WithGrantOptionFor(true))
+	require.NoError(t, err)
+}
+
+// GrantRoleToRoleAsRole grants the role while using asRoleId as the only active role.
+// With secondary roles active, a more privileged secondary role (e.g. ACCOUNTADMIN) could become the grantor,
+// and the grant would not depend on a grant option held by asRoleId.
+// The session's primary role and secondary roles (ALL or NONE; the SDK has no explicit role list) are restored afterwards,
+// also when a failed require stops the test.
+func (c *RoleClient) GrantRoleToRoleAsRole(t *testing.T, id sdk.AccountObjectIdentifier, roleId sdk.AccountObjectIdentifier, asRoleId sdk.AccountObjectIdentifier) {
+	t.Helper()
+	ctx := context.Background()
+
+	secondaryRoles, err := c.context.client.ContextFunctions.CurrentSecondaryRoles(ctx)
+	require.NoError(t, err)
+	restoreRole := c.UseRole(t, asRoleId)
+	defer func() {
+		restoreRole()
+		if secondaryRoles.Value == sdk.SecondaryRoleOptionAll {
+			require.NoError(t, c.context.client.Sessions.UseSecondaryRoles(ctx, sdk.NewUseSecondaryRolesSessionRequest(sdk.SecondaryRoleOptionAll)))
+		}
+	}()
+
+	require.NoError(t, c.context.client.Sessions.UseSecondaryRoles(ctx, sdk.NewUseSecondaryRolesSessionRequest(sdk.SecondaryRoleOptionNone)))
+	require.NoError(t, c.client().Grant(ctx, sdk.NewGrantRoleRequest(id, *sdk.NewGrantRoleToRequest().WithRole(roleId))))
+}
+
+func (c *RoleClient) RevokeRoleFromRole(t *testing.T, id sdk.AccountObjectIdentifier, roleId sdk.AccountObjectIdentifier) {
+	t.Helper()
+	ctx := context.Background()
+
+	err := c.client().Revoke(ctx, sdk.NewRevokeRoleRequest(id, *sdk.NewRevokeRoleFromRequest().WithRole(roleId)))
+	require.NoError(t, err)
+}
+
+func (c *RoleClient) RevokeGrantOptionForApplicationRoleFromRole(t *testing.T, applicationRoleId sdk.DatabaseObjectIdentifier, parentId sdk.AccountObjectIdentifier) {
+	t.Helper()
+	ctx := context.Background()
+
+	req := sdk.NewRevokeApplicationRoleRequest(applicationRoleId).
+		WithFrom(*sdk.NewKindOfRoleRequest().WithRoleName(parentId)).
+		WithGrantOptionFor(true)
+	err := c.context.client.ApplicationRoles.Revoke(ctx, req)
+	require.NoError(t, err)
+}
+
 func (c *RoleClient) Alter(t *testing.T, req *sdk.AlterRoleRequest) {
 	t.Helper()
 	ctx := context.Background()

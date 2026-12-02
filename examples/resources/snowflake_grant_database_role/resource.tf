@@ -17,6 +17,16 @@ resource "snowflake_grant_database_role" "g" {
 }
 
 ##################################
+### grant database role to account role with grant option
+##################################
+
+resource "snowflake_grant_database_role" "g" {
+  database_role_name = "\"${var.database}\".\"${snowflake_database_role.database_role.name}\""
+  parent_role_name   = snowflake_account_role.parent_role.name
+  with_grant_option  = true
+}
+
+##################################
 ### grant database role to database role
 ##################################
 

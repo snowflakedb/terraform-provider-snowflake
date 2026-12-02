@@ -15,6 +15,7 @@ type GrantDatabaseRoleModel struct {
 	ParentDatabaseRoleName tfconfig.Variable `json:"parent_database_role_name,omitempty"`
 	ParentRoleName         tfconfig.Variable `json:"parent_role_name,omitempty"`
 	ShareName              tfconfig.Variable `json:"share_name,omitempty"`
+	WithGrantOption        tfconfig.Variable `json:"with_grant_option,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -98,6 +99,11 @@ func (g *GrantDatabaseRoleModel) WithShareName(shareName string) *GrantDatabaseR
 	return g
 }
 
+func (g *GrantDatabaseRoleModel) WithWithGrantOption(withGrantOption bool) *GrantDatabaseRoleModel {
+	g.WithGrantOption = tfconfig.BoolVariable(withGrantOption)
+	return g
+}
+
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////
@@ -119,5 +125,10 @@ func (g *GrantDatabaseRoleModel) WithParentRoleNameValue(value tfconfig.Variable
 
 func (g *GrantDatabaseRoleModel) WithShareNameValue(value tfconfig.Variable) *GrantDatabaseRoleModel {
 	g.ShareName = value
+	return g
+}
+
+func (g *GrantDatabaseRoleModel) WithWithGrantOptionValue(value tfconfig.Variable) *GrantDatabaseRoleModel {
+	g.WithGrantOption = value
 	return g
 }

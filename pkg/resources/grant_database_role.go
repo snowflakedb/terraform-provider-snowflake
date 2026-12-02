@@ -64,13 +64,16 @@ var grantDatabaseRoleSchema = map[string]*schema.Schema{
 			"share_name",
 		},
 	},
+	"with_grant_option": roleGrantWithGrantOptionSchema,
 }
 
 func GrantDatabaseRole() *schema.Resource {
 	return &schema.Resource{
 		CreateContext: TrackingCreateWrapper(resources.GrantDatabaseRole, CreateGrantDatabaseRole),
 		ReadContext:   TrackingReadWrapper(resources.GrantDatabaseRole, ReadGrantDatabaseRole),
+		UpdateContext: TrackingUpdateWrapper(resources.GrantDatabaseRole, UpdateGrantDatabaseRole),
 		DeleteContext: TrackingDeleteWrapper(resources.GrantDatabaseRole, DeleteGrantDatabaseRole),
+		CustomizeDiff: TrackingCustomDiffWrapper(resources.GrantDatabaseRole, withGrantOptionNotSupportedForShares),
 		Schema:        grantDatabaseRoleSchema,
 		Importer: &schema.ResourceImporter{
 			StateContext: TrackingImportWrapper(resources.GrantDatabaseRole, func(ctx context.Context, d *schema.ResourceData, m any) ([]*schema.ResourceData, error) {
@@ -125,12 +128,14 @@ func GrantDatabaseRole() *schema.Resource {
 
 // CreateGrantDatabaseRole implements schema.CreateFunc.
 func CreateGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*provider.Context).Client
+	providerCtx := meta.(*provider.Context)
+	client := providerCtx.Client
 	databaseRoleName := d.Get("database_role_name").(string)
 	databaseRoleIdentifier, err := sdk.ParseDatabaseObjectIdentifier(databaseRoleName)
 	if err != nil {
 		return diag.FromErr(err)
 	}
+	withGrantOption := d.Get("with_grant_option").(bool)
 	// format of snowflakeResourceID is <database_role_identifier>|<object type>|<parent_role_name>
 	var snowflakeResourceID string
 	if parentRoleName, ok := d.GetOk("parent_role_name"); ok && parentRoleName.(string) != "" {
@@ -140,6 +145,9 @@ func CreateGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 		}
 		snowflakeResourceID = helpers.EncodeResourceIdentifier(databaseRoleIdentifier.FullyQualifiedName(), sdk.ObjectTypeRole.String(), parentRoleIdentifier.FullyQualifiedName())
 		req := sdk.NewGrantDatabaseRoleRequest(databaseRoleIdentifier, *sdk.NewDatabaseRoleKindOfRoleRequest().WithAccountRoleName(parentRoleIdentifier))
+		if withGrantOption {
+			req.WithWithGrantOption(true)
+		}
 		if err := client.DatabaseRoles.Grant(ctx, req); err != nil {
 			return diag.FromErr(err)
 		}
@@ -150,6 +158,9 @@ func CreateGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 		}
 		snowflakeResourceID = helpers.EncodeResourceIdentifier(databaseRoleIdentifier.FullyQualifiedName(), sdk.ObjectTypeDatabaseRole.String(), parentRoleIdentifier.FullyQualifiedName())
 		req := sdk.NewGrantDatabaseRoleRequest(databaseRoleIdentifier, *sdk.NewDatabaseRoleKindOfRoleRequest().WithDatabaseRoleName(parentRoleIdentifier))
+		if withGrantOption {
+			req.WithWithGrantOption(true)
+		}
 		if err := client.DatabaseRoles.Grant(ctx, req); err != nil {
 			return diag.FromErr(err)
 		}
@@ -165,12 +176,14 @@ func CreateGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 		}
 	}
 	d.SetId(snowflakeResourceID)
+	invalidateDatabaseRoleGrantParentCache(providerCtx, d.Id())
 	return ReadGrantDatabaseRole(ctx, d, meta)
 }
 
 // ReadGrantDatabaseRole implements schema.ReadFunc.
 func ReadGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*provider.Context).Client
+	providerCtx := meta.(*provider.Context)
+	client := providerCtx.Client
 	parts := helpers.ParseResourceIdentifier(d.Id())
 	databaseRoleName := parts[0]
 	databaseRoleIdentifier, err := sdk.ParseDatabaseObjectIdentifier(databaseRoleName)
@@ -201,9 +214,74 @@ func ReadGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta any
 	if !found {
 		log.Printf("[DEBUG] database role grant (%s) not found", d.Id())
 		d.SetId("")
+		return nil
+	}
+
+	withGrantOption := false
+	showGrantsToParent, err := databaseRoleGrantParentShowGrantsRequest(objectType, targetIdentifier)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+	if showGrantsToParent != nil {
+		parentGrants, err := showGrantsCached(ctx, providerCtx, showGrantsToParent)
+		if err != nil {
+			return diag.FromErr(err)
+		}
+		_, withGrantOption = findRoleGrantOption(parentGrants, sdk.ObjectTypeDatabaseRole, databaseRoleIdentifier)
+	}
+	if err := d.Set("with_grant_option", withGrantOption); err != nil {
+		return diag.FromErr(err)
 	}
 
 	return nil
+}
+
+// UpdateGrantDatabaseRole implements schema.UpdateFunc.
+func UpdateGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	providerCtx := meta.(*provider.Context)
+	client := providerCtx.Client
+	parts := helpers.ParseResourceIdentifier(d.Id())
+	if len(parts) != 3 {
+		return diag.FromErr(fmt.Errorf("invalid ID specified: %v, expected <database_role_name>|<object_type>|<target_identifier>", d.Id()))
+	}
+	databaseRoleIdentifier, err := sdk.ParseDatabaseObjectIdentifier(parts[0])
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
+	if d.HasChange("with_grant_option") {
+		parent := sdk.NewDatabaseRoleKindOfRoleRequest()
+		switch parts[1] {
+		case sdk.ObjectTypeRole.String():
+			parentRoleIdentifier, err := sdk.ParseAccountObjectIdentifier(parts[2])
+			if err != nil {
+				return diag.FromErr(err)
+			}
+			parent.WithAccountRoleName(parentRoleIdentifier)
+		case sdk.ObjectTypeDatabaseRole.String():
+			parentDatabaseRoleIdentifier, err := sdk.ParseDatabaseObjectIdentifier(parts[2])
+			if err != nil {
+				return diag.FromErr(err)
+			}
+			parent.WithDatabaseRoleName(parentDatabaseRoleIdentifier)
+		default:
+			return diag.FromErr(fmt.Errorf("with_grant_option can only be changed when the grantee is a role or a database role, got %s", parts[1]))
+		}
+
+		if d.Get("with_grant_option").(bool) {
+			err = client.DatabaseRoles.Grant(ctx, sdk.NewGrantDatabaseRoleRequest(databaseRoleIdentifier, *parent).WithWithGrantOption(true))
+		} else {
+			err = client.DatabaseRoles.Revoke(ctx, sdk.NewRevokeDatabaseRoleRequest(databaseRoleIdentifier, *parent).WithGrantOptionFor(true))
+		}
+		if err != nil {
+			// Keep the previous value in state, so that the next plan shows the same change again.
+			d.Partial(true)
+			return diag.FromErr(err)
+		}
+		invalidateDatabaseRoleGrantParentCache(providerCtx, d.Id())
+	}
+
+	return ReadGrantDatabaseRole(ctx, d, meta)
 }
 
 // DeleteGrantDatabaseRole implements schema.DeleteFunc.
@@ -246,6 +324,60 @@ func DeleteGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 			return diag.FromErr(err)
 		}
 	}
+	invalidateDatabaseRoleGrantParentCache(providerCtx, d.Id())
 	d.SetId("")
+	return nil
+}
+
+// databaseRoleGrantParentShowGrantsRequest returns the SHOW GRANTS TO request that lists the grant option of a grant
+// to a role or a database role, and nil for grantees that can't hold the grant option.
+func databaseRoleGrantParentShowGrantsRequest(granteeObjectType sdk.ObjectType, granteeIdentifier string) (*sdk.ShowGrantsRequest, error) {
+	switch granteeObjectType {
+	case sdk.ObjectTypeRole:
+		parentRoleIdentifier, err := sdk.ParseAccountObjectIdentifier(granteeIdentifier)
+		if err != nil {
+			return nil, err
+		}
+		return showGrantsToRoleRequest(parentRoleIdentifier), nil
+	case sdk.ObjectTypeDatabaseRole:
+		parentDatabaseRoleIdentifier, err := sdk.ParseDatabaseObjectIdentifier(granteeIdentifier)
+		if err != nil {
+			return nil, err
+		}
+		return showGrantsToDatabaseRoleRequest(parentDatabaseRoleIdentifier), nil
+	default:
+		return nil, nil
+	}
+}
+
+// invalidateDatabaseRoleGrantParentCache drops the cached SHOW GRANTS TO result of the grant's parent, so that the next Read sees the change.
+func invalidateDatabaseRoleGrantParentCache(providerCtx *provider.Context, id string) {
+	parts := helpers.ParseResourceIdentifier(id)
+	if len(parts) != 3 {
+		return
+	}
+	objectType, err := sdk.ToObjectType(parts[1])
+	if err != nil {
+		return
+	}
+	req, err := databaseRoleGrantParentShowGrantsRequest(objectType, parts[2])
+	if err != nil {
+		log.Printf("[WARN] failed to build SHOW GRANTS TO request for cache invalidation (%s): %s", id, err)
+		return
+	}
+	invalidateGrantsShowCache(providerCtx, req)
+}
+
+// withGrantOptionNotSupportedForShares rejects with_grant_option = true with share_name at plan time.
+// Snowflake validates the other grantees, but GRANT DATABASE ROLE ... TO SHARE has no WITH GRANT OPTION clause,
+// so there is no statement that could carry it.
+func withGrantOptionNotSupportedForShares(_ context.Context, d *schema.ResourceDiff, _ any) error {
+	if !d.Get("with_grant_option").(bool) {
+		return nil
+	}
+	// A share that is unknown at plan time is still set, so it is rejected as well.
+	if v, ok := d.GetOk("share_name"); (ok && v.(string) != "") || !d.NewValueKnown("share_name") {
+		return fmt.Errorf("with_grant_option can't be set to true with share_name, because GRANT DATABASE ROLE ... TO SHARE has no WITH GRANT OPTION clause")
+	}
 	return nil
 }

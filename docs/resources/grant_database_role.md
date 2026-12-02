@@ -9,6 +9,10 @@ description: |-
 
 
 
+~> **Note** Snowflake supports `with_grant_option` only when the grantee is an account role (`parent_role_name`) or a database role (`parent_database_role_name`). It can't be set to `true` with `share_name`, because granting a database role to a share has no `WITH GRANT OPTION` clause. Snowflake revokes with `RESTRICT`, so destroying the grant or setting `with_grant_option` to `false` fails while the parent role has granted the database role onward using the grant option. Revoke those dependent grants first. The error from Snowflake is returned unchanged and the state is not changed.
+
+-> **Note** To read `with_grant_option`, the provider runs `SHOW GRANTS TO ROLE <parent_role_name>` or `SHOW GRANTS TO DATABASE ROLE <parent_database_role_name>` in addition to `SHOW GRANTS OF DATABASE ROLE <database_role_name>` for every grant to a role, because `SHOW GRANTS OF DATABASE ROLE` does not return the grant option. With the `GRANTS_SHOW_CACHING` experiment, grants to the same parent share one cached result of that query.
+
 ## Example Usage
 
 ```terraform
@@ -28,6 +32,16 @@ resource "snowflake_account_role" "parent_role" {
 resource "snowflake_grant_database_role" "g" {
   database_role_name = "\"${var.database}\".\"${snowflake_database_role.database_role.name}\""
   parent_role_name   = snowflake_account_role.parent_role.name
+}
+
+##################################
+### grant database role to account role with grant option
+##################################
+
+resource "snowflake_grant_database_role" "g" {
+  database_role_name = "\"${var.database}\".\"${snowflake_database_role.database_role.name}\""
+  parent_role_name   = snowflake_account_role.parent_role.name
+  with_grant_option  = true
 }
 
 ##################################
@@ -77,6 +91,7 @@ resource "snowflake_grant_database_role" "g" {
 - `parent_role_name` (String) The fully qualified name of the parent account role which will create a parent-child relationship between the roles. For more information about this resource, see [docs](./account_role).
 - `share_name` (String) The fully qualified name of the share on which privileges will be granted. For more information about this resource, see [docs](./share).
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
+- `with_grant_option` (Boolean) (Default: `false`) Specifies whether the grantee can grant the role to others. Snowflake supports the grant option only when the grantee is a role.
 
 ### Read-Only
 

@@ -28,6 +28,14 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 
 ## v2.24.x ➞ v2.25.0
 
+### *(new feature)* `with_grant_option` in role grant resources
+
+[`snowflake_grant_account_role`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/grant_account_role), [`snowflake_grant_database_role`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/grant_database_role) and [`snowflake_grant_application_role`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/grant_application_role) now accept `with_grant_option` (default `false`). Snowflake supports it only when the grantee is an account role or a database role: for users and applications it returns an `Unsupported feature` error, and with `share_name` the provider rejects it at plan time, because granting a database role to a share has no `WITH GRANT OPTION` clause. Changing it updates the grant in place: `true` runs `GRANT ... WITH GRANT OPTION` and `false` runs `REVOKE GRANT OPTION FOR ...`, which keeps the grant itself. The resource ID does not change, and import reads the current value from Snowflake.
+
+The value is read from `SHOW GRANTS TO ROLE <parent role>` (or `SHOW GRANTS TO DATABASE ROLE <parent database role>`), so every grant to a role now runs one more `SHOW GRANTS` query on read. To run that query once per parent role instead, enable the `GRANT_ACCOUNT_ROLE_SHOW_CACHING` experiment for `snowflake_grant_account_role` and the `GRANTS_SHOW_CACHING` experiment for `snowflake_grant_database_role` and `snowflake_grant_application_role`. If an existing grant already has the grant option (granted outside Terraform), the first plan after upgrading shows `with_grant_option` changing from `true` to `false`. To keep the grant option, set `with_grant_option = true` before applying.
+
+Reference: [#5355](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5355).
+
 ### *(new feature)* Permissive import mode rolled out to the stage resources
 
 The [`IMPORT_PERMISSIVE_MODE` opt-in experiment](#new-feature-opt-in-experiment-permissive-import-mode) now supports the following resources. That entry explains the enforcing and permissive import modes and how to enable the experiment.

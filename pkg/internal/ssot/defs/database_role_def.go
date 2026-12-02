@@ -66,6 +66,34 @@ var (
 		Validations: []ssot.Validation{ssot.ExactlyOneOf()},
 	}
 
+	databaseRoleWithGrantOption = ssot.Attribute{
+		Name:      "with_grant_option",
+		Type:      ssot.AttrBool,
+		SqlOnly:   true,
+		CreateSql: ssot.BoolKeyword(ssot.Sql("WITH GRANT OPTION"), ssot.FieldName("WithGrantOption")),
+	}
+
+	databaseRoleGrantOptionFor = ssot.Attribute{
+		Name:      "grant_option_for",
+		Type:      ssot.AttrBool,
+		SqlOnly:   true,
+		CreateSql: ssot.BoolKeyword(ssot.Sql("GRANT OPTION FOR"), ssot.FieldName("GrantOptionFor")),
+	}
+
+	databaseRoleRevokeRestrict = ssot.Attribute{
+		Name:      "restrict",
+		Type:      ssot.AttrBool,
+		SqlOnly:   true,
+		CreateSql: ssot.BoolKeyword(),
+	}
+
+	databaseRoleRevokeCascade = ssot.Attribute{
+		Name:      "cascade",
+		Type:      ssot.AttrBool,
+		SqlOnly:   true,
+		CreateSql: ssot.BoolKeyword(),
+	}
+
 	databaseRoleRevokeFrom = ssot.Attribute{
 		Name:        "from",
 		Type:        ssot.AttrObject,
@@ -84,8 +112,8 @@ var (
 //
 // CREATE OR ALTER DATABASE ROLE is documented. It is never added, because our resources do not use CREATE OR ALTER.
 //
-// GRANT DATABASE ROLE omits TO USER, TO APPLICATION, and WITH GRANT OPTION, and REVOKE DATABASE ROLE omits
-// GRANT OPTION FOR, FROM APPLICATION, and RESTRICT | CASCADE, matching the former handwritten SDK definition.
+// GRANT DATABASE ROLE omits TO USER and TO APPLICATION, and REVOKE DATABASE ROLE omits FROM APPLICATION, matching the
+// former handwritten SDK definition. RESTRICT and CASCADE conflict, which the ext validation checks.
 //
 // SHOW DATABASE ROLES documents no column list. The columns are the ones of the handwritten SDK definition, kept as they
 // are so the stable resource does not change. An uncommitted probe confirmed the same 11 columns in the same order.
@@ -157,16 +185,21 @@ var DatabaseRole = ssot.Object{
 				ssot.CustomObjectWords(),
 				ssot.CustomName(),
 				ssot.CustomAttribute(&databaseRoleGrantTo),
+				ssot.CustomAttribute(&databaseRoleWithGrantOption),
 			},
 		},
 		{
-			Kind: "Revoke",
-			Doc:  "https://docs.snowflake.com/en/sql-reference/sql/revoke-database-role",
+			Kind:                  "Revoke",
+			Doc:                   "https://docs.snowflake.com/en/sql-reference/sql/revoke-database-role",
+			AdditionalValidations: true,
 			Clauses: []ssot.CustomOperationClause{
 				ssot.CustomStaticSQL("REVOKE"),
+				ssot.CustomAttribute(&databaseRoleGrantOptionFor),
 				ssot.CustomObjectWords(),
 				ssot.CustomName(),
 				ssot.CustomAttribute(&databaseRoleRevokeFrom),
+				ssot.CustomAttribute(&databaseRoleRevokeRestrict),
+				ssot.CustomAttribute(&databaseRoleRevokeCascade),
 			},
 		},
 		{

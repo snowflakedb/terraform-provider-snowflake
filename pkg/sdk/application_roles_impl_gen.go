@@ -52,7 +52,8 @@ func (v *applicationRoles) ShowByIDSafely(ctx context.Context, id DatabaseObject
 
 func (r *GrantApplicationRoleRequest) toOpts() *GrantApplicationRoleOptions {
 	opts := &GrantApplicationRoleOptions{
-		name: r.name,
+		name:            r.name,
+		WithGrantOption: r.WithGrantOption,
 	}
 	opts.To = KindOfRole{
 		RoleName:            r.To.RoleName,
@@ -64,7 +65,10 @@ func (r *GrantApplicationRoleRequest) toOpts() *GrantApplicationRoleOptions {
 
 func (r *RevokeApplicationRoleRequest) toOpts() *RevokeApplicationRoleOptions {
 	opts := &RevokeApplicationRoleOptions{
-		name: r.name,
+		GrantOptionFor: r.GrantOptionFor,
+		name:           r.name,
+		Restrict:       r.Restrict,
+		Cascade:        r.Cascade,
 	}
 	opts.From = KindOfRole{
 		RoleName:            r.From.RoleName,

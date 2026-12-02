@@ -9,6 +9,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testvars"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -260,6 +261,158 @@ func TestAcc_GrantsShowCaching_AccountRolePrivileges_UpdateInvalidatesCache(t *t
 					}
 					return nil
 				},
+			},
+		},
+	})
+}
+
+// TestAcc_GrantsShowCaching_DatabaseRole_SharedParentIssuesSingleShow proves that snowflake_grant_database_role
+// reads with_grant_option through the GRANTS_SHOW_CACHING cache: two database roles granted to the same
+// account role share one `SHOW GRANTS TO ROLE <parent>`, and Update invalidates that entry.
+func TestAcc_GrantsShowCaching_DatabaseRole_SharedParentIssuesSingleShow(t *testing.T) {
+	databaseRoleA, databaseRoleACleanup := testClient().DatabaseRole.CreateDatabaseRole(t)
+	t.Cleanup(databaseRoleACleanup)
+	databaseRoleB, databaseRoleBCleanup := testClient().DatabaseRole.CreateDatabaseRole(t)
+	t.Cleanup(databaseRoleBCleanup)
+	parentRole, parentRoleCleanup := testClient().Role.CreateRole(t)
+	t.Cleanup(parentRoleCleanup)
+
+	grantA := func() *model.GrantDatabaseRoleModel {
+		return model.GrantDatabaseRole("a", databaseRoleA.ID().FullyQualifiedName()).WithParentRoleName(parentRole.ID().Name())
+	}
+	grantB := model.GrantDatabaseRole("b", databaseRoleB.ID().FullyQualifiedName()).WithParentRoleName(parentRole.ID().Name())
+
+	testGrantsShowCachingSharedParent(t, parentRole.ID(), CheckGrantDatabaseRoleDestroy(t),
+		[]config.ResourceModel{grantA(), grantB},
+		[]config.ResourceModel{grantA().WithWithGrantOption(true), grantB},
+		grantA().ResourceReference(),
+		func(expected bool) resource.TestCheckFunc {
+			return func(_ *terraform.State) error {
+				grants, err := testClient().Grant.ShowGrantsToAccountRole(t, parentRole.ID())
+				if err != nil {
+					return err
+				}
+				return checkRoleGrantOptionInGrants(grants, sdk.ObjectTypeDatabaseRole, databaseRoleA.ID(), expected)
+			}
+		},
+	)
+}
+
+// TestAcc_GrantsShowCaching_ApplicationRole_SharedParentIssuesSingleShow is the snowflake_grant_application_role
+// counterpart of TestAcc_GrantsShowCaching_DatabaseRole_SharedParentIssuesSingleShow.
+func TestAcc_GrantsShowCaching_ApplicationRole_SharedParentIssuesSingleShow(t *testing.T) {
+	parentRole, parentRoleCleanup := testClient().Role.CreateRole(t)
+	t.Cleanup(parentRoleCleanup)
+
+	app := createApp(t)
+	applicationRoleAId := sdk.NewDatabaseObjectIdentifier(app.Name, testvars.ApplicationRole1)
+	applicationRoleBId := sdk.NewDatabaseObjectIdentifier(app.Name, testvars.ApplicationRole2)
+
+	grantA := func() *model.GrantApplicationRoleModel {
+		return model.GrantApplicationRole("a", applicationRoleAId.FullyQualifiedName()).WithParentAccountRoleName(parentRole.ID().FullyQualifiedName())
+	}
+	grantB := model.GrantApplicationRole("b", applicationRoleBId.FullyQualifiedName()).WithParentAccountRoleName(parentRole.ID().FullyQualifiedName())
+
+	testGrantsShowCachingSharedParent(t, parentRole.ID(), CheckGrantApplicationRoleDestroy,
+		[]config.ResourceModel{grantA(), grantB},
+		[]config.ResourceModel{grantA().WithWithGrantOption(true), grantB},
+		grantA().ResourceReference(),
+		func(expected bool) resource.TestCheckFunc {
+			return func(_ *terraform.State) error {
+				grants, err := testClient().Grant.ShowGrantsToAccountRole(t, parentRole.ID())
+				if err != nil {
+					return err
+				}
+				return checkRoleGrantOptionInGrants(grants, sdk.ObjectTypeApplicationRole, applicationRoleAId, expected)
+			}
+		},
+	)
+}
+
+// testGrantsShowCachingSharedParent runs two role grants to the same parent account role:
+//   - a cold-cache refresh with GRANTS_SHOW_CACHING issues exactly one `SHOW GRANTS TO ROLE <parent>` for both Reads,
+//   - the same refresh without the experiment issues one per Read,
+//   - turning on with_grant_option for the first grant with the experiment reads the new value, so Update invalidated the cached entry.
+//
+// The query history is counted only in steps that don't run the Snowflake check, because that check also runs `SHOW GRANTS TO ROLE <parent>`.
+func testGrantsShowCachingSharedParent(
+	t *testing.T,
+	parentRoleId sdk.AccountObjectIdentifier,
+	checkDestroy resource.TestCheckFunc,
+	grants []config.ResourceModel,
+	grantsWithGrantOption []config.ResourceModel,
+	resourceNameA string,
+	checkGrantOptionInSnowflake func(expected bool) resource.TestCheckFunc,
+) {
+	t.Helper()
+	experimentProviderModel := providermodel.SnowflakeProvider().
+		WithExperimentalFeaturesEnabled(experimentalfeatures.GrantsShowCaching)
+	withExperiment := func(models []config.ResourceModel) string {
+		all := []any{experimentProviderModel}
+		for _, m := range models {
+			all = append(all, m)
+		}
+		return config.FromModels(t, all...)
+	}
+	withoutExperiment := func(models []config.ResourceModel) string {
+		all := make([]any, 0, len(models))
+		for _, m := range models {
+			all = append(all, m)
+		}
+		return config.FromModels(t, all...)
+	}
+	needle := fmt.Sprintf("SHOW GRANTS TO ROLE %s", parentRoleId.FullyQualifiedName())
+	coldCacheProviderFactory := providerFactoryUsingCache(t.Name() + "ColdCache")
+	var showsBefore int
+	recordShows := func(_ *terraform.State) error {
+		showsBefore = countShowQueries(t, needle)
+		return nil
+	}
+
+	resource.Test(t, resource.TestCase{
+		CheckDestroy: checkDestroy,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				ProtoV6ProviderFactories: grantsShowCachingProviderFactory,
+				Config:                   withExperiment(grants),
+				Check:                    recordShows,
+			},
+			{
+				ProtoV6ProviderFactories: coldCacheProviderFactory,
+				Config:                   withExperiment(grants),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+				Check: func(s *terraform.State) error {
+					if additional := countShowQueries(t, needle) - showsBefore; additional != 1 {
+						return fmt.Errorf("expected exactly 1 additional `%s` on a cold-cache refresh with caching enabled, got %d", needle, additional)
+					}
+					return recordShows(s)
+				},
+			},
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   withoutExperiment(grants),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+				Check: func(_ *terraform.State) error {
+					if additional := countShowQueries(t, needle) - showsBefore; additional < 2 {
+						return fmt.Errorf("expected more than 1 additional `%s` without the experiment, got %d", needle, additional)
+					}
+					return nil
+				},
+			},
+			{
+				ProtoV6ProviderFactories: grantsShowCachingProviderFactory,
+				Config:                   withExperiment(grantsWithGrantOption),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceNameA, "with_grant_option", "true"),
+					checkGrantOptionInSnowflake(true),
+				),
 			},
 		},
 	})
