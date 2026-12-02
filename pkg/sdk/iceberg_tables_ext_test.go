@@ -231,8 +231,8 @@ func init() {
 								RefColumn:  []Column{{Value: "REF_COL"}},
 								Match:      new(MatchTypeFull),
 								On: &ForeignKeyOnAction{
-									OnUpdate: new(ForeignKeySetNullAction),
-									OnDelete: new(ForeignKeyRestrictAction),
+									OnUpdate: new(ForeignKeyActionSetNull),
+									OnDelete: new(ForeignKeyActionRestrict),
 								},
 								Enforced:          new(true),
 								Deferrable:        new(true),
@@ -304,8 +304,8 @@ func init() {
 							RefColumns: []Column{{Value: "COL_A"}, {Value: "COL_B"}},
 							Match:      new(MatchTypeSimple),
 							On: &ForeignKeyOnAction{
-								OnUpdate: new(ForeignKeyCascadeAction),
-								OnDelete: new(ForeignKeyNoAction),
+								OnUpdate: new(ForeignKeyActionCascade),
+								OnDelete: new(ForeignKeyActionNoAction),
 							},
 						}},
 					},
@@ -376,8 +376,8 @@ func init() {
 							RefColumns: []Column{{Value: "COL_A"}},
 							Match:      new(MatchTypePartial),
 							On: &ForeignKeyOnAction{
-								OnUpdate: new(ForeignKeySetNullAction),
-								OnDelete: new(ForeignKeySetDefaultAction),
+								OnUpdate: new(ForeignKeyActionSetNull),
+								OnDelete: new(ForeignKeyActionSetDefault),
 							},
 							Enforced:          new(true),
 							Deferrable:        new(true),
@@ -712,8 +712,8 @@ func init() {
 							RefColumn:  []Column{{Value: "REF_COL"}},
 							Match:      new(MatchTypePartial),
 							On: &ForeignKeyOnAction{
-								OnUpdate: new(ForeignKeySetDefaultAction),
-								OnDelete: new(ForeignKeyCascadeAction),
+								OnUpdate: new(ForeignKeyActionSetDefault),
+								OnDelete: new(ForeignKeyActionCascade),
 							},
 							NotEnforced:        new(true),
 							NotDeferrable:      new(true),

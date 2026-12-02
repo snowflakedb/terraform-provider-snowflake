@@ -81,7 +81,7 @@ func TestStandardTemplatePreviewMarks(t *testing.T) {
 
 	// The mark is part of the resource description.
 	assert.Contains(t, p.ResourcesMap["snowflake_alert"].Description, docs.PreviewFeatureMark)
-	assert.Contains(t, p.ResourcesMap["snowflake_alert"].Description, "Resource used to manage alert objects.")
+	assert.Contains(t, p.ResourcesMap["snowflake_alert"].Description, "Resource used to manage alerts.")
 
 	// Stable resource, and a preview resource that still has its own template.
 	assert.NotContains(t, p.ResourcesMap["snowflake_warehouse"].Description, docs.PreviewFeatureMark)

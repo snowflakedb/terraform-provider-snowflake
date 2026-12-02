@@ -2,6 +2,7 @@ package model
 
 import (
 	"fmt"
+	"strconv"
 
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 
@@ -159,4 +160,50 @@ func (t *TableModel) WithJoinPolicy(jp sdk.SchemaObjectIdentifier, allowedJoinKe
 			m,
 		),
 	)
+}
+
+// TableConstraintConfig is one constraint block of a table. A field that is not set is left out of the config.
+type TableConstraintConfig struct {
+	Name    string
+	Columns []string
+	Rely    *bool
+	Comment string
+	// ReferencedTable and RefColumns are the foreign key fields.
+	ReferencedTable *sdk.SchemaObjectIdentifier
+	RefColumns      []string
+}
+
+func (c TableConstraintConfig) variable() tfconfig.Variable {
+	block := map[string]tfconfig.Variable{
+		"columns": tfconfig.ListVariable(collections.Map(c.Columns, func(v string) tfconfig.Variable { return tfconfig.StringVariable(v) })...),
+	}
+	if c.Name != "" {
+		block["name"] = tfconfig.StringVariable(c.Name)
+	}
+	if c.Rely != nil {
+		block["rely"] = tfconfig.StringVariable(strconv.FormatBool(*c.Rely))
+	}
+	if c.Comment != "" {
+		block["comment"] = tfconfig.StringVariable(c.Comment)
+	}
+	if c.ReferencedTable != nil {
+		block["table_name"] = tfconfig.StringVariable(c.ReferencedTable.FullyQualifiedName())
+		block["ref_columns"] = tfconfig.ListVariable(collections.Map(c.RefColumns, func(v string) tfconfig.Variable { return tfconfig.StringVariable(v) })...)
+	}
+	return tfconfig.ObjectVariable(block)
+}
+
+// WithPrimaryKeyConstraintConfig sets the `primary_key_constraint` block.
+func (t *TableModel) WithPrimaryKeyConstraintConfig(constraint TableConstraintConfig) *TableModel {
+	return t.WithPrimaryKeyConstraintValue(tfconfig.ListVariable(constraint.variable()))
+}
+
+// WithUniqueConstraintConfigs sets the `unique_constraint` blocks.
+func (t *TableModel) WithUniqueConstraintConfigs(constraints ...TableConstraintConfig) *TableModel {
+	return t.WithUniqueConstraintValue(tfconfig.ListVariable(collections.Map(constraints, TableConstraintConfig.variable)...))
+}
+
+// WithForeignKeyConstraintConfigs sets the `foreign_key_constraint` blocks.
+func (t *TableModel) WithForeignKeyConstraintConfigs(constraints ...TableConstraintConfig) *TableModel {
+	return t.WithForeignKeyConstraintValue(tfconfig.ListVariable(collections.Map(constraints, TableConstraintConfig.variable)...))
 }

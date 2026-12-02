@@ -2,14 +2,14 @@
 page_title: "snowflake_external_volume Resource - terraform-provider-snowflake"
 subcategory: "Stable"
 description: |-
-  Resource used to manage external volume objects. For more information, check external volume documentation https://docs.snowflake.com/en/sql-reference/commands-data-loading#external-volume.
+  Resource used to manage external volumes. For more information, check external volume documentation https://docs.snowflake.com/en/sql-reference/sql/create-external-volume.
 ---
 
 !> **Note** According to Snowflake [docs](https://docs.snowflake.com/en/sql-reference/sql/alter-external-volume), the `ALTER EXTERNAL VOLUME` statement fails if you attempt to remove the active storage location used by Iceberg tables in your account. This means that Terraform may produce an error during apply. Ensure the active storage location is not being removed, or manually adjust the external volume in Snowflake before applying.
 
 # snowflake_external_volume (Resource)
 
-Resource used to manage external volume objects. For more information, check [external volume documentation](https://docs.snowflake.com/en/sql-reference/commands-data-loading#external-volume).
+Resource used to manage external volumes. For more information, check [external volume documentation](https://docs.snowflake.com/en/sql-reference/sql/create-external-volume).
 
 ## Example Usage
 

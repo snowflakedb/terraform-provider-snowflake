@@ -2,6 +2,7 @@ package ssot
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
@@ -33,6 +34,9 @@ type Object struct {
 	// PreviewFeature marks a preview resource. Generated Delete, and with WithConstructor(Generated()) the Create, Read and Update contexts,
 	// wrap their context with previewfeatures.<Name>Resource, and the generated description starts with the preview mark.
 	PreviewFeature bool
+	// ResourceDescription replaces the generated resource description. The generated one links the CREATE page. With a
+	// PreviewFeature the preview mark still comes first. It is used only with WithConstructor(Generated()).
+	ResourceDescription string
 	// SupportsRenameTo says the object can be renamed, including a move to another database or schema.
 	// Without it, every identifier attribute is ForceNew.
 	SupportsRenameTo bool
@@ -90,9 +94,6 @@ type Object struct {
 	// Validations are rules over the optional top-level attributes, such as exactly one of three authentications.
 	// See Validation and the README.
 	Validations []Validation
-	// ShowParametersDetailsAdditionalLevels adds parameters from these levels onto ShowParametersDetails.
-	// A name already in ParameterLevel() is kept once.
-	ShowParametersDetailsAdditionalLevels []ParameterLevel
 }
 
 // ObjectVariant is one role of a base object.
@@ -131,12 +132,8 @@ type BaseVariant struct {
 	// NotResource marks a base that is not a Terraform resource itself: the variants are separate resources
 	// and the base owns what they share, such as the SDK interface. The resource generators skip it.
 	NotResource bool
-	// ShowGeneric is the temporary union of every variant SHOW column.
-	// It is the one paired SHOW. Each variant, including the main one, declares its own show in Show.
-	// TODO [next PRs]: Each variant's Show.Columns becomes a paired SHOW with its dedicated type, and ShowGeneric goes away.
-	ShowGeneric OutputSpec
 	// ShowPlainName is the plain SHOW struct name when it differs from Name.
-	// Empty uses Name. Set it when ShowGeneric uses Name for the paired SHOW struct.
+	// Empty uses Name. Set it when ShowVariants is set, because the union SHOW (ShowGenericColumns) uses Name.
 	// The projection on the paired SHOW struct is As plus this name with Name removed, so WarehouseRegular is AsRegular.
 	// When ShowByID is generated, that suffix also emits ShowByIDRegular and ShowByIDSafelyRegular.
 	ShowPlainName string
@@ -161,12 +158,35 @@ func (obj Object) IsVariantBaseOnly() bool {
 	return obj.BaseVariant != nil && obj.BaseVariant.NotResource
 }
 
-// ShowGenericColumns is the union SHOW of a variant base, or nil when this object is not one.
+// IsResource reports an object that the resource generators emit: a Terraform resource of its own, not only the base of
+// its variants, with at least one attribute.
+func (obj Object) IsResource() bool {
+	return !obj.IsVariantBaseOnly() && len(obj.Attributes) > 0
+}
+
+// ShowGenericColumns is the union SHOW of a variant base, the one paired SHOW: Show.Columns, then the columns of each
+// ShowVariants entry whose SHOW name is not there yet, in ShowVariants order. The first column of a name wins.
+// It is nil when the object has no ShowVariants.
 func (obj Object) ShowGenericColumns() []*Attribute {
-	if obj.BaseVariant == nil {
+	variants := obj.ShowVariants()
+	if len(variants) == 0 {
 		return nil
 	}
-	return obj.BaseVariant.ShowGeneric.Columns
+	columns := slices.Clone(obj.Show.Columns)
+	seen := make(map[string]struct{}, len(columns))
+	for _, column := range present(columns) {
+		seen[column.EffectiveShowName()] = struct{}{}
+	}
+	for _, variant := range present(variants) {
+		for _, column := range present(variant.Show.Columns) {
+			if _, ok := seen[column.EffectiveShowName()]; ok {
+				continue
+			}
+			seen[column.EffectiveShowName()] = struct{}{}
+			columns = append(columns, column)
+		}
+	}
+	return columns
 }
 
 // ShowPlainName is the plain SHOW struct name of a variant base. Empty uses Name.
@@ -196,9 +216,19 @@ func (obj Object) RequestObjectName() string {
 
 // ParameterLevelsFor is the catalog levels a Parameters entry spreads.
 // CREATE, SET, and UNSET are ParameterLevel().
-// ShowParametersDetails appends ShowParametersDetailsAdditionalLevels itself.
+// ShowParametersDetails reads ShowParametersLevels instead.
 func (obj Object) ParameterLevelsFor(string) []ParameterLevel {
 	return []ParameterLevel{obj.ParameterLevel()}
+}
+
+// ShowParametersLevels is the catalog levels SHOW PARAMETERS covers: ParameterLevel() and then the level of each variant.
+func (obj Object) ShowParametersLevels(variants []Object) []ParameterLevel {
+	levels := make([]ParameterLevel, 0, 1+len(variants))
+	levels = append(levels, obj.ParameterLevel())
+	for _, variant := range variants {
+		levels = append(levels, variant.ParameterLevel())
+	}
+	return levels
 }
 
 // AlterOwner is the object whose ALTER spec this object's update sends. A variant without an ALTER spec of its own

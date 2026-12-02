@@ -148,6 +148,13 @@ func (c *ParameterClient) ShowPipeParameters(t *testing.T, id sdk.SchemaObjectId
 	return params
 }
 
+func (c *ParameterClient) ShowDcmProjectParameters(t *testing.T, id sdk.SchemaObjectIdentifier) []*sdk.Parameter {
+	t.Helper()
+	params, err := c.context.client.DcmProjects.ShowParameters(context.Background(), id)
+	require.NoError(t, err)
+	return params
+}
+
 func (c *ParameterClient) ShowServiceParameters(t *testing.T, id sdk.SchemaObjectIdentifier) []*sdk.Parameter {
 	t.Helper()
 	params, err := c.client().ShowParameters(context.Background(), &sdk.ShowParametersOptions{

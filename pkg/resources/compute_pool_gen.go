@@ -20,13 +20,13 @@ import (
 func ComputePool() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      computePoolSchema,
-		Description: computePoolDescriptionExt,
+		Description: "Resource used to manage compute pools. For more information, check [compute pools documentation](https://docs.snowflake.com/en/sql-reference/sql/create-compute-pool). A compute pool is a collection of one or more virtual machine (VM) nodes on which Snowflake runs your Snowpark Container Services services (including job services). See [Working with compute pools](https://docs.snowflake.com/en/developer-guide/snowpark-container-services/working-with-compute-pool) developer guide for more details.",
 
-		CreateContext: computePoolCreateExt,
-		ReadContext:   computePoolReadExt,
-		UpdateContext: computePoolUpdateExt,
+		CreateContext: TrackingCreateWrapper(resources.ComputePool, CreateComputePool),
+		ReadContext:   TrackingReadWrapper(resources.ComputePool, ReadComputePoolFunc(true)),
+		UpdateContext: TrackingUpdateWrapper(resources.ComputePool, UpdateComputePool),
 		DeleteContext: TrackingDeleteWrapper(resources.ComputePool, DeleteComputePool),
-		Importer:      computePoolImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.ComputePool, ImportComputePool)},
 
 		CustomizeDiff: computePoolCustomizeDiffExt,
 		Timeouts:      defaultTimeouts,

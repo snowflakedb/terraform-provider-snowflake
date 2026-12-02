@@ -2,6 +2,7 @@ package resources
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"reflect"
 
@@ -171,27 +172,20 @@ func directoryTableOutputMapping(directoryTable sdk.StageDirectoryTable) outputM
 	}
 }
 
-func importStageCommonFields(d *schema.ResourceData, details *sdk.StageDetails, setDefaults bool) error {
+// importStageCommonFields imports the optional blocks shared by all stage resources.
+// Permissive mode does not write them, because Snowflake always reports the directory table and the file format, even when they are omitted in the configuration.
+func importStageCommonFields(d *schema.ResourceData, details *sdk.StageDetails, importPermissiveMode bool) error {
+	var errs []error
 	if details.DirectoryTable != nil {
-		autoRefreshValue := booleanStringFromBool(details.DirectoryTable.AutoRefresh)
-		if setDefaults {
-			autoRefreshValue = BooleanDefault
-		}
-		if err := d.Set("directory", []map[string]any{
+		errs = append(errs, importBlockAttribute(d, "directory", importPermissiveMode, []map[string]any{
 			{
 				"enable":       details.DirectoryTable.Enable,
-				"auto_refresh": autoRefreshValue,
+				"auto_refresh": booleanStringFromBool(details.DirectoryTable.AutoRefresh),
 			},
-		}); err != nil {
-			return err
-		}
+		}))
 	}
-
-	if fileFormat := stageFileFormatToSchema(details, setDefaults); fileFormat != nil {
-		if err := d.Set("file_format", fileFormat); err != nil {
-			return err
-		}
+	if fileFormat := stageFileFormatToSchema(details); fileFormat != nil {
+		errs = append(errs, importBlockAttribute(d, "file_format", importPermissiveMode, fileFormat))
 	}
-
-	return nil
+	return errors.Join(errs...)
 }

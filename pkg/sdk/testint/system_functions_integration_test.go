@@ -4,6 +4,7 @@ package testint
 
 import (
 	"fmt"
+	"net"
 	"strings"
 	"testing"
 
@@ -231,4 +232,17 @@ func TestInt_BcrBundles(t *testing.T) {
 		err := client.SystemFunctions.DisableBehaviorChangeBundle(ctx, sdk.NewDisableBehaviorChangeBundleRequest(*sdk.NewBehaviorChangeBundleArgumentsRequest("non-existing-bundle")))
 		require.ErrorContains(t, err, "Invalid Change Bundle 'non-existing-bundle'")
 	})
+}
+
+func TestInt_GetSnowflakeEgressIpRanges(t *testing.T) {
+	client := testClient(t)
+	ctx := testContext(t)
+
+	ranges, err := client.SystemFunctions.GetSnowflakeEgressIpRanges(ctx)
+	require.NoError(t, err)
+	require.NotEmpty(t, ranges.Ranges)
+	for _, r := range ranges.Ranges {
+		_, _, err := net.ParseCIDR(r.Ipv4Prefix)
+		assert.NoError(t, err)
+	}
 }

@@ -297,6 +297,22 @@ func Test_lifecycle_constructor(t *testing.T) {
 		require.Contains(t, got, "DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.PoolResource), TrackingDeleteWrapper(resources.Pool, DeletePool)),")
 	})
 
+	t.Run("generated uses the resource description of the object", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(generated, func(obj *ssot.Object) {
+			obj.ResourceDescription = `Manages "pools" with \ and ™.`
+		}))
+		require.Contains(t, got, `Description: "Manages \"pools\" with \\ and ™.",`)
+		require.NotContains(t, got, "pool documentation")
+	})
+
+	t.Run("generated puts the preview mark before the resource description", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(generated, func(obj *ssot.Object) {
+			obj.PreviewFeature = true
+			obj.ResourceDescription = "Custom."
+		}))
+		require.Contains(t, got, `Description: docs.WithPreviewFeatureMark() + "Custom.",`)
+	})
+
 	t.Run("generated uses the create doc of the SDK", func(t *testing.T) {
 		got := renderLifecycle(t, lifecycleModel(generated, func(obj *ssot.Object) {
 			obj.Generators = []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkCreate(ssot.SdkCreateDoc("https://custom/create")))}

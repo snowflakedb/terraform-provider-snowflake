@@ -521,6 +521,7 @@ var FailoverGroup = ssot.Object{
 	ComputedAttributes: []ssot.Attribute{
 		FailoverGroupAttrs.IsPrimary,
 	},
+	ResourceDescription: "Resource used to manage failover groups in the source account. To manage a failover group in a target account, use `snowflake_failover_group_secondary`. For more information, check [failover group documentation](https://docs.snowflake.com/en/sql-reference/sql/create-failover-group).",
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
@@ -533,7 +534,7 @@ var FailoverGroup = ssot.Object{
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithDescribeInSdk(ssot.Omitted()),
 		ssot.WithDescribeOutputSchema(ssot.Omitted()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 		// The order of the SET and UNSET statements matters to Snowflake (RPO_ASSURANCE, REPLICATION_SCHEDULE, OPTIMIZED_REFRESH),
 		// and OBJECT_TYPES with the allowed lists cannot share a SET with the other properties, so the extension builds the statements
 		// and runs them in order, UNSET included.
@@ -682,6 +683,7 @@ var FailoverGroupSecondary = ssot.Object{
 	ComputedAttributes: []ssot.Attribute{
 		FailoverGroupAttrs.IsPrimary,
 	},
+	ResourceDescription: "Resource used to manage a failover group replica in the target account. For more information, check [failover group documentation](https://docs.snowflake.com/en/sql-reference/sql/create-failover-group).",
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
@@ -691,7 +693,7 @@ var FailoverGroupSecondary = ssot.Object{
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithDescribeInSdk(ssot.Omitted()),
 		ssot.WithDescribeOutputSchema(ssot.Omitted()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Omitted()),
 		ssot.WithAlterSetInSdk(ssot.Omitted()),
 		ssot.WithAlterUnsetInSdk(ssot.Omitted()),

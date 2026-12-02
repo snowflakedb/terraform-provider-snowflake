@@ -21,16 +21,16 @@ import (
 )
 
 // TestAcc_Experimental_ExternalS3Stage_ImportJsonBooleanDefaults verifies that importing an external S3 stage
-// without IMPORT_BOOLEAN_DEFAULT (the default) causes a permadiff (non-empty plan), and that the opt-in experiment
-// fixes it by setting BooleanDefault fields to "default" instead of the actual Snowflake value.
-// It covers all tri-value boolean attributes: JSON file format booleans, directory table booleans, and use_privatelink_endpoint.
+// without IMPORT_PERMISSIVE_MODE (the default, enforcing mode) causes a permadiff (non-empty plan) for a config with unset tri-value booleans,
+// and that the opt-in permissive mode accepts the values of the stage, so the plan for a config that omits the optional blocks is empty.
+// It covers JSON file format booleans, directory table booleans, and use_privatelink_endpoint.
 // Regression test for https://github.com/snowflakedb/terraform-provider-snowflake/issues/4549.
 func TestAcc_Experimental_ExternalS3Stage_ImportJsonBooleanDefaults(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	awsUrl := testenvs.GetOrSkipTest(t, testenvs.AwsExternalBucketUrl)
 
 	providerModelWithExperiment := providermodel.SnowflakeProvider().
-		WithExperimentalFeaturesEnabled(experimentalfeatures.ImportBooleanDefault)
+		WithExperimentalFeaturesEnabled(experimentalfeatures.ImportPermissiveMode)
 
 	// stageModel: directory block with enable=false but NO explicit auto_refresh,
 	// so auto_refresh defaults to "default" in config. This lets us detect the permadiff
@@ -52,6 +52,8 @@ func TestAcc_Experimental_ExternalS3Stage_ImportJsonBooleanDefaults(t *testing.T
 				Value: sdk.Pointer("AUTO"),
 			}),
 		})
+	// stageModelOmittingBlocks omits directory, file_format and use_privatelink_endpoint
+	stageModelOmittingBlocks := model.ExternalS3StageWithId(id, awsUrl)
 	createStage := func() {
 		_, dropStage := testClient().Stage.CreateStageOnS3WithRequest(t, sdk.NewCreateOnS3StageRequest(id, *sdk.NewExternalS3StageParamsRequest(awsUrl)).
 			WithFileFormat(sdk.StageFileFormatRequest{
@@ -125,37 +127,28 @@ func TestAcc_Experimental_ExternalS3Stage_ImportJsonBooleanDefaults(t *testing.T
 				Config:                   accconfig.FromModels(t, stageModel),
 				Destroy:                  true,
 			},
-			// Import with the experiment enabled — all tri-value booleans are imported as "default"
+			// Import with the experiment enabled — the optional blocks are not written, and use_privatelink_endpoint is imported as "default"
 			{
 				PreConfig:                createStage,
-				ProtoV6ProviderFactories: importBooleanDefaultProviderFactory,
-				Config:                   accconfig.FromModels(t, providerModelWithExperiment, stageModel),
-				ResourceName:             stageModel.ResourceReference(),
+				ProtoV6ProviderFactories: importPermissiveModeProviderFactory,
+				Config:                   accconfig.FromModels(t, providerModelWithExperiment, stageModelOmittingBlocks),
+				ResourceName:             stageModelOmittingBlocks.ResourceReference(),
 				ImportState:              true,
 				ImportStatePersist:       true,
 				ImportStateId:            id.FullyQualifiedName(),
 				ImportStateCheck: importchecks.ComposeAggregateImportStateCheck(
-					importchecks.TestCheckResourceAttrInstanceState(resourceId, "file_format.0.json.0.ignore_utf8_errors", r.BooleanDefault),
-					importchecks.TestCheckResourceAttrInstanceState(resourceId, "file_format.0.json.0.trim_space", r.BooleanDefault),
-					importchecks.TestCheckResourceAttrInstanceState(resourceId, "file_format.0.json.0.multi_line", r.BooleanDefault),
-					importchecks.TestCheckResourceAttrInstanceState(resourceId, "file_format.0.json.0.enable_octal", r.BooleanDefault),
-					importchecks.TestCheckResourceAttrInstanceState(resourceId, "file_format.0.json.0.allow_duplicate", r.BooleanDefault),
-					importchecks.TestCheckResourceAttrInstanceState(resourceId, "file_format.0.json.0.strip_outer_array", r.BooleanDefault),
-					importchecks.TestCheckResourceAttrInstanceState(resourceId, "file_format.0.json.0.strip_null_values", r.BooleanDefault),
-					importchecks.TestCheckResourceAttrInstanceState(resourceId, "file_format.0.json.0.replace_invalid_characters", r.BooleanDefault),
-					importchecks.TestCheckResourceAttrInstanceState(resourceId, "file_format.0.json.0.skip_byte_order_mark", r.BooleanDefault),
-					importchecks.TestCheckResourceAttrInstanceState(resourceId, "directory.0.auto_refresh", r.BooleanDefault),
+					importchecks.TestCheckResourceAttrInstanceState(resourceId, "file_format.#", "0"),
+					importchecks.TestCheckResourceAttrInstanceState(resourceId, "directory.#", "0"),
 					importchecks.TestCheckResourceAttrInstanceState(resourceId, "use_privatelink_endpoint", r.BooleanDefault),
 				),
 			},
-			// Plan with the experiment enabled — proves the fix: config and state both have "default" → no diff
+			// Plan with the experiment enabled — proves the fix: the config omits the blocks and the state has none → no diff
 			{
-				ProtoV6ProviderFactories: importBooleanDefaultProviderFactory,
-				Config:                   accconfig.FromModels(t, providerModelWithExperiment, stageModel),
+				ProtoV6ProviderFactories: importPermissiveModeProviderFactory,
+				Config:                   accconfig.FromModels(t, providerModelWithExperiment, stageModelOmittingBlocks),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectEmptyPlan(),
-						planchecks.PrintPlanDetails(stageModel.ResourceReference(), "file_format", "directory", "use_privatelink_endpoint", "credentials"),
 					},
 				},
 			},

@@ -5,83 +5,370 @@ package sdk
 import "fmt"
 
 var (
-	_ validatable = new(CreateNotificationIntegrationOptions)
-	_ validatable = new(AlterNotificationIntegrationOptions)
+	_ validatable = new(CreateEmailNotificationIntegrationOptions)
+	_ validatable = new(CreateWebhookNotificationIntegrationOptions)
+	_ validatable = new(CreateInboundAzureStorageQueueNotificationIntegrationOptions)
+	_ validatable = new(CreateInboundGcpPubsubNotificationIntegrationOptions)
+	_ validatable = new(CreateInboundMultiQueueNotificationIntegrationOptions)
+	_ validatable = new(CreateOutboundAwsSnsNotificationIntegrationOptions)
+	_ validatable = new(CreateOutboundAzureEventGridNotificationIntegrationOptions)
+	_ validatable = new(CreateOutboundGcpPubsubNotificationIntegrationOptions)
+	_ validatable = new(AlterEmailNotificationIntegrationOptions)
+	_ validatable = new(AlterWebhookNotificationIntegrationOptions)
+	_ validatable = new(AlterInboundAzureStorageQueueNotificationIntegrationOptions)
+	_ validatable = new(AlterInboundGcpPubsubNotificationIntegrationOptions)
+	_ validatable = new(AlterInboundMultiQueueNotificationIntegrationOptions)
+	_ validatable = new(AlterOutboundAwsSnsNotificationIntegrationOptions)
+	_ validatable = new(AlterOutboundAzureEventGridNotificationIntegrationOptions)
+	_ validatable = new(AlterOutboundGcpPubsubNotificationIntegrationOptions)
 	_ validatable = new(DropNotificationIntegrationOptions)
 	_ validatable = new(ShowNotificationIntegrationOptions)
 	_ validatable = new(DescribeNotificationIntegrationOptions)
 )
 
-func (opts *CreateNotificationIntegrationOptions) validate() error {
+func (opts *CreateEmailNotificationIntegrationOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}
 	var errs []error
 	if !ValidObjectIdentifier(opts.name) {
-		errs = append(errs, errInvalidIdentifier("CreateNotificationIntegrationOptions", "name"))
+		errs = append(errs, errInvalidIdentifier("CreateEmailNotificationIntegrationOptions", "name"))
 	}
-	if everyValueSet(opts.IfNotExists, opts.OrReplace) {
-		errs = append(errs, errOneOf("CreateNotificationIntegrationOptions", "IfNotExists", "OrReplace"))
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreateEmailNotificationIntegrationOptions", "OrReplace", "IfNotExists"))
 	}
-	if !exactlyOneValueSet(opts.AutomatedDataLoadsParams, opts.PushNotificationParams, opts.EmailParams, opts.WebhookParams) {
-		errs = append(errs, errExactlyOneOf("CreateNotificationIntegrationOptions", "AutomatedDataLoadsParams", "PushNotificationParams", "EmailParams", "WebhookParams"))
+	return JoinErrors(errs...)
+}
+
+func (opts *CreateWebhookNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
 	}
-	if valueSet(opts.AutomatedDataLoadsParams) {
-		if !exactlyOneValueSet(opts.AutomatedDataLoadsParams.GoogleAutoParams, opts.AutomatedDataLoadsParams.AzureAutoParams) {
-			errs = append(errs, errExactlyOneOf("CreateNotificationIntegrationOptions.AutomatedDataLoadsParams", "GoogleAutoParams", "AzureAutoParams"))
-		}
+	var errs []error
+	if opts.WebhookSecret != nil && !ValidObjectIdentifier(opts.WebhookSecret) {
+		errs = append(errs, errInvalidIdentifier("CreateWebhookNotificationIntegrationOptions", "WebhookSecret"))
 	}
-	if valueSet(opts.PushNotificationParams) {
-		if !exactlyOneValueSet(opts.PushNotificationParams.AmazonPushParams, opts.PushNotificationParams.GooglePushParams, opts.PushNotificationParams.AzurePushParams) {
-			errs = append(errs, errExactlyOneOf("CreateNotificationIntegrationOptions.PushNotificationParams", "AmazonPushParams", "GooglePushParams", "AzurePushParams"))
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("CreateWebhookNotificationIntegrationOptions", "name"))
+	}
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreateWebhookNotificationIntegrationOptions", "OrReplace", "IfNotExists"))
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *CreateInboundAzureStorageQueueNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("CreateInboundAzureStorageQueueNotificationIntegrationOptions", "name"))
+	}
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreateInboundAzureStorageQueueNotificationIntegrationOptions", "OrReplace", "IfNotExists"))
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *CreateInboundGcpPubsubNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("CreateInboundGcpPubsubNotificationIntegrationOptions", "name"))
+	}
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreateInboundGcpPubsubNotificationIntegrationOptions", "OrReplace", "IfNotExists"))
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *CreateInboundMultiQueueNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !valueSet(opts.Queues) {
+		errs = append(errs, errNotSet("CreateInboundMultiQueueNotificationIntegrationOptions", "Queues"))
+	}
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("CreateInboundMultiQueueNotificationIntegrationOptions", "name"))
+	}
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreateInboundMultiQueueNotificationIntegrationOptions", "OrReplace", "IfNotExists"))
+	}
+	if valueSet(opts.Queues) {
+		for queueIdx, queue := range opts.Queues {
+			if valueSet(queue.NotificationIntegrationInboundMultiQueueQueues) {
+				if !exactlyOneValueSet(queue.NotificationIntegrationInboundMultiQueueQueues.AwsSnsQueuesParams, queue.NotificationIntegrationInboundMultiQueueQueues.GcpPubsubQueuesParams, queue.NotificationIntegrationInboundMultiQueueQueues.AzureStorageQueueQueuesParams) {
+					errs = append(errs, errExactlyOneOf(fmt.Sprintf("CreateInboundMultiQueueNotificationIntegrationOptions.Queues[%d].NotificationIntegrationInboundMultiQueueQueues", queueIdx), "AwsSnsQueuesParams", "GcpPubsubQueuesParams", "AzureStorageQueueQueuesParams"))
+				}
+			}
 		}
 	}
 	return JoinErrors(errs...)
 }
 
-func (opts *AlterNotificationIntegrationOptions) validate() error {
+func (opts *CreateOutboundAwsSnsNotificationIntegrationOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}
 	var errs []error
 	if !ValidObjectIdentifier(opts.name) {
-		errs = append(errs, errInvalidIdentifier("AlterNotificationIntegrationOptions", "name"))
+		errs = append(errs, errInvalidIdentifier("CreateOutboundAwsSnsNotificationIntegrationOptions", "name"))
 	}
-	if !exactlyOneValueSet(opts.Set, opts.UnsetEmailParams, opts.UnsetWebhookParams, opts.SetTags, opts.UnsetTags) {
-		errs = append(errs, errExactlyOneOf("AlterNotificationIntegrationOptions", "Set", "UnsetEmailParams", "UnsetWebhookParams", "SetTags", "UnsetTags"))
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreateOutboundAwsSnsNotificationIntegrationOptions", "OrReplace", "IfNotExists"))
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *CreateOutboundAzureEventGridNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("CreateOutboundAzureEventGridNotificationIntegrationOptions", "name"))
+	}
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreateOutboundAzureEventGridNotificationIntegrationOptions", "OrReplace", "IfNotExists"))
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *CreateOutboundGcpPubsubNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("CreateOutboundGcpPubsubNotificationIntegrationOptions", "name"))
+	}
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreateOutboundGcpPubsubNotificationIntegrationOptions", "OrReplace", "IfNotExists"))
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *AlterEmailNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("AlterEmailNotificationIntegrationOptions", "name"))
+	}
+	if !exactlyOneValueSet(opts.Set, opts.Unset, opts.SetTags, opts.UnsetTags) {
+		errs = append(errs, errExactlyOneOf("AlterEmailNotificationIntegrationOptions", "Set", "Unset", "SetTags", "UnsetTags"))
 	}
 	if valueSet(opts.Set) {
-		if moreThanOneValueSet(opts.Set.SetPushParams, opts.Set.SetEmailParams, opts.Set.SetWebhookParams) {
-			errs = append(errs, errMoreThanOneOf("AlterNotificationIntegrationOptions.Set", "SetPushParams", "SetEmailParams", "SetWebhookParams"))
-		}
-		if !anyValueSet(opts.Set.Enabled, opts.Set.SetPushParams, opts.Set.SetEmailParams, opts.Set.SetWebhookParams, opts.Set.Comment) {
-			errs = append(errs, errAtLeastOneOf("AlterNotificationIntegrationOptions.Set", "Enabled", "SetPushParams", "SetEmailParams", "SetWebhookParams", "Comment"))
-		}
-		if valueSet(opts.Set.SetPushParams) {
-			if !exactlyOneValueSet(opts.Set.SetPushParams.SetAmazonPush, opts.Set.SetPushParams.SetGooglePush, opts.Set.SetPushParams.SetAzurePush) {
-				errs = append(errs, errExactlyOneOf("AlterNotificationIntegrationOptions.Set.SetPushParams", "SetAmazonPush", "SetGooglePush", "SetAzurePush"))
-			}
-		}
-		if valueSet(opts.Set.SetEmailParams) {
-			if !valueSet(opts.Set.SetEmailParams.AllowedRecipients) {
-				errs = append(errs, errNotSet("AlterNotificationIntegrationOptions.Set.SetEmailParams", "AllowedRecipients"))
-			}
+		if !anyValueSet(opts.Set.Enabled, opts.Set.AllowedRecipients, opts.Set.DefaultRecipients, opts.Set.DefaultSubject, opts.Set.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterEmailNotificationIntegrationOptions.Set", "Enabled", "AllowedRecipients", "DefaultRecipients", "DefaultSubject", "Comment"))
 		}
 	}
-	if valueSet(opts.UnsetEmailParams) {
-		if !anyValueSet(opts.UnsetEmailParams.AllowedRecipients, opts.UnsetEmailParams.Comment) {
-			errs = append(errs, errAtLeastOneOf("AlterNotificationIntegrationOptions.UnsetEmailParams", "AllowedRecipients", "Comment"))
-		}
-	}
-	if valueSet(opts.UnsetWebhookParams) {
-		if !anyValueSet(opts.UnsetWebhookParams.WebhookSecret, opts.UnsetWebhookParams.WebhookBodyTemplate, opts.UnsetWebhookParams.WebhookHeaders, opts.UnsetWebhookParams.Comment) {
-			errs = append(errs, errAtLeastOneOf("AlterNotificationIntegrationOptions.UnsetWebhookParams", "WebhookSecret", "WebhookBodyTemplate", "WebhookHeaders", "Comment"))
+	if valueSet(opts.Unset) {
+		if !anyValueSet(opts.Unset.Enabled, opts.Unset.AllowedRecipients, opts.Unset.DefaultRecipients, opts.Unset.DefaultSubject, opts.Unset.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterEmailNotificationIntegrationOptions.Unset", "Enabled", "AllowedRecipients", "DefaultRecipients", "DefaultSubject", "Comment"))
 		}
 	}
 	if valueSet(opts.SetTags) {
 		for setTagIdx, setTag := range opts.SetTags {
 			if !ValidObjectIdentifier(setTag.Name) {
-				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("AlterNotificationIntegrationOptions.SetTags[%d]", setTagIdx), "Name"))
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("AlterEmailNotificationIntegrationOptions.SetTags[%d]", setTagIdx), "Name"))
+			}
+		}
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *AlterWebhookNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("AlterWebhookNotificationIntegrationOptions", "name"))
+	}
+	if !exactlyOneValueSet(opts.Set, opts.Unset, opts.SetTags, opts.UnsetTags) {
+		errs = append(errs, errExactlyOneOf("AlterWebhookNotificationIntegrationOptions", "Set", "Unset", "SetTags", "UnsetTags"))
+	}
+	if valueSet(opts.Set) {
+		if opts.Set.WebhookSecret != nil && !ValidObjectIdentifier(opts.Set.WebhookSecret) {
+			errs = append(errs, errInvalidIdentifier("AlterWebhookNotificationIntegrationOptions.Set", "WebhookSecret"))
+		}
+		if !anyValueSet(opts.Set.Enabled, opts.Set.WebhookUrl, opts.Set.WebhookSecret, opts.Set.WebhookBodyTemplate, opts.Set.WebhookHeaders, opts.Set.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterWebhookNotificationIntegrationOptions.Set", "Enabled", "WebhookUrl", "WebhookSecret", "WebhookBodyTemplate", "WebhookHeaders", "Comment"))
+		}
+	}
+	if valueSet(opts.Unset) {
+		if !anyValueSet(opts.Unset.Enabled, opts.Unset.WebhookSecret, opts.Unset.WebhookBodyTemplate, opts.Unset.WebhookHeaders, opts.Unset.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterWebhookNotificationIntegrationOptions.Unset", "Enabled", "WebhookSecret", "WebhookBodyTemplate", "WebhookHeaders", "Comment"))
+		}
+	}
+	if valueSet(opts.SetTags) {
+		for setTagIdx, setTag := range opts.SetTags {
+			if !ValidObjectIdentifier(setTag.Name) {
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("AlterWebhookNotificationIntegrationOptions.SetTags[%d]", setTagIdx), "Name"))
+			}
+		}
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *AlterInboundAzureStorageQueueNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("AlterInboundAzureStorageQueueNotificationIntegrationOptions", "name"))
+	}
+	if !exactlyOneValueSet(opts.Set, opts.SetTags, opts.UnsetTags) {
+		errs = append(errs, errExactlyOneOf("AlterInboundAzureStorageQueueNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"))
+	}
+	if valueSet(opts.Set) {
+		if !anyValueSet(opts.Set.Enabled, opts.Set.AzureTenantId, opts.Set.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterInboundAzureStorageQueueNotificationIntegrationOptions.Set", "Enabled", "AzureTenantId", "Comment"))
+		}
+	}
+	if valueSet(opts.SetTags) {
+		for setTagIdx, setTag := range opts.SetTags {
+			if !ValidObjectIdentifier(setTag.Name) {
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("AlterInboundAzureStorageQueueNotificationIntegrationOptions.SetTags[%d]", setTagIdx), "Name"))
+			}
+		}
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *AlterInboundGcpPubsubNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("AlterInboundGcpPubsubNotificationIntegrationOptions", "name"))
+	}
+	if !exactlyOneValueSet(opts.Set, opts.SetTags, opts.UnsetTags) {
+		errs = append(errs, errExactlyOneOf("AlterInboundGcpPubsubNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"))
+	}
+	if valueSet(opts.Set) {
+		if !anyValueSet(opts.Set.Enabled, opts.Set.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterInboundGcpPubsubNotificationIntegrationOptions.Set", "Enabled", "Comment"))
+		}
+	}
+	if valueSet(opts.SetTags) {
+		for setTagIdx, setTag := range opts.SetTags {
+			if !ValidObjectIdentifier(setTag.Name) {
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("AlterInboundGcpPubsubNotificationIntegrationOptions.SetTags[%d]", setTagIdx), "Name"))
+			}
+		}
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *AlterInboundMultiQueueNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("AlterInboundMultiQueueNotificationIntegrationOptions", "name"))
+	}
+	if !exactlyOneValueSet(opts.Set, opts.SetTags, opts.UnsetTags) {
+		errs = append(errs, errExactlyOneOf("AlterInboundMultiQueueNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"))
+	}
+	if valueSet(opts.Set) {
+		if !anyValueSet(opts.Set.Active, opts.Set.Enabled, opts.Set.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterInboundMultiQueueNotificationIntegrationOptions.Set", "Active", "Enabled", "Comment"))
+		}
+		errs = append(errs, opts.Set.additionalValidations())
+	}
+	if valueSet(opts.SetTags) {
+		for setTagIdx, setTag := range opts.SetTags {
+			if !ValidObjectIdentifier(setTag.Name) {
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("AlterInboundMultiQueueNotificationIntegrationOptions.SetTags[%d]", setTagIdx), "Name"))
+			}
+		}
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *AlterOutboundAwsSnsNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("AlterOutboundAwsSnsNotificationIntegrationOptions", "name"))
+	}
+	if !exactlyOneValueSet(opts.Set, opts.SetTags, opts.UnsetTags) {
+		errs = append(errs, errExactlyOneOf("AlterOutboundAwsSnsNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"))
+	}
+	if valueSet(opts.Set) {
+		if !anyValueSet(opts.Set.Enabled, opts.Set.AwsSnsTopicArn, opts.Set.AwsSnsRoleArn, opts.Set.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterOutboundAwsSnsNotificationIntegrationOptions.Set", "Enabled", "AwsSnsTopicArn", "AwsSnsRoleArn", "Comment"))
+		}
+	}
+	if valueSet(opts.SetTags) {
+		for setTagIdx, setTag := range opts.SetTags {
+			if !ValidObjectIdentifier(setTag.Name) {
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("AlterOutboundAwsSnsNotificationIntegrationOptions.SetTags[%d]", setTagIdx), "Name"))
+			}
+		}
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *AlterOutboundAzureEventGridNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("AlterOutboundAzureEventGridNotificationIntegrationOptions", "name"))
+	}
+	if !exactlyOneValueSet(opts.Set, opts.SetTags, opts.UnsetTags) {
+		errs = append(errs, errExactlyOneOf("AlterOutboundAzureEventGridNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"))
+	}
+	if valueSet(opts.Set) {
+		if !anyValueSet(opts.Set.Enabled, opts.Set.AzureEventGridTopicEndpoint, opts.Set.AzureTenantId, opts.Set.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterOutboundAzureEventGridNotificationIntegrationOptions.Set", "Enabled", "AzureEventGridTopicEndpoint", "AzureTenantId", "Comment"))
+		}
+	}
+	if valueSet(opts.SetTags) {
+		for setTagIdx, setTag := range opts.SetTags {
+			if !ValidObjectIdentifier(setTag.Name) {
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("AlterOutboundAzureEventGridNotificationIntegrationOptions.SetTags[%d]", setTagIdx), "Name"))
+			}
+		}
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *AlterOutboundGcpPubsubNotificationIntegrationOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("AlterOutboundGcpPubsubNotificationIntegrationOptions", "name"))
+	}
+	if !exactlyOneValueSet(opts.Set, opts.SetTags, opts.UnsetTags) {
+		errs = append(errs, errExactlyOneOf("AlterOutboundGcpPubsubNotificationIntegrationOptions", "Set", "SetTags", "UnsetTags"))
+	}
+	if valueSet(opts.Set) {
+		if !anyValueSet(opts.Set.Enabled, opts.Set.GcpPubsubTopicName, opts.Set.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterOutboundGcpPubsubNotificationIntegrationOptions.Set", "Enabled", "GcpPubsubTopicName", "Comment"))
+		}
+	}
+	if valueSet(opts.SetTags) {
+		for setTagIdx, setTag := range opts.SetTags {
+			if !ValidObjectIdentifier(setTag.Name) {
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("AlterOutboundGcpPubsubNotificationIntegrationOptions.SetTags[%d]", setTagIdx), "Name"))
 			}
 		}
 	}

@@ -9,7 +9,8 @@ type OutputSpec struct {
 	Columns []*Attribute
 }
 
-// PairedShowColumns is the paired SHOW. BaseVariant.ShowGeneric wins when it is set. Otherwise it is Show.Columns.
+// PairedShowColumns is the paired SHOW. The union SHOW of a variant base (ShowGenericColumns) wins when it is set.
+// Otherwise it is Show.Columns.
 func (obj Object) PairedShowColumns() []*Attribute {
 	if columns := obj.ShowGenericColumns(); len(columns) > 0 {
 		return columns

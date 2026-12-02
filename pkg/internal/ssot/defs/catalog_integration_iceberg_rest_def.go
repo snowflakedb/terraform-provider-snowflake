@@ -26,10 +26,9 @@ var CatalogIntegrationIcebergRestAttrs = struct {
 	CreatedOn                ssot.Attribute
 }{
 	Enabled: ssot.Attribute{
-		Name:          "enabled",
-		UpdateMapping: ssot.BooleanAttributeUpdateSetOnlyBuilder,
-		Type:          ssot.AttrBool,
-		Required:      true,
+		Name:     "enabled",
+		Type:     ssot.AttrBool,
+		Required: true,
 		Description: "Specifies whether the catalog integration is available for use for Iceberg tables. " +
 			"`true` allows users to create new Iceberg tables that reference this integration. Existing Iceberg tables that reference this integration function normally. " +
 			"`false` prevents users from creating new Iceberg tables that reference this integration. Existing Iceberg tables that reference this integration cannot access the catalog in the table definition.",
@@ -280,6 +279,7 @@ var CatalogIntegrationIcebergRest = ssot.Object{
 		// DESCRIBE CATALOG INTEGRATION is shared by every catalog integration variant. The details are parsed in the SDK ext.
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("CATALOG INTEGRATION"), ssot.SdkDescribeDetails())),
 	},
+	ResourceDescription: "Resource used to manage catalog integration objects for Apache Iceberg™ tables managed in a remote catalog that complies with the open source Apache Iceberg™ REST OpenAPI specification. For more information, check [catalog integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-rest).",
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
@@ -288,7 +288,7 @@ var CatalogIntegrationIcebergRest = ssot.Object{
 		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),
 		ssot.WithHandleExternalChanges(ssot.Omitted()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithStateUpgraders(ssot.Generated()),
 	},
 	SchemaStateUpgraders: []ssot.StateUpgraderFunc{

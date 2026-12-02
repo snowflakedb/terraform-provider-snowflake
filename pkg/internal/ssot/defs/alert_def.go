@@ -166,7 +166,7 @@ var Alert = ssot.Object{
 		ssot.WithApplySetUnset(ssot.ExtCall()),
 		ssot.WithAlterSetInSdk(ssot.ExtCall()),
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithStateUpgraders(ssot.Generated()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
 	},

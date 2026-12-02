@@ -205,7 +205,7 @@ func Test_attachCreateMappings_unsupportedBlocksStayHandwritten(t *testing.T) {
 	}}
 	dst := applyResourceAttributeRules("SchemaObjectIdentifier", src)
 	require.NotPanics(t, func() {
-		attachCreateMappings("Widget", src, dst)
+		attachCreateMappings("Widget", pairAttributes(src, dst))
 	})
 	for _, attr := range dst {
 		require.Nil(t, attr.CreateConstructorArg, attr.Name)
@@ -392,7 +392,7 @@ func Test_attachCreateMappings_explicitBlockMapping(t *testing.T) {
 		}}),
 	}}
 	dst := applyResourceAttributeRules("", src)
-	attachCreateMappings("Widget", src, dst)
+	attachCreateMappings("Widget", pairAttributes(src, dst))
 	require.Nil(t, dst[0].CreateBlock)
 	require.Nil(t, dst[0].Children[0].CreateOptionalCall)
 	require.Equal(t, &CreateOptionalCall{

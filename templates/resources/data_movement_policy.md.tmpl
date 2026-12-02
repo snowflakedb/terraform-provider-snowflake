@@ -15,6 +15,10 @@ description: |-
 
 {{ .Description | trimspace }}
 
+~> **Note** Snowflake upper-cases every part of a rule name in `enforce_rules` and `alert_rules`, even a quoted one. A rule whose database, schema, or name has lower-case letters can't be used in a data movement policy.
+
+~> **Note** `DESCRIBE DATA MOVEMENT POLICY` returns rule names without database and schema. The provider detects external changes of `enforce_rules` and `alert_rules` by comparing rule names. Import sets the rules in the database and schema of the policy, so after importing a policy that uses rules from another schema, the plan shows a change of the rule sets until the configuration lists them.
+
 {{ if .HasExample -}}
 ## Example Usage
 

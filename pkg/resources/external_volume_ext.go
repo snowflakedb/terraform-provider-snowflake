@@ -21,20 +21,11 @@ import (
 // Constructor
 // =============================================================================
 
-var (
-	externalVolumeCreateExt        = TrackingCreateWrapper(resources.ExternalVolume, CreateExternalVolume)
-	externalVolumeReadExt          = TrackingReadWrapper(resources.ExternalVolume, ReadExternalVolumeFunc(true))
-	externalVolumeUpdateExt        = TrackingUpdateWrapper(resources.ExternalVolume, UpdateExternalVolume)
-	externalVolumeDescriptionExt   = "Resource used to manage external volume objects. For more information, check [external volume documentation](https://docs.snowflake.com/en/sql-reference/commands-data-loading#external-volume)."
-	externalVolumeCustomizeDiffExt = TrackingCustomDiffWrapper(resources.ExternalVolume, customdiff.All(
-		ComputedIfAnyAttributeChanged(externalVolumeSchema, ShowOutputAttributeName, "name", "allow_writes", "comment"),
-		// storage_location is missing on purpose, because ComputedIfAnyAttributeChanged does not handle nested diffs well enough.
-		ComputedIfAnyAttributeChanged(externalVolumeSchema, DescribeOutputAttributeName, "name", "allow_writes", "comment"),
-	))
-	externalVolumeImporterExt = &schema.ResourceImporter{
-		StateContext: TrackingImportWrapper(resources.ExternalVolume, ImportExternalVolume),
-	}
-)
+var externalVolumeCustomizeDiffExt = TrackingCustomDiffWrapper(resources.ExternalVolume, customdiff.All(
+	ComputedIfAnyAttributeChanged(externalVolumeSchema, ShowOutputAttributeName, "name", "allow_writes", "comment"),
+	// storage_location is missing on purpose, because ComputedIfAnyAttributeChanged does not handle nested diffs well enough.
+	ComputedIfAnyAttributeChanged(externalVolumeSchema, DescribeOutputAttributeName, "name", "allow_writes", "comment"),
+))
 
 // =============================================================================
 // Request / mapping / Read-Update-Import helpers

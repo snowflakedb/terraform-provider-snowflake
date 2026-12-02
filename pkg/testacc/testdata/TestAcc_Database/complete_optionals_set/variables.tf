@@ -93,3 +93,11 @@ variable "quoted_identifiers_ignore_case" {
 variable "enable_console_output" {
   type = bool
 }
+
+variable "metric_level" {
+  type = string
+}
+
+variable "service_caller_token_validity_secs" {
+  type = number
+}

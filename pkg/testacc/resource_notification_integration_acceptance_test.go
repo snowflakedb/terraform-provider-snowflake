@@ -3,14 +3,20 @@
 package testacc
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"testing"
 
+	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testprofiles"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 )
 
@@ -207,15 +213,75 @@ func TestAcc_NotificationIntegration_changeNotificationProvider(t *testing.T) {
 	})
 }
 
-// TODO [SNOW-1017802]: handle after "create and describe notification integration - push google" test passes
+// Outbound Google Cloud Pub/Sub integrations can be created only on a Google Cloud account, so the test uses its profile.
 func TestAcc_NotificationIntegration_PushGoogle(t *testing.T) {
-	t.Skip("Skipping because can't be currently created. Check 'create and describe notification integration - push google' test in the SDK.")
+	id := gcpTestClient().Ids.RandomAccountObjectIdentifier()
+
+	const gcpPubsubTopicName = "projects/project-1234/topics/top2"
+	providerModel := providermodel.SnowflakeProvider().WithProfile(testprofiles.Gcp)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: gcpAccountProviderFactory,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: func(state *terraform.State) error {
+			for _, rs := range state.RootModule().Resources {
+				if rs.Type != resources.NotificationIntegration.String() {
+					continue
+				}
+				integrationId, ok := helpers.DecodeSnowflakeIDLegacy(rs.Primary.ID).(sdk.AccountObjectIdentifier)
+				if !ok {
+					return fmt.Errorf("could not decode the id of %s", resources.NotificationIntegration)
+				}
+				if _, err := atc.gcpTestEnv.client.NotificationIntegrations.ShowByID(context.Background(), integrationId); err == nil || !errors.Is(err, sdk.ErrObjectNotFound) {
+					return fmt.Errorf("notification integration %s still exists on the Google Cloud account or could not be checked: %v", integrationId.Name(), err)
+				}
+			}
+			return nil
+		},
+		Steps: []resource.TestStep{
+			{
+				Config: accconfig.FromModels(t, providerModel) + googlePushConfig(id, gcpPubsubTopicName, "", true),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("snowflake_notification_integration.test", "enabled", "true"),
+					resource.TestCheckResourceAttr("snowflake_notification_integration.test", "name", id.Name()),
+					resource.TestCheckResourceAttr("snowflake_notification_integration.test", "notification_provider", "GCP_PUBSUB"),
+					resource.TestCheckResourceAttr("snowflake_notification_integration.test", "gcp_pubsub_topic_name", gcpPubsubTopicName),
+					resource.TestCheckResourceAttr("snowflake_notification_integration.test", "direction", "OUTBOUND"),
+					resource.TestCheckResourceAttrSet("snowflake_notification_integration.test", "gcp_pubsub_service_account"),
+				),
+			},
+			// change enabled and comment, which are updated in place
+			{
+				Config: accconfig.FromModels(t, providerModel) + googlePushConfig(id, gcpPubsubTopicName, "changed comment", false),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("snowflake_notification_integration.test", "enabled", "false"),
+					resource.TestCheckResourceAttr("snowflake_notification_integration.test", "comment", "changed comment"),
+					resource.TestCheckResourceAttr("snowflake_notification_integration.test", "gcp_pubsub_topic_name", gcpPubsubTopicName),
+				),
+			},
+			// remove the comment
+			{
+				Config: accconfig.FromModels(t, providerModel) + googlePushConfig(id, gcpPubsubTopicName, "", false),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("snowflake_notification_integration.test", "enabled", "false"),
+					resource.TestCheckResourceAttr("snowflake_notification_integration.test", "comment", ""),
+				),
+			},
+			// IMPORT
+			{
+				ResourceName:      "snowflake_notification_integration.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
 }
 
-// TODO [SNOW-1017802]: handle after "create and describe notification integration - push azure" test passes
-// TODO [SNOW-1348345]: handle after it's added to the resource
+// TODO [SNOW-1348345]: handle after AZURE_EVENT_GRID is added to the resource
 func TestAcc_NotificationIntegration_PushAzure(t *testing.T) {
-	t.Skip("Skipping because can't be currently created. Check 'create and describe notification integration - push azure' test in the SDK.")
+	t.Skip("Skipping because the resource does not support the AZURE_EVENT_GRID provider. The SDK integration tests cover it on the Azure account.")
 }
 
 // proves issue https://github.com/Snowflake-Labs/terraform-provider-snowflake/issues/2501
@@ -306,6 +372,23 @@ resource "snowflake_notification_integration" "test" {
   direction                       = "INBOUND"
 }
 `, id.Name(), gcpPubsubSubscriptionName)
+}
+
+func googlePushConfig(id sdk.AccountObjectIdentifier, gcpPubsubTopicName string, comment string, enabled bool) string {
+	commentLine := ""
+	if comment != "" {
+		commentLine = fmt.Sprintf("comment = %q", comment)
+	}
+	return fmt.Sprintf(`
+resource "snowflake_notification_integration" "test" {
+  name                            = "%[1]s"
+  notification_provider           = "GCP_PUBSUB"
+  gcp_pubsub_topic_name           = "%[2]s"
+  direction                       = "OUTBOUND"
+  enabled                         = %[3]t
+  %[4]s
+}
+`, id.Name(), gcpPubsubTopicName, enabled, commentLine)
 }
 
 func googleAutoConfigWithoutDirection(id sdk.AccountObjectIdentifier, gcpPubsubSubscriptionName string) string {

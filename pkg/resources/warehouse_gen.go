@@ -22,13 +22,13 @@ import (
 func Warehouse() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      warehouseSchema,
-		Description: warehouseDescriptionExt,
+		Description: "Resource used to manage warehouses. For more information, check [warehouse documentation](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse).",
 
-		CreateContext: warehouseCreateExt,
-		ReadContext:   warehouseReadExt,
-		UpdateContext: warehouseUpdateExt,
+		CreateContext: TrackingCreateWrapper(resources.Warehouse, CreateWarehouse),
+		ReadContext:   TrackingReadWrapper(resources.Warehouse, ReadWarehouseFunc(true)),
+		UpdateContext: TrackingUpdateWrapper(resources.Warehouse, UpdateWarehouse),
 		DeleteContext: TrackingDeleteWrapper(resources.Warehouse, DeleteWarehouse),
-		Importer:      warehouseImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.Warehouse, ImportWarehouse)},
 
 		CustomizeDiff: warehouseCustomizeDiff,
 		Timeouts:      defaultTimeouts,

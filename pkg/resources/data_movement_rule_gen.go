@@ -9,6 +9,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
@@ -21,13 +22,13 @@ import (
 func DataMovementRule() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      dataMovementRuleSchema,
-		Description: dataMovementRuleDescriptionExt,
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage data movement rules. For more information, check [data movement rule documentation](https://docs.snowflake.com/en/sql-reference/sql/create-data-movement-rule).",
 
-		CreateContext: dataMovementRuleCreateExt,
-		ReadContext:   dataMovementRuleReadExt,
-		UpdateContext: dataMovementRuleUpdateExt,
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.DataMovementRuleResource), TrackingCreateWrapper(resources.DataMovementRule, CreateDataMovementRule)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.DataMovementRuleResource), TrackingReadWrapper(resources.DataMovementRule, ReadDataMovementRuleFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.DataMovementRuleResource), TrackingUpdateWrapper(resources.DataMovementRule, UpdateDataMovementRule)),
 		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.DataMovementRuleResource), TrackingDeleteWrapper(resources.DataMovementRule, DeleteDataMovementRule)),
-		Importer:      dataMovementRuleImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.DataMovementRule, ImportDataMovementRule)},
 
 		CustomizeDiff: dataMovementRuleCustomizeDiff,
 		Timeouts:      defaultTimeouts,

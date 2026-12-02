@@ -7,24 +7,9 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-)
-
-// =============================================================================
-// Constructor
-// =============================================================================
-
-var (
-	authenticationPolicyCreateExt      = TrackingCreateWrapper(resources.AuthenticationPolicy, CreateAuthenticationPolicy)
-	authenticationPolicyReadExt        = TrackingReadWrapper(resources.AuthenticationPolicy, ReadAuthenticationPolicyFunc(true))
-	authenticationPolicyUpdateExt      = TrackingUpdateWrapper(resources.AuthenticationPolicy, UpdateAuthenticationPolicy)
-	authenticationPolicyDescriptionExt = "Resource used to manage authentication policy objects. For more information, check [authentication policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-authentication-policy)."
-	authenticationPolicyImporterExt    = &schema.ResourceImporter{
-		StateContext: TrackingImportWrapper(resources.AuthenticationPolicy, ImportAuthenticationPolicy),
-	}
 )
 
 // =============================================================================

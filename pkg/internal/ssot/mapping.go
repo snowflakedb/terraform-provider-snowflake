@@ -452,69 +452,68 @@ func CollectionMapperName(stem string, attr Attribute) string {
 	return "to" + stem + genhelpers.SnakeCaseToCamel(attr.Name)
 }
 
-// DeducedCreateCall is the create helper omission produces.
+// DeducedCreateCall is the create helper omission produces, picked by Classify.
 // A required or read-only attribute has none: a required field is a constructor argument.
-// An optional bool that is not NativeBool uses the boolean-string helper. An optional int whose Min is set and at most 0
-// uses the int-default helper. An enum uses sdk.To plus Enum.Name. A list or set uses CollectionMapperName.
+// An enum uses sdk.To plus Enum.Name. A list or set uses CollectionMapperName.
 func (a Attribute) DeducedCreateCall(stem string) (CreateCall, bool) {
 	if a.Required || a.Readonly {
 		return CreateCall{}, false
 	}
-	switch {
-	case a.Type == AttrBool && a.NativeBool:
+	switch classified := a.Classify(); {
+	case classified.Storage == AttrBool:
 		return BoolAttributeCreateBuilder.CreateCall(stem, a), true
-	case a.Type == AttrBool && !a.NativeBool:
+	case classified.IsBoolString():
 		return BooleanStringAttributeCreateBuilder.CreateCall(stem, a), true
-	case a.Type == AttrInt && a.Min != nil && *a.Min <= 0:
+	case classified.Storage == AttrInt && classified.IntDefault:
 		return IntAttributeWithSpecialDefaultCreateBuilder.CreateCall(stem, a), true
-	case a.Type == AttrInt:
+	case classified.Storage == AttrInt:
 		return IntAttributeCreateBuilder.CreateCall(stem, a), true
 	case a.Type == AttrString:
 		return StringAttributeCreateBuilder.CreateCall(stem, a), true
-	case a.Type == AttrEnum && a.Enum != nil && a.Enum.Name != "":
+	case classified.SdkKind == "enum" && a.Enum != nil && a.Enum.Name != "":
 		return fieldMapperCall("attributeMappedValueCreateBuilder", a, "sdk.To"+a.Enum.Name), true
-	case a.Type == AttrIdentifier && a.IdentifierType == "AccountObjectIdentifier":
+	case classified.SdkKind == "identifier" && a.IdentifierType == "AccountObjectIdentifier":
 		return AccountObjectIdentifierAttributeCreateBuilder.CreateCall(stem, a), true
-	case a.Type == AttrList && a.Elem != nil && !a.IsObjectList():
+	case classified.Storage == AttrList && classified.Elem != "":
 		return ListValueCreate(CollectionMapperName(stem, a)).CreateCall(stem, a), true
-	case a.Type == AttrSet:
+	case classified.Storage == AttrSet:
 		return fieldMapperCall("setMappedValueCreateBuilder", a, CollectionMapperName(stem, a)), true
 	default:
 		return CreateCall{}, false
 	}
 }
 
-// DeducedUpdateCall is the update helper omission produces.
+// DeducedUpdateCall is the update helper omission produces, picked by Classify.
 // setOnly is true when the attribute is in the SET block and not in the UNSET block.
 // An enum uses sdk.To plus Enum.Name. A list of enums or account object identifiers uses CollectionMapperName.
 func (a Attribute) DeducedUpdateCall(stem string, setOnly bool) (UpdateCall, bool) {
 	if !a.CanUpdate() {
 		return UpdateCall{}, false
 	}
-	switch {
-	case a.Type == AttrInt && (a.Required || setOnly):
+	switch classified := a.Classify(); {
+	case classified.Storage == AttrInt && (a.Required || setOnly):
 		return IntAttributeUpdateSetOnlyBuilder.UpdateCall(stem, a), true
-	case a.Type == AttrInt && a.Min != nil && *a.Min <= 0:
+	case classified.Storage == AttrInt && classified.IntDefault:
 		return IntAttributeWithSpecialDefaultUpdateBuilder.UpdateCall(stem, a), true
-	case a.Type == AttrInt:
+	case classified.Storage == AttrInt:
 		return IntAttributeUpdateBuilder.UpdateCall(stem, a), true
-	case a.Type == AttrBool && a.NativeBool:
+	case classified.Storage == AttrBool:
 		return BooleanAttributeUpdateSetOnlyBuilder.UpdateCall(stem, a), true
-	case a.Type == AttrBool && !a.NativeBool && setOnly:
+	case classified.IsBoolString() && setOnly:
 		return BooleanStringAttributeUpdateSetOnly.UpdateCall(stem, a), true
-	case a.Type == AttrBool && !a.NativeBool:
+	case classified.IsBoolString():
 		return BooleanStringAttributeUpdateBuilder.UpdateCall(stem, a), true
 	case a.Type == AttrString && setOnly:
 		return StringAttributeUpdateSetOnlyNotEmpty(a.SetSql.Field).UpdateCall(stem, a), true
 	case a.Type == AttrString:
 		return StringAttributeUpdateBuilder.UpdateCall(stem, a), true
-	case a.Type == AttrEnum && a.Enum != nil && a.Enum.Name != "" && !setOnly:
+	case classified.SdkKind == "enum" && a.Enum != nil && a.Enum.Name != "" && !setOnly:
 		return AttributeMappedValueUpdate("sdk.To"+a.Enum.Name).UpdateCall(stem, a), true
-	case a.Type == AttrIdentifier && a.IdentifierType == "AccountObjectIdentifier" && !setOnly:
+	case classified.SdkKind == "identifier" && a.IdentifierType == "AccountObjectIdentifier" && !setOnly:
 		return AccountObjectIdentifierAttributeUpdate.UpdateCall(stem, a), true
-	case a.Type == AttrList && setOnly && a.isMappedCollection():
+	case classified.Storage == AttrList && setOnly && a.isMappedCollection():
 		return ListValueUpdateSetOnly(CollectionMapperName(stem, a)).UpdateCall(stem, a), true
-	case a.Type == AttrList && a.isMappedCollection():
+	case classified.Storage == AttrList && a.isMappedCollection():
 		return ListValueUpdate(CollectionMapperName(stem, a)).UpdateCall(stem, a), true
 	default:
 		return UpdateCall{}, false

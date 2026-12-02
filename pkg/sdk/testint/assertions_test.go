@@ -20,3 +20,8 @@ func assertThatObjectAzure(t *testing.T, objectAssert assert.InPlaceAssertionVer
 	t.Helper()
 	assert.AssertThatObject(t, objectAssert, azureTestClientHelper())
 }
+
+func assertThatObjectGcp(t *testing.T, objectAssert assert.InPlaceAssertionVerifier) {
+	t.Helper()
+	assert.AssertThatObject(t, objectAssert, gcpTestClientHelper())
+}

@@ -160,9 +160,9 @@ func ImportExternalS3CompatStage(ctx context.Context, d *schema.ResourceData, me
 		return nil, err
 	}
 
-	setDefaults := providerCtx.Experiments.IsEnabled(experimentalfeatures.ImportBooleanDefault)
+	importPermissiveMode := providerCtx.Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
 
-	if err := importStageCommonFields(d, details, setDefaults); err != nil {
+	if err := importStageCommonFields(d, details, importPermissiveMode); err != nil {
 		return nil, err
 	}
 

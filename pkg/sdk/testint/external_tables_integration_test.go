@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testdatatypes"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -327,6 +328,28 @@ func TestInt_ExternalTables(t *testing.T) {
 		require.NoError(t, err)
 		assert.Len(t, et, 1)
 		assert.Equal(t, externalTableID, et[0].ID())
+	})
+
+	t.Run("Show: stage on non-existing bucket with null region", func(t *testing.T) {
+		nonExistingBucketURL := fmt.Sprintf("s3://%s/", random.AlphaLowerN(40))
+		stageOnNonExistingBucket, stageOnNonExistingBucketCleanup := testClientHelper().Stage.CreateStageOnS3WithRequest(t,
+			sdk.NewCreateOnS3StageRequest(testClientHelper().Ids.RandomSchemaObjectIdentifier(), *sdk.NewExternalS3StageParamsRequest(nonExistingBucketURL)),
+		)
+		t.Cleanup(stageOnNonExistingBucketCleanup)
+
+		externalTableID := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+		err := client.ExternalTables.Create(ctx, sdk.NewCreateExternalTableRequest(externalTableID, stageOnNonExistingBucket.Location()).
+			WithFileFormat(*sdk.NewExternalTableFileFormatRequest().WithFileFormatType(sdk.ExternalTableFileFormatTypeJson)).
+			WithRefreshOnCreate(false).
+			WithAutoRefresh(false),
+		)
+		require.NoError(t, err)
+		t.Cleanup(testClientHelper().ExternalTable.DropFunc(t, externalTableID))
+
+		externalTable, err := client.ExternalTables.ShowByID(ctx, externalTableID)
+		require.NoError(t, err)
+		assert.Equal(t, externalTableID, externalTable.ID())
+		assert.Empty(t, externalTable.Region)
 	})
 
 	t.Run("Describe: columns", func(t *testing.T) {

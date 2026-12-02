@@ -2,9 +2,8 @@ package gen
 
 import (
 	"fmt"
-	"strings"
 
-	ssotdefs "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
@@ -16,9 +15,6 @@ import (
 // Field types come from the ssot attribute. Parameter fields come from the parameter catalog when the object generates them.
 func ModelFromSsotObject(obj ssot.Object) ResourceConfigBuilderModel {
 	g := ssot.ObjectGenerators(obj.Generators...)
-	if !g.Model.Enabled {
-		panic(fmt.Sprintf("object %q is not enabled for model generation", obj.Name))
-	}
 	attrs := identityModelAttributes(obj)
 	attrs = append(attrs, collections.Map(obj.ResourceAttributes(), func(attr ssot.Attribute) ResourceConfigBuilderAttributeModel {
 		field := modelAttributeFromField(ssot.ClassifyAttribute(obj, attr), g.Model.RequestTypeOverrides[attr.Name])
@@ -30,7 +26,7 @@ func ModelFromSsotObject(obj ssot.Object) ResourceConfigBuilderModel {
 		}
 		return field
 	})...)
-	attrs = append(attrs, collections.Map(parameterDefsForObject(obj), func(parameter ssot.ParameterDef) ResourceConfigBuilderAttributeModel {
+	attrs = append(attrs, collections.Map(defs.ParameterAttributes(obj), func(parameter ssot.ParameterDef) ResourceConfigBuilderAttributeModel {
 		return modelAttributeFromField(ssot.ClassifyParameter(parameter.FieldName(), parameter.Kind), "")
 	})...)
 	return ResourceConfigBuilderModel{
@@ -54,18 +50,6 @@ func identityModelAttributes(obj ssot.Object) []ResourceConfigBuilderAttributeMo
 	return collections.Map(ssot.IdentityFields(obj), func(field ssot.ClassifiedField) ResourceConfigBuilderAttributeModel {
 		return modelAttributeFromField(field, "")
 	})
-}
-
-func parameterDefsForObject(obj ssot.Object) []ssot.ParameterDef {
-	if !ssot.DefaultResourceExtHooks(obj.ResourceHooks...).ParametersAttributesSchema.Generate {
-		return nil
-	}
-	level := ssot.ParameterLevel(strings.ToUpper(genhelpers.ToSnakeCase(obj.Name)))
-	parameters := ssot.FilterResourceParameters(ssotdefs.ParameterDefsForLevel(level), obj.ResourceParameters)
-	if len(parameters) == 0 {
-		panic(fmt.Sprintf("object %q: parameter attributes are generated but level %q has no parameters", obj.Name, level))
-	}
-	return parameters
 }
 
 // modelAttributeFromField builds one model attribute from a classified field. requestTypeOverride

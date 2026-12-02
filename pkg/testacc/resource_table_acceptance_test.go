@@ -15,6 +15,7 @@ import (
 	tfjson "github.com/hashicorp/terraform-json"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/invokeactionassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/objectassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceparametersassert"
@@ -1089,7 +1090,6 @@ func TestAcc_TableIdentity(t *testing.T) {
 			HasSchemaString(TestSchemaName).
 			HasNoChangeTracking().
 			HasCommentString("Terraform acceptance test").
-			HasPrimaryKeyEmpty().
 			HasColumns(columns...)
 	}
 
@@ -2934,6 +2934,446 @@ func TestAcc_Table_MaxDataExtensionTimeAndDefaultDdlCollation(t *testing.T) {
 					resourceparametersassert.TableResourceParameters(t, ref).
 						HasMaxDataExtensionTimeInDaysLevel(sdk.ParameterTypeDatabase).
 						HasDefaultDdlCollationLevel(sdk.ParameterTypeSnowflakeDefault),
+				),
+			},
+		},
+	})
+}
+
+var tableConstraintColumns = []sdk.TableColumnSignature{
+	{Name: "ID", Type: testdatatypes.DataTypeNumber},
+	{Name: "CODE", Type: testdatatypes.DataTypeVarchar},
+	{Name: "REF_ID", Type: testdatatypes.DataTypeNumber},
+}
+
+// tableConstraintModel is a table with tableConstraintColumns. Snowflake makes the columns of a primary key NOT NULL,
+// so ID and CODE, which the tests use in primary keys, are set to not_null.
+func tableConstraintModel(id sdk.SchemaObjectIdentifier) *model.TableModel {
+	column := func(c sdk.TableColumnSignature, notNull bool) tfconfig.Variable {
+		return tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+			"name":     tfconfig.StringVariable(c.Name),
+			"type":     tfconfig.StringVariable(c.Type.ToSql()),
+			"not_null": tfconfig.BoolVariable(notNull),
+		})
+	}
+	return model.TableWithId("test", id, tableConstraintColumns).WithColumnValue(tfconfig.ListVariable(
+		column(tableConstraintColumns[0], true),
+		column(tableConstraintColumns[1], true),
+		column(tableConstraintColumns[2], false),
+	))
+}
+
+func TestAcc_Table_OutOfLineConstraints(t *testing.T) {
+	referencedTable, referencedTableCleanup := testClient().Table.CreateWithRequest(t, sdk.NewCreateTableRequest(
+		testClient().Ids.RandomSchemaObjectIdentifier(),
+		*sdk.NewCreateTableColumnsAndConstraintsRequest().
+			WithColumns([]sdk.TableColumnRequest{*sdk.NewTableColumnRequest("REF_ID", testdatatypes.DataTypeNumber)}).
+			WithOutOfLineConstraint([]sdk.TableOutOfLineConstraintRequest{
+				*sdk.NewTableOutOfLineConstraintRequest().WithUniquePK(*sdk.NewTableOutOfLineUniquePKRequest().WithPrimaryKey(true).WithColumns([]sdk.Column{{Value: "REF_ID"}})),
+			}),
+	))
+	t.Cleanup(referencedTableCleanup)
+	referencedId := referencedTable.ID()
+
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+
+	complete := tableConstraintModel(id).
+		WithPrimaryKeyConstraintConfig(model.TableConstraintConfig{Name: "pk_Id", Columns: []string{"ID"}, Rely: new(true), Comment: "primary key comment"}).
+		WithUniqueConstraintConfigs(model.TableConstraintConfig{Columns: []string{"CODE"}}).
+		WithForeignKeyConstraintConfigs(model.TableConstraintConfig{Name: "fk_Ref", Columns: []string{"REF_ID"}, ReferencedTable: &referencedId, RefColumns: []string{"REF_ID"}})
+	// Only the name of the primary key changes, so it is renamed. The unique key changes its columns, a unique key is
+	// added, and the foreign key is removed.
+	changed := tableConstraintModel(id).
+		WithPrimaryKeyConstraintConfig(model.TableConstraintConfig{Name: "pk_Renamed", Columns: []string{"ID"}, Rely: new(true), Comment: "primary key comment"}).
+		WithUniqueConstraintConfigs(
+			model.TableConstraintConfig{Columns: []string{"CODE", "REF_ID"}},
+			model.TableConstraintConfig{Name: "uq_Ref", Columns: []string{"REF_ID"}},
+		)
+	// Only the rely and the comment of the primary key change, so it is altered, and not dropped and added again.
+	relyAndCommentChanged := tableConstraintModel(id).
+		WithPrimaryKeyConstraintConfig(model.TableConstraintConfig{Name: "pk_Renamed", Columns: []string{"ID"}, Rely: new(false), Comment: "another comment"}).
+		WithUniqueConstraintConfigs(
+			model.TableConstraintConfig{Columns: []string{"CODE", "REF_ID"}},
+			model.TableConstraintConfig{Name: "uq_Ref", Columns: []string{"REF_ID"}},
+		)
+	withoutConstraints := tableConstraintModel(id)
+	ref := complete.ResourceReference()
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Table),
+		Steps: []resource.TestStep{
+			{
+				Config: accconfig.FromModels(t, complete),
+				Check: assertThat(t,
+					resourceassert.TableResource(t, ref).
+						HasPrimaryKeyConstraint(resourceassert.ExpectedTableConstraint{Name: "pk_Id", Columns: []string{"ID"}, Rely: r.BooleanTrue, Comment: "primary key comment"}).
+						HasUniqueConstraints(resourceassert.ExpectedTableConstraint{Columns: []string{"CODE"}}).
+						HasForeignKeyConstraints(resourceassert.ExpectedTableConstraint{Name: "fk_Ref", Columns: []string{"REF_ID"}, ReferencedTable: &referencedId, ReferencedColumns: []string{"REF_ID"}}),
+					invokeactionassert.TableHasConstraints(t, id, []sdk.TableConstraint{
+						{Name: "pk_Id", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"ID"}, Rely: true, Comment: new("primary key comment")},
+						{Kind: sdk.ColumnConstraintTypeUnique, Columns: []string{"CODE"}},
+						{
+							Name:              "fk_Ref",
+							Kind:              sdk.ColumnConstraintTypeForeignKey,
+							Columns:           []string{"REF_ID"},
+							ReferencedTable:   referencedId,
+							ReferencedColumns: []string{"REF_ID"},
+							DeleteRule:        "NO ACTION",
+							UpdateRule:        "NO ACTION",
+						},
+					}),
+				),
+			},
+			{
+				Config: accconfig.FromModels(t, changed),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.TableResource(t, ref).
+						HasPrimaryKeyConstraint(resourceassert.ExpectedTableConstraint{Name: "pk_Renamed", Columns: []string{"ID"}, Rely: r.BooleanTrue, Comment: "primary key comment"}).
+						HasUniqueConstraints(
+							resourceassert.ExpectedTableConstraint{Columns: []string{"CODE", "REF_ID"}},
+							resourceassert.ExpectedTableConstraint{Name: "uq_Ref", Columns: []string{"REF_ID"}},
+						).
+						HasForeignKeyConstraints(),
+					invokeactionassert.TableHasConstraints(t, id, []sdk.TableConstraint{
+						{Name: "pk_Renamed", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"ID"}, Rely: true, Comment: new("primary key comment")},
+						{Kind: sdk.ColumnConstraintTypeUnique, Columns: []string{"CODE", "REF_ID"}},
+						{Name: "uq_Ref", Kind: sdk.ColumnConstraintTypeUnique, Columns: []string{"REF_ID"}},
+					}),
+				),
+			},
+			{
+				Config: accconfig.FromModels(t, relyAndCommentChanged),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.TableResource(t, ref).
+						HasPrimaryKeyConstraint(resourceassert.ExpectedTableConstraint{Name: "pk_Renamed", Columns: []string{"ID"}, Rely: r.BooleanFalse, Comment: "another comment"}),
+					invokeactionassert.TableHasConstraints(t, id, []sdk.TableConstraint{
+						{Name: "pk_Renamed", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"ID"}, Rely: false, Comment: new("another comment")},
+						{Kind: sdk.ColumnConstraintTypeUnique, Columns: []string{"CODE", "REF_ID"}},
+						{Name: "uq_Ref", Kind: sdk.ColumnConstraintTypeUnique, Columns: []string{"REF_ID"}},
+					}),
+				),
+			},
+			{
+				Config: accconfig.FromModels(t, withoutConstraints),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.TableResource(t, ref).
+						HasPrimaryKeyConstraintEmpty().
+						HasUniqueConstraints().
+						HasForeignKeyConstraints(),
+					invokeactionassert.TableHasConstraints(t, id, nil),
+				),
+			},
+		},
+	})
+}
+
+func TestAcc_Table_OutOfLineConstraints_InvalidConfig(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+
+	invalidRely := tableConstraintModel(id).
+		WithPrimaryKeyConstraintConfig(model.TableConstraintConfig{Columns: []string{"ID"}, Rely: nil}).
+		WithUniqueConstraintValue(tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+			"columns": tfconfig.ListVariable(tfconfig.StringVariable("CODE")),
+			"rely":    tfconfig.StringVariable("invalid"),
+		})))
+	noReferencedColumns := tableConstraintModel(id).
+		WithForeignKeyConstraintValue(tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+			"columns":    tfconfig.ListVariable(tfconfig.StringVariable("REF_ID")),
+			"table_name": tfconfig.StringVariable(id.FullyQualifiedName()),
+		})))
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:      accconfig.FromModels(t, invalidRely),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`(?s)unique_constraint.*rely|invalid`),
+			},
+			{
+				Config:      accconfig.FromModels(t, noReferencedColumns),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`ref_columns.*is required`),
+			},
+		},
+	})
+}
+
+func TestAcc_Table_OutOfLineConstraints_ExternalChangesAndImport(t *testing.T) {
+	referencedTable, referencedTableCleanup := testClient().Table.CreateWithRequest(t, sdk.NewCreateTableRequest(
+		testClient().Ids.RandomSchemaObjectIdentifier(),
+		*sdk.NewCreateTableColumnsAndConstraintsRequest().
+			WithColumns([]sdk.TableColumnRequest{*sdk.NewTableColumnRequest("REF_ID", testdatatypes.DataTypeNumber)}).
+			WithOutOfLineConstraint([]sdk.TableOutOfLineConstraintRequest{
+				*sdk.NewTableOutOfLineConstraintRequest().WithUniquePK(*sdk.NewTableOutOfLineUniquePKRequest().WithPrimaryKey(true).WithColumns([]sdk.Column{{Value: "REF_ID"}})),
+			}),
+	))
+	t.Cleanup(referencedTableCleanup)
+	referencedId := referencedTable.ID()
+
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	tableModel := tableConstraintModel(id).
+		WithPrimaryKeyConstraintConfig(model.TableConstraintConfig{Name: "pk_Id", Columns: []string{"ID"}}).
+		WithUniqueConstraintConfigs(model.TableConstraintConfig{Columns: []string{"CODE"}}).
+		WithForeignKeyConstraintConfigs(model.TableConstraintConfig{Columns: []string{"REF_ID"}, ReferencedTable: &referencedId, RefColumns: []string{"REF_ID"}})
+	ref := tableModel.ResourceReference()
+
+	expectedConstraints := []sdk.TableConstraint{
+		{Name: "pk_Id", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"ID"}},
+		{Kind: sdk.ColumnConstraintTypeUnique, Columns: []string{"CODE"}},
+		{
+			Kind:              sdk.ColumnConstraintTypeForeignKey,
+			Columns:           []string{"REF_ID"},
+			ReferencedTable:   referencedId,
+			ReferencedColumns: []string{"REF_ID"},
+			DeleteRule:        "NO ACTION",
+			UpdateRule:        "NO ACTION",
+		},
+	}
+
+	alterConstraint := func(action *sdk.TableConstraintActionRequest) {
+		testClient().Table.AlterWithRequest(t, sdk.NewAlterTableRequest(id).WithConstraintAction(*action))
+	}
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Table),
+		Steps: []resource.TestStep{
+			{
+				Config: accconfig.FromModels(t, tableModel),
+				Check: assertThat(t,
+					resourceassert.TableResource(t, ref).
+						HasPrimaryKeyConstraint(resourceassert.ExpectedTableConstraint{Name: "pk_Id", Columns: []string{"ID"}}).
+						HasUniqueConstraints(resourceassert.ExpectedTableConstraint{Columns: []string{"CODE"}}).
+						HasForeignKeyConstraints(resourceassert.ExpectedTableConstraint{Columns: []string{"REF_ID"}, ReferencedTable: &referencedId, ReferencedColumns: []string{"REF_ID"}}),
+					invokeactionassert.TableHasConstraints(t, id, expectedConstraints),
+				),
+			},
+			// External changes: the unique key is dropped, the primary key relies, and another unique key is added
+			{
+				PreConfig: func() {
+					alterConstraint(sdk.NewTableConstraintActionRequest().WithDrop(*sdk.NewTableConstraintDropActionRequest().WithUnique(true).WithColumns([]sdk.Column{{Value: "CODE"}})))
+					alterConstraint(sdk.NewTableConstraintActionRequest().WithAlter(*sdk.NewTableConstraintAlterActionRequest().WithConstraintName("pk_Id").WithRely(true)))
+					alterConstraint(sdk.NewTableConstraintActionRequest().WithAdd(*sdk.NewTableOutOfLineConstraintRequest().WithUniquePK(*sdk.NewTableOutOfLineUniquePKRequest().
+						WithName("uq_External").
+						WithUnique(true).
+						WithColumns([]sdk.Column{{Value: "REF_ID"}}))))
+				},
+				Config: accconfig.FromModels(t, tableModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+						planchecks.ExpectChange(ref, "primary_key_constraint.0.rely", tfjson.ActionUpdate, sdk.String(r.BooleanTrue), sdk.String(r.BooleanDefault)),
+						planchecks.ExpectChange(ref, "unique_constraint.0.name", tfjson.ActionUpdate, sdk.String("uq_External"), nil),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.TableResource(t, ref).
+						HasPrimaryKeyConstraint(resourceassert.ExpectedTableConstraint{Name: "pk_Id", Columns: []string{"ID"}}).
+						HasUniqueConstraints(resourceassert.ExpectedTableConstraint{Columns: []string{"CODE"}}),
+					invokeactionassert.TableHasConstraints(t, id, expectedConstraints),
+				),
+			},
+			// Import reads all kinds
+			{
+				ResourceName: ref,
+				ImportState:  true,
+				ImportStateCheck: assertThatImport(t,
+					resourceassert.ImportedTableResource(t, helpers.EncodeResourceIdentifier(id)).
+						HasPrimaryKeyConstraint(resourceassert.ExpectedTableConstraint{Name: "pk_Id", Columns: []string{"ID"}}).
+						HasUniqueConstraints(resourceassert.ExpectedTableConstraint{Columns: []string{"CODE"}}).
+						HasForeignKeyConstraints(resourceassert.ExpectedTableConstraint{Columns: []string{"REF_ID"}, ReferencedTable: &referencedId, ReferencedColumns: []string{"REF_ID"}}),
+				),
+			},
+		},
+	})
+}
+
+// TestAcc_Table_migrateFromV2_23_0_existingConstraints upgrades a table whose constraints are not in its configuration,
+// for example because snowflake_table_constraint manages them. The upgrade plans no changes and keeps the constraints,
+// and a block of one kind leaves the constraints of the other kinds alone.
+func TestAcc_Table_migrateFromV2_23_0_existingConstraints(t *testing.T) {
+	referencedTable, referencedTableCleanup := testClient().Table.CreateWithRequest(t, sdk.NewCreateTableRequest(
+		testClient().Ids.RandomSchemaObjectIdentifier(),
+		*sdk.NewCreateTableColumnsAndConstraintsRequest().
+			WithColumns([]sdk.TableColumnRequest{*sdk.NewTableColumnRequest("REF_ID", testdatatypes.DataTypeNumber)}).
+			WithOutOfLineConstraint([]sdk.TableOutOfLineConstraintRequest{
+				*sdk.NewTableOutOfLineConstraintRequest().WithUniquePK(*sdk.NewTableOutOfLineUniquePKRequest().WithPrimaryKey(true).WithColumns([]sdk.Column{{Value: "REF_ID"}})),
+			}),
+	))
+	t.Cleanup(referencedTableCleanup)
+	referencedId := referencedTable.ID()
+
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	providerModel := providermodel.SnowflakeProvider().WithPreviewFeaturesEnabled(string(previewfeatures.TableResource))
+	tableModel := model.TableWithId("test", id, tableConstraintColumns)
+	tableModelWithPrimaryKey := tableConstraintModel(id).
+		WithPrimaryKeyConstraintConfig(model.TableConstraintConfig{Name: "pk_Id", Columns: []string{"ID"}})
+	ref := tableModel.ResourceReference()
+
+	uniqueKey := sdk.TableConstraint{Name: "uq_Code", Kind: sdk.ColumnConstraintTypeUnique, Columns: []string{"CODE"}}
+	foreignKey := sdk.TableConstraint{
+		Name:              "fk_Ref",
+		Kind:              sdk.ColumnConstraintTypeForeignKey,
+		Columns:           []string{"REF_ID"},
+		ReferencedTable:   referencedId,
+		ReferencedColumns: []string{"REF_ID"},
+		DeleteRule:        sdk.ForeignKeyActionNoAction,
+		UpdateRule:        sdk.ForeignKeyActionNoAction,
+	}
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Table),
+		Steps: []resource.TestStep{
+			{
+				ExternalProviders: ExternalProviderWithExactVersion("2.23.0"),
+				Config:            accconfig.FromModels(t, providerModel, tableModel),
+			},
+			// The constraints are added outside of the configuration, and the upgrade plans no changes.
+			{
+				PreConfig: func() {
+					for _, constraint := range []sdk.TableOutOfLineConstraintRequest{
+						*sdk.NewTableOutOfLineConstraintRequest().WithUniquePK(*sdk.NewTableOutOfLineUniquePKRequest().
+							WithUnique(true).WithName("uq_Code").WithColumns([]sdk.Column{{Value: "CODE"}})),
+						*sdk.NewTableOutOfLineConstraintRequest().WithFK(*sdk.NewTableOutOfLineFKRequest(referencedId).
+							WithName("fk_Ref").WithColumns([]sdk.Column{{Value: "REF_ID"}}).WithRefColumns([]sdk.Column{{Value: "REF_ID"}})),
+					} {
+						testClient().Table.AlterWithRequest(t, sdk.NewAlterTableRequest(id).WithConstraintAction(*sdk.NewTableConstraintActionRequest().WithAdd(constraint)))
+					}
+				},
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, providerModel, tableModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.TableResource(t, ref).
+						HasPrimaryKeyConstraintEmpty().
+						HasUniqueConstraints().
+						HasForeignKeyConstraints(),
+					invokeactionassert.TableHasConstraints(t, id, []sdk.TableConstraint{uniqueKey, foreignKey}),
+				),
+			},
+			// A primary key block is added. The unique and foreign keys stay, because the configuration has no blocks of them.
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, providerModel, tableModelWithPrimaryKey),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.TableResource(t, ref).
+						HasPrimaryKeyConstraint(resourceassert.ExpectedTableConstraint{Name: "pk_Id", Columns: []string{"ID"}}).
+						HasUniqueConstraints().
+						HasForeignKeyConstraints(),
+					invokeactionassert.TableHasConstraints(t, id, []sdk.TableConstraint{
+						{Name: "pk_Id", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"ID"}},
+						uniqueKey,
+						foreignKey,
+					}),
+				),
+			},
+		},
+	})
+}
+
+func TestAcc_Table_migrateFromV2_23_0_primaryKey(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+
+	providerModel := providermodel.SnowflakeProvider().WithPreviewFeaturesEnabled(string(previewfeatures.TableResource))
+	// primary_key is removed from the schema, so the v2.23.0 configuration cannot use the model builder.
+	tableConfigV2_23_0 := accconfig.FromModels(t, providerModel) + fmt.Sprintf(`
+resource "snowflake_table" "test" {
+  database = "%[1]s"
+  schema   = "%[2]s"
+  name     = "%[3]s"
+
+  column {
+    name     = "ID"
+    type     = "NUMBER(38,0)"
+    nullable = false
+  }
+
+  primary_key {
+    name = "pk_Id"
+    keys = ["ID"]
+  }
+}
+`, id.DatabaseName(), id.SchemaName(), id.Name())
+	tableModel := model.TableWithId("test", id, nil).
+		WithColumnConfigs(model.TableColumnConfig{Name: "ID", Type: testdatatypes.DataTypeNumber_38_0, NotNull: new(true)}).
+		WithPrimaryKeyConstraintConfig(model.TableConstraintConfig{Name: "pk_Id", Columns: []string{"ID"}})
+	ref := tableModel.ResourceReference()
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Table),
+		Steps: []resource.TestStep{
+			// primary_key is not sent with CREATE TABLE, so the table has no primary key.
+			{
+				ExternalProviders: ExternalProviderWithExactVersion("2.23.0"),
+				Config:            tableConfigV2_23_0,
+				Check: assertThat(t,
+					assert.Check(resource.TestCheckResourceAttr(ref, "primary_key.0.name", "pk_Id")),
+					invokeactionassert.TableHasConstraints(t, id, nil),
+				),
+			},
+			// The upgraded primary_key_constraint is read back and found missing, so the apply adds it in place.
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, providerModel, tableModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: assertThat(t,
+					assert.Check(resource.TestCheckNoResourceAttr(ref, "primary_key.#")),
+					resourceassert.TableResource(t, ref).
+						HasPrimaryKeyConstraint(resourceassert.ExpectedTableConstraint{Name: "pk_Id", Columns: []string{"ID"}}),
+					invokeactionassert.TableHasConstraints(t, id, []sdk.TableConstraint{
+						{Name: "pk_Id", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"ID"}},
+					}),
 				),
 			},
 		},

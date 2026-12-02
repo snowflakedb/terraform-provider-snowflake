@@ -9,6 +9,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
@@ -22,13 +23,13 @@ import (
 func BackupPolicy() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      backupPolicySchema,
-		Description: backupPolicyDescriptionExt,
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage backup policies. For more information, check [backup policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-backup-policy).",
 
-		CreateContext: backupPolicyCreateExt,
-		ReadContext:   backupPolicyReadExt,
-		UpdateContext: backupPolicyUpdateExt,
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.BackupPolicyResource), TrackingCreateWrapper(resources.BackupPolicy, CreateBackupPolicy)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.BackupPolicyResource), TrackingReadWrapper(resources.BackupPolicy, ReadBackupPolicyFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.BackupPolicyResource), TrackingUpdateWrapper(resources.BackupPolicy, UpdateBackupPolicy)),
 		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.BackupPolicyResource), TrackingDeleteWrapper(resources.BackupPolicy, DeleteBackupPolicy)),
-		Importer:      backupPolicyImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.BackupPolicy, ImportBackupPolicy)},
 
 		CustomizeDiff: backupPolicyCustomizeDiff,
 		Timeouts:      defaultTimeouts,

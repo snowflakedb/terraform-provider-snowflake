@@ -40,7 +40,7 @@ func Test_ComputePoolUpdateMappings_renderApplySetUnset(t *testing.T) {
 func Test_attachUpdateMappings_skipCreateStays(t *testing.T) {
 	src := []ssot.Attribute{{Name: "enabled", Type: ssot.AttrBool, NativeBool: true, SkipCreate: true}}
 	dst := applyResourceAttributeRules("", src)
-	attachUpdateMappings(ssot.Object{Name: "Widget"}, src, dst)
+	attachUpdateMappings(ssot.Object{Name: "Widget"}, pairAttributes(src, dst))
 	require.Equal(t, "booleanAttributeUpdateSetOnlyBuilder", dst[0].UpdateCall.Helper)
 	require.Equal(t, "set.WithEnabled", dst[0].UpdateCall.Target)
 }
@@ -48,7 +48,7 @@ func Test_attachUpdateMappings_skipCreateStays(t *testing.T) {
 func Test_attachUpdateMappings_nativeBoolIsSetOnly(t *testing.T) {
 	src := []ssot.Attribute{{Name: "change_tracking", Type: ssot.AttrBool, NativeBool: true}}
 	dst := applyResourceAttributeRules("", src)
-	attachUpdateMappings(ssot.Object{Name: "Table"}, src, dst)
+	attachUpdateMappings(ssot.Object{Name: "Table"}, pairAttributes(src, dst))
 	require.Equal(t, "booleanAttributeUpdateSetOnlyBuilder", dst[0].UpdateCall.Helper)
 	require.Equal(t, "set.WithChangeTracking", dst[0].UpdateCall.Target)
 }
@@ -65,7 +65,7 @@ func Test_attachUpdateMappings_skipsNested(t *testing.T) {
 		}}),
 	}}
 	dst := applyResourceAttributeRules("", src)
-	attachUpdateMappings(ssot.Object{Name: "AuthenticationPolicy"}, src, dst)
+	attachUpdateMappings(ssot.Object{Name: "AuthenticationPolicy"}, pairAttributes(src, dst))
 	require.Nil(t, dst[0].UpdateCall)
 	require.Nil(t, dst[0].Children[0].UpdateCall)
 }
@@ -103,7 +103,7 @@ func Test_attachUpdateMappings_routesToStatements(t *testing.T) {
 		},
 	}
 	dst := applyResourceAttributeRules("", src)
-	attachUpdateMappings(obj, src, dst)
+	attachUpdateMappings(obj, pairAttributes(src, dst))
 	// An attribute in a named group routes each block to its own statement, and the others stay in the main ones.
 	require.Equal(t, "setObjects.WithObjects, unsetObjects.WithObjects", dst[0].UpdateCall.Target)
 	require.Equal(t, "set.WithComment, unset.WithComment", dst[1].UpdateCall.Target)
@@ -152,7 +152,7 @@ func Test_attachUpdateMappings_fieldsStyleFollowsTheGroups(t *testing.T) {
 		}},
 	}
 	dst := applyResourceAttributeRules("", src)
-	attachUpdateMappings(obj, src, dst)
+	attachUpdateMappings(obj, pairAttributes(src, dst))
 	require.Equal(t, "&setIntegration.ErrorIntegration, &unset.ErrorIntegration", dst[0].UpdateCall.Target)
 	require.Equal(t, "set.WithComment, unset.WithComment", dst[1].UpdateCall.Target)
 }
@@ -171,7 +171,7 @@ func Test_attachUpdateMappings_nestedAttributeUpdatedAsOneValue(t *testing.T) {
 		}},
 	}
 	dst := applyResourceAttributeRules("", src)
-	attachUpdateMappings(obj, src, dst)
+	attachUpdateMappings(obj, pairAttributes(src, dst))
 	// The whole-value mapping is generated, and its unset goes to the request of its group.
 	require.Equal(t, "attributeMappedValueUpdate", dst[0].UpdateCall.Helper)
 	require.Equal(t, "&set.Schedule, &unsetSchedule.Schedule, toWidgetSchedule", dst[0].UpdateCall.Target)
@@ -229,7 +229,7 @@ func Test_attachUpdateMappings_deducesEnumsIdentifiersAndLists(t *testing.T) {
 		}},
 	}
 	dst := applyResourceAttributeRules("", src)
-	attachUpdateMappings(obj, src, dst)
+	attachUpdateMappings(obj, pairAttributes(src, dst))
 
 	require.Equal(t, "attributeMappedValueUpdate", dst[0].UpdateCall.Helper)
 	require.Equal(t, "&set.Size, &unset.Size, sdk.ToWidgetSize", dst[0].UpdateCall.Target)
@@ -251,21 +251,21 @@ func Test_attachUpdateMappings_updatesOnlyTheAttributesOfTheBlocks(t *testing.T)
 		Alter: ssot.AlterSpec{Clauses: []ssot.AlterClause{ssot.AlterSet(&src[0]), ssot.AlterUnset(&src[0])}},
 	}
 	dst := applyResourceAttributeRules("", src)
-	attachUpdateMappings(obj, src, dst)
+	attachUpdateMappings(obj, pairAttributes(src, dst))
 	require.NotNil(t, dst[0].UpdateCall)
 	// with_managed_access is in neither block, so the update leaves it to a hook and the model does not need a SkipUpdate.
 	require.Nil(t, dst[1].UpdateCall)
 
 	// An object without SET and UNSET blocks keeps updating every attribute that has a helper.
 	dst = applyResourceAttributeRules("", src[:1])
-	attachUpdateMappings(ssot.Object{Name: "Widget"}, src[:1], dst)
+	attachUpdateMappings(ssot.Object{Name: "Widget"}, pairAttributes(src[:1], dst))
 	require.NotNil(t, dst[0].UpdateCall)
 
 	// A mapping on an attribute that is in no block is a mistake.
 	src[1].UpdateMapping = ssot.StringAttributeUpdateBuilder
 	dst = applyResourceAttributeRules("", src)
 	require.PanicsWithValue(t, `object "Widget": attribute "with_managed_access" has an UpdateMapping, but it is in neither the SET nor the UNSET block`, func() {
-		attachUpdateMappings(obj, src, dst)
+		attachUpdateMappings(obj, pairAttributes(src, dst))
 	})
 }
 
@@ -278,13 +278,13 @@ func Test_attachUpdateMappings_failsWhenAnAttributeOfABlockHasNoHelper(t *testin
 	dst := applyResourceAttributeRules("", src)
 	// The enum has no SDK name to build the mapper from, so nothing can be deduced.
 	require.PanicsWithValue(t, `object "Widget": attribute "size" is in the SET or UNSET block, but no update helper can be deduced for it, so give it an UpdateMapping or SkipUpdate`, func() {
-		attachUpdateMappings(obj, src, dst)
+		attachUpdateMappings(obj, pairAttributes(src, dst))
 	})
 
 	// SkipUpdate says another hook updates it.
 	src[0].SkipUpdate = true
 	dst = applyResourceAttributeRules("", src)
-	attachUpdateMappings(obj, src, dst)
+	attachUpdateMappings(obj, pairAttributes(src, dst))
 	require.Nil(t, dst[0].UpdateCall)
 }
 
@@ -300,7 +300,7 @@ func Test_attachUpdateMappings_setOnlyPerType(t *testing.T) {
 	}
 	dst := applyResourceAttributeRules("", src)
 	require.Equal(t, "BooleanDefault", dst[0].DefaultExpr)
-	attachUpdateMappings(obj, src, dst)
+	attachUpdateMappings(obj, pairAttributes(src, dst))
 	require.Equal(t, "booleanStringAttributeUpdateSetOnly", dst[0].UpdateCall.Helper)
 	require.Equal(t, "&set.Enabled", dst[0].UpdateCall.Target)
 	require.Equal(t, "intAttributeUpdateSetOnlyBuilder", dst[1].UpdateCall.Helper)
@@ -314,7 +314,7 @@ func Test_attachUpdateMappings_setOnlyPerType(t *testing.T) {
 	}
 	dst = applyResourceAttributeRules("", identifier)
 	require.PanicsWithValue(t, `object "Widget": attribute "monitor" is in the SET or UNSET block, but no update helper can be deduced for it, so give it an UpdateMapping or SkipUpdate`, func() {
-		attachUpdateMappings(setOnlyObject, identifier, dst)
+		attachUpdateMappings(setOnlyObject, pairAttributes(identifier, dst))
 	})
 }
 
@@ -328,7 +328,7 @@ func Test_attachUpdateMappings_fieldNameOverrideAndSetOnlyObject(t *testing.T) {
 		Alter: ssot.AlterSpec{Clauses: []ssot.AlterClause{ssot.AlterSet(&src[0], &src[1])}},
 	}
 	dst := applyResourceAttributeRules("", src)
-	attachUpdateMappings(obj, src, dst)
+	attachUpdateMappings(obj, pairAttributes(src, dst))
 	require.Equal(t, "&set.SetBody", dst[0].UpdateCall.Target)
 	require.Equal(t, "&set.AllowWrites, true", dst[1].UpdateCall.Target)
 }
@@ -342,13 +342,13 @@ func Test_attachUpdateMappings_rejectsAnUnsetTheObjectDoesNotHave(t *testing.T) 
 	}
 	dst := applyResourceAttributeRules("", src)
 	require.PanicsWithValue(t, `object "Widget": attribute "comment" is updated with UNSET, but the ALTER spec has no UNSET block, so give it a set-only UpdateMapping or SkipUpdate`, func() {
-		attachUpdateMappings(obj, src, dst)
+		attachUpdateMappings(obj, pairAttributes(src, dst))
 	})
 
 	// SkipUpdate leaves the attribute out, so there is nothing to reject.
 	src[0].SkipUpdate = true
 	dst = applyResourceAttributeRules("", src)
-	attachUpdateMappings(obj, src, dst)
+	attachUpdateMappings(obj, pairAttributes(src, dst))
 	require.Nil(t, dst[0].UpdateCall)
 }
 
@@ -365,7 +365,7 @@ func Test_attachUpdateMappings_deducesASetOnlyString(t *testing.T) {
 		}},
 	}
 	dst := applyResourceAttributeRules("", src)
-	attachUpdateMappings(obj, src, dst)
+	attachUpdateMappings(obj, pairAttributes(src, dst))
 
 	// body is not in the UNSET block, so it is only set, and the request field is the one of its SET clause.
 	require.Equal(t, "stringAttributeUpdateSetOnlyNotEmpty", dst[0].UpdateCall.Helper)
@@ -446,4 +446,24 @@ func Test_WidgetApplySetUnset_variantUsesBaseAlter(t *testing.T) {
 `, renderTemplate(t, "generatedApplySetUnset", model))
 	require.Contains(t, renderTemplate(t, "generatedAlterRequests", model), "set *sdk.WidgetSetRequest")
 	require.Contains(t, renderTemplate(t, "alterSetInSdk", model), "sdk.NewAlterWidgetRequest(id).WithSet(*setUnset.set)")
+}
+
+func Test_placeInAlter(t *testing.T) {
+	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
+	body := ssot.Attribute{Name: "body", Type: ssot.AttrString}
+	obj := ssot.Object{Name: "Widget", Alter: ssot.AlterSpec{Clauses: []ssot.AlterClause{
+		ssot.AlterSet(ssot.AlterGroup(ssot.MainAlterGroup, &comment), ssot.AlterGroup("Body", &body)),
+		ssot.AlterUnset(&comment),
+	}}}
+
+	require.Equal(t, alterPlacement{restricted: true, inSet: true, inUnset: true}, placeInAlter(obj, "comment"))
+	bodyPlacement := placeInAlter(obj, "body")
+	require.Equal(t, alterPlacement{restricted: true, inSet: true, setGroup: "Body"}, bodyPlacement)
+	require.True(t, bodyPlacement.setOnly())
+	require.False(t, placeInAlter(obj, "name").updated())
+
+	// Without SET and UNSET blocks, the ALTER is not described, and every attribute may be updated.
+	free := placeInAlter(ssot.Object{Name: "Widget"}, "comment")
+	require.True(t, free.updated())
+	require.False(t, free.setOnly())
 }

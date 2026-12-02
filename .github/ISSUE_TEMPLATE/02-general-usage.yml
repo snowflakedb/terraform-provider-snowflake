@@ -156,9 +156,11 @@ body:
         - resource:cortex_search_service
         - resource:current_account
         - resource:current_organization_account
+        - resource:data_movement_policy
         - resource:data_movement_rule
         - resource:database
         - resource:database_role
+        - resource:dcm_project
         - resource:dynamic_table
         - resource:email_notification_integration
         - resource:execute
@@ -306,11 +308,13 @@ body:
         - data_source:cortex_search_services
         - data_source:current_account
         - data_source:current_role
+        - data_source:data_movement_policies
         - data_source:data_movement_rules
         - data_source:database
         - data_source:database_role
         - data_source:database_roles
         - data_source:databases
+        - data_source:dcm_projects
         - data_source:dynamic_tables
         - data_source:external_access_integrations
         - data_source:external_functions
@@ -362,6 +366,7 @@ body:
         - data_source:system_generate_scim_access_token
         - data_source:system_get_aws_sns_iam_policy
         - data_source:system_get_privatelink_config
+        - data_source:system_get_snowflake_egress_ip_ranges
         - data_source:system_get_snowflake_platform_info
         - data_source:tables
         - data_source:tags
