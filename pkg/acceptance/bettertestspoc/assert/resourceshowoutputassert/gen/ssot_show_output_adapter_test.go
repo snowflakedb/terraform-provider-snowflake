@@ -23,7 +23,7 @@ func Test_ShowOutputAssertionsFromSsot_usesShowAndDescribeColumns(t *testing.T) 
 		Describe: ssot.OutputSpec{Columns: []*ssot.Attribute{&errorCode}},
 	}
 
-	showDetails := showOutputDetailsFromSsot(obj, false)
+	showDetails := showOutputDetailsFromSsot(obj, ssot.ShowOutput)
 	require.Equal(t, SdkObjectShowOutputDetails{
 		dataSourceDef: &dataSourceDef{},
 		SdkObjectDetails: genhelpers.SdkObjectDetails{
@@ -33,13 +33,13 @@ func Test_ShowOutputAssertionsFromSsot_usesShowAndDescribeColumns(t *testing.T) 
 			},
 		},
 	}, showDetails)
-	show := ShowOutputAssertionsFromSsot(obj, false)
+	show := ShowOutputAssertionsFromSsot(obj, ssot.ShowOutput)
 	require.Equal(t, "Widget", show.Name)
 	require.False(t, show.IsDescribeOutput)
 	require.Empty(t, show.DataSourceName)
 	require.Equal(t, []string{"Comment"}, showOutputAssertionNames(show))
 
-	descDetails := showOutputDetailsFromSsot(obj, true)
+	descDetails := showOutputDetailsFromSsot(obj, ssot.DescribeOutput)
 	require.Equal(t, SdkObjectShowOutputDetails{
 		dataSourceDef: &dataSourceDef{},
 		SdkObjectDetails: genhelpers.SdkObjectDetails{
@@ -50,7 +50,7 @@ func Test_ShowOutputAssertionsFromSsot_usesShowAndDescribeColumns(t *testing.T) 
 			},
 		},
 	}, descDetails)
-	desc := ShowOutputAssertionsFromSsot(obj, true)
+	desc := ShowOutputAssertionsFromSsot(obj, ssot.DescribeOutput)
 	require.Equal(t, "WidgetDetails", desc.Name)
 	require.True(t, desc.IsDescribeOutput)
 	require.Equal(t, []string{"ErrorCode"}, showOutputAssertionNames(desc))
@@ -67,44 +67,10 @@ func Test_showOutputDetailsFromSsot_passesSkipFields(t *testing.T) {
 		Show: ssot.OutputSpec{Columns: []*ssot.Attribute{&tables}},
 	}
 
-	show := showOutputDetailsFromSsot(obj, false)
+	show := showOutputDetailsFromSsot(obj, ssot.ShowOutput)
 	require.Equal(t, []string{"Tables"}, show.SkipFields)
-	model := ShowOutputAssertionsFromSsot(obj, false)
+	model := ShowOutputAssertionsFromSsot(obj, ssot.ShowOutput)
 	require.True(t, model.Attributes[0].SkipGeneration)
-}
-
-func Test_ShowOutputAssertionsFromSsot_refusesDisabledOrEmpty(t *testing.T) {
-	column := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
-	require.Panics(t, func() {
-		ShowOutputAssertionsFromSsot(ssot.Object{
-			Name:   "Widget",
-			IdType: "AccountObjectIdentifier",
-			Show:   ssot.OutputSpec{Columns: []*ssot.Attribute{&column}},
-		}, false)
-	})
-	require.Panics(t, func() {
-		ShowOutputAssertionsFromSsot(ssot.Object{
-			Name:       "Widget",
-			IdType:     "AccountObjectIdentifier",
-			Generators: []ssot.GeneratorOption{ssot.WithShowOutputAssert(ssot.ShowOutputShow())},
-		}, false)
-	})
-	require.Panics(t, func() {
-		ShowOutputAssertionsFromSsot(ssot.Object{
-			Name:       "Widget",
-			IdType:     "AccountObjectIdentifier",
-			Generators: []ssot.GeneratorOption{ssot.WithShowOutputAssert(ssot.ShowOutputShow())},
-			Show:       ssot.OutputSpec{Columns: []*ssot.Attribute{nil}},
-		}, false)
-	})
-	require.Panics(t, func() {
-		ShowOutputAssertionsFromSsot(ssot.Object{
-			Name:       "Widget",
-			IdType:     "AccountObjectIdentifier",
-			Generators: []ssot.GeneratorOption{ssot.WithSchema(ssot.SchemaShow())},
-			Show:       ssot.OutputSpec{Columns: []*ssot.Attribute{&column}},
-		}, false)
-	})
 }
 
 func Test_MapToResourceShowOutputAssertion_reflectedField(t *testing.T) {
@@ -160,7 +126,7 @@ func Test_ShowOutputAssertionsFromSsot_showRowFromBase(t *testing.T) {
 	}
 
 	t.Run("a reusing variant gets only constructors returning the base type", func(t *testing.T) {
-		model := ShowOutputAssertionsFromSsot(variant(true), false)
+		model := ShowOutputAssertionsFromSsot(variant(true), ssot.ShowOutput)
 		require.Equal(t, "Widget", model.ReusedBase)
 		definition := render(t, DefinitionTemplate, model)
 		require.Contains(t, definition, "func WidgetGlueShowOutput(t *testing.T, name string) *WidgetShowOutputAssert {")
@@ -171,7 +137,7 @@ func Test_ShowOutputAssertionsFromSsot_showRowFromBase(t *testing.T) {
 		require.Empty(t, strings.TrimSpace(render(t, AssertionsTemplate, model)), "no attribute methods on a reusing variant")
 	})
 	t.Run("a variant that does not reuse keeps its own assertion", func(t *testing.T) {
-		model := ShowOutputAssertionsFromSsot(variant(false), false)
+		model := ShowOutputAssertionsFromSsot(variant(false), ssot.ShowOutput)
 		require.Empty(t, model.ReusedBase)
 		require.Contains(t, render(t, DefinitionTemplate, model), "type WidgetGlueShowOutputAssert struct")
 		require.Contains(t, render(t, AssertionsTemplate, model), "HasComment")
@@ -180,7 +146,7 @@ func Test_ShowOutputAssertionsFromSsot_showRowFromBase(t *testing.T) {
 		obj := variant(true)
 		obj.Describe = ssot.OutputSpec{Columns: []*ssot.Attribute{&comment}}
 		obj.Generators = []ssot.GeneratorOption{ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe())}
-		model := ShowOutputAssertionsFromSsot(obj, true)
+		model := ShowOutputAssertionsFromSsot(obj, ssot.DescribeOutput)
 		require.Empty(t, model.ReusedBase)
 		require.Contains(t, render(t, DefinitionTemplate, model), "type WidgetGlueDescribeOutputAssert struct")
 	})

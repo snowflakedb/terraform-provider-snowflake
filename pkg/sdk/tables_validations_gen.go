@@ -18,6 +18,9 @@ var (
 	_ validatable = new(DescribeSearchOptimizationTableOptions)
 	_ validatable = new(SelectTableConstraintsTableOptions)
 	_ validatable = new(SelectCheckConstraintsTableOptions)
+	_ validatable = new(ShowPrimaryKeysTableOptions)
+	_ validatable = new(ShowUniqueKeysTableOptions)
+	_ validatable = new(ShowImportedKeysTableOptions)
 )
 
 func (opts *CreateTableOptions) validate() error {
@@ -704,6 +707,39 @@ func (opts *SelectCheckConstraintsTableOptions) validate() error {
 	var errs []error
 	if !ValidObjectIdentifier(opts.Database) {
 		errs = append(errs, errInvalidIdentifier("SelectCheckConstraintsTableOptions", "Database"))
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *ShowPrimaryKeysTableOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("ShowPrimaryKeysTableOptions", "name"))
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *ShowUniqueKeysTableOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("ShowUniqueKeysTableOptions", "name"))
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *ShowImportedKeysTableOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("ShowImportedKeysTableOptions", "name"))
 	}
 	return JoinErrors(errs...)
 }

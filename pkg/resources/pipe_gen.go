@@ -9,6 +9,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
@@ -23,13 +24,13 @@ import (
 func Pipe() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      pipeSchema,
-		Description: pipeDescriptionExt,
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage pipes. For more information, check [pipe documentation](https://docs.snowflake.com/en/sql-reference/sql/create-pipe).",
 
-		CreateContext: pipeCreateExt,
-		ReadContext:   pipeReadExt,
-		UpdateContext: pipeUpdateExt,
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.PipeResource), TrackingCreateWrapper(resources.Pipe, CreatePipe)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.PipeResource), TrackingReadWrapper(resources.Pipe, ReadPipeFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.PipeResource), TrackingUpdateWrapper(resources.Pipe, UpdatePipe)),
 		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.PipeResource), TrackingDeleteWrapper(resources.Pipe, DeletePipe)),
-		Importer:      pipeImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.Pipe, ImportPipe)},
 
 		CustomizeDiff: pipeCustomizeDiff,
 		Timeouts:      defaultTimeouts,

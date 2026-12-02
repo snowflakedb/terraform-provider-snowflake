@@ -118,7 +118,7 @@ var Pipe = ssot.Object{
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
 		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
-		ssot.WithDropSafelyInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithSetDescribeOutput(ssot.ExtCall()),
 		ssot.WithApplyCreateOptionals(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),

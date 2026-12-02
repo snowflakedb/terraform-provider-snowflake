@@ -1279,7 +1279,7 @@ func (s *TableConstraintAlterActionRequest) WithForeignKey(foreignKey bool) *Tab
 	return s
 }
 
-func (s *TableConstraintAlterActionRequest) WithColumns(columns []string) *TableConstraintAlterActionRequest {
+func (s *TableConstraintAlterActionRequest) WithColumns(columns []Column) *TableConstraintAlterActionRequest {
 	s.Columns = columns
 	return s
 }
@@ -1314,6 +1314,11 @@ func (s *TableConstraintAlterActionRequest) WithNorely(norely bool) *TableConstr
 	return s
 }
 
+func (s *TableConstraintAlterActionRequest) WithComment(comment string) *TableConstraintAlterActionRequest {
+	s.Comment = &comment
+	return s
+}
+
 func NewTableConstraintDropActionRequest() *TableConstraintDropActionRequest {
 	s := TableConstraintDropActionRequest{}
 	return &s
@@ -1339,7 +1344,7 @@ func (s *TableConstraintDropActionRequest) WithForeignKey(foreignKey bool) *Tabl
 	return s
 }
 
-func (s *TableConstraintDropActionRequest) WithColumns(columns []string) *TableConstraintDropActionRequest {
+func (s *TableConstraintDropActionRequest) WithColumns(columns []Column) *TableConstraintDropActionRequest {
 	s.Columns = columns
 	return s
 }
@@ -2084,5 +2089,29 @@ func NewSelectCheckConstraintsTableRequest(
 	s.Database = database
 	s.ConstraintSchema = constraintSchema
 	s.ConstraintTable = constraintTable
+	return &s
+}
+
+func NewShowPrimaryKeysTableRequest(
+	name SchemaObjectIdentifier,
+) *ShowPrimaryKeysTableRequest {
+	s := ShowPrimaryKeysTableRequest{}
+	s.name = name
+	return &s
+}
+
+func NewShowUniqueKeysTableRequest(
+	name SchemaObjectIdentifier,
+) *ShowUniqueKeysTableRequest {
+	s := ShowUniqueKeysTableRequest{}
+	s.name = name
+	return &s
+}
+
+func NewShowImportedKeysTableRequest(
+	name SchemaObjectIdentifier,
+) *ShowImportedKeysTableRequest {
+	s := ShowImportedKeysTableRequest{}
+	s.name = name
 	return &s
 }

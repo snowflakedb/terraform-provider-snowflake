@@ -34,7 +34,7 @@ func Test_showComputedAttributes_matchesByName(t *testing.T) {
 	t.Run("a SHOW column with the name is selected, and it supplies the column", func(t *testing.T) {
 		attrs, columns := showComputedAttributes(computedObject([]ssot.Attribute{owner, describeOnly}, showOwner))
 		require.Equal(t, []ssot.Attribute{owner}, attrs)
-		require.Equal(t, []*ssot.Attribute{showOwner}, columns)
+		require.Equal(t, []ssot.Column{{Attr: showOwner, Kind: ssot.ShowOutput}}, columns)
 	})
 	t.Run("not in SHOW stays hand-written", func(t *testing.T) {
 		attrs, columns := showComputedAttributes(computedObject([]ssot.Attribute{describeOnly}, showOwner))

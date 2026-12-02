@@ -34,14 +34,14 @@ This repository (`snowflakedb/terraform-provider-snowflake`) is a mirror. Develo
 
 This does not change how you reach us:
 - **Issues and [discussions](https://github.com/snowflakedb/terraform-provider-snowflake/discussions)** remain the way to report bugs, request features, or ask questions.
-- **Pull requests** are still opened here, against the [dev](https://github.com/snowflakedb/terraform-provider-snowflake/tree/dev) branch, following the process described below.
+- **Pull requests** are still opened here, against the [main](https://github.com/snowflakedb/terraform-provider-snowflake/tree/main) branch, following the process described below.
 
 What's different is how a PR gets merged — see [How your PR gets merged](#how-your-pr-gets-merged).
 
 ## Setting up the development environment
 
 1. Install Golang environment (check instructions on the official page https://go.dev/doc/install depending on your OS). Go 1.27.3+ is required — see `go.mod` for the exact version.
-2. Fork this repo and clone it. Base your changes on the [dev](https://github.com/snowflakedb/terraform-provider-snowflake/tree/dev) branch as it contains the latest unreleased changes.
+2. Fork this repo and clone it. Base your changes on the [main](https://github.com/snowflakedb/terraform-provider-snowflake/tree/main) branch as it contains the latest unreleased changes.
 3. Run `make dev-setup` in the main directory of the cloned repository.
 4. You can clean up the dev setup by running `make dev-cleanup`.
 
@@ -107,6 +107,18 @@ user = "<your user on the Azure account>"
 password = "<your password on the Azure account>"
 role = "<your role on the Azure account>"
 host="<host of your Azure account, e.g. organisation-azure_account_name.snowflakecomputing.com>"
+```
+
+Some tests also require a Google Cloud account profile `[gcp_test_account]`. This is only used in non-prod environments for tests of the objects that Snowflake supports only on Google Cloud (e.g. outbound Google Cloud Pub/Sub notification integrations). The SDK integration tests that need it are skipped when the profile is missing:
+
+```toml
+[gcp_test_account]
+account_name = "<your Google Cloud account name>"
+organization_name = "<organization in which your Google Cloud account is located>"
+user = "<your user on the Google Cloud account>"
+password = "<your password on the Google Cloud account>"
+role = "<your role on the Google Cloud account>"
+host="<host of your Google Cloud account, e.g. organisation-gcp_account_name.snowflakecomputing.com>"
 ```
 
 Some tests also require a Snowflake defaults account profile `[snowflake_defaults_test_account]`. This is only used in non-prod environments for tests that check for Snowflake default behavior (e.g. having the built-in account authentication policy on account when no user-defined policy is attached):

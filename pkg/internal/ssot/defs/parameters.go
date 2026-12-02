@@ -625,7 +625,7 @@ var (
 	LogLevel = ssot.ParameterDef{
 		SqlName:      "LOG_LEVEL",
 		Kind:         "LogLevel",
-		Levels:       append(slices.Clone(ssot.SessionLevels), ssot.ParameterLevelDatabase, ssot.ParameterLevelSchema, ssot.ParameterLevelProject, ssot.ParameterLevelProcedure, ssot.ParameterLevelFunction, ssot.ParameterLevelTable, ssot.ParameterLevelTask),
+		Levels:       append(slices.Clone(ssot.SessionLevels), ssot.ParameterLevelDatabase, ssot.ParameterLevelSchema, ssot.ParameterLevelProject, ssot.ParameterLevelDcmProject, ssot.ParameterLevelProcedure, ssot.ParameterLevelFunction, ssot.ParameterLevelTable, ssot.ParameterLevelTask),
 		Description:  "Specifies the severity level of messages that should be ingested and made available in the active event table. Messages at the specified level (and at more severe levels) are ingested.",
 		DefaultValue: "sdk.LogLevelOff",
 		DefaultLevel: parameterTypeSnowflakeDefault,

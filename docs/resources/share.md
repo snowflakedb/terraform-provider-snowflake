@@ -2,7 +2,7 @@
 page_title: "snowflake_share Resource - terraform-provider-snowflake"
 subcategory: "Preview"
 description: |-
-  Resource used to manage share objects. For more information, check share documentation https://docs.snowflake.com/en/sql-reference/sql/create-share.
+  Resource used to manage shares. For more information, check share documentation https://docs.snowflake.com/en/sql-reference/sql/create-share.
 ---
 
 !> **Caution: Preview Feature** This feature is considered a preview feature in the provider, regardless of the state of the resource in Snowflake. We do not guarantee its stability. It will be reworked and marked as a stable feature in future releases. Breaking changes are expected, even without bumping the major version. To use this feature, add the relevant feature name to `preview_features_enabled` field in the [provider configuration](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs#schema). Please always refer to the [Getting Help](https://github.com/snowflakedb/terraform-provider-snowflake?tab=readme-ov-file#getting-help) section in our Github repo to best determine how to get help for your questions.
@@ -18,7 +18,7 @@ The provider automatically:
 
 # snowflake_share (Resource)
 
-Resource used to manage share objects. For more information, check [share documentation](https://docs.snowflake.com/en/sql-reference/sql/create-share).
+Resource used to manage shares. For more information, check [share documentation](https://docs.snowflake.com/en/sql-reference/sql/create-share).
 
 ## Example Usage
 

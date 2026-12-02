@@ -30,8 +30,9 @@ func Test_selectsForDataSource(t *testing.T) {
 		require.True(t, selectsForDataSource(baseOnly))
 	})
 	t.Run("the paired SHOW union counts as show columns", func(t *testing.T) {
+		variant := ssot.Object{Name: "ThingSecondary", Show: base.Show}
 		generic := base
-		generic.BaseVariant = &ssot.BaseVariant{ShowGeneric: generic.Show}
+		generic.BaseVariant = &ssot.BaseVariant{ShowVariants: []*ssot.Object{&variant}}
 		generic.Show = ssot.OutputSpec{}
 		require.True(t, selectsForDataSource(generic))
 	})

@@ -38,6 +38,7 @@ type TestClient struct {
 	DatabaseRole                 *DatabaseRoleClient
 	DataMetricFunctionClient     *DataMetricFunctionClient
 	DataMovementRule             *DataMovementRuleClient
+	DcmProject                   *DcmProjectClient
 	DataMetricFunctionReferences *DataMetricFunctionReferencesClient
 	DynamicTable                 *DynamicTableClient
 	EventTable                   *EventTableClient
@@ -78,6 +79,7 @@ type TestClient struct {
 	PostgresMirror               *PostgresMirrorClient
 	Procedure                    *ProcedureClient
 	ProjectionPolicy             *ProjectionPolicyClient
+	DataMovementPolicy           *DataMovementPolicyClient
 	PolicyReferences             *PolicyReferencesClient
 	Quota                        *QuotaClient
 	ReplicationGroup             *ReplicationGroupClient
@@ -156,6 +158,7 @@ func NewTestClient(
 		DatabaseRole:                 NewDatabaseRoleClient(context, idsGenerator),
 		DataMetricFunctionClient:     NewDataMetricFunctionClient(context, idsGenerator),
 		DataMovementRule:             NewDataMovementRuleClient(context, idsGenerator),
+		DcmProject:                   NewDcmProjectClient(context, idsGenerator),
 		DataMetricFunctionReferences: NewDataMetricFunctionReferencesClient(context),
 		DynamicTable:                 NewDynamicTableClient(context, idsGenerator),
 		EventTable:                   NewEventTableClient(context, idsGenerator),
@@ -196,6 +199,7 @@ func NewTestClient(
 		PostgresMirror:               NewPostgresMirrorClient(context, idsGenerator),
 		Procedure:                    NewProcedureClient(context, idsGenerator),
 		ProjectionPolicy:             NewProjectionPolicyClient(context, idsGenerator),
+		DataMovementPolicy:           NewDataMovementPolicyClient(context, idsGenerator),
 		PolicyReferences:             NewPolicyReferencesClient(context),
 		Quota:                        NewQuotaClient(context, idsGenerator),
 		ReplicationGroup:             NewReplicationGroupClient(context, idsGenerator),

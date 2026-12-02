@@ -9,6 +9,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
@@ -22,13 +23,13 @@ import (
 func ReplicationGroup() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      replicationGroupSchema,
-		Description: replicationGroupDescriptionExt,
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage replication groups in the source account. For more information, check [replication group documentation](https://docs.snowflake.com/en/sql-reference/sql/create-replication-group).",
 
-		CreateContext: replicationGroupCreateExt,
-		ReadContext:   replicationGroupReadExt,
-		UpdateContext: replicationGroupUpdateExt,
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.ReplicationGroupResource), TrackingCreateWrapper(resources.ReplicationGroup, CreateReplicationGroup)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.ReplicationGroupResource), TrackingReadWrapper(resources.ReplicationGroup, ReadReplicationGroupFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.ReplicationGroupResource), TrackingUpdateWrapper(resources.ReplicationGroup, UpdateReplicationGroup)),
 		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.ReplicationGroupResource), TrackingDeleteWrapper(resources.ReplicationGroup, DeleteReplicationGroup)),
-		Importer:      replicationGroupImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.ReplicationGroup, ImportReplicationGroup)},
 
 		CustomizeDiff: replicationGroupCustomizeDiff,
 		Timeouts:      defaultTimeouts,

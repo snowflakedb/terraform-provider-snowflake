@@ -25,12 +25,14 @@ type TableModel struct {
 	DefaultDdlCollation        tfconfig.Variable `json:"default_ddl_collation,omitempty"`
 	EnableSchemaEvolution      tfconfig.Variable `json:"enable_schema_evolution,omitempty"`
 	ErrorLogging               tfconfig.Variable `json:"error_logging,omitempty"`
+	ForeignKeyConstraint       tfconfig.Variable `json:"foreign_key_constraint,omitempty"`
 	IsTransient                tfconfig.Variable `json:"is_transient,omitempty"`
 	JoinPolicy                 tfconfig.Variable `json:"join_policy,omitempty"`
 	MaxDataExtensionTimeInDays tfconfig.Variable `json:"max_data_extension_time_in_days,omitempty"`
-	PrimaryKey                 tfconfig.Variable `json:"primary_key,omitempty"`
+	PrimaryKeyConstraint       tfconfig.Variable `json:"primary_key_constraint,omitempty"`
 	RowAccessPolicy            tfconfig.Variable `json:"row_access_policy,omitempty"`
 	RowTimestamp               tfconfig.Variable `json:"row_timestamp,omitempty"`
+	UniqueConstraint           tfconfig.Variable `json:"unique_constraint,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -167,6 +169,8 @@ func (t *TableModel) WithErrorLoggingBool(errorLogging bool) *TableModel {
 	return t
 }
 
+// foreign_key_constraint attribute type is not yet supported, so WithForeignKeyConstraint can't be generated
+
 func (t *TableModel) WithIsTransient(isTransient string) *TableModel {
 	t.IsTransient = tfconfig.StringVariable(isTransient)
 	return t
@@ -184,7 +188,7 @@ func (t *TableModel) WithMaxDataExtensionTimeInDays(maxDataExtensionTimeInDays i
 	return t
 }
 
-// primary_key attribute type is not yet supported, so WithPrimaryKey can't be generated
+// primary_key_constraint attribute type is not yet supported, so WithPrimaryKeyConstraint can't be generated
 
 // row_access_policy attribute type is not yet supported, so WithRowAccessPolicy can't be generated
 
@@ -197,6 +201,8 @@ func (t *TableModel) WithRowTimestampBool(rowTimestamp bool) *TableModel {
 	t.RowTimestamp = tfconfig.StringVariable(strconv.FormatBool(rowTimestamp))
 	return t
 }
+
+// unique_constraint attribute type is not yet supported, so WithUniqueConstraint can't be generated
 
 //////////////////////////////////////////
 // below it's possible to set any value //
@@ -262,6 +268,11 @@ func (t *TableModel) WithErrorLoggingValue(value tfconfig.Variable) *TableModel 
 	return t
 }
 
+func (t *TableModel) WithForeignKeyConstraintValue(value tfconfig.Variable) *TableModel {
+	t.ForeignKeyConstraint = value
+	return t
+}
+
 func (t *TableModel) WithIsTransientValue(value tfconfig.Variable) *TableModel {
 	t.IsTransient = value
 	return t
@@ -277,8 +288,8 @@ func (t *TableModel) WithMaxDataExtensionTimeInDaysValue(value tfconfig.Variable
 	return t
 }
 
-func (t *TableModel) WithPrimaryKeyValue(value tfconfig.Variable) *TableModel {
-	t.PrimaryKey = value
+func (t *TableModel) WithPrimaryKeyConstraintValue(value tfconfig.Variable) *TableModel {
+	t.PrimaryKeyConstraint = value
 	return t
 }
 
@@ -289,5 +300,10 @@ func (t *TableModel) WithRowAccessPolicyValue(value tfconfig.Variable) *TableMod
 
 func (t *TableModel) WithRowTimestampValue(value tfconfig.Variable) *TableModel {
 	t.RowTimestamp = value
+	return t
+}
+
+func (t *TableModel) WithUniqueConstraintValue(value tfconfig.Variable) *TableModel {
+	t.UniqueConstraint = value
 	return t
 }

@@ -244,7 +244,7 @@ func TestInt_Table(t *testing.T) {
 					WithForeignKey(true).
 					WithRefColumn([]sdk.Column{{Value: "id"}}).
 					WithMatch(sdk.MatchTypeFull).
-					WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction))))),
+					WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction))))),
 			*sdk.NewTableColumnRequest("amount", testdatatypes.DataTypeNumber).
 				WithInlineConstraint(*sdk.NewTableColumnInlineConstraintRequest().WithCH(*sdk.NewTableColumnInlineCHRequest(`"amount" > 0`).
 					WithName("chk_Amount_Positive"))),
@@ -262,7 +262,7 @@ func TestInt_Table(t *testing.T) {
 				WithColumns([]sdk.Column{{Value: "ref_id"}}).
 				WithRefColumns([]sdk.Column{{Value: "id"}}).
 				WithMatch(sdk.MatchTypeFull).
-				WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction)))),
+				WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction)))),
 			*sdk.NewTableOutOfLineConstraintRequest().WithCH(*sdk.NewTableOutOfLineCHRequest(`"column_2" > 0`).
 				WithName("chk_Id_Positive")),
 		}
@@ -397,7 +397,7 @@ func TestInt_Table(t *testing.T) {
 				WithColumns([]sdk.Column{{Value: "REF_ID"}}).
 				WithRefColumns([]sdk.Column{{Value: "REF_ID"}}).
 				WithMatch(sdk.MatchTypeFull).
-				WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction)))),
+				WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction)))),
 			*sdk.NewTableOutOfLineConstraintRequest().WithCH(*sdk.NewTableOutOfLineCHRequest("ID > 0").
 				WithName("chk_Id_Positive")),
 		}
@@ -457,7 +457,7 @@ func TestInt_Table(t *testing.T) {
 					WithForeignKey(true).
 					WithRefColumn([]sdk.Column{{Value: "REF_ID"}}).
 					WithMatch(sdk.MatchTypeFull).
-					WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction))))),
+					WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction))))),
 			*sdk.NewTableColumnRequest("AMOUNT", testdatatypes.DataTypeNumber).
 				WithInlineConstraint(*sdk.NewTableColumnInlineConstraintRequest().WithCH(*sdk.NewTableColumnInlineCHRequest("AMOUNT > 0").
 					WithName("chk_Amount_Positive"))),
@@ -522,7 +522,7 @@ func TestInt_Table(t *testing.T) {
 				WithColumns([]sdk.Column{{Value: "REF_ID"}}).
 				WithRefColumns([]sdk.Column{{Value: "REF_ID"}}).
 				WithMatch(sdk.MatchTypeFull).
-				WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction)))),
+				WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction)))),
 			*sdk.NewTableOutOfLineConstraintRequest().WithCH(*sdk.NewTableOutOfLineCHRequest("ID > 0").
 				WithName("chk_Id_Positive")),
 		}
@@ -582,7 +582,7 @@ func TestInt_Table(t *testing.T) {
 					WithForeignKey(true).
 					WithRefColumn([]sdk.Column{{Value: "REF_ID"}}).
 					WithMatch(sdk.MatchTypeFull).
-					WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction))))),
+					WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction))))),
 			*sdk.NewTableColumnRequest("AMOUNT", testdatatypes.DataTypeNumber).
 				WithInlineConstraint(*sdk.NewTableColumnInlineConstraintRequest().WithCH(*sdk.NewTableColumnInlineCHRequest("AMOUNT > 0").
 					WithName("chk_Amount_Positive"))),
@@ -1345,7 +1345,7 @@ func TestInt_Table(t *testing.T) {
 			WithColumns([]sdk.Column{{Value: "REF_ID"}}).
 			WithRefColumns([]sdk.Column{{Value: "REF_ID"}}).
 			WithMatch(sdk.MatchTypeFull).
-			WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyNoAction)).WithOnDelete(new(sdk.ForeignKeyNoAction)))))
+			WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionNoAction)).WithOnDelete(new(sdk.ForeignKeyActionNoAction)))))
 		addConstraint(t, id, *sdk.NewTableOutOfLineConstraintRequest().WithCH(*sdk.NewTableOutOfLineCHRequest("ID > 0").
 			WithName("chk_Id_Positive").
 			WithEnableNovalidate(true)))
@@ -1551,8 +1551,8 @@ func TestInt_Table(t *testing.T) {
 		}
 		for _, foreignKey := range []*sdk.TableOutOfLineFKRequest{
 			sdk.NewTableOutOfLineFKRequest(referencedId).WithMatch(sdk.MatchTypeSimple),
-			sdk.NewTableOutOfLineFKRequest(referencedId).WithOn(*sdk.NewForeignKeyOnAction().WithOnDelete(new(sdk.ForeignKeyCascadeAction))),
-			sdk.NewTableOutOfLineFKRequest(referencedId).WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeySetNullAction))),
+			sdk.NewTableOutOfLineFKRequest(referencedId).WithOn(*sdk.NewForeignKeyOnAction().WithOnDelete(new(sdk.ForeignKeyActionCascade))),
+			sdk.NewTableOutOfLineFKRequest(referencedId).WithOn(*sdk.NewForeignKeyOnAction().WithOnUpdate(new(sdk.ForeignKeyActionSetNull))),
 		} {
 			addConstraint(t, id, *sdk.NewTableOutOfLineConstraintRequest().WithFK(*foreignKey.
 				WithColumns([]sdk.Column{{Value: "ID"}}).
@@ -1623,6 +1623,25 @@ func TestInt_Table(t *testing.T) {
 		assertThatObject(t, objectassert.TableConstraintDetailsFromObject(t, &constraints[0]).
 			HasConstraintName(constraintName).
 			HasRely(true))
+	})
+
+	t.Run("alter constraint: a comment alone resets rely", func(t *testing.T) {
+		id := createTableWithColumns(t, "COLUMN_1")
+		addConstraint(t, id, *sdk.NewTableOutOfLineConstraintRequest().WithUniquePK(*sdk.NewTableOutOfLineUniquePKRequest().
+			WithName("PK_COLUMN_1").
+			WithPrimaryKey(true).
+			WithColumns([]sdk.Column{{Value: "COLUMN_1"}}).
+			WithRely(true)))
+
+		err := client.Tables.Alter(ctx, sdk.NewAlterTableRequest(id).
+			WithConstraintAction(*sdk.NewTableConstraintActionRequest().WithAlter(*sdk.NewTableConstraintAlterActionRequest().WithConstraintName("PK_COLUMN_1").WithComment("a comment"))))
+		require.NoError(t, err)
+
+		constraints, err := client.Tables.GetConstraints(ctx, id)
+		require.NoError(t, err)
+		require.Equal(t, []sdk.TableConstraint{
+			{Name: "PK_COLUMN_1", Kind: sdk.ColumnConstraintTypePrimaryKey, Columns: []string{"COLUMN_1"}, Rely: false, Comment: new("a comment")},
+		}, constraints)
 	})
 
 	t.Run("alter constraint: drop constraint with name", func(t *testing.T) {

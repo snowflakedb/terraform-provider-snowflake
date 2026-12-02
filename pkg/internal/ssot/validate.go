@@ -91,7 +91,6 @@ func ValidateObject(obj Object) {
 	}
 	nested := nestedAttributeNames(obj)
 	validateColumnList(obj, "SHOW", obj.Show.Columns, attrs, sqlOnly, nested)
-	validateColumnList(obj, "SHOW generic", obj.ShowGenericColumns(), attrs, sqlOnly, nested)
 	validateColumnList(obj, "DESCRIBE", obj.Describe.Columns, attrs, sqlOnly, nested)
 	validateColumnList(obj, "DESCRIBE rows", obj.DescribeRows.Columns, attrs, sqlOnly, nested)
 	validateSchemaKeys(obj, obj.Name, obj.PairedShowColumns())
@@ -195,6 +194,9 @@ func validateAttribute(obj Object, a Attribute) {
 func validateConstructor(obj Object) {
 	hooks := DefaultResourceExtHooks(obj.ResourceHooks...)
 	if !hooks.Constructor.Generate {
+		if obj.ResourceDescription != "" {
+			panic(fmt.Sprintf("object %q: ResourceDescription needs WithConstructor(Generated()), because only the generated constructor reads it", obj.Name))
+		}
 		return
 	}
 	if obj.IdType == "" {

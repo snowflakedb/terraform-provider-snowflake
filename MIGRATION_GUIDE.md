@@ -28,6 +28,43 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 
 ## v2.24.x ➞ v2.25.0
 
+### *(new feature)* DCM project resource and data source
+
+We have added a new preview resource, [`snowflake_dcm_project`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/dcm_project), for managing [DCM projects](https://docs.snowflake.com/en/sql-reference/sql/create-dcm-project). It supports `comment` and `log_level`, which is a Snowflake parameter, so the `parameters` output shows its value and level. A DCM project is renamed in place. The resource manages the project object only: it does not deploy anything, and dropping a project does not drop the objects that were deployed with it.
+
+We have also added a new preview data source, [`snowflake_dcm_projects`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/dcm_projects), for listing DCM projects. It supports `like`, `starts_with`, `limit` (`rows` and `from`), and `in` (`account`, `database`, or `schema`). `with_describe` and `with_parameters` are on by default and run DESCRIBE and SHOW PARAMETERS for each project returned by SHOW.
+
+These features will be marked as stable in future releases. Breaking changes are expected, even without bumping the major version. To use them, add the corresponding value to the `preview_features_enabled` field in the provider configuration:
+
+- `snowflake_dcm_project_resource` for `snowflake_dcm_project`;
+- `snowflake_dcm_projects_datasource` for `snowflake_dcm_projects`.
+
+No changes are required for existing configurations unless you want to adopt these preview features with Terraform.
+
+### *(new feature)* Permissive import mode rolled out to the stage resources
+
+The [`IMPORT_PERMISSIVE_MODE` opt-in experiment](#new-feature-opt-in-experiment-permissive-import-mode) now supports the following resources. That entry explains the enforcing and permissive import modes and how to enable the experiment.
+
+- [`snowflake_stage_external_azure`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_azure)
+- [`snowflake_stage_external_gcs`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_gcs)
+- [`snowflake_stage_external_s3`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_s3)
+- [`snowflake_stage_external_s3_compatible`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_s3_compatible)
+- [`snowflake_stage_internal`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_internal)
+
+These resources no longer honor the `IMPORT_BOOLEAN_DEFAULT` experiment. If you enabled it for them, switch to `IMPORT_PERMISSIVE_MODE`:
+
+```terraform
+provider "snowflake" {
+  experimental_features_enabled = ["IMPORT_PERMISSIVE_MODE"]
+}
+```
+
+In the permissive mode, the import does not write the optional `directory`, `file_format` (and, for `snowflake_stage_internal`, `encryption`) blocks, and imports `use_privatelink_endpoint` as `default`. The plan after the import is empty for a configuration that omits them. If your configuration sets any of these blocks, the plan after the import proposes adding them to the state, so you can set them in the configuration and apply the plan. Previously, `IMPORT_BOOLEAN_DEFAULT` wrote the `directory` and `file_format` blocks with the `default` value for the boolean fields, so a configuration with these blocks had no changes in the plan after the import.
+
+The default enforcing mode is unchanged. The stream and storage integration resources still use `IMPORT_BOOLEAN_DEFAULT`.
+
+References: [#4705](https://github.com/snowflakedb/terraform-provider-snowflake/issues/4705).
+
 ### *(new feature)* Data movement rule resource and data source
 
 We have added a preview resource for managing data movement rules and a preview data source for listing them. Data movement rules require Snowflake Enterprise Edition or higher.
@@ -36,6 +73,17 @@ To use these features, add the corresponding value to `preview_features_enabled`
 
 - `snowflake_data_movement_rule_resource` for [`snowflake_data_movement_rule`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/data_movement_rule).
 - `snowflake_data_movement_rules_datasource` for [`snowflake_data_movement_rules`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/data_movement_rules).
+
+### *(new feature)* Data movement policy resource and data source
+
+We have added a preview resource for managing data movement policies and a preview data source for listing them. The policy takes the data movement rules to enforce and to alert on in `enforce_rules` and `alert_rules`, so it needs the rules from the entry above.
+
+Snowflake upper-cases every part of a rule name, so a rule whose database, schema, or name has lower-case letters can't be used in a policy. `DESCRIBE DATA MOVEMENT POLICY` returns rule names without database and schema, so an import sets the rules in the database and schema of the policy.
+
+To use these features, add the corresponding value to `preview_features_enabled` in the provider configuration.
+
+- `snowflake_data_movement_policy_resource` for [`snowflake_data_movement_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/data_movement_policy).
+- `snowflake_data_movement_policies_datasource` for [`snowflake_data_movement_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/data_movement_policies).
 
 ### *(new feature)* Join policy resource and data source
 
@@ -71,6 +119,12 @@ The provider knew `METRIC_LEVEL` only on functions and procedures and `SERVICE_C
 
 No changes are required in your configuration.
 
+### *(new feature)* snowflake_system_get_snowflake_egress_ip_ranges
+
+#### Added data source
+
+The preview data source [`snowflake_system_get_snowflake_egress_ip_ranges`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/system_get_snowflake_egress_ip_ranges) reads the Snowflake egress IP ranges with `SYSTEM$GET_SNOWFLAKE_EGRESS_IP_RANGES`. Use it to allowlist Snowflake on external endpoints, such as firewalls, Git servers, and cloud storage, instead of hard-coding the ranges. Enable it with the `snowflake_system_get_snowflake_egress_ip_ranges_datasource` preview feature. The ranges are regional, shared between accounts, and expire, so the data source reads them on every plan and apply. No configuration changes are required.
+
 ### *(new feature)* `node_type_tier` in `snowflake_openflow_runtime`
 
 The [`snowflake_openflow_runtime`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/openflow_runtime) resource has a new optional `node_type_tier` field. It has to be used together with `node_type`, because each tier belongs to one node type. See the resource documentation for the allowed combinations and for how changes, removal, and import behave.
@@ -78,6 +132,22 @@ The [`snowflake_openflow_runtime`](https://registry.terraform.io/providers/snowf
 No configuration changes are required.
 
 Reference: [#5362](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5362).
+
+### *(improvement)* `snowflake_stage_internal` imports and detects `encryption`
+
+Previously, [`snowflake_stage_internal`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_internal) did not import the `encryption` field and did not detect external changes to it, because Snowflake does not return the encryption in `DESCRIBE STAGE`. Importing a stage with `snowflake_sse` encryption and applying the same configuration planned a replacement of the stage.
+
+Snowflake reflects the encryption in the `type` column of [`SHOW STAGES`](https://docs.snowflake.com/en/sql-reference/sql/show-stages): `INTERNAL` means `snowflake_full` and `INTERNAL NO CSE` means `snowflake_sse`. The provider now reads the `encryption` field from it:
+
+- After `terraform import`, `encryption` is set to the encryption of the imported stage. A configuration with the same `encryption` block plans no replacement.
+- When the stage is recreated outside of Terraform with a different encryption, the next plan replaces the stage to match your configuration.
+- Snowflake uses `snowflake_full` when `encryption` is omitted, so after an import in the default (enforcing) mode, a configuration that omits `encryption` plans a replacement of the stage. Add `encryption { snowflake_full {} }` to the configuration, or enable the opt-in `IMPORT_PERMISSIVE_MODE` experiment (see the entry about permissive import mode above), in which the import does not write `encryption` and the plan is empty.
+
+For the external stages ([`snowflake_stage_external_s3`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_s3), [`snowflake_stage_external_gcs`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_gcs), and [`snowflake_stage_external_azure`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_azure)), nothing changes. Snowflake only reports whether an encryption key is present (`has_encryption_key` in `show_output`), so the encryption variant can't be imported or detected there.
+
+You can remove `ignore_changes` or manual state edits that you used as a workaround.
+
+Reference: [#4705](https://github.com/snowflakedb/terraform-provider-snowflake/issues/4705).
 
 ### *(improvement)* `snowflake_external_volume` rotates S3-compatible credentials in place
 
@@ -88,6 +158,20 @@ The provider now runs [`ALTER EXTERNAL VOLUME ... UPDATE STORAGE_LOCATION = '<na
 No configuration changes are required. If you rotate the credentials outside of Terraform, for example with `snowflake_execute`, you can manage them in `snowflake_external_volume` instead.
 
 Reference: [#5386](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5386).
+
+### *(bug fix)* `snowflake_external_table` and `snowflake_external_tables` handle external tables with no region
+
+Previously, [`snowflake_external_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/external_table) and [`snowflake_external_tables`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/external_tables) failed when [`SHOW EXTERNAL TABLES`](https://docs.snowflake.com/en/sql-reference/sql/show-external-tables) returned `NULL` in the `region` column. This happens, for example, when the stage points to an S3 bucket that did not exist when the stage was created. `terraform plan` failed with:
+
+```text
+sql: Scan error on column index 13, name "region": converting NULL to string is unsupported
+```
+
+The provider now reads a `NULL` region as an empty string. This resource and data source are still in preview and will be reworked in the future.
+
+No configuration changes are required.
+
+Reference: [#3493](https://github.com/snowflakedb/terraform-provider-snowflake/issues/3493).
 
 ### *(bug fix)* `snowflake_api_integration_git_repository_oauth2` accepts provider-specific OAuth scopes
 
@@ -109,7 +193,7 @@ Reference: [#5382](https://github.com/snowflakedb/terraform-provider-snowflake/i
 
 [`snowflake_table_constraint`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table_constraint) now double-quotes `name` when it adds and drops the constraint. Earlier versions sent the name unquoted, so Snowflake stored it in uppercase: `name = "pk_orders"` created a constraint called `PK_ORDERS`. Now it creates `pk_orders`. Names with characters that need quoting, such as spaces or dashes, now work as well.
 
-The deprecated `primary_key.name` field of [`snowflake_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table) changed the same way. It is set only when `primary_key` changes after the table is created, and it is not read back from Snowflake, so existing primary keys are not affected.
+The `primary_key` field of [`snowflake_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table) is replaced by `primary_key_constraint`, whose `name` is case-sensitive as well. See [`primary_key` replaced by `primary_key_constraint`](#breaking-change-primary_key-replaced-by-primary_key_constraint).
 
 The resource does not read the constraint back from Snowflake, so the upgrade itself plans no changes. The difference shows up when the constraint is dropped, on destroy or replacement. For a constraint created with a lowercase or mixed-case `name`, the provider now drops the quoted name, which does not exist in Snowflake. The provider treats a missing constraint as already dropped, so it removes the resource from the state and leaves the uppercase constraint on the table. The name used for the drop comes from the resource ID, so changing `name` in the configuration does not help.
 
@@ -493,6 +577,68 @@ resource "snowflake_table" "example" {
 Previously, Read skipped virtual columns, so a virtual column created outside of Terraform was not in the state. The provider now reads them. After upgrading, the next plan drops every virtual column that is not in the configuration. Add these columns to the configuration with `as` before you apply.
 
 Reference: [#2418](https://github.com/snowflakedb/terraform-provider-snowflake/issues/2418).
+
+#### Table-level constraint blocks
+
+We have added the `primary_key_constraint`, `unique_constraint`, and `foreign_key_constraint` blocks to [`snowflake_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table). Each block has `name`, `columns`, `rely`, and `comment`, and a foreign key also has `table_name` and `ref_columns`.
+
+```terraform
+resource "snowflake_table" "orders" {
+  database = "DATABASE"
+  schema   = "SCHEMA"
+  name     = "ORDERS"
+
+  column {
+    name     = "ID"
+    type     = "NUMBER(38,0)"
+    not_null = true
+  }
+  column {
+    name = "CUSTOMER_ID"
+    type = "NUMBER(38,0)"
+  }
+
+  primary_key_constraint {
+    name    = "PK_ORDERS"
+    columns = ["ID"]
+  }
+  foreign_key_constraint {
+    columns     = ["CUSTOMER_ID"]
+    table_name  = snowflake_table.customers.fully_qualified_name
+    ref_columns = ["ID"]
+  }
+}
+```
+
+Changing a block does not recreate the table.
+
+Other constraint properties, such as `ENFORCED` or `DEFERRABLE`, are not supported, because Snowflake ignores them on standard tables. CHECK constraints are not supported.
+
+Snowflake makes the columns of a primary key `NOT NULL`, so set `not_null = true` on them to avoid a diff.
+
+A constraint that is changed, dropped, or added outside of Terraform is detected, and the next apply restores the configuration. A table that has no block of a kind, for example no `unique_constraint`, leaves the constraints of that kind alone, so existing configurations plan no changes. Import reads all three kinds.
+
+#### *(breaking change)* `primary_key` replaced by `primary_key_constraint`
+
+The deprecated `primary_key` of [`snowflake_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table) is removed. Use `primary_key_constraint` instead:
+
+```terraform
+# before
+primary_key {
+  name = "PK_ORDERS"
+  keys = ["ID"]
+}
+
+# after
+primary_key_constraint {
+  name    = "PK_ORDERS"
+  columns = ["ID"]
+}
+```
+
+State is upgraded automatically: `name` stays, and `keys` becomes `columns`. `name` is case-sensitive now (see [Table constraint names are case-sensitive](#breaking-change-table-constraint-names-are-case-sensitive)).
+
+Earlier versions created the primary key only when `primary_key` changed after the table was created, so a table that was created with `primary_key` may have no primary key in Snowflake. In that case, the first plan after the upgrade adds it in place.
 
 ### *(breaking change)* `snowflake_failover_group` reworked
 

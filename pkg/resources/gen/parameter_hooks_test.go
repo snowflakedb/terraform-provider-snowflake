@@ -13,9 +13,10 @@ import (
 // TODO [next PRs]: Production definitions should not be used in tests; replace them with fake objects or remove the test.
 func TestParameterHooks_schemaTemplateMatchesHandWrittenMappings(t *testing.T) {
 	model := ResourceModel{
-		Name:       "Schema",
-		NamePlural: "Schemas",
-		Hooks:      ssot.DefaultResourceExtHooks(ssotdefs.Schema.ResourceHooks...),
+		Name:           "Schema",
+		NamePlural:     "Schemas",
+		Hooks:          ssot.DefaultResourceExtHooks(ssotdefs.Schema.ResourceHooks...),
+		ParameterHooks: parameterHooks(ssot.Object{Name: "Schema"}),
 	}
 	var rendered bytes.Buffer
 	require.NoError(t, ParametersTemplate.Execute(&rendered, model))
@@ -46,11 +47,11 @@ func TestParameterHooks_resourceParametersAllowlist(t *testing.T) {
 	model := ResourceModel{
 		Name:       "Table",
 		NamePlural: "Tables",
-		ResourceParameters: []ssot.ParameterDef{
+		ParameterHooks: parameterHooks(ssot.Object{Name: "Table", ResourceParameters: []ssot.ParameterDef{
 			ssotdefs.DefaultDdlCollation,
 			ssotdefs.DataRetentionTimeInDays,
 			ssotdefs.MaxDataExtensionTimeInDays,
-		},
+		}}),
 		Hooks: ssot.DefaultResourceExtHooks(
 			ssot.WithParametersAttributesSchema(ssot.Generated()),
 			ssot.WithApplyParametersCreate(ssot.Generated()),
@@ -76,8 +77,9 @@ func TestParameterHooks_resourceParametersAllowlist(t *testing.T) {
 
 func TestParameterHooks_customDiffUsesConfiguredParseId(t *testing.T) {
 	model := ResourceModel{
-		Name:       "Schema",
-		NamePlural: "Schemas",
+		Name:           "Schema",
+		NamePlural:     "Schemas",
+		ParameterHooks: parameterHooks(ssot.Object{Name: "Schema"}),
 		Hooks: ssot.DefaultResourceExtHooks(
 			ssot.WithParametersCustomDiff(ssot.Generated()),
 			ssot.WithParseId(ssot.Generated()),

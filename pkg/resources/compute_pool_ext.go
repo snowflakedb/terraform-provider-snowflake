@@ -13,25 +13,12 @@ import (
 // Constructor
 // =============================================================================
 
-var (
-	computePoolCreateExt      = TrackingCreateWrapper(resources.ComputePool, CreateComputePool)
-	computePoolReadExt        = TrackingReadWrapper(resources.ComputePool, ReadComputePoolFunc(true))
-	computePoolUpdateExt      = TrackingUpdateWrapper(resources.ComputePool, UpdateComputePool)
-	computePoolDescriptionExt = joinWithSpace(
-		"Resource used to manage compute pools. For more information, check [compute pools documentation](https://docs.snowflake.com/en/sql-reference/sql/create-compute-pool).",
-		"A compute pool is a collection of one or more virtual machine (VM) nodes on which Snowflake runs your Snowpark Container Services services (including job services).",
-		"See [Working with compute pools](https://docs.snowflake.com/en/developer-guide/snowpark-container-services/working-with-compute-pool) developer guide for more details.",
-	)
-	computePoolCustomizeDiffExt = TrackingCustomDiffWrapper(resources.ComputePool, customdiff.All(
-		// For now, the list fields have to be excluded.
-		// TODO [SNOW-1648997]: address the above comment
-		ComputedIfAnyAttributeChanged(computePoolSchema, ShowOutputAttributeName, "auto_suspend_secs", "auto_resume", "min_nodes", "max_nodes", "comment"),
-		ComputedIfAnyAttributeChanged(computePoolSchema, DescribeOutputAttributeName, "auto_suspend_secs", "auto_resume", "min_nodes", "max_nodes", "comment"),
-	))
-	computePoolImporterExt = &schema.ResourceImporter{
-		StateContext: TrackingImportWrapper(resources.ComputePool, ImportComputePool),
-	}
-)
+var computePoolCustomizeDiffExt = TrackingCustomDiffWrapper(resources.ComputePool, customdiff.All(
+	// For now, the list fields have to be excluded.
+	// TODO [SNOW-1648997]: address the above comment
+	ComputedIfAnyAttributeChanged(computePoolSchema, ShowOutputAttributeName, "auto_suspend_secs", "auto_resume", "min_nodes", "max_nodes", "comment"),
+	ComputedIfAnyAttributeChanged(computePoolSchema, DescribeOutputAttributeName, "auto_suspend_secs", "auto_resume", "min_nodes", "max_nodes", "comment"),
+))
 
 // =============================================================================
 // Request / mapping / Read-Update-Import helpers

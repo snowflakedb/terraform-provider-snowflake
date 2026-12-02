@@ -5,7 +5,6 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 // TableAttrs holds reusable table fields.
 //
 // Omitted from Attributes and added in tableAttributesModificationExt:
-//   - primary_key stays a deprecated field until the constraint-block PR.
 //   - column.schema_evolution_record: a computed child. Nested attributes have no computed shape.
 //
 // row_access_policy, aggregation_policy, and join_policy are TableAttrs entries too. Their ALTER statements are separate
@@ -31,7 +30,8 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 //   - column.default.expression: rejects an empty value and suppresses quoting differences of <sequence>.NEXTVAL.
 //   - column.as: suppresses the normalization DESCRIBE TABLE applies to virtual column expressions.
 //   - column.identity start_num and step_num: Default 1.
-//   - primary_key: Deprecated.
+//   - primary_key_constraint, unique_constraint, and foreign_key_constraint: name rejects an empty value, and
+//     foreign_key_constraint.table_name validates the identifier.
 //
 // column.default.expression is the raw SQL expression, like in snowflake_iceberg_table. It is sent as DEFAULT
 // unchanged and read back as DESCRIBE TABLE returns it, so string literals keep their quotes.
@@ -44,7 +44,9 @@ var TableAttrs = struct {
 	ClusterBy                  ssot.Attribute
 	Column                     ssot.Attribute
 	Comment                    ssot.Attribute
-	PrimaryKey                 ssot.Attribute
+	PrimaryKeyConstraint       ssot.Attribute
+	UniqueConstraint           ssot.Attribute
+	ForeignKeyConstraint       ssot.Attribute
 	DataRetentionTimeInDays    ssot.Attribute
 	ChangeTracking             ssot.Attribute
 	IsTransient                ssot.Attribute
@@ -183,24 +185,28 @@ var TableAttrs = struct {
 		OptionalInDb: true,
 		Description:  "Specifies a comment for the table.",
 	},
-	PrimaryKey: ssot.Attribute{
-		Name:        "primary_key",
+	// The three constraint blocks are table-level constraints. CREATE TABLE writes them inside the column list, so
+	// NewCreateRequestExt builds them, and AfterAlter renames, alters, drops, and adds them in place.
+	PrimaryKeyConstraint: ssot.Attribute{
+		Name:        "primary_key_constraint",
+		SkipCreate:  true,
 		Type:        ssot.AttrObject,
-		Description: "Definitions of primary key constraint to create on table",
-		Children: []ssot.Attribute{
-			{
-				Name:        "name",
-				Type:        ssot.AttrString,
-				Description: "Name of constraint",
-			},
-			{
-				Name:        "keys",
-				Type:        ssot.AttrList,
-				Required:    true,
-				Description: "Columns to use in primary key",
-				Elem:        &ssot.Attribute{Type: ssot.AttrString},
-			},
-		},
+		Description: "Defines a table-level PRIMARY KEY constraint. Snowflake makes the key columns NOT NULL, so set `not_null = true` on them to avoid a diff.",
+		Children:    tableUniqueOrPKConstraintFields(),
+	},
+	UniqueConstraint: ssot.Attribute{
+		Name:        "unique_constraint",
+		SkipCreate:  true,
+		Type:        ssot.AttrList,
+		Description: "Defines table-level UNIQUE constraints.",
+		Elem:        ssot.ObjectElem(tableUniqueOrPKConstraintFields()),
+	},
+	ForeignKeyConstraint: ssot.Attribute{
+		Name:        "foreign_key_constraint",
+		SkipCreate:  true,
+		Type:        ssot.AttrList,
+		Description: "Defines table-level FOREIGN KEY constraints.",
+		Elem:        ssot.ObjectElem(tableForeignKeyConstraintFields()),
 	},
 	DataRetentionTimeInDays: ssot.Attribute{
 		Name:        "data_retention_time_in_days",
@@ -596,13 +602,14 @@ var TableConstraintAlterAction = ssot.Attribute{
 		{Name: "primary_key", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword(ssot.Sql("PRIMARY KEY"))},
 		{Name: "unique", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 		{Name: "foreign_key", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword(ssot.Sql("FOREIGN KEY"))},
-		{Name: "columns", Type: ssot.AttrString, SqlOnly: true, CreateSql: ssot.PredefinedType("[]string", ssot.NoEquals(), ssot.Parentheses(), ssot.FieldName("Columns"))},
+		{Name: "columns", Type: ssot.AttrString, SqlOnly: true, CreateSql: ssot.PredefinedType("[]Column", ssot.NoEquals(), ssot.Parentheses(), ssot.FieldName("Columns"))},
 		{Name: "enforced", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 		{Name: "not_enforced", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword(ssot.Sql("NOT ENFORCED"))},
 		{Name: "validate", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 		{Name: "novalidate", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 		{Name: "rely", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 		{Name: "norely", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
+		{Name: "comment", Type: ssot.AttrString, SqlOnly: true, CreateSql: ssot.StringParameter(ssot.NoEquals())},
 	},
 }
 
@@ -620,7 +627,7 @@ var TableConstraintDropAction = ssot.Attribute{
 		{Name: "primary_key", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword(ssot.Sql("PRIMARY KEY"))},
 		{Name: "unique", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 		{Name: "foreign_key", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword(ssot.Sql("FOREIGN KEY"))},
-		{Name: "columns", Type: ssot.AttrString, SqlOnly: true, CreateSql: ssot.PredefinedType("[]string", ssot.NoEquals(), ssot.Parentheses(), ssot.FieldName("Columns"))},
+		{Name: "columns", Type: ssot.AttrString, SqlOnly: true, CreateSql: ssot.PredefinedType("[]Column", ssot.NoEquals(), ssot.Parentheses(), ssot.FieldName("Columns"))},
 		{Name: "cascade", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 		{Name: "restrict", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
 	},
@@ -829,7 +836,7 @@ var Table = ssot.Object{
 	Name:       "Table",
 	NamePlural: "Tables",
 	// These enums are in the nested ALTER blocks and constraints, which the enum walk does not reach.
-	AdditionalEnums:                     []*ssot.Enum{TableConstraintType, TableColumnKind, ReclusterState, MatchType, TableSearchMethod, TableCopyOption, TableDataMetricScheduleStatusOperation, TableDataMetricSensitivity},
+	AdditionalEnums:                     []*ssot.Enum{TableConstraintType, TableColumnKind, ReclusterState, MatchType, ForeignKeyAction, TableSearchMethod, TableCopyOption, TableDataMetricScheduleStatusOperation, TableDataMetricSensitivity},
 	IdType:                              "SchemaObjectIdentifier",
 	SupportsRenameTo:                    true,
 	PreviewFeature:                      true,
@@ -1002,7 +1009,7 @@ var Table = ssot.Object{
 	},
 	// Column stays in NewCreateRequestExt: it is a required list block. Tag stays there too, because it is not an attribute.
 	// Describe uses DescribeColumns. describe_output is the DESCRIBE column list; SetDescribeOutput also copies those
-	// rows onto column. SetConfigFields copies owner and cluster keys. Column diffs, primary key, and tags stay in the
+	// rows onto column. SetConfigFields copies owner and cluster keys. Column diffs, constraints, and tags stay in the
 	// extension. Generated AfterAlter is unimplemented. Import is generated (SHOW BY ID, then SetFieldsNotSetByRead).
 	// ResourceParameters is the three CREATE/ALTER table parameters; the rest of SHOW PARAMETERS IN TABLE is Iceberg-only.
 	ResourceHooks: []ssot.ResourceHookOption{
@@ -1048,12 +1055,13 @@ var Table = ssot.Object{
 	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
 		"tableVirtualColumnConflicts",
 	},
-	// v2.24.0 added fields and changed the shape of column fields. One upgrader covers every change of that release.
+	// v2.24.0 added fields, changed the shape of column fields, and replaced primary_key with primary_key_constraint. One
+	// upgrader covers every change of that release.
 	SchemaStateUpgraders: []ssot.StateUpgraderFunc{
 		"migratePipeSeparatedObjectIdentifierResourceIdToFullyQualifiedName",
 		"migrateTableToV2_24_0",
 	},
-	CustomOperations: append(tableCreateVariantOperations, tableDescribeOperations...),
+	CustomOperations: append(append(tableCreateVariantOperations, tableDescribeOperations...), tableKeyOperations...),
 	CustomInterfaceMethods: []ssot.CustomInterfaceMethodSpec{
 		{
 			Name:    "GetConstraints",
@@ -1065,7 +1073,9 @@ var Table = ssot.Object{
 		TableAttrs.ClusterBy,
 		TableAttrs.Column,
 		TableAttrs.Comment,
-		TableAttrs.PrimaryKey,
+		TableAttrs.PrimaryKeyConstraint,
+		TableAttrs.UniqueConstraint,
+		TableAttrs.ForeignKeyConstraint,
 		TableAttrs.ChangeTracking,
 		TableAttrs.IsTransient,
 		TableAttrs.EnableSchemaEvolution,
@@ -1075,4 +1085,106 @@ var Table = ssot.Object{
 		TableAttrs.AggregationPolicy,
 		TableAttrs.JoinPolicy,
 	},
+}
+
+// SHOW PRIMARY KEYS, SHOW UNIQUE KEYS, and SHOW IMPORTED KEYS return one row per constraint column. They work on any
+// table, so hybrid tables read their constraints through these operations too. GetConstraints in the SDK ext file
+// groups the rows by constraint.
+//
+// The rows report rely and comment, and imported keys report deferrability. They do not report ENFORCED, ENABLE,
+// VALIDATE, or INITIALLY.
+
+func tableKeyTime(name string) *ssot.Attribute {
+	return &ssot.Attribute{Name: name, Type: ssot.AttrTime, Readonly: true}
+}
+
+func tableKeyInt(name string) *ssot.Attribute {
+	return &ssot.Attribute{Name: name, Type: ssot.AttrInt, Readonly: true}
+}
+
+func tableKeyRely() *ssot.Attribute {
+	return tableDescribeBoolText("rely", "true")
+}
+
+// tableKeyColumns are the columns SHOW PRIMARY KEYS and SHOW UNIQUE KEYS share.
+func tableKeyColumns() []*ssot.Attribute {
+	return []*ssot.Attribute{
+		tableKeyTime("created_on"),
+		tableDescribeText("database_name"),
+		tableDescribeText("schema_name"),
+		tableDescribeText("table_name"),
+		tableDescribeText("column_name"),
+		tableKeyInt("key_sequence"),
+		tableDescribeText("constraint_name"),
+		tableKeyRely(),
+		tableDescribeOptionalText("comment"),
+	}
+}
+
+// tableShowKeysOperation is SHOW <keyword> IN TABLE <name>.
+func tableShowKeysOperation(kind, doc, keyword, queryStructName, dbRow, plain string, columns []*ssot.Attribute) ssot.CustomOperationSpec {
+	return ssot.CustomOperationSpec{
+		Kind:            kind,
+		Doc:             doc,
+		QueryStructName: queryStructName,
+		Clauses: []ssot.CustomOperationClause{
+			ssot.CustomStaticSQL("SHOW"),
+			ssot.CustomStaticSQL(keyword),
+			ssot.CustomStaticSQL("IN TABLE"),
+			ssot.CustomName(),
+		},
+		Paired: &ssot.CustomPairedShow{
+			DbRow:   dbRow,
+			Plain:   plain,
+			Columns: columns,
+		},
+	}
+}
+
+var tableKeyOperations = []ssot.CustomOperationSpec{
+	tableShowKeysOperation(
+		"ShowPrimaryKeys",
+		"https://docs.snowflake.com/en/sql-reference/sql/show-primary-keys",
+		"PRIMARY KEYS",
+		"ShowTablePrimaryKeys",
+		"tablePrimaryKeyRow",
+		"TablePrimaryKey",
+		tableKeyColumns(),
+	),
+	tableShowKeysOperation(
+		"ShowUniqueKeys",
+		"https://docs.snowflake.com/en/sql-reference/sql/show-unique-keys",
+		"UNIQUE KEYS",
+		"ShowTableUniqueKeys",
+		"tableUniqueKeyRow",
+		"TableUniqueKey",
+		tableKeyColumns(),
+	),
+	tableShowKeysOperation(
+		"ShowImportedKeys",
+		"https://docs.snowflake.com/en/sql-reference/sql/show-imported-keys",
+		"IMPORTED KEYS",
+		"ShowTableImportedKeys",
+		"tableImportedKeyRow",
+		"TableImportedKey",
+		[]*ssot.Attribute{
+			tableKeyTime("created_on"),
+			tableDescribeText("pk_database_name"),
+			tableDescribeText("pk_schema_name"),
+			tableDescribeText("pk_table_name"),
+			tableDescribeText("pk_column_name"),
+			tableDescribeText("fk_database_name"),
+			tableDescribeText("fk_schema_name"),
+			tableDescribeText("fk_table_name"),
+			tableDescribeText("fk_column_name"),
+			tableKeyInt("key_sequence"),
+			{Name: "update_rule", Type: ssot.AttrEnum, Enum: ForeignKeyAction, Readonly: true},
+			{Name: "delete_rule", Type: ssot.AttrEnum, Enum: ForeignKeyAction, Readonly: true},
+			tableDescribeText("fk_name"),
+			tableDescribeText("pk_name"),
+			tableDescribeText("deferrability"),
+			tableKeyRely(),
+			tableDescribeOptionalText("comment"),
+		},
+	),
 }

@@ -265,20 +265,18 @@ func ImportExternalS3Stage(ctx context.Context, d *schema.ResourceData, meta any
 		return nil, err
 	}
 
-	setDefaults := providerCtx.Experiments.IsEnabled(experimentalfeatures.ImportBooleanDefault)
+	importPermissiveMode := providerCtx.Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
 
-	if err := importStageCommonFields(d, details, setDefaults); err != nil {
+	if err := importStageCommonFields(d, details, importPermissiveMode); err != nil {
 		return nil, err
 	}
 
+	var usePrivatelinkEndpoint *bool
 	if details.PrivateLink != nil {
-		usePrivatelinkEndpointValue := booleanStringFromBool(details.PrivateLink.UsePrivatelinkEndpoint)
-		if setDefaults {
-			usePrivatelinkEndpointValue = BooleanDefault
-		}
-		if err := d.Set("use_privatelink_endpoint", usePrivatelinkEndpointValue); err != nil {
-			return nil, err
-		}
+		usePrivatelinkEndpoint = &details.PrivateLink.UsePrivatelinkEndpoint
+	}
+	if err := importOptionalBooleanStringAttribute(d, "use_privatelink_endpoint", importPermissiveMode, usePrivatelinkEndpoint); err != nil {
+		return nil, err
 	}
 	if err := d.Set("url", stage.Url); err != nil {
 		return nil, err

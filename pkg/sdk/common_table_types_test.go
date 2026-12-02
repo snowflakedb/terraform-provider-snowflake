@@ -56,21 +56,21 @@ func Test_ToForeignKeyAction(t *testing.T) {
 	}
 
 	positiveTests := []test{
-		{input: string(ForeignKeyCascadeAction), want: ForeignKeyCascadeAction},
-		{input: "CASCADE", want: ForeignKeyCascadeAction},
-		{input: "cascade", want: ForeignKeyCascadeAction},
-		{input: string(ForeignKeySetNullAction), want: ForeignKeySetNullAction},
-		{input: "SET NULL", want: ForeignKeySetNullAction},
-		{input: "set null", want: ForeignKeySetNullAction},
-		{input: string(ForeignKeySetDefaultAction), want: ForeignKeySetDefaultAction},
-		{input: "SET DEFAULT", want: ForeignKeySetDefaultAction},
-		{input: "set default", want: ForeignKeySetDefaultAction},
-		{input: string(ForeignKeyRestrictAction), want: ForeignKeyRestrictAction},
-		{input: "RESTRICT", want: ForeignKeyRestrictAction},
-		{input: "restrict", want: ForeignKeyRestrictAction},
-		{input: string(ForeignKeyNoAction), want: ForeignKeyNoAction},
-		{input: "NO ACTION", want: ForeignKeyNoAction},
-		{input: "no action", want: ForeignKeyNoAction},
+		{input: string(ForeignKeyActionCascade), want: ForeignKeyActionCascade},
+		{input: "CASCADE", want: ForeignKeyActionCascade},
+		{input: "cascade", want: ForeignKeyActionCascade},
+		{input: string(ForeignKeyActionSetNull), want: ForeignKeyActionSetNull},
+		{input: "SET NULL", want: ForeignKeyActionSetNull},
+		{input: "set null", want: ForeignKeyActionSetNull},
+		{input: string(ForeignKeyActionSetDefault), want: ForeignKeyActionSetDefault},
+		{input: "SET DEFAULT", want: ForeignKeyActionSetDefault},
+		{input: "set default", want: ForeignKeyActionSetDefault},
+		{input: string(ForeignKeyActionRestrict), want: ForeignKeyActionRestrict},
+		{input: "RESTRICT", want: ForeignKeyActionRestrict},
+		{input: "restrict", want: ForeignKeyActionRestrict},
+		{input: string(ForeignKeyActionNoAction), want: ForeignKeyActionNoAction},
+		{input: "NO ACTION", want: ForeignKeyActionNoAction},
+		{input: "no action", want: ForeignKeyActionNoAction},
 	}
 
 	negativeTests := []test{

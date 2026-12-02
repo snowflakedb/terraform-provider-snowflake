@@ -14,6 +14,7 @@ func init() {
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[TableColumnKind]{"TableColumnKind", AllTableColumnKinds, ToTableColumnKind})
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[ReclusterState]{"ReclusterState", AllReclusterStates, ToReclusterState})
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[MatchType]{"MatchType", AllMatchTypes, ToMatchType})
+	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[ForeignKeyAction]{"ForeignKeyAction", AllForeignKeyActions, ToForeignKeyAction})
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[TableSearchMethod]{"TableSearchMethod", AllTableSearchMethods, ToTableSearchMethod})
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[TableDataMetricScheduleStatusOperation]{"TableDataMetricScheduleStatusOperation", AllTableDataMetricScheduleStatusOperations, ToTableDataMetricScheduleStatusOperation})
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[TableDataMetricSensitivity]{"TableDataMetricSensitivity", AllTableDataMetricSensitivities, ToTableDataMetricSensitivity})
@@ -241,6 +242,15 @@ const (
 	case_Tables_sql_SelectTableConstraints_basic                                                                                                                                                                                     testCaseName = "sql_SelectTableConstraints_basic"
 	case_Tables_validation_SelectCheckConstraints_Database_ValidIdentifier                                                                                                                                                           testCaseName = "validation_SelectCheckConstraints_Database_ValidIdentifier"
 	case_Tables_sql_SelectCheckConstraints_basic                                                                                                                                                                                     testCaseName = "sql_SelectCheckConstraints_basic"
+	case_Tables_validation_ShowPrimaryKeys_name_ValidIdentifier                                                                                                                                                                      testCaseName = "validation_ShowPrimaryKeys_name_ValidIdentifier"
+	case_Tables_sql_ShowPrimaryKeys_basic                                                                                                                                                                                            testCaseName = "sql_ShowPrimaryKeys_basic"
+	case_Tables_sql_ShowPrimaryKeys_all                                                                                                                                                                                              testCaseName = "sql_ShowPrimaryKeys_all"
+	case_Tables_validation_ShowUniqueKeys_name_ValidIdentifier                                                                                                                                                                       testCaseName = "validation_ShowUniqueKeys_name_ValidIdentifier"
+	case_Tables_sql_ShowUniqueKeys_basic                                                                                                                                                                                             testCaseName = "sql_ShowUniqueKeys_basic"
+	case_Tables_sql_ShowUniqueKeys_all                                                                                                                                                                                               testCaseName = "sql_ShowUniqueKeys_all"
+	case_Tables_validation_ShowImportedKeys_name_ValidIdentifier                                                                                                                                                                     testCaseName = "validation_ShowImportedKeys_name_ValidIdentifier"
+	case_Tables_sql_ShowImportedKeys_basic                                                                                                                                                                                           testCaseName = "sql_ShowImportedKeys_basic"
+	case_Tables_sql_ShowImportedKeys_all                                                                                                                                                                                             testCaseName = "sql_ShowImportedKeys_all"
 )
 
 type TablesTestsContext struct {
@@ -257,6 +267,9 @@ type TablesTestsContext struct {
 	DescribeSearchOptimization *sdkTestCtx[*DescribeSearchOptimizationTableOptions]
 	SelectTableConstraints     *sdkTestCtx[*SelectTableConstraintsTableOptions]
 	SelectCheckConstraints     *sdkTestCtx[*SelectCheckConstraintsTableOptions]
+	ShowPrimaryKeys            *sdkTestCtx[*ShowPrimaryKeysTableOptions]
+	ShowUniqueKeys             *sdkTestCtx[*ShowUniqueKeysTableOptions]
+	ShowImportedKeys           *sdkTestCtx[*ShowImportedKeysTableOptions]
 }
 
 var tablesTests = TablesTestsContext{
@@ -2182,6 +2195,84 @@ var tablesTests = TablesTestsContext{
 				NoModifyNeeded: true,
 			},
 		),
+	ShowPrimaryKeys: newSdkTestCtx[*ShowPrimaryKeysTableOptions](
+		"Tables", "ShowPrimaryKeys",
+	).
+		withDefaultOpts(func() *ShowPrimaryKeysTableOptions {
+			return &ShowPrimaryKeysTableOptions{
+				name: tablesTestIdSchemaObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*ShowPrimaryKeysTableOptions]{
+				Name:        case_Tables_validation_ShowPrimaryKeys_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("ShowPrimaryKeysTableOptions", "name"),
+				DefaultModify: func(opts *ShowPrimaryKeysTableOptions) {
+					opts.name = emptySchemaObjectIdentifier
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*ShowPrimaryKeysTableOptions]{
+				Name:           case_Tables_sql_ShowPrimaryKeys_basic,
+				NoModifyNeeded: true,
+			},
+			sqlCase[*ShowPrimaryKeysTableOptions]{
+				Name: case_Tables_sql_ShowPrimaryKeys_all,
+			},
+		),
+	ShowUniqueKeys: newSdkTestCtx[*ShowUniqueKeysTableOptions](
+		"Tables", "ShowUniqueKeys",
+	).
+		withDefaultOpts(func() *ShowUniqueKeysTableOptions {
+			return &ShowUniqueKeysTableOptions{
+				name: tablesTestIdSchemaObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*ShowUniqueKeysTableOptions]{
+				Name:        case_Tables_validation_ShowUniqueKeys_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("ShowUniqueKeysTableOptions", "name"),
+				DefaultModify: func(opts *ShowUniqueKeysTableOptions) {
+					opts.name = emptySchemaObjectIdentifier
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*ShowUniqueKeysTableOptions]{
+				Name:           case_Tables_sql_ShowUniqueKeys_basic,
+				NoModifyNeeded: true,
+			},
+			sqlCase[*ShowUniqueKeysTableOptions]{
+				Name: case_Tables_sql_ShowUniqueKeys_all,
+			},
+		),
+	ShowImportedKeys: newSdkTestCtx[*ShowImportedKeysTableOptions](
+		"Tables", "ShowImportedKeys",
+	).
+		withDefaultOpts(func() *ShowImportedKeysTableOptions {
+			return &ShowImportedKeysTableOptions{
+				name: tablesTestIdSchemaObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*ShowImportedKeysTableOptions]{
+				Name:        case_Tables_validation_ShowImportedKeys_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("ShowImportedKeysTableOptions", "name"),
+				DefaultModify: func(opts *ShowImportedKeysTableOptions) {
+					opts.name = emptySchemaObjectIdentifier
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*ShowImportedKeysTableOptions]{
+				Name:           case_Tables_sql_ShowImportedKeys_basic,
+				NoModifyNeeded: true,
+			},
+			sqlCase[*ShowImportedKeysTableOptions]{
+				Name: case_Tables_sql_ShowImportedKeys_all,
+			},
+		),
 }
 
 func TestTables_Create(t *testing.T) {
@@ -2247,4 +2338,19 @@ func TestTables_SelectTableConstraints(t *testing.T) {
 func TestTables_SelectCheckConstraints(t *testing.T) {
 	tablesTests.SelectCheckConstraints.RunValidationCases(t)
 	tablesTests.SelectCheckConstraints.RunSqlCases(t)
+}
+
+func TestTables_ShowPrimaryKeys(t *testing.T) {
+	tablesTests.ShowPrimaryKeys.RunValidationCases(t)
+	tablesTests.ShowPrimaryKeys.RunSqlCases(t)
+}
+
+func TestTables_ShowUniqueKeys(t *testing.T) {
+	tablesTests.ShowUniqueKeys.RunValidationCases(t)
+	tablesTests.ShowUniqueKeys.RunSqlCases(t)
+}
+
+func TestTables_ShowImportedKeys(t *testing.T) {
+	tablesTests.ShowImportedKeys.RunValidationCases(t)
+	tablesTests.ShowImportedKeys.RunSqlCases(t)
 }

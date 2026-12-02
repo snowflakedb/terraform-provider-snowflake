@@ -14,6 +14,7 @@ var (
 	_ validatable = new(GetClusteringInformationOptions)
 	_ validatable = new(GetCatalogLinkedDatabaseConfigOptions)
 	_ validatable = new(GetCatalogLinkStatusOptions)
+	_ validatable = new(GetSnowflakeEgressIpRangesOptions)
 )
 
 func (opts *GetTagOptions) validate() error {
@@ -140,5 +141,13 @@ func (opts *GetCatalogLinkStatusOptions) validate() error {
 			errs = append(errs, errInvalidIdentifier("GetCatalogLinkStatusOptions.Arguments", "Name"))
 		}
 	}
+	return JoinErrors(errs...)
+}
+
+func (opts *GetSnowflakeEgressIpRangesOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
 	return JoinErrors(errs...)
 }

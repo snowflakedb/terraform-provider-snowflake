@@ -21,6 +21,8 @@ resource "snowflake_database" "test" {
   user_task_minimum_trigger_interval_in_seconds = var.user_task_minimum_trigger_interval_in_seconds
   quoted_identifiers_ignore_case                = var.quoted_identifiers_ignore_case
   enable_console_output                         = var.enable_console_output
+  metric_level                                  = var.metric_level
+  service_caller_token_validity_secs            = var.service_caller_token_validity_secs
 
   replication {
     enable_to_account {

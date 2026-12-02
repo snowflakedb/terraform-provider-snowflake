@@ -2,7 +2,7 @@
 page_title: "snowflake_warehouse Resource - terraform-provider-snowflake"
 subcategory: "Stable"
 description: |-
-  Resource used to manage warehouse objects. For more information, check warehouse documentation https://docs.snowflake.com/en/sql-reference/commands-warehouse.
+  Resource used to manage warehouses. For more information, check warehouse documentation https://docs.snowflake.com/en/sql-reference/sql/create-warehouse.
 ---
 
 <!-- TODO(SNOW-1642723): Remove or adjust this note.-->
@@ -12,7 +12,7 @@ description: |-
 
 # snowflake_warehouse (Resource)
 
-Resource used to manage warehouse objects. For more information, check [warehouse documentation](https://docs.snowflake.com/en/sql-reference/commands-warehouse).
+Resource used to manage warehouses. For more information, check [warehouse documentation](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse).
 
 ## Example Usage
 

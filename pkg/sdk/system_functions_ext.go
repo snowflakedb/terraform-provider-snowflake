@@ -1,6 +1,7 @@
 package sdk
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"slices"
@@ -67,6 +68,31 @@ type catalogLinkStatusDbStruct struct {
 	FailureDetails                []catalogLinkFailureDetailDbStruct `json:"failureDetails"`
 }
 
+type snowflakeEgressIpRangeDbStruct struct {
+	Ipv4Prefix string   `json:"ipv4_prefix"`
+	Effective  *string  `json:"effective"`
+	Expires    *string  `json:"expires"`
+	Published  *string  `json:"published"`
+	Usage      []string `json:"usage"`
+}
+
+// snowflakeEgressIpRangesDbStruct accepts a single object as well as an array. Snowflake returns an array,
+// but the SYSTEM$GET_SNOWFLAKE_EGRESS_IP_RANGES documentation shows a single object.
+type snowflakeEgressIpRangesDbStruct []snowflakeEgressIpRangeDbStruct
+
+func (r *snowflakeEgressIpRangesDbStruct) UnmarshalJSON(b []byte) error {
+	if b = bytes.TrimSpace(b); len(b) > 0 && b[0] == '{' {
+		var one snowflakeEgressIpRangeDbStruct
+		if err := json.Unmarshal(b, &one); err != nil {
+			return err
+		}
+		*r = snowflakeEgressIpRangesDbStruct{one}
+		return nil
+	}
+	type plain snowflakeEgressIpRangesDbStruct // avoids infinite recursion
+	return json.Unmarshal(b, (*plain)(r))
+}
+
 func (r *GetTagRequest) adjust() {
 	r.Arguments.ObjectType = normalizeGetTagObjectType(r.Arguments.ObjectType)
 }
@@ -128,6 +154,15 @@ func parseIcebergTableMetadataLocation(raw string) (string, error) {
 
 func (r clusteringInformationRow) additionalConvert(result *ClusteringInformation) error {
 	parsed, err := parseClusteringInformation(r.ClusteringInformation)
+	if err != nil {
+		return err
+	}
+	*result = *parsed
+	return nil
+}
+
+func (r snowflakeEgressIpRangesRow) additionalConvert(result *SnowflakeEgressIpRanges) error {
+	parsed, err := parseSnowflakeEgressIpRanges(r.Ranges)
 	if err != nil {
 		return err
 	}
@@ -243,4 +278,59 @@ func parseCatalogLinkStatus(raw string) (*CatalogLinkStatus, error) {
 			}
 		}),
 	}, nil
+}
+
+// parseSnowflakeEgressIpRanges parses the output of SYSTEM$GET_SNOWFLAKE_EGRESS_IP_RANGES. With the extended metadata
+// (Azure by default), Snowflake adds `//` comments after the effective and published fields. The function accepts the
+// hideAnnotations argument only where Snowflake enables it, so the comments are removed here instead.
+func parseSnowflakeEgressIpRanges(raw string) (*SnowflakeEgressIpRanges, error) {
+	var ranges snowflakeEgressIpRangesDbStruct
+	if err := json.Unmarshal([]byte(stripJsonLineComments(raw)), &ranges); err != nil {
+		return nil, err
+	}
+
+	return &SnowflakeEgressIpRanges{
+		Ranges: collections.Map(ranges, func(entry snowflakeEgressIpRangeDbStruct) SnowflakeEgressIpRange {
+			return SnowflakeEgressIpRange{
+				Ipv4Prefix: entry.Ipv4Prefix,
+				Effective:  entry.Effective,
+				Expires:    entry.Expires,
+				Published:  entry.Published,
+				Usage:      entry.Usage,
+			}
+		}),
+	}, nil
+}
+
+// stripJsonLineComments removes `//` comments that start outside a JSON string, up to the end of the line.
+// A `//` inside a string value, such as a URL, is kept.
+func stripJsonLineComments(s string) string {
+	var b strings.Builder
+	b.Grow(len(s))
+	inString, escaped := false, false
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case inString:
+			b.WriteByte(c)
+			switch {
+			case escaped:
+				escaped = false
+			case c == '\\':
+				escaped = true
+			case c == '"':
+				inString = false
+			}
+		case c == '"':
+			inString = true
+			b.WriteByte(c)
+		case c == '/' && i+1 < len(s) && s[i+1] == '/':
+			for i+1 < len(s) && s[i+1] != '\n' {
+				i++
+			}
+		default:
+			b.WriteByte(c)
+		}
+	}
+	return b.String()
 }

@@ -364,6 +364,16 @@ var allStructs = []SdkObjectDef{
 		IsDataSourceOutput: true,
 	},
 	{
+		IdType:       "sdk.AccountObjectIdentifier",
+		ObjectStruct: sdk.NotificationIntegrationWebhookHeaderDetails{},
+		IsSubStruct:  true,
+	},
+	{
+		IdType:       "sdk.AccountObjectIdentifier",
+		ObjectStruct: sdk.NotificationIntegrationQueueDetails{},
+		IsSubStruct:  true,
+	},
+	{
 		IdType:             "sdk.AccountObjectIdentifier",
 		ObjectStruct:       sdk.ExternalVolumeStorageLocationDetails{},
 		IsSubStruct:        true,
