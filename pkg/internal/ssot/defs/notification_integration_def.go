@@ -188,6 +188,7 @@ var NotificationIntegration = ssot.Object{
 	IdType:      "AccountObjectIdentifier",
 	BaseVariant: &ssot.BaseVariant{NotResource: true},
 	Generators: []ssot.GeneratorOption{
+		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeMethod("DescribeDetails"), ssot.ObjectAssertDescribeNestedField(&notificationIntegrationDescribeColumns.WebhookHeaders), ssot.ObjectAssertDescribeNestedField(&notificationIntegrationDescribeColumns.Queues))),
 		ssot.WithSdk(
 			ssot.SdkCreateForVariants(),
 			ssot.SdkAlterForVariants(),

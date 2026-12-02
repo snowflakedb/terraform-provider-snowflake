@@ -73,9 +73,10 @@ var (
 var NotificationIntegrationInboundMultiQueue = ssot.Object{
 	Name:       "NotificationIntegrationInboundMultiQueue",
 	NamePlural: "NotificationIntegrations",
-	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration},
+	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration, ObjectAssertShowRowFromBase: true},
 	IdType:     "AccountObjectIdentifier",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeInboundMultiQueue"), ssot.ObjectAssertDescribeNestedField(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues))),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails(ssot.SdkDescribeDetailsNestedField(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues)))),
 	},
 	Attributes: []ssot.Attribute{

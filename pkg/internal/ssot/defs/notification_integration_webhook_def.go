@@ -59,14 +59,15 @@ var notificationIntegrationTypeWebhook = ssot.Attribute{
 // NotificationIntegrationWebhook:
 //   - The ALTER page does not list SET TAG and UNSET TAG.
 //   - SHOW and DESCRIBE report DIRECTION = OUTBOUND.
-//   - DESCRIBE returns WEBHOOK_HEADERS as a map without escaping, so a value with ", " cannot be told from the next entry.
+//   - DESCRIBE returns WEBHOOK_HEADERS as a map sorted by header name, not in the order of CREATE, and without escaping, so a value with ", " cannot be told from the next entry.
 //   - DESCRIBE returns WEBHOOK_SECRET as the fully qualified name, with a quoted name kept quoted, and empty when it is not set.
 var NotificationIntegrationWebhook = ssot.Object{
 	Name:       "NotificationIntegrationWebhook",
 	NamePlural: "NotificationIntegrations",
-	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration},
+	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration, ObjectAssertShowRowFromBase: true},
 	IdType:     "AccountObjectIdentifier",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeWebhook"), ssot.ObjectAssertDescribeNestedField(&NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders))),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails(ssot.SdkDescribeDetailsNestedField(&NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders)))),
 	},
 	Attributes: []ssot.Attribute{

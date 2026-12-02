@@ -78,6 +78,28 @@ func (c *NotificationIntegrationClient) Create(t *testing.T) (*sdk.NotificationI
 	return c.createAndShow(t, id, c.client().CreateEmail(ctx, request))
 }
 
+func (c *NotificationIntegrationClient) CreateInboundAzureStorageQueue(t *testing.T) (*sdk.NotificationIntegration, func()) {
+	t.Helper()
+	ctx := context.Background()
+
+	id := c.ids.RandomAccountObjectIdentifier()
+	request := sdk.NewCreateInboundAzureStorageQueueNotificationIntegrationRequest(id, true, "azure://great-bucket/great-path/", "00000000-0000-0000-0000-000000000000")
+
+	return c.createAndShow(t, id, c.client().CreateInboundAzureStorageQueue(ctx, request))
+}
+
+func (c *NotificationIntegrationClient) CreateInboundMultiQueue(t *testing.T) (*sdk.NotificationIntegration, func()) {
+	t.Helper()
+	ctx := context.Background()
+
+	id := c.ids.RandomAccountObjectIdentifier()
+	queue := *sdk.NewNotificationIntegrationInboundMultiQueueQueuesItemRequest(*sdk.NewNotificationIntegrationInboundMultiQueueQueuesRequest("q_aws").
+		WithAwsSnsQueuesParams(*sdk.NewAwsSnsQueuesParamsRequest("arn:aws:sns:us-east-2:123456789012:MyTopic")))
+	request := sdk.NewCreateInboundMultiQueueNotificationIntegrationRequest(id, true, []sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest{queue}, "q_aws")
+
+	return c.createAndShow(t, id, c.client().CreateInboundMultiQueue(ctx, request))
+}
+
 func (c *NotificationIntegrationClient) createAndShow(t *testing.T, id sdk.AccountObjectIdentifier, createErr error) (*sdk.NotificationIntegration, func()) {
 	t.Helper()
 	ctx := context.Background()
@@ -88,6 +110,83 @@ func (c *NotificationIntegrationClient) createAndShow(t *testing.T, id sdk.Accou
 	require.NoError(t, err)
 
 	return integration, c.DropFunc(t, id)
+}
+
+func (c *NotificationIntegrationClient) Show(t *testing.T, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegration, error) {
+	t.Helper()
+	ctx := context.Background()
+
+	return c.client().ShowByID(ctx, id)
+}
+
+func (c *NotificationIntegrationClient) Describe(t *testing.T, id sdk.AccountObjectIdentifier) ([]sdk.NotificationIntegrationProperty, error) {
+	t.Helper()
+	ctx := context.Background()
+
+	return c.client().Describe(ctx, id)
+}
+
+func (c *NotificationIntegrationClient) DescribeDetails(t *testing.T, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationDetails, error) {
+	t.Helper()
+	ctx := context.Background()
+
+	return c.client().DescribeDetails(ctx, id)
+}
+
+func (c *NotificationIntegrationClient) DescribeEmail(t *testing.T, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationEmailDetails, error) {
+	t.Helper()
+	ctx := context.Background()
+
+	return c.client().DescribeEmailDetails(ctx, id)
+}
+
+func (c *NotificationIntegrationClient) DescribeWebhook(t *testing.T, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationWebhookDetails, error) {
+	t.Helper()
+	ctx := context.Background()
+
+	return c.client().DescribeWebhookDetails(ctx, id)
+}
+
+func (c *NotificationIntegrationClient) DescribeInboundAzureStorageQueue(t *testing.T, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationInboundAzureStorageQueueDetails, error) {
+	t.Helper()
+	ctx := context.Background()
+
+	return c.client().DescribeInboundAzureStorageQueueDetails(ctx, id)
+}
+
+func (c *NotificationIntegrationClient) DescribeInboundGcpPubsub(t *testing.T, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationInboundGcpPubsubDetails, error) {
+	t.Helper()
+	ctx := context.Background()
+
+	return c.client().DescribeInboundGcpPubsubDetails(ctx, id)
+}
+
+func (c *NotificationIntegrationClient) DescribeInboundMultiQueue(t *testing.T, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationInboundMultiQueueDetails, error) {
+	t.Helper()
+	ctx := context.Background()
+
+	return c.client().DescribeInboundMultiQueueDetails(ctx, id)
+}
+
+func (c *NotificationIntegrationClient) DescribeOutboundAwsSns(t *testing.T, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationOutboundAwsSnsDetails, error) {
+	t.Helper()
+	ctx := context.Background()
+
+	return c.client().DescribeOutboundAwsSnsDetails(ctx, id)
+}
+
+func (c *NotificationIntegrationClient) DescribeOutboundAzureEventGrid(t *testing.T, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationOutboundAzureEventGridDetails, error) {
+	t.Helper()
+	ctx := context.Background()
+
+	return c.client().DescribeOutboundAzureEventGridDetails(ctx, id)
+}
+
+func (c *NotificationIntegrationClient) DescribeOutboundGcpPubsub(t *testing.T, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationOutboundGcpPubsubDetails, error) {
+	t.Helper()
+	ctx := context.Background()
+
+	return c.client().DescribeOutboundGcpPubsubDetails(ctx, id)
 }
 
 func (c *NotificationIntegrationClient) DropFunc(t *testing.T, id sdk.AccountObjectIdentifier) func() {
