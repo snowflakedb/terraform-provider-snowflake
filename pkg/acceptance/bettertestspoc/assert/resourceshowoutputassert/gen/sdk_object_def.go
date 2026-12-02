@@ -136,6 +136,8 @@ var (
 		sdk.CatalogIntegrationOpenCatalogRestAuthenticationDetails{},
 		sdk.CatalogIntegrationOpenCatalogRestConfigDetails{},
 		sdk.ExternalVolumeStorageLocationDetails{},
+		sdk.NotificationIntegrationQueueDetails{},
+		sdk.NotificationIntegrationWebhookHeaderDetails{},
 		sdk.PolicyReference{},
 		sdk.Quota{},
 		sdk.QuotaConfig{},

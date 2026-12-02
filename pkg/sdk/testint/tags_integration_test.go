@@ -505,8 +505,9 @@ func TestInt_TagsAssociations(t *testing.T) {
 				return client.ApiIntegrations.Alter(ctx, sdk.NewAlterApiIntegrationRequest(id).WithUnsetTags(tags))
 			},
 		},
+		// The outbound Azure Event Grid and Google Cloud Pub/Sub variants exist only on the Azure and Google Cloud accounts, and tags live in the default account.
 		{
-			name:       "NotificationIntegration",
+			name:       "NotificationIntegrationEmail",
 			objectType: sdk.ObjectTypeIntegration,
 			setupObject: func() (IDProvider[sdk.AccountObjectIdentifier], func()) {
 				return testClientHelper().NotificationIntegration.Create(t)
@@ -516,6 +517,71 @@ func TestInt_TagsAssociations(t *testing.T) {
 			},
 			unsetTags: func(id sdk.AccountObjectIdentifier, tags []sdk.ObjectIdentifier) error {
 				return client.NotificationIntegrations.AlterEmail(ctx, sdk.NewAlterEmailNotificationIntegrationRequest(id).WithUnsetTags(tags))
+			},
+		},
+		{
+			name:       "NotificationIntegrationWebhook",
+			objectType: sdk.ObjectTypeIntegration,
+			setupObject: func() (IDProvider[sdk.AccountObjectIdentifier], func()) {
+				return testClientHelper().NotificationIntegration.CreateWebhook(t, "https://hooks.slack.com/services/T00000000/B00000000/AAAAAAAAAAAAAAAAAAAAAAAA")
+			},
+			setTags: func(id sdk.AccountObjectIdentifier, tags []sdk.TagAssociation) error {
+				return client.NotificationIntegrations.AlterWebhook(ctx, sdk.NewAlterWebhookNotificationIntegrationRequest(id).WithSetTags(tags))
+			},
+			unsetTags: func(id sdk.AccountObjectIdentifier, tags []sdk.ObjectIdentifier) error {
+				return client.NotificationIntegrations.AlterWebhook(ctx, sdk.NewAlterWebhookNotificationIntegrationRequest(id).WithUnsetTags(tags))
+			},
+		},
+		{
+			name:       "NotificationIntegrationInboundAzureStorageQueue",
+			objectType: sdk.ObjectTypeIntegration,
+			setupObject: func() (IDProvider[sdk.AccountObjectIdentifier], func()) {
+				return testClientHelper().NotificationIntegration.CreateInboundAzureStorageQueue(t)
+			},
+			setTags: func(id sdk.AccountObjectIdentifier, tags []sdk.TagAssociation) error {
+				return client.NotificationIntegrations.AlterInboundAzureStorageQueue(ctx, sdk.NewAlterInboundAzureStorageQueueNotificationIntegrationRequest(id).WithSetTags(tags))
+			},
+			unsetTags: func(id sdk.AccountObjectIdentifier, tags []sdk.ObjectIdentifier) error {
+				return client.NotificationIntegrations.AlterInboundAzureStorageQueue(ctx, sdk.NewAlterInboundAzureStorageQueueNotificationIntegrationRequest(id).WithUnsetTags(tags))
+			},
+		},
+		{
+			name:       "NotificationIntegrationInboundGcpPubsub",
+			objectType: sdk.ObjectTypeIntegration,
+			setupObject: func() (IDProvider[sdk.AccountObjectIdentifier], func()) {
+				return testClientHelper().NotificationIntegration.CreateWithGcpPubSub(t)
+			},
+			setTags: func(id sdk.AccountObjectIdentifier, tags []sdk.TagAssociation) error {
+				return client.NotificationIntegrations.AlterInboundGcpPubsub(ctx, sdk.NewAlterInboundGcpPubsubNotificationIntegrationRequest(id).WithSetTags(tags))
+			},
+			unsetTags: func(id sdk.AccountObjectIdentifier, tags []sdk.ObjectIdentifier) error {
+				return client.NotificationIntegrations.AlterInboundGcpPubsub(ctx, sdk.NewAlterInboundGcpPubsubNotificationIntegrationRequest(id).WithUnsetTags(tags))
+			},
+		},
+		{
+			name:       "NotificationIntegrationInboundMultiQueue",
+			objectType: sdk.ObjectTypeIntegration,
+			setupObject: func() (IDProvider[sdk.AccountObjectIdentifier], func()) {
+				return testClientHelper().NotificationIntegration.CreateInboundMultiQueue(t)
+			},
+			setTags: func(id sdk.AccountObjectIdentifier, tags []sdk.TagAssociation) error {
+				return client.NotificationIntegrations.AlterInboundMultiQueue(ctx, sdk.NewAlterInboundMultiQueueNotificationIntegrationRequest(id).WithSetTags(tags))
+			},
+			unsetTags: func(id sdk.AccountObjectIdentifier, tags []sdk.ObjectIdentifier) error {
+				return client.NotificationIntegrations.AlterInboundMultiQueue(ctx, sdk.NewAlterInboundMultiQueueNotificationIntegrationRequest(id).WithUnsetTags(tags))
+			},
+		},
+		{
+			name:       "NotificationIntegrationOutboundAwsSns",
+			objectType: sdk.ObjectTypeIntegration,
+			setupObject: func() (IDProvider[sdk.AccountObjectIdentifier], func()) {
+				return testClientHelper().NotificationIntegration.CreateWithAmazonPush(t)
+			},
+			setTags: func(id sdk.AccountObjectIdentifier, tags []sdk.TagAssociation) error {
+				return client.NotificationIntegrations.AlterOutboundAwsSns(ctx, sdk.NewAlterOutboundAwsSnsNotificationIntegrationRequest(id).WithSetTags(tags))
+			},
+			unsetTags: func(id sdk.AccountObjectIdentifier, tags []sdk.ObjectIdentifier) error {
+				return client.NotificationIntegrations.AlterOutboundAwsSns(ctx, sdk.NewAlterOutboundAwsSnsNotificationIntegrationRequest(id).WithUnsetTags(tags))
 			},
 		},
 		{

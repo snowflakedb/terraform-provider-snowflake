@@ -21,9 +21,10 @@ var NotificationIntegrationInboundGcpPubsubAttrs = struct {
 var NotificationIntegrationInboundGcpPubsub = ssot.Object{
 	Name:       "NotificationIntegrationInboundGcpPubsub",
 	NamePlural: "NotificationIntegrations",
-	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration},
+	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration, ObjectAssertShowRowFromBase: true},
 	IdType:     "AccountObjectIdentifier",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeInboundGcpPubsub"))),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
 	},
 	Attributes: []ssot.Attribute{

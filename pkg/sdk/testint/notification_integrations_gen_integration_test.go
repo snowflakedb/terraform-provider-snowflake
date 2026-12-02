@@ -3,9 +3,10 @@
 package testint
 
 import (
-	"context"
 	"testing"
 
+	bpassert "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/objectassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -13,644 +14,882 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type notificationIntegrationCreateRequest struct {
-	id     sdk.AccountObjectIdentifier
-	create func(ctx context.Context) error
-	// client is the client of the account the integration is created on. Nil is the default account.
-	client *sdk.Client
+// notificationIntegrationCloud is the account that an integration is created on. Some variants exist only on one cloud.
+type notificationIntegrationCloud struct {
+	client     *sdk.Client
+	helper     *helpers.TestClient
+	assertThat func(t *testing.T, objectAssert bpassert.InPlaceAssertionVerifier)
 }
 
 func TestInt_NotificationIntegrations(t *testing.T) {
-	client := testClient(t)
 	ctx := testContext(t)
 
 	// TODO [SNOW-1017580]: replace with real values
-	const gcpPubsubSubscriptionName = "projects/project-1234/subscriptions/sub2"
-	const gcpPubsubTopicName = "projects/project-1234/topics/top2"
-	const gcpPubsubOtherTopicName = "projects/project-1234/topics/top3"
-	const azureStorageQueuePrimaryUri = "azure://great-bucket/great-path/"
-	const azureTenantId = "00000000-0000-0000-0000-000000000000"
-	const azureEventGridTopicEndpoint = "https://apim-hello-world.azure-api.net/dev"
-	const azureEventGridOtherTopicEndpoint = "https://apim-hello-world.azure-api.net/prod"
-	const azureOtherTenantId = "11111111-1111-1111-1111-111111111111"
-	const awsSnsTopicArn = "arn:aws:sns:us-east-2:123456789012:MyTopic"
-	const awsSnsOtherTopicArn = "arn:aws:sns:us-east-2:123456789012:MyOtherTopic"
-	const awsSnsRoleArn = "arn:aws:iam::000000000001:/role/test"
-	const awsSnsOtherRoleArn = "arn:aws:iam::000000000001:/role/other"
-	// Slack-format webhook URLs (Snowflake validates URL format per provider).
-	// Last path segment is normally a per-channel token; for tests we use a
-	// fully-formed URL that does not depend on Snowflake secret substitution.
-	const webhookUrl = "https://hooks.slack.com/services/T00000000/B00000000/AAAAAAAAAAAAAAAAAAAAAAAA"
-	const webhookOtherUrl = "https://hooks.slack.com/services/T11111111/B11111111/BBBBBBBBBBBBBBBBBBBBBBBB"
-	// Snowflake requires the body template to contain the literal placeholder
-	// SNOWFLAKE_WEBHOOK_MESSAGE somewhere in the string.
-	const webhookBodyTemplate = `{"text": "SNOWFLAKE_WEBHOOK_MESSAGE"}`
-	const webhookOtherBodyTemplate = `{"message": "SNOWFLAKE_WEBHOOK_MESSAGE", "channel": "#other"}`
+	const (
+		gcpPubsubSubscriptionName        = "projects/project-1234/subscriptions/sub2"
+		gcpPubsubTopicName               = "projects/project-1234/topics/top2"
+		gcpPubsubOtherTopicName          = "projects/project-1234/topics/top3"
+		azureStorageQueuePrimaryUri      = "azure://great-bucket/great-path/"
+		azureTenantId                    = "00000000-0000-0000-0000-000000000000"
+		azureOtherTenantId               = "11111111-1111-1111-1111-111111111111"
+		azureEventGridTopicEndpoint      = "https://apim-hello-world.azure-api.net/dev"
+		azureEventGridOtherTopicEndpoint = "https://apim-hello-world.azure-api.net/prod"
+		awsSnsTopicArn                   = "arn:aws:sns:us-east-2:123456789012:MyTopic"
+		awsSnsOtherTopicArn              = "arn:aws:sns:us-east-2:123456789012:MyOtherTopic"
+		awsSnsRoleArn                    = "arn:aws:iam::000000000001:/role/test"
+		awsSnsOtherRoleArn               = "arn:aws:iam::000000000001:/role/other"
+		// Snowflake validates the format of the webhook URL per service. The URL is a fully formed Slack one.
+		webhookUrl      = "https://hooks.slack.com/services/T00000000/B00000000/AAAAAAAAAAAAAAAAAAAAAAAA"
+		webhookOtherUrl = "https://hooks.slack.com/services/T11111111/B11111111/BBBBBBBBBBBBBBBBBBBBBBBB"
+		// Snowflake requires the body template to contain the placeholder SNOWFLAKE_WEBHOOK_MESSAGE.
+		webhookBodyTemplate      = `{"text": "SNOWFLAKE_WEBHOOK_MESSAGE"}`
+		webhookOtherBodyTemplate = `{"message": "SNOWFLAKE_WEBHOOK_MESSAGE", "channel": "#other"}`
+		defaultEmailSubject      = "Snowflake Email Notification"
+	)
 
-	assertNotificationIntegration := func(t *testing.T, s *sdk.NotificationIntegration, name sdk.AccountObjectIdentifier, notificationType string, comment string) {
+	defaultCloud := func(t *testing.T) notificationIntegrationCloud {
 		t.Helper()
-		assert.Equal(t, name.Name(), s.Name)
-		assert.True(t, s.Enabled)
-		assert.Equal(t, notificationType, s.Type)
-		assert.Equal(t, "NOTIFICATION", s.Category)
-		assert.Equal(t, comment, s.Comment)
+		return notificationIntegrationCloud{client: testClient(t), helper: testClientHelper(), assertThat: assertThatObject}
+	}
+	azureCloud := func(t *testing.T) notificationIntegrationCloud {
+		t.Helper()
+		return notificationIntegrationCloud{client: testAzureClient(t), helper: azureTestClientHelper(), assertThat: assertThatObjectAzure}
+	}
+	gcpCloud := func(t *testing.T) notificationIntegrationCloud {
+		t.Helper()
+		return notificationIntegrationCloud{client: testGcpClient(t), helper: gcpTestClientHelper(), assertThat: assertThatObjectGcp}
 	}
 
-	cleanupNotificationIntegrationProvider := func(c *sdk.Client, id sdk.AccountObjectIdentifier) func() {
-		return func() {
-			err := c.NotificationIntegrations.Drop(ctx, sdk.NewDropNotificationIntegrationRequest(id))
-			require.NoError(t, err)
-		}
+	// assertShow checks the SHOW row that every variant has in common.
+	assertShow := func(t *testing.T, c notificationIntegrationCloud, id sdk.AccountObjectIdentifier, notificationType string, direction sdk.NotificationIntegrationDirection, enabled bool, comment string) {
+		t.Helper()
+		c.assertThat(t, objectassert.NotificationIntegration(t, id).
+			HasName(id.Name()).
+			HasType(notificationType).
+			HasCategory("NOTIFICATION").
+			HasEnabled(enabled).
+			HasComment(comment).
+			HasDirection(direction).
+			HasCreatedOnNotEmpty())
 	}
 
-	createNotificationIntegrationAutoGoogleRequest := func(t *testing.T) *notificationIntegrationCreateRequest {
+	createEmail := func(t *testing.T, c notificationIntegrationCloud, request *sdk.CreateEmailNotificationIntegrationRequest) sdk.AccountObjectIdentifier {
 		t.Helper()
-		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
-
-		return &notificationIntegrationCreateRequest{id: id, create: func(ctx context.Context) error {
-			return client.NotificationIntegrations.CreateInboundGcpPubsub(ctx, sdk.NewCreateInboundGcpPubsubNotificationIntegrationRequest(id, true, gcpPubsubSubscriptionName))
-		}}
+		require.NoError(t, c.client.NotificationIntegrations.CreateEmail(ctx, request))
+		t.Cleanup(c.helper.NotificationIntegration.DropFunc(t, request.GetName()))
+		return request.GetName()
+	}
+	createWebhook := func(t *testing.T, c notificationIntegrationCloud, request *sdk.CreateWebhookNotificationIntegrationRequest) sdk.AccountObjectIdentifier {
+		t.Helper()
+		require.NoError(t, c.client.NotificationIntegrations.CreateWebhook(ctx, request))
+		t.Cleanup(c.helper.NotificationIntegration.DropFunc(t, request.GetName()))
+		return request.GetName()
+	}
+	createInboundAzureStorageQueue := func(t *testing.T, c notificationIntegrationCloud, request *sdk.CreateInboundAzureStorageQueueNotificationIntegrationRequest) sdk.AccountObjectIdentifier {
+		t.Helper()
+		require.NoError(t, c.client.NotificationIntegrations.CreateInboundAzureStorageQueue(ctx, request))
+		t.Cleanup(c.helper.NotificationIntegration.DropFunc(t, request.GetName()))
+		return request.GetName()
+	}
+	createInboundGcpPubsub := func(t *testing.T, c notificationIntegrationCloud, request *sdk.CreateInboundGcpPubsubNotificationIntegrationRequest) sdk.AccountObjectIdentifier {
+		t.Helper()
+		require.NoError(t, c.client.NotificationIntegrations.CreateInboundGcpPubsub(ctx, request))
+		t.Cleanup(c.helper.NotificationIntegration.DropFunc(t, request.GetName()))
+		return request.GetName()
+	}
+	createInboundMultiQueue := func(t *testing.T, c notificationIntegrationCloud, request *sdk.CreateInboundMultiQueueNotificationIntegrationRequest) sdk.AccountObjectIdentifier {
+		t.Helper()
+		require.NoError(t, c.client.NotificationIntegrations.CreateInboundMultiQueue(ctx, request))
+		t.Cleanup(c.helper.NotificationIntegration.DropFunc(t, request.GetName()))
+		return request.GetName()
+	}
+	createOutboundAwsSns := func(t *testing.T, c notificationIntegrationCloud, request *sdk.CreateOutboundAwsSnsNotificationIntegrationRequest) sdk.AccountObjectIdentifier {
+		t.Helper()
+		require.NoError(t, c.client.NotificationIntegrations.CreateOutboundAwsSns(ctx, request))
+		t.Cleanup(c.helper.NotificationIntegration.DropFunc(t, request.GetName()))
+		return request.GetName()
+	}
+	createOutboundAzureEventGrid := func(t *testing.T, c notificationIntegrationCloud, request *sdk.CreateOutboundAzureEventGridNotificationIntegrationRequest) sdk.AccountObjectIdentifier {
+		t.Helper()
+		require.NoError(t, c.client.NotificationIntegrations.CreateOutboundAzureEventGrid(ctx, request))
+		t.Cleanup(c.helper.NotificationIntegration.DropFunc(t, request.GetName()))
+		return request.GetName()
+	}
+	createOutboundGcpPubsub := func(t *testing.T, c notificationIntegrationCloud, request *sdk.CreateOutboundGcpPubsubNotificationIntegrationRequest) sdk.AccountObjectIdentifier {
+		t.Helper()
+		require.NoError(t, c.client.NotificationIntegrations.CreateOutboundGcpPubsub(ctx, request))
+		t.Cleanup(c.helper.NotificationIntegration.DropFunc(t, request.GetName()))
+		return request.GetName()
 	}
 
-	createNotificationIntegrationAutoAzureRequest := func(t *testing.T) *notificationIntegrationCreateRequest {
+	// The shortest valid integration of each variant, for the tests that need one.
+	basicEmail := func(t *testing.T) sdk.AccountObjectIdentifier {
 		t.Helper()
-		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
-
-		return &notificationIntegrationCreateRequest{id: id, create: func(ctx context.Context) error {
-			return client.NotificationIntegrations.CreateInboundAzureStorageQueue(ctx, sdk.NewCreateInboundAzureStorageQueueNotificationIntegrationRequest(id, true, azureStorageQueuePrimaryUri, azureTenantId))
-		}}
+		c := defaultCloud(t)
+		return createEmail(t, c, sdk.NewCreateEmailNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true))
+	}
+	basicWebhook := func(t *testing.T) sdk.AccountObjectIdentifier {
+		t.Helper()
+		c := defaultCloud(t)
+		return createWebhook(t, c, sdk.NewCreateWebhookNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true, webhookUrl))
+	}
+	basicInboundAzureStorageQueue := func(t *testing.T) sdk.AccountObjectIdentifier {
+		t.Helper()
+		c := defaultCloud(t)
+		return createInboundAzureStorageQueue(t, c, sdk.NewCreateInboundAzureStorageQueueNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true, azureStorageQueuePrimaryUri, azureTenantId))
+	}
+	basicInboundGcpPubsub := func(t *testing.T) sdk.AccountObjectIdentifier {
+		t.Helper()
+		c := defaultCloud(t)
+		return createInboundGcpPubsub(t, c, sdk.NewCreateInboundGcpPubsubNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true, gcpPubsubSubscriptionName))
+	}
+	basicOutboundAwsSns := func(t *testing.T) sdk.AccountObjectIdentifier {
+		t.Helper()
+		c := defaultCloud(t)
+		return createOutboundAwsSns(t, c, sdk.NewCreateOutboundAwsSnsNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true, awsSnsTopicArn, awsSnsRoleArn))
 	}
 
-	createNotificationIntegrationPushAmazonRequest := func(t *testing.T) *notificationIntegrationCreateRequest {
-		t.Helper()
-		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
-
-		return &notificationIntegrationCreateRequest{id: id, create: func(ctx context.Context) error {
-			return client.NotificationIntegrations.CreateOutboundAwsSns(ctx, sdk.NewCreateOutboundAwsSnsNotificationIntegrationRequest(id, true, awsSnsTopicArn, awsSnsRoleArn))
-		}}
+	// Queues of a multi-queue integration.
+	awsQueue := func(name string) sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest {
+		return *sdk.NewNotificationIntegrationInboundMultiQueueQueuesItemRequest(*sdk.NewNotificationIntegrationInboundMultiQueueQueuesRequest(name).
+			WithAwsSnsQueuesParams(*sdk.NewAwsSnsQueuesParamsRequest(awsSnsTopicArn)))
+	}
+	gcpQueue := func(name string) sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest {
+		return *sdk.NewNotificationIntegrationInboundMultiQueueQueuesItemRequest(*sdk.NewNotificationIntegrationInboundMultiQueueQueuesRequest(name).
+			WithGcpPubsubQueuesParams(*sdk.NewGcpPubsubQueuesParamsRequest(gcpPubsubSubscriptionName)))
+	}
+	azureQueue := func(name string) sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest {
+		return *sdk.NewNotificationIntegrationInboundMultiQueueQueuesItemRequest(*sdk.NewNotificationIntegrationInboundMultiQueueQueuesRequest(name).
+			WithAzureStorageQueueQueuesParams(*sdk.NewAzureStorageQueueQueuesParamsRequest(azureStorageQueuePrimaryUri, azureTenantId)))
 	}
 
-	// Outbound Google Cloud Pub/Sub integrations can be created only on a Google Cloud account.
-	createNotificationIntegrationPushGoogleRequest := func(t *testing.T) *notificationIntegrationCreateRequest {
-		t.Helper()
-		gcpClient := testGcpClient(t)
-		id := gcpTestClientHelper().Ids.RandomAccountObjectIdentifier()
+	// ---- email ----
 
-		return &notificationIntegrationCreateRequest{id: id, client: gcpClient, create: func(ctx context.Context) error {
-			return gcpClient.NotificationIntegrations.CreateOutboundGcpPubsub(ctx, sdk.NewCreateOutboundGcpPubsubNotificationIntegrationRequest(id, true, gcpPubsubTopicName))
-		}}
-	}
+	t.Run("create notification integration: email basic", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicEmail(t)
 
-	// Outbound Azure Event Grid integrations can be created only on an Azure account.
-	createNotificationIntegrationPushAzureRequest := func(t *testing.T) *notificationIntegrationCreateRequest {
-		t.Helper()
-		azureClient := testAzureClient(t)
-		id := azureTestClientHelper().Ids.RandomAccountObjectIdentifier()
+		assertShow(t, c, id, "EMAIL", sdk.NotificationIntegrationDirectionOutbound, true, "")
+		c.assertThat(t, objectassert.NotificationIntegrationEmailDetails(t, id).
+			HasId(id).
+			HasEnabled(true).
+			HasDirection(sdk.NotificationIntegrationDirectionOutbound).
+			HasComment("").
+			HasNoAllowedRecipients().
+			HasNoDefaultRecipients().
+			HasDefaultSubject(""))
+	})
 
-		return &notificationIntegrationCreateRequest{id: id, client: azureClient, create: func(ctx context.Context) error {
-			return azureClient.NotificationIntegrations.CreateOutboundAzureEventGrid(ctx, sdk.NewCreateOutboundAzureEventGridNotificationIntegrationRequest(id, true, azureEventGridTopicEndpoint, azureTenantId))
-		}}
-	}
+	t.Run("create notification integration: email all options", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createEmail(t, c, sdk.NewCreateEmailNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), false).
+			WithIfNotExists(true).
+			WithAllowedRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
+			WithDefaultRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
+			WithDefaultSubject("custom subject").
+			WithComment("some comment"))
 
-	createNotificationIntegrationEmailRequest := func(t *testing.T) *notificationIntegrationCreateRequest {
-		t.Helper()
-		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
+		assertShow(t, c, id, "EMAIL", sdk.NotificationIntegrationDirectionOutbound, false, "some comment")
+		c.assertThat(t, objectassert.NotificationIntegrationEmailDetails(t, id).
+			HasEnabled(false).
+			HasComment("some comment").
+			HasAllowedRecipients(helpers.VerifiedEmail).
+			HasDefaultRecipients(helpers.VerifiedEmail).
+			HasDefaultSubject("custom subject"))
+	})
 
-		return &notificationIntegrationCreateRequest{id: id, create: func(ctx context.Context) error {
-			return client.NotificationIntegrations.CreateEmail(ctx, sdk.NewCreateEmailNotificationIntegrationRequest(id, true).
-				WithAllowedRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}))
-		}}
-	}
+	t.Run("create notification integration: email with empty allowed recipients", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createEmail(t, c, sdk.NewCreateEmailNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true).
+			WithAllowedRecipients([]sdk.StringListItemWrapper{}))
 
-	createNotificationIntegrationWebhookMinimalRequest := func(t *testing.T) *notificationIntegrationCreateRequest {
-		t.Helper()
-		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
+		c.assertThat(t, objectassert.NotificationIntegrationEmailDetails(t, id).HasNoAllowedRecipients())
+	})
 
-		return &notificationIntegrationCreateRequest{id: id, create: func(ctx context.Context) error {
-			return client.NotificationIntegrations.CreateWebhook(ctx, sdk.NewCreateWebhookNotificationIntegrationRequest(id, true, webhookUrl))
-		}}
-	}
+	t.Run("create notification integration: or replace", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createEmail(t, c, sdk.NewCreateEmailNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true).WithComment("before"))
 
-	createNotificationIntegrationWebhookCompleteRequest := func(t *testing.T, secretId sdk.SchemaObjectIdentifier) *notificationIntegrationCreateRequest {
-		t.Helper()
-		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
+		require.NoError(t, c.client.NotificationIntegrations.CreateEmail(ctx, sdk.NewCreateEmailNotificationIntegrationRequest(id, false).
+			WithOrReplace(true).
+			WithComment("after")))
 
-		return &notificationIntegrationCreateRequest{id: id, create: func(ctx context.Context) error {
-			return client.NotificationIntegrations.CreateWebhook(ctx, sdk.NewCreateWebhookNotificationIntegrationRequest(id, true, webhookUrl).
+		assertShow(t, c, id, "EMAIL", sdk.NotificationIntegrationDirectionOutbound, false, "after")
+	})
+
+	t.Run("alter notification integration: email set and unset", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicEmail(t)
+
+		require.NoError(t, c.client.NotificationIntegrations.AlterEmail(ctx, sdk.NewAlterEmailNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationEmailSetRequest().
+				WithEnabled(false).
+				WithAllowedRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
+				WithDefaultRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
+				WithDefaultSubject("changed subject").
+				WithComment("changed comment"))))
+
+		assertShow(t, c, id, "EMAIL", sdk.NotificationIntegrationDirectionOutbound, false, "changed comment")
+		c.assertThat(t, objectassert.NotificationIntegrationEmailDetails(t, id).
+			HasEnabled(false).
+			HasComment("changed comment").
+			HasAllowedRecipients(helpers.VerifiedEmail).
+			HasDefaultRecipients(helpers.VerifiedEmail).
+			HasDefaultSubject("changed subject"))
+
+		require.NoError(t, c.client.NotificationIntegrations.AlterEmail(ctx, sdk.NewAlterEmailNotificationIntegrationRequest(id).
+			WithUnset(*sdk.NewNotificationIntegrationEmailUnsetRequest().
+				WithEnabled(true).
+				WithAllowedRecipients(true).
+				WithDefaultRecipients(true).
+				WithDefaultSubject(true).
+				WithComment(true))))
+
+		c.assertThat(t, objectassert.NotificationIntegrationEmailDetails(t, id).
+			HasEnabled(true).
+			HasComment("").
+			HasNoAllowedRecipients().
+			HasNoDefaultRecipients().
+			HasDefaultSubject(defaultEmailSubject))
+	})
+
+	// ---- webhook ----
+
+	t.Run("create notification integration: webhook basic", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicWebhook(t)
+
+		assertShow(t, c, id, "WEBHOOK", sdk.NotificationIntegrationDirectionOutbound, true, "")
+		c.assertThat(t, objectassert.NotificationIntegrationWebhookDetails(t, id).
+			HasEnabled(true).
+			HasDirection(sdk.NotificationIntegrationDirectionOutbound).
+			HasComment("").
+			HasWebhookUrl(webhookUrl).
+			HasNoWebhookSecret().
+			HasWebhookBodyTemplate("").
+			HasNoWebhookHeaders())
+	})
+
+	t.Run("create notification integration: webhook all options", func(t *testing.T) {
+		c := defaultCloud(t)
+		secretId := c.helper.Ids.RandomSchemaObjectIdentifier()
+		_, secretCleanup := c.helper.Secret.CreateWithGenericString(t, secretId, "test_secret_string")
+		t.Cleanup(secretCleanup)
+
+		id := createWebhook(t, c, sdk.NewCreateWebhookNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), false, webhookUrl).
+			WithIfNotExists(true).
+			WithWebhookSecret(secretId).
+			WithWebhookBodyTemplate(webhookBodyTemplate).
+			// DESCRIBE returns the headers sorted by name, whatever the order of CREATE is
+			WithWebhookHeaders([]sdk.WebhookHeaderRequest{
+				{Header: "Custom-Header", Value: "custom-value"},
+				{Header: "Content-Type", Value: "application/json"},
+			}).
+			WithComment("slack webhook"))
+
+		assertShow(t, c, id, "WEBHOOK", sdk.NotificationIntegrationDirectionOutbound, false, "slack webhook")
+		c.assertThat(t, objectassert.NotificationIntegrationWebhookDetails(t, id).
+			HasEnabled(false).
+			HasComment("slack webhook").
+			HasWebhookUrl(webhookUrl).
+			HasWebhookSecret(secretId).
+			HasWebhookBodyTemplate(webhookBodyTemplate).
+			HasWebhookHeadersWith(
+				objectassert.NewNotificationIntegrationWebhookHeaderDetailsAssert().HasHeader("Content-Type").HasValue("application/json"),
+				objectassert.NewNotificationIntegrationWebhookHeaderDetailsAssert().HasHeader("Custom-Header").HasValue("custom-value"),
+			))
+	})
+
+	t.Run("alter notification integration: webhook set and unset", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicWebhook(t)
+		secretId := c.helper.Ids.RandomSchemaObjectIdentifier()
+		_, secretCleanup := c.helper.Secret.CreateWithGenericString(t, secretId, "test_secret_string")
+		t.Cleanup(secretCleanup)
+
+		require.NoError(t, c.client.NotificationIntegrations.AlterWebhook(ctx, sdk.NewAlterWebhookNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationWebhookSetRequest().
+				WithEnabled(false).
+				WithWebhookUrl(webhookOtherUrl).
 				WithWebhookSecret(secretId).
-				WithWebhookBodyTemplate(webhookBodyTemplate).
+				WithWebhookBodyTemplate(webhookOtherBodyTemplate).
 				WithWebhookHeaders([]sdk.WebhookHeaderRequest{
-					{Header: "Content-Type", Value: "application/json"},
 					{Header: "Custom-Header", Value: "custom-value"},
+					{Header: "Content-Type", Value: "application/json"},
 				}).
-				WithComment("slack webhook"))
-		}}
-	}
+				WithComment("changed comment"))))
 
-	createNotificationIntegrationWithRequest := func(t *testing.T, request *notificationIntegrationCreateRequest) *sdk.NotificationIntegration {
-		t.Helper()
-		id := request.id
-		c := client
-		if request.client != nil {
-			c = request.client
-		}
+		c.assertThat(t, objectassert.NotificationIntegrationWebhookDetails(t, id).
+			HasEnabled(false).
+			HasComment("changed comment").
+			HasWebhookUrl(webhookOtherUrl).
+			HasWebhookSecret(secretId).
+			HasWebhookBodyTemplate(webhookOtherBodyTemplate).
+			HasWebhookHeadersWith(
+				objectassert.NewNotificationIntegrationWebhookHeaderDetailsAssert().HasHeader("Content-Type").HasValue("application/json"),
+				objectassert.NewNotificationIntegrationWebhookHeaderDetailsAssert().HasHeader("Custom-Header").HasValue("custom-value"),
+			))
 
-		err := request.create(ctx)
-		require.NoError(t, err)
-		t.Cleanup(cleanupNotificationIntegrationProvider(c, id))
+		// WEBHOOK_URL cannot be unset
+		require.NoError(t, c.client.NotificationIntegrations.AlterWebhook(ctx, sdk.NewAlterWebhookNotificationIntegrationRequest(id).
+			WithUnset(*sdk.NewNotificationIntegrationWebhookUnsetRequest().
+				WithEnabled(true).
+				WithWebhookSecret(true).
+				WithWebhookBodyTemplate(true).
+				WithWebhookHeaders(true).
+				WithComment(true))))
 
-		integration, err := c.NotificationIntegrations.ShowByID(ctx, id)
-		require.NoError(t, err)
-
-		return integration
-	}
-
-	createNotificationIntegrationAutoGoogle := func(t *testing.T) *sdk.NotificationIntegration {
-		t.Helper()
-		return createNotificationIntegrationWithRequest(t, createNotificationIntegrationAutoGoogleRequest(t))
-	}
-
-	createNotificationIntegrationAutoAzure := func(t *testing.T) *sdk.NotificationIntegration {
-		t.Helper()
-		return createNotificationIntegrationWithRequest(t, createNotificationIntegrationAutoAzureRequest(t))
-	}
-
-	createNotificationIntegrationPushAmazon := func(t *testing.T) *sdk.NotificationIntegration {
-		t.Helper()
-		return createNotificationIntegrationWithRequest(t, createNotificationIntegrationPushAmazonRequest(t))
-	}
-
-	createNotificationIntegrationEmail := func(t *testing.T) *sdk.NotificationIntegration {
-		t.Helper()
-		return createNotificationIntegrationWithRequest(t, createNotificationIntegrationEmailRequest(t))
-	}
-
-	createNotificationIntegrationWebhookMinimal := func(t *testing.T) *sdk.NotificationIntegration {
-		t.Helper()
-		return createNotificationIntegrationWithRequest(t, createNotificationIntegrationWebhookMinimalRequest(t))
-	}
-
-	t.Run("create and describe notification integration - auto google", func(t *testing.T) {
-		request := createNotificationIntegrationAutoGoogleRequest(t)
-
-		integration := createNotificationIntegrationWithRequest(t, request)
-
-		assertNotificationIntegration(t, integration, request.id, "QUEUE - GCP_PUBSUB", "")
-
-		details, err := client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "true", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "DIRECTION", PropertyType: "String", PropertyValue: "INBOUND", PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "GCP_PUBSUB_SUBSCRIPTION_NAME", PropertyType: "String", PropertyValue: gcpPubsubSubscriptionName, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "", PropertyDefault: ""})
-
-		prop, err := collections.FindFirst(details, func(property sdk.NotificationIntegrationProperty) bool {
-			return property.Property == "GCP_PUBSUB_SERVICE_ACCOUNT"
-		})
-		assert.NoError(t, err)
-		assert.NotEmpty(t, prop.PropertyValue)
+		c.assertThat(t, objectassert.NotificationIntegrationWebhookDetails(t, id).
+			HasEnabled(true).
+			HasComment("").
+			HasWebhookUrl(webhookOtherUrl).
+			HasNoWebhookSecret().
+			HasWebhookBodyTemplate("").
+			HasNoWebhookHeaders())
 	})
 
-	t.Run("create and describe notification integration - auto azure", func(t *testing.T) {
-		request := createNotificationIntegrationAutoAzureRequest(t)
+	// ---- inbound Azure Storage Queue ----
+	// USE_PRIVATELINK_ENDPOINT = TRUE needs a provisioned private link endpoint, which no test account has.
 
-		integration := createNotificationIntegrationWithRequest(t, request)
+	t.Run("create notification integration: inbound azure storage queue basic", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicInboundAzureStorageQueue(t)
 
-		assertNotificationIntegration(t, integration, request.id, "QUEUE - AZURE_STORAGE_QUEUE", "")
-
-		details, err := client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "true", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "AZURE_STORAGE_QUEUE_PRIMARY_URI", PropertyType: "String", PropertyValue: azureStorageQueuePrimaryUri, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "", PropertyDefault: ""})
-
-		prop, err := collections.FindFirst(details, func(property sdk.NotificationIntegrationProperty) bool {
-			return property.Property == "AZURE_CONSENT_URL"
-		})
-		assert.NoError(t, err)
-		assert.NotEmpty(t, prop.PropertyValue)
-
-		prop, err = collections.FindFirst(details, func(property sdk.NotificationIntegrationProperty) bool {
-			return property.Property == "AZURE_MULTI_TENANT_APP_NAME"
-		})
-		assert.NoError(t, err)
-		assert.NotEmpty(t, prop.PropertyValue)
+		assertShow(t, c, id, "QUEUE - AZURE_STORAGE_QUEUE", sdk.NotificationIntegrationDirectionInbound, true, "")
+		c.assertThat(t, objectassert.NotificationIntegrationInboundAzureStorageQueueDetails(t, id).
+			HasEnabled(true).
+			HasDirection(sdk.NotificationIntegrationDirectionInbound).
+			HasNotificationProvider(sdk.NotificationIntegrationNotificationProviderAzureStorageQueue).
+			HasComment("").
+			HasAzureStorageQueuePrimaryUri(azureStorageQueuePrimaryUri).
+			HasUsePrivatelinkEndpoint(false).
+			HasAzureConsentUrlNotEmpty().
+			HasAzureMultiTenantAppNameNotEmpty())
 	})
 
-	t.Run("create and describe notification integration - push amazon", func(t *testing.T) {
-		request := createNotificationIntegrationPushAmazonRequest(t)
+	t.Run("create notification integration: inbound azure storage queue all options", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createInboundAzureStorageQueue(t, c, sdk.NewCreateInboundAzureStorageQueueNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), false, azureStorageQueuePrimaryUri, azureTenantId).
+			WithIfNotExists(true).
+			WithComment("some comment"))
 
-		integration := createNotificationIntegrationWithRequest(t, request)
-
-		assertNotificationIntegration(t, integration, request.id, "QUEUE - AWS_SNS", "")
-
-		details, err := client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "true", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "NOTIFICATION_PROVIDER", PropertyType: "String", PropertyValue: "AWS_SNS", PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "DIRECTION", PropertyType: "String", PropertyValue: "OUTBOUND", PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "AWS_SNS_TOPIC_ARN", PropertyType: "String", PropertyValue: awsSnsTopicArn, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "AWS_SNS_ROLE_ARN", PropertyType: "String", PropertyValue: awsSnsRoleArn, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "", PropertyDefault: ""})
-
-		prop, err := collections.FindFirst(details, func(property sdk.NotificationIntegrationProperty) bool {
-			return property.Property == "SF_AWS_IAM_USER_ARN"
-		})
-		assert.NoError(t, err)
-		assert.NotEmpty(t, prop.PropertyValue)
-		prop, err = collections.FindFirst(details, func(property sdk.NotificationIntegrationProperty) bool {
-			return property.Property == "SF_AWS_EXTERNAL_ID"
-		})
-		assert.NoError(t, err)
-		assert.NotEmpty(t, prop.PropertyValue)
+		assertShow(t, c, id, "QUEUE - AZURE_STORAGE_QUEUE", sdk.NotificationIntegrationDirectionInbound, false, "some comment")
+		c.assertThat(t, objectassert.NotificationIntegrationInboundAzureStorageQueueDetails(t, id).
+			HasEnabled(false).
+			HasComment("some comment"))
 	})
 
-	t.Run("create and describe notification integration - push google", func(t *testing.T) {
-		request := createNotificationIntegrationPushGoogleRequest(t)
+	t.Run("alter notification integration: inbound azure storage queue set", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicInboundAzureStorageQueue(t)
 
-		integration := createNotificationIntegrationWithRequest(t, request)
+		require.NoError(t, c.client.NotificationIntegrations.AlterInboundAzureStorageQueue(ctx, sdk.NewAlterInboundAzureStorageQueueNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationInboundAzureStorageQueueSetRequest().
+				WithEnabled(false).
+				WithAzureTenantId(azureOtherTenantId).
+				WithComment(sdk.StringAllowEmpty{Value: "changed comment"}))))
 
-		assertNotificationIntegration(t, integration, request.id, "QUEUE - GCP_PUBSUB", "")
+		c.assertThat(t, objectassert.NotificationIntegrationInboundAzureStorageQueueDetails(t, id).
+			HasEnabled(false).
+			HasComment("changed comment"))
 
-		details, err := request.client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
+		// UNSET COMMENT and UNSET ENABLED do not change the value of a queue integration, so the comment is set to an empty string
+		require.NoError(t, c.client.NotificationIntegrations.AlterInboundAzureStorageQueue(ctx, sdk.NewAlterInboundAzureStorageQueueNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationInboundAzureStorageQueueSetRequest().
+				WithEnabled(true).
+				WithComment(sdk.StringAllowEmpty{Value: ""}))))
 
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "true", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "DIRECTION", PropertyType: "String", PropertyValue: "OUTBOUND", PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "GCP_PUBSUB_TOPIC_NAME", PropertyType: "String", PropertyValue: gcpPubsubTopicName, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "", PropertyDefault: ""})
-
-		prop, err := collections.FindFirst(details, func(property sdk.NotificationIntegrationProperty) bool {
-			return property.Property == "GCP_PUBSUB_SERVICE_ACCOUNT"
-		})
-		assert.NoError(t, err)
-		assert.NotEmpty(t, prop.PropertyValue)
+		c.assertThat(t, objectassert.NotificationIntegrationInboundAzureStorageQueueDetails(t, id).
+			HasEnabled(true).
+			HasComment(""))
 	})
 
-	t.Run("create and describe notification integration - push azure", func(t *testing.T) {
-		request := createNotificationIntegrationPushAzureRequest(t)
+	// ---- inbound GCP Pub/Sub ----
 
-		integration := createNotificationIntegrationWithRequest(t, request)
+	t.Run("create notification integration: inbound gcp pubsub basic", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicInboundGcpPubsub(t)
 
-		assertNotificationIntegration(t, integration, request.id, "QUEUE - AZURE_EVENT_GRID", "")
-
-		details, err := request.client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "true", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "NOTIFICATION_PROVIDER", PropertyType: "String", PropertyValue: "AZURE_EVENT_GRID", PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "DIRECTION", PropertyType: "String", PropertyValue: "OUTBOUND", PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "AZURE_EVENT_GRID_TOPIC_ENDPOINT", PropertyType: "String", PropertyValue: azureEventGridTopicEndpoint, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "", PropertyDefault: ""})
-
-		for _, name := range []string{"AZURE_CONSENT_URL", "AZURE_MULTI_TENANT_APP_NAME"} {
-			prop, err := collections.FindFirst(details, func(property sdk.NotificationIntegrationProperty) bool { return property.Property == name })
-			assert.NoError(t, err)
-			assert.NotEmpty(t, prop.PropertyValue)
-		}
+		assertShow(t, c, id, "QUEUE - GCP_PUBSUB", sdk.NotificationIntegrationDirectionInbound, true, "")
+		c.assertThat(t, objectassert.NotificationIntegrationInboundGcpPubsubDetails(t, id).
+			HasEnabled(true).
+			HasDirection(sdk.NotificationIntegrationDirectionInbound).
+			HasNotificationProvider(sdk.NotificationIntegrationNotificationProviderGcpPubsub).
+			HasComment("").
+			HasGcpPubsubSubscriptionName(gcpPubsubSubscriptionName).
+			HasGcpPubsubServiceAccountNotEmpty())
 	})
 
-	t.Run("create and describe notification integration - email", func(t *testing.T) {
-		request := createNotificationIntegrationEmailRequest(t)
+	t.Run("create notification integration: inbound gcp pubsub all options", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createInboundGcpPubsub(t, c, sdk.NewCreateInboundGcpPubsubNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), false, gcpPubsubSubscriptionName).
+			WithIfNotExists(true).
+			WithComment("some comment"))
 
-		integration := createNotificationIntegrationWithRequest(t, request)
-
-		assertNotificationIntegration(t, integration, request.id, "EMAIL", "")
-
-		details, err := client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "true", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ALLOWED_RECIPIENTS", PropertyType: "List", PropertyValue: helpers.VerifiedEmail, PropertyDefault: "[]"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "", PropertyDefault: ""})
+		assertShow(t, c, id, "QUEUE - GCP_PUBSUB", sdk.NotificationIntegrationDirectionInbound, false, "some comment")
+		c.assertThat(t, objectassert.NotificationIntegrationInboundGcpPubsubDetails(t, id).
+			HasEnabled(false).
+			HasComment("some comment"))
 	})
 
-	t.Run("create and describe notification integration - email, with empty allowed recipients", func(t *testing.T) {
-		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
-		request := &notificationIntegrationCreateRequest{id: id, create: func(ctx context.Context) error {
-			return client.NotificationIntegrations.CreateEmail(ctx, sdk.NewCreateEmailNotificationIntegrationRequest(id, true).
-				WithAllowedRecipients([]sdk.StringListItemWrapper{}))
-		}}
+	t.Run("alter notification integration: inbound gcp pubsub set", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicInboundGcpPubsub(t)
 
-		integration := createNotificationIntegrationWithRequest(t, request)
+		require.NoError(t, c.client.NotificationIntegrations.AlterInboundGcpPubsub(ctx, sdk.NewAlterInboundGcpPubsubNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationInboundGcpPubsubSetRequest().
+				WithEnabled(false).
+				WithComment(sdk.StringAllowEmpty{Value: "changed comment"}))))
 
-		assertNotificationIntegration(t, integration, request.id, "EMAIL", "")
+		c.assertThat(t, objectassert.NotificationIntegrationInboundGcpPubsubDetails(t, id).
+			HasEnabled(false).
+			HasComment("changed comment"))
 
-		details, err := client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
+		require.NoError(t, c.client.NotificationIntegrations.AlterInboundGcpPubsub(ctx, sdk.NewAlterInboundGcpPubsubNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationInboundGcpPubsubSetRequest().
+				WithEnabled(true).
+				WithComment(sdk.StringAllowEmpty{Value: ""}))))
 
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ALLOWED_RECIPIENTS", PropertyType: "List", PropertyValue: "", PropertyDefault: "[]"})
+		c.assertThat(t, objectassert.NotificationIntegrationInboundGcpPubsubDetails(t, id).
+			HasEnabled(true).
+			HasComment(""))
 	})
 
-	t.Run("create and describe notification integration - webhook minimal", func(t *testing.T) {
-		request := createNotificationIntegrationWebhookMinimalRequest(t)
+	// ---- inbound multi queue ----
+	// DESCRIBE returns the queues in an order that is not the one of CREATE, so the queues are compared only for a single queue.
 
-		integration := createNotificationIntegrationWithRequest(t, request)
+	t.Run("create notification integration: inbound multi queue basic", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createInboundMultiQueue(t, c, sdk.NewCreateInboundMultiQueueNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true,
+			[]sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest{awsQueue("q_aws")}, "q_aws"))
 
-		assertNotificationIntegration(t, integration, request.id, "WEBHOOK", "")
-
-		details, err := client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "true", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "WEBHOOK_URL", PropertyType: "String", PropertyValue: webhookUrl, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "", PropertyDefault: ""})
+		assertShow(t, c, id, "MULTI_QUEUE", sdk.NotificationIntegrationDirectionInbound, true, "")
+		c.assertThat(t, objectassert.NotificationIntegrationInboundMultiQueueDetails(t, id).
+			HasEnabled(true).
+			HasDirection(sdk.NotificationIntegrationDirectionInbound).
+			HasComment("").
+			HasActive("q_aws").
+			HasQueuesWith(objectassert.NewNotificationIntegrationQueueDetailsAssert().
+				HasName("q_aws").
+				HasNotificationProvider(sdk.NotificationIntegrationNotificationProviderAwsSns).
+				HasAwsSnsTopicArn(awsSnsTopicArn)))
 	})
 
-	t.Run("create and describe notification integration - webhook with secret, body template, and headers", func(t *testing.T) {
-		secretId := testClientHelper().Ids.RandomSchemaObjectIdentifier()
-		_, secretCleanup := testClientHelper().Secret.CreateWithGenericString(t, secretId, "test_secret_string")
-		t.Cleanup(secretCleanup)
+	t.Run("create notification integration: inbound multi queue with a gcp queue", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createInboundMultiQueue(t, c, sdk.NewCreateInboundMultiQueueNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true,
+			[]sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest{gcpQueue("q_gcp")}, "q_gcp"))
 
-		request := createNotificationIntegrationWebhookCompleteRequest(t, secretId)
-
-		integration := createNotificationIntegrationWithRequest(t, request)
-
-		assertNotificationIntegration(t, integration, request.id, "WEBHOOK", "slack webhook")
-
-		details, err := client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "true", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "WEBHOOK_URL", PropertyType: "String", PropertyValue: webhookUrl, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "WEBHOOK_BODY_TEMPLATE", PropertyType: "String", PropertyValue: webhookBodyTemplate, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "slack webhook", PropertyDefault: ""})
-
-		secretProp, err := collections.FindFirst(details, func(property sdk.NotificationIntegrationProperty) bool {
-			return property.Property == "WEBHOOK_SECRET"
-		})
-		require.NoError(t, err)
-		assert.NotEmpty(t, secretProp.PropertyValue)
-
-		headersProp, err := collections.FindFirst(details, func(property sdk.NotificationIntegrationProperty) bool {
-			return property.Property == "WEBHOOK_HEADERS"
-		})
-		require.NoError(t, err)
-		assert.Contains(t, headersProp.PropertyValue, "Content-Type=application/json")
-		assert.Contains(t, headersProp.PropertyValue, "Custom-Header=custom-value")
+		c.assertThat(t, objectassert.NotificationIntegrationInboundMultiQueueDetails(t, id).
+			HasActive("q_gcp").
+			HasQueuesWith(objectassert.NewNotificationIntegrationQueueDetailsAssert().
+				HasName("q_gcp").
+				HasNotificationProvider(sdk.NotificationIntegrationNotificationProviderGcpPubsub).
+				HasGcpPubsubSubscriptionName(gcpPubsubSubscriptionName).
+				HasGcpPubsubServiceAccountNotEmpty()))
 	})
 
-	t.Run("alter notification integration: auto", func(t *testing.T) {
-		integration := createNotificationIntegrationAutoGoogle(t)
+	t.Run("create notification integration: inbound multi queue with an azure queue", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createInboundMultiQueue(t, c, sdk.NewCreateInboundMultiQueueNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true,
+			[]sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest{azureQueue("q_azure")}, "q_azure"))
 
-		setRequest := sdk.NewAlterInboundGcpPubsubNotificationIntegrationRequest(integration.ID()).
-			WithSet(
-				*sdk.NewNotificationIntegrationInboundGcpPubsubSetRequest().
-					WithEnabled(false).
-					WithComment(sdk.StringAllowEmpty{Value: "changed comment"}),
-			)
-		err := client.NotificationIntegrations.AlterInboundGcpPubsub(ctx, setRequest)
-		require.NoError(t, err)
-
-		details, err := client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "false", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "changed comment", PropertyDefault: ""})
-
-		// only SET is tested because UNSET is unsupported: 000002 (0A000): Unsupported feature 'UNSET'
+		c.assertThat(t, objectassert.NotificationIntegrationInboundMultiQueueDetails(t, id).
+			HasActive("q_azure").
+			HasQueuesWith(objectassert.NewNotificationIntegrationQueueDetailsAssert().
+				HasName("q_azure").
+				HasNotificationProvider(sdk.NotificationIntegrationNotificationProviderAzureStorageQueue).
+				HasAzureStorageQueuePrimaryUri(azureStorageQueuePrimaryUri).
+				HasAzureTenantId(azureTenantId).
+				HasUsePrivatelinkEndpoint(false).
+				HasAzureConsentUrlNotEmpty().
+				HasAzureMultiTenantAppNameNotEmpty()))
 	})
 
-	t.Run("alter notification integration: push amazon", func(t *testing.T) {
-		integration := createNotificationIntegrationPushAmazon(t)
+	t.Run("create notification integration: inbound multi queue all options", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createInboundMultiQueue(t, c, sdk.NewCreateInboundMultiQueueNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), false,
+			[]sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest{azureQueue("q_azure"), gcpQueue("q_gcp")}, "q_gcp").
+			WithIfNotExists(true).
+			WithComment("some comment"))
 
-		setRequest := sdk.NewAlterOutboundAwsSnsNotificationIntegrationRequest(integration.ID()).
-			WithSet(
-				*sdk.NewNotificationIntegrationOutboundAwsSnsSetRequest().
-					WithEnabled(false).
-					WithAwsSnsTopicArn(awsSnsOtherTopicArn).
-					WithAwsSnsRoleArn(awsSnsOtherRoleArn).
-					WithComment(sdk.StringAllowEmpty{Value: "changed comment"}),
-			)
-		err := client.NotificationIntegrations.AlterOutboundAwsSns(ctx, setRequest)
-		require.NoError(t, err)
-
-		details, err := client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "false", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "AWS_SNS_TOPIC_ARN", PropertyType: "String", PropertyValue: awsSnsOtherTopicArn, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "AWS_SNS_ROLE_ARN", PropertyType: "String", PropertyValue: awsSnsOtherRoleArn, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "changed comment", PropertyDefault: ""})
-
-		// only SET is tested because UNSET is unsupported: 000002 (0A000): Unsupported feature 'UNSET'
+		assertShow(t, c, id, "MULTI_QUEUE", sdk.NotificationIntegrationDirectionInbound, false, "some comment")
+		c.assertThat(t, objectassert.NotificationIntegrationInboundMultiQueueDetails(t, id).
+			HasEnabled(false).
+			HasComment("some comment").
+			HasActive("q_gcp").
+			HasQueuesWith(
+				objectassert.NewNotificationIntegrationQueueDetailsAssert().HasNameNotEmpty(),
+				objectassert.NewNotificationIntegrationQueueDetailsAssert().HasNameNotEmpty(),
+			))
 	})
 
-	t.Run("alter notification integration: push google", func(t *testing.T) {
-		request := createNotificationIntegrationPushGoogleRequest(t)
-		integration := createNotificationIntegrationWithRequest(t, request)
+	t.Run("alter notification integration: inbound multi queue set", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createInboundMultiQueue(t, c, sdk.NewCreateInboundMultiQueueNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true,
+			[]sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest{awsQueue("q_aws"), gcpQueue("q_gcp")}, "q_aws"))
 
-		setRequest := sdk.NewAlterOutboundGcpPubsubNotificationIntegrationRequest(integration.ID()).
-			WithSet(
-				*sdk.NewNotificationIntegrationOutboundGcpPubsubSetRequest().
-					WithEnabled(false).
-					WithGcpPubsubTopicName(gcpPubsubOtherTopicName).
-					WithComment(sdk.StringAllowEmpty{Value: "changed comment"}),
-			)
-		err := request.client.NotificationIntegrations.AlterOutboundGcpPubsub(ctx, setRequest)
-		require.NoError(t, err)
+		require.NoError(t, c.client.NotificationIntegrations.AlterInboundMultiQueue(ctx, sdk.NewAlterInboundMultiQueueNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationInboundMultiQueueSetRequest().
+				WithActive("q_gcp").
+				WithEnabled(false).
+				WithComment(sdk.StringAllowEmpty{Value: "changed comment"}))))
 
-		details, err := request.client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
+		c.assertThat(t, objectassert.NotificationIntegrationInboundMultiQueueDetails(t, id).
+			HasActive("q_gcp").
+			HasEnabled(false).
+			HasComment("changed comment"))
 
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "false", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "GCP_PUBSUB_TOPIC_NAME", PropertyType: "String", PropertyValue: gcpPubsubOtherTopicName, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "changed comment", PropertyDefault: ""})
+		// every SET has to contain ACTIVE
+		require.NoError(t, c.client.NotificationIntegrations.AlterInboundMultiQueue(ctx, sdk.NewAlterInboundMultiQueueNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationInboundMultiQueueSetRequest().
+				WithActive("q_gcp").
+				WithEnabled(true).
+				WithComment(sdk.StringAllowEmpty{Value: ""}))))
 
-		err = request.client.NotificationIntegrations.AlterOutboundGcpPubsub(ctx, sdk.NewAlterOutboundGcpPubsubNotificationIntegrationRequest(integration.ID()).
-			WithSet(*sdk.NewNotificationIntegrationOutboundGcpPubsubSetRequest().WithComment(sdk.StringAllowEmpty{Value: ""})))
-		require.NoError(t, err)
-
-		details, err = request.client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "", PropertyDefault: ""})
+		c.assertThat(t, objectassert.NotificationIntegrationInboundMultiQueueDetails(t, id).
+			HasActive("q_gcp").
+			HasEnabled(true).
+			HasComment(""))
 	})
 
-	t.Run("alter notification integration: push azure", func(t *testing.T) {
-		request := createNotificationIntegrationPushAzureRequest(t)
-		integration := createNotificationIntegrationWithRequest(t, request)
+	// ---- outbound AWS SNS ----
 
-		setRequest := sdk.NewAlterOutboundAzureEventGridNotificationIntegrationRequest(integration.ID()).
-			WithSet(
-				*sdk.NewNotificationIntegrationOutboundAzureEventGridSetRequest().
-					WithEnabled(false).
-					WithAzureEventGridTopicEndpoint(azureEventGridOtherTopicEndpoint).
-					WithAzureTenantId(azureOtherTenantId).
-					WithComment(sdk.StringAllowEmpty{Value: "changed comment"}),
-			)
-		err := request.client.NotificationIntegrations.AlterOutboundAzureEventGrid(ctx, setRequest)
-		require.NoError(t, err)
+	t.Run("create notification integration: outbound aws sns basic", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicOutboundAwsSns(t)
 
-		details, err := request.client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "false", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "AZURE_EVENT_GRID_TOPIC_ENDPOINT", PropertyType: "String", PropertyValue: azureEventGridOtherTopicEndpoint, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "changed comment", PropertyDefault: ""})
+		assertShow(t, c, id, "QUEUE - AWS_SNS", sdk.NotificationIntegrationDirectionOutbound, true, "")
+		c.assertThat(t, objectassert.NotificationIntegrationOutboundAwsSnsDetails(t, id).
+			HasEnabled(true).
+			HasDirection(sdk.NotificationIntegrationDirectionOutbound).
+			HasNotificationProvider(sdk.NotificationIntegrationNotificationProviderAwsSns).
+			HasComment("").
+			HasAwsSnsTopicArn(awsSnsTopicArn).
+			HasAwsSnsRoleArn(awsSnsRoleArn).
+			HasAwsSnsIamUserArnNotEmpty().
+			HasAwsSnsExternalIdNotEmpty())
 	})
 
-	t.Run("alter notification integration: email", func(t *testing.T) {
-		integration := createNotificationIntegrationEmail(t)
+	t.Run("create notification integration: outbound aws sns all options", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createOutboundAwsSns(t, c, sdk.NewCreateOutboundAwsSnsNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), false, awsSnsTopicArn, awsSnsRoleArn).
+			WithIfNotExists(true).
+			WithComment("some comment"))
 
-		setRequest := sdk.NewAlterEmailNotificationIntegrationRequest(integration.ID()).
-			WithSet(
-				*sdk.NewNotificationIntegrationEmailSetRequest().
-					WithEnabled(false).
-					WithAllowedRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
-					WithComment("changed comment"),
-			)
-		err := client.NotificationIntegrations.AlterEmail(ctx, setRequest)
-		require.NoError(t, err)
-
-		details, err := client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "false", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ALLOWED_RECIPIENTS", PropertyType: "List", PropertyValue: helpers.VerifiedEmail, PropertyDefault: "[]"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "changed comment", PropertyDefault: ""})
-
-		unsetRequest := sdk.NewAlterEmailNotificationIntegrationRequest(integration.ID()).
-			WithUnset(
-				*sdk.NewNotificationIntegrationEmailUnsetRequest().
-					WithAllowedRecipients(true).
-					WithComment(true),
-			)
-		err = client.NotificationIntegrations.AlterEmail(ctx, unsetRequest)
-		require.NoError(t, err)
-
-		details, err = client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "false", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ALLOWED_RECIPIENTS", PropertyType: "List", PropertyValue: "", PropertyDefault: "[]"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "", PropertyDefault: ""})
+		assertShow(t, c, id, "QUEUE - AWS_SNS", sdk.NotificationIntegrationDirectionOutbound, false, "some comment")
+		c.assertThat(t, objectassert.NotificationIntegrationOutboundAwsSnsDetails(t, id).
+			HasEnabled(false).
+			HasComment("some comment"))
 	})
 
-	t.Run("alter notification integration: webhook", func(t *testing.T) {
-		integration := createNotificationIntegrationWebhookMinimal(t)
+	t.Run("alter notification integration: outbound aws sns set", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicOutboundAwsSns(t)
 
-		secretId := testClientHelper().Ids.RandomSchemaObjectIdentifier()
-		_, secretCleanup := testClientHelper().Secret.CreateWithGenericString(t, secretId, "test_secret_string")
-		t.Cleanup(secretCleanup)
+		require.NoError(t, c.client.NotificationIntegrations.AlterOutboundAwsSns(ctx, sdk.NewAlterOutboundAwsSnsNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationOutboundAwsSnsSetRequest().
+				WithEnabled(false).
+				WithAwsSnsTopicArn(awsSnsOtherTopicArn).
+				WithAwsSnsRoleArn(awsSnsOtherRoleArn).
+				WithComment(sdk.StringAllowEmpty{Value: "changed comment"}))))
 
-		setRequest := sdk.NewAlterWebhookNotificationIntegrationRequest(integration.ID()).
-			WithSet(
-				*sdk.NewNotificationIntegrationWebhookSetRequest().
-					WithEnabled(false).
-					WithWebhookUrl(webhookOtherUrl).
-					WithWebhookSecret(secretId).
-					WithWebhookBodyTemplate(webhookOtherBodyTemplate).
-					WithWebhookHeaders([]sdk.WebhookHeaderRequest{
-						{Header: "Content-Type", Value: "application/json"},
-						{Header: "Custom-Header", Value: "custom-value"},
-					}).
-					WithComment("changed comment"),
-			)
-		err := client.NotificationIntegrations.AlterWebhook(ctx, setRequest)
+		c.assertThat(t, objectassert.NotificationIntegrationOutboundAwsSnsDetails(t, id).
+			HasEnabled(false).
+			HasComment("changed comment").
+			HasAwsSnsTopicArn(awsSnsOtherTopicArn).
+			HasAwsSnsRoleArn(awsSnsOtherRoleArn))
+
+		require.NoError(t, c.client.NotificationIntegrations.AlterOutboundAwsSns(ctx, sdk.NewAlterOutboundAwsSnsNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationOutboundAwsSnsSetRequest().
+				WithEnabled(true).
+				WithComment(sdk.StringAllowEmpty{Value: ""}))))
+
+		c.assertThat(t, objectassert.NotificationIntegrationOutboundAwsSnsDetails(t, id).
+			HasEnabled(true).
+			HasComment(""))
+	})
+
+	// ---- outbound Azure Event Grid (Azure account) ----
+
+	t.Run("create notification integration: outbound azure event grid basic", func(t *testing.T) {
+		c := azureCloud(t)
+		id := createOutboundAzureEventGrid(t, c, sdk.NewCreateOutboundAzureEventGridNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true, azureEventGridTopicEndpoint, azureTenantId))
+
+		assertShow(t, c, id, "QUEUE - AZURE_EVENT_GRID", sdk.NotificationIntegrationDirectionOutbound, true, "")
+		c.assertThat(t, objectassert.NotificationIntegrationOutboundAzureEventGridDetails(t, id).
+			HasEnabled(true).
+			HasDirection(sdk.NotificationIntegrationDirectionOutbound).
+			HasNotificationProvider(sdk.NotificationIntegrationNotificationProviderAzureEventGrid).
+			HasComment("").
+			HasAzureEventGridTopicEndpoint(azureEventGridTopicEndpoint).
+			HasAzureConsentUrlNotEmpty().
+			HasAzureMultiTenantAppNameNotEmpty())
+	})
+
+	t.Run("create notification integration: outbound azure event grid all options", func(t *testing.T) {
+		c := azureCloud(t)
+		id := createOutboundAzureEventGrid(t, c, sdk.NewCreateOutboundAzureEventGridNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), false, azureEventGridTopicEndpoint, azureTenantId).
+			WithIfNotExists(true).
+			WithComment("some comment"))
+
+		assertShow(t, c, id, "QUEUE - AZURE_EVENT_GRID", sdk.NotificationIntegrationDirectionOutbound, false, "some comment")
+		c.assertThat(t, objectassert.NotificationIntegrationOutboundAzureEventGridDetails(t, id).
+			HasEnabled(false).
+			HasComment("some comment"))
+	})
+
+	t.Run("alter notification integration: outbound azure event grid set", func(t *testing.T) {
+		c := azureCloud(t)
+		id := createOutboundAzureEventGrid(t, c, sdk.NewCreateOutboundAzureEventGridNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true, azureEventGridTopicEndpoint, azureTenantId))
+
+		require.NoError(t, c.client.NotificationIntegrations.AlterOutboundAzureEventGrid(ctx, sdk.NewAlterOutboundAzureEventGridNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationOutboundAzureEventGridSetRequest().
+				WithEnabled(false).
+				WithAzureEventGridTopicEndpoint(azureEventGridOtherTopicEndpoint).
+				WithAzureTenantId(azureOtherTenantId).
+				WithComment(sdk.StringAllowEmpty{Value: "changed comment"}))))
+
+		c.assertThat(t, objectassert.NotificationIntegrationOutboundAzureEventGridDetails(t, id).
+			HasEnabled(false).
+			HasComment("changed comment").
+			HasAzureEventGridTopicEndpoint(azureEventGridOtherTopicEndpoint))
+
+		require.NoError(t, c.client.NotificationIntegrations.AlterOutboundAzureEventGrid(ctx, sdk.NewAlterOutboundAzureEventGridNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationOutboundAzureEventGridSetRequest().
+				WithEnabled(true).
+				WithComment(sdk.StringAllowEmpty{Value: ""}))))
+
+		c.assertThat(t, objectassert.NotificationIntegrationOutboundAzureEventGridDetails(t, id).
+			HasEnabled(true).
+			HasComment(""))
+	})
+
+	// ---- outbound GCP Pub/Sub (Google Cloud account) ----
+
+	t.Run("create notification integration: outbound gcp pubsub basic", func(t *testing.T) {
+		c := gcpCloud(t)
+		id := createOutboundGcpPubsub(t, c, sdk.NewCreateOutboundGcpPubsubNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true, gcpPubsubTopicName))
+
+		assertShow(t, c, id, "QUEUE - GCP_PUBSUB", sdk.NotificationIntegrationDirectionOutbound, true, "")
+		c.assertThat(t, objectassert.NotificationIntegrationOutboundGcpPubsubDetails(t, id).
+			HasEnabled(true).
+			HasDirection(sdk.NotificationIntegrationDirectionOutbound).
+			HasNotificationProvider(sdk.NotificationIntegrationNotificationProviderGcpPubsub).
+			HasComment("").
+			HasGcpPubsubTopicName(gcpPubsubTopicName).
+			HasGcpPubsubServiceAccountNotEmpty())
+	})
+
+	t.Run("create notification integration: outbound gcp pubsub all options", func(t *testing.T) {
+		c := gcpCloud(t)
+		id := createOutboundGcpPubsub(t, c, sdk.NewCreateOutboundGcpPubsubNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), false, gcpPubsubTopicName).
+			WithIfNotExists(true).
+			WithComment("some comment"))
+
+		assertShow(t, c, id, "QUEUE - GCP_PUBSUB", sdk.NotificationIntegrationDirectionOutbound, false, "some comment")
+		c.assertThat(t, objectassert.NotificationIntegrationOutboundGcpPubsubDetails(t, id).
+			HasEnabled(false).
+			HasComment("some comment"))
+	})
+
+	t.Run("alter notification integration: outbound gcp pubsub set", func(t *testing.T) {
+		c := gcpCloud(t)
+		id := createOutboundGcpPubsub(t, c, sdk.NewCreateOutboundGcpPubsubNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true, gcpPubsubTopicName))
+
+		require.NoError(t, c.client.NotificationIntegrations.AlterOutboundGcpPubsub(ctx, sdk.NewAlterOutboundGcpPubsubNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationOutboundGcpPubsubSetRequest().
+				WithEnabled(false).
+				WithGcpPubsubTopicName(gcpPubsubOtherTopicName).
+				WithComment(sdk.StringAllowEmpty{Value: "changed comment"}))))
+
+		c.assertThat(t, objectassert.NotificationIntegrationOutboundGcpPubsubDetails(t, id).
+			HasEnabled(false).
+			HasComment("changed comment").
+			HasGcpPubsubTopicName(gcpPubsubOtherTopicName))
+
+		require.NoError(t, c.client.NotificationIntegrations.AlterOutboundGcpPubsub(ctx, sdk.NewAlterOutboundGcpPubsubNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationOutboundGcpPubsubSetRequest().
+				WithEnabled(true).
+				WithComment(sdk.StringAllowEmpty{Value: ""}))))
+
+		c.assertThat(t, objectassert.NotificationIntegrationOutboundGcpPubsubDetails(t, id).
+			HasEnabled(true).
+			HasComment(""))
+	})
+
+	// ---- alter, drop ----
+
+	t.Run("alter notification integration: non-existing", func(t *testing.T) {
+		c := defaultCloud(t)
+
+		err := c.client.NotificationIntegrations.AlterEmail(ctx, sdk.NewAlterEmailNotificationIntegrationRequest(NonExistingAccountObjectIdentifier).
+			WithSet(*sdk.NewNotificationIntegrationEmailSetRequest().WithEnabled(true)))
+		assert.ErrorIs(t, err, sdk.ErrObjectNotExistOrAuthorized)
+	})
+
+	t.Run("alter notification integration: non-existing with if exists option", func(t *testing.T) {
+		c := defaultCloud(t)
+
+		err := c.client.NotificationIntegrations.AlterEmail(ctx, sdk.NewAlterEmailNotificationIntegrationRequest(NonExistingAccountObjectIdentifier).
+			WithIfExists(true).
+			WithSet(*sdk.NewNotificationIntegrationEmailSetRequest().WithEnabled(true)))
 		require.NoError(t, err)
-
-		details, err := client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "false", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "WEBHOOK_URL", PropertyType: "String", PropertyValue: webhookOtherUrl, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "WEBHOOK_BODY_TEMPLATE", PropertyType: "String", PropertyValue: webhookOtherBodyTemplate, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "changed comment", PropertyDefault: ""})
-
-		headersProp, err := collections.FindFirst(details, func(property sdk.NotificationIntegrationProperty) bool {
-			return property.Property == "WEBHOOK_HEADERS"
-		})
-		require.NoError(t, err)
-		assert.Contains(t, headersProp.PropertyValue, "Content-Type=application/json")
-		assert.Contains(t, headersProp.PropertyValue, "Custom-Header=custom-value")
-
-		secretProp, err := collections.FindFirst(details, func(property sdk.NotificationIntegrationProperty) bool {
-			return property.Property == "WEBHOOK_SECRET"
-		})
-		require.NoError(t, err)
-		assert.NotEmpty(t, secretProp.PropertyValue)
-
-		unsetRequest := sdk.NewAlterWebhookNotificationIntegrationRequest(integration.ID()).
-			WithUnset(
-				*sdk.NewNotificationIntegrationWebhookUnsetRequest().
-					WithWebhookSecret(true).
-					WithWebhookBodyTemplate(true).
-					WithWebhookHeaders(true).
-					WithComment(true),
-			)
-		err = client.NotificationIntegrations.AlterWebhook(ctx, unsetRequest)
-		require.NoError(t, err)
-
-		details, err = client.NotificationIntegrations.Describe(ctx, integration.ID())
-		require.NoError(t, err)
-
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "ENABLED", PropertyType: "Boolean", PropertyValue: "false", PropertyDefault: "true"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "WEBHOOK_URL", PropertyType: "String", PropertyValue: webhookOtherUrl, PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "WEBHOOK_BODY_TEMPLATE", PropertyType: "String", PropertyValue: "", PropertyDefault: ""})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "WEBHOOK_HEADERS", PropertyType: "Map", PropertyValue: "{}", PropertyDefault: "{}"})
-		assert.Contains(t, details, sdk.NotificationIntegrationProperty{Property: "COMMENT", PropertyType: "String", PropertyValue: "", PropertyDefault: ""})
 	})
 
 	t.Run("drop notification integration: existing", func(t *testing.T) {
-		request := createNotificationIntegrationEmailRequest(t)
-		id := request.id
+		c := defaultCloud(t)
+		id := basicEmail(t)
 
-		err := request.create(ctx)
-		require.NoError(t, err)
+		require.NoError(t, c.client.NotificationIntegrations.Drop(ctx, sdk.NewDropNotificationIntegrationRequest(id)))
 
-		err = client.NotificationIntegrations.Drop(ctx, sdk.NewDropNotificationIntegrationRequest(id))
-		require.NoError(t, err)
-
-		_, err = client.NotificationIntegrations.ShowByID(ctx, id)
+		_, err := c.client.NotificationIntegrations.ShowByID(ctx, id)
 		assert.ErrorIs(t, err, collections.ErrObjectNotFound)
 	})
 
 	t.Run("drop notification integration: non-existing", func(t *testing.T) {
-		id := NonExistingAccountObjectIdentifier
+		c := defaultCloud(t)
 
-		err := client.NotificationIntegrations.Drop(ctx, sdk.NewDropNotificationIntegrationRequest(id))
+		err := c.client.NotificationIntegrations.Drop(ctx, sdk.NewDropNotificationIntegrationRequest(NonExistingAccountObjectIdentifier))
 		assert.ErrorIs(t, err, sdk.ErrObjectNotExistOrAuthorized)
 	})
 
-	// TODO [SNOW-1017802]: Add missing integrations
-	t.Run("show notification integration: default", func(t *testing.T) {
-		notificationAutoGoogle := createNotificationIntegrationAutoGoogle(t)
-		notificationAutoAzure := createNotificationIntegrationAutoAzure(t)
-		notificationPushAmazon := createNotificationIntegrationPushAmazon(t)
-		notificationEmail := createNotificationIntegrationEmail(t)
-		notificationWebhook := createNotificationIntegrationWebhookMinimal(t)
+	t.Run("drop notification integration: non-existing with if exists option", func(t *testing.T) {
+		c := defaultCloud(t)
 
-		showRequest := sdk.NewShowNotificationIntegrationRequest()
-		returnedIntegrations, err := client.NotificationIntegrations.Show(ctx, showRequest)
+		err := c.client.NotificationIntegrations.Drop(ctx, sdk.NewDropNotificationIntegrationRequest(NonExistingAccountObjectIdentifier).WithIfExists(true))
 		require.NoError(t, err)
-
-		assert.Contains(t, returnedIntegrations, *notificationAutoGoogle)
-		assert.Contains(t, returnedIntegrations, *notificationAutoAzure)
-		assert.Contains(t, returnedIntegrations, *notificationPushAmazon)
-		assert.Contains(t, returnedIntegrations, *notificationEmail)
-		assert.Contains(t, returnedIntegrations, *notificationWebhook)
 	})
 
-	t.Run("show notification integration: with options", func(t *testing.T) {
-		notificationAutoGoogle := createNotificationIntegrationAutoGoogle(t)
-		notificationAutoAzure := createNotificationIntegrationAutoAzure(t)
+	// ---- show ----
 
-		showRequest := sdk.NewShowNotificationIntegrationRequest().
-			WithLike(sdk.Like{Pattern: &notificationAutoGoogle.Name})
-		returnedIntegrations, err := client.NotificationIntegrations.Show(ctx, showRequest)
+	t.Run("show notification integration: default", func(t *testing.T) {
+		c := defaultCloud(t)
+		email := basicEmail(t)
+		webhook := basicWebhook(t)
+		inboundAzure := basicInboundAzureStorageQueue(t)
+		inboundGcp := basicInboundGcpPubsub(t)
+		outboundAws := basicOutboundAwsSns(t)
+
+		returnedIntegrations, err := c.client.NotificationIntegrations.Show(ctx, sdk.NewShowNotificationIntegrationRequest())
 		require.NoError(t, err)
 
-		assert.Contains(t, returnedIntegrations, *notificationAutoGoogle)
-		assert.NotContains(t, returnedIntegrations, *notificationAutoAzure)
+		returnedIds := collections.Map(returnedIntegrations, func(integration sdk.NotificationIntegration) sdk.AccountObjectIdentifier { return integration.ID() })
+		assert.Contains(t, returnedIds, email)
+		assert.Contains(t, returnedIds, webhook)
+		assert.Contains(t, returnedIds, inboundAzure)
+		assert.Contains(t, returnedIds, inboundGcp)
+		assert.Contains(t, returnedIds, outboundAws)
+	})
+
+	t.Run("show notification integration: with like option", func(t *testing.T) {
+		c := defaultCloud(t)
+		email := basicEmail(t)
+		webhook := basicWebhook(t)
+
+		returnedIntegrations, err := c.client.NotificationIntegrations.Show(ctx, sdk.NewShowNotificationIntegrationRequest().WithLike(sdk.Like{Pattern: sdk.Pointer(email.Name())}))
+		require.NoError(t, err)
+
+		returnedIds := collections.Map(returnedIntegrations, func(integration sdk.NotificationIntegration) sdk.AccountObjectIdentifier { return integration.ID() })
+		assert.Contains(t, returnedIds, email)
+		assert.NotContains(t, returnedIds, webhook)
+	})
+
+	t.Run("show notification integration: non-existing by id", func(t *testing.T) {
+		c := defaultCloud(t)
+
+		_, err := c.client.NotificationIntegrations.ShowByID(ctx, NonExistingAccountObjectIdentifier)
+		assert.ErrorIs(t, err, collections.ErrObjectNotFound)
+	})
+
+	// ---- describe ----
+
+	t.Run("describe notification integration: raw properties", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicEmail(t)
+
+		properties, err := c.client.NotificationIntegrations.Describe(ctx, id)
+		require.NoError(t, err)
+
+		for _, name := range []string{"ENABLED", "DIRECTION", "COMMENT"} {
+			_, err := collections.FindFirst(properties, func(property sdk.NotificationIntegrationProperty) bool { return property.Property == name })
+			require.NoError(t, err, "property %s", name)
+		}
+	})
+
+	t.Run("describe notification integration: union details", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicOutboundAwsSns(t)
+
+		c.assertThat(t, objectassert.NotificationIntegrationDetails(t, id).
+			HasId(id).
+			HasEnabled(true).
+			HasDirection(sdk.NotificationIntegrationDirectionOutbound).
+			HasNotificationProvider(sdk.NotificationIntegrationNotificationProviderAwsSns).
+			HasAwsSnsTopicArn(awsSnsTopicArn).
+			HasAwsSnsRoleArn(awsSnsRoleArn).
+			HasNoAllowedRecipients().
+			HasNoWebhookHeaders())
+	})
+
+	t.Run("describe notification integration: union details of an email", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createEmail(t, c, sdk.NewCreateEmailNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true).
+			WithAllowedRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
+			WithDefaultRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
+			WithDefaultSubject("custom subject"))
+
+		c.assertThat(t, objectassert.NotificationIntegrationDetails(t, id).
+			HasEnabled(true).
+			HasDirection(sdk.NotificationIntegrationDirectionOutbound).
+			HasAllowedRecipients(helpers.VerifiedEmail).
+			HasDefaultRecipients(helpers.VerifiedEmail).
+			HasDefaultSubject("custom subject").
+			HasNoWebhookHeaders().
+			HasNoQueues())
+	})
+
+	t.Run("describe notification integration: union details of a webhook", func(t *testing.T) {
+		c := defaultCloud(t)
+		secretId := c.helper.Ids.RandomSchemaObjectIdentifier()
+		_, secretCleanup := c.helper.Secret.CreateWithGenericString(t, secretId, "test_secret_string")
+		t.Cleanup(secretCleanup)
+		id := createWebhook(t, c, sdk.NewCreateWebhookNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true, webhookUrl).
+			WithWebhookSecret(secretId).
+			WithWebhookBodyTemplate(webhookBodyTemplate).
+			WithWebhookHeaders([]sdk.WebhookHeaderRequest{{Header: "Content-Type", Value: "application/json"}}))
+
+		c.assertThat(t, objectassert.NotificationIntegrationDetails(t, id).
+			HasWebhookUrl(webhookUrl).
+			HasWebhookSecret(secretId).
+			HasWebhookBodyTemplate(webhookBodyTemplate).
+			HasWebhookHeadersWith(objectassert.NewNotificationIntegrationWebhookHeaderDetailsAssert().HasHeader("Content-Type").HasValue("application/json")).
+			HasNoAllowedRecipients().
+			HasNoQueues())
+	})
+
+	t.Run("describe notification integration: union details of a multi queue", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := createInboundMultiQueue(t, c, sdk.NewCreateInboundMultiQueueNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true,
+			[]sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest{awsQueue("q_aws")}, "q_aws"))
+
+		c.assertThat(t, objectassert.NotificationIntegrationDetails(t, id).
+			HasDirection(sdk.NotificationIntegrationDirectionInbound).
+			HasActive("q_aws").
+			HasQueuesWith(objectassert.NewNotificationIntegrationQueueDetailsAssert().
+				HasName("q_aws").
+				HasNotificationProvider(sdk.NotificationIntegrationNotificationProviderAwsSns).
+				HasAwsSnsTopicArn(awsSnsTopicArn)).
+			HasNoWebhookHeaders())
 	})
 
 	t.Run("describe notification integration: non-existing", func(t *testing.T) {
-		id := NonExistingAccountObjectIdentifier
+		c := defaultCloud(t)
 
-		_, err := client.NotificationIntegrations.Describe(ctx, id)
+		_, err := c.client.NotificationIntegrations.Describe(ctx, NonExistingAccountObjectIdentifier)
+		assert.ErrorIs(t, err, sdk.ErrObjectNotExistOrAuthorized)
+
+		_, err = c.client.NotificationIntegrations.DescribeDetails(ctx, NonExistingAccountObjectIdentifier)
 		assert.ErrorIs(t, err, sdk.ErrObjectNotExistOrAuthorized)
 	})
 }
