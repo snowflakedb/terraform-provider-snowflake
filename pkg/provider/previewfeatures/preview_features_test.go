@@ -174,6 +174,7 @@ func Test_StringToFeature(t *testing.T) {
 		{input: "snowflake_system_generate_scim_access_token_datasource", want: SystemGenerateSCIMAccessTokenDatasource},
 		{input: "snowflake_system_get_aws_sns_iam_policy_datasource", want: SystemGetAWSSNSIAMPolicyDatasource},
 		{input: "snowflake_system_get_privatelink_config_datasource", want: SystemGetPrivateLinkConfigDatasource},
+		{input: "snowflake_system_get_snowflake_egress_ip_ranges_datasource", want: SystemGetSnowflakeEgressIpRangesDatasource},
 		{input: "snowflake_system_get_snowflake_platform_info_datasource", want: SystemGetSnowflakePlatformInfoDatasource},
 		{input: "snowflake_table_resource", want: TableResource},
 		{input: "snowflake_tables_datasource", want: TablesDatasource},

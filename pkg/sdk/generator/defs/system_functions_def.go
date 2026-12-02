@@ -178,6 +178,22 @@ var systemFunctionsDef = g.NewInterface(
 		Text("Operation").
 		Text("ErrorCode").
 		Text("ErrorMessage"),
+).CustomShowOperationWithPairedStructsAndOpts(
+	"GetSnowflakeEgressIpRanges",
+	g.ShowMappingKindSingleValue,
+	"https://docs.snowflake.com/en/sql-reference/functions/system_get_snowflake_egress_ip_ranges",
+	g.StructPair("snowflakeEgressIpRangesRow", "SnowflakeEgressIpRanges").
+		Text("RANGES", g.WithPlainFieldName("raw"), g.WithManualConvert()).
+		PlainOnlyField("Ranges", "[]SnowflakeEgressIpRange"),
+	g.NewQueryStruct("GetSnowflakeEgressIpRanges").
+		SQLWithCustomFieldName("selectExpr", `SELECT SYSTEM$GET_SNOWFLAKE_EGRESS_IP_RANGES() AS \"RANGES\"`),
+	[]g.CustomOperationOption{g.WithNoRequest()},
+	g.PlainStruct("SnowflakeEgressIpRange").
+		Text("Ipv4Prefix").
+		OptionalText("Effective").
+		OptionalText("Expires").
+		OptionalText("Published").
+		StringList("Usage"),
 ).WithEnums(
 	pipeExecutionStateEnumDef,
 	forceResumePipeOptionEnumDef,

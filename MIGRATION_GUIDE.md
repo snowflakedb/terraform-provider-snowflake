@@ -95,6 +95,12 @@ The provider knew `METRIC_LEVEL` only on functions and procedures and `SERVICE_C
 
 No changes are required in your configuration.
 
+### *(new feature)* snowflake_system_get_snowflake_egress_ip_ranges
+
+#### Added data source
+
+The preview data source [`snowflake_system_get_snowflake_egress_ip_ranges`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/system_get_snowflake_egress_ip_ranges) reads the Snowflake egress IP ranges with `SYSTEM$GET_SNOWFLAKE_EGRESS_IP_RANGES`. Use it to allowlist Snowflake on external endpoints, such as firewalls, Git servers, and cloud storage, instead of hard-coding the ranges. Enable it with the `snowflake_system_get_snowflake_egress_ip_ranges_datasource` preview feature. The ranges are regional, shared between accounts, and expire, so the data source reads them on every plan and apply. No configuration changes are required.
+
 ### *(new feature)* `node_type_tier` in `snowflake_openflow_runtime`
 
 The [`snowflake_openflow_runtime`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/openflow_runtime) resource has a new optional `node_type_tier` field. It has to be used together with `node_type`, because each tier belongs to one node type. See the resource documentation for the allowed combinations and for how changes, removal, and import behave.
