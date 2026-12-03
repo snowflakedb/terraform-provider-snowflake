@@ -32,6 +32,11 @@ func (s *CreateOnTableStreamRequest) WithCopyGrants(copyGrants bool) *CreateOnTa
 	return s
 }
 
+func (s *CreateOnTableStreamRequest) WithIgnoreGrants(ignoreGrants bool) *CreateOnTableStreamRequest {
+	s.IgnoreGrants = &ignoreGrants
+	return s
+}
+
 func (s *CreateOnTableStreamRequest) WithOn(on OnStreamRequest) *CreateOnTableStreamRequest {
 	s.On = &on
 	return s
@@ -127,6 +132,11 @@ func (s *CreateOnExternalTableStreamRequest) WithCopyGrants(copyGrants bool) *Cr
 	return s
 }
 
+func (s *CreateOnExternalTableStreamRequest) WithIgnoreGrants(ignoreGrants bool) *CreateOnExternalTableStreamRequest {
+	s.IgnoreGrants = &ignoreGrants
+	return s
+}
+
 func (s *CreateOnExternalTableStreamRequest) WithOn(on OnStreamRequest) *CreateOnExternalTableStreamRequest {
 	s.On = &on
 	return s
@@ -172,6 +182,11 @@ func (s *CreateOnDirectoryTableStreamRequest) WithCopyGrants(copyGrants bool) *C
 	return s
 }
 
+func (s *CreateOnDirectoryTableStreamRequest) WithIgnoreGrants(ignoreGrants bool) *CreateOnDirectoryTableStreamRequest {
+	s.IgnoreGrants = &ignoreGrants
+	return s
+}
+
 func (s *CreateOnDirectoryTableStreamRequest) WithComment(comment string) *CreateOnDirectoryTableStreamRequest {
 	s.Comment = &comment
 	return s
@@ -204,6 +219,11 @@ func (s *CreateOnViewStreamRequest) WithTag(tag []TagAssociation) *CreateOnViewS
 
 func (s *CreateOnViewStreamRequest) WithCopyGrants(copyGrants bool) *CreateOnViewStreamRequest {
 	s.CopyGrants = &copyGrants
+	return s
+}
+
+func (s *CreateOnViewStreamRequest) WithIgnoreGrants(ignoreGrants bool) *CreateOnViewStreamRequest {
+	s.IgnoreGrants = &ignoreGrants
 	return s
 }
 

@@ -120,7 +120,7 @@ func CreateStreamOnTable(orReplace bool) schema.CreateContextFunc {
 		req := sdk.NewCreateOnTableStreamRequest(id, tableId)
 
 		errs := errors.Join(
-			copyGrantsAttributeCreate(d, orReplace, &req.OrReplace, &req.CopyGrants),
+			copyGrantsAttributeCreate(d, orReplace, &req.OrReplace, &req.CopyGrants, &req.IgnoreGrants),
 			booleanStringAttributeCreate(d, "append_only", &req.AppendOnly),
 			booleanStringAttributeCreate(d, "show_initial_rows", &req.ShowInitialRows),
 			stringAttributeCreate(d, "comment", &req.Comment),

@@ -32,6 +32,7 @@ type CreateOnTableStreamOptions struct {
 	name            SchemaObjectIdentifier `ddl:"identifier"`
 	Tag             []TagAssociation       `ddl:"keyword,parentheses" sql:"TAG"`
 	CopyGrants      *bool                  `ddl:"keyword" sql:"COPY GRANTS"`
+	IgnoreGrants    *bool                  `ddl:"keyword" sql:"IGNORE GRANTS"`
 	onTable         bool                   `ddl:"static" sql:"ON TABLE"`
 	TableId         SchemaObjectIdentifier `ddl:"identifier"`
 	On              *OnStream              `ddl:"keyword"`
@@ -62,6 +63,7 @@ type CreateOnExternalTableStreamOptions struct {
 	name            SchemaObjectIdentifier `ddl:"identifier"`
 	Tag             []TagAssociation       `ddl:"keyword,parentheses" sql:"TAG"`
 	CopyGrants      *bool                  `ddl:"keyword" sql:"COPY GRANTS"`
+	IgnoreGrants    *bool                  `ddl:"keyword" sql:"IGNORE GRANTS"`
 	onExternalTable bool                   `ddl:"static" sql:"ON EXTERNAL TABLE"`
 	ExternalTableId SchemaObjectIdentifier `ddl:"identifier"`
 	On              *OnStream              `ddl:"keyword"`
@@ -71,16 +73,17 @@ type CreateOnExternalTableStreamOptions struct {
 
 // CreateOnDirectoryTableStreamOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-stream.
 type CreateOnDirectoryTableStreamOptions struct {
-	create      bool                   `ddl:"static" sql:"CREATE"`
-	OrReplace   *bool                  `ddl:"keyword" sql:"OR REPLACE"`
-	stream      bool                   `ddl:"static" sql:"STREAM"`
-	IfNotExists *bool                  `ddl:"keyword" sql:"IF NOT EXISTS"`
-	name        SchemaObjectIdentifier `ddl:"identifier"`
-	Tag         []TagAssociation       `ddl:"keyword,parentheses" sql:"TAG"`
-	CopyGrants  *bool                  `ddl:"keyword" sql:"COPY GRANTS"`
-	onStage     bool                   `ddl:"static" sql:"ON STAGE"`
-	StageId     SchemaObjectIdentifier `ddl:"identifier"`
-	Comment     *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	create       bool                   `ddl:"static" sql:"CREATE"`
+	OrReplace    *bool                  `ddl:"keyword" sql:"OR REPLACE"`
+	stream       bool                   `ddl:"static" sql:"STREAM"`
+	IfNotExists  *bool                  `ddl:"keyword" sql:"IF NOT EXISTS"`
+	name         SchemaObjectIdentifier `ddl:"identifier"`
+	Tag          []TagAssociation       `ddl:"keyword,parentheses" sql:"TAG"`
+	CopyGrants   *bool                  `ddl:"keyword" sql:"COPY GRANTS"`
+	IgnoreGrants *bool                  `ddl:"keyword" sql:"IGNORE GRANTS"`
+	onStage      bool                   `ddl:"static" sql:"ON STAGE"`
+	StageId      SchemaObjectIdentifier `ddl:"identifier"`
+	Comment      *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
 }
 
 // CreateOnViewStreamOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-stream.
@@ -92,6 +95,7 @@ type CreateOnViewStreamOptions struct {
 	name            SchemaObjectIdentifier `ddl:"identifier"`
 	Tag             []TagAssociation       `ddl:"keyword,parentheses" sql:"TAG"`
 	CopyGrants      *bool                  `ddl:"keyword" sql:"COPY GRANTS"`
+	IgnoreGrants    *bool                  `ddl:"keyword" sql:"IGNORE GRANTS"`
 	onView          bool                   `ddl:"static" sql:"ON VIEW"`
 	ViewId          SchemaObjectIdentifier `ddl:"identifier"`
 	On              *OnStream              `ddl:"keyword"`

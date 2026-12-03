@@ -75,16 +75,17 @@ func (v *views) Describe(ctx context.Context, id SchemaObjectIdentifier) ([]View
 
 func (r *CreateViewRequest) toOpts() *CreateViewOptions {
 	opts := &CreateViewOptions{
-		OrReplace:   r.OrReplace,
-		Secure:      r.Secure,
-		Temporary:   r.Temporary,
-		Recursive:   r.Recursive,
-		IfNotExists: r.IfNotExists,
-		name:        r.name,
-		CopyGrants:  r.CopyGrants,
-		Comment:     r.Comment,
-		Tag:         r.Tag,
-		sql:         r.sql,
+		OrReplace:    r.OrReplace,
+		Secure:       r.Secure,
+		Temporary:    r.Temporary,
+		Recursive:    r.Recursive,
+		IfNotExists:  r.IfNotExists,
+		name:         r.name,
+		CopyGrants:   r.CopyGrants,
+		IgnoreGrants: r.IgnoreGrants,
+		Comment:      r.Comment,
+		Tag:          r.Tag,
+		sql:          r.sql,
 	}
 	if r.Columns != nil {
 		columns := make([]ViewColumn, len(r.Columns))

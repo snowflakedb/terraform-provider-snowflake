@@ -66,6 +66,7 @@ var (
 				Name().
 				OptionalTags().
 				OptionalCopyGrants().
+				OptionalIgnoreGrants().
 				SQL("ON TABLE").
 				Identifier("TableId", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().Required()).
 				OptionalQueryStructField("On", onStreamDef(), g.KeywordOptions()).
@@ -74,7 +75,8 @@ var (
 				OptionalComment().
 				WithValidation(g.ValidIdentifier, "name").
 				WithValidation(g.ValidIdentifier, "TableId").
-				WithValidation(g.ConflictingFields, "IfNotExists", "OrReplace"),
+				WithValidation(g.ConflictingFields, "IfNotExists", "OrReplace").
+				WithValidation(g.ConflictingFields, "CopyGrants", "IgnoreGrants"),
 		).
 		CustomOperation(
 			"CreateOnExternalTable",
@@ -87,6 +89,7 @@ var (
 				Name().
 				OptionalTags().
 				OptionalCopyGrants().
+				OptionalIgnoreGrants().
 				SQL("ON EXTERNAL TABLE").
 				Identifier("ExternalTableId", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().Required()).
 				OptionalQueryStructField("On", onStreamDef(), g.KeywordOptions()).
@@ -94,7 +97,8 @@ var (
 				OptionalComment().
 				WithValidation(g.ValidIdentifier, "name").
 				WithValidation(g.ValidIdentifier, "ExternalTableId").
-				WithValidation(g.ConflictingFields, "IfNotExists", "OrReplace"),
+				WithValidation(g.ConflictingFields, "IfNotExists", "OrReplace").
+				WithValidation(g.ConflictingFields, "CopyGrants", "IgnoreGrants"),
 		).
 		CustomOperation(
 			"CreateOnDirectoryTable",
@@ -107,12 +111,14 @@ var (
 				Name().
 				OptionalTags().
 				OptionalCopyGrants().
+				OptionalIgnoreGrants().
 				SQL("ON STAGE").
 				Identifier("StageId", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().Required()).
 				OptionalComment().
 				WithValidation(g.ValidIdentifier, "name").
 				WithValidation(g.ValidIdentifier, "StageId").
-				WithValidation(g.ConflictingFields, "IfNotExists", "OrReplace"),
+				WithValidation(g.ConflictingFields, "IfNotExists", "OrReplace").
+				WithValidation(g.ConflictingFields, "CopyGrants", "IgnoreGrants"),
 		).
 		CustomOperation(
 			"CreateOnView",
@@ -125,6 +131,7 @@ var (
 				Name().
 				OptionalTags().
 				OptionalCopyGrants().
+				OptionalIgnoreGrants().
 				SQL("ON VIEW").
 				Identifier("ViewId", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().Required()).
 				OptionalQueryStructField("On", onStreamDef(), g.KeywordOptions()).
@@ -133,7 +140,8 @@ var (
 				OptionalComment().
 				WithValidation(g.ValidIdentifier, "name").
 				WithValidation(g.ValidIdentifier, "ViewId").
-				WithValidation(g.ConflictingFields, "IfNotExists", "OrReplace"),
+				WithValidation(g.ConflictingFields, "IfNotExists", "OrReplace").
+				WithValidation(g.ConflictingFields, "CopyGrants", "IgnoreGrants"),
 		).
 		CustomOperation(
 			"Clone",

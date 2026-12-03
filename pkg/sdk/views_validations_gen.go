@@ -23,6 +23,9 @@ func (opts *CreateViewOptions) validate() error {
 	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
 		errs = append(errs, errOneOf("CreateViewOptions", "OrReplace", "IfNotExists"))
 	}
+	if everyValueSet(opts.CopyGrants, opts.IgnoreGrants) {
+		errs = append(errs, errOneOf("CreateViewOptions", "CopyGrants", "IgnoreGrants"))
+	}
 	if valueSet(opts.Columns) {
 		for columnIdx, column := range opts.Columns {
 			if valueSet(column.ProjectionPolicy) {

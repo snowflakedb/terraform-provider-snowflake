@@ -20,6 +20,7 @@ type CreateOnTableStreamRequest struct {
 	name            SchemaObjectIdentifier // required
 	Tag             []TagAssociation
 	CopyGrants      *bool
+	IgnoreGrants    *bool
 	TableId         SchemaObjectIdentifier // required
 	On              *OnStreamRequest
 	AppendOnly      *bool
@@ -46,6 +47,7 @@ type CreateOnExternalTableStreamRequest struct {
 	name            SchemaObjectIdentifier // required
 	Tag             []TagAssociation
 	CopyGrants      *bool
+	IgnoreGrants    *bool
 	ExternalTableId SchemaObjectIdentifier // required
 	On              *OnStreamRequest
 	InsertOnly      *bool
@@ -53,13 +55,14 @@ type CreateOnExternalTableStreamRequest struct {
 }
 
 type CreateOnDirectoryTableStreamRequest struct {
-	OrReplace   *bool
-	IfNotExists *bool
-	name        SchemaObjectIdentifier // required
-	Tag         []TagAssociation
-	CopyGrants  *bool
-	StageId     SchemaObjectIdentifier // required
-	Comment     *string
+	OrReplace    *bool
+	IfNotExists  *bool
+	name         SchemaObjectIdentifier // required
+	Tag          []TagAssociation
+	CopyGrants   *bool
+	IgnoreGrants *bool
+	StageId      SchemaObjectIdentifier // required
+	Comment      *string
 }
 
 type CreateOnViewStreamRequest struct {
@@ -68,6 +71,7 @@ type CreateOnViewStreamRequest struct {
 	name            SchemaObjectIdentifier // required
 	Tag             []TagAssociation
 	CopyGrants      *bool
+	IgnoreGrants    *bool
 	ViewId          SchemaObjectIdentifier // required
 	On              *OnStreamRequest
 	AppendOnly      *bool

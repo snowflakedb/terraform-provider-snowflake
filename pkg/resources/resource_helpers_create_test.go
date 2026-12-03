@@ -4,7 +4,10 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -169,4 +172,72 @@ func Test_listBlockAttributeCreate_parseError(t *testing.T) {
 	})
 	require.EqualError(t, err, "parse failed")
 	assert.Nil(t, got)
+}
+
+func Test_copyGrantsAttributeCreate(t *testing.T) {
+	copyGrantsSchema := map[string]*schema.Schema{
+		"copy_grants": {
+			Type:     schema.TypeBool,
+			Optional: true,
+			Default:  false,
+		},
+	}
+
+	copyGrantsConfig := func(copyGrants cty.Value) cty.Value {
+		return cty.ObjectVal(map[string]cty.Value{"copy_grants": copyGrants})
+	}
+
+	tests := []struct {
+		name                 string
+		config               cty.Value
+		isOrReplace          bool
+		expectedOrReplace    *bool
+		expectedCopyGrants   *bool
+		expectedIgnoreGrants *bool
+	}{
+		{
+			name:        "not or replace, copy_grants true",
+			config:      copyGrantsConfig(cty.BoolVal(true)),
+			isOrReplace: false,
+		},
+		{
+			name:        "not or replace, copy_grants false",
+			config:      copyGrantsConfig(cty.BoolVal(false)),
+			isOrReplace: false,
+		},
+		{
+			name:              "or replace, copy_grants omitted",
+			config:            copyGrantsConfig(cty.NullVal(cty.Bool)),
+			isOrReplace:       true,
+			expectedOrReplace: sdk.Bool(true),
+		},
+		{
+			name:               "or replace, copy_grants true",
+			config:             copyGrantsConfig(cty.BoolVal(true)),
+			isOrReplace:        true,
+			expectedOrReplace:  sdk.Bool(true),
+			expectedCopyGrants: sdk.Bool(true),
+		},
+		{
+			name:                 "or replace, copy_grants false",
+			config:               copyGrantsConfig(cty.BoolVal(false)),
+			isOrReplace:          true,
+			expectedOrReplace:    sdk.Bool(true),
+			expectedIgnoreGrants: sdk.Bool(true),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// schema.TestResourceDataRaw does not set the raw config, so the resource data is built from the state with the raw config.
+			d := (&schema.Resource{Schema: copyGrantsSchema}).Data(&terraform.InstanceState{ID: "id", RawConfig: tt.config})
+
+			var orReplace, copyGrants, ignoreGrants *bool
+			require.NoError(t, copyGrantsAttributeCreate(d, tt.isOrReplace, &orReplace, &copyGrants, &ignoreGrants))
+
+			assert.Equal(t, tt.expectedOrReplace, orReplace)
+			assert.Equal(t, tt.expectedCopyGrants, copyGrants)
+			assert.Equal(t, tt.expectedIgnoreGrants, ignoreGrants)
+		})
+	}
 }

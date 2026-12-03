@@ -84,7 +84,7 @@ func CreateStreamOnDirectoryTable(orReplace bool) schema.CreateContextFunc {
 		req := sdk.NewCreateOnDirectoryTableStreamRequest(id, stageId)
 
 		errs := errors.Join(
-			copyGrantsAttributeCreate(d, orReplace, &req.OrReplace, &req.CopyGrants),
+			copyGrantsAttributeCreate(d, orReplace, &req.OrReplace, &req.CopyGrants, &req.IgnoreGrants),
 			stringAttributeCreate(d, "comment", &req.Comment),
 		)
 		if errs != nil {

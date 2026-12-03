@@ -105,7 +105,7 @@ func CreateStreamOnExternalTable(orReplace bool) schema.CreateContextFunc {
 		req := sdk.NewCreateOnExternalTableStreamRequest(id, externalTableId)
 
 		errs := errors.Join(
-			copyGrantsAttributeCreate(d, orReplace, &req.OrReplace, &req.CopyGrants),
+			copyGrantsAttributeCreate(d, orReplace, &req.OrReplace, &req.CopyGrants, &req.IgnoreGrants),
 			booleanStringAttributeCreate(d, "insert_only", &req.InsertOnly),
 			stringAttributeCreate(d, "comment", &req.Comment),
 		)

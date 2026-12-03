@@ -30,6 +30,9 @@ func (opts *CreateOnTableStreamOptions) validate() error {
 	if everyValueSet(opts.IfNotExists, opts.OrReplace) {
 		errs = append(errs, errOneOf("CreateOnTableStreamOptions", "IfNotExists", "OrReplace"))
 	}
+	if everyValueSet(opts.CopyGrants, opts.IgnoreGrants) {
+		errs = append(errs, errOneOf("CreateOnTableStreamOptions", "CopyGrants", "IgnoreGrants"))
+	}
 	if valueSet(opts.Tag) {
 		for tagIdx, tag := range opts.Tag {
 			if !ValidObjectIdentifier(tag.Name) {
@@ -63,6 +66,9 @@ func (opts *CreateOnExternalTableStreamOptions) validate() error {
 	}
 	if everyValueSet(opts.IfNotExists, opts.OrReplace) {
 		errs = append(errs, errOneOf("CreateOnExternalTableStreamOptions", "IfNotExists", "OrReplace"))
+	}
+	if everyValueSet(opts.CopyGrants, opts.IgnoreGrants) {
+		errs = append(errs, errOneOf("CreateOnExternalTableStreamOptions", "CopyGrants", "IgnoreGrants"))
 	}
 	if valueSet(opts.Tag) {
 		for tagIdx, tag := range opts.Tag {
@@ -98,6 +104,9 @@ func (opts *CreateOnDirectoryTableStreamOptions) validate() error {
 	if everyValueSet(opts.IfNotExists, opts.OrReplace) {
 		errs = append(errs, errOneOf("CreateOnDirectoryTableStreamOptions", "IfNotExists", "OrReplace"))
 	}
+	if everyValueSet(opts.CopyGrants, opts.IgnoreGrants) {
+		errs = append(errs, errOneOf("CreateOnDirectoryTableStreamOptions", "CopyGrants", "IgnoreGrants"))
+	}
 	if valueSet(opts.Tag) {
 		for tagIdx, tag := range opts.Tag {
 			if !ValidObjectIdentifier(tag.Name) {
@@ -121,6 +130,9 @@ func (opts *CreateOnViewStreamOptions) validate() error {
 	}
 	if everyValueSet(opts.IfNotExists, opts.OrReplace) {
 		errs = append(errs, errOneOf("CreateOnViewStreamOptions", "IfNotExists", "OrReplace"))
+	}
+	if everyValueSet(opts.CopyGrants, opts.IgnoreGrants) {
+		errs = append(errs, errOneOf("CreateOnViewStreamOptions", "CopyGrants", "IgnoreGrants"))
 	}
 	if valueSet(opts.Tag) {
 		for tagIdx, tag := range opts.Tag {

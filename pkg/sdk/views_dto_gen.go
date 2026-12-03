@@ -19,6 +19,7 @@ type CreateViewRequest struct {
 	name              SchemaObjectIdentifier // required
 	Columns           []ViewColumnRequest
 	CopyGrants        *bool
+	IgnoreGrants      *bool
 	Comment           *string
 	RowAccessPolicy   *ViewRowAccessPolicyRequest
 	AggregationPolicy *ViewAggregationPolicyRequest

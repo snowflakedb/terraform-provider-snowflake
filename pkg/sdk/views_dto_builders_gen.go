@@ -47,6 +47,11 @@ func (s *CreateViewRequest) WithCopyGrants(copyGrants bool) *CreateViewRequest {
 	return s
 }
 
+func (s *CreateViewRequest) WithIgnoreGrants(ignoreGrants bool) *CreateViewRequest {
+	s.IgnoreGrants = &ignoreGrants
+	return s
+}
+
 func (s *CreateViewRequest) WithComment(comment string) *CreateViewRequest {
 	s.Comment = &comment
 	return s

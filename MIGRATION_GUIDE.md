@@ -187,6 +187,24 @@ No configuration changes are required. Configurations that previously failed val
 
 Reference: [#5382](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5382).
 
+### *(bug fix)* `copy_grants = false` emits `IGNORE GRANTS` in `CREATE OR REPLACE`
+
+When the provider recreates a resource with `CREATE OR REPLACE`, it used to send the same statement for `copy_grants = false` and for an omitted `copy_grants`: a bare `CREATE OR REPLACE`. For accounts where Snowflake treats a bare `CREATE OR REPLACE` as `COPY GRANTS`, there was no way to recreate the object without copying grants.
+
+The `copy_grants` field of the following resources now maps to the `CREATE OR REPLACE` statement in three ways:
+
+| `copy_grants` | Statement                                   |
+|---------------|---------------------------------------------|
+| `true`        | `CREATE OR REPLACE ... COPY GRANTS`         |
+| `false`       | `CREATE OR REPLACE ... IGNORE GRANTS`       |
+| not set       | `CREATE OR REPLACE ...` (Snowflake default) |
+
+This applies to [`snowflake_view`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/view), [`snowflake_stream_on_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stream_on_table), [`snowflake_stream_on_external_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stream_on_external_table), [`snowflake_stream_on_directory_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stream_on_directory_table), and [`snowflake_stream_on_view`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stream_on_view).
+
+The behavior for accounts where a bare `CREATE OR REPLACE` does not copy grants is unchanged, because `IGNORE GRANTS` is equivalent to the bare statement there. Changing only `copy_grants` still does not cause a plan difference.
+
+No configuration changes are required. If you set `copy_grants = false` explicitly and rely on the grants being copied, remove the field or set it to `true`.
+
 ## v2.23.x ➞ v2.24.0
 
 ### *(breaking change)* Table constraint names are case-sensitive

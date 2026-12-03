@@ -214,7 +214,8 @@ var viewsDef = g.NewInterface(
 			IfNotExists().
 			Name().
 			ListQueryStructField("Columns", viewColumn, g.ListOptions().Parentheses()).
-			OptionalSQL("COPY GRANTS").
+			OptionalCopyGrants().
+			OptionalIgnoreGrants().
 			OptionalTextAssignment("COMMENT", g.ParameterOptions().SingleQuotes()).
 			// In the current docs ROW ACCESS POLICY and TAG are specified twice.
 			// It is a mistake probably so here they are present only once.
@@ -224,7 +225,8 @@ var viewsDef = g.NewInterface(
 			SQL("AS").
 			Text("sql", g.KeywordOptions().NoQuotes().Required()).
 			WithValidation(g.ValidIdentifier, "name").
-			WithValidation(g.ConflictingFields, "OrReplace", "IfNotExists"),
+			WithValidation(g.ConflictingFields, "OrReplace", "IfNotExists").
+			WithValidation(g.ConflictingFields, "CopyGrants", "IgnoreGrants"),
 	).
 	CustomOperation(
 		"Alter",

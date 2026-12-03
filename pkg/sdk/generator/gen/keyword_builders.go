@@ -148,6 +148,10 @@ func (v *QueryStruct) OptionalCopyGrants() *QueryStruct {
 	return v.OptionalSQL("COPY GRANTS")
 }
 
+func (v *QueryStruct) OptionalIgnoreGrants() *QueryStruct {
+	return v.OptionalSQL("IGNORE GRANTS")
+}
+
 func (v *QueryStruct) BodyWithPrecedingArrow() *QueryStruct {
 	return v.PredefinedQueryStructField("body", "string", ParameterOptions().NoEquals().NoQuotes().SQL("->").Required())
 }

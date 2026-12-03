@@ -81,6 +81,22 @@ func init() {
 			"sql_CreateOnTable_orReplace",
 			func(opts *CreateOnTableStreamOptions) { opts.OrReplace = new(true) },
 			"CREATE OR REPLACE STREAM %s ON TABLE %s", id.FullyQualifiedName(), tableId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateOnTable_orReplaceCopyGrants",
+			func(opts *CreateOnTableStreamOptions) {
+				opts.OrReplace = new(true)
+				opts.CopyGrants = new(true)
+			},
+			"CREATE OR REPLACE STREAM %s COPY GRANTS ON TABLE %s", id.FullyQualifiedName(), tableId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateOnTable_orReplaceIgnoreGrants",
+			func(opts *CreateOnTableStreamOptions) {
+				opts.OrReplace = new(true)
+				opts.IgnoreGrants = new(true)
+			},
+			"CREATE OR REPLACE STREAM %s IGNORE GRANTS ON TABLE %s", id.FullyQualifiedName(), tableId.FullyQualifiedName(),
 		)
 
 	streamsTests.CreateOnExternalTable.
@@ -113,6 +129,15 @@ func init() {
 			},
 			"CREATE OR REPLACE STREAM %s COPY GRANTS ON EXTERNAL TABLE %s",
 			id.FullyQualifiedName(), externalTableId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateOnExternalTable_orReplaceIgnoreGrants",
+			func(opts *CreateOnExternalTableStreamOptions) {
+				opts.OrReplace = new(true)
+				opts.IgnoreGrants = new(true)
+			},
+			"CREATE OR REPLACE STREAM %s IGNORE GRANTS ON EXTERNAL TABLE %s",
+			id.FullyQualifiedName(), externalTableId.FullyQualifiedName(),
 		)
 
 	streamsTests.CreateOnDirectoryTable.
@@ -142,6 +167,14 @@ func init() {
 				opts.CopyGrants = new(true)
 			},
 			"CREATE OR REPLACE STREAM %s COPY GRANTS ON STAGE %s", id.FullyQualifiedName(), stageId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateOnDirectoryTable_orReplaceIgnoreGrants",
+			func(opts *CreateOnDirectoryTableStreamOptions) {
+				opts.OrReplace = new(true)
+				opts.IgnoreGrants = new(true)
+			},
+			"CREATE OR REPLACE STREAM %s IGNORE GRANTS ON STAGE %s", id.FullyQualifiedName(), stageId.FullyQualifiedName(),
 		)
 
 	streamsTests.CreateOnView.
@@ -174,6 +207,14 @@ func init() {
 				opts.CopyGrants = new(true)
 			},
 			"CREATE OR REPLACE STREAM %s COPY GRANTS ON VIEW %s", id.FullyQualifiedName(), viewId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateOnView_orReplaceIgnoreGrants",
+			func(opts *CreateOnViewStreamOptions) {
+				opts.OrReplace = new(true)
+				opts.IgnoreGrants = new(true)
+			},
+			"CREATE OR REPLACE STREAM %s IGNORE GRANTS ON VIEW %s", id.FullyQualifiedName(), viewId.FullyQualifiedName(),
 		)
 
 	streamsTests.Clone.

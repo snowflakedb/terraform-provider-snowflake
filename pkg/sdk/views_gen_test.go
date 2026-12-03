@@ -14,7 +14,8 @@ var viewsTestIdSchemaObjectIdentifier = randomSchemaObjectIdentifier()
 
 const (
 	case_Views_validation_Create_name_ValidIdentifier                                          testCaseName = "validation_Create_name_ValidIdentifier"
-	case_Views_validation_Create_opts_ConflictingFields                                        testCaseName = "validation_Create_opts_ConflictingFields"
+	case_Views_validation_Create_opts_ConflictingFields_OrReplace_IfNotExists                  testCaseName = "validation_Create_opts_ConflictingFields_OrReplace_IfNotExists"
+	case_Views_validation_Create_opts_ConflictingFields_CopyGrants_IgnoreGrants                testCaseName = "validation_Create_opts_ConflictingFields_CopyGrants_IgnoreGrants"
 	case_Views_validation_Create_Columns_ProjectionPolicy_ProjectionPolicy_ValidIdentifier     testCaseName = "validation_Create_Columns_ProjectionPolicy_ProjectionPolicy_ValidIdentifier"
 	case_Views_validation_Create_Columns_MaskingPolicy_MaskingPolicy_ValidIdentifier           testCaseName = "validation_Create_Columns_MaskingPolicy_MaskingPolicy_ValidIdentifier"
 	case_Views_validation_Create_Columns_Tag_ValidIdentifier                                   testCaseName = "validation_Create_Columns_Tag_ValidIdentifier"
@@ -102,11 +103,19 @@ var viewsTests = ViewsTestsContext{
 				},
 			},
 			validationCase[*CreateViewOptions]{
-				Name:        case_Views_validation_Create_opts_ConflictingFields,
+				Name:        case_Views_validation_Create_opts_ConflictingFields_OrReplace_IfNotExists,
 				ExpectedErr: errOneOf("CreateViewOptions", "OrReplace", "IfNotExists"),
 				DefaultModify: func(opts *CreateViewOptions) {
 					opts.OrReplace = new(true)
 					opts.IfNotExists = new(true)
+				},
+			},
+			validationCase[*CreateViewOptions]{
+				Name:        case_Views_validation_Create_opts_ConflictingFields_CopyGrants_IgnoreGrants,
+				ExpectedErr: errOneOf("CreateViewOptions", "CopyGrants", "IgnoreGrants"),
+				DefaultModify: func(opts *CreateViewOptions) {
+					opts.CopyGrants = new(true)
+					opts.IgnoreGrants = new(true)
 				},
 			},
 			validationCase[*CreateViewOptions]{

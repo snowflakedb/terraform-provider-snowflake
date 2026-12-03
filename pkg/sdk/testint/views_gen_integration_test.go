@@ -230,6 +230,16 @@ func TestInt_Views(t *testing.T) {
 		assert.Equal(t, "column_with_comment", refArgColumnNames[0])
 	})
 
+	t.Run("create view: or replace with ignore grants", func(t *testing.T) {
+		request := createViewBasicRequest(t).
+			WithOrReplace(true).
+			WithIgnoreGrants(true)
+
+		view := createViewWithRequest(t, request)
+
+		assertViewWithOptions(t, view, request.GetName(), false, "")
+	})
+
 	t.Run("create view: masking and projection policies", func(t *testing.T) {
 		maskingPolicy, maskingPolicyCleanup := testClientHelper().MaskingPolicy.CreateMaskingPolicyIdentity(t, testdatatypes.DataTypeNumber)
 		t.Cleanup(maskingPolicyCleanup)

@@ -1179,7 +1179,7 @@ func TestAcc_View_CheckGrantsAfterRecreation(t *testing.T) {
 		CheckDestroy: CheckDestroy(t, resources.View),
 		Steps: []resource.TestStep{
 			{
-				Config: viewConfigWithGrants(id, table.ID(), "id", role.ID(), true),
+				Config: viewConfigWithGrants(id, table.ID(), "id", role.ID(), new(true)),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					// there should be more than one privilege, because we applied grant all privileges and initially there's always one which is ownership
 					resource.TestCheckResourceAttr("data.snowflake_grants.grants", "grants.#", "2"),
@@ -1187,15 +1187,36 @@ func TestAcc_View_CheckGrantsAfterRecreation(t *testing.T) {
 				),
 			},
 			{
-				Config: viewConfigWithGrants(id, table.ID(), "*", role.ID(), true),
+				Config: viewConfigWithGrants(id, table.ID(), "*", role.ID(), new(true)),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("data.snowflake_grants.grants", "grants.#", "2"),
 					resource.TestCheckResourceAttr("data.snowflake_grants.grants", "grants.1.privilege", "SELECT"),
 				),
 			},
-			// Recreate without copy grants. Now we expect changes because the grants are still in the config.
+			// Recreate with copy_grants = false (IGNORE GRANTS). Now we expect changes because the grants are still in the config.
 			{
-				Config:             viewConfigWithGrants(id, table.ID(), "id", role.ID(), false),
+				Config:             viewConfigWithGrants(id, table.ID(), "id", role.ID(), new(false)),
+				ExpectNonEmptyPlan: true,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("snowflake_grant_privileges_to_account_role.grant", plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("data.snowflake_grants.grants", "grants.#", "1"),
+				),
+			},
+			// Recreate with copy grants again to bring the grants back before the next step.
+			{
+				Config: viewConfigWithGrants(id, table.ID(), "*", role.ID(), new(true)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("data.snowflake_grants.grants", "grants.#", "2"),
+					resource.TestCheckResourceAttr("data.snowflake_grants.grants", "grants.1.privilege", "SELECT"),
+				),
+			},
+			// Recreate with copy_grants omitted (bare CREATE OR REPLACE).
+			{
+				Config:             viewConfigWithGrants(id, table.ID(), "id", role.ID(), nil),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{
@@ -1210,7 +1231,11 @@ func TestAcc_View_CheckGrantsAfterRecreation(t *testing.T) {
 	})
 }
 
-func viewConfigWithGrants(viewId, tableId sdk.SchemaObjectIdentifier, selectStatement string, roleId sdk.AccountObjectIdentifier, copyGrants bool) string {
+func viewConfigWithGrants(viewId, tableId sdk.SchemaObjectIdentifier, selectStatement string, roleId sdk.AccountObjectIdentifier, copyGrants *bool) string {
+	copyGrantsConfig := ""
+	if copyGrants != nil {
+		copyGrantsConfig = fmt.Sprintf("copy_grants = %t", *copyGrants)
+	}
 	return fmt.Sprintf(`
 resource "snowflake_view" "test" {
   name = "%[4]s"
@@ -1218,7 +1243,7 @@ resource "snowflake_view" "test" {
   database = "%[1]s"
   schema = "%[2]s"
   statement = "select %[5]s from \"%[1]s\".\"%[2]s\".\"%[3]s\""
-  copy_grants = %[7]t
+  %[7]s
   is_secure = true
 
   column {
@@ -1242,7 +1267,7 @@ data "snowflake_grants" "grants" {
     object_name = snowflake_view.test.fully_qualified_name
   }
 }
-	`, viewId.DatabaseName(), viewId.SchemaName(), tableId.Name(), viewId.Name(), selectStatement, roleId.FullyQualifiedName(), copyGrants)
+	`, viewId.DatabaseName(), viewId.SchemaName(), tableId.Name(), viewId.Name(), selectStatement, roleId.FullyQualifiedName(), copyGrantsConfig)
 }
 
 func TestAcc_View_Issue2640(t *testing.T) {

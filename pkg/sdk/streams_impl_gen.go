@@ -98,6 +98,7 @@ func (r *CreateOnTableStreamRequest) toOpts() *CreateOnTableStreamOptions {
 		name:            r.name,
 		Tag:             r.Tag,
 		CopyGrants:      r.CopyGrants,
+		IgnoreGrants:    r.IgnoreGrants,
 		TableId:         r.TableId,
 		AppendOnly:      r.AppendOnly,
 		ShowInitialRows: r.ShowInitialRows,
@@ -125,6 +126,7 @@ func (r *CreateOnExternalTableStreamRequest) toOpts() *CreateOnExternalTableStre
 		name:            r.name,
 		Tag:             r.Tag,
 		CopyGrants:      r.CopyGrants,
+		IgnoreGrants:    r.IgnoreGrants,
 		ExternalTableId: r.ExternalTableId,
 		InsertOnly:      r.InsertOnly,
 		Comment:         r.Comment,
@@ -146,13 +148,14 @@ func (r *CreateOnExternalTableStreamRequest) toOpts() *CreateOnExternalTableStre
 
 func (r *CreateOnDirectoryTableStreamRequest) toOpts() *CreateOnDirectoryTableStreamOptions {
 	opts := &CreateOnDirectoryTableStreamOptions{
-		OrReplace:   r.OrReplace,
-		IfNotExists: r.IfNotExists,
-		name:        r.name,
-		Tag:         r.Tag,
-		CopyGrants:  r.CopyGrants,
-		StageId:     r.StageId,
-		Comment:     r.Comment,
+		OrReplace:    r.OrReplace,
+		IfNotExists:  r.IfNotExists,
+		name:         r.name,
+		Tag:          r.Tag,
+		CopyGrants:   r.CopyGrants,
+		IgnoreGrants: r.IgnoreGrants,
+		StageId:      r.StageId,
+		Comment:      r.Comment,
 	}
 	return opts
 }
@@ -164,6 +167,7 @@ func (r *CreateOnViewStreamRequest) toOpts() *CreateOnViewStreamOptions {
 		name:            r.name,
 		Tag:             r.Tag,
 		CopyGrants:      r.CopyGrants,
+		IgnoreGrants:    r.IgnoreGrants,
 		ViewId:          r.ViewId,
 		AppendOnly:      r.AppendOnly,
 		ShowInitialRows: r.ShowInitialRows,

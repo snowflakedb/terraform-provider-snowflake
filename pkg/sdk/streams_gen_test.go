@@ -16,7 +16,8 @@ var streamsTestIdSchemaObjectIdentifier = randomSchemaObjectIdentifier()
 const (
 	case_Streams_validation_CreateOnTable_name_ValidIdentifier                                        testCaseName = "validation_CreateOnTable_name_ValidIdentifier"
 	case_Streams_validation_CreateOnTable_TableId_ValidIdentifier                                     testCaseName = "validation_CreateOnTable_TableId_ValidIdentifier"
-	case_Streams_validation_CreateOnTable_opts_ConflictingFields                                      testCaseName = "validation_CreateOnTable_opts_ConflictingFields"
+	case_Streams_validation_CreateOnTable_opts_ConflictingFields_IfNotExists_OrReplace                testCaseName = "validation_CreateOnTable_opts_ConflictingFields_IfNotExists_OrReplace"
+	case_Streams_validation_CreateOnTable_opts_ConflictingFields_CopyGrants_IgnoreGrants              testCaseName = "validation_CreateOnTable_opts_ConflictingFields_CopyGrants_IgnoreGrants"
 	case_Streams_validation_CreateOnTable_Tag_ValidIdentifier                                         testCaseName = "validation_CreateOnTable_Tag_ValidIdentifier"
 	case_Streams_validation_CreateOnTable_opts_On_ExactlyOneValueSet_NoneSet                          testCaseName = "validation_CreateOnTable_opts_On_ExactlyOneValueSet_NoneSet"
 	case_Streams_validation_CreateOnTable_opts_On_ExactlyOneValueSet_MoreThanOneSet                   testCaseName = "validation_CreateOnTable_opts_On_ExactlyOneValueSet_MoreThanOneSet"
@@ -26,7 +27,8 @@ const (
 	case_Streams_sql_CreateOnTable_all                                                                testCaseName = "sql_CreateOnTable_all"
 	case_Streams_validation_CreateOnExternalTable_name_ValidIdentifier                                testCaseName = "validation_CreateOnExternalTable_name_ValidIdentifier"
 	case_Streams_validation_CreateOnExternalTable_ExternalTableId_ValidIdentifier                     testCaseName = "validation_CreateOnExternalTable_ExternalTableId_ValidIdentifier"
-	case_Streams_validation_CreateOnExternalTable_opts_ConflictingFields                              testCaseName = "validation_CreateOnExternalTable_opts_ConflictingFields"
+	case_Streams_validation_CreateOnExternalTable_opts_ConflictingFields_IfNotExists_OrReplace        testCaseName = "validation_CreateOnExternalTable_opts_ConflictingFields_IfNotExists_OrReplace"
+	case_Streams_validation_CreateOnExternalTable_opts_ConflictingFields_CopyGrants_IgnoreGrants      testCaseName = "validation_CreateOnExternalTable_opts_ConflictingFields_CopyGrants_IgnoreGrants"
 	case_Streams_validation_CreateOnExternalTable_Tag_ValidIdentifier                                 testCaseName = "validation_CreateOnExternalTable_Tag_ValidIdentifier"
 	case_Streams_validation_CreateOnExternalTable_opts_On_ExactlyOneValueSet_NoneSet                  testCaseName = "validation_CreateOnExternalTable_opts_On_ExactlyOneValueSet_NoneSet"
 	case_Streams_validation_CreateOnExternalTable_opts_On_ExactlyOneValueSet_MoreThanOneSet           testCaseName = "validation_CreateOnExternalTable_opts_On_ExactlyOneValueSet_MoreThanOneSet"
@@ -36,13 +38,15 @@ const (
 	case_Streams_sql_CreateOnExternalTable_all                                                        testCaseName = "sql_CreateOnExternalTable_all"
 	case_Streams_validation_CreateOnDirectoryTable_name_ValidIdentifier                               testCaseName = "validation_CreateOnDirectoryTable_name_ValidIdentifier"
 	case_Streams_validation_CreateOnDirectoryTable_StageId_ValidIdentifier                            testCaseName = "validation_CreateOnDirectoryTable_StageId_ValidIdentifier"
-	case_Streams_validation_CreateOnDirectoryTable_opts_ConflictingFields                             testCaseName = "validation_CreateOnDirectoryTable_opts_ConflictingFields"
+	case_Streams_validation_CreateOnDirectoryTable_opts_ConflictingFields_IfNotExists_OrReplace       testCaseName = "validation_CreateOnDirectoryTable_opts_ConflictingFields_IfNotExists_OrReplace"
+	case_Streams_validation_CreateOnDirectoryTable_opts_ConflictingFields_CopyGrants_IgnoreGrants     testCaseName = "validation_CreateOnDirectoryTable_opts_ConflictingFields_CopyGrants_IgnoreGrants"
 	case_Streams_validation_CreateOnDirectoryTable_Tag_ValidIdentifier                                testCaseName = "validation_CreateOnDirectoryTable_Tag_ValidIdentifier"
 	case_Streams_sql_CreateOnDirectoryTable_basic                                                     testCaseName = "sql_CreateOnDirectoryTable_basic"
 	case_Streams_sql_CreateOnDirectoryTable_all                                                       testCaseName = "sql_CreateOnDirectoryTable_all"
 	case_Streams_validation_CreateOnView_name_ValidIdentifier                                         testCaseName = "validation_CreateOnView_name_ValidIdentifier"
 	case_Streams_validation_CreateOnView_ViewId_ValidIdentifier                                       testCaseName = "validation_CreateOnView_ViewId_ValidIdentifier"
-	case_Streams_validation_CreateOnView_opts_ConflictingFields                                       testCaseName = "validation_CreateOnView_opts_ConflictingFields"
+	case_Streams_validation_CreateOnView_opts_ConflictingFields_IfNotExists_OrReplace                 testCaseName = "validation_CreateOnView_opts_ConflictingFields_IfNotExists_OrReplace"
+	case_Streams_validation_CreateOnView_opts_ConflictingFields_CopyGrants_IgnoreGrants               testCaseName = "validation_CreateOnView_opts_ConflictingFields_CopyGrants_IgnoreGrants"
 	case_Streams_validation_CreateOnView_Tag_ValidIdentifier                                          testCaseName = "validation_CreateOnView_Tag_ValidIdentifier"
 	case_Streams_validation_CreateOnView_opts_On_ExactlyOneValueSet_NoneSet                           testCaseName = "validation_CreateOnView_opts_On_ExactlyOneValueSet_NoneSet"
 	case_Streams_validation_CreateOnView_opts_On_ExactlyOneValueSet_MoreThanOneSet                    testCaseName = "validation_CreateOnView_opts_On_ExactlyOneValueSet_MoreThanOneSet"
@@ -111,11 +115,19 @@ var streamsTests = StreamsTestsContext{
 				},
 			},
 			validationCase[*CreateOnTableStreamOptions]{
-				Name:        case_Streams_validation_CreateOnTable_opts_ConflictingFields,
+				Name:        case_Streams_validation_CreateOnTable_opts_ConflictingFields_IfNotExists_OrReplace,
 				ExpectedErr: errOneOf("CreateOnTableStreamOptions", "IfNotExists", "OrReplace"),
 				DefaultModify: func(opts *CreateOnTableStreamOptions) {
 					opts.IfNotExists = new(true)
 					opts.OrReplace = new(true)
+				},
+			},
+			validationCase[*CreateOnTableStreamOptions]{
+				Name:        case_Streams_validation_CreateOnTable_opts_ConflictingFields_CopyGrants_IgnoreGrants,
+				ExpectedErr: errOneOf("CreateOnTableStreamOptions", "CopyGrants", "IgnoreGrants"),
+				DefaultModify: func(opts *CreateOnTableStreamOptions) {
+					opts.CopyGrants = new(true)
+					opts.IgnoreGrants = new(true)
 				},
 			},
 			validationCase[*CreateOnTableStreamOptions]{
@@ -197,11 +209,19 @@ var streamsTests = StreamsTestsContext{
 				},
 			},
 			validationCase[*CreateOnExternalTableStreamOptions]{
-				Name:        case_Streams_validation_CreateOnExternalTable_opts_ConflictingFields,
+				Name:        case_Streams_validation_CreateOnExternalTable_opts_ConflictingFields_IfNotExists_OrReplace,
 				ExpectedErr: errOneOf("CreateOnExternalTableStreamOptions", "IfNotExists", "OrReplace"),
 				DefaultModify: func(opts *CreateOnExternalTableStreamOptions) {
 					opts.IfNotExists = new(true)
 					opts.OrReplace = new(true)
+				},
+			},
+			validationCase[*CreateOnExternalTableStreamOptions]{
+				Name:        case_Streams_validation_CreateOnExternalTable_opts_ConflictingFields_CopyGrants_IgnoreGrants,
+				ExpectedErr: errOneOf("CreateOnExternalTableStreamOptions", "CopyGrants", "IgnoreGrants"),
+				DefaultModify: func(opts *CreateOnExternalTableStreamOptions) {
+					opts.CopyGrants = new(true)
+					opts.IgnoreGrants = new(true)
 				},
 			},
 			validationCase[*CreateOnExternalTableStreamOptions]{
@@ -283,11 +303,19 @@ var streamsTests = StreamsTestsContext{
 				},
 			},
 			validationCase[*CreateOnDirectoryTableStreamOptions]{
-				Name:        case_Streams_validation_CreateOnDirectoryTable_opts_ConflictingFields,
+				Name:        case_Streams_validation_CreateOnDirectoryTable_opts_ConflictingFields_IfNotExists_OrReplace,
 				ExpectedErr: errOneOf("CreateOnDirectoryTableStreamOptions", "IfNotExists", "OrReplace"),
 				DefaultModify: func(opts *CreateOnDirectoryTableStreamOptions) {
 					opts.IfNotExists = new(true)
 					opts.OrReplace = new(true)
+				},
+			},
+			validationCase[*CreateOnDirectoryTableStreamOptions]{
+				Name:        case_Streams_validation_CreateOnDirectoryTable_opts_ConflictingFields_CopyGrants_IgnoreGrants,
+				ExpectedErr: errOneOf("CreateOnDirectoryTableStreamOptions", "CopyGrants", "IgnoreGrants"),
+				DefaultModify: func(opts *CreateOnDirectoryTableStreamOptions) {
+					opts.CopyGrants = new(true)
+					opts.IgnoreGrants = new(true)
 				},
 			},
 			validationCase[*CreateOnDirectoryTableStreamOptions]{
@@ -331,11 +359,19 @@ var streamsTests = StreamsTestsContext{
 				},
 			},
 			validationCase[*CreateOnViewStreamOptions]{
-				Name:        case_Streams_validation_CreateOnView_opts_ConflictingFields,
+				Name:        case_Streams_validation_CreateOnView_opts_ConflictingFields_IfNotExists_OrReplace,
 				ExpectedErr: errOneOf("CreateOnViewStreamOptions", "IfNotExists", "OrReplace"),
 				DefaultModify: func(opts *CreateOnViewStreamOptions) {
 					opts.IfNotExists = new(true)
 					opts.OrReplace = new(true)
+				},
+			},
+			validationCase[*CreateOnViewStreamOptions]{
+				Name:        case_Streams_validation_CreateOnView_opts_ConflictingFields_CopyGrants_IgnoreGrants,
+				ExpectedErr: errOneOf("CreateOnViewStreamOptions", "CopyGrants", "IgnoreGrants"),
+				DefaultModify: func(opts *CreateOnViewStreamOptions) {
+					opts.CopyGrants = new(true)
+					opts.IgnoreGrants = new(true)
 				},
 			},
 			validationCase[*CreateOnViewStreamOptions]{

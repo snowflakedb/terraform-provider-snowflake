@@ -77,6 +77,14 @@ func init() {
 				opts.CopyGrants = new(true)
 			},
 			"CREATE OR REPLACE VIEW %s COPY GRANTS AS %s", id.FullyQualifiedName(), sql,
+		).
+		withAdditionalSqlCasef(
+			"sql_Create_orReplaceIgnoreGrants",
+			func(opts *CreateViewOptions) {
+				opts.OrReplace = new(true)
+				opts.IgnoreGrants = new(true)
+			},
+			"CREATE OR REPLACE VIEW %s IGNORE GRANTS AS %s", id.FullyQualifiedName(), sql,
 		)
 
 	viewsTests.Alter.

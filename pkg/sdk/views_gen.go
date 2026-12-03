@@ -32,6 +32,7 @@ type CreateViewOptions struct {
 	name              SchemaObjectIdentifier `ddl:"identifier"`
 	Columns           []ViewColumn           `ddl:"list,parentheses"`
 	CopyGrants        *bool                  `ddl:"keyword" sql:"COPY GRANTS"`
+	IgnoreGrants      *bool                  `ddl:"keyword" sql:"IGNORE GRANTS"`
 	Comment           *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
 	RowAccessPolicy   *ViewRowAccessPolicy   `ddl:"keyword"`
 	AggregationPolicy *ViewAggregationPolicy `ddl:"keyword"`

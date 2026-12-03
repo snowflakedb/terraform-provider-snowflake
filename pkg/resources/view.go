@@ -317,7 +317,7 @@ func CreateView(orReplace bool) schema.CreateContextFunc {
 		statement := d.Get("statement").(string)
 		req := sdk.NewCreateViewRequest(id, statement)
 
-		if err := copyGrantsAttributeCreate(d, orReplace, &req.OrReplace, &req.CopyGrants); err != nil {
+		if err := copyGrantsAttributeCreate(d, orReplace, &req.OrReplace, &req.CopyGrants, &req.IgnoreGrants); err != nil {
 			return diag.FromErr(err)
 		}
 

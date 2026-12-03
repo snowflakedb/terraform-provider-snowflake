@@ -110,6 +110,26 @@ func TestInt_Streams(t *testing.T) {
 		// TODO(SNOW-1689111): test timestamps
 	})
 
+	t.Run("CreateOnTable: or replace with ignore grants", func(t *testing.T) {
+		table, cleanupTable := testClientHelper().Table.CreateWithChangeTracking(t)
+		t.Cleanup(cleanupTable)
+
+		id := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+		req := sdk.NewCreateOnTableStreamRequest(id, table.ID()).
+			WithOrReplace(true).
+			WithIgnoreGrants(true)
+		err := client.Streams.CreateOnTable(ctx, req)
+		require.NoError(t, err)
+		t.Cleanup(testClientHelper().Stream.DropFunc(t, id))
+
+		assertThatObject(
+			t, objectassert.Stream(t, id).
+				HasName(id.Name()).
+				HasSourceType(sdk.StreamSourceTypeTable).
+				HasTableName(table.ID()),
+		)
+	})
+
 	t.Run("CreateOnExternalTable", func(t *testing.T) {
 		stage, stageCleanup := testClientHelper().Stage.CreateStageWithURL(t)
 		t.Cleanup(stageCleanup)

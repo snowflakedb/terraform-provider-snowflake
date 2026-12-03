@@ -297,11 +297,28 @@ func listObjects[T any](raw any, mapper func(map[string]any) (T, error)) ([]T, e
 	})
 }
 
-func copyGrantsAttributeCreate(d *schema.ResourceData, isOrReplace bool, orReplaceField, copyGrantsField **bool) error {
+// copyGrantsAttributeCreate maps the three states of the copy_grants attribute to the CREATE OR REPLACE clauses:
+//   - copy_grants = true -> COPY GRANTS
+//   - copy_grants = false -> IGNORE GRANTS
+//   - copy_grants omitted -> no clause, so Snowflake applies its own default
+//
+// The raw config is used, because copy_grants has a default value (false) in the schema, so the value in the resource data
+// does not distinguish an omitted attribute from an explicit false. Outside of CREATE OR REPLACE, none of the clauses is set.
+func copyGrantsAttributeCreate(d *schema.ResourceData, isOrReplace bool, orReplaceField, copyGrantsField, ignoreGrantsField **bool) error {
 	if isOrReplace {
 		*orReplaceField = sdk.Bool(true)
-		if d.GetRawConfig().AsValueMap()["copy_grants"].True() {
+		rawConfig := d.GetRawConfig()
+		if !rawConfig.IsKnown() || rawConfig.IsNull() {
+			return nil
+		}
+		copyGrants, ok := rawConfig.AsValueMap()["copy_grants"]
+		if !ok || !copyGrants.IsKnown() || copyGrants.IsNull() {
+			return nil
+		}
+		if copyGrants.True() {
 			*copyGrantsField = sdk.Bool(true)
+		} else {
+			*ignoreGrantsField = sdk.Bool(true)
 		}
 	}
 	return nil
