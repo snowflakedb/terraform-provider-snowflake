@@ -30,8 +30,12 @@
 		req.WithInAccount(account)
 	}
 {{- end }}
-{{- if .Filters.On }}
+{{- if eq .Filters.On "On" }}
 	if err := handleOn(d, &req.On); err != nil {
+		return diag.FromErr(err)
+	}
+{{- else if eq .Filters.On "OnWithApplication" }}
+	if err := handleOnWithApplication(d, &req.On); err != nil {
 		return diag.FromErr(err)
 	}
 {{- end }}

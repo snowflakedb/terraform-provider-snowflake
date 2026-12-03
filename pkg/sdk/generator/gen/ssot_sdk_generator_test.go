@@ -357,6 +357,15 @@ func Test_ShowDescribeFromObject_panics(t *testing.T) {
 			},
 		},
 		{
+			name: "both on options",
+			call: func() {
+				NewInterface("Fakes", "Fake", "AccountObjectIdentifier").
+					ShowOperationFromObject(showMethodObject(ssot.SdkShow(
+						ssot.SdkShowOptionalOn(), ssot.SdkShowOptionalOnWithApplication(),
+					), column, ssot.OutputSpec{}))
+			},
+		},
+		{
 			name: "describe option off",
 			call: func() {
 				NewInterface("Fakes", "Fake", "AccountObjectIdentifier").
@@ -2517,4 +2526,32 @@ func Test_SuspendIfStartedFromObject(t *testing.T) {
 		require.Contains(t, impl, "util.Retry(5, time.Second")
 		require.Contains(t, impl, "object.State == WidgetStateSuspended")
 	})
+}
+
+func Test_ShowOperationFromObject_onWithApplication(t *testing.T) {
+	name := ssot.Attribute{Name: "name", Type: ssot.AttrString}
+	obj := showMethodObject(ssot.SdkShow(
+		ssot.SdkShowDoc("https://docs.snowflake.com/en/sql-reference/sql/show-fakes"),
+		ssot.SdkShowSql("FAKES"),
+		ssot.SdkShowOptionalLike(),
+		ssot.SdkShowOptionalIn(),
+		ssot.SdkShowOptionalOnWithApplication(),
+		ssot.SdkShowOptionalStartsWith(),
+	), ssot.OutputSpec{Columns: []*ssot.Attribute{&name}}, ssot.OutputSpec{})
+	got := NewInterface("Fakes", "Fake", "AccountObjectIdentifier").ShowOperationFromObject(obj)
+	want := NewInterface("Fakes", "Fake", "AccountObjectIdentifier").
+		ShowOperationWithPairedStructs(
+			"https://docs.snowflake.com/en/sql-reference/sql/show-fakes",
+			ShowPairedStructs(obj),
+			NewQueryStruct("ShowFakes").
+				Show().
+				SQL("FAKES").
+				OptionalLike().
+				OptionalIn().
+				OptionalOnWithApplication().
+				WithValidation(ValidateValue, "On").
+				OptionalStartsWith(),
+			ShowByIDLikeFiltering,
+		)
+	requireSameOperations(t, want, got)
 }

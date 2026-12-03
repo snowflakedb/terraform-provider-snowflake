@@ -108,6 +108,11 @@ func TestFiltersSchema(t *testing.T) {
 		require.Contains(t, got, `"in": extendedInSchema,`)
 		require.Contains(t, got, `"on": onSchema,`)
 	})
+	t.Run("on with application", func(t *testing.T) {
+		got := renderTemplate(t, "filtersSchema", modelOf(widgetWith(ssot.SdkShowOptionalIn(), ssot.SdkShowOptionalOnWithApplication())))
+		require.Contains(t, got, `"on": onWithApplicationSchema,`)
+		require.NotContains(t, got, `"on": onSchema,`)
+	})
 	t.Run("terse and history", func(t *testing.T) {
 		got := renderTemplate(t, "filtersSchema", modelOf(terseWidgetWith(
 			ssot.SdkShowTerse(), ssot.SdkShowOptionalSql("HISTORY"),

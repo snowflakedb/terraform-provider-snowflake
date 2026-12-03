@@ -156,9 +156,14 @@ func Test_Object_DataSourceFilters(t *testing.T) {
 		require.Equal(t, DataSourceInPlain, dataSourceTestObject(WithSdk(SdkShow(SdkShowOptionalIn()))).DataSourceFilters().In)
 		require.Equal(t, DataSourceInAccount, dataSourceTestObject(WithSdk(SdkShow(SdkShowOptionalInAccount()))).DataSourceFilters().In)
 	})
+	t.Run("on flavors", func(t *testing.T) {
+		require.Equal(t, DataSourceOnNone, dataSourceTestObject(WithSdk(SdkShow())).DataSourceFilters().On)
+		require.Equal(t, DataSourceOnPlain, dataSourceTestObject(WithSdk(SdkShow(SdkShowOptionalOn()))).DataSourceFilters().On)
+		require.Equal(t, DataSourceOnWithApplication, dataSourceTestObject(WithSdk(SdkShow(SdkShowOptionalOnWithApplication()))).DataSourceFilters().On)
+	})
 	t.Run("on and the other limit option", func(t *testing.T) {
 		filters := dataSourceTestObject(WithSdk(SdkShow(SdkShowOptionalOn(), SdkShowOptionalLimit()))).DataSourceFilters()
-		require.True(t, filters.On)
+		require.Equal(t, DataSourceOnPlain, filters.On)
 		require.True(t, filters.Limit)
 	})
 }

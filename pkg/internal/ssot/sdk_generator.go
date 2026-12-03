@@ -94,6 +94,12 @@ func SdkShowOptionalExtendedInWithoutSchema() SdkShowOption {
 	return func(s *SdkGenerator) { s.ShowOptionalExtendedInWithoutSchema = true }
 }
 
+// SdkShowOptionalOnWithApplication adds the optional ON clause for ACCOUNT or APPLICATION <name>, after IN and before STARTS WITH.
+// It cannot be combined with SdkShowOptionalOn.
+func SdkShowOptionalOnWithApplication() SdkShowOption {
+	return func(s *SdkGenerator) { s.ShowOptionalOnWithApplication = true }
+}
+
 // SdkShowOptionalOn adds the optional ON clause, after IN and before STARTS WITH.
 func SdkShowOptionalOn() SdkShowOption {
 	return func(s *SdkGenerator) { s.ShowOptionalOn = true }

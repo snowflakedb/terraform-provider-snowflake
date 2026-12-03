@@ -120,7 +120,7 @@ func (m DataSourceModel) UsesDiagnostics() bool {
 
 func (m DataSourceModel) HasFilters() bool {
 	f := m.Filters
-	return f.Like || f.StartsWith || f.Limit || f.On || f.Terse || f.History || f.In != ssot.DataSourceInNone
+	return f.Like || f.StartsWith || f.Limit || f.On != ssot.DataSourceOnNone || f.Terse || f.History || f.In != ssot.DataSourceInNone
 }
 
 func ModelFromInputObject(input DataSourceObject, preamble *genhelpers.PreambleModel, _ *log.Logger) DataSourceModel {

@@ -63,6 +63,7 @@ type Client struct {
 	JoinPolicies                 JoinPolicies
 	DcmProjects                  DcmProjects
 	Listings                     Listings
+	MaintenancePolicies          MaintenancePolicies
 	ManagedAccounts              ManagedAccounts
 	MaskingPolicies              MaskingPolicies
 	MaterializedViews            MaterializedViews
@@ -222,6 +223,7 @@ func (c *Client) initialize() {
 	c.JoinPolicies = &joinPolicies{client: c}
 	c.DcmProjects = &dcmProjects{client: c}
 	c.Listings = &listings{client: c}
+	c.MaintenancePolicies = &maintenancePolicies{client: c}
 	c.ManagedAccounts = &managedAccounts{client: c}
 	c.MaskingPolicies = &maskingPolicies{client: c}
 	c.MaterializedViews = &materializedViews{client: c}

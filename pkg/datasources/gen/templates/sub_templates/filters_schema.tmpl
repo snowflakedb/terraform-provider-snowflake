@@ -19,8 +19,10 @@
 			ValidateDiagFunc: resources.IsValidAccountIdentifier(),
 		},
 {{- end }}
-{{- if .Filters.On }}
+{{- if eq .Filters.On "On" }}
 		"on": onSchema,
+{{- else if eq .Filters.On "OnWithApplication" }}
+		"on": onWithApplicationSchema,
 {{- end }}
 {{- if .Filters.StartsWith }}
 		"starts_with": startsWithSchema,

@@ -38,6 +38,7 @@ type SdkGenerator struct {
 	ShowOptionalExtendedIn              bool
 	ShowOptionalExtendedInWithoutSchema bool
 	ShowOptionalOn                      bool
+	ShowOptionalOnWithApplication       bool
 	ShowOptionalStartsWith              bool
 	ShowOptionalLimitFrom               bool
 	ShowOptionalLimit                   bool

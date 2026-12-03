@@ -240,8 +240,14 @@ func showQueryStructFromConfig(cfg ssot.SdkGenerator) *QueryStruct {
 	if cfg.ShowOptionalExtendedInWithoutSchema {
 		q = q.OptionalExtendedInWithoutSchema()
 	}
+	if cfg.ShowOptionalOn && cfg.ShowOptionalOnWithApplication {
+		panic("SHOW cannot set both ON and ON with application")
+	}
 	if cfg.ShowOptionalOn {
 		q = q.OptionalOn()
+	}
+	if cfg.ShowOptionalOnWithApplication {
+		q = q.OptionalOnWithApplication().WithValidation(ValidateValue, "On")
 	}
 	if cfg.ShowOptionalStartsWith {
 		q = q.OptionalStartsWith()

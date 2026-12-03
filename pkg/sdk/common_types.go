@@ -14,6 +14,7 @@ import (
 var (
 	_ validatable = new(TimeTravel)
 	_ validatable = new(Clone)
+	_ validatable = new(OnWithApplication)
 )
 
 type TimeTravel struct {
@@ -85,6 +86,22 @@ type ExtendedInWithoutSchema struct {
 type On struct {
 	Account *bool                   `ddl:"keyword" sql:"ACCOUNT"`
 	User    AccountObjectIdentifier `ddl:"identifier" sql:"USER"`
+}
+
+// OnWithApplication is the ON clause of SHOW for objects that can be attached to the account or to an application, such as maintenance policies.
+type OnWithApplication struct {
+	Account     *bool                   `ddl:"keyword" sql:"ACCOUNT"`
+	Application AccountObjectIdentifier `ddl:"identifier" sql:"APPLICATION"`
+}
+
+func (v *OnWithApplication) validate() error {
+	if v == nil {
+		return nil
+	}
+	if !exactlyOneValueSet(v.Account, v.Application) {
+		return errExactlyOneOf("OnWithApplication", "Account", "Application")
+	}
+	return nil
 }
 
 type ServiceIn struct {

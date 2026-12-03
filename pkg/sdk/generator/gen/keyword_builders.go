@@ -136,6 +136,10 @@ func (v *QueryStruct) OptionalOn() *QueryStruct {
 	return v.PredefinedQueryStructField("On", "*On", KeywordOptions().SQL("ON"))
 }
 
+func (v *QueryStruct) OptionalOnWithApplication() *QueryStruct {
+	return v.PredefinedQueryStructField("On", "*OnWithApplication", KeywordOptions().SQL("ON"))
+}
+
 func (v *QueryStruct) OptionalStartsWith() *QueryStruct {
 	return v.PredefinedQueryStructField("StartsWith", "*string", ParameterOptions().NoEquals().SingleQuotes().SQL("STARTS WITH"))
 }

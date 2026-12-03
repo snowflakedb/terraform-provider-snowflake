@@ -80,6 +80,7 @@ type TestClient struct {
 	Procedure                    *ProcedureClient
 	ProjectionPolicy             *ProjectionPolicyClient
 	DataMovementPolicy           *DataMovementPolicyClient
+	MaintenancePolicy            *MaintenancePolicyClient
 	PolicyReferences             *PolicyReferencesClient
 	Quota                        *QuotaClient
 	ReplicationGroup             *ReplicationGroupClient
@@ -200,6 +201,7 @@ func NewTestClient(
 		Procedure:                    NewProcedureClient(context, idsGenerator),
 		ProjectionPolicy:             NewProjectionPolicyClient(context, idsGenerator),
 		DataMovementPolicy:           NewDataMovementPolicyClient(context, idsGenerator),
+		MaintenancePolicy:            NewMaintenancePolicyClient(context, idsGenerator),
 		PolicyReferences:             NewPolicyReferencesClient(context),
 		Quota:                        NewQuotaClient(context, idsGenerator),
 		ReplicationGroup:             NewReplicationGroupClient(context, idsGenerator),

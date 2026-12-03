@@ -107,12 +107,20 @@ const (
 	DataSourceInAccount               DataSourceInKind = "InAccount"
 )
 
+type DataSourceOnKind string
+
+const (
+	DataSourceOnNone            DataSourceOnKind = ""
+	DataSourceOnPlain           DataSourceOnKind = "On"
+	DataSourceOnWithApplication DataSourceOnKind = "OnWithApplication"
+)
+
 // DataSourceFilters are the filters that the SDK SHOW request offers.
 type DataSourceFilters struct {
 	Like       bool
 	StartsWith bool
 	Limit      bool
-	On         bool
+	On         DataSourceOnKind
 	Terse      bool
 	History    bool
 	In         DataSourceInKind
@@ -125,9 +133,14 @@ func (obj Object) DataSourceFilters() DataSourceFilters {
 		Like:       cfg.ShowOptionalLike,
 		StartsWith: cfg.ShowOptionalStartsWith && !slices.Contains(generator.WithoutFilters, DataSourceFilterStartsWith),
 		Limit:      (cfg.ShowOptionalLimitFrom || cfg.ShowOptionalLimit) && !slices.Contains(generator.WithoutFilters, DataSourceFilterLimit),
-		On:         cfg.ShowOptionalOn,
 		Terse:      cfg.ShowTerse && generator.WithTerse,
 		History:    slices.Contains(cfg.ShowOptionalSql, "HISTORY") && generator.WithHistory,
+	}
+	switch {
+	case cfg.ShowOptionalOn:
+		filters.On = DataSourceOnPlain
+	case cfg.ShowOptionalOnWithApplication:
+		filters.On = DataSourceOnWithApplication
 	}
 	switch {
 	case cfg.ShowOptionalExtendedInWithoutSchema:

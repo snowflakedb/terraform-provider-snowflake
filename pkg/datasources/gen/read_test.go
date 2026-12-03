@@ -88,6 +88,11 @@ func TestApplyFilters(t *testing.T) {
 		got := renderTemplate(t, "applyFilters", modelOf(widgetWith(ssot.SdkShowOptionalOn())))
 		require.Contains(t, got, "handleOn(d, &req.On)")
 	})
+	t.Run("on with application", func(t *testing.T) {
+		got := renderTemplate(t, "applyFilters", modelOf(widgetWith(ssot.SdkShowOptionalOnWithApplication())))
+		require.Contains(t, got, "handleOnWithApplication(d, &req.On)")
+		require.NotContains(t, got, "handleOn(d")
+	})
 	t.Run("terse and history", func(t *testing.T) {
 		got := renderTemplate(t, "applyFilters", modelOf(terseWidgetWith(
 			ssot.SdkShowTerse(), ssot.SdkShowOptionalSql("HISTORY"),

@@ -162,6 +162,30 @@ var onSchema = &schema.Schema{
 	},
 }
 
+var onWithApplicationSchema = &schema.Schema{
+	Type:        schema.TypeList,
+	Optional:    true,
+	Description: "Lists the objects that are attached to the account or to the specified application.",
+	MaxItems:    1,
+	Elem: &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"account": {
+				Type:         schema.TypeBool,
+				Optional:     true,
+				Description:  "Returns the object attached to the account.",
+				ExactlyOneOf: []string{"on.0.account", "on.0.application"},
+			},
+			"application": {
+				Type:             schema.TypeString,
+				Optional:         true,
+				Description:      "Returns the object attached to the specified application.",
+				ExactlyOneOf:     []string{"on.0.account", "on.0.application"},
+				ValidateDiagFunc: resources.IsValidIdentifier[sdk.AccountObjectIdentifier](),
+			},
+		},
+	},
+}
+
 var serviceInSchema = &schema.Schema{
 	Type:        schema.TypeList,
 	Optional:    true,
@@ -324,6 +348,23 @@ func handleOn(d *schema.ResourceData, setField **sdk.On) error {
 			*setField = &sdk.On{User: sdk.NewAccountObjectIdentifier(userValue.(string))}
 		default:
 			return fmt.Errorf("the `on` filtering field was set, but none of the subfields (account, user) was specified")
+		}
+	}
+	return nil
+}
+
+func handleOnWithApplication(d *schema.ResourceData, setField **sdk.OnWithApplication) error {
+	if v, ok := d.GetOk("on"); ok {
+		on := v.([]any)[0].(map[string]any)
+		accountValue, okAccount := on["account"]
+		applicationValue, okApplication := on["application"]
+		switch {
+		case okAccount && accountValue.(bool):
+			*setField = &sdk.OnWithApplication{Account: sdk.Bool(true)}
+		case okApplication && applicationValue.(string) != "":
+			*setField = &sdk.OnWithApplication{Application: sdk.NewAccountObjectIdentifier(applicationValue.(string))}
+		default:
+			return fmt.Errorf("the `on` filtering field was set, but none of the subfields (account, application) was specified")
 		}
 	}
 	return nil
