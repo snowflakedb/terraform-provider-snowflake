@@ -3,6 +3,7 @@ package helpers
 import (
 	"context"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -71,6 +72,17 @@ func (c *ContextClient) CurrentRegion(t *testing.T) string {
 	require.NoError(t, err)
 
 	return currentRegion.Value
+}
+
+// CurrentRegionWithGroup returns the current region prefixed with its region group, PUBLIC when Snowflake omits it.
+func (c *ContextClient) CurrentRegionWithGroup(t *testing.T) string {
+	t.Helper()
+
+	region := c.CurrentRegion(t)
+	if !strings.Contains(region, ".") {
+		region = "PUBLIC." + region
+	}
+	return region
 }
 
 func (c *ContextClient) CurrentUser(t *testing.T) sdk.AccountObjectIdentifier {

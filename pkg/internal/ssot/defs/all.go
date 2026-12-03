@@ -43,6 +43,7 @@ func All() []ssot.Object {
 		FailoverGroup,
 		FailoverGroupSecondary,
 		DatabaseRole,
+		OrganizationListing,
 		DcmProject,
 	}
 	for _, obj := range objs {

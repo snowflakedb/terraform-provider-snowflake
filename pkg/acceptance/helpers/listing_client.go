@@ -53,6 +53,21 @@ func (c *ListingClient) CreateWithId(t *testing.T, id sdk.AccountObjectIdentifie
 	return listing, c.DropFunc(t, id)
 }
 
+// CreateOrganizationDraftWithId creates an organization listing with the given manifest in the draft state.
+func (c *ListingClient) CreateOrganizationDraftWithId(t *testing.T, id sdk.AccountObjectIdentifier, manifest string) func() {
+	t.Helper()
+
+	err := c.client().CreateOrganization(
+		context.Background(), sdk.NewCreateOrganizationListingRequest(id).
+			WithAs(manifest).
+			WithReview(false).
+			WithPublish(false),
+	)
+	require.NoError(t, err)
+
+	return c.DropFunc(t, id)
+}
+
 func (c *ListingClient) Alter(t *testing.T, req *sdk.AlterListingRequest) {
 	t.Helper()
 	ctx := context.Background()
@@ -167,6 +182,21 @@ func (c *ListingClient) OrganizationBasicManifest(t *testing.T) (string, string)
 	return c.organizationBasicManifest(t, "organization_basic_", "subtitle")
 }
 
+func (c *ListingClient) OrganizationBasicManifestWithDifferentSubtitle(t *testing.T) (string, string) {
+	t.Helper()
+	return c.organizationBasicManifest(t, "organization_basic_with_diff_subtitle_", "different_subtitle")
+}
+
+func (c *ListingClient) OrganizationBasicManifestWithUnquotedValues(t *testing.T) (string, string) {
+	t.Helper()
+	return c.organizationBasicManifestWithUnquotedValues(t, "organization_basic_", "subtitle")
+}
+
+func (c *ListingClient) OrganizationBasicManifestWithUnquotedValuesAndDifferentSubtitle(t *testing.T) (string, string) {
+	t.Helper()
+	return c.organizationBasicManifestWithUnquotedValues(t, "organization_basic_with_diff_subtitle_", "different_subtitle")
+}
+
 func (c *ListingClient) basicManifest(t *testing.T, titleSuffix string, subtitle string) (string, string) {
 	t.Helper()
 	title := c.ids.WithTestObjectSuffix(titleSuffix)
@@ -181,12 +211,6 @@ listing_terms:
 func (c *ListingClient) organizationBasicManifest(t *testing.T, titleSuffix string, subtitle string) (string, string) {
 	t.Helper()
 	title := c.ids.WithTestObjectSuffix(titleSuffix)
-	currentRegion, err := c.context.client.ContextFunctions.CurrentRegion(context.Background())
-	require.NoError(t, err)
-	region := currentRegion.Value
-	if !strings.Contains(region, ".") {
-		region = "PUBLIC." + region
-	}
 	return fmt.Sprintf(`title: "%s"
 subtitle: "%s"
 description: "description"
@@ -197,7 +221,23 @@ organization_targets:
 locations:
   access_regions:
   - name: "%s"
-`, title, subtitle, region), title
+`, title, subtitle, NewContextClient(c.context).CurrentRegionWithGroup(t)), title
+}
+
+func (c *ListingClient) organizationBasicManifestWithUnquotedValues(t *testing.T, titleSuffix string, subtitle string) (string, string) {
+	t.Helper()
+	title := c.ids.WithTestObjectSuffix(titleSuffix)
+	return fmt.Sprintf(`title: %s
+subtitle: %s
+description: description
+organization_profile: INTERNAL
+organization_targets:
+  access:
+  - all_internal_accounts: true
+locations:
+  access_regions:
+  - name: %s
+`, title, subtitle, NewContextClient(c.context).CurrentRegionWithGroup(t)), title
 }
 
 func (c *ListingClient) basicManifestWithUnquotedValues(t *testing.T, titleSuffix string, subtitle string) (string, string) {
