@@ -11,8 +11,8 @@ sources, merged in `GetShowResultSchemaDetails`:
 - **SDK structs (default).** Entries in `SdkShowResultStructs` ([sdk_show_result_structs.go](./sdk_show_result_structs.go)) - SHOW
   structs plus struct DESCRIBE (`IsDescribe`) and property-row list entries (`UsedAsListEntry`). Fields are extracted
   by reflect over `pkg/sdk` types.
-- **ssot (opt-in).** Objects with `WithSchema(SchemaShow(), SchemaDescribe())` ([ssot generators](../../../internal/ssot/README.md#generators)). `SchemaShow()` and `SchemaDescribe()` are settings of that entry.
-  Fields come from `Show` / `Describe` `Columns` ([ssot SHOW and DESCRIBE](../../../internal/ssot/README.md#show-and-describe)).
+- **ssot (opt-in).** Objects with `WithSchema(SchemaShow(), SchemaDescribe())` ([ssot generators](../../internal/ssot/README.md#generators)). `SchemaShow()` and `SchemaDescribe()` are settings of that entry.
+  Fields come from `Show` / `Describe` `Columns` ([ssot SHOW and DESCRIBE](../../internal/ssot/README.md#show-and-describe)).
   `defs.All()` is not fed in automatically. Objects stay on the SDK-struct path until they opt in. Opting in removes the struct from `SdkShowResultStructs` in the same change. There is no skip.
 
 Filter names stay `sdk.<Type>` (including the `sdk.` prefix), so `--filter-object-names=sdk.User` and
@@ -88,9 +88,9 @@ If the object is still on the SDK-struct path, change the show output struct in 
    and [known limitations](#known-limitations)).
 2. Run generation according to [instructions](#invoking-the-generation).
 
-If the object is plugged from ssot, change `Show` / `Describe` `Columns` ([ssot SHOW and DESCRIBE](../../../internal/ssot/README.md#show-and-describe))
+If the object is plugged from ssot, change `Show` / `Describe` `Columns` ([ssot SHOW and DESCRIBE](../../internal/ssot/README.md#show-and-describe))
 instead of relying on reflect. `ToSchema` still compiles against `*sdk.<Type>` / `*sdk.<Type>Details` from SDK paired
-structs until [ssot later work](../../../internal/ssot/README.md#later). `Variant.SchemaShowFromBase` makes a variant reuse the base's SHOW schema when every variant is one row of the base SHOW type: no `Show<Variant>Schema` is generated, and the variant resource uses `Show<Variant.Of.Name>Schema`.
+structs until [ssot later work](../../internal/ssot/README.md#todo). `Variant.SchemaShowFromBase` makes a variant reuse the base's SHOW schema when every variant is one row of the base SHOW type: no `Show<Variant>Schema` is generated, and the variant resource uses `Show<Variant.Of.Name>Schema`.
 
 ##### Adding a new object to the SDK
 
@@ -107,14 +107,14 @@ structs until [ssot later work](../../../internal/ssot/README.md#later). `Varian
 
 ##### Opting in an ssot object
 
-Fill `Show` / `Describe` and enable generator parts as in the [ssot README](../../../internal/ssot/README.md#generators).
+Fill `Show` / `Describe` and enable generator parts as in the [ssot README](../../internal/ssot/README.md#generators).
 Then, in this generator:
 
 1. Remove the matching `{ObjectStruct: sdk.<Name>{}}` and `{ObjectStruct: sdk.<Name>Details{}, IsDescribe: true}` from
    `SdkShowResultStructs` (the merge panics on duplicates).
 2. Run generation according to [instructions](#invoking-the-generation). The adapter synthesizes `genhelpers.Field`
    values for `MapToSchemaField` (`OptionalInShow` prefixes `*`; `OptionalInDb` does not -
-   [ssot OptionalInShow vs OptionalInDb](../../../internal/ssot/README.md#optionalinshow-vs-optionalindb)).
+   [ssot OptionalInShow vs OptionalInDb](../../internal/ssot/README.md#attribute)).
 
 A column `SchemaName` is the public schema key. Empty keeps the snake_case of the Go field. The reflect path stamps it onto the extracted field by the SDK plain struct and Go field name. Skip, manual, and type lists use that emitted key.
 
