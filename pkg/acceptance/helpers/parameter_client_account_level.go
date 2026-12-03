@@ -4,6 +4,7 @@ package helpers
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -34,4 +35,13 @@ func (c *ParameterClient) setAccountParameter(t *testing.T, parameter sdk.Accoun
 	handled, err := c.client().SetObjectParameterOnAccountViaCatalog(context.Background(), sdk.ObjectParameter(parameter), value)
 	require.NoError(t, err)
 	require.True(t, handled, "parameter %s is not supported by the catalog write path", parameter)
+}
+
+// TODO [SNOW-1473408]: add unset account parameter to sdk.Parameters
+func (c *ParameterClient) UnsetAccountParameter(t *testing.T, parameter sdk.AccountParameter) {
+	t.Helper()
+	ctx := context.Background()
+
+	_, err := c.context.client.ExecForTests(ctx, fmt.Sprintf("ALTER ACCOUNT UNSET %s", parameter))
+	require.NoError(t, err)
 }

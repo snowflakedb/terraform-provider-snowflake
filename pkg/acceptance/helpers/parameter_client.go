@@ -2,7 +2,6 @@ package helpers
 
 import (
 	"context"
-	"fmt"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
@@ -196,15 +195,6 @@ func (c *ParameterClient) ShowAccountParameter(t *testing.T, parameter sdk.Accou
 	require.NoError(t, err)
 
 	return param
-}
-
-// TODO [SNOW-1473408]: add unset account parameter to sdk.Parameters
-func (c *ParameterClient) UnsetAccountParameter(t *testing.T, parameter sdk.AccountParameter) {
-	t.Helper()
-	ctx := context.Background()
-
-	_, err := c.context.client.ExecForTests(ctx, fmt.Sprintf("ALTER ACCOUNT UNSET %s", parameter))
-	require.NoError(t, err)
 }
 
 func FindParameter[T ~string](t *testing.T, parameters []*sdk.Parameter, parameter T) *sdk.Parameter {
