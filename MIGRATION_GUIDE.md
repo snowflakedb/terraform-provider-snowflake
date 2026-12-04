@@ -39,6 +39,17 @@ These features will be marked as stable in future releases. Breaking changes are
 - `snowflake_dcm_project_resource` for `snowflake_dcm_project`;
 - `snowflake_dcm_projects_datasource` for `snowflake_dcm_projects`.
 
+### *(new feature)* Maintenance policy resource and data source
+
+We have added a new preview resource, [`snowflake_maintenance_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/maintenance_policy), for managing [maintenance policies](https://docs.snowflake.com/en/sql-reference/sql/create-maintenance-policy). CREATE requires a schedule. Snowflake does not support renaming maintenance policies, so changing `name`, `database`, or `schema` recreates the policy.
+
+We have also added a new preview data source, [`snowflake_maintenance_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/maintenance_policies), for listing maintenance policies. It supports `like`, `starts_with`, `limit`, `in` (`account`, `database`, `schema`, `application`, or `application_package`), and `on` (`account` or `application`), which lists the policy attached to the account or to the application and fills `set_on` in `show_output`. Snowflake currently ignores `from` in `limit` for maintenance policies, so only `rows` limits the result. `with_describe` is on by default and runs DESCRIBE for each policy returned by SHOW.
+
+These features will be marked as stable in future releases. Breaking changes are expected, even without bumping the major version. To use them, add the corresponding value to the `preview_features_enabled` field in the provider configuration:
+
+- `snowflake_maintenance_policy_resource` for `snowflake_maintenance_policy`;
+- `snowflake_maintenance_policies_datasource` for `snowflake_maintenance_policies`.
+
 No changes are required for existing configurations unless you want to adopt these preview features with Terraform.
 
 ### *(new feature)* Permissive import mode rolled out to the stage resources

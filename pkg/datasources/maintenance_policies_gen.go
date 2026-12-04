@@ -7,7 +7,9 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -43,9 +45,9 @@ var maintenancePoliciesSchema = collections.MergeMaps(
 
 func MaintenancePolicies() *schema.Resource {
 	return &schema.Resource{
-		ReadContext: TrackingReadWrapper(datasources.MaintenancePolicies, ReadMaintenancePolicies),
+		ReadContext: PreviewFeatureReadWrapper(string(previewfeatures.MaintenancePoliciesDatasource), TrackingReadWrapper(datasources.MaintenancePolicies, ReadMaintenancePolicies)),
 		Schema:      maintenancePoliciesSchema,
-		Description: "Data source used to get details of filtered maintenance policies. Filtering is aligned with the current possibilities for [SHOW MAINTENANCE POLICIES](https://docs.snowflake.com/en/sql-reference/sql/show-maintenance-policies) query. The results of SHOW and DESCRIBE are encapsulated in one output collection `maintenance_policies`.",
+		Description: docs.WithPreviewFeatureMark() + "Data source used to get details of filtered maintenance policies. Filtering is aligned with the current possibilities for [SHOW MAINTENANCE POLICIES](https://docs.snowflake.com/en/sql-reference/sql/show-maintenance-policies) query. The results of SHOW and DESCRIBE are encapsulated in one output collection `maintenance_policies`.",
 	}
 }
 

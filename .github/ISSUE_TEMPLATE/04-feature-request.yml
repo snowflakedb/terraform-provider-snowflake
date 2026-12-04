@@ -165,6 +165,7 @@ body:
         - resource:join_policy
         - resource:legacy_service_user
         - resource:listing
+        - resource:maintenance_policy
         - resource:managed_account
         - resource:masking_policy
         - resource:materialized_view
@@ -291,6 +292,7 @@ body:
         - data_source:image_repositories
         - data_source:join_policies
         - data_source:listings
+        - data_source:maintenance_policies
         - data_source:masking_policies
         - data_source:materialized_views
         - data_source:mcp_servers

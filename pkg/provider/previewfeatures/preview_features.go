@@ -110,6 +110,8 @@ const (
 	JoinPolicyResource                             feature = "snowflake_join_policy_resource"
 	ListingResource                                feature = "snowflake_listing_resource"
 	ListingsDatasource                             feature = "snowflake_listings_datasource"
+	MaintenancePoliciesDatasource                  feature = "snowflake_maintenance_policies_datasource"
+	MaintenancePolicyResource                      feature = "snowflake_maintenance_policy_resource"
 	ManagedAccountResource                         feature = "snowflake_managed_account_resource"
 	MaterializedViewResource                       feature = "snowflake_materialized_view_resource"
 	MaterializedViewsDatasource                    feature = "snowflake_materialized_views_datasource"
@@ -244,6 +246,8 @@ var allPreviewFeatures = []feature{
 	JobServiceResource,
 	JoinPoliciesDatasource,
 	JoinPolicyResource,
+	MaintenancePoliciesDatasource,
+	MaintenancePolicyResource,
 	ManagedAccountResource,
 	MaterializedViewResource,
 	MaterializedViewsDatasource,

@@ -114,6 +114,8 @@ func Test_StringToFeature(t *testing.T) {
 		{input: "snowflake_join_policy_resource", want: JoinPolicyResource},
 		{input: "snowflake_listing_resource", want: ListingResource},
 		{input: "snowflake_listings_datasource", want: ListingsDatasource},
+		{input: "snowflake_maintenance_policies_datasource", want: MaintenancePoliciesDatasource},
+		{input: "snowflake_maintenance_policy_resource", want: MaintenancePolicyResource},
 		{input: "snowflake_managed_account_resource", want: ManagedAccountResource},
 		{input: "snowflake_materialized_view_resource", want: MaterializedViewResource},
 		{input: "snowflake_materialized_views_datasource", want: MaterializedViewsDatasource},

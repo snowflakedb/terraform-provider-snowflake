@@ -59,6 +59,7 @@ var MaintenancePolicy = ssot.Object{
 	NamePlural:       "MaintenancePolicies",
 	DescribeFailRead: true,
 	IdType:           "SchemaObjectIdentifier",
+	PreviewFeature:   true,
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
 			ssot.WithoutObjectParametersAssert(),

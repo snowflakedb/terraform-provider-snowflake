@@ -9,6 +9,8 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -20,12 +22,12 @@ import (
 func MaintenancePolicy() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      maintenancePolicySchema,
-		Description: "Resource used to manage maintenance policies. For more information, check [maintenance policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-maintenance-policy).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage maintenance policies. For more information, check [maintenance policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-maintenance-policy).",
 
-		CreateContext: TrackingCreateWrapper(resources.MaintenancePolicy, CreateMaintenancePolicy),
-		ReadContext:   TrackingReadWrapper(resources.MaintenancePolicy, ReadMaintenancePolicyFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.MaintenancePolicy, UpdateMaintenancePolicy),
-		DeleteContext: TrackingDeleteWrapper(resources.MaintenancePolicy, DeleteMaintenancePolicy),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.MaintenancePolicyResource), TrackingCreateWrapper(resources.MaintenancePolicy, CreateMaintenancePolicy)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.MaintenancePolicyResource), TrackingReadWrapper(resources.MaintenancePolicy, ReadMaintenancePolicyFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.MaintenancePolicyResource), TrackingUpdateWrapper(resources.MaintenancePolicy, UpdateMaintenancePolicy)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.MaintenancePolicyResource), TrackingDeleteWrapper(resources.MaintenancePolicy, DeleteMaintenancePolicy)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.MaintenancePolicy, ImportMaintenancePolicy)},
 
 		CustomizeDiff: maintenancePolicyCustomizeDiff,
