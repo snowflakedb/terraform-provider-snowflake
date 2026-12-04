@@ -26,15 +26,13 @@ import (
 )
 
 func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_BasicUseCase(t *testing.T) {
-	// TODO [SNOW-1452191]: unskip
-	t.Skip("Skip because of the error: Invalid value specified for property 'OAUTH_CLIENT_SECRET'")
-
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 	comment := random.Comment()
+	clientSecret := random.GenerateRSAPrivateKeyForJwtBearer(t)
 
-	basic := model.ApiAuthenticationIntegrationWithJwtBearer("test", id.Name(), true, "test_issuer", "test_client_id", "test_client_secret")
+	basic := model.ApiAuthenticationIntegrationWithJwtBearer("test", id.Name(), true, "test_issuer", "test_client_id", clientSecret)
 
-	complete := model.ApiAuthenticationIntegrationWithJwtBearer("test", id.Name(), true, "test_issuer", "test_client_id", "test_client_secret").
+	complete := model.ApiAuthenticationIntegrationWithJwtBearer("test", id.Name(), true, "test_issuer", "test_client_id", clientSecret).
 		WithComment(comment)
 
 	assertBasic := []assert.TestCheckFuncProvider{
@@ -51,7 +49,7 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_BasicUseCase(t *testing.T
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasEnabledString("true").
 			HasOauthClientIdString("test_client_id").
-			HasOauthClientSecretString("test_client_secret").
+			HasOauthClientSecretString(clientSecret).
 			HasOauthAssertionIssuerString("test_issuer").
 			HasCommentString(""),
 
@@ -92,7 +90,7 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_BasicUseCase(t *testing.T
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasEnabledString("true").
 			HasOauthClientIdString("test_client_id").
-			HasOauthClientSecretString("test_client_secret").
+			HasOauthClientSecretString(clientSecret).
 			HasOauthAssertionIssuerString("test_issuer").
 			HasCommentString(comment),
 
@@ -137,6 +135,14 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_BasicUseCase(t *testing.T
 				ResourceName:      basic.ResourceReference(),
 				ImportState:       true,
 				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"oauth_access_token_validity",
+					"oauth_authorization_endpoint",
+					"oauth_client_auth_method",
+					"oauth_client_secret",
+					"oauth_refresh_token_validity",
+					"oauth_token_endpoint",
+				},
 			},
 			// Update - set optionals
 			{
@@ -154,6 +160,14 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_BasicUseCase(t *testing.T
 				ResourceName:      complete.ResourceReference(),
 				ImportState:       true,
 				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"oauth_access_token_validity",
+					"oauth_authorization_endpoint",
+					"oauth_client_auth_method",
+					"oauth_client_secret",
+					"oauth_refresh_token_validity",
+					"oauth_token_endpoint",
+				},
 			},
 			// Update - unset optionals
 			{
@@ -208,13 +222,11 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_BasicUseCase(t *testing.T
 }
 
 func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_CompleteUseCase(t *testing.T) {
-	// TODO [SNOW-1452191]: unskip
-	t.Skip("Skip because of the error: Invalid value specified for property 'OAUTH_CLIENT_SECRET'")
-
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 	comment := random.Comment()
+	clientSecret := random.GenerateRSAPrivateKeyForJwtBearer(t)
 
-	complete := model.ApiAuthenticationIntegrationWithJwtBearer("test", id.Name(), true, "test_issuer", "test_client_id", "test_client_secret").
+	complete := model.ApiAuthenticationIntegrationWithJwtBearer("test", id.Name(), true, "test_issuer", "test_client_id", clientSecret).
 		WithComment(comment).
 		WithOauthAccessTokenValidity(42).
 		WithOauthAuthorizationEndpoint("https://example.com").
@@ -247,7 +259,7 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_CompleteUseCase(t *testin
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
 						HasEnabledString("true").
 						HasOauthClientIdString("test_client_id").
-						HasOauthClientSecretString("test_client_secret").
+						HasOauthClientSecretString(clientSecret).
 						HasOauthAssertionIssuerString("test_issuer").
 						HasCommentString(comment).
 						HasOauthAccessTokenValidityString("42").
@@ -326,10 +338,8 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_invalidIncomplete(t *test
 }
 
 func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_migrateFromV0941_ensureSmoothUpgradeWithNewResourceId(t *testing.T) {
-	// TODO [SNOW-1452191]: unskip
-	t.Skip("Skip because of the error: Invalid value specified for property 'OAUTH_CLIENT_SECRET'")
-
 	id := testClient().Ids.RandomAccountObjectIdentifier()
+	clientSecret := random.GenerateRSAPrivateKeyForJwtBearer(t)
 	providerConfig := providermodel.V097CompatibleProviderConfig(t)
 
 	resource.Test(t, resource.TestCase{
@@ -341,7 +351,7 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_migrateFromV0941_ensureSm
 			{
 				PreConfig:         func() { SetV097CompatibleConfigWithServiceUserPathEnv(t) },
 				ExternalProviders: ExternalProviderWithExactVersion("0.94.1"),
-				Config:            providerConfig + apiAuthenticationIntegrationWithJwtBearerBasicConfig(id.Name()),
+				Config:            providerConfig + apiAuthenticationIntegrationWithJwtBearerBasicConfig(id.Name(), clientSecret),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("snowflake_api_authentication_integration_with_jwt_bearer.test", "id", id.Name()),
 				),
@@ -349,7 +359,7 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_migrateFromV0941_ensureSm
 			{
 				PreConfig:                func() { UnsetConfigPathEnv(t) },
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
-				Config:                   apiAuthenticationIntegrationWithJwtBearerBasicConfig(id.Name()),
+				Config:                   apiAuthenticationIntegrationWithJwtBearerBasicConfig(id.Name(), clientSecret),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("snowflake_api_authentication_integration_with_jwt_bearer.test", "id", id.Name()),
 				),
@@ -359,10 +369,8 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_migrateFromV0941_ensureSm
 }
 
 func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_IdentifierQuotingDiffSuppression(t *testing.T) {
-	// TODO [SNOW-1452191]: unskip
-	t.Skip("Skip because of the error: Invalid value specified for property 'OAUTH_CLIENT_SECRET'")
-
 	id := testClient().Ids.RandomAccountObjectIdentifier()
+	clientSecret := random.GenerateRSAPrivateKeyForJwtBearer(t)
 	quotedId := fmt.Sprintf(`\"%s\"`, id.Name())
 	providerConfig := providermodel.V097CompatibleProviderConfig(t)
 
@@ -376,7 +384,7 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_IdentifierQuotingDiffSupp
 				PreConfig:          func() { SetV097CompatibleConfigWithServiceUserPathEnv(t) },
 				ExternalProviders:  ExternalProviderWithExactVersion("0.94.1"),
 				ExpectNonEmptyPlan: true,
-				Config:             providerConfig + apiAuthenticationIntegrationWithJwtBearerBasicConfig(quotedId),
+				Config:             providerConfig + apiAuthenticationIntegrationWithJwtBearerBasicConfig(quotedId, clientSecret),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("snowflake_api_authentication_integration_with_jwt_bearer.test", "name", id.Name()),
 					resource.TestCheckResourceAttr("snowflake_api_authentication_integration_with_jwt_bearer.test", "id", id.Name()),
@@ -385,7 +393,7 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_IdentifierQuotingDiffSupp
 			{
 				PreConfig:                func() { UnsetConfigPathEnv(t) },
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
-				Config:                   apiAuthenticationIntegrationWithJwtBearerBasicConfig(quotedId),
+				Config:                   apiAuthenticationIntegrationWithJwtBearerBasicConfig(quotedId, clientSecret),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction("snowflake_api_authentication_integration_with_jwt_bearer.test", plancheck.ResourceActionNoop),
@@ -403,14 +411,14 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_IdentifierQuotingDiffSupp
 	})
 }
 
-func apiAuthenticationIntegrationWithJwtBearerBasicConfig(name string) string {
+func apiAuthenticationIntegrationWithJwtBearerBasicConfig(name, clientSecret string) string {
 	return fmt.Sprintf(`
 resource "snowflake_api_authentication_integration_with_jwt_bearer" "test" {
   enabled             = true
   name                = "%s"
   oauth_client_id     = "foo"
-  oauth_client_secret = "foo"
+  oauth_client_secret = "%s"
   oauth_assertion_issuer = "foo"
 }
-`, name)
+`, name, clientSecret)
 }

@@ -61,7 +61,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 	createApiAuthJwtBearer := func(t *testing.T, with func(*sdk.CreateApiAuthenticationWithJwtBearerFlowSecurityIntegrationRequest)) (*sdk.SecurityIntegration, sdk.AccountObjectIdentifier) {
 		t.Helper()
 		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
-		req := sdk.NewCreateApiAuthenticationWithJwtBearerFlowSecurityIntegrationRequest(id, false, "foo", "foo", "foo")
+		req := sdk.NewCreateApiAuthenticationWithJwtBearerFlowSecurityIntegrationRequest(id, false, "foo", "foo", random.GenerateRSAPrivateKeyForJwtBearer(t))
 		if with != nil {
 			with(req)
 		}
@@ -381,8 +381,6 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 	})
 
 	t.Run("CreateApiAuthenticationWithJwtBearerFlow", func(t *testing.T) {
-		// TODO [SNOW-1452191]: unskip
-		t.Skip("Skip because of the error: Invalid value specified for property 'OAUTH_CLIENT_SECRET'")
 		integration, id := createApiAuthJwtBearer(t, func(r *sdk.CreateApiAuthenticationWithJwtBearerFlowSecurityIntegrationRequest) {
 			r.WithComment("a").
 				WithOauthAccessTokenValidity(31337).
@@ -737,9 +735,6 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 	})
 
 	t.Run("AlterApiAuthenticationWithJwtBearerFlow", func(t *testing.T) {
-		// TODO [SNOW-1452191]: unskip
-		t.Skip("Skip because of the error: Invalid value specified for property 'OAUTH_CLIENT_SECRET'")
-
 		_, id := createApiAuthJwtBearer(t, nil)
 		setRequest := sdk.NewAlterApiAuthenticationWithJwtBearerFlowSecurityIntegrationRequest(id).
 			WithSet(
@@ -750,7 +745,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 					WithOauthAuthorizationEndpoint("http://example.com").
 					WithOauthClientAuthMethod(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost).
 					WithOauthClientId("foo").
-					WithOauthClientSecret("foo").
+					WithOauthClientSecret(random.GenerateRSAPrivateKeyForJwtBearer(t)).
 					WithOauthGrantJwtBearer(true).
 					WithOauthRefreshTokenValidity(31337).
 					WithOauthTokenEndpoint("http://example.com"),
@@ -771,7 +766,8 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 			oauthTokenEndpoint:         "http://example.com",
 			oauthGrant:                 "JWT_BEARER",
 			authType:                   "OAUTH2",
-			comment:                    "foo",
+			oauthAssertionIssuer:       "foo",
+			comment:                    "a",
 		})
 
 		unsetRequest := sdk.NewAlterApiAuthenticationWithJwtBearerFlowSecurityIntegrationRequest(id).

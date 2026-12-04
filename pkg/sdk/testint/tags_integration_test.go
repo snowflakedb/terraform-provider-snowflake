@@ -656,7 +656,19 @@ func TestInt_TagsAssociations(t *testing.T) {
 				return client.ComputePools.Alter(ctx, sdk.NewAlterComputePoolRequest(id).WithUnsetTags(tags))
 			},
 		},
-		// TODO [SNOW-1452191]: add a test for jwt bearer integration
+		{
+			name:       "ApiAuthenticationWithJwtBearerFlow",
+			objectType: sdk.ObjectTypeIntegration,
+			setupObject: func() (IDProvider[sdk.AccountObjectIdentifier], func()) {
+				return testClientHelper().SecurityIntegration.CreateApiAuthenticationWithJwtBearerFlow(t)
+			},
+			setTags: func(id sdk.AccountObjectIdentifier, tags []sdk.TagAssociation) error {
+				return client.SecurityIntegrations.AlterApiAuthenticationWithJwtBearerFlow(ctx, sdk.NewAlterApiAuthenticationWithJwtBearerFlowSecurityIntegrationRequest(id).WithSetTags(tags))
+			},
+			unsetTags: func(id sdk.AccountObjectIdentifier, tags []sdk.ObjectIdentifier) error {
+				return client.SecurityIntegrations.AlterApiAuthenticationWithJwtBearerFlow(ctx, sdk.NewAlterApiAuthenticationWithJwtBearerFlowSecurityIntegrationRequest(id).WithUnsetTags(tags))
+			},
+		},
 		{
 			name:       "ExternalOauth",
 			objectType: sdk.ObjectTypeIntegration,

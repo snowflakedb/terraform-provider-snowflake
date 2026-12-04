@@ -68,6 +68,16 @@ func GenerateRSAPrivateKey(t *testing.T) *rsa.PrivateKey {
 	return key
 }
 
+// GenerateRSAPrivateKeyForJwtBearer returns a random unencrypted PKCS#8 RSA private key, base64 encoded on a single line,
+// without the leading -----BEGIN PRIVATE KEY----- and ending -----END PRIVATE KEY----- markers.
+// This is the only format accepted by Snowflake as OAUTH_CLIENT_SECRET of the API authentication security integration with the JWT_BEARER grant.
+func GenerateRSAPrivateKeyForJwtBearer(t *testing.T) string {
+	t.Helper()
+	der, err := x509.MarshalPKCS8PrivateKey(GenerateRSAPrivateKey(t))
+	require.NoError(t, err)
+	return base64.StdEncoding.EncodeToString(der)
+}
+
 // GenerateRSAKeyPair returns an RSA private key (unencrypted and encrypted), RSA public key without BEGIN and END markers, and key's hash.
 func GenerateRSAKeyPair(t *testing.T, pass string) (string, string, string, string) {
 	t.Helper()

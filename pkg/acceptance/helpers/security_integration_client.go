@@ -61,6 +61,21 @@ func (c *SecurityIntegrationClient) CreateApiAuthenticationWithAuthorizationCode
 	return si, c.DropSecurityIntegrationFunc(t, request.GetName())
 }
 
+func (c *SecurityIntegrationClient) CreateApiAuthenticationWithJwtBearerFlow(t *testing.T) (*sdk.SecurityIntegration, func()) {
+	t.Helper()
+	ctx := context.Background()
+
+	id := c.ids.RandomAccountObjectIdentifier()
+	request := sdk.NewCreateApiAuthenticationWithJwtBearerFlowSecurityIntegrationRequest(id, false, "foo", "foo", random.GenerateRSAPrivateKeyForJwtBearer(t))
+	err := c.client().CreateApiAuthenticationWithJwtBearerFlow(ctx, request)
+	require.NoError(t, err)
+
+	si, err := c.client().ShowByID(ctx, request.GetName())
+	require.NoError(t, err)
+
+	return si, c.DropSecurityIntegrationFunc(t, request.GetName())
+}
+
 func (c *SecurityIntegrationClient) CreateExternalOauth(t *testing.T) (*sdk.SecurityIntegration, func()) {
 	t.Helper()
 	id := c.ids.RandomAccountObjectIdentifier()
