@@ -147,6 +147,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.Listings().Schema,
 	},
 	{
+		name:   "MaintenancePolicies",
+		schema: datasources.MaintenancePolicies().Schema,
+	},
+	{
 		name:   "MaskingPolicies",
 		schema: datasources.MaskingPolicies().Schema,
 	},

@@ -31,6 +31,21 @@ func ImportedMaintenancePolicyShowOutput(t *testing.T, id string) *MaintenancePo
 	return &maintenancePolicyAssert
 }
 
+func MaintenancePoliciesDatasourceShowOutput(t *testing.T, name string) *MaintenancePolicyShowOutputAssert {
+	t.Helper()
+
+	return MaintenancePoliciesDatasourceShowOutputOnIdx(t, name, 0)
+}
+
+func MaintenancePoliciesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *MaintenancePolicyShowOutputAssert {
+	t.Helper()
+
+	maintenancePolicyAssert := MaintenancePolicyShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssert(name, "maintenance_policies", idx),
+	}
+	return &maintenancePolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

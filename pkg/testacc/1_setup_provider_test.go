@@ -89,6 +89,7 @@ func acceptanceTestsProvider() *schema.Provider {
 	p.ResourcesMap["snowflake_organization_listing"] = resources.OrganizationListing()
 	p.DataSourcesMap["snowflake_projection_policies"] = datasources.ProjectionPolicies()
 	p.ResourcesMap["snowflake_maintenance_policy"] = resources.MaintenancePolicy()
+	p.DataSourcesMap["snowflake_maintenance_policies"] = datasources.MaintenancePolicies()
 	return p
 }
 

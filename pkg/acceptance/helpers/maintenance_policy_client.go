@@ -69,3 +69,9 @@ func (c *MaintenancePolicyClient) DropFunc(t *testing.T, id sdk.SchemaObjectIden
 		require.NoError(t, err)
 	}
 }
+
+// ShowOnAccount returns the policies attached to the account.
+func (c *MaintenancePolicyClient) ShowOnAccount(t *testing.T) ([]sdk.MaintenancePolicy, error) {
+	t.Helper()
+	return c.client().Show(context.Background(), sdk.NewShowMaintenancePolicyRequest().WithOn(sdk.OnWithApplication{Account: sdk.Bool(true)}))
+}
