@@ -89,6 +89,7 @@ const (
 	JoinPolicy                                             resource = "snowflake_join_policy"
 	LegacyServiceUser                                      resource = "snowflake_legacy_service_user"
 	Listing                                                resource = "snowflake_listing"
+	MaintenancePolicy                                      resource = "snowflake_maintenance_policy"
 	ManagedAccount                                         resource = "snowflake_managed_account"
 	MaskingPolicy                                          resource = "snowflake_masking_policy"
 	MaterializedView                                       resource = "snowflake_materialized_view"
