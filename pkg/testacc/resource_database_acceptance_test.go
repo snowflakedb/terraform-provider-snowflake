@@ -947,6 +947,76 @@ func TestAcc_Database_Replication(t *testing.T) {
 	})
 }
 
+// TestAcc_Database_ReplicationWithSecondaryDatabase proves https://github.com/snowflakedb/terraform-provider-snowflake/issues/5398:
+// SHOW REPLICATION DATABASES WITH PRIMARY returns the primary database and all its secondary databases, so replication
+// has to be read from the primary's own row. The databases are created outside Terraform and only imported, because
+// the primary database can't be dropped until the drop of its secondary database has propagated.
+func TestAcc_Database_ReplicationWithSecondaryDatabase(t *testing.T) {
+	secondaryAccountId := secondaryTestClient().Account.GetAccountIdentifier(t)
+
+	primaryDatabase, externalPrimaryId, primaryDatabaseCleanup := testClient().Database.CreatePrimaryDatabase(t, []sdk.AccountIdentifier{secondaryAccountId})
+	t.Cleanup(primaryDatabaseCleanup)
+	id := primaryDatabase.ID()
+
+	secondaryTestClient().Database.WaitForReplicationToTakeEffect(t, externalPrimaryId)
+	_, secondaryDatabaseCleanup := secondaryTestClient().Database.CreateSecondaryDatabaseWithOptions(t, id, externalPrimaryId, sdk.NewCreateSecondaryDatabaseRequest(id, externalPrimaryId))
+	t.Cleanup(secondaryDatabaseCleanup)
+
+	databaseModel := model.Database("test", id.Name()).WithReplication(secondaryAccountId, false, true)
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Database),
+		Steps: []resource.TestStep{
+			// Import in v2.24.0 - replication is not read, because the command returns two rows (the primary and its secondary).
+			// The configuration sets replication, so the next plan in v2.24.0 would add the replication block (drift).
+			{
+				ExternalProviders: ExternalProviderWithExactVersion("2.24.0"),
+				Config:            accconfig.FromModels(t, databaseModel),
+				ResourceName:      databaseModel.ResourceReference(),
+				ImportState:       true,
+				ImportStateId:     resourcehelpers.EncodeResourceIdentifier(id),
+				ImportStateCheck: assertThatImport(t,
+					resourceassert.ImportedDatabaseResource(t, resourcehelpers.EncodeResourceIdentifier(id)).
+						HasNameString(id.Name()).
+						HasReplicationEmpty(),
+				),
+			},
+			// Import - replication is read from the primary's row
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, databaseModel),
+				ResourceName:             databaseModel.ResourceReference(),
+				ImportState:              true,
+				ImportStateId:            resourcehelpers.EncodeResourceIdentifier(id),
+				ImportStateCheck: assertThatImport(t,
+					resourceassert.ImportedDatabaseResource(t, resourcehelpers.EncodeResourceIdentifier(id)).
+						HasNameString(id.Name()).
+						HasReplication(secondaryAccountId, false, false), // ignore_edition_check is not returned by SHOW REPLICATION DATABASES
+				),
+			},
+			// Import - external changes are read too
+			{
+				PreConfig: func() {
+					testClient().Database.AlterFailover(t, sdk.NewAlterFailoverDatabaseRequest(id).WithEnableFailover(*sdk.NewEnableFailoverRequest().WithToAccounts([]sdk.AccountIdentifier{secondaryAccountId})))
+				},
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, databaseModel),
+				ResourceName:             databaseModel.ResourceReference(),
+				ImportState:              true,
+				ImportStateId:            resourcehelpers.EncodeResourceIdentifier(id),
+				ImportStateCheck: assertThatImport(t,
+					resourceassert.ImportedDatabaseResource(t, resourcehelpers.EncodeResourceIdentifier(id)).
+						HasNameString(id.Name()).
+						HasReplication(secondaryAccountId, true, false),
+				),
+			},
+		},
+	})
+}
+
 func TestAcc_Database_IntParameter(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 

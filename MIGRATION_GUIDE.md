@@ -187,6 +187,23 @@ No configuration changes are required. Configurations that previously failed val
 
 Reference: [#5382](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5382).
 
+### *(bug fix)* `snowflake_database` reads `replication` of primary databases that have secondary databases
+
+Previously, [`snowflake_database`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/database) read `replication` only when [`SHOW REPLICATION DATABASES WITH PRIMARY`](https://docs.snowflake.com/en/sql-reference/sql/show-replication-databases) returned exactly one row. The command also returns every secondary database of the primary database, so for a primary database with at least one secondary database, the provider:
+- did not set `replication` after `terraform import`, so the next plan added the `replication` block and the apply enabled replication again to the accounts that already had it;
+- did not detect external changes to replication, for example, replication or failover enabled or disabled for an account outside of Terraform.
+
+The provider now reads `replication` from the row of the primary database.
+
+After upgrading, check the plans of primary databases that have secondary databases:
+- If the `replication` block matches Snowflake, nothing changes.
+- If the `replication` block differs from Snowflake, for example in `with_failover`, the next plan updates replication to match your configuration.
+- If the configuration has no `replication` block but replication is enabled in Snowflake, the next plan removes `replication`, and the apply disables replication to those accounts. To keep replication, add a `replication` block that matches the output of `SHOW REPLICATION DATABASES` before applying.
+
+Snowflake does not return `ignore_edition_check`, so after an import, a configuration with `ignore_edition_check = true` still plans an in-place update of this field. The apply does not run any SQL.
+
+Reference: [#5398](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5398).
+
 ### *(bug fix)* `copy_grants = false` emits `IGNORE GRANTS` in `CREATE OR REPLACE`
 
 When the provider recreates a resource with `CREATE OR REPLACE`, it used to send the same statement for `copy_grants = false` and for an omitted `copy_grants`: a bare `CREATE OR REPLACE`. For accounts where Snowflake treats a bare `CREATE OR REPLACE` as `COPY GRANTS`, there was no way to recreate the object without copying grants.

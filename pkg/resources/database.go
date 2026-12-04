@@ -409,11 +409,15 @@ func ReadDatabase(ctx context.Context, d *schema.ResourceData, meta any) diag.Di
 		return diag.FromErr(err)
 	}
 
-	if len(replicationDatabases) == 1 {
+	// SHOW REPLICATION DATABASES WITH PRIMARY also returns every secondary database of the primary, so the primary's own row is picked.
+	primaryReplicationDatabase, err := collections.FindFirst(replicationDatabases, func(replicationDatabase sdk.ReplicationDatabase) bool {
+		return replicationDatabase.IsPrimary
+	})
+	if err == nil {
 		replicationAllowedToAccounts := make([]sdk.AccountIdentifier, 0)
 		failoverAllowedToAccounts := make([]sdk.AccountIdentifier, 0)
 
-		for allowedAccount := range strings.SplitSeq(replicationDatabases[0].ReplicationAllowedToAccounts, ",") {
+		for allowedAccount := range strings.SplitSeq(primaryReplicationDatabase.ReplicationAllowedToAccounts, ",") {
 			allowedAccountIdentifier := sdk.NewAccountIdentifierFromFullyQualifiedName(strings.TrimSpace(allowedAccount))
 			if currentAccountIdentifier.FullyQualifiedName() == allowedAccountIdentifier.FullyQualifiedName() {
 				continue
@@ -421,7 +425,7 @@ func ReadDatabase(ctx context.Context, d *schema.ResourceData, meta any) diag.Di
 			replicationAllowedToAccounts = append(replicationAllowedToAccounts, allowedAccountIdentifier)
 		}
 
-		for allowedAccount := range strings.SplitSeq(replicationDatabases[0].FailoverAllowedToAccounts, ",") {
+		for allowedAccount := range strings.SplitSeq(primaryReplicationDatabase.FailoverAllowedToAccounts, ",") {
 			allowedAccountIdentifier := sdk.NewAccountIdentifierFromFullyQualifiedName(strings.TrimSpace(allowedAccount))
 			if currentAccountIdentifier.FullyQualifiedName() == allowedAccountIdentifier.FullyQualifiedName() {
 				continue
