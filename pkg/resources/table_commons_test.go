@@ -98,3 +98,41 @@ func assertRootLevelPolicy(t *testing.T, d *schema.ResourceData, field, columnsK
 	require.Equal(t, sdk.NewSchemaObjectIdentifier("db", "sch", policyName).FullyQualifiedName(), block["policy_name"])
 	require.ElementsMatch(t, columns, block[columnsKey].(*schema.Set).List())
 }
+
+func Test_columnPoliciesToState_ignoresTagBasedPolicies(t *testing.T) {
+	columnPolicyRef := func(kind sdk.PolicyKind, name, column string, tagName *string) sdk.PolicyReference {
+		return sdk.PolicyReference{
+			PolicyDb:      sdk.String("db"),
+			PolicySchema:  sdk.String("sch"),
+			PolicyName:    name,
+			PolicyKind:    kind,
+			RefColumnName: sdk.String(column),
+			TagName:       tagName,
+		}
+	}
+
+	t.Run("skips masking and projection policies inherited through a tag", func(t *testing.T) {
+		state, err := columnPoliciesToState("ID", []sdk.PolicyReference{
+			columnPolicyRef(sdk.PolicyKindMaskingPolicy, "mp", "ID", sdk.String("tag")),
+			columnPolicyRef(sdk.PolicyKindProjectionPolicy, "pp", "ID", sdk.String("tag")),
+		})
+		require.NoError(t, err)
+		require.Empty(t, state)
+	})
+
+	t.Run("keeps directly assigned policies next to tag-based ones", func(t *testing.T) {
+		state, err := columnPoliciesToState("ID", []sdk.PolicyReference{
+			columnPolicyRef(sdk.PolicyKindMaskingPolicy, "tag_mp", "ID", sdk.String("tag")),
+			columnPolicyRef(sdk.PolicyKindMaskingPolicy, "direct_mp", "ID", nil),
+			columnPolicyRef(sdk.PolicyKindProjectionPolicy, "direct_pp", "ID", nil),
+		})
+		require.NoError(t, err)
+		require.Equal(t, []map[string]any{{
+			"policy_name": sdk.NewSchemaObjectIdentifier("db", "sch", "direct_mp").FullyQualifiedName(),
+			"using":       []string{"ID"},
+		}}, state["masking_policy"])
+		require.Equal(t, []map[string]any{{
+			"policy_name": sdk.NewSchemaObjectIdentifier("db", "sch", "direct_pp").FullyQualifiedName(),
+		}}, state["projection_policy"])
+	})
+}

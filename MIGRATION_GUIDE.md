@@ -215,6 +215,16 @@ Snowflake does not return `ignore_edition_check`, so after an import, a configur
 
 Reference: [#5398](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5398).
 
+### *(bug fix)* Tag-based masking and projection policies no longer show up as a permanent diff in column policies
+
+Previously, [`snowflake_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table), [`snowflake_iceberg_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/iceberg_table), and [`snowflake_view`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/view) read the column `masking_policy` and `projection_policy` from the [`POLICY_REFERENCES`](https://docs.snowflake.com/en/sql-reference/functions/policy_references) function. The function also returns policies that a column inherits through a [tag](https://docs.snowflake.com/en/user-guide/tag-based-masking-policies) (the rows with `TAG_NAME` set), so the provider put them in the state as if they were assigned directly to the column. As the configuration did not contain them, every plan showed a diff.
+
+The provider now ignores the policies that a column gets through a tag and reads only the policies assigned directly to the column, like before reading from `POLICY_REFERENCES`.
+
+No configuration changes are required. If you worked around the diff with `ignore_changes` on the column policies, you can remove it.
+
+Reference: [#5400](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5400).
+
 ### *(bug fix)* `copy_grants = false` emits `IGNORE GRANTS` in `CREATE OR REPLACE`
 
 When the provider recreates a resource with `CREATE OR REPLACE`, it used to send the same statement for `copy_grants = false` and for an omitted `copy_grants`: a bare `CREATE OR REPLACE`. For accounts where Snowflake treats a bare `CREATE OR REPLACE` as `COPY GRANTS`, there was no way to recreate the object without copying grants.

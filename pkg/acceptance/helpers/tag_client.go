@@ -69,6 +69,14 @@ func (c *TagClient) Set(t *testing.T, objectType sdk.ObjectType, id sdk.ObjectId
 	require.NoError(t, err)
 }
 
+func (c *TagClient) SetOnColumn(t *testing.T, tableId sdk.SchemaObjectIdentifier, column string, setTags []sdk.TagAssociation) {
+	t.Helper()
+	ctx := context.Background()
+
+	err := c.client().Set(ctx, sdk.NewSetTagRequest(sdk.ObjectTypeTable, tableId).WithColumn(column).WithSetTags(setTags))
+	require.NoError(t, err)
+}
+
 func (c *TagClient) Alter(t *testing.T, req *sdk.AlterTagRequest) {
 	t.Helper()
 	ctx := context.Background()

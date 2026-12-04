@@ -606,11 +606,13 @@ func readRootLevelPolicies(ctx context.Context, client *sdk.Client, id sdk.Schem
 // buildColumnPolicyLookups indexes policyRefs by referenced column name, once, so that
 // columnPoliciesToState can look up a column's masking/projection policy in O(1) instead of
 // rescanning the full policyRefs slice for every column.
+// References that are inherited through a tag (TAG_NAME is set) are skipped, because the policy is not
+// assigned directly to the column, and storing it in the state would cause a permanent diff.
 func buildColumnPolicyLookups(policyRefs []sdk.PolicyReference) (maskingPolicies, projectionPolicies map[string]sdk.PolicyReference) {
 	maskingPolicies = make(map[string]sdk.PolicyReference)
 	projectionPolicies = make(map[string]sdk.PolicyReference)
 	for _, p := range policyRefs {
-		if p.RefColumnName == nil {
+		if p.RefColumnName == nil || p.TagName != nil {
 			continue
 		}
 		switch p.PolicyKind {

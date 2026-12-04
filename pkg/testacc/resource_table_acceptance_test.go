@@ -2736,6 +2736,71 @@ func TestAcc_Table_BasicUseCase_Policies(t *testing.T) {
 	})
 }
 
+// A masking policy that a column inherits through a tag is returned by POLICY_REFERENCES with TAG_NAME set.
+// It is not assigned to the column directly, so it must not appear in the state (no permanent diff).
+// https://github.com/snowflakedb/terraform-provider-snowflake/issues/5400
+func TestAcc_Table_ColumnMaskingPolicy_tagBased_issue5400(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	columns := []model.TableColumnConfig{
+		{Name: "COL1", Type: testdatatypes.DataTypeVarchar},
+		{Name: "COL2", Type: testdatatypes.DataTypeVarchar},
+	}
+	placeholder := []sdk.TableColumnSignature{
+		{Name: "COL1", Type: testdatatypes.DataTypeVarchar},
+	}
+	providerModel := providermodel.SnowflakeProvider().WithPreviewFeaturesEnabled(string(previewfeatures.TableResource))
+	tableModel := model.TableWithDefaultMeta(id.DatabaseName(), id.SchemaName(), id.Name(), placeholder).
+		WithColumnConfigs(columns...)
+	ref := tableModel.ResourceReference()
+
+	maskingPolicy, maskingPolicyCleanup := testClient().MaskingPolicy.CreateMaskingPolicyIdentity(t, testdatatypes.DataTypeVarchar)
+	t.Cleanup(maskingPolicyCleanup)
+	tag, tagCleanup := testClient().Tag.CreateTag(t)
+	t.Cleanup(tagCleanup)
+	testClient().Tag.Alter(t, sdk.NewAlterTagRequest(tag.ID()).WithSet(
+		*sdk.NewTagSetRequest().WithMaskingPolicies(*sdk.NewTagSetMaskingPoliciesRequestWithIds([]sdk.SchemaObjectIdentifier{maskingPolicy.ID()})),
+	))
+	t.Cleanup(func() {
+		testClient().Tag.Alter(t, sdk.NewAlterTagRequest(tag.ID()).WithUnset(
+			*sdk.NewTagUnsetRequest().WithMaskingPolicies(*sdk.NewTagUnsetMaskingPoliciesRequestWithIds([]sdk.SchemaObjectIdentifier{maskingPolicy.ID()})),
+		))
+	})
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Table),
+		Steps: []resource.TestStep{
+			// Reproduce the issue on v2.24.0: the table is created, and then the tag is set on a column in the check
+			// (the table has to exist first). The policy that COL1 inherits through the tag is read into the state
+			// as a direct assignment, so the refresh that follows the apply plans a change (permanent diff).
+			{
+				ExternalProviders:  ExternalProviderWithExactVersion("2.24.0"),
+				ExpectNonEmptyPlan: true,
+				Config:             accconfig.FromModels(t, providerModel, tableModel),
+				Check: assertThat(t,
+					assert.Check(func(_ *terraform.State) error {
+						testClient().Tag.SetOnColumn(t, id, "COL1", []sdk.TagAssociation{{Name: tag.ID(), Value: "v1"}})
+						return nil
+					}),
+				),
+			},
+			// With the fix, the tag-based policy is not read into the state, so the plan is empty.
+			{
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
+				Config:                   accconfig.FromModels(t, providerModel, tableModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: assertThat(t, tableColumnListChecks(t, ref, columns)...),
+			},
+		},
+	})
+}
+
 func TestAcc_Table_SchemaEvolutionErrorLoggingRowTimestamp(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	columns := []sdk.TableColumnSignature{
