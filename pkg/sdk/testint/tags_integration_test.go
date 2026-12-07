@@ -813,6 +813,17 @@ func TestInt_TagsAssociations(t *testing.T) {
 		require.NoError(t, err)
 	})
 
+	t.Run("schema object PrivacyPolicy: invalid operation", func(t *testing.T) {
+		id, cleanup := testClientHelper().PrivacyPolicy.Create(t)
+		t.Cleanup(cleanup)
+
+		err := client.Tags.Set(ctx, sdk.NewSetTagRequest(sdk.ObjectTypePrivacyPolicy, id).WithSetTags(tags))
+		require.ErrorContains(t, err, "Unsupported feature 'ALTER SET/UNSET TAG for Privacy policy'")
+
+		err = client.Tags.Unset(ctx, sdk.NewUnsetTagRequest(sdk.ObjectTypePrivacyPolicy, id).WithUnsetTags(unsetTags))
+		require.ErrorContains(t, err, "Unsupported feature 'ALTER SET/UNSET TAG for Privacy policy'")
+	})
+
 	t.Run("account object database replica: invalid operation", func(t *testing.T) {
 		db, dbCleanup := createDatabaseReplica(t)
 		t.Cleanup(dbCleanup)
