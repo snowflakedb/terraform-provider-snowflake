@@ -78,6 +78,16 @@ func (c *NotificationIntegrationClient) Create(t *testing.T) (*sdk.NotificationI
 	return c.createAndShow(t, id, c.client().CreateEmail(ctx, request))
 }
 
+func (c *NotificationIntegrationClient) CreateMinimalEmail(t *testing.T) (*sdk.NotificationIntegration, func()) {
+	t.Helper()
+	ctx := context.Background()
+
+	id := c.ids.RandomAccountObjectIdentifier()
+	request := sdk.NewCreateEmailNotificationIntegrationRequest(id, true)
+
+	return c.createAndShow(t, id, c.client().CreateEmail(ctx, request))
+}
+
 func (c *NotificationIntegrationClient) CreateInboundAzureStorageQueue(t *testing.T) (*sdk.NotificationIntegration, func()) {
 	t.Helper()
 	ctx := context.Background()
@@ -187,6 +197,13 @@ func (c *NotificationIntegrationClient) DescribeOutboundGcpPubsub(t *testing.T, 
 	ctx := context.Background()
 
 	return c.client().DescribeOutboundGcpPubsubDetails(ctx, id)
+}
+
+func (c *NotificationIntegrationClient) AlterEmail(t *testing.T, request *sdk.AlterEmailNotificationIntegrationRequest) {
+	t.Helper()
+	ctx := context.Background()
+
+	require.NoError(t, c.client().AlterEmail(ctx, request))
 }
 
 func (c *NotificationIntegrationClient) DropFunc(t *testing.T, id sdk.AccountObjectIdentifier) func() {

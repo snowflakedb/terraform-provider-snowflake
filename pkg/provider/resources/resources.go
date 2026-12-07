@@ -99,6 +99,7 @@ const (
 	NetworkRule                                            resource = "snowflake_network_rule"
 	Notebook                                               resource = "snowflake_notebook"
 	NotificationIntegration                                resource = "snowflake_notification_integration"
+	NotificationIntegrationEmail                           resource = "snowflake_notification_integration_email"
 	OauthIntegration                                       resource = "snowflake_oauth_integration"
 	OauthIntegrationForCustomClients                       resource = "snowflake_oauth_integration_for_custom_clients"
 	OauthIntegrationForPartnerApplications                 resource = "snowflake_oauth_integration_for_partner_applications"
