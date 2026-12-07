@@ -34,6 +34,7 @@ func All() []ssot.Object {
 		AggregationPolicy,
 		ProjectionPolicy,
 		JoinPolicy,
+		PrivacyPolicy,
 		DataMovementRule,
 		DataMovementPolicy,
 		MaintenancePolicy,

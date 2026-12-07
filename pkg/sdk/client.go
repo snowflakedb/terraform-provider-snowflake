@@ -85,6 +85,7 @@ type Client struct {
 	DataMovementPolicies         DataMovementPolicies
 	PostgresInstances            PostgresInstances
 	PostgresMirrors              PostgresMirrors
+	PrivacyPolicies              PrivacyPolicies
 	Procedures                   Procedures
 	Quotas                       Quotas
 	ReplicationGroups            ReplicationGroups
@@ -245,6 +246,7 @@ func (c *Client) initialize() {
 	c.DataMovementPolicies = &dataMovementPolicies{client: c}
 	c.PostgresInstances = &postgresInstances{client: c}
 	c.PostgresMirrors = &postgresMirrors{client: c}
+	c.PrivacyPolicies = &privacyPolicies{client: c}
 	c.Procedures = &procedures{client: c}
 	c.Quotas = &quotas{client: c}
 	c.ReplicationFunctions = &replicationFunctions{client: c}

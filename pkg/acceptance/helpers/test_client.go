@@ -77,6 +77,7 @@ type TestClient struct {
 	Pipe                         *PipeClient
 	PostgresInstance             *PostgresInstanceClient
 	PostgresMirror               *PostgresMirrorClient
+	PrivacyPolicy                *PrivacyPolicyClient
 	Procedure                    *ProcedureClient
 	ProjectionPolicy             *ProjectionPolicyClient
 	DataMovementPolicy           *DataMovementPolicyClient
@@ -198,6 +199,7 @@ func NewTestClient(
 		Pipe:                         NewPipeClient(context, idsGenerator),
 		PostgresInstance:             NewPostgresInstanceClient(context, idsGenerator),
 		PostgresMirror:               NewPostgresMirrorClient(context, idsGenerator),
+		PrivacyPolicy:                NewPrivacyPolicyClient(context, idsGenerator),
 		Procedure:                    NewProcedureClient(context, idsGenerator),
 		ProjectionPolicy:             NewProjectionPolicyClient(context, idsGenerator),
 		DataMovementPolicy:           NewDataMovementPolicyClient(context, idsGenerator),
