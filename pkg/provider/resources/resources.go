@@ -115,6 +115,7 @@ const (
 	PostgresInstance                                       resource = "snowflake_postgres_instance"
 	PostgresMirror                                         resource = "snowflake_postgres_mirror"
 	PrimaryConnection                                      resource = "snowflake_primary_connection"
+	PrivacyPolicy                                          resource = "snowflake_privacy_policy"
 	ProcedureJava                                          resource = "snowflake_procedure_java"
 	ProcedureJavascript                                    resource = "snowflake_procedure_javascript"
 	ProcedurePython                                        resource = "snowflake_procedure_python"
