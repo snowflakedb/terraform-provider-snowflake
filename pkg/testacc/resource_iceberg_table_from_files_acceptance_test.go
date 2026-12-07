@@ -166,9 +166,6 @@ func TestAcc_IcebergTableFromFiles_BasicUseCase(t *testing.T) {
 				ResourceName:      ref,
 				ImportState:       true,
 				ImportStateVerify: true,
-				ImportStateVerifyIgnore: []string{
-					"metadata_file_path",
-				},
 			},
 			// Set all optional fields
 			{
@@ -186,9 +183,6 @@ func TestAcc_IcebergTableFromFiles_BasicUseCase(t *testing.T) {
 				ResourceName:      ref,
 				ImportState:       true,
 				ImportStateVerify: true,
-				ImportStateVerifyIgnore: []string{
-					"metadata_file_path",
-				},
 			},
 			// Change alterable fields externally and detect drift
 			{
@@ -312,9 +306,6 @@ func TestAcc_IcebergTableFromFiles_CompleteUseCase(t *testing.T) {
 				ResourceName:      modelComplete.ResourceReference(),
 				ImportState:       true,
 				ImportStateVerify: true,
-				ImportStateVerifyIgnore: []string{
-					"metadata_file_path",
-				},
 			},
 		},
 	})

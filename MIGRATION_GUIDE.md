@@ -144,6 +144,14 @@ No configuration changes are required.
 
 Reference: [#5362](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5362).
 
+### *(improvement)* `snowflake_iceberg_table_from_files` reads `metadata_file_path`
+
+Previously, [`snowflake_iceberg_table_from_files`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/iceberg_table_from_files) did not read `metadata_file_path` from Snowflake, so external changes to it were not detected, and the field had to be ignored after an import.
+
+The provider now reads the metadata file path with [`SYSTEM$GET_ICEBERG_TABLE_INFORMATION`](https://docs.snowflake.com/en/sql-reference/functions/system_get_iceberg_table_information) and removes the active storage location of the external volume from it. This requires the role used by the provider to be able to describe the external volume of the table. When the path cannot be determined, the value in the state is left unchanged. After upgrading, if the metadata file was changed outside of Terraform (for example, by refreshing the table with another metadata file), the next plan recreates the table. A leading slash in the configured path does not cause a difference. An import now sets `metadata_file_path`, so you do not have to ignore it.
+
+No configuration changes are required.
+
 ### *(improvement)* `snowflake_stage_internal` imports and detects `encryption`
 
 Previously, [`snowflake_stage_internal`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_internal) did not import the `encryption` field and did not detect external changes to it, because Snowflake does not return the encryption in `DESCRIBE STAGE`. Importing a stage with `snowflake_sse` encryption and applying the same configuration planned a replacement of the stage.

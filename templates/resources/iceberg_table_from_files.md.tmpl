@@ -13,7 +13,7 @@ description: |-
 
 ~> **Note** Due to Snowflake limitations, external changes to the external cloud storage type is not detected.
 
-~> **Note** External changes to `metadata_file_path` are not detected. This value is not read back from Snowflake during refresh, so updates to the underlying Iceberg metadata file (for example, refreshing the table to a new metadata file outside of Terraform) will not produce a drift in the Terraform plan. After import, the first `terraform plan` may show a resource recreation for write-only non-alterable fields that are not reconciled with Snowflake. Run `terraform apply` once to sync these values into state.
+~> **Note** `metadata_file_path` is not returned by `SHOW` or `DESCRIBE`. It is read from [`SYSTEM$GET_ICEBERG_TABLE_INFORMATION`](https://docs.snowflake.com/en/sql-reference/functions/system_get_iceberg_table_information) by removing the active storage location of the external volume from the returned metadata location, so it requires the role to have access to the table and `DESCRIBE` on the external volume. External changes to the metadata file (for example, refreshing the table to a new metadata file outside of Terraform) are detected and recreate the table. When the path cannot be determined, the value is not read back and such changes are not detected.
 
 # {{.Name}} ({{.Type}})
 

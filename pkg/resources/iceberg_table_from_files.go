@@ -3,6 +3,7 @@ package resources
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
@@ -25,7 +26,11 @@ var icebergTableFromFilesSchema = collections.MergeMaps(
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
-			Description:  externalChangesNotDetectedFieldDescription("Specifies the relative path of the Iceberg metadata file in the external volume. Cannot be changed after creation."),
+			// A leading slash is not significant, so it should not cause a recreation.
+			DiffSuppressFunc: func(_, oldValue, newValue string, _ *schema.ResourceData) bool {
+				return strings.TrimPrefix(oldValue, "/") == strings.TrimPrefix(newValue, "/")
+			},
+			Description: "Specifies the relative path of the Iceberg metadata file in the external volume. Cannot be changed after creation, so changing it (also outside Terraform, for example by refreshing the table with another metadata file) recreates the table. The value is read from `SYSTEM$GET_ICEBERG_TABLE_INFORMATION` by removing the storage location of the external volume from the metadata location, so reading it requires the role to be able to describe the external volume (`DESCRIBE EXTERNAL VOLUME`). When that is not possible, the value is not read back and external changes are not detected.",
 		},
 		ParametersAttributeName: {
 			Type:        schema.TypeList,
@@ -85,10 +90,15 @@ func CreateIcebergTableFromFiles(ctx context.Context, d *schema.ResourceData, me
 }
 
 func ReadIcebergTableFromFiles(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	// TODO(SNOW-3663247): Read metadata_file_path from https://docs.snowflake.com/en/sql-reference/functions/system_get_iceberg_table_information.
-	// Currently, it returns the storage location concatenated with the path, so it's impossible to get the original path.
-	// `metadata_file_path` is not exposed by SHOW or DESCRIBE.
-	return readIcebergTable(ctx, d, meta, nil)
+	client := meta.(*provider.Context).Client
+	// `metadata_file_path` is not exposed by SHOW or DESCRIBE (SNOW-3663247), so it is derived from SYSTEM$GET_ICEBERG_TABLE_INFORMATION.
+	return readIcebergTable(ctx, d, meta, func(d *schema.ResourceData, table *sdk.IcebergTable, _ []sdk.IcebergTableDetails) error {
+		id := sdk.NewSchemaObjectIdentifier(table.DatabaseName, table.SchemaName, table.Name)
+		if path, ok := readIcebergTableMetadataFilePath(ctx, client, id, table); ok {
+			return d.Set("metadata_file_path", path)
+		}
+		return nil
+	})
 }
 
 func UpdateIcebergTableFromFiles(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
