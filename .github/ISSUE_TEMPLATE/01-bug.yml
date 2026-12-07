@@ -229,6 +229,7 @@ body:
         - resource:postgres_instance
         - resource:postgres_mirror
         - resource:primary_connection
+        - resource:privacy_policy
         - resource:procedure
         - resource:procedure_java
         - resource:procedure_javascript
@@ -348,6 +349,7 @@ body:
         - data_source:password_policies
         - data_source:pipes
         - data_source:postgres_mirrors
+        - data_source:privacy_policies
         - data_source:procedures
         - data_source:projection_policies
         - data_source:replication_groups

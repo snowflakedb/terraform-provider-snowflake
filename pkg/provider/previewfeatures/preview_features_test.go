@@ -144,6 +144,8 @@ func Test_StringToFeature(t *testing.T) {
 		// {input: "snowflake_postgres_instance_resource", want: PostgresInstanceResource},
 		{input: "snowflake_postgres_mirror_resource", want: PostgresMirrorResource},
 		{input: "snowflake_postgres_mirrors_datasource", want: PostgresMirrorsDatasource},
+		{input: "snowflake_privacy_policies_datasource", want: PrivacyPoliciesDatasource},
+		{input: "snowflake_privacy_policy_resource", want: PrivacyPolicyResource},
 		{input: "snowflake_procedure_java_resource", want: ProcedureJavaResource},
 		{input: "snowflake_procedure_javascript_resource", want: ProcedureJavascriptResource},
 		{input: "snowflake_procedure_python_resource", want: ProcedurePythonResource},

@@ -59,6 +59,7 @@ var PrivacyPolicy = ssot.Object{
 	DescribeFailRead: true,
 	IdType:           "SchemaObjectIdentifier",
 	SupportsRenameTo: true,
+	PreviewFeature:   true,
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
 			ssot.WithoutObjectParametersAssert(),

@@ -140,6 +140,8 @@ const (
 	PostgresInstanceResource                       feature = "snowflake_postgres_instance_resource"
 	PostgresMirrorResource                         feature = "snowflake_postgres_mirror_resource"
 	PostgresMirrorsDatasource                      feature = "snowflake_postgres_mirrors_datasource"
+	PrivacyPoliciesDatasource                      feature = "snowflake_privacy_policies_datasource"
+	PrivacyPolicyResource                          feature = "snowflake_privacy_policy_resource"
 	ProcedureJavaResource                          feature = "snowflake_procedure_java_resource"
 	ProcedureJavascriptResource                    feature = "snowflake_procedure_javascript_resource"
 	ProcedurePythonResource                        feature = "snowflake_procedure_python_resource"
@@ -271,6 +273,8 @@ var allPreviewFeatures = []feature{
 	ShareResource,
 	SharesDatasource,
 	ParametersDatasource,
+	PrivacyPoliciesDatasource,
+	PrivacyPolicyResource,
 	ProcedureJavaResource,
 	ProcedureJavascriptResource,
 	ProcedurePythonResource,

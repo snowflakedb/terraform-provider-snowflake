@@ -9,6 +9,8 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -20,12 +22,12 @@ import (
 func PrivacyPolicy() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      privacyPolicySchema,
-		Description: "Resource used to manage privacy policies. For more information, check [privacy policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-privacy-policy).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage privacy policies. For more information, check [privacy policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-privacy-policy).",
 
-		CreateContext: TrackingCreateWrapper(resources.PrivacyPolicy, CreatePrivacyPolicy),
-		ReadContext:   TrackingReadWrapper(resources.PrivacyPolicy, ReadPrivacyPolicyFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.PrivacyPolicy, UpdatePrivacyPolicy),
-		DeleteContext: TrackingDeleteWrapper(resources.PrivacyPolicy, DeletePrivacyPolicy),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.PrivacyPolicyResource), TrackingCreateWrapper(resources.PrivacyPolicy, CreatePrivacyPolicy)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.PrivacyPolicyResource), TrackingReadWrapper(resources.PrivacyPolicy, ReadPrivacyPolicyFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.PrivacyPolicyResource), TrackingUpdateWrapper(resources.PrivacyPolicy, UpdatePrivacyPolicy)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.PrivacyPolicyResource), TrackingDeleteWrapper(resources.PrivacyPolicy, DeletePrivacyPolicy)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.PrivacyPolicy, ImportPrivacyPolicy)},
 
 		CustomizeDiff: privacyPolicyCustomizeDiff,

@@ -44,6 +44,7 @@
 - [snowflake_pipe](./docs/resources/pipe)
 - [snowflake_postgres_instance](./docs/resources/postgres_instance)
 - [snowflake_postgres_mirror](./docs/resources/postgres_mirror)
+- [snowflake_privacy_policy](./docs/resources/privacy_policy)
 - [snowflake_procedure_java](./docs/resources/procedure_java)
 - [snowflake_procedure_javascript](./docs/resources/procedure_javascript)
 - [snowflake_procedure_python](./docs/resources/procedure_python)

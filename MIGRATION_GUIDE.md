@@ -28,6 +28,19 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 
 ## v2.24.x ➞ v2.25.0
 
+### *(new feature)* Privacy policy resource and data source
+
+We have added a new preview resource, [`snowflake_privacy_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/privacy_policy), for managing [privacy policies](https://docs.snowflake.com/en/sql-reference/sql/create-privacy-policy). CREATE requires a body, an SQL expression that calls `PRIVACY_BUDGET` or `NO_PRIVACY_POLICY`. Changes to the body and the comment are applied in separate `ALTER PRIVACY POLICY ... SET` statements, because Snowflake does not accept both in one statement.
+
+We have also added a new preview data source, [`snowflake_privacy_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/privacy_policies), for listing privacy policies. It supports `like`, `starts_with`, `limit`, and `in` (`account`, `database`, `schema`, `application`, or `application_package`). Snowflake currently ignores `from` in `limit` for privacy policies, so only `rows` limits the result. `with_describe` is on by default and runs DESCRIBE for each policy returned by SHOW.
+
+These features will be marked as stable in future releases. Breaking changes are expected, even without bumping the major version. To use them, add the corresponding value to the `preview_features_enabled` field in the provider configuration:
+
+- `snowflake_privacy_policy_resource` for `snowflake_privacy_policy`;
+- `snowflake_privacy_policies_datasource` for `snowflake_privacy_policies`.
+
+No changes are required for existing configurations unless you want to adopt these preview features with Terraform.
+
 ### *(new feature)* DCM project resource and data source
 
 We have added a new preview resource, [`snowflake_dcm_project`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/dcm_project), for managing [DCM projects](https://docs.snowflake.com/en/sql-reference/sql/create-dcm-project). It supports `comment` and `log_level`, which is a Snowflake parameter, so the `parameters` output shows its value and level. A DCM project is renamed in place. The resource manages the project object only: it does not deploy anything, and dropping a project does not drop the objects that were deployed with it.

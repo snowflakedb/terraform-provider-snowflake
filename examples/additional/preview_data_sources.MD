@@ -29,6 +29,7 @@
 - [snowflake_parameters](./docs/data-sources/parameters)
 - [snowflake_pipes](./docs/data-sources/pipes)
 - [snowflake_postgres_mirrors](./docs/data-sources/postgres_mirrors)
+- [snowflake_privacy_policies](./docs/data-sources/privacy_policies)
 - [snowflake_procedures](./docs/data-sources/procedures)
 - [snowflake_projection_policies](./docs/data-sources/projection_policies)
 - [snowflake_replication_groups](./docs/data-sources/replication_groups)
