@@ -111,6 +111,15 @@ const (
 	// and external volume for the catalog-linked database tests.
 	CatalogLinkedDatabaseCatalogIntegration env = envPrefix + "CATALOG_LINKED_DATABASE_CATALOG_INTEGRATION"
 	CatalogLinkedDatabaseExternalVolume     env = envPrefix + "CATALOG_LINKED_DATABASE_EXTERNAL_VOLUME"
+
+	// Names (as stored in Snowflake) of the preconfigured external volume and catalog integrations, and the
+	// location of the catalog table, used by the tests creating Iceberg tables from AWS Glue and Iceberg REST catalogs.
+	// They cannot be created dynamically, see pkg/sdk/testint/testdata/iceberg_tables/README.md.
+	IcebergExternalVolume            env = envPrefix + "ICEBERG_EXTERNAL_VOLUME"
+	IcebergAwsGlueCatalogIntegration env = envPrefix + "ICEBERG_AWS_GLUE_CATALOG_INTEGRATION"
+	IcebergRestCatalogIntegration    env = envPrefix + "ICEBERG_REST_CATALOG_INTEGRATION"
+	IcebergExternalCatalogTableName  env = envPrefix + "ICEBERG_CATALOG_TABLE_NAME"
+	IcebergExternalCatalogNamespace  env = envPrefix + "ICEBERG_CATALOG_NAMESPACE"
 )
 
 func GetOrSkipTest(t *testing.T, envName Env) string {

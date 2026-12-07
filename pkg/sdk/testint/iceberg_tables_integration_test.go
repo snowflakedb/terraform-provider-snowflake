@@ -9,6 +9,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/objectassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/objectparametersassert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testdatatypes"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
@@ -1954,22 +1955,21 @@ func TestInt_IcebergTables(t *testing.T) {
 
 // TestInt_IcebergTables_WithAdditionalDependencies covers creating Iceberg tables from an external
 // catalog (AWS Glue and Iceberg REST). Unlike TestInt_IcebergTables, these require additional
-// preconfigured dependencies we can't provide dynamically for now.
-// TODO(SNOW-3725859): Provide the external volume and catalog integrations dynamically. Unskip and move these tests to the main test suite.
+// preconfigured dependencies that cannot be created dynamically; see
+// pkg/sdk/testint/testdata/iceberg_tables/README.md. The test is skipped when they are not configured.
 func TestInt_IcebergTables_WithAdditionalDependencies(t *testing.T) {
-	t.Skip("Iceberg REST and AWS Glue tests require preconfigured external catalog integrations and are not run by default")
-
 	client := testClient(t)
 	ctx := testContext(t)
 
 	// These tests reuse preexisting, manually configured dependencies instead of creating their own
 	// external volume and catalog integrations.
-	externalVolumeId := sdk.NewAccountObjectIdentifier("GLUE_EXTERNAL_VOLUME")
-	awsGlueCatalogId := sdk.NewAccountObjectIdentifier("GLUE_CATALOG_INTEGRATION")
-	restCatalogId := sdk.NewAccountObjectIdentifier("REST_CATALOG_INTEGRATION")
+	fixtures := helpers.GetIcebergExternalCatalogFixturesOrSkip(t)
+	externalVolumeId := fixtures.ExternalVolumeId
+	awsGlueCatalogId := fixtures.AwsGlueCatalogId
+	restCatalogId := fixtures.RestCatalogId
 
-	catalogTableName := "TEST"
-	catalogNamespace := "glue_iceberg_schema"
+	catalogTableName := fixtures.CatalogTableName
+	catalogNamespace := fixtures.CatalogNamespace
 
 	dbForAwsGlueId := testClientHelper().Ids.RandomAccountObjectIdentifier()
 	dbForAwsGlue, dbForAwsGlueCleanup := testClientHelper().Database.CreateDatabaseWithRequest(t, sdk.NewCreateDatabaseRequest(dbForAwsGlueId).WithCatalog(awsGlueCatalogId).WithExternalVolume(externalVolumeId))
@@ -2138,6 +2138,8 @@ func TestInt_IcebergTables_WithAdditionalDependencies(t *testing.T) {
 	})
 
 	t.Run("create from iceberg rest: all options", func(t *testing.T) {
+		// TODO(SNOW-4702803): target_file_size and iceberg_merge_on_read_behavior are not covered for REST tables. Snowflake ignores them
+		// on CREATE and writes ALTER ... SET through to the shared catalog table, which would change the other tests' tables.
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifier()
 
 		err := client.IcebergTables.CreateFromIcebergRest(ctx, sdk.NewCreateFromIcebergRestIcebergTableRequest(id, catalogTableName).
@@ -2146,12 +2148,10 @@ func TestInt_IcebergTables_WithAdditionalDependencies(t *testing.T) {
 			WithCatalog(restCatalogId).
 			WithCatalogNamespace(catalogNamespace).
 			WithPathLayout(sdk.IcebergTablePathLayoutHierarchical).
-			WithTargetFileSize(sdk.IcebergTableTargetFileSize128mb).
 			WithReplaceInvalidCharacters(true).
 			WithAutoRefresh(true).
 			WithComment("integration test").
 			WithStorageSerializationPolicy(sdk.StorageSerializationPolicyOptimized).
-			WithIcebergMergeOnReadBehavior(sdk.IcebergTableIcebergMergeOnReadBehaviorEnabled).
 			WithEnableIcebergMergeOnRead(true).
 			WithContact([]sdk.TableContact{
 				{Purpose: "SUPPORT", Contact: contactId},
@@ -2185,9 +2185,9 @@ func TestInt_IcebergTables_WithAdditionalDependencies(t *testing.T) {
 				HasExternalVolume(externalVolumeId.FullyQualifiedName()).
 				HasReplaceInvalidCharacters(true).
 				HasStorageSerializationPolicy(sdk.StorageSerializationPolicyOptimized).
-				HasTargetFileSize(sdk.IcebergTableTargetFileSize128mb).
+				HasTargetFileSize(sdk.IcebergTableTargetFileSizeAuto).
 				HasEnableIcebergMergeOnRead(true).
-				HasIcebergMergeOnReadBehavior(string(sdk.IcebergTableIcebergMergeOnReadBehaviorEnabled)),
+				HasIcebergMergeOnReadBehavior("auto"),
 		)
 
 		assertUnmanagedColumns(t, id)

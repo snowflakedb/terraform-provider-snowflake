@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -556,9 +557,25 @@ func nukeApiIntegrations(client *sdk.Client, suffix string) func() error {
 	})
 }
 
+// protectedNamesFromEnvs returns the non-empty values of the given environment variables, which hold the names of
+// long-lived objects (fixtures) that the sweepers must never drop. The protected names are compared case-sensitively
+// with the names returned by Snowflake, so both the given and the upper-cased value (the form Snowflake stores
+// unquoted identifiers in) are protected.
+func protectedNamesFromEnvs(envNames ...testenvs.Env) []string {
+	names := make([]string, 0, 2*len(envNames))
+	for _, envName := range envNames {
+		if value := os.Getenv(fmt.Sprintf("%v", envName)); value != "" {
+			names = append(names, value, strings.ToUpper(value))
+		}
+	}
+	return names
+}
+
 func nukeCatalogIntegrations(client *sdk.Client, suffix string) func() error {
 	return nukeAccountObjects("", suffix, accountObjectSweeperConfig[sdk.CatalogIntegration]{
 		objectTypeName: "catalog integration",
+		// the Iceberg catalog integrations are long-lived fixtures; see pkg/sdk/testint/testdata/iceberg_tables/README.md
+		protectedNames: protectedNamesFromEnvs(testenvs.IcebergAwsGlueCatalogIntegration, testenvs.IcebergRestCatalogIntegration),
 		show: func(ctx context.Context) ([]sdk.CatalogIntegration, error) {
 			return client.CatalogIntegrations.Show(ctx, sdk.NewShowCatalogIntegrationRequest())
 		},
@@ -667,8 +684,8 @@ func nukeApplicationPackages(client *sdk.Client, suffix string) func() error {
 func nukeExternalVolumes(client *sdk.Client, suffix string) func() error {
 	return nukeAccountObjects("", suffix, accountObjectSweeperConfig[sdk.ExternalVolume]{
 		objectTypeName: "external volume",
-		// no external volumes are protected for now
-		protectedNames: []string{},
+		// the Iceberg external volume is a long-lived fixture; see pkg/sdk/testint/testdata/iceberg_tables/README.md
+		protectedNames: protectedNamesFromEnvs(testenvs.IcebergExternalVolume),
 		show: func(ctx context.Context) ([]sdk.ExternalVolume, error) {
 			return client.ExternalVolumes.Show(ctx, sdk.NewShowExternalVolumeRequest())
 		},

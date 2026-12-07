@@ -39,3 +39,29 @@ write_deltalake('/tmp/sample_delta_table', df)
   table = catalog.create_table("ns.iceberg_test_table", schema=schema)
   print(table.metadata_location)
 ```
+
+## External catalog fixtures (AWS Glue and Iceberg REST)
+
+The tests that create Iceberg tables from an AWS Glue catalog or an Iceberg REST catalog (`TestInt_IcebergTables_WithAdditionalDependencies`, `TestAcc_IcebergTableFromAwsGlue_*`, `TestAcc_IcebergTableFromRest_*`) cannot create their dependencies dynamically.
+Snowflake generates the IAM user and external ID for each catalog integration and external volume, and the trust policy of the IAM role must be updated with them.
+That is why these objects are created once, outside the test workflow, and reused by name. The tests only read the shared catalog table and create their own tables under random names, so parallel runs are safe.
+
+Each test is skipped when the variables below are not set (`testenvs.GetOrSkipTest`).
+
+| Environment variable | Meaning |
+|---|---|
+| `TEST_SF_TF_ICEBERG_EXTERNAL_VOLUME` | Name of the external volume that points at the S3 location used by the catalog table. |
+| `TEST_SF_TF_ICEBERG_AWS_GLUE_CATALOG_INTEGRATION` | Name of a `CATALOG_SOURCE = GLUE` catalog integration for the Glue catalog. |
+| `TEST_SF_TF_ICEBERG_REST_CATALOG_INTEGRATION` | Name of a `CATALOG_SOURCE = ICEBERG_REST` catalog integration for the REST catalog (for example the AWS Glue Iceberg REST endpoint). |
+| `TEST_SF_TF_ICEBERG_CATALOG_TABLE_NAME` | Name of an existing Iceberg table in the catalog (`TEST`). |
+| `TEST_SF_TF_ICEBERG_CATALOG_NAMESPACE` | Namespace (Glue database) that contains the table (`glue_iceberg_schema`). |
+
+Set up, once per test account:
+
+1. In AWS, create an S3 bucket location, a Glue database (the namespace) with an Iceberg table (the catalog table), and an IAM role with access to both S3 and Glue.
+2. In Snowflake, create the external volume, the Glue catalog integration and the REST catalog integration with `ACCOUNTADMIN`.
+3. Run `DESCRIBE EXTERNAL VOLUME` and `DESCRIBE CATALOG INTEGRATION` and add the returned IAM user ARN and external ID to the trust policy of the IAM role.
+4. Verify the setup by creating an Iceberg table from the catalog table by hand, then drop it.
+5. Store the object names in the variables above (in CI they are repository secrets, see `.github/workflows/snowflake-test-job.yml`; locally put them in `test.env`).
+
+Do not name these objects with the test suffix, and set the env vars to the names exactly as stored in Snowflake (unquoted identifiers are stored upper-cased; the sweepers protect both the given and the upper-cased form). The sweepers drop external volumes and catalog integrations by suffix and age, so the fixture names are listed in `protectedNames` in `pkg/sdk/sweepers_test.go`.

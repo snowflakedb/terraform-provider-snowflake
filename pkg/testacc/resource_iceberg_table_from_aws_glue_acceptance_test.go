@@ -14,6 +14,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
@@ -25,18 +26,11 @@ import (
 )
 
 func TestAcc_IcebergTableFromAwsGlue_BasicUseCase(t *testing.T) {
-	// TODO(SNOW-3725859): Provide the external volume and catalog integration dynamically. Unskip and
-	// fold these tests into the main suite.
-	t.Skip("Iceberg AWS Glue tests require preconfigured external catalog integrations and are not run by default")
-	const (
-		glueCatalogName = "GLUE_CATALOG_INTEGRATION"
-		glueVolumeName  = "GLUE_EXTERNAL_VOLUME"
-		// Values that must match the manually preconfigured AWS Glue catalog contents.
-		glueCatalogTableName = "TEST"
-		glueCatalogNamespace = "glue_iceberg_schema"
-	)
-	externalVolumeId := sdk.NewAccountObjectIdentifier(glueVolumeName)
-	catalogId := sdk.NewAccountObjectIdentifier(glueCatalogName)
+	fixtures := helpers.GetIcebergExternalCatalogFixturesOrSkip(t)
+	glueCatalogTableName := fixtures.CatalogTableName
+	glueCatalogNamespace := fixtures.CatalogNamespace
+	externalVolumeId := fixtures.ExternalVolumeId
+	catalogId := fixtures.AwsGlueCatalogId
 
 	// Create a dedicated database with external_volume and catalog set at db level so the table
 	// can be created without specifying them explicitly (matching the "required fields only" test case).
@@ -196,18 +190,11 @@ func TestAcc_IcebergTableFromAwsGlue_BasicUseCase(t *testing.T) {
 }
 
 func TestAcc_IcebergTableFromAwsGlue_CompleteUseCase(t *testing.T) {
-	// TODO(SNOW-3725859): Provide the external volume and catalog integration dynamically. Unskip and
-	// fold these tests into the main suite.
-	t.Skip("Iceberg AWS Glue tests require preconfigured external catalog integrations and are not run by default")
-	const (
-		glueCatalogName = "GLUE_CATALOG_INTEGRATION"
-		glueVolumeName  = "GLUE_EXTERNAL_VOLUME"
-		// Values that must match the manually preconfigured AWS Glue catalog contents.
-		glueCatalogTableName = "TEST"
-		glueCatalogNamespace = "glue_iceberg_schema"
-	)
-	externalVolumeId := sdk.NewAccountObjectIdentifier(glueVolumeName)
-	catalogId := sdk.NewAccountObjectIdentifier(glueCatalogName)
+	fixtures := helpers.GetIcebergExternalCatalogFixturesOrSkip(t)
+	glueCatalogTableName := fixtures.CatalogTableName
+	glueCatalogNamespace := fixtures.CatalogNamespace
+	externalVolumeId := fixtures.ExternalVolumeId
+	catalogId := fixtures.AwsGlueCatalogId
 
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	comment := random.Comment()
@@ -261,7 +248,7 @@ func TestAcc_IcebergTableFromAwsGlue_CompleteUseCase(t *testing.T) {
 						HasReplaceInvalidCharacters(true),
 				),
 			},
-			// Import - complete
+			// Import - complete (catalog_namespace is ForceNew and not returned by SHOW/DESCRIBE as a set value)
 			{
 				Config:            accconfig.FromModels(t, modelComplete),
 				ResourceName:      modelComplete.ResourceReference(),
@@ -269,6 +256,7 @@ func TestAcc_IcebergTableFromAwsGlue_CompleteUseCase(t *testing.T) {
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
 					"auto_refresh",
+					"catalog_namespace",
 				},
 			},
 		},

@@ -14,6 +14,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
@@ -26,19 +27,12 @@ import (
 )
 
 func TestAcc_IcebergTableFromRest_BasicUseCase(t *testing.T) {
-	// TODO(SNOW-3725859): Provide the external volume and catalog integration dynamically. Unskip and
-	// fold these tests into the main suite.
-	// Also, add tests for detecting external volume and catalog changes.
-	t.Skip("Iceberg REST tests require preconfigured external catalog integrations and are not run by default")
-	const (
-		icebergRestCatalogName = "REST_CATALOG_INTEGRATION"
-		icebergRestVolumeName  = "GLUE_EXTERNAL_VOLUME"
-		// Values that must match the manually preconfigured REST catalog contents.
-		icebergRestCatalogTableName = "TEST"
-		icebergRestCatalogNamespace = "glue_iceberg_schema"
-	)
-	externalVolumeId := sdk.NewAccountObjectIdentifier(icebergRestVolumeName)
-	catalogId := sdk.NewAccountObjectIdentifier(icebergRestCatalogName)
+	// TODO(SNOW-4702803): add tests for detecting external volume and catalog changes.
+	fixtures := helpers.GetIcebergExternalCatalogFixturesOrSkip(t)
+	icebergRestCatalogTableName := fixtures.CatalogTableName
+	icebergRestCatalogNamespace := fixtures.CatalogNamespace
+	externalVolumeId := fixtures.ExternalVolumeId
+	catalogId := fixtures.RestCatalogId
 
 	// Create a dedicated database with external_volume and catalog set at db level so the table
 	// can be created without specifying them explicitly (matching the "required fields only" test case).
@@ -58,6 +52,8 @@ func TestAcc_IcebergTableFromRest_BasicUseCase(t *testing.T) {
 		icebergRestCatalogTableName,
 	)
 
+	// TODO(SNOW-4702803): target_file_size and iceberg_merge_on_read_behavior are not covered for REST tables. Snowflake ignores them on
+	// CREATE and writes ALTER ... SET through to the shared catalog table, which would change the other tests' tables.
 	// modelWithAllOptional only sets alterable fields so the transition from modelBasic is an update
 	// (not a force-new recreate). The force-new fields are covered by the complete use case.
 	modelWithAllOptional := model.IcebergTableFromRestWithDefaultMeta(
@@ -68,7 +64,6 @@ func TestAcc_IcebergTableFromRest_BasicUseCase(t *testing.T) {
 	).WithComment(comment).
 		WithReplaceInvalidCharacters(true).
 		WithAutoRefresh("true").
-		WithTargetFileSize(string(sdk.IcebergTableTargetFileSize64mb)).
 		WithEnableIcebergMergeOnRead(true)
 
 	ref := modelBasic.ResourceReference()
@@ -86,7 +81,7 @@ func TestAcc_IcebergTableFromRest_BasicUseCase(t *testing.T) {
 			HasAutoRefreshString(r.BooleanDefault).
 			HasTargetFileSizeString(string(sdk.IcebergTableTargetFileSizeAuto)).
 			HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyOptimized)).
-			HasIcebergMergeOnReadBehaviorString("auto").
+			HasIcebergMergeOnReadBehaviorString(string(sdk.IcebergTableIcebergMergeOnReadBehaviorAuto)).
 			HasEnableIcebergMergeOnRead(true).
 			HasCommentEmpty().
 			HasReplaceInvalidCharacters(false).
@@ -137,9 +132,9 @@ func TestAcc_IcebergTableFromRest_BasicUseCase(t *testing.T) {
 			HasComment(comment).
 			HasReplaceInvalidCharacters(true).
 			HasAutoRefreshString("true").
-			HasTargetFileSizeString(string(sdk.IcebergTableTargetFileSize64mb)).
+			HasTargetFileSizeString(string(sdk.IcebergTableTargetFileSizeAuto)).
 			HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyOptimized)).
-			HasIcebergMergeOnReadBehaviorString("auto").
+			HasIcebergMergeOnReadBehaviorString(string(sdk.IcebergTableIcebergMergeOnReadBehaviorAuto)).
 			HasEnableIcebergMergeOnRead(true).
 			HasFullyQualifiedNameString(id.FullyQualifiedName()),
 		resourceshowoutputassert.IcebergTableShowOutput(t, ref).
@@ -165,8 +160,8 @@ func TestAcc_IcebergTableFromRest_BasicUseCase(t *testing.T) {
 			HasCatalogLevel(sdk.ParameterTypeDatabase).
 			HasReplaceInvalidCharacters(true).
 			HasReplaceInvalidCharactersLevel(sdk.ParameterTypeTable).
-			HasTargetFileSize(sdk.IcebergTableTargetFileSize64mb).
-			HasTargetFileSizeLevel(sdk.ParameterTypeTable).
+			HasTargetFileSize(sdk.IcebergTableTargetFileSizeAuto).
+			HasTargetFileSizeLevel(sdk.ParameterTypeSnowflakeDefault).
 			HasStorageSerializationPolicy(sdk.StorageSerializationPolicyOptimized).
 			HasStorageSerializationPolicyLevel(sdk.ParameterTypeSnowflakeDefault).
 			HasEnableIcebergMergeOnRead(true).
@@ -258,18 +253,13 @@ func TestAcc_IcebergTableFromRest_BasicUseCase(t *testing.T) {
 }
 
 func TestAcc_IcebergTableFromRest_CompleteUseCase(t *testing.T) {
-	// TODO(SNOW-3725859): Provide the external volume and catalog integration dynamically. Unskip and
-	// fold these tests into the main suite.
-	t.Skip("Iceberg REST tests require preconfigured external catalog integrations and are not run by default")
-	const (
-		icebergRestCatalogName = "REST_CATALOG_INTEGRATION"
-		icebergRestVolumeName  = "GLUE_EXTERNAL_VOLUME"
-		// Values that must match the manually preconfigured REST catalog contents.
-		icebergRestCatalogTableName = "TEST"
-		icebergRestCatalogNamespace = "glue_iceberg_schema"
-	)
-	externalVolumeId := sdk.NewAccountObjectIdentifier(icebergRestVolumeName)
-	catalogId := sdk.NewAccountObjectIdentifier(icebergRestCatalogName)
+	// TODO(SNOW-4702803): target_file_size and iceberg_merge_on_read_behavior are not covered for REST tables. Snowflake ignores them on
+	// CREATE and writes ALTER ... SET through to the shared catalog table, which would change the other tests' tables.
+	fixtures := helpers.GetIcebergExternalCatalogFixturesOrSkip(t)
+	icebergRestCatalogTableName := fixtures.CatalogTableName
+	icebergRestCatalogNamespace := fixtures.CatalogNamespace
+	externalVolumeId := fixtures.ExternalVolumeId
+	catalogId := fixtures.RestCatalogId
 
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	comment := random.Comment()
@@ -284,9 +274,7 @@ func TestAcc_IcebergTableFromRest_CompleteUseCase(t *testing.T) {
 		WithCatalogNamespace(icebergRestCatalogNamespace).
 		WithPathLayout(string(sdk.IcebergTablePathLayoutHierarchical)).
 		WithAutoRefresh("true").
-		WithTargetFileSize(string(sdk.IcebergTableTargetFileSize128mb)).
 		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyOptimized)).
-		WithIcebergMergeOnReadBehavior(string(sdk.IcebergTableIcebergMergeOnReadBehaviorEnabled)).
 		WithEnableIcebergMergeOnRead(true).
 		WithReplaceInvalidCharacters(true).
 		WithComment(comment)
@@ -313,9 +301,9 @@ func TestAcc_IcebergTableFromRest_CompleteUseCase(t *testing.T) {
 						HasExternalVolumeString(externalVolumeId.FullyQualifiedName()).
 						HasCatalogString(catalogId.FullyQualifiedName()).
 						HasAutoRefreshString("true").
-						HasTargetFileSizeString(string(sdk.IcebergTableTargetFileSize128mb)).
+						HasTargetFileSizeString(string(sdk.IcebergTableTargetFileSizeAuto)).
 						HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyOptimized)).
-						HasIcebergMergeOnReadBehaviorString(string(sdk.IcebergTableIcebergMergeOnReadBehaviorEnabled)).
+						HasIcebergMergeOnReadBehaviorString(string(sdk.IcebergTableIcebergMergeOnReadBehaviorAuto)).
 						HasEnableIcebergMergeOnRead(true).
 						HasComment(comment).
 						HasReplaceInvalidCharacters(true).
@@ -343,14 +331,14 @@ func TestAcc_IcebergTableFromRest_CompleteUseCase(t *testing.T) {
 						HasCatalogLevel(sdk.ParameterTypeTable).
 						HasReplaceInvalidCharacters(true).
 						HasReplaceInvalidCharactersLevel(sdk.ParameterTypeTable).
-						HasTargetFileSize(sdk.IcebergTableTargetFileSize128mb).
-						HasTargetFileSizeLevel(sdk.ParameterTypeTable).
+						HasTargetFileSize(sdk.IcebergTableTargetFileSizeAuto).
+						HasTargetFileSizeLevel(sdk.ParameterTypeSnowflakeDefault).
 						HasStorageSerializationPolicy(sdk.StorageSerializationPolicyOptimized).
 						HasStorageSerializationPolicyLevel(sdk.ParameterTypeTable).
 						HasEnableIcebergMergeOnRead(true).
 						HasEnableIcebergMergeOnReadLevel(sdk.ParameterTypeTable).
-						HasIcebergMergeOnReadBehavior(string(sdk.IcebergTableIcebergMergeOnReadBehaviorEnabled)).
-						HasIcebergMergeOnReadBehaviorLevel(sdk.ParameterTypeTable),
+						HasIcebergMergeOnReadBehavior("auto").
+						HasIcebergMergeOnReadBehaviorLevel(sdk.ParameterTypeSnowflakeDefault),
 				),
 			},
 			// Import - complete (path_layout is not returned by SHOW/DESCRIBE)
@@ -370,18 +358,11 @@ func TestAcc_IcebergTableFromRest_CompleteUseCase(t *testing.T) {
 }
 
 func TestAcc_IcebergTableFromRest_Import(t *testing.T) {
-	// TODO(SNOW-3725859): Provide the external volume and catalog integration dynamically. Unskip and
-	// fold this test into the main suite.
-	t.Skip("Iceberg REST tests require preconfigured external catalog integrations and are not run by default")
-	const (
-		icebergRestCatalogName = "REST_CATALOG_INTEGRATION"
-		icebergRestVolumeName  = "GLUE_EXTERNAL_VOLUME"
-		// Values that must match the manually preconfigured REST catalog contents.
-		icebergRestCatalogTableName = "TEST"
-		icebergRestCatalogNamespace = "glue_iceberg_schema"
-	)
-	externalVolumeId := sdk.NewAccountObjectIdentifier(icebergRestVolumeName)
-	catalogId := sdk.NewAccountObjectIdentifier(icebergRestCatalogName)
+	fixtures := helpers.GetIcebergExternalCatalogFixturesOrSkip(t)
+	icebergRestCatalogTableName := fixtures.CatalogTableName
+	icebergRestCatalogNamespace := fixtures.CatalogNamespace
+	externalVolumeId := fixtures.ExternalVolumeId
+	catalogId := fixtures.RestCatalogId
 
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	comment := random.Comment()
