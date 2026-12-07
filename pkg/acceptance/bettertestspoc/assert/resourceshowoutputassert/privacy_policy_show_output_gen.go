@@ -31,6 +31,21 @@ func ImportedPrivacyPolicyShowOutput(t *testing.T, id string) *PrivacyPolicyShow
 	return &privacyPolicyAssert
 }
 
+func PrivacyPoliciesDatasourceShowOutput(t *testing.T, name string) *PrivacyPolicyShowOutputAssert {
+	t.Helper()
+
+	return PrivacyPoliciesDatasourceShowOutputOnIdx(t, name, 0)
+}
+
+func PrivacyPoliciesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *PrivacyPolicyShowOutputAssert {
+	t.Helper()
+
+	privacyPolicyAssert := PrivacyPolicyShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssert(name, "privacy_policies", idx),
+	}
+	return &privacyPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

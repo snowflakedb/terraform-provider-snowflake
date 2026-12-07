@@ -203,6 +203,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.Procedures().Schema,
 	},
 	{
+		name:   "PrivacyPolicies",
+		schema: datasources.PrivacyPolicies().Schema,
+	},
+	{
 		name:   "ProjectionPolicies",
 		schema: datasources.ProjectionPolicies().Schema,
 	},

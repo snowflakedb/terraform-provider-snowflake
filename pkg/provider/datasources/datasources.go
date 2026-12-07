@@ -55,6 +55,7 @@ const (
 	PasswordPolicies                 datasource = "snowflake_password_policies"
 	Pipes                            datasource = "snowflake_pipes"
 	PostgresMirrors                  datasource = "snowflake_postgres_mirrors"
+	PrivacyPolicies                  datasource = "snowflake_privacy_policies"
 	Procedures                       datasource = "snowflake_procedures"
 	DataMovementRules                datasource = "snowflake_data_movement_rules"
 	ProjectionPolicies               datasource = "snowflake_projection_policies"

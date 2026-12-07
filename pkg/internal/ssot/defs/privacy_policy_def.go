@@ -60,6 +60,10 @@ var PrivacyPolicy = ssot.Object{
 	IdType:           "SchemaObjectIdentifier",
 	SupportsRenameTo: true,
 	Generators: []ssot.GeneratorOption{
+		ssot.WithAllGenerators(
+			ssot.WithoutObjectParametersAssert(),
+			ssot.WithoutResourceParametersAssert(),
+		),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkCreate(),
@@ -78,12 +82,6 @@ var PrivacyPolicy = ssot.Object{
 				ssot.SdkDescribeDetailsFromIdentifier(),
 			),
 		),
-		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
-		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
-		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithConstructor(ssot.Generated()),
