@@ -792,6 +792,8 @@ func nukeUsers(client *sdk.Client, suffix string) func() error {
 			"JAN_CIESLAK",
 			"KAMIL_WASILEWSKI",
 			"MICHAL_ROGOWSKI",
+			"MIKOLAJ_LEJKOWSKI",
+			"MUSTAFA_CETINEL",
 			"PIOTR_CICHON",
 			"TEST_CI_SERVICE_USER",
 			"PENTESTING_USER_1",
