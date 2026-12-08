@@ -24,6 +24,7 @@ const (
 	DatabaseRole                     datasource = "snowflake_database_role"
 	DatabaseRoles                    datasource = "snowflake_database_roles"
 	Databases                        datasource = "snowflake_databases"
+	DbtProjects                      datasource = "snowflake_dbt_projects"
 	DcmProjects                      datasource = "snowflake_dcm_projects"
 	DynamicTables                    datasource = "snowflake_dynamic_tables"
 	ExternalAccessIntegrations       datasource = "snowflake_external_access_integrations"

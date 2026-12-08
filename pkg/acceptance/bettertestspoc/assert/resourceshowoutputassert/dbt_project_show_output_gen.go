@@ -31,6 +31,21 @@ func ImportedDbtProjectShowOutput(t *testing.T, id string) *DbtProjectShowOutput
 	return &dbtProjectAssert
 }
 
+func DbtProjectsDatasourceShowOutput(t *testing.T, name string) *DbtProjectShowOutputAssert {
+	t.Helper()
+
+	return DbtProjectsDatasourceShowOutputOnIdx(t, name, 0)
+}
+
+func DbtProjectsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *DbtProjectShowOutputAssert {
+	t.Helper()
+
+	dbtProjectAssert := DbtProjectShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssert(name, "dbt_projects", idx),
+	}
+	return &dbtProjectAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////
