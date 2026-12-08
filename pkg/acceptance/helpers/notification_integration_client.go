@@ -213,6 +213,32 @@ func (c *NotificationIntegrationClient) AlterWebhook(t *testing.T, request *sdk.
 	require.NoError(t, c.client().AlterWebhook(ctx, request))
 }
 
+func (c *NotificationIntegrationClient) CreateMinimalOutboundAwsSns(t *testing.T, topicArn string, roleArn string) (*sdk.NotificationIntegration, func()) {
+	t.Helper()
+	ctx := context.Background()
+
+	id := c.ids.RandomAccountObjectIdentifier()
+	request := sdk.NewCreateOutboundAwsSnsNotificationIntegrationRequest(id, true, topicArn, roleArn)
+
+	return c.createAndShow(t, id, c.client().CreateOutboundAwsSns(ctx, request))
+}
+
+func (c *NotificationIntegrationClient) AlterOutboundAwsSns(t *testing.T, request *sdk.AlterOutboundAwsSnsNotificationIntegrationRequest) {
+	t.Helper()
+	ctx := context.Background()
+
+	require.NoError(t, c.client().AlterOutboundAwsSns(ctx, request))
+}
+
+// ReplaceWithInboundGcpPubsub replaces the integration with an inbound GCP Pub/Sub one of the same name.
+func (c *NotificationIntegrationClient) ReplaceWithInboundGcpPubsub(t *testing.T, id sdk.AccountObjectIdentifier) {
+	t.Helper()
+	ctx := context.Background()
+
+	request := sdk.NewCreateInboundGcpPubsubNotificationIntegrationRequest(id, true, "projects/project-1234/subscriptions/sub2").WithOrReplace(true)
+	require.NoError(t, c.client().CreateInboundGcpPubsub(ctx, request))
+}
+
 func (c *NotificationIntegrationClient) DropFunc(t *testing.T, id sdk.AccountObjectIdentifier) func() {
 	t.Helper()
 	ctx := context.Background()

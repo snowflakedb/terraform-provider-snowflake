@@ -124,9 +124,9 @@ var resourceAttributeRules = []resourceAttributeRule{
 	},
 	{
 		Name:        RuleEnumValidates,
-		Description: "Enum attributes (including collection elems) validate through the SDK converter.",
+		Description: "Enum attributes (including collection elems) validate through the SDK converter. A fixed attribute is computed, so it has nothing to validate.",
 		When: func(in ssot.Attribute, ctx resourceAttributeRuleContext) bool {
-			return in.Type == ssot.AttrEnum && ctx.sdkEnumTo(in) != ""
+			return in.Type == ssot.AttrEnum && ctx.sdkEnumTo(in) != "" && !in.IsFixed()
 		},
 		Then: func(in ssot.Attribute, ctx resourceAttributeRuleContext, out *ResourceAttribute) {
 			out.ValidateDiagExpr = fmt.Sprintf("sdkValidation(%s)", ctx.sdkEnumTo(in))
@@ -151,9 +151,9 @@ var resourceAttributeRules = []resourceAttributeRule{
 	},
 	{
 		Name:        RuleEnumFieldNormalizes,
-		Description: "Top-level enum fields normalize values in diffs via SuppressIfAny(NormalizeAndCompare).",
+		Description: "Top-level enum fields normalize values in diffs via SuppressIfAny(NormalizeAndCompare). A fixed attribute is computed, so it is not normalized.",
 		When: func(in ssot.Attribute, ctx resourceAttributeRuleContext) bool {
-			return in.Type == ssot.AttrEnum && ctx.sdkEnumTo(in) != "" && !ctx.AsCollectionElem
+			return in.Type == ssot.AttrEnum && ctx.sdkEnumTo(in) != "" && !ctx.AsCollectionElem && !in.IsFixed()
 		},
 		Then: func(in ssot.Attribute, ctx resourceAttributeRuleContext, out *ResourceAttribute) {
 			out.DiffSuppressExpr = fmt.Sprintf("SuppressIfAny(NormalizeAndCompare(%s))", ctx.sdkEnumTo(in))

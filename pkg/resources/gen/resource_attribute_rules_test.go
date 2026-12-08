@@ -159,6 +159,21 @@ func Test_applyResourceAttributeRules_enumField(t *testing.T) {
 	require.Equal(t, `"Identifies the type of machine. " + enumValuesDescription(sdk.AllComputePoolInstanceFamilies) + " Not all instance families are supported."`, got.DescriptionExpr)
 }
 
+func Test_applyResourceAttributeRules_fixedEnumIsComputedWithoutValidationAndSuppression(t *testing.T) {
+	got := resolveResourceAttribute(ssot.Attribute{
+		Name:        "color",
+		Type:        ssot.AttrEnum,
+		FixedValue:  "RED",
+		Description: "Specifies the color.",
+		Enum:        ssot.NewEnum("FakeColor", "FakeColors", "RED", "BLUE"),
+	}, resourceAttributeRuleContext{})
+
+	require.True(t, got.Computed)
+	require.False(t, got.Optional)
+	require.Empty(t, got.ValidateDiagExpr)
+	require.Empty(t, got.DiffSuppressExpr)
+}
+
 // TODO [next PRs]: Production definitions should not be used in tests; replace them with fake objects or remove the test.
 func Test_applyResourceAttributeRules_listOfEnum(t *testing.T) {
 	got := resolveResourceAttribute(ssot.Attribute{
