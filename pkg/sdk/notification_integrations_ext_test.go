@@ -692,6 +692,10 @@ func TestParseNotificationIntegrationDescribed(t *testing.T) {
 		details, err = ParseNotificationIntegrationWebhookDescribed(notificationIntegrationProperties([2]string{"WEBHOOK_HEADERS", "{}"}))
 		require.NoError(t, err)
 		require.Empty(t, details.WebhookHeaders)
+
+		details, err = ParseNotificationIntegrationWebhookDescribed(notificationIntegrationProperties([2]string{"WEBHOOK_HEADERS", ""}))
+		require.NoError(t, err)
+		require.Empty(t, details.WebhookHeaders)
 	})
 
 	t.Run("webhook with a secret and a header value with a comma and an equals sign", func(t *testing.T) {

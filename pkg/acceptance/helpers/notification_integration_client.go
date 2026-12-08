@@ -206,6 +206,13 @@ func (c *NotificationIntegrationClient) AlterEmail(t *testing.T, request *sdk.Al
 	require.NoError(t, c.client().AlterEmail(ctx, request))
 }
 
+func (c *NotificationIntegrationClient) AlterWebhook(t *testing.T, request *sdk.AlterWebhookNotificationIntegrationRequest) {
+	t.Helper()
+	ctx := context.Background()
+
+	require.NoError(t, c.client().AlterWebhook(ctx, request))
+}
+
 func (c *NotificationIntegrationClient) DropFunc(t *testing.T, id sdk.AccountObjectIdentifier) func() {
 	t.Helper()
 	ctx := context.Background()
