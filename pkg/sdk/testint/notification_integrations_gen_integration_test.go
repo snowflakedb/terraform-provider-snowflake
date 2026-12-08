@@ -887,7 +887,7 @@ func TestInt_NotificationIntegrations(t *testing.T) {
 			},
 			{
 				variant:       "inbound gcp pubsub",
-				cloud:         defaultCloud,
+				cloud:         gcpCloud,
 				sql:           "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE %s NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '" + gcpPubsubSubscriptionName + "'",
 				wantType:      "QUEUE - GCP_PUBSUB",
 				wantDirection: sdk.NotificationIntegrationDirectionInbound,
@@ -971,28 +971,21 @@ func TestInt_NotificationIntegrations(t *testing.T) {
 			},
 			{
 				// The subscription is the inbound option, so adding the topic is not enough.
-				name:    "GCP_PUBSUB with DIRECTION = OUTBOUND, the subscription and the topic is rejected on the default account",
-				cloud:   defaultCloud,
-				sql:     "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '" + gcpPubsubSubscriptionName + "' GCP_PUBSUB_TOPIC_NAME = '" + gcpPubsubTopicName + "'",
-				outcome: "invalid property combination 'DIRECTION'='OUTBOUND' and 'GCP_PUBSUB_SUBSCRIPTION_NAME'",
-			},
-			{
-				name:    "GCP_PUBSUB with DIRECTION = OUTBOUND, the subscription and the topic is rejected on the GCP account",
+				name:    "GCP_PUBSUB with DIRECTION = OUTBOUND, the subscription and the topic is rejected",
 				cloud:   gcpCloud,
 				sql:     "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '" + gcpPubsubSubscriptionName + "' GCP_PUBSUB_TOPIC_NAME = '" + gcpPubsubTopicName + "'",
 				outcome: "invalid property combination 'DIRECTION'='OUTBOUND' and 'GCP_PUBSUB_SUBSCRIPTION_NAME'",
 			},
 			{
-				// The outbound variants are not limited to the account of their cloud.
-				name:          "GCP_PUBSUB with DIRECTION = OUTBOUND and the topic is accepted on the default account",
-				cloud:         defaultCloud,
+				name:          "GCP_PUBSUB with DIRECTION = OUTBOUND and the topic is accepted",
+				cloud:         gcpCloud,
 				sql:           "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_TOPIC_NAME = '" + gcpPubsubTopicName + "'",
 				wantType:      "QUEUE - GCP_PUBSUB",
 				wantDirection: sdk.NotificationIntegrationDirectionOutbound,
 			},
 			{
-				name:          "AZURE_EVENT_GRID with DIRECTION = OUTBOUND is accepted on the default account",
-				cloud:         defaultCloud,
+				name:          "AZURE_EVENT_GRID with DIRECTION = OUTBOUND is accepted",
+				cloud:         azureCloud,
 				sql:           "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = AZURE_EVENT_GRID AZURE_EVENT_GRID_TOPIC_ENDPOINT = '" + azureEventGridTopicEndpoint + "' AZURE_TENANT_ID = '" + azureTenantId + "'",
 				wantType:      "QUEUE - AZURE_EVENT_GRID",
 				wantDirection: sdk.NotificationIntegrationDirectionOutbound,

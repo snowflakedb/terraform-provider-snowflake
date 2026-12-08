@@ -102,7 +102,7 @@ type integrationTestContext struct {
 
 	// azureClient is an account in a different region than the default and secondary ones (e.g. for connection failover).
 	azureClient *sdk.Client
-	// gcpClient is an account hosted on Google Cloud, for the objects that exist only there. It is nil when the profile is not configured.
+	// gcpClient is an account hosted on Google Cloud, for the objects that exist only there.
 	gcpClient *sdk.Client
 
 	secondaryDatabase         *sdk.Database
@@ -242,25 +242,25 @@ func (itc *integrationTestContext) initialize() error {
 			return err
 		}
 
-		if gcpConfig, err := sdk.ProfileConfig(testprofiles.Gcp); err != nil {
-			log.Printf("[WARN] profile %s is not configured, tests that need the Google Cloud account will be skipped: %v", testprofiles.Gcp, err)
-		} else {
-			gcpClient, err := sdk.NewClient(gcpConfig)
-			if err != nil {
-				return err
-			}
-			itc.gcpClient = gcpClient
-			itc.gcpTestClient = helpers.NewTestClient(
-				gcpClient,
-				TestDatabaseName,
-				TestSchemaName,
-				TestWarehouseName,
-				integrationtests.ObjectsSuffix,
-				testenvs.GetSnowflakeEnvironmentWithProdDefault(),
-			)
-			if err := logCurrentSnowflakeVersion(itc.ctx, itc.gcpTestClient, testprofiles.Gcp); err != nil {
-				return err
-			}
+		gcpConfig, err := sdk.ProfileConfig(testprofiles.Gcp)
+		if err != nil {
+			return err
+		}
+		gcpClient, err := sdk.NewClient(gcpConfig)
+		if err != nil {
+			return err
+		}
+		itc.gcpClient = gcpClient
+		itc.gcpTestClient = helpers.NewTestClient(
+			gcpClient,
+			TestDatabaseName,
+			TestSchemaName,
+			TestWarehouseName,
+			integrationtests.ObjectsSuffix,
+			testenvs.GetSnowflakeEnvironmentWithProdDefault(),
+		)
+		if err := logCurrentSnowflakeVersion(itc.ctx, itc.gcpTestClient, testprofiles.Gcp); err != nil {
+			return err
 		}
 
 		secondaryDb, secondaryDbCleanup, err := secondaryTestClientHelper().CreateTestDatabase(itc.ctx, false)
@@ -367,12 +367,8 @@ func testAzureClient(t *testing.T) *sdk.Client {
 	return itc.azureClient
 }
 
-// testGcpClient skips the test when the Google Cloud account profile is not configured.
 func testGcpClient(t *testing.T) *sdk.Client {
 	t.Helper()
-	if itc.gcpClient == nil {
-		t.Skipf("profile %s is not configured", testprofiles.Gcp)
-	}
 	return itc.gcpClient
 }
 
