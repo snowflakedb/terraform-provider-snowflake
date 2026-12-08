@@ -7,7 +7,9 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -42,9 +44,9 @@ var dbtProjectsSchema = collections.MergeMaps(
 
 func DbtProjects() *schema.Resource {
 	return &schema.Resource{
-		ReadContext: TrackingReadWrapper(datasources.DbtProjects, ReadDbtProjects),
+		ReadContext: PreviewFeatureReadWrapper(string(previewfeatures.DbtProjectsDatasource), TrackingReadWrapper(datasources.DbtProjects, ReadDbtProjects)),
 		Schema:      dbtProjectsSchema,
-		Description: "Data source used to get details of filtered dbt projects. Filtering is aligned with the current possibilities for [SHOW DBT PROJECTS](https://docs.snowflake.com/en/sql-reference/sql/show-dbt-projects) query. The results of SHOW and DESCRIBE are encapsulated in one output collection `dbt_projects`.",
+		Description: docs.WithPreviewFeatureMark() + "Data source used to get details of filtered dbt projects. Filtering is aligned with the current possibilities for [SHOW DBT PROJECTS](https://docs.snowflake.com/en/sql-reference/sql/show-dbt-projects) query. The results of SHOW and DESCRIBE are encapsulated in one output collection `dbt_projects`.",
 	}
 }
 

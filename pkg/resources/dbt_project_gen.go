@@ -9,7 +9,9 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -21,12 +23,12 @@ import (
 func DbtProject() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      dbtProjectSchema,
-		Description: "Resource used to manage dbt projects. For more information, check [dbt project documentation](https://docs.snowflake.com/en/sql-reference/sql/create-dbt-project).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage dbt projects. For more information, check [dbt project documentation](https://docs.snowflake.com/en/sql-reference/sql/create-dbt-project). A change of `from` deploys the project from the new location with `ALTER DBT PROJECT ... DEPLOY FROM`, and a deployment made outside Terraform is not detected. Snowflake compiles the project on create unless `auto_compile` is `false`, and the create fails when the compile fails.",
 
-		CreateContext: TrackingCreateWrapper(resources.DbtProject, CreateDbtProject),
-		ReadContext:   TrackingReadWrapper(resources.DbtProject, ReadDbtProjectFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.DbtProject, UpdateDbtProject),
-		DeleteContext: TrackingDeleteWrapper(resources.DbtProject, DeleteDbtProject),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.DbtProjectResource), TrackingCreateWrapper(resources.DbtProject, CreateDbtProject)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.DbtProjectResource), TrackingReadWrapper(resources.DbtProject, ReadDbtProjectFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.DbtProjectResource), TrackingUpdateWrapper(resources.DbtProject, UpdateDbtProject)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.DbtProjectResource), TrackingDeleteWrapper(resources.DbtProject, DeleteDbtProject)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.DbtProject, ImportDbtProject)},
 
 		CustomizeDiff: dbtProjectCustomizeDiff,

@@ -41,6 +41,19 @@ These features will be marked as stable in future releases. Breaking changes are
 
 No changes are required for existing configurations unless you want to adopt these preview features with Terraform.
 
+### *(new feature)* DBT project resource and data source
+
+We have added a new preview resource, [`snowflake_dbt_project`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/dbt_project), for managing [dbt projects](https://docs.snowflake.com/en/sql-reference/sql/create-dbt-project). `from`, the location of the dbt project files, is required. A change of `from` deploys the project in place with `ALTER DBT PROJECT ... DEPLOY FROM`. The provider does not read `from` back from Snowflake, so a deployment made outside Terraform is not detected. Snowflake compiles the project on create unless `auto_compile` is `false`, and the create fails when the compile fails. A dbt project is renamed in place. The resource supports the [`IMPORT_PERMISSIVE_MODE` experiment](#new-feature-opt-in-experiment-permissive-import-mode); the import writes `from` from the source location that Snowflake reports. Snowflake has no object-level parameters for dbt projects.
+
+We have also added a new preview data source, [`snowflake_dbt_projects`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/dbt_projects), for listing dbt projects. It supports `like`, `starts_with`, `limit` (`rows` and `from`), and `in` (`account`, `database`, or `schema`). `with_describe` is on by default and runs DESCRIBE for each project returned by SHOW.
+
+These features will be marked as stable in future releases. Breaking changes are expected, even without bumping the major version. To use them, add the corresponding value to the `preview_features_enabled` field in the provider configuration:
+
+- `snowflake_dbt_project_resource` for `snowflake_dbt_project`;
+- `snowflake_dbt_projects_datasource` for `snowflake_dbt_projects`.
+
+No changes are required for existing configurations unless you want to adopt these preview features with Terraform.
+
 ### *(new feature)* DCM project resource and data source
 
 We have added a new preview resource, [`snowflake_dcm_project`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/dcm_project), for managing [DCM projects](https://docs.snowflake.com/en/sql-reference/sql/create-dcm-project). It supports `comment` and `log_level`, which is a Snowflake parameter, so the `parameters` output shows its value and level. A DCM project is renamed in place. The resource manages the project object only: it does not deploy anything, and dropping a project does not drop the objects that were deployed with it.

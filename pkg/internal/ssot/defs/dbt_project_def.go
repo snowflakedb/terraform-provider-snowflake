@@ -233,15 +233,13 @@ var DbtProject = ssot.Object{
 	NamePlural:       "DbtProjects",
 	DescribeFailRead: true,
 	IdType:           "SchemaObjectIdentifier",
+	PreviewFeature:   true,
 	SupportsRenameTo: true,
+	ResourceDescription: "Resource used to manage dbt projects. For more information, check [dbt project documentation](https://docs.snowflake.com/en/sql-reference/sql/create-dbt-project). " +
+		"A change of `from` deploys the project from the new location with `ALTER DBT PROJECT ... DEPLOY FROM`, and a deployment made outside Terraform is not detected. " +
+		"Snowflake compiles the project on create unless `auto_compile` is `false`, and the create fails when the compile fails.",
 	Generators: []ssot.GeneratorOption{
-		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
-		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
-		ssot.WithDataSource(),
-		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
+		ssot.WithAllGenerators(),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkCreate(),

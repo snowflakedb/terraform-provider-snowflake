@@ -57,6 +57,8 @@ const (
 	DataMovementRulesDatasource                    feature = "snowflake_data_movement_rules_datasource"
 	DatabaseDatasource                             feature = "snowflake_database_datasource"
 	DatabaseRoleDatasource                         feature = "snowflake_database_role_datasource"
+	DbtProjectResource                             feature = "snowflake_dbt_project_resource"
+	DbtProjectsDatasource                          feature = "snowflake_dbt_projects_datasource"
 	DcmProjectResource                             feature = "snowflake_dcm_project_resource"
 	DcmProjectsDatasource                          feature = "snowflake_dcm_projects_datasource"
 	DynamicTableResource                           feature = "snowflake_dynamic_table_resource"
@@ -216,6 +218,8 @@ var allPreviewFeatures = []feature{
 	DataMovementRulesDatasource,
 	DatabaseDatasource,
 	DatabaseRoleDatasource,
+	DbtProjectResource,
+	DbtProjectsDatasource,
 	DcmProjectResource,
 	DcmProjectsDatasource,
 	DynamicTableResource,
