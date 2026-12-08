@@ -319,12 +319,13 @@ func (itc *integrationTestContext) initialize() error {
 	}
 
 	// Openflow builds on a deployment and a runtime provisioned out of band, so these assert the account is
-	// set up rather than creating anything. No Openflow test uses the secondary account.
+	// set up rather than creating anything. The one exception is the runtime, which is resumed when it is
+	// suspended. No Openflow test uses the secondary account.
 	if os.Getenv(string(testenvs.TestOpenflow)) != "" {
 		err = errors.Join(
 			testClientHelper().EnsureOpenflowPostgresCdcDefinitionExists(itc.ctx),
 			testClientHelper().EnsureOpenflowDeploymentIsProvisioned(itc.ctx),
-			testClientHelper().EnsureOpenflowRuntimeIsProvisioned(itc.ctx),
+			testClientHelper().EnsureOpenflowRuntimeIsActive(itc.ctx),
 		)
 		if err != nil {
 			return err

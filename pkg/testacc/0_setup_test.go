@@ -177,6 +177,13 @@ func (atc *acceptanceTestContext) initialize() error {
 		}
 	}
 
+	// The Openflow connector tests need the pre-provisioned runtime to be ACTIVE, which only the Openflow pipeline guarantees.
+	if os.Getenv(string(testenvs.TestOpenflow)) != "" {
+		if err := testClient().EnsureOpenflowRuntimeIsActive(ctx); err != nil {
+			return err
+		}
+	}
+
 	if err := setUpProvider(); err != nil {
 		return fmt.Errorf("cannot set up the provider for the acceptance tests, err: %w", err)
 	}

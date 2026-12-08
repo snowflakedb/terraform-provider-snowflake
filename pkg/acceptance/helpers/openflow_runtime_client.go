@@ -43,7 +43,7 @@ func (c *OpenflowRuntimeClient) client() sdk.OpenflowRuntimes {
 // ActiveRuntime returns the runtime named by TEST_SF_TF_OPENFLOW_RUNTIME, for the subtests that only need a
 // runtime to exist. Creating one takes four to five minutes, so it is reused and never dropped, like the
 // deployment it lives in. Its properties are a suite prerequisite, checked once by
-// TestClient.EnsureOpenflowRuntimeIsProvisioned rather than here.
+// TestClient.EnsureOpenflowRuntimeIsActive rather than here.
 func (c *OpenflowRuntimeClient) ActiveRuntime(t *testing.T) sdk.SchemaObjectIdentifier {
 	t.Helper()
 

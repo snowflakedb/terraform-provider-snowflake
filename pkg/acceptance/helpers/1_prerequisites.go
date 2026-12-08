@@ -2,13 +2,17 @@ package helpers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"os"
+	"slices"
 	"testing"
+	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/util"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -135,21 +139,56 @@ func (c *TestClient) EnsureOpenflowDeploymentIsProvisioned(ctx context.Context) 
 	return nil
 }
 
-// EnsureOpenflowRuntimeIsProvisioned checks the runtime named by TEST_SF_TF_OPENFLOW_RUNTIME exists. See
-// testenvs.OpenflowRuntime for the statements that provision it.
-func (c *TestClient) EnsureOpenflowRuntimeIsProvisioned(ctx context.Context) error {
+// EnsureOpenflowRuntimeIsActive checks the runtime named by TEST_SF_TF_OPENFLOW_RUNTIME exists and leaves it
+// ACTIVE, resuming it if it is SUSPENDED. See testenvs.OpenflowRuntime for the statements that provision it.
+//
+// Snowflake only creates connectors in an ACTIVE runtime, and the shared runtime has been found suspended
+// between runs without anything in the suite suspending it. The integration and acceptance suites run as
+// separate processes against the same runtime, so a failed RESUME is not fatal: the runtime is polled until
+// it is ACTIVE or the timeout runs out, which covers the other process having resumed it first.
+func (c *TestClient) EnsureOpenflowRuntimeIsActive(ctx context.Context) error {
 	raw := os.Getenv(string(testenvs.OpenflowRuntime))
-	log.Printf("[DEBUG] Making sure the Openflow runtime named by %s is provisioned", testenvs.OpenflowRuntime)
+	log.Printf("[DEBUG] Making sure the Openflow runtime named by %s is active", testenvs.OpenflowRuntime)
 	if raw == "" {
-		return fmt.Errorf("%s must name an ACTIVE Openflow runtime by fully qualified name; see the comment on testenvs.OpenflowRuntime", testenvs.OpenflowRuntime)
+		return fmt.Errorf("%s must name an Openflow runtime by fully qualified name; see the comment on testenvs.OpenflowRuntime", testenvs.OpenflowRuntime)
 	}
 
 	id, err := sdk.ParseSchemaObjectIdentifier(raw)
 	if err != nil {
 		return fmt.Errorf("%s must be a fully qualified name of the form <database>.<schema>.<runtime>, got %q: %w", testenvs.OpenflowRuntime, raw, err)
 	}
-	if _, err := c.context.client.OpenflowRuntimes.ShowByID(ctx, id); err != nil {
-		return fmt.Errorf("checking Openflow runtime %s resulted in error: %w", raw, err)
+
+	const pollInterval = 10 * time.Second
+	var (
+		resumeAttempted bool
+		resumeErr       error
+		lastStatus      sdk.OpenflowRuntimeStatus
+	)
+	err = util.Retry(int(OpenflowRuntimeActiveTimeout/pollInterval), pollInterval, func() (error, bool) {
+		runtime, err := c.context.client.OpenflowRuntimes.ShowByID(ctx, id)
+		if err != nil {
+			return fmt.Errorf("checking Openflow runtime %s resulted in error: %w", raw, err), true
+		}
+		lastStatus = runtime.Status
+
+		switch {
+		case runtime.Status == sdk.OpenflowRuntimeStatusActive:
+			return nil, true
+		case runtime.Status == sdk.OpenflowRuntimeStatusSuspended:
+			if !resumeAttempted {
+				resumeAttempted = true
+				log.Printf("[INFO] The Openflow runtime named by %s is SUSPENDED, resuming it", testenvs.OpenflowRuntime)
+				resumeErr = c.context.client.OpenflowRuntimes.Alter(ctx, sdk.NewAlterOpenflowRuntimeRequest(id).WithResume(true))
+			}
+			return nil, false
+		case slices.Contains(sdk.OpenflowRuntimeTransientStatuses, runtime.Status):
+			return nil, false
+		default:
+			return fmt.Errorf("openflow runtime %s has status %s, expected %s or %s", raw, runtime.Status, sdk.OpenflowRuntimeStatusActive, sdk.OpenflowRuntimeStatusSuspended), true
+		}
+	})
+	if err != nil {
+		return fmt.Errorf("making Openflow runtime %s active (last status %s): %w", raw, lastStatus, errors.Join(err, resumeErr))
 	}
 	return nil
 }
