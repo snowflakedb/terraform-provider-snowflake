@@ -26,6 +26,8 @@ import (
 )
 
 func TestAcc_IcebergTableFromAwsGlue_BasicUseCase(t *testing.T) {
+	// TODO(SNOW-3725859): The long-lived fixtures were dropped by the stale objects sweep. Recreate them (see README), then unskip.
+	t.Skip("Iceberg AWS Glue tests require preconfigured external catalog integrations and are skipped until the fixtures are recreated")
 	fixtures := helpers.GetIcebergExternalCatalogFixturesOrSkip(t)
 	glueCatalogTableName := fixtures.CatalogTableName
 	glueCatalogNamespace := fixtures.CatalogNamespace
@@ -190,6 +192,8 @@ func TestAcc_IcebergTableFromAwsGlue_BasicUseCase(t *testing.T) {
 }
 
 func TestAcc_IcebergTableFromAwsGlue_CompleteUseCase(t *testing.T) {
+	// TODO(SNOW-3725859): The long-lived fixtures were dropped by the stale objects sweep. Recreate them (see README), then unskip.
+	t.Skip("Iceberg AWS Glue tests require preconfigured external catalog integrations and are skipped until the fixtures are recreated")
 	fixtures := helpers.GetIcebergExternalCatalogFixturesOrSkip(t)
 	glueCatalogTableName := fixtures.CatalogTableName
 	glueCatalogNamespace := fixtures.CatalogNamespace

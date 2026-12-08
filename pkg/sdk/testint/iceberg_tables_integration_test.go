@@ -1958,6 +1958,9 @@ func TestInt_IcebergTables(t *testing.T) {
 // preconfigured dependencies that cannot be created dynamically; see
 // pkg/sdk/testint/testdata/iceberg_tables/README.md. The test is skipped when they are not configured.
 func TestInt_IcebergTables_WithAdditionalDependencies(t *testing.T) {
+	// TODO(SNOW-3725859): The long-lived fixtures were dropped by the stale objects sweep. Recreate them (see README), then unskip.
+	t.Skip("Iceberg REST and AWS Glue tests require preconfigured external catalog integrations and are skipped until the fixtures are recreated")
+
 	client := testClient(t)
 	ctx := testContext(t)
 

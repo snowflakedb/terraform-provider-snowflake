@@ -27,6 +27,8 @@ import (
 )
 
 func TestAcc_IcebergTableFromRest_BasicUseCase(t *testing.T) {
+	// TODO(SNOW-3725859): The long-lived fixtures were dropped by the stale objects sweep. Recreate them (see README), then unskip.
+	t.Skip("Iceberg REST tests require preconfigured external catalog integrations and are skipped until the fixtures are recreated")
 	// TODO(SNOW-4702803): add tests for detecting external volume and catalog changes.
 	fixtures := helpers.GetIcebergExternalCatalogFixturesOrSkip(t)
 	icebergRestCatalogTableName := fixtures.CatalogTableName
@@ -253,6 +255,8 @@ func TestAcc_IcebergTableFromRest_BasicUseCase(t *testing.T) {
 }
 
 func TestAcc_IcebergTableFromRest_CompleteUseCase(t *testing.T) {
+	// TODO(SNOW-3725859): The long-lived fixtures were dropped by the stale objects sweep. Recreate them (see README), then unskip.
+	t.Skip("Iceberg REST tests require preconfigured external catalog integrations and are skipped until the fixtures are recreated")
 	// TODO(SNOW-4702803): target_file_size and iceberg_merge_on_read_behavior are not covered for REST tables. Snowflake ignores them on
 	// CREATE and writes ALTER ... SET through to the shared catalog table, which would change the other tests' tables.
 	fixtures := helpers.GetIcebergExternalCatalogFixturesOrSkip(t)
@@ -358,6 +362,8 @@ func TestAcc_IcebergTableFromRest_CompleteUseCase(t *testing.T) {
 }
 
 func TestAcc_IcebergTableFromRest_Import(t *testing.T) {
+	// TODO(SNOW-3725859): The long-lived fixtures were dropped by the stale objects sweep. Recreate them (see README), then unskip.
+	t.Skip("Iceberg REST tests require preconfigured external catalog integrations and are skipped until the fixtures are recreated")
 	fixtures := helpers.GetIcebergExternalCatalogFixturesOrSkip(t)
 	icebergRestCatalogTableName := fixtures.CatalogTableName
 	icebergRestCatalogNamespace := fixtures.CatalogNamespace
