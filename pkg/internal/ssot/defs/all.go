@@ -47,6 +47,7 @@ func All() []ssot.Object {
 		DatabaseRole,
 		OrganizationListing,
 		DcmProject,
+		DbtProject,
 	}
 	for _, obj := range objs {
 		ssot.ValidateObject(obj)

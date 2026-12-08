@@ -1,0 +1,339 @@
+package defs
+
+import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
+
+// DbtProjectAttrs holds reusable dbt project fields.
+//
+// Inconsistencies with the docs:
+//   - The parameters page lists no object-level parameter for a dbt project, and SHOW PARAMETERS has no IN DBT PROJECT.
+//     The definition has no parameters.
+//   - ALTER ... ADD VERSION and SET or UNSET DEFAULT_VERSION are removed by BCR 2026_06 and are left out.
+//   - SHOW VERSIONS IN DBT PROJECT lists only the live version and is left out.
+var DbtProjectAttrs = struct {
+	From                      ssot.Attribute
+	DbtVersion                ssot.Attribute
+	DefaultTarget             ssot.Attribute
+	DefaultEnvironment        ssot.Attribute
+	ExternalAccessIntegration ssot.Attribute
+	AutoCompile               ssot.Attribute
+	DefaultWriteback          ssot.Attribute
+	Comment                   ssot.Attribute
+	CreatedOn                 ssot.Attribute
+	UpdatedOn                 ssot.Attribute
+	Name                      ssot.Attribute
+	DatabaseName              ssot.Attribute
+	SchemaName                ssot.Attribute
+	Owner                     ssot.Attribute
+	DbtSnowflakeVersion       ssot.Attribute
+	LastDeployedFrom          ssot.Attribute
+	DefaultVersion            ssot.Attribute
+	DefaultVersionName        ssot.Attribute
+	DefaultVersionAlias       ssot.Attribute
+	DefaultVersionLocationUri ssot.Attribute
+	DefaultVersionSourceUri   ssot.Attribute
+}{
+	From: ssot.Attribute{
+		Name:        "from",
+		Type:        ssot.AttrString,
+		Required:    true,
+		Description: "Specifies the source location of the dbt project: an internal stage, a workspace, a Git repository, or an existing dbt project. It is used only on create.",
+		CreateSql:   ssot.StringParameter(ssot.NoEquals(), ssot.Required()),
+	},
+	DbtVersion: ssot.Attribute{
+		Name:        "dbt_version",
+		Type:        ssot.AttrString,
+		Description: "Specifies the dbt version of the dbt project object. When it is not set, Snowflake uses the DEFAULT_DBT_VERSION account parameter.",
+	},
+	DefaultTarget: ssot.Attribute{
+		Name:           "default_target",
+		Type:           ssot.AttrString,
+		OptionalInShow: true,
+		OptionalInDb:   true,
+		Description:    "Specifies the default target (profile) used for compilation and execution, such as `prod` or `dev`.",
+	},
+	DefaultEnvironment: ssot.Attribute{
+		Name:           "default_environment",
+		Type:           ssot.AttrString,
+		OptionalInShow: true,
+		OptionalInDb:   true,
+		Description:    "Specifies the default environment from the `env.yml` file of the dbt project.",
+	},
+	ExternalAccessIntegration: ssot.Attribute{
+		Name:         "external_access_integrations",
+		Type:         ssot.AttrSet,
+		Description:  "Specifies the external access integrations the dbt project is allowed to use to pull remote dependencies from the dbt package hub or GitHub.",
+		Elem:         &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier"},
+		OptionalInDb: true,
+		CustomParser: "ParseDbtProjectExternalAccessIntegrations",
+		CreateSql:    ssot.ListParameter("AccountObjectIdentifier"),
+		SetSql:       ssot.ListParameter("AccountObjectIdentifier"),
+	},
+	AutoCompile: ssot.Attribute{
+		Name:         "auto_compile",
+		Type:         ssot.AttrBool,
+		StoredAsText: true,
+		Description:  "Specifies whether Snowflake compiles the dbt project after deployment.",
+	},
+	DefaultWriteback: ssot.Attribute{
+		Name:         "default_writeback",
+		Type:         ssot.AttrBool,
+		StoredAsText: true,
+		Description:  "Specifies whether executions write the generated target and log files back to the live version by default.",
+	},
+	Comment: ssot.Attribute{
+		Name:           "comment",
+		Type:           ssot.AttrString,
+		OptionalInShow: true,
+		OptionalInDb:   true,
+		Description:    "Specifies a comment for the dbt project.",
+	},
+	CreatedOn:           ssot.Attribute{Name: "created_on", Type: ssot.AttrTime, Readonly: true},
+	UpdatedOn:           ssot.Attribute{Name: "updated_on", Type: ssot.AttrTime, Readonly: true, OptionalInDb: true},
+	Name:                ssot.Attribute{Name: "name", Type: ssot.AttrString, Readonly: true},
+	DatabaseName:        ssot.Attribute{Name: "database_name", Type: ssot.AttrString, Readonly: true},
+	SchemaName:          ssot.Attribute{Name: "schema_name", Type: ssot.AttrString, Readonly: true},
+	Owner:               ssot.Attribute{Name: "owner", Type: ssot.AttrString, Readonly: true},
+	DbtSnowflakeVersion: ssot.Attribute{Name: "dbt_snowflake_version", Type: ssot.AttrString, Readonly: true},
+	LastDeployedFrom: ssot.Attribute{
+		Name:           "last_deployed_from",
+		Type:           ssot.AttrString,
+		Readonly:       true,
+		OptionalInShow: true,
+		OptionalInDb:   true,
+	},
+	DefaultVersion: ssot.Attribute{Name: "default_version", Type: ssot.AttrString, Readonly: true},
+	DefaultVersionName: ssot.Attribute{
+		Name:           "default_version_name",
+		Type:           ssot.AttrString,
+		Readonly:       true,
+		OptionalInShow: true,
+		OptionalInDb:   true,
+	},
+	DefaultVersionAlias: ssot.Attribute{
+		Name:           "default_version_alias",
+		Type:           ssot.AttrString,
+		Readonly:       true,
+		OptionalInShow: true,
+		OptionalInDb:   true,
+	},
+	DefaultVersionLocationUri: ssot.Attribute{Name: "default_version_location_uri", Type: ssot.AttrString, Readonly: true},
+	DefaultVersionSourceUri: ssot.Attribute{
+		Name:           "default_version_source_location_uri",
+		Type:           ssot.AttrString,
+		Readonly:       true,
+		OptionalInShow: true,
+		OptionalInDb:   true,
+	},
+}
+
+// dbtProjectExecuteAttrs are the clauses of EXECUTE DBT PROJECT. They are not resource attributes.
+var dbtProjectExecuteAttrs = struct {
+	Args        ssot.Attribute
+	Environment ssot.Attribute
+	EnvVars     ssot.Attribute
+	Imports     ssot.Attribute
+	Writeback   ssot.Attribute
+	Success     ssot.Attribute
+	Stdout      ssot.Attribute
+	Exception   ssot.Attribute
+}{
+	Args:        ssot.Attribute{Name: "args", Type: ssot.AttrString},
+	Environment: ssot.Attribute{Name: "environment", Type: ssot.AttrString},
+	EnvVars: ssot.Attribute{
+		Name:      "env_vars",
+		Type:      ssot.AttrSet,
+		CreateSql: ssot.ListOfObjects(ssot.Parentheses(), ssot.StructName("DbtProjectEnvVar")),
+		Elem: &ssot.Attribute{
+			Type:      ssot.AttrObject,
+			CreateSql: ssot.ObjectParameter(),
+			Children: []ssot.Attribute{
+				{Name: "key", Type: ssot.AttrString, Required: true, CreateSql: ssot.TextKeyword(ssot.SingleQuotes())},
+				{Name: "env_var_separator", SqlOnly: true, CreateSql: ssot.StaticSQL("equals", "=")},
+				{Name: "value", Type: ssot.AttrString, Required: true, CreateSql: ssot.TextKeyword(ssot.SingleQuotes())},
+			},
+		},
+	},
+	Imports: ssot.Attribute{
+		Name:      "imports",
+		Type:      ssot.AttrSet,
+		CreateSql: ssot.ListOfObjects(ssot.Parentheses(), ssot.StructName("DbtProjectImport")),
+		Elem: &ssot.Attribute{
+			Type:      ssot.AttrObject,
+			CreateSql: ssot.ObjectParameter(),
+			Children: []ssot.Attribute{
+				{Name: "source_location", Type: ssot.AttrString, Required: true, CreateSql: ssot.TextKeyword(ssot.SingleQuotes())},
+				{Name: "alias", Type: ssot.AttrString, CreateSql: ssot.StringParameter(ssot.Sql("AS"), ssot.NoEquals())},
+			},
+		},
+	},
+	Writeback: ssot.Attribute{Name: "writeback", Type: ssot.AttrBool},
+	Success:   ssot.Attribute{Name: "success", ShowName: "SUCCESS", Type: ssot.AttrBool, Readonly: true},
+	Stdout:    ssot.Attribute{Name: "stdout", ShowName: "STDOUT", Type: ssot.AttrString, Readonly: true},
+	Exception: ssot.Attribute{Name: "exception", ShowName: "EXCEPTION", Type: ssot.AttrString, Readonly: true, OptionalInDb: true, OptionalInShow: true},
+}
+
+func dbtProjectExecuteOperation() ssot.CustomOperationSpec {
+	return ssot.CustomOperationSpec{
+		Kind: "Execute",
+		Doc:  "https://docs.snowflake.com/en/sql-reference/sql/execute-dbt-project",
+		Clauses: []ssot.CustomOperationClause{
+			ssot.CustomStaticSQL("EXECUTE"),
+			ssot.CustomObjectWords(),
+			ssot.CustomName(),
+			ssot.CustomAttribute(&dbtProjectExecuteAttrs.Args),
+			ssot.CustomAttribute(&DbtProjectAttrs.DbtVersion),
+			ssot.CustomAttribute(&DbtProjectAttrs.ExternalAccessIntegration),
+			ssot.CustomAttribute(&dbtProjectExecuteAttrs.Environment),
+			ssot.CustomAttribute(&dbtProjectExecuteAttrs.EnvVars),
+			ssot.CustomAttribute(&dbtProjectExecuteAttrs.Imports),
+			ssot.CustomAttribute(&dbtProjectExecuteAttrs.Writeback),
+		},
+		Paired: &ssot.CustomPairedShow{
+			DbRow: "dbtProjectExecuteDBRow",
+			Plain: "DbtProjectExecution",
+			Columns: []*ssot.Attribute{
+				&dbtProjectExecuteAttrs.Success,
+				&dbtProjectExecuteAttrs.Stdout,
+				&dbtProjectExecuteAttrs.Exception,
+			},
+		},
+	}
+}
+
+func dbtProjectAlterDeployOperation() ssot.CustomOperationSpec {
+	return ssot.CustomOperationSpec{
+		Kind: "AlterDeploy",
+		Doc:  "https://docs.snowflake.com/en/sql-reference/sql/alter-dbt-project",
+		Clauses: []ssot.CustomOperationClause{
+			ssot.CustomStaticSQL("ALTER"),
+			ssot.CustomObjectWords(),
+			ssot.CustomName(),
+			ssot.CustomStaticSQL("DEPLOY"),
+			ssot.CustomAttribute(&DbtProjectAttrs.From),
+		},
+	}
+}
+
+var DbtProject = ssot.Object{
+	Name:             "DbtProject",
+	NamePlural:       "DbtProjects",
+	DescribeFailRead: true,
+	IdType:           "SchemaObjectIdentifier",
+	SupportsRenameTo: true,
+	Generators: []ssot.GeneratorOption{
+		ssot.WithSdk(
+			ssot.SdkDefineFromSsot(),
+			ssot.SdkCreate(),
+			ssot.SdkShow(
+				ssot.SdkShowOptionalLike(),
+				ssot.SdkShowOptionalIn(),
+				ssot.SdkShowOptionalStartsWith(),
+				ssot.SdkShowOptionalLimit(),
+				ssot.SdkShowByIDFiltering(ssot.SdkShowByIDLike, ssot.SdkShowByIDIn),
+			),
+			ssot.SdkDrop(),
+			ssot.SdkAlter(),
+			ssot.SdkCustomOperations(),
+			ssot.SdkDescribe(
+				ssot.SdkDescribeDoc("https://docs.snowflake.com/en/sql-reference/sql/desc-dbt-project"),
+				ssot.SdkDescribePlainOnlyField("DatabaseName", "string"),
+				ssot.SdkDescribePlainOnlyField("SchemaName", "string"),
+				ssot.SdkDescribeDetailsFromIdentifier(),
+			),
+		),
+	},
+	// EXECUTE and DEPLOY FROM are statements with their own clauses, so each one is a custom operation.
+	CustomOperations: []ssot.CustomOperationSpec{
+		dbtProjectExecuteOperation(),
+		dbtProjectAlterDeployOperation(),
+	},
+	Attributes: []ssot.Attribute{
+		DbtProjectAttrs.From,
+		DbtProjectAttrs.DbtVersion,
+		DbtProjectAttrs.DefaultTarget,
+		DbtProjectAttrs.DefaultEnvironment,
+		DbtProjectAttrs.ExternalAccessIntegration,
+		DbtProjectAttrs.AutoCompile,
+		DbtProjectAttrs.DefaultWriteback,
+		DbtProjectAttrs.Comment,
+	},
+	Create: ssot.CreateSpec{
+		Clauses: []*ssot.Attribute{
+			&DbtProjectAttrs.From,
+			&DbtProjectAttrs.DbtVersion,
+			&DbtProjectAttrs.DefaultTarget,
+			&DbtProjectAttrs.DefaultEnvironment,
+			&DbtProjectAttrs.ExternalAccessIntegration,
+			&DbtProjectAttrs.AutoCompile,
+			&DbtProjectAttrs.DefaultWriteback,
+			&DbtProjectAttrs.Comment,
+		},
+	},
+	Alter: ssot.AlterSpec{
+		Clauses: []ssot.AlterClause{
+			ssot.AlterRenameTo(),
+			ssot.AlterSet(
+				&DbtProjectAttrs.DbtVersion,
+				&DbtProjectAttrs.DefaultTarget,
+				&DbtProjectAttrs.DefaultEnvironment,
+				&DbtProjectAttrs.ExternalAccessIntegration,
+				&DbtProjectAttrs.AutoCompile,
+				&DbtProjectAttrs.DefaultWriteback,
+				&DbtProjectAttrs.Comment,
+			),
+			ssot.AlterUnset(
+				&DbtProjectAttrs.DbtVersion,
+				&DbtProjectAttrs.DefaultTarget,
+				&DbtProjectAttrs.DefaultEnvironment,
+				&DbtProjectAttrs.ExternalAccessIntegration,
+				&DbtProjectAttrs.AutoCompile,
+				&DbtProjectAttrs.DefaultWriteback,
+				&DbtProjectAttrs.Comment,
+			),
+		},
+	},
+	Show: ssot.OutputSpec{
+		Columns: []*ssot.Attribute{
+			&DbtProjectAttrs.Name,
+			&DbtProjectAttrs.DatabaseName,
+			&DbtProjectAttrs.SchemaName,
+			&DbtProjectAttrs.CreatedOn,
+			&DbtProjectAttrs.UpdatedOn,
+			&DbtProjectAttrs.Owner,
+			&DbtProjectAttrs.Comment,
+			&DbtProjectAttrs.DbtVersion,
+			&DbtProjectAttrs.DbtSnowflakeVersion,
+			&DbtProjectAttrs.DefaultTarget,
+			&DbtProjectAttrs.DefaultEnvironment,
+			&DbtProjectAttrs.DefaultWriteback,
+			&DbtProjectAttrs.AutoCompile,
+			&DbtProjectAttrs.ExternalAccessIntegration,
+			&DbtProjectAttrs.LastDeployedFrom,
+			&DbtProjectAttrs.DefaultVersion,
+			&DbtProjectAttrs.DefaultVersionName,
+			&DbtProjectAttrs.DefaultVersionAlias,
+			&DbtProjectAttrs.DefaultVersionLocationUri,
+			&DbtProjectAttrs.DefaultVersionSourceUri,
+		},
+	},
+	Describe: ssot.OutputSpec{
+		Columns: []*ssot.Attribute{
+			&DbtProjectAttrs.Name,
+			&DbtProjectAttrs.Owner,
+			&DbtProjectAttrs.Comment,
+			&DbtProjectAttrs.DbtVersion,
+			&DbtProjectAttrs.DbtSnowflakeVersion,
+			&DbtProjectAttrs.DefaultTarget,
+			&DbtProjectAttrs.ExternalAccessIntegration,
+			&DbtProjectAttrs.DefaultEnvironment,
+			&DbtProjectAttrs.DefaultWriteback,
+			&DbtProjectAttrs.AutoCompile,
+			&DbtProjectAttrs.LastDeployedFrom,
+			&DbtProjectAttrs.DefaultVersion,
+			&DbtProjectAttrs.DefaultVersionName,
+			&DbtProjectAttrs.DefaultVersionAlias,
+			&DbtProjectAttrs.DefaultVersionLocationUri,
+			&DbtProjectAttrs.DefaultVersionSourceUri,
+		},
+	},
+}

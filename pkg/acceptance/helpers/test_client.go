@@ -39,6 +39,7 @@ type TestClient struct {
 	DataMetricFunctionClient     *DataMetricFunctionClient
 	DataMovementRule             *DataMovementRuleClient
 	DcmProject                   *DcmProjectClient
+	DbtProject                   *DbtProjectClient
 	DataMetricFunctionReferences *DataMetricFunctionReferencesClient
 	DynamicTable                 *DynamicTableClient
 	EventTable                   *EventTableClient
@@ -161,6 +162,7 @@ func NewTestClient(
 		DataMetricFunctionClient:     NewDataMetricFunctionClient(context, idsGenerator),
 		DataMovementRule:             NewDataMovementRuleClient(context, idsGenerator),
 		DcmProject:                   NewDcmProjectClient(context, idsGenerator),
+		DbtProject:                   NewDbtProjectClient(context, idsGenerator),
 		DataMetricFunctionReferences: NewDataMetricFunctionReferencesClient(context),
 		DynamicTable:                 NewDynamicTableClient(context, idsGenerator),
 		EventTable:                   NewEventTableClient(context, idsGenerator),

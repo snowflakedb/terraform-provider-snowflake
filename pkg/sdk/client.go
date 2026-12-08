@@ -62,6 +62,7 @@ type Client struct {
 	ImageRepositories            ImageRepositories
 	JoinPolicies                 JoinPolicies
 	DcmProjects                  DcmProjects
+	DbtProjects                  DbtProjects
 	Listings                     Listings
 	MaintenancePolicies          MaintenancePolicies
 	ManagedAccounts              ManagedAccounts
@@ -223,6 +224,7 @@ func (c *Client) initialize() {
 	c.ImageRepositories = &imageRepositories{client: c}
 	c.JoinPolicies = &joinPolicies{client: c}
 	c.DcmProjects = &dcmProjects{client: c}
+	c.DbtProjects = &dbtProjects{client: c}
 	c.Listings = &listings{client: c}
 	c.MaintenancePolicies = &maintenancePolicies{client: c}
 	c.ManagedAccounts = &managedAccounts{client: c}

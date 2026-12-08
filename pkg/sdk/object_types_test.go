@@ -78,6 +78,7 @@ func Test_ToObjectType(t *testing.T) {
 		{input: "AGGREGATION POLICY", want: ObjectTypeAggregationPolicy},
 		{input: "DATA MOVEMENT RULE", want: ObjectTypeDataMovementRule},
 		{input: "DCM PROJECT", want: ObjectTypeDcmProject},
+		{input: "DBT PROJECT", want: ObjectTypeDbtProject},
 		{input: "AUTHENTICATION POLICY", want: ObjectTypeAuthenticationPolicy},
 		{input: "HYBRID TABLE", want: ObjectTypeHybridTable},
 		{input: "IMAGE REPOSITORY", want: ObjectTypeImageRepository},
