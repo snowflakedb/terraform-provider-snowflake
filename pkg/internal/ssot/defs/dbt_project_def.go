@@ -237,6 +237,9 @@ var DbtProject = ssot.Object{
 	Generators: []ssot.GeneratorOption{
 		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
 		ssot.WithResource(),
+		ssot.WithModel(),
+		ssot.WithResourceAssert(),
+		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
 		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
@@ -272,7 +275,7 @@ var DbtProject = ssot.Object{
 		ssot.WithDropSafelyInSdk(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
 		ssot.WithSetDescribeOutput(ssot.Generated()),
-		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithHierarchyRename(ssot.Generated()),
 		ssot.WithBeforeAlter(ssot.ExtCall()),
 		ssot.WithApplySetUnset(ssot.Generated()),

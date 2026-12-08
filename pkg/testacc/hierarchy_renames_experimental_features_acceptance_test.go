@@ -42,6 +42,8 @@ func hierarchyRenameSchemaObjectTestCases(t *testing.T) []hierarchyRenameSchemaO
 	stage, cleanupStage := testClient().Stage.CreateStage(t)
 	t.Cleanup(cleanupStage)
 
+	dbtProjectFrom := testClient().DbtProjectPutSource(t, stage)
+
 	return []hierarchyRenameSchemaObjectTestCase{
 		{
 			name:     "AuthenticationPolicy",
@@ -68,6 +70,14 @@ func hierarchyRenameSchemaObjectTestCases(t *testing.T) []hierarchyRenameSchemaO
 					WithForTable(table.ID().FullyQualifiedName())
 			},
 			exists: showError(testClient().BackupSet.Show),
+		},
+		{
+			name:     "DbtProject",
+			resource: resources.DbtProject,
+			model: func(t *testing.T, id sdk.SchemaObjectIdentifier) accconfig.ResourceModel {
+				return model.DbtProjectFromId("t", id, dbtProjectFrom).WithAutoCompileBool(false)
+			},
+			exists: showError(testClient().DbtProject.Show),
 		},
 		{
 			name:     "DcmProject",

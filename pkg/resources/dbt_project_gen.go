@@ -9,6 +9,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -39,16 +40,13 @@ func ImportDbtProject(ctx context.Context, d *tfschema.ResourceData, meta any) (
 		return nil, err
 	}
 
-	_, err = meta.(*provider.Context).Client.DbtProjects.ShowByID(ctx, id)
+	dbtProject, err := meta.(*provider.Context).Client.DbtProjects.ShowByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
-	); err != nil {
+	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
+	if err := dbtProjectSetFieldsNotSetByReadExt(d, id, dbtProject, importPermissiveMode); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

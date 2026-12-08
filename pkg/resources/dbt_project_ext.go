@@ -11,6 +11,25 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
+// The attributes that Read writes only through the external changes are imported with the Snowflake value in enforcing mode and
+// with the unset value in permissive mode. FROM is required, so both modes import the source location of the live version.
+func dbtProjectSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, dbtProject *sdk.DbtProject, importPermissiveMode bool) error {
+	errs := errors.Join(
+		d.Set("name", id.Name()),
+		d.Set("database", id.DatabaseName()),
+		d.Set("schema", id.SchemaName()),
+		importStringAttribute(d, "dbt_version", importPermissiveMode, dbtProject.DbtVersion),
+		importOptionalStringAttribute(d, "default_target", importPermissiveMode, dbtProject.DefaultTarget),
+		importOptionalStringAttribute(d, "default_environment", importPermissiveMode, dbtProject.DefaultEnvironment),
+		importBooleanStringAttribute(d, "auto_compile", importPermissiveMode, dbtProject.AutoCompile),
+		importBooleanStringAttribute(d, "default_writeback", importPermissiveMode, dbtProject.DefaultWriteback),
+	)
+	if dbtProject.DefaultVersionSourceLocationUri != nil {
+		errs = errors.Join(errs, d.Set("from", *dbtProject.DefaultVersionSourceLocationUri))
+	}
+	return errs
+}
+
 func toDbtProjectExternalAccessIntegrations(value any) (sdk.AccountObjectIdentifier, error) {
 	return sdk.ParseAccountObjectIdentifier(value.(string))
 }
