@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
@@ -66,8 +67,8 @@ func CreateNotificationIntegrationWebhook(ctx context.Context, d *tfschema.Resou
 		return diag.FromErr(err)
 	}
 
-	if diags := notificationIntegrationWebhookCreateInSdkExt(ctx, meta, id, req); diags != nil {
-		return diags
+	if err := meta.(*provider.Context).Client.NotificationIntegrations.CreateWebhook(ctx, req); err != nil {
+		return diag.FromErr(err)
 	}
 
 	d.SetId(helpers.EncodeResourceIdentifier(id))
@@ -86,7 +87,7 @@ func ReadNotificationIntegrationWebhookFunc(withExternalChangesMarking bool) tfs
 		if err != nil {
 			return showByIdErrorDiagnostics(d, sdk.ObjectTypeNotificationIntegration, id, err)
 		}
-		notificationIntegrationWebhookDetails, err := notificationIntegrationWebhookDescribeInSdkExt(ctx, meta, id)
+		notificationIntegrationWebhookDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeWebhookDetails(ctx, id)
 		if err != nil {
 			return diag.FromErr(err)
 		}
@@ -129,11 +130,15 @@ func UpdateNotificationIntegrationWebhook(ctx context.Context, d *tfschema.Resou
 	if err != nil {
 		return diag.FromErr(err)
 	}
-	if err := notificationIntegrationWebhookAlterSetInSdkExt(ctx, d, meta, id, setUnset); err != nil {
-		return diag.FromErr(err)
+	if !reflect.DeepEqual(*setUnset.set, *sdk.NewNotificationIntegrationWebhookSetRequest()) {
+		if err := meta.(*provider.Context).Client.NotificationIntegrations.AlterWebhook(ctx, sdk.NewAlterWebhookNotificationIntegrationRequest(id).WithSet(*setUnset.set)); err != nil {
+			return diag.FromErr(err)
+		}
 	}
-	if err := notificationIntegrationWebhookAlterUnsetInSdkExt(ctx, meta, id, setUnset); err != nil {
-		return diag.FromErr(err)
+	if !reflect.DeepEqual(*setUnset.unset, *sdk.NewNotificationIntegrationWebhookUnsetRequest()) {
+		if err := meta.(*provider.Context).Client.NotificationIntegrations.AlterWebhook(ctx, sdk.NewAlterWebhookNotificationIntegrationRequest(id).WithUnset(*setUnset.unset)); err != nil {
+			return diag.FromErr(err)
+		}
 	}
 	return ReadNotificationIntegrationWebhookFunc(false)(ctx, d, meta)
 }

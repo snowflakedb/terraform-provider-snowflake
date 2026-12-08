@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
@@ -62,12 +63,12 @@ func CreateNotificationIntegrationOutboundAwsSns(ctx context.Context, d *tfschem
 		return diag.FromErr(err)
 	}
 
-	if err := notificationIntegrationOutboundAwsSnsApplyCreateOptionalsExt(d, req); err != nil {
+	if err := notificationIntegrationOutboundAwsSnsApplyCreateOptionals(d, req); err != nil {
 		return diag.FromErr(err)
 	}
 
-	if diags := notificationIntegrationOutboundAwsSnsCreateInSdkExt(ctx, meta, id, req); diags != nil {
-		return diags
+	if err := meta.(*provider.Context).Client.NotificationIntegrations.CreateOutboundAwsSns(ctx, req); err != nil {
+		return diag.FromErr(err)
 	}
 
 	d.SetId(helpers.EncodeResourceIdentifier(id))
@@ -85,7 +86,7 @@ func ReadNotificationIntegrationOutboundAwsSnsFunc(withExternalChangesMarking bo
 		if err != nil {
 			return showByIdErrorDiagnostics(d, sdk.ObjectTypeNotificationIntegration, id, err)
 		}
-		notificationIntegrationOutboundAwsSnsDetails, err := notificationIntegrationOutboundAwsSnsDescribeInSdkExt(ctx, meta, id)
+		notificationIntegrationOutboundAwsSnsDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeOutboundAwsSnsDetails(ctx, id)
 		if err != nil {
 			return diag.FromErr(err)
 		}
@@ -120,8 +121,10 @@ func UpdateNotificationIntegrationOutboundAwsSns(ctx context.Context, d *tfschem
 	if err != nil {
 		return diag.FromErr(err)
 	}
-	if err := notificationIntegrationOutboundAwsSnsAlterSetInSdkExt(ctx, d, meta, id, setUnset); err != nil {
-		return diag.FromErr(err)
+	if !reflect.DeepEqual(*setUnset.set, *sdk.NewNotificationIntegrationOutboundAwsSnsSetRequest()) {
+		if err := meta.(*provider.Context).Client.NotificationIntegrations.AlterOutboundAwsSns(ctx, sdk.NewAlterOutboundAwsSnsNotificationIntegrationRequest(id).WithSet(*setUnset.set)); err != nil {
+			return diag.FromErr(err)
+		}
 	}
 	return ReadNotificationIntegrationOutboundAwsSnsFunc(false)(ctx, d, meta)
 }
@@ -146,6 +149,12 @@ func notificationIntegrationOutboundAwsSnsNewCreateRequest(d *tfschema.ResourceD
 	awsSnsTopicArn := d.Get("aws_sns_topic_arn").(string)
 	awsSnsRoleArn := d.Get("aws_sns_role_arn").(string)
 	return sdk.NewCreateOutboundAwsSnsNotificationIntegrationRequest(id, enabled, awsSnsTopicArn, awsSnsRoleArn), nil
+}
+
+func notificationIntegrationOutboundAwsSnsApplyCreateOptionals(d *tfschema.ResourceData, request *sdk.CreateOutboundAwsSnsNotificationIntegrationRequest) error {
+	return errors.Join(
+		stringAttributeCreateBuilder(d, "comment", request.WithComment),
+	)
 }
 
 // notificationIntegrationOutboundAwsSnsAlterRequests holds the SET and UNSET requests of the generated update, one per group of the ALTER spec.

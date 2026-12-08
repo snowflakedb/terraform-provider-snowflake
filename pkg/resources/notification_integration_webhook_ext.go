@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
@@ -41,21 +40,6 @@ func notificationIntegrationWebhookHandleExternalChangesInDescribeExt(_ context.
 // SDK incision points
 // =============================================================================
 
-func notificationIntegrationWebhookCreateInSdkExt(ctx context.Context, meta any, _ sdk.AccountObjectIdentifier, req *sdk.CreateWebhookNotificationIntegrationRequest) diag.Diagnostics {
-	if err := meta.(*provider.Context).Client.NotificationIntegrations.CreateWebhook(ctx, req); err != nil {
-		return diag.FromErr(fmt.Errorf("error creating webhook notification integration, err = %w", err))
-	}
-	return nil
-}
-
-func notificationIntegrationWebhookDescribeInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationWebhookDetails, error) {
-	details, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeWebhookDetails(ctx, id)
-	if err != nil {
-		return nil, fmt.Errorf("could not describe webhook notification integration (%s), err = %w", id.FullyQualifiedName(), err)
-	}
-	return details, nil
-}
-
 // Describe plus the type guard, so that an integration of another variant cannot be imported. Import does not call ShowByID.
 func notificationIntegrationWebhookShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationWebhookDetails, error) {
 	integration, err := meta.(*provider.Context).Client.NotificationIntegrations.ShowByID(ctx, id)
@@ -65,25 +49,5 @@ func notificationIntegrationWebhookShowByIdInSdkExt(ctx context.Context, meta an
 	if integration.Type != "WEBHOOK" {
 		return nil, fmt.Errorf("invalid notification integration type, expected WEBHOOK, got %s", integration.Type)
 	}
-	return notificationIntegrationWebhookDescribeInSdkExt(ctx, meta, id)
-}
-
-func notificationIntegrationWebhookAlterSetInSdkExt(ctx context.Context, _ *schema.ResourceData, meta any, id sdk.AccountObjectIdentifier, reqs *notificationIntegrationWebhookAlterRequests) error {
-	if reflect.DeepEqual(*reqs.set, *sdk.NewNotificationIntegrationWebhookSetRequest()) {
-		return nil
-	}
-	if err := meta.(*provider.Context).Client.NotificationIntegrations.AlterWebhook(ctx, sdk.NewAlterWebhookNotificationIntegrationRequest(id).WithSet(*reqs.set)); err != nil {
-		return fmt.Errorf("error setting webhook notification integration properties: %w", err)
-	}
-	return nil
-}
-
-func notificationIntegrationWebhookAlterUnsetInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier, reqs *notificationIntegrationWebhookAlterRequests) error {
-	if reflect.DeepEqual(*reqs.unset, *sdk.NewNotificationIntegrationWebhookUnsetRequest()) {
-		return nil
-	}
-	if err := meta.(*provider.Context).Client.NotificationIntegrations.AlterWebhook(ctx, sdk.NewAlterWebhookNotificationIntegrationRequest(id).WithUnset(*reqs.unset)); err != nil {
-		return fmt.Errorf("error unsetting webhook notification integration properties: %w", err)
-	}
-	return nil
+	return meta.(*provider.Context).Client.NotificationIntegrations.DescribeWebhookDetails(ctx, id)
 }

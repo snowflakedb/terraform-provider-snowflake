@@ -54,7 +54,43 @@ type ResourceModel struct {
 	SuspendForAlter  *SuspendForAlterModel
 	AfterCreateSteps AfterCreateSteps
 	AlterStatements  AlterStatementsModel
+	// SdkMethods are the SDK methods that the generated hooks call.
+	SdkMethods SdkMethodsModel
 	*genhelpers.PreambleModel
+}
+
+// SdkMethodsModel are the SDK methods that the generated CREATE, DESCRIBE and ALTER hooks call. An object calls Create, Describe and
+// Alter. A variant of an object that emits its statements per variant (SdkCreateForVariants, SdkDescribeDetailsForVariants,
+// SdkAlterForVariants) calls the method of the variant, such as CreateEmail, DescribeEmailDetails, and AlterEmail.
+type SdkMethodsModel struct {
+	Create   string
+	Describe string
+	Alter    string
+	// AlterRequestStem is the name that NewAlter<stem>Request is built from. The SET and UNSET requests keep AlterStatementsModel.Stem.
+	AlterRequestStem string
+}
+
+func newSdkMethodsModel(obj ssot.Object) SdkMethodsModel {
+	methods := SdkMethodsModel{Create: "Create", Describe: "Describe", Alter: "Alter", AlterRequestStem: obj.AlterOwner().Name}
+	base := obj.VariantBase()
+	if base == nil {
+		return methods
+	}
+	baseConfig := base.SdkConfig()
+	if baseConfig.CreateForVariants && obj.HasCreateSpec() {
+		methods.Create = obj.VariantCreateMethod(base.Name)
+	}
+	if baseConfig.DescribeDetailsForVariants && obj.SdkConfig().DescribeDetails {
+		methods.Describe = "Describe" + obj.VariantStem(base.Name) + "Details"
+	}
+	if baseConfig.AlterForVariants && obj.HasAlterSpec() {
+		methods.Alter = obj.VariantAlterMethod(base.Name)
+		methods.AlterRequestStem = obj.Name
+		if stem := obj.RequestObjectName(); stem != "" {
+			methods.AlterRequestStem = stem
+		}
+	}
+	return methods
 }
 
 // SuspendForAlterModel is the data of the generated suspend guard of Update. suspend_for_alter.tmpl calls SuspendForAlter
@@ -317,6 +353,7 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 		SuspendForAlter:                     suspendForAlterModel(input.Object),
 		AfterCreateSteps:                    afterCreateSteps(input.Object, resourceAttributes),
 		AlterStatements:                     newAlterStatementsModel(input.Object),
+		SdkMethods:                          newSdkMethodsModel(input.Object),
 		PreambleModel:                       preamble,
 	}
 	if computed, columns := showComputedAttributes(input.Object); len(computed) > 0 {

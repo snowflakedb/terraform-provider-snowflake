@@ -2,7 +2,7 @@
 {{- if .Hooks.AlterSetInSdk.Generate -}}
 {{- range .AlterStatements.Set -}}
 	if !reflect.DeepEqual(*setUnset.{{ . }}, *sdk.New{{ $.AlterStatements.Stem }}SetRequest()) {
-		if err := meta.(*provider.Context).Client.{{ $.NamePlural }}.Alter(ctx, sdk.NewAlter{{ $.AlterStatements.Stem }}Request(id).WithSet(*setUnset.{{ . }})); err != nil {
+		if err := meta.(*provider.Context).Client.{{ $.NamePlural }}.{{ $.SdkMethods.Alter }}(ctx, sdk.NewAlter{{ $.SdkMethods.AlterRequestStem }}Request(id).WithSet(*setUnset.{{ . }})); err != nil {
 {{- if $.HasPartialOnUpdate }}
 			d.Partial(true)
 {{- end }}

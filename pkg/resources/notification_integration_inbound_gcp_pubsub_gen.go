@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
@@ -62,12 +63,12 @@ func CreateNotificationIntegrationInboundGcpPubsub(ctx context.Context, d *tfsch
 		return diag.FromErr(err)
 	}
 
-	if err := notificationIntegrationInboundGcpPubsubApplyCreateOptionalsExt(d, req); err != nil {
+	if err := notificationIntegrationInboundGcpPubsubApplyCreateOptionals(d, req); err != nil {
 		return diag.FromErr(err)
 	}
 
-	if diags := notificationIntegrationInboundGcpPubsubCreateInSdkExt(ctx, meta, id, req); diags != nil {
-		return diags
+	if err := meta.(*provider.Context).Client.NotificationIntegrations.CreateInboundGcpPubsub(ctx, req); err != nil {
+		return diag.FromErr(err)
 	}
 
 	d.SetId(helpers.EncodeResourceIdentifier(id))
@@ -85,7 +86,7 @@ func ReadNotificationIntegrationInboundGcpPubsubFunc(withExternalChangesMarking 
 		if err != nil {
 			return showByIdErrorDiagnostics(d, sdk.ObjectTypeNotificationIntegration, id, err)
 		}
-		notificationIntegrationInboundGcpPubsubDetails, err := notificationIntegrationInboundGcpPubsubDescribeInSdkExt(ctx, meta, id)
+		notificationIntegrationInboundGcpPubsubDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeInboundGcpPubsubDetails(ctx, id)
 		if err != nil {
 			return diag.FromErr(err)
 		}
@@ -119,8 +120,10 @@ func UpdateNotificationIntegrationInboundGcpPubsub(ctx context.Context, d *tfsch
 	if err != nil {
 		return diag.FromErr(err)
 	}
-	if err := notificationIntegrationInboundGcpPubsubAlterSetInSdkExt(ctx, d, meta, id, setUnset); err != nil {
-		return diag.FromErr(err)
+	if !reflect.DeepEqual(*setUnset.set, *sdk.NewNotificationIntegrationInboundGcpPubsubSetRequest()) {
+		if err := meta.(*provider.Context).Client.NotificationIntegrations.AlterInboundGcpPubsub(ctx, sdk.NewAlterInboundGcpPubsubNotificationIntegrationRequest(id).WithSet(*setUnset.set)); err != nil {
+			return diag.FromErr(err)
+		}
 	}
 	return ReadNotificationIntegrationInboundGcpPubsubFunc(false)(ctx, d, meta)
 }
@@ -144,6 +147,12 @@ func notificationIntegrationInboundGcpPubsubNewCreateRequest(d *tfschema.Resourc
 	enabled := d.Get("enabled").(bool)
 	gcpPubsubSubscriptionName := d.Get("gcp_pubsub_subscription_name").(string)
 	return sdk.NewCreateInboundGcpPubsubNotificationIntegrationRequest(id, enabled, gcpPubsubSubscriptionName), nil
+}
+
+func notificationIntegrationInboundGcpPubsubApplyCreateOptionals(d *tfschema.ResourceData, request *sdk.CreateInboundGcpPubsubNotificationIntegrationRequest) error {
+	return errors.Join(
+		stringAttributeCreateBuilder(d, "comment", request.WithComment),
+	)
 }
 
 // notificationIntegrationInboundGcpPubsubAlterRequests holds the SET and UNSET requests of the generated update, one per group of the ALTER spec.

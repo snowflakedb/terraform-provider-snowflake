@@ -140,7 +140,8 @@ func attachCreateMappings(objectName string, pairs []attributePair) {
 // The bool is false when the field has no create mapping. An object field is then left out, and a block holding it is not parsed.
 func attachFieldCreate(scope createScope, pair attributePair) bool {
 	src, dst := pair.def, pair.out
-	if src.SkipCreate {
+	// A fixed attribute is a constant of the CREATE statement, so the request has no setter for it.
+	if src.SkipCreate || src.IsFixed() {
 		return false
 	}
 	if len(src.NestedFields()) > 0 && src.CreateMapping == nil && (src.Type == ssot.AttrList || src.Type == ssot.AttrObject) {

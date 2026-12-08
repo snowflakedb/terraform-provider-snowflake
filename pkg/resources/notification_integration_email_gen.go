@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
@@ -66,8 +67,8 @@ func CreateNotificationIntegrationEmail(ctx context.Context, d *tfschema.Resourc
 		return diag.FromErr(err)
 	}
 
-	if diags := notificationIntegrationEmailCreateInSdkExt(ctx, meta, id, req); diags != nil {
-		return diags
+	if err := meta.(*provider.Context).Client.NotificationIntegrations.CreateEmail(ctx, req); err != nil {
+		return diag.FromErr(err)
 	}
 
 	d.SetId(helpers.EncodeResourceIdentifier(id))
@@ -86,7 +87,7 @@ func ReadNotificationIntegrationEmailFunc(withExternalChangesMarking bool) tfsch
 		if err != nil {
 			return showByIdErrorDiagnostics(d, sdk.ObjectTypeNotificationIntegration, id, err)
 		}
-		notificationIntegrationEmailDetails, err := notificationIntegrationEmailDescribeInSdkExt(ctx, meta, id)
+		notificationIntegrationEmailDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeEmailDetails(ctx, id)
 		if err != nil {
 			return diag.FromErr(err)
 		}
@@ -129,11 +130,15 @@ func UpdateNotificationIntegrationEmail(ctx context.Context, d *tfschema.Resourc
 	if err != nil {
 		return diag.FromErr(err)
 	}
-	if err := notificationIntegrationEmailAlterSetInSdkExt(ctx, d, meta, id, setUnset); err != nil {
-		return diag.FromErr(err)
+	if !reflect.DeepEqual(*setUnset.set, *sdk.NewNotificationIntegrationEmailSetRequest()) {
+		if err := meta.(*provider.Context).Client.NotificationIntegrations.AlterEmail(ctx, sdk.NewAlterEmailNotificationIntegrationRequest(id).WithSet(*setUnset.set)); err != nil {
+			return diag.FromErr(err)
+		}
 	}
-	if err := notificationIntegrationEmailAlterUnsetInSdkExt(ctx, meta, id, setUnset); err != nil {
-		return diag.FromErr(err)
+	if !reflect.DeepEqual(*setUnset.unset, *sdk.NewNotificationIntegrationEmailUnsetRequest()) {
+		if err := meta.(*provider.Context).Client.NotificationIntegrations.AlterEmail(ctx, sdk.NewAlterEmailNotificationIntegrationRequest(id).WithUnset(*setUnset.unset)); err != nil {
+			return diag.FromErr(err)
+		}
 	}
 	return ReadNotificationIntegrationEmailFunc(false)(ctx, d, meta)
 }
