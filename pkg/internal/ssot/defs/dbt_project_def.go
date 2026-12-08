@@ -5,10 +5,22 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 // DbtProjectAttrs holds reusable dbt project fields.
 //
 // Inconsistencies with the docs:
-//   - The parameters page lists no object-level parameter for a dbt project, and SHOW PARAMETERS has no IN DBT PROJECT.
-//     The definition has no parameters.
-//   - ALTER ... ADD VERSION and SET or UNSET DEFAULT_VERSION are removed by BCR 2026_06 and are left out.
-//   - SHOW VERSIONS IN DBT PROJECT lists only the live version and is left out.
+//   - The parameters page lists no parameter for a dbt project. CREATE rejects LOG_LEVEL, TRACE_LEVEL, METRIC_LEVEL, and
+//     LOG_EVENT_LEVEL, SHOW PARAMETERS IN DBT PROJECT fails, and ALTER SET accepts them, also with an invalid value. The
+//     definition has no parameters.
+//   - ALTER ... ADD VERSION is accepted, and BCR 2026_06 says it no longer adds a version. SET DEFAULT_VERSION fails on a
+//     project with a live version. Both are left out, and so is SHOW VERSIONS IN DBT PROJECT.
+//   - The ALTER and EXECUTE pages list IF EXISTS, and Snowflake rejects it on ALTER ... DEPLOY FROM and on EXECUTE.
+//   - SHOW accepts TERSE, and the page does not list it. It returns the full row.
+//   - EXECUTE returns SUCCESS, STDOUT, and EXCEPTION, and the page lists no columns.
+//   - EXECUTE rejects an ENV_VARS name that does not start with DBT_, and the page does not say so.
+//   - The error for an invalid DBT_VERSION lists 2.0.0-preview, and the parameters page does not.
+//   - last_deployed_from stays NULL after ALTER ... DEPLOY FROM and after EXECUTE.
+//
+// Values that Snowflake returns differently:
+//   - external_access_integrations is NULL when it was never set, [] when it was created with (), and the text null after
+//     UNSET. ParseDbtProjectExternalAccessIntegrations reads all three as no integrations.
+//   - default_version_location_uri quotes only the parts of the name that need quotes.
 var DbtProjectAttrs = struct {
 	From                      ssot.Attribute
 	DbtVersion                ssot.Attribute
@@ -221,6 +233,7 @@ var DbtProject = ssot.Object{
 	IdType:           "SchemaObjectIdentifier",
 	SupportsRenameTo: true,
 	Generators: []ssot.GeneratorOption{
+		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkCreate(),
