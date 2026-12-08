@@ -417,6 +417,9 @@ var showByIdFunctions = map[resources.Resource]runShowByIdFunc{
 	resources.NotificationIntegrationEmail: func(ctx context.Context, client *sdk.Client, id sdk.ObjectIdentifier) error {
 		return runShowById(ctx, id, client.NotificationIntegrations.ShowByID)
 	},
+	resources.NotificationIntegrationInboundGcpPubsub: func(ctx context.Context, client *sdk.Client, id sdk.ObjectIdentifier) error {
+		return runShowById(ctx, id, client.NotificationIntegrations.ShowByID)
+	},
 	resources.NotificationIntegrationOutboundAwsSns: func(ctx context.Context, client *sdk.Client, id sdk.ObjectIdentifier) error {
 		return runShowById(ctx, id, client.NotificationIntegrations.ShowByID)
 	},

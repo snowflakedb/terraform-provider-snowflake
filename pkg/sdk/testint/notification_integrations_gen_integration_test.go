@@ -3,6 +3,7 @@
 package testint
 
 import (
+	"fmt"
 	"testing"
 
 	bpassert "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
@@ -827,6 +828,189 @@ func TestInt_NotificationIntegrations(t *testing.T) {
 				require.ErrorContains(t, err, "invalid property '"+tc.invalidProp+"'")
 
 				tc.assertUnchanged(t, id)
+			})
+		}
+	})
+
+	// ---- direction in create ----
+	// The documentation lists DIRECTION in CREATE only for the multi-queue and the outbound variants. This is what Snowflake does with the
+	// clause for every variant: an empty outcome means the statement succeeds and the integration has the wanted direction, and any other
+	// is the part of the error that Snowflake returns. The inbound GCP variant accepts DIRECTION = INBOUND although the documentation does not list it.
+
+	t.Run("create notification integration: direction clause per variant", func(t *testing.T) {
+		const (
+			invalidDirection   = "invalid property 'DIRECTION'"
+			missingDirection   = "Missing option(s): DIRECTION"
+			noDirectionClause  = ""
+			inboundDirection   = "DIRECTION = INBOUND"
+			outboundDirection  = "DIRECTION = OUTBOUND"
+			gcpTopicCombo      = "invalid property combination 'DIRECTION'='INBOUND' and 'GCP_PUBSUB_TOPIC_NAME'"
+			gcpMissingTopic    = "Missing option(s): GCP_PUBSUB_TOPIC_NAME"
+			multiQueueOutbound = "OUTBOUND not supported"
+			awsInboundRoleArn  = "invalid value 'arn:aws:iam::000000000001:/role/test' for property 'AWS_SNS_ROLE_ARN'"
+			azureGridInbound   = "Property DIRECTION with value INBOUND is not supported"
+		)
+
+		testCases := []struct {
+			variant string
+			cloud   func(t *testing.T) notificationIntegrationCloud
+			// sql has the integration name as its first verb and the DIRECTION clause (or nothing) as its second.
+			sql           string
+			wantType      string
+			wantDirection sdk.NotificationIntegrationDirection
+			// outcomes is the error text of each clause, or an empty text when the clause is accepted.
+			outcomes map[string]string
+		}{
+			{
+				variant:       "email",
+				cloud:         defaultCloud,
+				sql:           "CREATE NOTIFICATION INTEGRATION %s TYPE = EMAIL ENABLED = TRUE %s",
+				wantType:      "EMAIL",
+				wantDirection: sdk.NotificationIntegrationDirectionOutbound,
+				outcomes:      map[string]string{noDirectionClause: "", inboundDirection: invalidDirection, outboundDirection: invalidDirection},
+			},
+			{
+				variant:       "webhook",
+				cloud:         defaultCloud,
+				sql:           "CREATE NOTIFICATION INTEGRATION %s TYPE = WEBHOOK ENABLED = TRUE WEBHOOK_URL = '" + webhookUrl + "' %s",
+				wantType:      "WEBHOOK",
+				wantDirection: sdk.NotificationIntegrationDirectionOutbound,
+				outcomes:      map[string]string{noDirectionClause: "", inboundDirection: invalidDirection, outboundDirection: invalidDirection},
+			},
+			{
+				variant:       "inbound azure storage queue",
+				cloud:         defaultCloud,
+				sql:           "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE %s NOTIFICATION_PROVIDER = AZURE_STORAGE_QUEUE AZURE_STORAGE_QUEUE_PRIMARY_URI = '" + azureStorageQueuePrimaryUri + "' AZURE_TENANT_ID = '" + azureTenantId + "'",
+				wantType:      "QUEUE - AZURE_STORAGE_QUEUE",
+				wantDirection: sdk.NotificationIntegrationDirectionInbound,
+				outcomes:      map[string]string{noDirectionClause: "", inboundDirection: invalidDirection, outboundDirection: invalidDirection},
+			},
+			{
+				variant:       "inbound gcp pubsub",
+				cloud:         defaultCloud,
+				sql:           "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE %s NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '" + gcpPubsubSubscriptionName + "'",
+				wantType:      "QUEUE - GCP_PUBSUB",
+				wantDirection: sdk.NotificationIntegrationDirectionInbound,
+				outcomes:      map[string]string{noDirectionClause: "", inboundDirection: "", outboundDirection: gcpMissingTopic},
+			},
+			{
+				variant:       "inbound multi queue",
+				cloud:         defaultCloud,
+				sql:           "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = MULTI_QUEUE %s QUEUES = ((NAME = 'q_aws' NOTIFICATION_PROVIDER = AWS_SNS AWS_SNS_TOPIC_ARN = '" + awsSnsTopicArn + "')) ACTIVE = 'q_aws'",
+				wantType:      "MULTI_QUEUE",
+				wantDirection: sdk.NotificationIntegrationDirectionInbound,
+				outcomes:      map[string]string{noDirectionClause: missingDirection, inboundDirection: "", outboundDirection: multiQueueOutbound},
+			},
+			{
+				variant:       "outbound aws sns",
+				cloud:         defaultCloud,
+				sql:           "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE %s NOTIFICATION_PROVIDER = AWS_SNS AWS_SNS_TOPIC_ARN = '" + awsSnsTopicArn + "' AWS_SNS_ROLE_ARN = '" + awsSnsRoleArn + "'",
+				wantType:      "QUEUE - AWS_SNS",
+				wantDirection: sdk.NotificationIntegrationDirectionOutbound,
+				outcomes:      map[string]string{noDirectionClause: missingDirection, inboundDirection: awsInboundRoleArn, outboundDirection: ""},
+			},
+			{
+				variant:       "outbound azure event grid",
+				cloud:         azureCloud,
+				sql:           "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE %s NOTIFICATION_PROVIDER = AZURE_EVENT_GRID AZURE_EVENT_GRID_TOPIC_ENDPOINT = '" + azureEventGridTopicEndpoint + "' AZURE_TENANT_ID = '" + azureTenantId + "'",
+				wantType:      "QUEUE - AZURE_EVENT_GRID",
+				wantDirection: sdk.NotificationIntegrationDirectionOutbound,
+				outcomes:      map[string]string{noDirectionClause: missingDirection, inboundDirection: azureGridInbound, outboundDirection: ""},
+			},
+			{
+				variant:       "outbound gcp pubsub",
+				cloud:         gcpCloud,
+				sql:           "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE %s NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_TOPIC_NAME = '" + gcpPubsubTopicName + "'",
+				wantType:      "QUEUE - GCP_PUBSUB",
+				wantDirection: sdk.NotificationIntegrationDirectionOutbound,
+				outcomes:      map[string]string{noDirectionClause: gcpTopicCombo, inboundDirection: gcpTopicCombo, outboundDirection: ""},
+			},
+		}
+
+		for _, tc := range testCases {
+			for _, clause := range []string{noDirectionClause, inboundDirection, outboundDirection} {
+				name := tc.variant + ": " + clause
+				if clause == noDirectionClause {
+					name = tc.variant + ": no direction"
+				}
+				t.Run(name, func(t *testing.T) {
+					c := tc.cloud(t)
+					id := c.helper.Ids.RandomAccountObjectIdentifier()
+					t.Cleanup(c.helper.NotificationIntegration.DropFunc(t, id))
+
+					_, err := c.client.ExecUnsafe(ctx, fmt.Sprintf(tc.sql, id.FullyQualifiedName(), clause))
+					if outcome := tc.outcomes[clause]; outcome == "" {
+						require.NoError(t, err)
+						assertShow(t, c, id, tc.wantType, tc.wantDirection, true, "")
+					} else {
+						require.ErrorContains(t, err, outcome)
+					}
+				})
+			}
+		}
+	})
+
+	// The errors above come from the direction together with the other options of the variant. Changing those options shows what is really wrong.
+	t.Run("create notification integration: direction clause with the other options changed", func(t *testing.T) {
+		testCases := []struct {
+			name  string
+			cloud func(t *testing.T) notificationIntegrationCloud
+			sql   string
+			// wantType, wantDirection are set when the statement is accepted. outcome is the error text of a rejected one.
+			wantType      string
+			wantDirection sdk.NotificationIntegrationDirection
+			outcome       string
+		}{
+			{
+				// An inbound queue with the AWS SNS provider exists without the role arn. Its DESCRIBE has only the topic arn.
+				name:          "AWS_SNS with DIRECTION = INBOUND and no role arn is accepted",
+				cloud:         defaultCloud,
+				sql:           "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE DIRECTION = INBOUND NOTIFICATION_PROVIDER = AWS_SNS AWS_SNS_TOPIC_ARN = '" + awsSnsTopicArn + "'",
+				wantType:      "QUEUE - AWS_SNS",
+				wantDirection: sdk.NotificationIntegrationDirectionInbound,
+			},
+			{
+				// The subscription is the inbound option, so adding the topic is not enough.
+				name:    "GCP_PUBSUB with DIRECTION = OUTBOUND, the subscription and the topic is rejected on the default account",
+				cloud:   defaultCloud,
+				sql:     "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '" + gcpPubsubSubscriptionName + "' GCP_PUBSUB_TOPIC_NAME = '" + gcpPubsubTopicName + "'",
+				outcome: "invalid property combination 'DIRECTION'='OUTBOUND' and 'GCP_PUBSUB_SUBSCRIPTION_NAME'",
+			},
+			{
+				name:    "GCP_PUBSUB with DIRECTION = OUTBOUND, the subscription and the topic is rejected on the GCP account",
+				cloud:   gcpCloud,
+				sql:     "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '" + gcpPubsubSubscriptionName + "' GCP_PUBSUB_TOPIC_NAME = '" + gcpPubsubTopicName + "'",
+				outcome: "invalid property combination 'DIRECTION'='OUTBOUND' and 'GCP_PUBSUB_SUBSCRIPTION_NAME'",
+			},
+			{
+				// The outbound variants are not limited to the account of their cloud.
+				name:          "GCP_PUBSUB with DIRECTION = OUTBOUND and the topic is accepted on the default account",
+				cloud:         defaultCloud,
+				sql:           "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_TOPIC_NAME = '" + gcpPubsubTopicName + "'",
+				wantType:      "QUEUE - GCP_PUBSUB",
+				wantDirection: sdk.NotificationIntegrationDirectionOutbound,
+			},
+			{
+				name:          "AZURE_EVENT_GRID with DIRECTION = OUTBOUND is accepted on the default account",
+				cloud:         defaultCloud,
+				sql:           "CREATE NOTIFICATION INTEGRATION %s ENABLED = TRUE TYPE = QUEUE DIRECTION = OUTBOUND NOTIFICATION_PROVIDER = AZURE_EVENT_GRID AZURE_EVENT_GRID_TOPIC_ENDPOINT = '" + azureEventGridTopicEndpoint + "' AZURE_TENANT_ID = '" + azureTenantId + "'",
+				wantType:      "QUEUE - AZURE_EVENT_GRID",
+				wantDirection: sdk.NotificationIntegrationDirectionOutbound,
+			},
+		}
+		for _, tc := range testCases {
+			t.Run(tc.name, func(t *testing.T) {
+				c := tc.cloud(t)
+				id := c.helper.Ids.RandomAccountObjectIdentifier()
+				t.Cleanup(c.helper.NotificationIntegration.DropFunc(t, id))
+
+				_, err := c.client.ExecUnsafe(ctx, fmt.Sprintf(tc.sql, id.FullyQualifiedName()))
+				if tc.outcome != "" {
+					require.ErrorContains(t, err, tc.outcome)
+					return
+				}
+				require.NoError(t, err)
+				assertShow(t, c, id, tc.wantType, tc.wantDirection, true, "")
 			})
 		}
 	})

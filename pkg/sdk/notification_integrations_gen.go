@@ -104,6 +104,7 @@ type CreateInboundGcpPubsubNotificationIntegrationOptions struct {
 	name                      AccountObjectIdentifier `ddl:"identifier"`
 	Enabled                   bool                    `ddl:"parameter" sql:"ENABLED"`
 	notificationType          bool                    `ddl:"static" sql:"TYPE = QUEUE"`
+	direction                 bool                    `ddl:"static" sql:"DIRECTION = INBOUND"`
 	notificationProvider      bool                    `ddl:"static" sql:"NOTIFICATION_PROVIDER = GCP_PUBSUB"`
 	GcpPubsubSubscriptionName string                  `ddl:"parameter,single_quotes" sql:"GCP_PUBSUB_SUBSCRIPTION_NAME"`
 	Comment                   *string                 `ddl:"parameter,single_quotes" sql:"COMMENT"`

@@ -4,9 +4,11 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 
 var NotificationIntegrationInboundGcpPubsubAttrs = struct {
 	NotificationProvider      ssot.Attribute
+	Direction                 ssot.Attribute
 	GcpPubsubSubscriptionName ssot.Attribute
 }{
 	NotificationProvider: notificationIntegrationFixedNotificationProvider("GCP_PUBSUB"),
+	Direction:            notificationIntegrationFixedDirection("INBOUND"),
 	GcpPubsubSubscriptionName: ssot.Attribute{
 		Name:        "gcp_pubsub_subscription_name",
 		Type:        ssot.AttrString,
@@ -18,19 +20,53 @@ var NotificationIntegrationInboundGcpPubsubAttrs = struct {
 
 // NotificationIntegrationInboundGcpPubsub:
 //   - The ALTER syntax lists GCP_PUBSUB_SUBSCRIPTION_NAME in SET, but Snowflake rejects it (001420).
+//   - The CREATE syntax has no DIRECTION, but Snowflake accepts DIRECTION = INBOUND, so it is sent like the other fixed values.
 var NotificationIntegrationInboundGcpPubsub = ssot.Object{
-	Name:       "NotificationIntegrationInboundGcpPubsub",
-	NamePlural: "NotificationIntegrations",
-	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true},
-	IdType:     "AccountObjectIdentifier",
+	Name:             "NotificationIntegrationInboundGcpPubsub",
+	NamePlural:       "NotificationIntegrations",
+	Variant:          &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
+	IdType:           "AccountObjectIdentifier",
+	DescribeFailRead: true,
+	// The integration is recreated when it is replaced outside of Terraform with one of another direction or provider. Listed in the extension.
+	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
+		"notificationIntegrationInboundGcpPubsubRecreateWhenProviderChanged",
+		"notificationIntegrationInboundGcpPubsubRecreateWhenDirectionChanged",
+	},
+	// The CREATE request of a variant is named after the variant first, as in CreateInboundGcpPubsubNotificationIntegrationRequest.
+	SdkCreateRequestObjectName: "InboundGcpPubsubNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(),
+		ssot.WithModel(),
+		ssot.WithResourceAssert(),
+		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
 		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
 		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeInboundGcpPubsub"))),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
 	},
+	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithParseIdFromConfig(ssot.Generated()),
+		ssot.WithParseId(ssot.Generated()),
+		ssot.WithNewCreateRequest(ssot.Generated()),
+		ssot.WithApplyCreateOptionals(ssot.ExtCall()),
+		ssot.WithCreateInSdk(ssot.ExtCall()),
+		ssot.WithShowByIdInSdk(ssot.ExtCall()),
+		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
+		ssot.WithDescribeInSdk(ssot.ExtCall()),
+		ssot.WithConstructor(ssot.Generated()),
+		ssot.WithSetConfigFields(ssot.ExtCall()),
+		ssot.WithSetDescribeOutput(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithApplySetUnset(ssot.Generated()),
+		ssot.WithAlterSetInSdk(ssot.ExtCall()),
+		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
+		ssot.WithHandleExternalChangesInDescribe(ssot.Omitted()),
+		ssot.WithHandleExternalChanges(ssot.Omitted()),
+		ssot.WithCustomizeDiff(ssot.Generated()),
+	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
 		NotificationIntegrationInboundGcpPubsubAttrs.NotificationProvider,
+		NotificationIntegrationInboundGcpPubsubAttrs.Direction,
 		NotificationIntegrationInboundGcpPubsubAttrs.GcpPubsubSubscriptionName,
 		notificationIntegrationQueueComment,
 	},
@@ -39,6 +75,7 @@ var NotificationIntegrationInboundGcpPubsub = ssot.Object{
 		Clauses: []*ssot.Attribute{
 			&NotificationIntegrationAttrs.Enabled,
 			&notificationIntegrationTypeQueue,
+			&NotificationIntegrationInboundGcpPubsubAttrs.Direction,
 			&NotificationIntegrationInboundGcpPubsubAttrs.NotificationProvider,
 			&NotificationIntegrationInboundGcpPubsubAttrs.GcpPubsubSubscriptionName,
 			&notificationIntegrationQueueComment,
@@ -60,7 +97,7 @@ var NotificationIntegrationInboundGcpPubsub = ssot.Object{
 		Columns: []*ssot.Attribute{
 			&NotificationIntegrationAttrs.Id,
 			&NotificationIntegrationAttrs.Enabled,
-			&NotificationIntegrationAttrs.Direction,
+			&NotificationIntegrationInboundGcpPubsubAttrs.Direction,
 			&NotificationIntegrationInboundGcpPubsubAttrs.NotificationProvider,
 			&notificationIntegrationQueueComment,
 			&NotificationIntegrationInboundGcpPubsubAttrs.GcpPubsubSubscriptionName,

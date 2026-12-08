@@ -230,6 +230,32 @@ func (c *NotificationIntegrationClient) AlterOutboundAwsSns(t *testing.T, reques
 	require.NoError(t, c.client().AlterOutboundAwsSns(ctx, request))
 }
 
+func (c *NotificationIntegrationClient) CreateMinimalInboundGcpPubsub(t *testing.T, subscriptionName string) (*sdk.NotificationIntegration, func()) {
+	t.Helper()
+	ctx := context.Background()
+
+	id := c.ids.RandomAccountObjectIdentifier()
+	request := sdk.NewCreateInboundGcpPubsubNotificationIntegrationRequest(id, true, subscriptionName)
+
+	return c.createAndShow(t, id, c.client().CreateInboundGcpPubsub(ctx, request))
+}
+
+func (c *NotificationIntegrationClient) AlterInboundGcpPubsub(t *testing.T, request *sdk.AlterInboundGcpPubsubNotificationIntegrationRequest) {
+	t.Helper()
+	ctx := context.Background()
+
+	require.NoError(t, c.client().AlterInboundGcpPubsub(ctx, request))
+}
+
+// ReplaceWithOutboundAwsSns replaces the integration with an outbound AWS SNS one of the same name.
+func (c *NotificationIntegrationClient) ReplaceWithOutboundAwsSns(t *testing.T, id sdk.AccountObjectIdentifier) {
+	t.Helper()
+	ctx := context.Background()
+
+	request := sdk.NewCreateOutboundAwsSnsNotificationIntegrationRequest(id, true, "arn:aws:sns:us-east-2:123456789012:MyTopic", "arn:aws:iam::000000000001:/role/test").WithOrReplace(true)
+	require.NoError(t, c.client().CreateOutboundAwsSns(ctx, request))
+}
+
 // ReplaceWithInboundGcpPubsub replaces the integration with an inbound GCP Pub/Sub one of the same name.
 func (c *NotificationIntegrationClient) ReplaceWithInboundGcpPubsub(t *testing.T, id sdk.AccountObjectIdentifier) {
 	t.Helper()

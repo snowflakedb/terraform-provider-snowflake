@@ -115,7 +115,7 @@ func init() {
 		}).
 		withExpectedSqlf(
 			case_NotificationIntegrations_sql_CreateInboundGcpPubsub_basic,
-			"CREATE NOTIFICATION INTEGRATION %s ENABLED = true TYPE = QUEUE NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '%s'",
+			"CREATE NOTIFICATION INTEGRATION %s ENABLED = true TYPE = QUEUE DIRECTION = INBOUND NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '%s'",
 			id.FullyQualifiedName(), gcpPubsubSubscriptionName,
 		).
 		withModifyAndExpectedSqlf(
@@ -124,7 +124,7 @@ func init() {
 				opts.IfNotExists = new(true)
 				opts.Comment = new("some comment")
 			},
-			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true TYPE = QUEUE NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '%s' COMMENT = 'some comment'",
+			"CREATE NOTIFICATION INTEGRATION IF NOT EXISTS %s ENABLED = true TYPE = QUEUE DIRECTION = INBOUND NOTIFICATION_PROVIDER = GCP_PUBSUB GCP_PUBSUB_SUBSCRIPTION_NAME = '%s' COMMENT = 'some comment'",
 			id.FullyQualifiedName(), gcpPubsubSubscriptionName,
 		)
 
