@@ -127,6 +127,7 @@ var DatabaseRole = ssot.Object{
 			ssot.SdkCustomOperations(),
 			ssot.SdkCustomInterfaceMethods(),
 		),
+		ssot.WithObjectAssert(ssot.ObjectAssertShow()),
 	},
 	Attributes: []ssot.Attribute{
 		DatabaseRoleAttrs.Comment,
@@ -209,7 +210,6 @@ var DatabaseRole = ssot.Object{
 		Columns: []*ssot.Attribute{
 			&DatabaseRoleAttrs.CreatedOn,
 			&DatabaseRoleAttrs.Name,
-			&DatabaseRoleAttrs.DatabaseName,
 			&DatabaseRoleAttrs.IsDefault,
 			&DatabaseRoleAttrs.IsCurrent,
 			&DatabaseRoleAttrs.IsInherited,
@@ -219,6 +219,7 @@ var DatabaseRole = ssot.Object{
 			&DatabaseRoleAttrs.Owner,
 			&DatabaseRoleAttrs.Comment,
 			&DatabaseRoleAttrs.OwnerRoleType,
+			&DatabaseRoleAttrs.DatabaseName,
 		},
 	},
 }

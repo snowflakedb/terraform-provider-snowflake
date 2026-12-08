@@ -50,7 +50,12 @@ func TestInt_DatabaseRoles(t *testing.T) {
 		assertThatObject(t, objectassert.DatabaseRole(t, id).
 			HasCreatedOnNotEmpty().
 			HasName(id.Name()).
+			HasDatabaseName(id.DatabaseName()).
+			HasIsDefault(false).
+			HasIsCurrent(false).
+			HasIsInherited(false).
 			HasOwner("ACCOUNTADMIN").
+			HasOwnerRoleType("ROLE").
 			HasComment(comment).
 			HasGrantedToRoles(0).
 			HasGrantedToDatabaseRoles(0).
@@ -67,11 +72,32 @@ func TestInt_DatabaseRoles(t *testing.T) {
 		assertThatObject(t, objectassert.DatabaseRole(t, id).
 			HasCreatedOnNotEmpty().
 			HasName(id.Name()).
+			HasDatabaseName(id.DatabaseName()).
+			HasIsDefault(false).
+			HasIsCurrent(false).
+			HasIsInherited(false).
 			HasOwner("ACCOUNTADMIN").
+			HasOwnerRoleType("ROLE").
 			HasComment("").
 			HasGrantedToRoles(0).
 			HasGrantedToDatabaseRoles(0).
 			HasGrantedDatabaseRoles(0))
+	})
+
+	t.Run("create database_role: or replace", func(t *testing.T) {
+		id := testClientHelper().Ids.RandomDatabaseObjectIdentifier()
+
+		err := client.DatabaseRoles.Create(ctx, sdk.NewCreateDatabaseRoleRequest(id).WithComment("before"))
+		require.NoError(t, err)
+		t.Cleanup(cleanupDatabaseRoleProvider(id))
+
+		err = client.DatabaseRoles.Create(ctx, sdk.NewCreateDatabaseRoleRequest(id).WithOrReplace(true).WithComment("after"))
+		require.NoError(t, err)
+
+		assertThatObject(t, objectassert.DatabaseRole(t, id).
+			HasName(id.Name()).
+			HasDatabaseName(id.DatabaseName()).
+			HasComment("after"))
 	})
 
 	t.Run("drop database_role: existing", func(t *testing.T) {
@@ -79,6 +105,7 @@ func TestInt_DatabaseRoles(t *testing.T) {
 
 		err := client.DatabaseRoles.Create(ctx, sdk.NewCreateDatabaseRoleRequest(id))
 		require.NoError(t, err)
+		t.Cleanup(testClientHelper().DatabaseRole.CleanupDatabaseRoleFunc(t, id))
 
 		err = client.DatabaseRoles.Drop(ctx, sdk.NewDropDatabaseRoleRequest(id))
 		require.NoError(t, err)
@@ -92,6 +119,33 @@ func TestInt_DatabaseRoles(t *testing.T) {
 
 		err := client.DatabaseRoles.Drop(ctx, sdk.NewDropDatabaseRoleRequest(id))
 		assert.ErrorIs(t, err, sdk.ErrObjectNotExistOrAuthorized)
+	})
+
+	t.Run("drop database_role: if exists on non-existing", func(t *testing.T) {
+		err := client.DatabaseRoles.Drop(ctx, sdk.NewDropDatabaseRoleRequest(NonExistingDatabaseObjectIdentifier).WithIfExists(true))
+		require.NoError(t, err)
+	})
+
+	t.Run("drop database_role safely: existing", func(t *testing.T) {
+		id := testClientHelper().Ids.RandomDatabaseObjectIdentifier()
+
+		err := client.DatabaseRoles.Create(ctx, sdk.NewCreateDatabaseRoleRequest(id))
+		require.NoError(t, err)
+		t.Cleanup(testClientHelper().DatabaseRole.CleanupDatabaseRoleFunc(t, id))
+
+		err = client.DatabaseRoles.DropSafely(ctx, id)
+		require.NoError(t, err)
+
+		_, err = client.DatabaseRoles.ShowByID(ctx, id)
+		assert.ErrorIs(t, err, collections.ErrObjectNotFound)
+	})
+
+	t.Run("drop database_role safely: non-existing", func(t *testing.T) {
+		err := client.DatabaseRoles.DropSafely(ctx, NonExistingDatabaseObjectIdentifier)
+		require.NoError(t, err)
+
+		err = client.DatabaseRoles.DropSafely(ctx, NonExistingDatabaseObjectIdentifierWithNonExistingDatabase)
+		require.NoError(t, err)
 	})
 
 	t.Run("alter database_role: set value and unset value", func(t *testing.T) {
@@ -114,6 +168,12 @@ func TestInt_DatabaseRoles(t *testing.T) {
 
 		assertThatObject(t, objectassert.DatabaseRole(t, id).
 			HasComment(""))
+	})
+
+	t.Run("alter database_role: if exists on non-existing", func(t *testing.T) {
+		alterRequest := sdk.NewAlterDatabaseRoleRequest(NonExistingDatabaseObjectIdentifier).WithIfExists(true).WithSet(*sdk.NewDatabaseRoleSetRequest().WithComment("comment"))
+		err := client.DatabaseRoles.Alter(ctx, alterRequest)
+		require.NoError(t, err)
 	})
 
 	t.Run("alter database_role: rename", func(t *testing.T) {
@@ -167,34 +227,26 @@ func TestInt_DatabaseRoles(t *testing.T) {
 		role1 := createDatabaseRole(t)
 		role2 := createDatabaseRole(t)
 
-		// TODO [next PR]: introduce a hook after convert for cases like this one (database name is not one of the returned columns, so we need to fill it out based on the request)
-		role1.DatabaseName = ""
-		role2.DatabaseName = ""
-
 		showRequest := sdk.NewShowDatabaseRoleRequest().WithIn(sdk.ExtendedInWithoutSchema{Database: testClientHelper().Ids.DatabaseId()})
 		returnedDatabaseRoles, err := client.DatabaseRoles.Show(ctx, showRequest)
 		require.NoError(t, err)
 
 		assert.Len(t, returnedDatabaseRoles, 2)
-		assert.Contains(t, returnedDatabaseRoles, *role1)
-		assert.Contains(t, returnedDatabaseRoles, *role2)
+		assertShownDatabaseRole(t, returnedDatabaseRoles, role1.Name)
+		assertShownDatabaseRole(t, returnedDatabaseRoles, role2.Name)
 	})
 
 	t.Run("show database_role: with like", func(t *testing.T) {
 		role1 := createDatabaseRole(t)
 		role2 := createDatabaseRole(t)
 
-		// TODO [next PR]: introduce a hook after convert for cases like this one (database name is not one of the returned columns, so we need to fill it out based on the request)
-		role1.DatabaseName = ""
-		role2.DatabaseName = ""
-
 		showRequest := sdk.NewShowDatabaseRoleRequest().WithIn(sdk.ExtendedInWithoutSchema{Database: testClientHelper().Ids.DatabaseId()}).WithLike(sdk.Like{Pattern: &role1.Name})
 		returnedDatabaseRoles, err := client.DatabaseRoles.Show(ctx, showRequest)
 
 		require.NoError(t, err)
 		assert.Len(t, returnedDatabaseRoles, 1)
-		assert.Contains(t, returnedDatabaseRoles, *role1)
-		assert.NotContains(t, returnedDatabaseRoles, *role2)
+		assertShownDatabaseRole(t, returnedDatabaseRoles, role1.Name)
+		assertNotShownDatabaseRole(t, returnedDatabaseRoles, role2.Name)
 	})
 
 	t.Run("show database_role: with like and limit", func(t *testing.T) {
@@ -202,15 +254,11 @@ func TestInt_DatabaseRoles(t *testing.T) {
 		roleId1 := testClientHelper().Ids.AlphaWithPrefix(prefix + "1")
 		roleId2 := testClientHelper().Ids.AlphaWithPrefix(prefix + "2")
 
-		role1, cleanupRole1 := testClientHelper().DatabaseRole.CreateDatabaseRoleWithName(t, roleId1)
+		_, cleanupRole1 := testClientHelper().DatabaseRole.CreateDatabaseRoleWithName(t, roleId1)
 		t.Cleanup(cleanupRole1)
 
-		role2, cleanupRole2 := testClientHelper().DatabaseRole.CreateDatabaseRoleWithName(t, roleId2)
+		_, cleanupRole2 := testClientHelper().DatabaseRole.CreateDatabaseRoleWithName(t, roleId2)
 		t.Cleanup(cleanupRole2)
-
-		// TODO [next PR]: introduce a hook after convert for cases like this one (database name is not one of the returned columns, so we need to fill it out based on the request)
-		role1.DatabaseName = ""
-		role2.DatabaseName = ""
 
 		showRequest := sdk.NewShowDatabaseRoleRequest().WithIn(sdk.ExtendedInWithoutSchema{Database: testClientHelper().Ids.DatabaseId()}).
 			WithLike(sdk.Like{
@@ -224,8 +272,8 @@ func TestInt_DatabaseRoles(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.Len(t, returnedDatabaseRoles, 1)
-		assert.NotContains(t, returnedDatabaseRoles, *role1)
-		assert.Contains(t, returnedDatabaseRoles, *role2)
+		assertNotShownDatabaseRole(t, returnedDatabaseRoles, roleId1)
+		assertShownDatabaseRole(t, returnedDatabaseRoles, roleId2)
 	})
 
 	t.Run("show database_role: no matches", func(t *testing.T) {
@@ -234,6 +282,58 @@ func TestInt_DatabaseRoles(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.Empty(t, returnedDatabaseRoles)
+	})
+
+	t.Run("show database_role by id: non-existing database", func(t *testing.T) {
+		_, err := client.DatabaseRoles.ShowByID(ctx, NonExistingDatabaseObjectIdentifierWithNonExistingDatabase)
+		assert.ErrorIs(t, err, sdk.ErrObjectNotExistOrAuthorized)
+	})
+
+	t.Run("show database_role by id: same name in two databases", func(t *testing.T) {
+		secondDatabase, secondDatabaseCleanup := testClientHelper().Database.CreateDatabase(t)
+		t.Cleanup(secondDatabaseCleanup)
+
+		id1 := testClientHelper().Ids.RandomDatabaseObjectIdentifier()
+		id2 := testClientHelper().Ids.NewDatabaseObjectIdentifierInDatabase(id1.Name(), secondDatabase.ID())
+
+		err := client.DatabaseRoles.Create(ctx, sdk.NewCreateDatabaseRoleRequest(id1).WithComment("first"))
+		require.NoError(t, err)
+		t.Cleanup(cleanupDatabaseRoleProvider(id1))
+
+		err = client.DatabaseRoles.Create(ctx, sdk.NewCreateDatabaseRoleRequest(id2).WithComment("second"))
+		require.NoError(t, err)
+		t.Cleanup(cleanupDatabaseRoleProvider(id2))
+
+		assertThatObject(t, objectassert.DatabaseRole(t, id1).
+			HasName(id1.Name()).
+			HasDatabaseName(id1.DatabaseName()).
+			HasComment("first"))
+
+		assertThatObject(t, objectassert.DatabaseRole(t, id2).
+			HasName(id2.Name()).
+			HasDatabaseName(id2.DatabaseName()).
+			HasComment("second"))
+	})
+
+	t.Run("show database_role by id safely: existing", func(t *testing.T) {
+		role := createDatabaseRole(t)
+		id := testClientHelper().Ids.NewDatabaseObjectIdentifier(role.Name)
+
+		databaseRole, err := client.DatabaseRoles.ShowByIDSafely(ctx, id)
+		require.NoError(t, err)
+
+		assertThatObject(t, objectassert.DatabaseRoleFromObject(t, databaseRole).
+			HasName(id.Name()).
+			HasDatabaseName(id.DatabaseName()))
+	})
+
+	t.Run("show database_role by id safely: non-existing", func(t *testing.T) {
+		_, err := client.DatabaseRoles.ShowByIDSafely(ctx, NonExistingDatabaseObjectIdentifier)
+		assert.ErrorIs(t, err, sdk.ErrObjectNotFound)
+
+		_, err = client.DatabaseRoles.ShowByIDSafely(ctx, NonExistingDatabaseObjectIdentifierWithNonExistingDatabase)
+		assert.ErrorIs(t, err, sdk.ErrObjectNotFound)
+		assert.ErrorIs(t, err, sdk.ErrObjectNotExistOrAuthorized)
 	})
 
 	t.Run("grant and revoke database_role: to database role", func(t *testing.T) {
@@ -300,4 +400,25 @@ func TestInt_DatabaseRoles(t *testing.T) {
 		err = client.DatabaseRoles.RevokeFromShare(ctx, revokeRequest)
 		require.NoError(t, err)
 	})
+}
+
+// assertShownDatabaseRole checks the SHOW row of name, for a role created without a comment. SHOW DATABASE ROLES does
+// not return the database, so Show leaves DatabaseName empty (SNOW-4638641); ShowByID fills it.
+func assertShownDatabaseRole(t *testing.T, databaseRoles []sdk.DatabaseRole, name string) {
+	t.Helper()
+	databaseRole, err := collections.FindFirst(databaseRoles, func(r sdk.DatabaseRole) bool { return r.Name == name })
+	require.NoError(t, err)
+	assertThatObject(t, objectassert.DatabaseRoleFromObject(t, databaseRole).
+		HasCreatedOnNotEmpty().
+		HasName(name).
+		HasDatabaseName("").
+		HasOwner("ACCOUNTADMIN").
+		HasOwnerRoleType("ROLE").
+		HasComment(""))
+}
+
+func assertNotShownDatabaseRole(t *testing.T, databaseRoles []sdk.DatabaseRole, name string) {
+	t.Helper()
+	_, err := collections.FindFirst(databaseRoles, func(r sdk.DatabaseRole) bool { return r.Name == name })
+	assert.ErrorIs(t, err, collections.ErrObjectNotFound)
 }
