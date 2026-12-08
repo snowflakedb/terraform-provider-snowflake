@@ -42,6 +42,7 @@ const (
 	DatabaseRole                                           resource = "snowflake_database_role"
 	DataMovementPolicy                                     resource = "snowflake_data_movement_policy"
 	DcmProject                                             resource = "snowflake_dcm_project"
+	DbtProject                                             resource = "snowflake_dbt_project"
 	DynamicTable                                           resource = "snowflake_dynamic_table"
 	EmailNotificationIntegration                           resource = "snowflake_email_notification_integration"
 	Execute                                                resource = "snowflake_execute"
