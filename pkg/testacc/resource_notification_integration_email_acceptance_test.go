@@ -408,3 +408,39 @@ func TestAcc_NotificationIntegrationEmail_Regression_DefaultSubjectChangedExtern
 		},
 	})
 }
+
+// An explicit empty list of allowed recipients is the same as an omitted one: Snowflake accepts an integration without them,
+// so the empty list must not be sent as an empty ALLOWED_RECIPIENTS (https://github.com/Snowflake-Labs/terraform-provider-snowflake/issues/2223).
+func TestAcc_NotificationIntegrationEmail_Regression_EmptyAllowedRecipients(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+
+	emptyRecipients := model.NotificationIntegrationEmail("t", id.Name(), true).
+		WithAllowedRecipients().
+		WithDefaultRecipients()
+	ref := emptyRecipients.ResourceReference()
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.NotificationIntegrationEmail),
+		Steps: []resource.TestStep{
+			// 1. Create - with empty lists of the recipients
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   config.FromModels(t, emptyRecipients),
+				Check: assertThat(t,
+					resourceassert.NotificationIntegrationEmailResource(t, ref).
+						HasNameString(id.Name()).
+						HasEnabled(true).
+						HasAllowedRecipientsEmpty().
+						HasDefaultRecipientsEmpty(),
+					objectassert.NotificationIntegrationEmailDetails(t, id).
+						HasEnabled(true).
+						HasNoAllowedRecipients().
+						HasNoDefaultRecipients(),
+				),
+			},
+		},
+	})
+}
