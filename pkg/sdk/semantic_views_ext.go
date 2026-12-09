@@ -61,14 +61,13 @@ func (d *SemanticViewDetails) ID() SchemaObjectIdentifier {
 }
 
 type SemanticViewDetails struct {
-	Id               SchemaObjectIdentifier
-	Tables           []SemanticViewTableDetails
-	Relationships    []SemanticViewRelationshipDetails
-	Dimensions       []SemanticViewDimensionDetails
-	Facts            []SemanticViewFactDetails
-	Metrics          []SemanticViewMetricDetails
-	Comment          string
-	DescribeRowCount int
+	Id            SchemaObjectIdentifier
+	Tables        []SemanticViewTableDetails
+	Relationships []SemanticViewRelationshipDetails
+	Dimensions    []SemanticViewDimensionDetails
+	Facts         []SemanticViewFactDetails
+	Metrics       []SemanticViewMetricDetails
+	Comment       string
 }
 
 func (s *CreateSemanticViewRequest) GetName() SchemaObjectIdentifier {
@@ -342,17 +341,15 @@ func (v *semanticViews) DescribeSemanticViewDetails(ctx context.Context, id Sche
 
 func parseSemanticViewDescribeOutput(properties []SemanticViewDetail, id SchemaObjectIdentifier) (*SemanticViewDetails, error) {
 	details := &SemanticViewDetails{
-		Id:               id,
-		Tables:           []SemanticViewTableDetails{},
-		Relationships:    []SemanticViewRelationshipDetails{},
-		Dimensions:       []SemanticViewDimensionDetails{},
-		Facts:            []SemanticViewFactDetails{},
-		Metrics:          []SemanticViewMetricDetails{},
-		DescribeRowCount: 0,
+		Id:            id,
+		Tables:        []SemanticViewTableDetails{},
+		Relationships: []SemanticViewRelationshipDetails{},
+		Dimensions:    []SemanticViewDimensionDetails{},
+		Facts:         []SemanticViewFactDetails{},
+		Metrics:       []SemanticViewMetricDetails{},
 	}
 	var errs []error
 	for _, prop := range properties {
-		details.DescribeRowCount++
 		if prop.ObjectKind == nil {
 			if prop.Property == "COMMENT" {
 				details.Comment = prop.PropertyValue

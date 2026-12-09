@@ -39,21 +39,11 @@ func (s *SemanticViewDescribeOutputAssert) HasComment(expected string) *Semantic
 	return s
 }
 
-func (s *SemanticViewDescribeOutputAssert) HasDescribeRowCount(expected int) *SemanticViewDescribeOutputAssert {
-	s.IntValueSet("describe_row_count", expected)
-	return s
-}
-
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////
 
 func (s *SemanticViewDescribeOutputAssert) HasNoComment() *SemanticViewDescribeOutputAssert {
 	s.ValueNotSet("comment")
-	return s
-}
-
-func (s *SemanticViewDescribeOutputAssert) HasNoDescribeRowCount() *SemanticViewDescribeOutputAssert {
-	s.ValueNotSet("describe_row_count")
 	return s
 }

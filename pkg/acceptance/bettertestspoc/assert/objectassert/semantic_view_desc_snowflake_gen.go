@@ -52,14 +52,3 @@ func (s *SemanticViewDetailsAssert) HasCommentNotEmpty() *SemanticViewDetailsAss
 	})
 	return s
 }
-
-func (s *SemanticViewDetailsAssert) HasDescribeRowCount(expected int) *SemanticViewDetailsAssert {
-	s.AddAssertion(func(t *testing.T, o *sdk.SemanticViewDetails) error {
-		t.Helper()
-		if o.DescribeRowCount != expected {
-			return fmt.Errorf("expected describe row count: %v; got: %v", expected, o.DescribeRowCount)
-		}
-		return nil
-	})
-	return s
-}

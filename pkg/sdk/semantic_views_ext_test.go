@@ -285,7 +285,6 @@ func TestSemanticViews_parseDescribeOutput_unknownProperties(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.Equal(t, "view comment", details.Comment)
-		assert.Equal(t, 2, details.DescribeRowCount)
 	})
 
 	t.Run("unknown object-level property is skipped", func(t *testing.T) {
@@ -299,7 +298,6 @@ func TestSemanticViews_parseDescribeOutput_unknownProperties(t *testing.T) {
 		require.Len(t, details.Tables, 1)
 		assert.Equal(t, "BASE", details.Tables[0].BaseTable.Name())
 		assert.Equal(t, "table comment", details.Tables[0].Comment)
-		assert.Equal(t, 3, details.DescribeRowCount)
 	})
 
 	t.Run("known property with an invalid value still fails", func(t *testing.T) {

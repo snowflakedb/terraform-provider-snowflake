@@ -970,11 +970,18 @@ func TestAcc_Database_ReplicationWithSecondaryDatabase(t *testing.T) {
 		},
 		CheckDestroy: CheckDestroy(t, resources.Database),
 		Steps: []resource.TestStep{
+			// Initialize v2.24.0 and preserve its generated provider config without adding the database to
+			// Terraform state.
+			{
+				ExternalProviders:  ExternalProviderWithExactVersion("2.24.0"),
+				Config:             accconfig.FromModels(t, databaseModel),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: true,
+			},
 			// Import in v2.24.0 - replication is not read, because the command returns two rows (the primary and its secondary).
 			// The configuration sets replication, so the next plan in v2.24.0 would add the replication block (drift).
 			{
 				ExternalProviders: ExternalProviderWithExactVersion("2.24.0"),
-				Config:            accconfig.FromModels(t, databaseModel),
 				ResourceName:      databaseModel.ResourceReference(),
 				ImportState:       true,
 				ImportStateId:     resourcehelpers.EncodeResourceIdentifier(id),
