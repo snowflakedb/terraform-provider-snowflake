@@ -32,6 +32,21 @@ func ImportedNotificationIntegrationShowOutput(t *testing.T, id string) *Notific
 	return &notificationIntegrationAssert
 }
 
+func NotificationIntegrationsDatasourceShowOutput(t *testing.T, name string) *NotificationIntegrationShowOutputAssert {
+	t.Helper()
+
+	return NotificationIntegrationsDatasourceShowOutputOnIdx(t, name, 0)
+}
+
+func NotificationIntegrationsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *NotificationIntegrationShowOutputAssert {
+	t.Helper()
+
+	notificationIntegrationAssert := NotificationIntegrationShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssert(name, "notification_integrations", idx),
+	}
+	return &notificationIntegrationAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

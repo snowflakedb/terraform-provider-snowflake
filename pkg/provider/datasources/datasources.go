@@ -48,6 +48,7 @@ const (
 	NetworkPolicies                  datasource = "snowflake_network_policies"
 	NetworkRules                     datasource = "snowflake_network_rules"
 	Notebooks                        datasource = "snowflake_notebooks"
+	NotificationIntegrations         datasource = "snowflake_notification_integrations"
 	OpenflowConnectorDefinitions     datasource = "snowflake_openflow_connector_definitions"
 	OpenflowConnectors               datasource = "snowflake_openflow_connectors"
 	OpenflowDeployments              datasource = "snowflake_openflow_deployments"

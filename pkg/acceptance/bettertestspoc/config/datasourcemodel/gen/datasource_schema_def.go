@@ -179,6 +179,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.NetworkRules().Schema,
 	},
 	{
+		name:   "NotificationIntegrations",
+		schema: datasources.NotificationIntegrations().Schema,
+	},
+	{
 		name:   "OpenflowConnectorDefinitions",
 		schema: datasources.OpenflowConnectorDefinitions().Schema,
 	},
