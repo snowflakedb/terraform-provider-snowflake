@@ -108,7 +108,6 @@ type openflowRuntimeRow struct {
 	MinNodes                   int            `db:"min_nodes"`
 	MaxNodes                   int            `db:"max_nodes"`
 	NodeType                   string         `db:"node_type"`
-	NodeTypeTier               string         `db:"node_type_tier"`
 	DisplayName                sql.NullString `db:"display_name"`
 	ExternalAccessIntegrations sql.NullString `db:"external_access_integrations"`
 	InitiallySuspended         bool           `db:"initially_suspended"`
@@ -129,7 +128,6 @@ type OpenflowRuntime struct {
 	MinNodes                   int
 	MaxNodes                   int
 	NodeType                   OpenflowRuntimeNodeType
-	NodeTypeTier               OpenflowRuntimeNodeTypeTier
 	DisplayName                *string
 	ExternalAccessIntegrations []AccountObjectIdentifier
 	InitiallySuspended         bool

@@ -182,7 +182,6 @@ func (r openflowRuntimeRow) convert() (*OpenflowRuntime, error) {
 	}
 	mapStringWithMapping(&result.Status, r.Status, ToOpenflowRuntimeStatus)
 	mapStringWithMapping(&result.NodeType, r.NodeType, ToOpenflowRuntimeNodeType)
-	mapStringWithMapping(&result.NodeTypeTier, r.NodeTypeTier, ToOpenflowRuntimeNodeTypeTier)
 	mapNullString(&result.DisplayName, r.DisplayName)
 	if r.ExternalAccessIntegrations.Valid {
 		if v, err := ParseOpenflowRuntimeExternalAccessIntegrations(r.ExternalAccessIntegrations.String); err != nil {

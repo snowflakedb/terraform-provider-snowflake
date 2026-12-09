@@ -55,7 +55,6 @@ func TestInt_OpenflowRuntimes(t *testing.T) {
 				HasMinNodes(1).
 				HasMaxNodes(1).
 				HasNodeType(sdk.OpenflowRuntimeNodeTypeSmall).
-				HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierS1).
 				HasNoDisplayName().
 				HasNoExternalAccessIntegrations().
 				HasInitiallySuspended(false).
@@ -68,6 +67,7 @@ func TestInt_OpenflowRuntimes(t *testing.T) {
 				HasCreatedOnNotEmpty().
 				HasUpdatedOnNotEmpty(),
 		)
+		assertThatObject(t, objectassert.OpenflowRuntimeDetails(t, id).HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierS1))
 	})
 
 	t.Run("create: complete", func(t *testing.T) {
@@ -106,7 +106,6 @@ func TestInt_OpenflowRuntimes(t *testing.T) {
 				HasMinNodes(1).
 				HasMaxNodes(2).
 				HasNodeType(sdk.OpenflowRuntimeNodeTypeMedium).
-				HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierM6).
 				HasDisplayName(displayName).
 				HasExternalAccessIntegrations(externalAccessIntegration).
 				HasInitiallySuspended(false).
@@ -119,6 +118,7 @@ func TestInt_OpenflowRuntimes(t *testing.T) {
 				HasCreatedOnNotEmpty().
 				HasUpdatedOnNotEmpty(),
 		)
+		assertThatObject(t, objectassert.OpenflowRuntimeDetails(t, id).HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierM6))
 	})
 
 	t.Run("create: min nodes greater than max nodes is rejected", func(t *testing.T) {
@@ -165,10 +165,10 @@ func TestInt_OpenflowRuntimes(t *testing.T) {
 				HasDisplayName(displayName).
 				HasMinNodes(1).
 				HasMaxNodes(3).
-				HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierS2).
 				HasExternalAccessIntegrations(externalAccessIntegration).
 				HasComment(comment),
 		)
+		assertThatObject(t, objectassert.OpenflowRuntimeDetails(t, id).HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierS2))
 
 		// MIN_NODES and MAX_NODES have no UNSET; they always hold a value. EXECUTE_AS_ROLE is asserted to be
 		// refused below rather than unset here, since one rejected property fails the whole statement.
@@ -185,9 +185,9 @@ func TestInt_OpenflowRuntimes(t *testing.T) {
 			t, objectassert.OpenflowRuntime(t, id).
 				HasNoDisplayName().
 				HasNoComment().
-				HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierS2).
 				HasNoExternalAccessIntegrations(),
 		)
+		assertThatObject(t, objectassert.OpenflowRuntimeDetails(t, id).HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierS2))
 
 		// The server rejects UNSET EXECUTE_AS_ROLE outright: a runtime always runs as some role. The SDK does
 		// not model it, so raw SQL is the only way to reach it, as for a connector's DEFAULT_VERSION.

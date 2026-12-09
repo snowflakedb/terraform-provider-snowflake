@@ -75,7 +75,7 @@ var openflowRuntimeSchema = map[string]*schema.Schema{
 			joinWithSpace(
 				"Specifies the instance tier within `node_type`. Valid values are (case-insensitive): %s.",
 				"The tier has to belong to `node_type`: `S1`, `S2`, and `S3` require `SMALL`; `M4` and `M6` require `MEDIUM`; `L8` requires `LARGE`. A mismatch is reported during plan.",
-				"When omitted, Snowflake picks the default tier of the `node_type`. The tier Snowflake reports is available in `show_output` and `describe_output`.",
+				"When omitted, Snowflake picks the default tier of the `node_type`. The tier Snowflake reports is available in `describe_output`.",
 				"Changes made outside of Terraform are detected and reverted to the configured tier, or to the default tier when the field is omitted.",
 				"Changing it updates the runtime in place with `ALTER OPENFLOW RUNTIME ... SET NODE_TYPE_TIER`, but only within the current `node_type`. Changing `node_type` recreates the runtime, so update this field in the same change or remove it.",
 				"Snowflake has no `UNSET` for the tier, so removing the field from the configuration sets the default tier of the `node_type`.",
@@ -84,7 +84,7 @@ var openflowRuntimeSchema = map[string]*schema.Schema{
 			possibleValuesListed(sdk.AllOpenflowRuntimeNodeTypeTiers),
 		),
 		ValidateDiagFunc: sdkValidation(sdk.ToOpenflowRuntimeNodeTypeTier),
-		DiffSuppressFunc: SuppressIfAny(NormalizeAndCompare(sdk.ToOpenflowRuntimeNodeTypeTier), IgnoreChangeToCurrentSnowflakeValueInShow("node_type_tier")),
+		DiffSuppressFunc: SuppressIfAny(NormalizeAndCompare(sdk.ToOpenflowRuntimeNodeTypeTier), IgnoreChangeToCurrentSnowflakeValueInDescribe("node_type_tier")),
 	},
 	"min_nodes": {
 		Type:             schema.TypeInt,
@@ -160,7 +160,7 @@ func OpenflowRuntime() *schema.Resource {
 		CustomizeDiff: TrackingCustomDiffWrapper(resources.OpenflowRuntime, customdiff.All(
 			TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("database"),
 			TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("schema"),
-			ComputedIfAnyAttributeChanged(openflowRuntimeSchema, ShowOutputAttributeName, "name", "database", "schema", "display_name", "comment", "min_nodes", "max_nodes", "node_type_tier", "execute_as_role", "external_access_integrations"),
+			ComputedIfAnyAttributeChanged(openflowRuntimeSchema, ShowOutputAttributeName, "name", "database", "schema", "display_name", "comment", "min_nodes", "max_nodes", "execute_as_role", "external_access_integrations"),
 			ComputedIfAnyAttributeChanged(openflowRuntimeSchema, DescribeOutputAttributeName, "name", "display_name", "comment", "min_nodes", "max_nodes", "node_type_tier", "execute_as_role", "external_access_integrations"),
 			ComputedIfAnyAttributeChanged(openflowRuntimeSchema, FullyQualifiedNameAttributeName, "name", "database", "schema"),
 		)),
@@ -186,6 +186,10 @@ func ImportOpenflowRuntime(ctx context.Context, d *schema.ResourceData, meta any
 	if err != nil {
 		return nil, err
 	}
+	runtimeDetails, err := client.OpenflowRuntimes.Describe(ctx, id)
+	if err != nil {
+		return nil, err
+	}
 
 	errs := errors.Join(
 		d.Set("database", id.DatabaseName()),
@@ -201,8 +205,8 @@ func ImportOpenflowRuntime(ctx context.Context, d *schema.ResourceData, meta any
 	if runtime.DisplayName != nil && *runtime.DisplayName != "" {
 		errs = errors.Join(errs, d.Set("display_name", *runtime.DisplayName))
 	}
-	if runtime.NodeTypeTier != "" {
-		errs = errors.Join(errs, d.Set("node_type_tier", string(runtime.NodeTypeTier)))
+	if runtimeDetails.NodeTypeTier != "" {
+		errs = errors.Join(errs, d.Set("node_type_tier", string(runtimeDetails.NodeTypeTier)))
 	}
 	if runtime.Comment != nil && *runtime.Comment != "" {
 		errs = errors.Join(errs, d.Set("comment", *runtime.Comment))
@@ -294,7 +298,12 @@ func ReadOpenflowRuntime(withExternalChangesMarking bool) schema.ReadContextFunc
 				d,
 				outputMapping{"display_name", "display_name", displayName, displayName, nil},
 				outputMapping{"comment", "comment", comment, comment, nil},
-				outputMapping{"node_type_tier", "node_type_tier", string(runtime.NodeTypeTier), string(runtime.NodeTypeTier), nil},
+			); err != nil {
+				return diag.FromErr(err)
+			}
+			if err = handleExternalChangesToObjectInFlatDescribe(
+				d,
+				outputMapping{"node_type_tier", "node_type_tier", string(runtimeDetails.NodeTypeTier), string(runtimeDetails.NodeTypeTier), nil},
 			); err != nil {
 				return diag.FromErr(err)
 			}

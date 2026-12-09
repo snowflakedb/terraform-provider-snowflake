@@ -69,7 +69,6 @@ func TestAcc_OpenflowRuntime_BasicUseCase(t *testing.T) {
 			HasStatus(sdk.OpenflowRuntimeStatusActive).
 			HasDeployment(deploymentId.Name()).
 			HasNodeType(sdk.OpenflowRuntimeNodeTypeSmall).
-			HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierS1).
 			HasMinNodes(1).
 			HasMaxNodes(1).
 			HasDatabaseName(id.DatabaseName()).
@@ -120,7 +119,6 @@ func TestAcc_OpenflowRuntime_BasicUseCase(t *testing.T) {
 			HasStatus(sdk.OpenflowRuntimeStatusActive).
 			HasDeployment(deploymentId.Name()).
 			HasNodeType(sdk.OpenflowRuntimeNodeTypeSmall).
-			HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierS2).
 			HasMinNodes(1).
 			HasMaxNodes(2).
 			HasDatabaseName(id.DatabaseName()).
@@ -159,7 +157,7 @@ func TestAcc_OpenflowRuntime_BasicUseCase(t *testing.T) {
 			HasSchemaString(id.SchemaName()).
 			HasDeploymentString(deploymentId.Name()).
 			HasNodeTypeString(string(sdk.OpenflowRuntimeNodeTypeSmall)).
-			HasNoNodeTypeTier().
+			HasNodeTypeTierEmpty().
 			HasMinNodesString("1").
 			HasMaxNodesString("1").
 			HasExecuteAsRoleString(currentRole.Name()).
@@ -171,7 +169,6 @@ func TestAcc_OpenflowRuntime_BasicUseCase(t *testing.T) {
 			HasStatus(sdk.OpenflowRuntimeStatusActive).
 			HasDeployment(deploymentId.Name()).
 			HasNodeType(sdk.OpenflowRuntimeNodeTypeSmall).
-			HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierS1).
 			HasMinNodes(1).
 			HasMaxNodes(1).
 			HasDatabaseName(id.DatabaseName()).
@@ -281,7 +278,7 @@ func TestAcc_OpenflowRuntime_BasicUseCase(t *testing.T) {
 				},
 				Config: config.FromModels(t, basic),
 				Check: assertThat(t, append(assertOptionalsUnset,
-					objectassert.OpenflowRuntime(t, id).HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierS1),
+					objectassert.OpenflowRuntimeDetails(t, id).HasNodeTypeTier(sdk.OpenflowRuntimeNodeTypeTierS1),
 				)...),
 			},
 		},

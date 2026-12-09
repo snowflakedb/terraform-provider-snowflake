@@ -142,7 +142,6 @@ var openflowRuntimesDef = g.NewInterface(
 		Number("min_nodes").
 		Number("max_nodes").
 		Enum("node_type", OpenflowRuntimeNodeTypeEnumDef).
-		Enum("node_type_tier", OpenflowRuntimeNodeTypeTierEnumDef).
 		OptionalText("display_name").
 		Field("external_access_integrations", "sql.NullString", "[]AccountObjectIdentifier", g.WithCustomParser("ParseOpenflowRuntimeExternalAccessIntegrations")).
 		Bool("initially_suspended").
