@@ -91,7 +91,44 @@ func (c *DbtProjectClient) ModelId(stage *sdk.Stage) sdk.SchemaObjectIdentifier 
 // quotes them.
 func (c *TestClient) DbtProjectPutSource(t *testing.T, stage *sdk.Stage) string {
 	t.Helper()
+	return c.DbtProjectPutSourceInPath(t, stage, "")
+}
+
+// DbtProjectPutSourceInPath uploads the project from DbtProjectPutSource to a path of the stage, without a trailing slash,
+// and returns the stage location with that path. An empty path is the root of the stage.
+func (c *TestClient) DbtProjectPutSourceInPath(t *testing.T, stage *sdk.Stage, path string) string {
+	t.Helper()
 	location := stage.Location()
+	if path != "" {
+		location += "/" + path
+	}
+	files := c.dbtProjectFiles(t, stage.DatabaseName, stage.SchemaName, "select 1 as id\n")
+	c.Stage.PutInLocationWithContent(t, location, "dbt_project.yml", files.project)
+	c.Stage.PutInLocationWithContent(t, location, "profiles.yml", files.profiles)
+	c.Stage.PutInLocationWithContent(t, location+"/models", fmt.Sprintf("%s.sql", dbtProjectModelName), files.model)
+	return location
+}
+
+// DbtProjectCommitToWorkspace adds a live version to the workspace, uploads the project from DbtProjectPutSource with the
+// given model, and commits it as the next version of the workspace. The profile targets the schema of the workspace.
+func (c *TestClient) DbtProjectCommitToWorkspace(t *testing.T, workspaceId sdk.SchemaObjectIdentifier, model string) {
+	t.Helper()
+	files := c.dbtProjectFiles(t, workspaceId.DatabaseName(), workspaceId.SchemaName(), model)
+	c.Workspace.AddLiveVersion(t, workspaceId)
+	c.Workspace.Put(t, workspaceId, "", "dbt_project.yml", files.project)
+	c.Workspace.Put(t, workspaceId, "", "profiles.yml", files.profiles)
+	c.Workspace.Put(t, workspaceId, "models", fmt.Sprintf("%s.sql", dbtProjectModelName), files.model)
+	c.Workspace.Commit(t, workspaceId)
+}
+
+type dbtProjectFiles struct {
+	project  string
+	profiles string
+	model    string
+}
+
+func (c *TestClient) dbtProjectFiles(t *testing.T, databaseName string, schemaName string, model string) dbtProjectFiles {
+	t.Helper()
 	output := fmt.Sprintf(`      type: snowflake
       account: ''
       user: ''
@@ -99,9 +136,10 @@ func (c *TestClient) DbtProjectPutSource(t *testing.T, stage *sdk.Stage) string 
       warehouse: '%s'
       database: '"%s"'
       schema: '"%s"'
-`, c.Context.CurrentRole(t).FullyQualifiedName(), c.Ids.WarehouseId().FullyQualifiedName(), stage.DatabaseName, stage.SchemaName)
-	c.Stage.PutInLocationWithContent(t, location, "dbt_project.yml", "name: test_project\nversion: '1.0.0'\nprofile: test_project\nmodel-paths: ['models']\n")
-	c.Stage.PutInLocationWithContent(t, location, "profiles.yml", "test_project:\n  target: dev\n  outputs:\n    dev:\n"+output+"    prod:\n"+output)
-	c.Stage.PutInLocationWithContent(t, location+"/models", fmt.Sprintf("%s.sql", dbtProjectModelName), "select 1 as id\n")
-	return location
+`, c.Context.CurrentRole(t).FullyQualifiedName(), c.Ids.WarehouseId().FullyQualifiedName(), databaseName, schemaName)
+	return dbtProjectFiles{
+		project:  "name: test_project\nversion: '1.0.0'\nprofile: test_project\nmodel-paths: ['models']\n",
+		profiles: "test_project:\n  target: dev\n  outputs:\n    dev:\n" + output + "    prod:\n" + output,
+		model:    model,
+	}
 }

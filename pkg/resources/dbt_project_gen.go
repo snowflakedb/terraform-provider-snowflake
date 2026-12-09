@@ -23,7 +23,7 @@ import (
 func DbtProject() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      dbtProjectSchema,
-		Description: docs.WithPreviewFeatureMark() + "Resource used to manage dbt projects. For more information, check [dbt project documentation](https://docs.snowflake.com/en/sql-reference/sql/create-dbt-project). A change of `from` deploys the project from the new location with `ALTER DBT PROJECT ... DEPLOY FROM`, and a deployment made outside Terraform is not detected. Snowflake compiles the project on create unless `auto_compile` is `false`, and the create fails when the compile fails.",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage dbt projects. For more information, check [dbt project documentation](https://docs.snowflake.com/en/sql-reference/sql/create-dbt-project). The `from` block names the source of the project: an internal named stage, a branch of a Git repository, a workspace, or an existing dbt project. A change of `from` deploys the project from the new source with `ALTER DBT PROJECT ... DEPLOY FROM`, also when the kind of the source changes, and a deployment made outside Terraform is a change of `from`. Snowflake returns the identifiers in `from` as they were written, with the same case and quotes, so after an import write them the same way in the configuration. Snowflake compiles the project on create unless `auto_compile` is `false`, and the create fails when the compile fails.",
 
 		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.DbtProjectResource), TrackingCreateWrapper(resources.DbtProject, CreateDbtProject)),
 		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.DbtProjectResource), TrackingReadWrapper(resources.DbtProject, ReadDbtProjectFunc(true))),
@@ -185,7 +185,10 @@ func dbtProjectParseId(id string) (sdk.SchemaObjectIdentifier, error) {
 }
 
 func dbtProjectNewCreateRequest(d *tfschema.ResourceData, id sdk.SchemaObjectIdentifier) (*sdk.CreateDbtProjectRequest, error) {
-	from := d.Get("from").(string)
+	from, err := toDbtProjectFrom(d.Get("from").([]any))
+	if err != nil {
+		return nil, err
+	}
 	return sdk.NewCreateDbtProjectRequest(id, from), nil
 }
 

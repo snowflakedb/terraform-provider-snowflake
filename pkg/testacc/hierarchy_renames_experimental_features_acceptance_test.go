@@ -75,7 +75,7 @@ func hierarchyRenameSchemaObjectTestCases(t *testing.T) []hierarchyRenameSchemaO
 			name:     "DbtProject",
 			resource: resources.DbtProject,
 			model: func(t *testing.T, id sdk.SchemaObjectIdentifier) accconfig.ResourceModel {
-				return model.DbtProjectFromId("t", id, dbtProjectFrom).WithAutoCompileBool(false)
+				return model.DbtProjectFromId("t", id, dbtProjectSource(t, dbtProjectFrom)).WithAutoCompileBool(false)
 			},
 			exists: showError(testClient().DbtProject.Show),
 		},

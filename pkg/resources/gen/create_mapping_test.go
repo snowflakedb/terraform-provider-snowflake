@@ -87,6 +87,16 @@ func Test_constructorArg(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, &CreateConstructorArg{Var: "instanceFamily", Get: `d.Get(prefix+"instance_family").(string)`, EnumName: "ComputePoolInstanceFamily"}, got)
 
+	source := ssot.Attribute{Name: "source", Type: ssot.AttrObject, SdkString: true, Required: true, Children: []ssot.Attribute{{Name: "stage", Type: ssot.AttrString}}, CreateMapping: ssot.AttributeMappedValueCreate("toWidgetSource")}
+	got, ok = arg(object, source)
+	require.True(t, ok)
+	require.Equal(t, &CreateConstructorArg{Var: "source", Get: `d.Get("source").([]any)`, Parser: "toWidgetSource"}, got)
+
+	source.CreateMapping = nil
+	require.PanicsWithValue(t, `object "ComputePool": required SdkString attribute "source" needs an AttributeMappedValueCreate mapper`, func() {
+		arg(object, source)
+	})
+
 	_, ok = arg(object, ssot.Attribute{Name: "comment", Type: ssot.AttrString})
 	require.False(t, ok)
 	_, ok = arg(object, ssot.Attribute{Name: "comment", Type: ssot.AttrString, Required: true, CreateMapping: ssot.StringAttributeCreateBuilder})

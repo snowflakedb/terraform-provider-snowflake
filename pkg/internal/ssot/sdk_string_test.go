@@ -70,10 +70,12 @@ func Test_ValidateObject_sdkString(t *testing.T) {
 		require.Panics(t, func() { ValidateObject(Object{Name: "Policy", Attributes: []Attribute{schedule}}) })
 	})
 
-	t.Run("must be optional", func(t *testing.T) {
-		schedule := sdkStringSchedule()
-		schedule.Required = true
-		require.Panics(t, func() { ValidateObject(Object{Name: "Policy", Attributes: []Attribute{schedule}}) })
+	t.Run("can be required, and then the string column is not nullable", func(t *testing.T) {
+		source := sdkStringSchedule()
+		source.Required = true
+		source.OptionalInShow = false
+		source.OptionalInDb = false
+		require.NotPanics(t, func() { ValidateObject(Object{Name: "Policy", Attributes: []Attribute{source}}) })
 	})
 
 	t.Run("needs the string column nullability", func(t *testing.T) {

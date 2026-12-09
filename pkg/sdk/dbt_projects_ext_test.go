@@ -244,3 +244,98 @@ func TestParseDbtProjectExternalAccessIntegrations(t *testing.T) {
 		assert.Equal(t, []AccountObjectIdentifier{first, second}, got)
 	})
 }
+
+func Test_DbtProjectSource(t *testing.T) {
+	id := NewSchemaObjectIdentifier("db", "schema", "name")
+	dotted := NewSchemaObjectIdentifier("my.db", "my/schema", "na/me")
+	gitJson := new(`{"stage_url":"@db.schema.name/branches/main","git_commit":"abc","git_branch":"main","user":"U","timestamp":"2026-12-08T19:44:37.063Z"}`)
+
+	t.Run("String and Parse are inverse for every kind", func(t *testing.T) {
+		for _, tc := range []struct {
+			name             string
+			source           DbtProjectSource
+			location         string
+			lastDeployedFrom *string
+		}{
+			{name: "stage root", source: NewDbtProjectStageSource(id, ""), location: `@"db"."schema"."name"`},
+			{name: "stage path", source: NewDbtProjectStageSource(id, "project/models"), location: `@"db"."schema"."name"/project/models`},
+			{name: "stage with slashes and dots in the quoted name", source: NewDbtProjectStageSource(dotted, "a"), location: `@"my.db"."my/schema"."na/me"/a`},
+			{name: "git repository branch", source: NewDbtProjectGitRepositorySource(id, "branches/main"), location: `@"db"."schema"."name"/branches/main`, lastDeployedFrom: gitJson},
+			{name: "git repository branch with a path", source: NewDbtProjectGitRepositorySource(id, "branches/main/models"), location: `@"db"."schema"."name"/branches/main/models`, lastDeployedFrom: gitJson},
+			{name: "git repository quoted branch with a slash", source: NewDbtProjectGitRepositorySource(id, `branches/"feat/x"/models`), location: `@"db"."schema"."name"/branches/"feat/x"/models`, lastDeployedFrom: gitJson},
+			{name: "workspace head", source: NewDbtProjectWorkspaceSource(id, "head", ""), location: `snow://workspace/"db"."schema"."name"/versions/head/`},
+			{name: "workspace live with a path", source: NewDbtProjectWorkspaceSource(id, "live", "inner/project"), location: `snow://workspace/"db"."schema"."name"/versions/live/inner/project`},
+			{name: "workspace version", source: NewDbtProjectWorkspaceSource(id, "version$2", "inner"), location: `snow://workspace/"db"."schema"."name"/versions/version$2/inner`},
+			{name: "workspace with slashes and dots in the quoted name", source: NewDbtProjectWorkspaceSource(dotted, "last", ""), location: `snow://workspace/"my.db"."my/schema"."na/me"/versions/last/`},
+			{name: "dbt project live", source: NewDbtProjectDbtProjectSource(id, "live", ""), location: `snow://dbt/"db"."schema"."name"/versions/live/`},
+			{name: "dbt project version with a path", source: NewDbtProjectDbtProjectSource(id, "version$1", "models"), location: `snow://dbt/"db"."schema"."name"/versions/version$1/models`},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				assert.Equal(t, tc.location, tc.source.String())
+
+				parsed, err := ParseDbtProjectSource(tc.location, tc.lastDeployedFrom)
+				require.NoError(t, err)
+				assert.Equal(t, tc.source, parsed)
+			})
+		}
+	})
+
+	t.Run("builders trim the slashes at the ends of the path", func(t *testing.T) {
+		assert.Equal(t, "models", NewDbtProjectStageSource(id, "/models/").Path)
+		assert.Equal(t, "branches/main", NewDbtProjectGitRepositorySource(id, "branches/main/").Path)
+		assert.Equal(t, "inner", NewDbtProjectWorkspaceSource(id, "head", "inner/").Path)
+		assert.Equal(t, "inner", NewDbtProjectDbtProjectSource(id, "live", "/inner").Path)
+	})
+
+	t.Run("Parse reads what Snowflake returns", func(t *testing.T) {
+		for _, tc := range []struct {
+			name             string
+			location         string
+			lastDeployedFrom *string
+			expected         DbtProjectSource
+		}{
+			{name: "trailing slash on a stage root", location: `@"db"."schema"."name"/`, expected: NewDbtProjectStageSource(id, "")},
+			{name: "trailing slash added to a path", location: `@"db"."schema"."name"/project/`, expected: NewDbtProjectStageSource(id, "project")},
+			{name: "name written without quotes keeps its case", location: "@db.schema.name/project/", expected: NewDbtProjectStageSource(id, "project")},
+			{name: "name written in upper case without quotes", location: "@DB.SCHEMA.NAME", expected: NewDbtProjectStageSource(NewSchemaObjectIdentifier("DB", "SCHEMA", "NAME"), "")},
+			{name: "stage after a deployment from Git has no last_deployed_from", location: `@"db"."schema"."name"`, lastDeployedFrom: nil, expected: NewDbtProjectStageSource(id, "")},
+			{name: "empty last_deployed_from is a stage", location: `@"db"."schema"."name"`, lastDeployedFrom: new(""), expected: NewDbtProjectStageSource(id, "")},
+			{name: "null last_deployed_from is a stage", location: `@"db"."schema"."name"`, lastDeployedFrom: new("null"), expected: NewDbtProjectStageSource(id, "")},
+			{name: "git branch with a trailing slash", location: `@"db"."schema"."name"/branches/main/`, lastDeployedFrom: gitJson, expected: NewDbtProjectGitRepositorySource(id, "branches/main")},
+			{name: "workspace version without a trailing slash", location: `snow://workspace/"db"."schema"."name"/versions/version$3`, expected: NewDbtProjectWorkspaceSource(id, "version$3", "")},
+			{name: "dbt project without quotes", location: "snow://dbt/db.schema.name/versions/live/models/", expected: NewDbtProjectDbtProjectSource(id, "live", "models")},
+			{name: "last_deployed_from is not used for a workspace", location: `snow://workspace/"db"."schema"."name"/versions/live/`, lastDeployedFrom: gitJson, expected: NewDbtProjectWorkspaceSource(id, "live", "")},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				parsed, err := ParseDbtProjectSource(tc.location, tc.lastDeployedFrom)
+				require.NoError(t, err)
+				assert.Equal(t, tc.expected, parsed)
+			})
+		}
+	})
+
+	t.Run("Parse rejects locations that are not a source", func(t *testing.T) {
+		for _, tc := range []struct{ name, location, expected string }{
+			{name: "empty", location: "", expected: "expected a location starting with"},
+			{name: "no leading @", location: `"db"."schema"."name"/project`, expected: "expected a location starting with"},
+			{name: "another scheme", location: `snow://other/"db"."schema"."name"/versions/live/`, expected: "expected a location starting with"},
+			{name: "stage without a schema", location: `@"db"."name"`, expected: "invalid dbt project source"},
+			{name: "workspace without versions", location: `snow://workspace/"db"."schema"."name"/other/live/`, expected: "expected versions/<version>"},
+			{name: "workspace without a version", location: `snow://workspace/"db"."schema"."name"/versions/`, expected: "expected versions/<version>"},
+			{name: "dbt project without a path", location: `snow://dbt/"db"."schema"."name"`, expected: "expected versions/<version>"},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				_, err := ParseDbtProjectSource(tc.location, nil)
+				require.ErrorContains(t, err, tc.expected)
+			})
+		}
+	})
+
+	t.Run("request helpers send the location as one string", func(t *testing.T) {
+		name := NewSchemaObjectIdentifier("db", "schema", "project")
+		source := NewDbtProjectWorkspaceSource(id, "head", "inner")
+
+		assert.Equal(t, NewCreateDbtProjectRequest(name, source.String()), NewCreateDbtProjectRequestFromSource(name, source))
+		assert.Equal(t, NewAlterDeployDbtProjectRequest(name, source.String()), NewAlterDeployDbtProjectRequestFromSource(name, source))
+	})
+}

@@ -15,12 +15,29 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 //   - EXECUTE returns SUCCESS, STDOUT, and EXCEPTION, and the page lists no columns.
 //   - EXECUTE rejects an ENV_VARS name that does not start with DBT_, and the page does not say so.
 //   - The error for an invalid DBT_VERSION lists 2.0.0-preview, and the parameters page does not.
-//   - last_deployed_from stays NULL after ALTER ... DEPLOY FROM and after EXECUTE.
+//   - last_deployed_from describes the latest deployment: it is NULL after a deployment from a stage, a workspace, or a dbt project,
+//     also after EXECUTE, and it holds the JSON object with stage_url, git_commit, git_branch, user, and timestamp after a deployment
+//     from a Git repository.
+//   - The CREATE page lists an existing dbt project as a source. Snowflake accepts it only as snow://dbt/<name>/versions/<version>/,
+//     and rejects the plain name, with or without quotes. A location without the leading @ is rejected too.
+//   - The pages list a Git repository as a source without saying that a dbt project accepts only a branch: @<repository>/branches/<name>.
+//     A tag and a commit fail with "Invalid git branch path", and a branch name with a slash has to be quoted in the location.
+//   - A new workspace has no live version, so PUT fails with "Live version is not found" until ALTER WORKSPACE ... ADD LIVE VERSION
+//     FROM LAST adds one. ALTER WORKSPACE ... COMMIT publishes it as the next version, and the first one is version$2. DESCRIBE WORKSPACE
+//     fails with "Workspace feature disabled: internal only ddl".
+//   - Snowflake does not check that the path of a Git repository, a workspace, or an existing dbt project exists when the project is
+//     created without the compile.
 //
 // Values that Snowflake returns differently:
 //   - external_access_integrations is NULL when it was never set, [] when it was created with (), and the text null after
 //     UNSET. ParseDbtProjectExternalAccessIntegrations reads all three as no integrations.
 //   - default_version_location_uri quotes only the parts of the name that need quotes.
+//   - default_version_source_location_uri is the FROM text as it was written, with its case and quotes, and a path gets a trailing
+//     slash: /project comes back as /project/. A Git branch is not a path, so @repository/branches/main has no slash added.
+//   - A workspace version of head becomes the live version when the workspace has one and the last committed version otherwise, and
+//     last becomes the last committed version. A dbt project version of head becomes live and last becomes the last version. The
+//     project does not follow later versions. A deployment from the live version keeps the location live after the live version is
+//     committed or aborted, and the project keeps the files it was deployed with.
 var DbtProjectAttrs = struct {
 	From                      ssot.Attribute
 	DbtVersion                ssot.Attribute
@@ -45,12 +62,117 @@ var DbtProjectAttrs = struct {
 	DefaultVersionSourceUri   ssot.Attribute
 }{
 	From: ssot.Attribute{
-		Name:        "from",
-		Type:        ssot.AttrString,
-		Required:    true,
-		SkipUpdate:  true,
-		Description: "Specifies the source location of the dbt project: an internal stage, a workspace, a Git repository, or an existing dbt project. A change deploys the project from the new location with ALTER DBT PROJECT ... DEPLOY FROM.",
-		CreateSql:   ssot.StringParameter(ssot.NoEquals(), ssot.Required()),
+		Name:          "from",
+		Type:          ssot.AttrObject,
+		SdkString:     true,
+		Required:      true,
+		SkipUpdate:    true,
+		Description:   "Specifies the source location of the dbt project. Exactly one of the sub-fields has to be set. A change deploys the project from the new location with ALTER DBT PROJECT ... DEPLOY FROM.",
+		CreateSql:     ssot.StringParameter(ssot.NoEquals(), ssot.Required()),
+		CreateMapping: ssot.AttributeMappedValueCreate("toDbtProjectFrom"),
+		Children: []ssot.Attribute{
+			{
+				Name:        "stage",
+				Type:        ssot.AttrObject,
+				Description: "Specifies an internal named stage. (conflicts with `git_repository`, `workspace`, and `dbt_project`)",
+				Children: []ssot.Attribute{
+					{
+						Name:           "id",
+						Type:           ssot.AttrIdentifier,
+						IdentifierType: "SchemaObjectIdentifier",
+						Required:       true,
+						Description:    "Identifier of the stage.",
+					},
+					{
+						Name:        "path",
+						Type:        ssot.AttrString,
+						Description: "Specifies the path to the dbt project in the stage, without a slash at the beginning or at the end. When it is not set, the project is at the root of the stage.",
+					},
+				},
+			},
+			{
+				Name:        "git_repository",
+				Type:        ssot.AttrObject,
+				Description: "Specifies a Git repository. (conflicts with `stage`, `workspace`, and `dbt_project`)",
+				Children: []ssot.Attribute{
+					{
+						Name:           "id",
+						Type:           ssot.AttrIdentifier,
+						IdentifierType: "SchemaObjectIdentifier",
+						Required:       true,
+						Description:    "Identifier of the Git repository.",
+					},
+					{
+						Name:        "path",
+						Type:        ssot.AttrString,
+						Required:    true,
+						Description: "Specifies the branch and the path to the dbt project in the repository, without a slash at the beginning or at the end, for example `branches/main/dbt`. Snowflake accepts only a branch. A branch name with a slash has to be quoted: `branches/\"feat/x\"`.",
+					},
+				},
+			},
+			{
+				Name:        "workspace",
+				Type:        ssot.AttrObject,
+				Description: "Specifies a workspace. (conflicts with `stage`, `git_repository`, and `dbt_project`)",
+				Children: []ssot.Attribute{
+					{
+						Name:           "id",
+						Type:           ssot.AttrIdentifier,
+						IdentifierType: "SchemaObjectIdentifier",
+						Required:       true,
+						Description:    "Identifier of the workspace.",
+					},
+					{
+						Name:     "version",
+						Type:     ssot.AttrString,
+						Required: true,
+						Description: "Specifies the version of the workspace: `head`, `last`, `live`, or a committed version like `version$2`. " +
+							"`head` is the live version when the workspace has one, and the last committed version otherwise. `last` is the last committed version. " +
+							"Snowflake deploys the project from the version that `head` or `last` resolves to at that moment, and the project does not follow later commits, so the plan stays empty until the configuration changes. " +
+							"To deploy a newer version, set its number, or change `head` to `last` or the other way. " +
+							"`live` is the version that is being edited, and it has no number: the project keeps the location `live` after the live version is committed or aborted, so it does not show whether the project matches the live version now.",
+					},
+					{
+						Name:        "path",
+						Type:        ssot.AttrString,
+						Description: "Specifies the path to the dbt project in the workspace, without a slash at the beginning or at the end. When it is not set, the project is at the root of the workspace.",
+					},
+				},
+			},
+			{
+				Name:        "dbt_project",
+				Type:        ssot.AttrObject,
+				Description: "Specifies an existing dbt project. (conflicts with `stage`, `git_repository`, and `workspace`)",
+				Children: []ssot.Attribute{
+					{
+						Name:           "id",
+						Type:           ssot.AttrIdentifier,
+						IdentifierType: "SchemaObjectIdentifier",
+						Required:       true,
+						Description:    "Identifier of the dbt project.",
+					},
+					{
+						Name:     "version",
+						Type:     ssot.AttrString,
+						Required: true,
+						Description: "Specifies the version of the dbt project: `live`, `last`, `head`, or a committed version like `version$1`. " +
+							"Snowflake replaces `head` with `live` and `last` with the last version at the time of the deployment, and the project does not follow later versions, so the plan stays empty until the configuration changes. " +
+							"To deploy a newer version, set its number, or change `head` to `last` or the other way.",
+					},
+					{
+						Name:        "path",
+						Type:        ssot.AttrString,
+						Description: "Specifies the path to the dbt project in the version, without a slash at the beginning or at the end. When it is not set, the project is at the root.",
+					},
+				},
+			},
+		},
+		Validations: []ssot.Validation{ssot.ExactlyOneOf(
+			ssot.Attribute{Name: "stage"},
+			ssot.Attribute{Name: "git_repository"},
+			ssot.Attribute{Name: "workspace"},
+			ssot.Attribute{Name: "dbt_project"},
+		)},
 	},
 	DbtVersion: ssot.Attribute{
 		Name:        "dbt_version",
@@ -236,10 +358,16 @@ var DbtProject = ssot.Object{
 	PreviewFeature:   true,
 	SupportsRenameTo: true,
 	ResourceDescription: "Resource used to manage dbt projects. For more information, check [dbt project documentation](https://docs.snowflake.com/en/sql-reference/sql/create-dbt-project). " +
-		"A change of `from` deploys the project from the new location with `ALTER DBT PROJECT ... DEPLOY FROM`, and a deployment made outside Terraform is not detected. " +
+		"The `from` block names the source of the project: an internal named stage, a branch of a Git repository, a workspace, or an existing dbt project. " +
+		"A change of `from` deploys the project from the new source with `ALTER DBT PROJECT ... DEPLOY FROM`, also when the kind of the source changes, and a deployment made outside Terraform is a change of `from`. " +
+		"Snowflake returns the identifiers in `from` as they were written, with the same case and quotes, so after an import write them the same way in the configuration. " +
 		"Snowflake compiles the project on create unless `auto_compile` is `false`, and the create fails when the compile fails.",
 	Generators: []ssot.GeneratorOption{
-		ssot.WithAllGenerators(),
+		ssot.WithAllGenerators(
+			ssot.WithModel(
+				ssot.ModelRequestType(&DbtProjectAttrs.From, "sdk.DbtProjectSource"),
+			),
+		),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkCreate(),

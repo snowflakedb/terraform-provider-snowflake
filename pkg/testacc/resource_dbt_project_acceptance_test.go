@@ -5,6 +5,7 @@ package testacc
 import (
 	"fmt"
 	"regexp"
+	"strings"
 	"testing"
 
 	tfjson "github.com/hashicorp/terraform-json"
@@ -18,6 +19,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testvars"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
@@ -35,7 +37,7 @@ import (
 // the state. A value that is not configured is empty, or "default" for a boolean string.
 type dbtProjectState struct {
 	id         sdk.SchemaObjectIdentifier
-	from       string
+	source     dbtProjectTestSource
 	comment    string
 	dbtVersion string
 
@@ -80,6 +82,91 @@ func dbtProjectLocationUri(id sdk.SchemaObjectIdentifier) string {
 	return fmt.Sprintf("snow://dbt/%s.%s/versions/live/", id.SchemaId().FullyQualifiedName(), id.Name())
 }
 
+// dbtProjectTestSource is a source of a dbt project and what Snowflake returns for it: the location in SHOW and DESCRIBE, and whether
+// last_deployed_from is filled, which it is after a deployment from a Git repository only.
+type dbtProjectTestSource struct {
+	source   sdk.DbtProjectSource
+	location string
+	git      bool
+}
+
+// dbtProjectStageTestSource puts a project in a new stage, in the path when there is one. Snowflake adds a trailing slash to a path.
+func dbtProjectStageTestSource(t *testing.T, path string) dbtProjectTestSource {
+	t.Helper()
+	stage, stageCleanup := testClient().Stage.CreateStage(t)
+	t.Cleanup(stageCleanup)
+	testClient().DbtProjectPutSourceInPath(t, stage, path)
+	source := sdk.NewDbtProjectStageSource(stage.ID(), path)
+	return dbtProjectTestSource{source: source, location: dbtProjectTestLocation(source)}
+}
+
+// dbtProjectGitTestSource is a branch of a public repository. Snowflake does not read its content when the project is created
+// without the compile.
+func dbtProjectGitTestSource(t *testing.T, path string) dbtProjectTestSource {
+	t.Helper()
+	origin := testvars.ExampleGitRepositoryOrigin
+	apiIntegrationId, apiIntegrationCleanup := testClient().ApiIntegration.CreateGitTokenWithAllowedOrigin(t, origin)
+	t.Cleanup(apiIntegrationCleanup)
+	repository, repositoryCleanup := testClient().GitRepository.Create(t, testClient().Ids.RandomSchemaObjectIdentifier(), origin, apiIntegrationId)
+	t.Cleanup(repositoryCleanup)
+	source := sdk.NewDbtProjectGitRepositorySource(repository.ID(), path)
+	return dbtProjectTestSource{source: source, location: dbtProjectTestLocation(source), git: true}
+}
+
+// dbtProjectWorkspaceTestSource commits a project to a new workspace as version$2, because a new workspace has the empty version$1.
+// The version of the returned source is the one given, and the location is the version that Snowflake resolves it to.
+func dbtProjectWorkspaceTestSource(t *testing.T, version string, path string) (dbtProjectTestSource, sdk.SchemaObjectIdentifier) {
+	t.Helper()
+	workspaceId, workspaceCleanup := testClient().Workspace.Create(t)
+	t.Cleanup(workspaceCleanup)
+	testClient().DbtProjectCommitToWorkspace(t, workspaceId, "select 1 as id\n")
+	return dbtProjectWorkspaceTestSourceOf(workspaceId, version, "version$2", path), workspaceId
+}
+
+func dbtProjectWorkspaceTestSourceOf(workspaceId sdk.SchemaObjectIdentifier, version string, resolvedVersion string, path string) dbtProjectTestSource {
+	return dbtProjectTestSource{
+		source:   sdk.NewDbtProjectWorkspaceSource(workspaceId, version, path),
+		location: dbtProjectTestLocation(sdk.NewDbtProjectWorkspaceSource(workspaceId, resolvedVersion, path)),
+	}
+}
+
+// dbtProjectExistingTestSource is the live version of a project that is deployed from a new stage.
+func dbtProjectExistingTestSource(t *testing.T, path string) dbtProjectTestSource {
+	t.Helper()
+	stageSource := dbtProjectStageTestSource(t, "")
+	project, cleanup := testClient().DbtProject.CreateWithRequest(t, sdk.NewCreateDbtProjectRequestFromSource(testClient().Ids.RandomSchemaObjectIdentifier(), stageSource.source).WithAutoCompile(false))
+	t.Cleanup(cleanup)
+	source := sdk.NewDbtProjectDbtProjectSource(project.ID(), "live", path)
+	return dbtProjectTestSource{source: source, location: dbtProjectTestLocation(source)}
+}
+
+// dbtProjectTestLocation is the location that Snowflake returns for the source: the text as it was written, with a trailing slash
+// after a path. A Git branch is not a path, and the location of a workspace and of a dbt project ends with the version.
+func dbtProjectTestLocation(source sdk.DbtProjectSource) string {
+	location := source.String()
+	switch source.Kind {
+	case sdk.DbtProjectSourceKindStage:
+		if source.Path != "" {
+			location += "/"
+		}
+	case sdk.DbtProjectSourceKindGitRepository:
+		if strings.Count(source.Path, "/") > 1 {
+			location += "/"
+		}
+	default:
+		if source.Path != "" {
+			location += "/"
+		}
+	}
+	return location
+}
+
+func (s dbtProjectTestSource) create(t *testing.T, id sdk.SchemaObjectIdentifier) {
+	t.Helper()
+	_, cleanup := testClient().DbtProject.CreateWithRequest(t, sdk.NewCreateDbtProjectRequestFromSource(id, s.source).WithAutoCompile(false))
+	t.Cleanup(cleanup)
+}
+
 func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 	const (
 		dbtVersion         = "1.10.15"
@@ -96,12 +183,8 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 	comment := random.Comment()
 	externalComment := random.Comment()
 
-	stage, stageCleanup := testClient().Stage.CreateStage(t)
-	t.Cleanup(stageCleanup)
-	from := testClient().DbtProjectPutSource(t, stage)
-	otherStage, otherStageCleanup := testClient().Stage.CreateStage(t)
-	t.Cleanup(otherStageCleanup)
-	otherFrom := testClient().DbtProjectPutSource(t, otherStage)
+	source := dbtProjectStageTestSource(t, "")
+	otherSource := dbtProjectStageTestSource(t, "")
 
 	networkRule, networkRuleCleanup := testClient().NetworkRule.Create(t)
 	t.Cleanup(networkRuleCleanup)
@@ -111,8 +194,8 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 	t.Cleanup(integration2Cleanup)
 	integrations := []sdk.AccountObjectIdentifier{integration1, integration2}
 
-	basic := model.DbtProjectFromId("t", id, from)
-	withOptionals := model.DbtProjectFromId("t", id, from).
+	basic := model.DbtProjectFromId("t", id, source.source)
+	withOptionals := model.DbtProjectFromId("t", id, source.source).
 		WithDbtVersion(dbtVersion).
 		WithDefaultTarget(defaultTarget).
 		WithDefaultEnvironment(defaultEnvironment).
@@ -120,7 +203,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 		WithAutoCompileBool(false).
 		WithDefaultWritebackBool(false).
 		WithComment(comment)
-	deployedWithOptionals := model.DbtProjectFromId("t", id, otherFrom).
+	deployedWithOptionals := model.DbtProjectFromId("t", id, otherSource.source).
 		WithDbtVersion(dbtVersion).
 		WithDefaultTarget(defaultTarget).
 		WithDefaultEnvironment(defaultEnvironment).
@@ -128,7 +211,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 		WithAutoCompileBool(false).
 		WithDefaultWritebackBool(false).
 		WithComment(comment)
-	renamedWithOptionals := model.DbtProjectFromId("t", renamedId, otherFrom).
+	renamedWithOptionals := model.DbtProjectFromId("t", renamedId, otherSource.source).
 		WithDbtVersion(dbtVersion).
 		WithDefaultTarget(defaultTarget).
 		WithDefaultEnvironment(defaultEnvironment).
@@ -136,18 +219,18 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 		WithAutoCompileBool(false).
 		WithDefaultWritebackBool(false).
 		WithComment(comment)
-	renamedBasic := model.DbtProjectFromId("t", renamedId, otherFrom)
-	renamedWithExplicitDefaults := model.DbtProjectFromId("t", renamedId, otherFrom).
+	renamedBasic := model.DbtProjectFromId("t", renamedId, otherSource.source)
+	renamedWithExplicitDefaults := model.DbtProjectFromId("t", renamedId, otherSource.source).
 		WithAutoCompileBool(true).
 		WithDefaultWritebackBool(true)
 	ref := basic.ResourceReference()
 	providerModelImportPermissiveMode := providermodel.SnowflakeProvider().
 		WithExperimentalFeaturesEnabled(experimentalfeatures.ImportPermissiveMode)
 
-	optionals := func(id sdk.SchemaObjectIdentifier, from string) dbtProjectState {
+	optionals := func(id sdk.SchemaObjectIdentifier, from dbtProjectTestSource) dbtProjectState {
 		return dbtProjectState{
 			id:                 id,
-			from:               from,
+			source:             from,
 			comment:            comment,
 			dbtVersion:         dbtVersion,
 			defaultTarget:      defaultTarget,
@@ -158,19 +241,19 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 			configured:         dbtProjectAllConfigured(),
 		}
 	}
-	defaults := func(id sdk.SchemaObjectIdentifier, from string, afterUnset dbtProjectUnset) dbtProjectState {
-		return dbtProjectState{id: id, from: from, autoCompile: true, defaultWriteback: true, afterUnset: afterUnset}
+	defaults := func(id sdk.SchemaObjectIdentifier, from dbtProjectTestSource, afterUnset dbtProjectUnset) dbtProjectState {
+		return dbtProjectState{id: id, source: from, autoCompile: true, defaultWriteback: true, afterUnset: afterUnset}
 	}
 
-	assertBasic := dbtProjectAssertions(t, ref, defaults(id, from, dbtProjectUnset{}))
-	assertWithOptionals := dbtProjectAssertions(t, ref, optionals(id, from))
-	assertDeployedWithOptionals := dbtProjectAssertions(t, ref, optionals(id, otherFrom))
-	assertRenamedWithOptionals := dbtProjectAssertions(t, ref, optionals(renamedId, otherFrom))
-	assertRenamedBasic := dbtProjectAssertions(t, ref, defaults(renamedId, otherFrom, dbtProjectAllUnset()))
+	assertBasic := dbtProjectAssertions(t, ref, defaults(id, source, dbtProjectUnset{}))
+	assertWithOptionals := dbtProjectAssertions(t, ref, optionals(id, source))
+	assertDeployedWithOptionals := dbtProjectAssertions(t, ref, optionals(id, otherSource))
+	assertRenamedWithOptionals := dbtProjectAssertions(t, ref, optionals(renamedId, otherSource))
+	assertRenamedBasic := dbtProjectAssertions(t, ref, defaults(renamedId, otherSource, dbtProjectAllUnset()))
 	// The difference to the value in show_output is suppressed, so the state keeps the default marker.
-	assertRenamedWithExplicitDefaults := dbtProjectAssertions(t, ref, defaults(renamedId, otherFrom, dbtProjectAllUnset()))
+	assertRenamedWithExplicitDefaults := dbtProjectAssertions(t, ref, defaults(renamedId, otherSource, dbtProjectAllUnset()))
 
-	externallyChanged := optionals(renamedId, otherFrom)
+	externallyChanged := optionals(renamedId, otherSource)
 	externallyChanged.comment = externalComment
 	externallyChanged.dbtVersion = externalDbtVersion
 	externallyChanged.defaultTarget = externalDefaultTarget
@@ -235,7 +318,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasDatabaseString(id.DatabaseName()).
 						HasSchemaString(id.SchemaName()).
-						HasFromString(from).
+						HasFrom(source.source).
 						HasCommentString(comment).
 						HasDbtVersionString(dbtVersion).
 						HasDefaultTargetString(defaultTarget).
@@ -260,7 +343,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
-						planchecks.ExpectChange(ref, "from", tfjson.ActionUpdate, sdk.String(from), sdk.String(otherFrom)),
+						planchecks.ExpectChange(ref, "from.0.stage.0.id", tfjson.ActionUpdate, sdk.String(source.source.Id.FullyQualifiedName()), sdk.String(otherSource.source.Id.FullyQualifiedName())),
 						planchecks.ExpectNoChangeOnField(ref, "comment"),
 						planchecks.ExpectNoChangeOnField(ref, "dbt_version"),
 					},
@@ -403,17 +486,15 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 }
 
 func TestAcc_DbtProject_BasicUseCase_Import(t *testing.T) {
-	stage, stageCleanup := testClient().Stage.CreateStage(t)
-	t.Cleanup(stageCleanup)
-	from := testClient().DbtProjectPutSource(t, stage)
+	source := dbtProjectStageTestSource(t, "")
 
 	// Only the required fields are set, so the project has the Snowflake values of every optional field.
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
-	project, cleanup := testClient().DbtProject.CreateWithRequest(t, sdk.NewCreateDbtProjectRequest(id, from))
+	project, cleanup := testClient().DbtProject.CreateWithRequest(t, sdk.NewCreateDbtProjectRequestFromSource(id, source.source))
 	t.Cleanup(cleanup)
 	resourceId := helpers.EncodeResourceIdentifier(id)
 
-	basic := model.DbtProjectFromId("t", id, from)
+	basic := model.DbtProjectFromId("t", id, source.source)
 	ref := basic.ResourceReference()
 
 	resource.Test(t, resource.TestCase{
@@ -453,7 +534,7 @@ func TestAcc_DbtProject_BasicUseCase_Import(t *testing.T) {
 				Config: config.FromModels(t, basic),
 				Check: assertThat(t, dbtProjectAssertions(t, ref, dbtProjectState{
 					id:               id,
-					from:             from,
+					source:           source,
 					autoCompile:      true,
 					defaultWriteback: true,
 					afterUnset:       dbtProjectUnset{dbtVersion: true},
@@ -465,15 +546,13 @@ func TestAcc_DbtProject_BasicUseCase_Import(t *testing.T) {
 
 func TestAcc_DbtProject_Validations(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
-	stage, stageCleanup := testClient().Stage.CreateStage(t)
-	t.Cleanup(stageCleanup)
-	from := testClient().DbtProjectPutSource(t, stage)
+	source := dbtProjectStageTestSource(t, "")
 
-	invalidBoolean := model.DbtProject("t", id.DatabaseName(), id.SchemaName(), id.Name(), "@db.sch.stage").
+	invalidBoolean := model.DbtProject("t", id.DatabaseName(), id.SchemaName(), id.Name(), dbtProjectSource(t, "@db.sch.stage")).
 		WithAutoCompile("invalid")
 	// The validation of an account object identifier is skipped at plan time (SNOW-1495079), so the SDK validates it on apply.
 	// Snowflake accepts names of integrations that do not exist.
-	invalidIntegration := model.DbtProject("t", id.DatabaseName(), id.SchemaName(), id.Name(), from).
+	invalidIntegration := model.DbtProject("t", id.DatabaseName(), id.SchemaName(), id.Name(), source.source).
 		WithAutoCompileBool(false).
 		WithExternalAccessIntegrationsValue(tfconfig.SetVariable(tfconfig.StringVariable("")))
 
@@ -505,7 +584,7 @@ func dbtProjectAssertions(t *testing.T, ref string, s dbtProjectState) []assert.
 		HasNameString(s.id.Name()).
 		HasDatabaseString(s.id.DatabaseName()).
 		HasSchemaString(s.id.SchemaName()).
-		HasFromString(s.from).
+		HasFrom(s.source.source).
 		HasFullyQualifiedNameString(s.id.FullyQualifiedName())
 	showOutputAsserts := resourceshowoutputassert.DbtProjectShowOutput(t, ref).
 		HasCreatedOnNotEmpty().
@@ -520,12 +599,11 @@ func dbtProjectAssertions(t *testing.T, ref string, s dbtProjectState) []assert.
 		HasDefaultWriteback(s.defaultWriteback).
 		HasAutoCompile(s.autoCompile).
 		HasExternalAccessIntegrations(s.integrations...).
-		HasLastDeployedFrom("").
 		HasDefaultVersion("LIVE").
 		HasDefaultVersionName("").
 		HasDefaultVersionAlias("").
 		HasDefaultVersionLocationUri(dbtProjectLocationUri(s.id)).
-		HasDefaultVersionSourceLocationUri(s.from)
+		HasDefaultVersionSourceLocationUri(s.source.location)
 	describeOutputAsserts := resourceshowoutputassert.DbtProjectDescribeOutput(t, ref).
 		HasName(s.id.Name()).
 		HasOwner(snowflakeroles.Accountadmin.Name()).
@@ -535,12 +613,11 @@ func dbtProjectAssertions(t *testing.T, ref string, s dbtProjectState) []assert.
 		HasDefaultWriteback(s.defaultWriteback).
 		HasAutoCompile(s.autoCompile).
 		HasExternalAccessIntegrations(s.integrations...).
-		HasLastDeployedFrom("").
 		HasDefaultVersion("LIVE").
 		HasDefaultVersionName("").
 		HasDefaultVersionAlias("").
 		HasDefaultVersionLocationUri(dbtProjectLocationUri(s.id)).
-		HasDefaultVersionSourceLocationUri(s.from)
+		HasDefaultVersionSourceLocationUri(s.source.location)
 	objectAsserts := objectassert.DbtProject(t, s.id).
 		HasCreatedOnNotEmpty().
 		HasUpdatedOnNotEmpty().
@@ -551,24 +628,36 @@ func dbtProjectAssertions(t *testing.T, ref string, s dbtProjectState) []assert.
 		HasDbtSnowflakeVersionNotEmpty().
 		HasDefaultWriteback(s.defaultWriteback).
 		HasAutoCompile(s.autoCompile).
-		HasNoLastDeployedFrom().
 		HasDefaultVersion("LIVE").
 		HasNoDefaultVersionName().
 		HasNoDefaultVersionAlias().
 		HasDefaultVersionLocationUri(dbtProjectLocationUri(s.id)).
-		HasDefaultVersionSourceLocationUri(s.from)
+		HasDefaultVersionSourceLocationUri(s.source.location)
 	detailsAsserts := objectassert.DbtProjectDetails(t, s.id).
 		HasName(s.id.Name()).
 		HasOwner(snowflakeroles.Accountadmin.Name()).
 		HasDbtSnowflakeVersionNotEmpty().
 		HasDefaultWriteback(s.defaultWriteback).
 		HasAutoCompile(s.autoCompile).
-		HasNoLastDeployedFrom().
 		HasDefaultVersion("LIVE").
 		HasNoDefaultVersionName().
 		HasNoDefaultVersionAlias().
 		HasDefaultVersionLocationUri(dbtProjectLocationUri(s.id)).
-		HasDefaultVersionSourceLocationUri(s.from)
+		HasDefaultVersionSourceLocationUri(s.source.location)
+
+	// last_deployed_from is a JSON object after a deployment from a Git repository, and it is empty otherwise.
+	extraAsserts := []assert.TestCheckFuncProvider{}
+	if s.source.git {
+		extraAsserts = append(extraAsserts,
+			assert.Check(resource.TestCheckResourceAttrSet(ref, "show_output.0.last_deployed_from")),
+			assert.Check(resource.TestCheckResourceAttrSet(ref, "describe_output.0.last_deployed_from")),
+		)
+	} else {
+		showOutputAsserts.HasLastDeployedFrom("")
+		describeOutputAsserts.HasLastDeployedFrom("")
+		objectAsserts.HasNoLastDeployedFrom()
+		detailsAsserts.HasNoLastDeployedFrom()
+	}
 
 	if s.comment == "" {
 		objectAsserts.HasNoComment()
@@ -599,7 +688,6 @@ func dbtProjectAssertions(t *testing.T, ref string, s dbtProjectState) []assert.
 		detailsAsserts.HasExternalAccessIntegrationsInAnyOrder(s.integrations...)
 	}
 	// Without a configured version, Snowflake uses the DEFAULT_DBT_VERSION account parameter.
-	extraAsserts := []assert.TestCheckFuncProvider{}
 	if s.dbtVersion == "" {
 		objectAsserts.HasDbtVersionNotEmpty()
 		detailsAsserts.HasDbtVersionNotEmpty()
@@ -667,4 +755,357 @@ func dbtProjectAssertions(t *testing.T, ref string, s dbtProjectState) []assert.
 		objectAsserts,
 		detailsAsserts,
 	}, extraAsserts...)
+}
+
+func dbtProjectSource(t *testing.T, location string) sdk.DbtProjectSource {
+	t.Helper()
+	source, err := sdk.ParseDbtProjectSource(location, nil)
+	require.NoError(t, err)
+	return source
+}
+
+// dbtProjectSourceState is the state after a step of the tests that move the project between the sources: the project is created
+// without the compile, and nothing else is configured.
+func dbtProjectSourceState(id sdk.SchemaObjectIdentifier, source dbtProjectTestSource) dbtProjectState {
+	return dbtProjectState{
+		id:               id,
+		source:           source,
+		autoCompile:      false,
+		defaultWriteback: true,
+		configured:       dbtProjectConfigured{autoCompile: true},
+	}
+}
+
+func dbtProjectSourceStep(t *testing.T, id sdk.SchemaObjectIdentifier, source dbtProjectTestSource, action plancheck.ResourceActionType, preConfig func()) resource.TestStep {
+	t.Helper()
+	configured := model.DbtProjectFromId("t", id, source.source).WithAutoCompileBool(false)
+	ref := configured.ResourceReference()
+	return resource.TestStep{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		PreConfig:                preConfig,
+		ConfigPlanChecks: resource.ConfigPlanChecks{
+			PreApply: []plancheck.PlanCheck{
+				plancheck.ExpectResourceAction(ref, action),
+			},
+			PostApplyPostRefresh: []plancheck.PlanCheck{
+				plancheck.ExpectEmptyPlan(),
+			},
+		},
+		Config: config.FromModels(t, configured),
+		Check:  assertThat(t, dbtProjectAssertions(t, ref, dbtProjectSourceState(id, source))...),
+	}
+}
+
+// The project is moved between every kind of source in place, and the plan after each apply is empty.
+func TestAcc_DbtProject_Sources_Transitions(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	stage := dbtProjectStageTestSource(t, "")
+	stageWithPath := dbtProjectStageTestSource(t, "project")
+	git := dbtProjectGitTestSource(t, "branches/master")
+	gitWithPath := dbtProjectTestSource{source: sdk.NewDbtProjectGitRepositorySource(git.source.Id, "branches/master/models"), git: true}
+	gitWithPath.location = dbtProjectTestLocation(gitWithPath.source)
+	workspaceHead, workspaceId := dbtProjectWorkspaceTestSource(t, "head", "")
+	workspaceVersion := dbtProjectWorkspaceTestSourceOf(workspaceId, "version$2", "version$2", "inner")
+	existing := dbtProjectExistingTestSource(t, "")
+
+	ref := model.DbtProjectFromId("t", id, stage.source).ResourceReference()
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.DbtProject),
+		Steps: []resource.TestStep{
+			dbtProjectSourceStep(t, id, stage, plancheck.ResourceActionCreate, nil),
+			dbtProjectSourceStep(t, id, git, plancheck.ResourceActionUpdate, nil),
+			dbtProjectSourceStep(t, id, gitWithPath, plancheck.ResourceActionUpdate, nil),
+			dbtProjectSourceStep(t, id, workspaceHead, plancheck.ResourceActionUpdate, nil),
+			dbtProjectSourceStep(t, id, workspaceVersion, plancheck.ResourceActionUpdate, nil),
+			dbtProjectSourceStep(t, id, existing, plancheck.ResourceActionUpdate, nil),
+			dbtProjectSourceStep(t, id, stageWithPath, plancheck.ResourceActionUpdate, nil),
+			dbtProjectSourceStep(t, id, stage, plancheck.ResourceActionUpdate, nil),
+			// The same source again changes nothing.
+			dbtProjectSourceStep(t, id, stage, plancheck.ResourceActionNoop, nil),
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   config.FromModels(t, model.DbtProjectFromId("t", id, stage.source).WithAutoCompileBool(false)),
+				ResourceName:             ref,
+				Destroy:                  true,
+			},
+		},
+	})
+}
+
+// A deployment made outside Terraform is a drift of from, also to another kind of source, and the apply deploys the configured source.
+// A configured head matches any version it can resolve to, so a version committed later is not a drift.
+func TestAcc_DbtProject_Sources_ExternalDeployment(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	stage := dbtProjectStageTestSource(t, "")
+	otherStage := dbtProjectStageTestSource(t, "")
+	git := dbtProjectGitTestSource(t, "branches/master")
+	workspaceHead, workspaceId := dbtProjectWorkspaceTestSource(t, "head", "")
+
+	deployFrom := func(source dbtProjectTestSource) func() {
+		return func() {
+			testClient().DbtProject.Deploy(t, sdk.NewAlterDeployDbtProjectRequestFromSource(id, source.source))
+		}
+	}
+	driftStep := func(source dbtProjectTestSource, drift plancheck.PlanCheck) resource.TestStep {
+		step := dbtProjectSourceStep(t, id, source, plancheck.ResourceActionUpdate, nil)
+		step.ConfigPlanChecks.PreApply = append(step.ConfigPlanChecks.PreApply, drift)
+		return step
+	}
+
+	steps := make([]resource.TestStep, 0, 5)
+	steps = append(steps, dbtProjectSourceStep(t, id, stage, plancheck.ResourceActionCreate, nil))
+	// Another stage.
+	step := driftStep(stage, planchecks.ExpectDrift(model.DbtProjectFromId("t", id, stage.source).ResourceReference(), "from.0.stage.0.id", sdk.String(stage.source.Id.FullyQualifiedName()), sdk.String(otherStage.source.Id.FullyQualifiedName())))
+	step.PreConfig = deployFrom(otherStage)
+	steps = append(steps, step)
+	// Another kind of source.
+	step = driftStep(stage, planchecks.ExpectDrift(model.DbtProjectFromId("t", id, stage.source).ResourceReference(), "from.0.git_repository.0.id", nil, sdk.String(git.source.Id.FullyQualifiedName())))
+	step.PreConfig = deployFrom(git)
+	steps = append(steps, step)
+	// Move to a workspace with head, then commit a new version to it outside Terraform. The project keeps the version it was deployed from.
+	steps = append(steps, dbtProjectSourceStep(t, id, workspaceHead, plancheck.ResourceActionUpdate, nil))
+	step = dbtProjectSourceStep(t, id, workspaceHead, plancheck.ResourceActionNoop, func() {
+		testClient().DbtProjectCommitToWorkspace(t, workspaceId, "select 2 as id\n")
+	})
+	steps = append(steps, step)
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.DbtProject),
+		Steps:        steps,
+	})
+}
+
+func testAccDbtProjectImport(t *testing.T, source dbtProjectTestSource) {
+	t.Helper()
+	providerModelImportPermissiveMode := providermodel.SnowflakeProvider().
+		WithExperimentalFeaturesEnabled(experimentalfeatures.ImportPermissiveMode)
+
+	// Import in enforcing mode writes the option of the kind of the source that Snowflake reports.
+	t.Run("enforcing", func(t *testing.T) {
+		id := testClient().Ids.RandomSchemaObjectIdentifier()
+		source.create(t, id)
+		resourceId := helpers.EncodeResourceIdentifier(id)
+		configured := model.DbtProjectFromId("t", id, source.source).WithAutoCompileBool(false)
+
+		resource.Test(t, resource.TestCase{
+			TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+				tfversion.RequireAbove(tfversion.Version1_5_0),
+			},
+			CheckDestroy: CheckDestroy(t, resources.DbtProject),
+			Steps: []resource.TestStep{
+				{
+					ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+					Config:                   config.FromModels(t, configured),
+					ResourceName:             configured.ResourceReference(),
+					ImportState:              true,
+					ImportStateId:            resourceId,
+					ImportStateCheck: assertThatImport(t,
+						resourceassert.ImportedDbtProjectResource(t, resourceId).
+							HasNameString(id.Name()).
+							HasFrom(source.source),
+					),
+				},
+			},
+		})
+	})
+
+	// Import in permissive mode leaves the plan empty, because the path has no slashes at the ends.
+	t.Run("permissive", func(t *testing.T) {
+		id := testClient().Ids.RandomSchemaObjectIdentifier()
+		source.create(t, id)
+		configured := model.DbtProjectFromId("t", id, source.source).WithAutoCompileBool(false)
+
+		resource.Test(t, resource.TestCase{
+			TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+				tfversion.RequireAbove(tfversion.Version1_5_0),
+			},
+			CheckDestroy: CheckDestroy(t, resources.DbtProject),
+			Steps: []resource.TestStep{
+				{
+					ProtoV6ProviderFactories: importPermissiveModeProviderFactory,
+					Config:                   config.FromModels(t, providerModelImportPermissiveMode, configured),
+					ResourceName:             configured.ResourceReference(),
+					ImportState:              true,
+					ImportStateKind:          resource.ImportBlockWithID,
+					ImportStateId:            helpers.EncodeResourceIdentifier(id),
+				},
+			},
+		})
+	})
+}
+
+func TestAcc_DbtProject_Import_Stage(t *testing.T) {
+	testAccDbtProjectImport(t, dbtProjectStageTestSource(t, ""))
+}
+
+func TestAcc_DbtProject_Import_StageWithPath(t *testing.T) {
+	testAccDbtProjectImport(t, dbtProjectStageTestSource(t, "project"))
+}
+
+func TestAcc_DbtProject_Import_GitRepository(t *testing.T) {
+	testAccDbtProjectImport(t, dbtProjectGitTestSource(t, "branches/master"))
+}
+
+func TestAcc_DbtProject_Import_GitRepositoryWithPath(t *testing.T) {
+	testAccDbtProjectImport(t, dbtProjectGitTestSource(t, "branches/master/models"))
+}
+
+func TestAcc_DbtProject_Import_Workspace(t *testing.T) {
+	source, _ := dbtProjectWorkspaceTestSource(t, "version$2", "inner")
+	testAccDbtProjectImport(t, source)
+}
+
+func TestAcc_DbtProject_Import_DbtProject(t *testing.T) {
+	testAccDbtProjectImport(t, dbtProjectExistingTestSource(t, "models"))
+}
+
+func TestAcc_DbtProject_Validations_From(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	stageId := testClient().Ids.RandomSchemaObjectIdentifier().FullyQualifiedName()
+	option := func(fields map[string]string) tfconfig.Variable {
+		variables := make(map[string]tfconfig.Variable, len(fields))
+		for key, value := range fields {
+			variables[key] = tfconfig.StringVariable(value)
+		}
+		return tfconfig.ListVariable(tfconfig.MapVariable(variables))
+	}
+	withFrom := func(options map[string]tfconfig.Variable) *model.DbtProjectModel {
+		return model.DbtProject("t", id.DatabaseName(), id.SchemaName(), id.Name(), sdk.NewDbtProjectStageSource(id, "")).
+			WithAutoCompileBool(false).
+			WithFromValue(tfconfig.ListVariable(tfconfig.MapVariable(options)))
+	}
+
+	noOption := withFrom(map[string]tfconfig.Variable{})
+	twoOptions := withFrom(map[string]tfconfig.Variable{
+		"stage":     option(map[string]string{"id": stageId}),
+		"workspace": option(map[string]string{"id": stageId, "version": "head"}),
+	})
+	gitWithoutPath := withFrom(map[string]tfconfig.Variable{
+		"git_repository": option(map[string]string{"id": stageId}),
+	})
+	workspaceWithoutVersion := withFrom(map[string]tfconfig.Variable{
+		"workspace": option(map[string]string{"id": stageId}),
+	})
+	dbtProjectWithoutVersion := withFrom(map[string]tfconfig.Variable{
+		"dbt_project": option(map[string]string{"id": stageId}),
+	})
+	notAnIdentifier := withFrom(map[string]tfconfig.Variable{
+		"stage": option(map[string]string{"id": "not_an_identifier"}),
+	})
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.DbtProject),
+		Steps: []resource.TestStep{
+			{
+				Config:      config.FromModels(t, noOption),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`(?s)must\s+be\s+specified`),
+			},
+			{
+				Config:      config.FromModels(t, twoOptions),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`(?s)only\s+one\s+of`),
+			},
+			{
+				Config:      config.FromModels(t, gitWithoutPath),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`(?s)"path"\s+is\s+required`),
+			},
+			{
+				Config:      config.FromModels(t, workspaceWithoutVersion),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`(?s)"version"\s+is\s+required`),
+			},
+			{
+				Config:      config.FromModels(t, dbtProjectWithoutVersion),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`(?s)"version"\s+is\s+required`),
+			},
+			// The identifier is parsed when the create request is built.
+			{
+				Config:      config.FromModels(t, notAnIdentifier),
+				ExpectError: regexp.MustCompile(`identifier`),
+			},
+		},
+	})
+}
+
+// The project keeps the version it was deployed from, and a configured head or last matches any version, so a version that is committed
+// later changes nothing until the configuration changes. Changing head to last, or the other way, deploys the project again from
+// the version that Snowflake resolves at that time. The live version has no number: the project keeps the location live after the live
+// version is aborted or committed.
+func TestAcc_DbtProject_Sources_WorkspaceVersions(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	_, workspaceId := dbtProjectWorkspaceTestSource(t, "head", "")
+	workspace := testClient().Workspace
+	version := func(version string, resolved string) dbtProjectTestSource {
+		return dbtProjectWorkspaceTestSourceOf(workspaceId, version, resolved, "")
+	}
+	commit := func() {
+		testClient().DbtProjectCommitToWorkspace(t, workspaceId, "select 2 as id\n")
+	}
+	addLiveVersion := func() {
+		workspace.AddLiveVersion(t, workspaceId)
+		workspace.Put(t, workspaceId, "models", "DBT_MODEL.sql", "select 3 as id\n")
+	}
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.DbtProject),
+		Steps: []resource.TestStep{
+			// last is stored as the version it resolves to, and the state keeps last.
+			dbtProjectSourceStep(t, id, version("last", "version$2"), plancheck.ResourceActionCreate, nil),
+			// A version committed later is not a drift, and the project is not deployed again.
+			dbtProjectSourceStep(t, id, version("last", "version$2"), plancheck.ResourceActionNoop, commit),
+			// Another spelling of the latest version deploys the project again from the version committed later.
+			dbtProjectSourceStep(t, id, version("head", "version$3"), plancheck.ResourceActionUpdate, nil),
+			// With a live version, head and live are the live version, and the location is live.
+			dbtProjectSourceStep(t, id, version("live", "live"), plancheck.ResourceActionUpdate, addLiveVersion),
+			// The live version is gone, and the project still has the location live.
+			dbtProjectSourceStep(t, id, version("live", "live"), plancheck.ResourceActionNoop, func() {
+				workspace.Abort(t, workspaceId)
+			}),
+			// An explicit version is deployed and returned as it is.
+			dbtProjectSourceStep(t, id, version("version$3", "version$3"), plancheck.ResourceActionUpdate, nil),
+			// An older version can be deployed too.
+			dbtProjectSourceStep(t, id, version("version$2", "version$2"), plancheck.ResourceActionUpdate, nil),
+		},
+	})
+}
+
+// A dbt project replaces head with live and last with the last version, which is version$1 after one deployment.
+func TestAcc_DbtProject_Sources_DbtProjectVersions(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	existing := dbtProjectExistingTestSource(t, "")
+	version := func(version string, resolved string) dbtProjectTestSource {
+		return dbtProjectTestSource{
+			source:   sdk.NewDbtProjectDbtProjectSource(existing.source.Id, version, ""),
+			location: sdk.NewDbtProjectDbtProjectSource(existing.source.Id, resolved, "").String(),
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.DbtProject),
+		Steps: []resource.TestStep{
+			dbtProjectSourceStep(t, id, version("head", "live"), plancheck.ResourceActionCreate, nil),
+			dbtProjectSourceStep(t, id, version("last", "version$1"), plancheck.ResourceActionUpdate, nil),
+			dbtProjectSourceStep(t, id, version("live", "live"), plancheck.ResourceActionUpdate, nil),
+			dbtProjectSourceStep(t, id, version("version$1", "version$1"), plancheck.ResourceActionUpdate, nil),
+		},
+	})
 }

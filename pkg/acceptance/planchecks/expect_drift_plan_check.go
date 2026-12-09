@@ -59,14 +59,14 @@ func (e expectDriftPlanCheck) CheckPlan(_ context.Context, req plancheck.CheckPl
 				if err != nil {
 					valueBefore = valueBefore.(map[string]any)[part]
 				} else {
-					valueBefore = valueBefore.([]any)[partInt]
+					valueBefore = elementOrNil(valueBefore.([]any), partInt)
 				}
 			}
 			if valueAfter != nil {
 				if err != nil {
 					valueAfter = valueAfter.(map[string]any)[part]
 				} else {
-					valueAfter = valueAfter.([]any)[partInt]
+					valueAfter = elementOrNil(valueAfter.([]any), partInt)
 				}
 			}
 		}

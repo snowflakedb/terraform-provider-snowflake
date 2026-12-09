@@ -117,7 +117,7 @@ An `Attribute` is one field. The most common settings:
 | `NativeBool` | Keeps an optional bool as a Terraform bool. Without it, an optional bool is a boolean string (`"true"`, `"false"`, `"default"`). |
 | `Elem` | The element of a list or set. |
 | `Children` | The fields of an `AttrObject`, which is one nested block. |
-| `SdkString` | Optional `AttrObject` that is a single nested block in Terraform and one string in SQL, SHOW, and DESCRIBE (ext code converts between them). |
+| `SdkString` | `AttrObject` that is a single nested block in Terraform and one string in SQL, SHOW, and DESCRIBE (ext code converts between them). A `Required` one is a create constructor argument and needs `CreateMapping: ssot.AttributeMappedValueCreate(mapper)`, where `mapper(blocks []any) (string, error)` builds the string. Model builders take its Go type from `ssot.ModelRequestType`. |
 | `CreateSql`, `SetSql`, `UnsetSql` | The SQL clause for CREATE, ALTER SET, and ALTER UNSET. See [SQL clauses](#sql-clauses). |
 | `SqlOnly` | The attribute is only in the SQL, not in the schema, resource, model, or assertions. |
 | `SkipCreate`, `SkipUpdate` | Leave the field out of the generated create or update. Ext code handles it. |

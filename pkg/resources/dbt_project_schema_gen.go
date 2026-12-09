@@ -11,9 +11,133 @@ import (
 
 var dbtProjectAttributesSchema = map[string]*tfschema.Schema{
 	"from": {
-		Type:        tfschema.TypeString,
-		Required:    true,
-		Description: "Specifies the source location of the dbt project: an internal stage, a workspace, a Git repository, or an existing dbt project. A change deploys the project from the new location with ALTER DBT PROJECT ... DEPLOY FROM.",
+		Type:     tfschema.TypeList,
+		Required: true,
+		MinItems: 1,
+		MaxItems: 1,
+		Elem: &tfschema.Resource{
+			Schema: map[string]*tfschema.Schema{
+				"stage": {
+					Type:     tfschema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &tfschema.Resource{
+						Schema: map[string]*tfschema.Schema{
+							"id": {
+								Type:             tfschema.TypeString,
+								Required:         true,
+								DiffSuppressFunc: suppressIdentifierQuoting,
+								Description:      "Identifier of the stage.",
+							},
+							"path": {
+								Type:        tfschema.TypeString,
+								Optional:    true,
+								Description: "Specifies the path to the dbt project in the stage, without a slash at the beginning or at the end. When it is not set, the project is at the root of the stage.",
+							},
+						},
+					},
+					ExactlyOneOf: []string{
+						"from.0.stage",
+						"from.0.git_repository",
+						"from.0.workspace",
+						"from.0.dbt_project",
+					},
+					Description: "Specifies an internal named stage. (conflicts with `git_repository`, `workspace`, and `dbt_project`)",
+				},
+				"git_repository": {
+					Type:     tfschema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &tfschema.Resource{
+						Schema: map[string]*tfschema.Schema{
+							"id": {
+								Type:             tfschema.TypeString,
+								Required:         true,
+								DiffSuppressFunc: suppressIdentifierQuoting,
+								Description:      "Identifier of the Git repository.",
+							},
+							"path": {
+								Type:        tfschema.TypeString,
+								Required:    true,
+								Description: "Specifies the branch and the path to the dbt project in the repository, without a slash at the beginning or at the end, for example `branches/main/dbt`. Snowflake accepts only a branch. A branch name with a slash has to be quoted: `branches/\"feat/x\"`.",
+							},
+						},
+					},
+					ExactlyOneOf: []string{
+						"from.0.stage",
+						"from.0.git_repository",
+						"from.0.workspace",
+						"from.0.dbt_project",
+					},
+					Description: "Specifies a Git repository. (conflicts with `stage`, `workspace`, and `dbt_project`)",
+				},
+				"workspace": {
+					Type:     tfschema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &tfschema.Resource{
+						Schema: map[string]*tfschema.Schema{
+							"id": {
+								Type:             tfschema.TypeString,
+								Required:         true,
+								DiffSuppressFunc: suppressIdentifierQuoting,
+								Description:      "Identifier of the workspace.",
+							},
+							"version": {
+								Type:        tfschema.TypeString,
+								Required:    true,
+								Description: "Specifies the version of the workspace: `head`, `last`, `live`, or a committed version like `version$2`. `head` is the live version when the workspace has one, and the last committed version otherwise. `last` is the last committed version. Snowflake deploys the project from the version that `head` or `last` resolves to at that moment, and the project does not follow later commits, so the plan stays empty until the configuration changes. To deploy a newer version, set its number, or change `head` to `last` or the other way. `live` is the version that is being edited, and it has no number: the project keeps the location `live` after the live version is committed or aborted, so it does not show whether the project matches the live version now.",
+							},
+							"path": {
+								Type:        tfschema.TypeString,
+								Optional:    true,
+								Description: "Specifies the path to the dbt project in the workspace, without a slash at the beginning or at the end. When it is not set, the project is at the root of the workspace.",
+							},
+						},
+					},
+					ExactlyOneOf: []string{
+						"from.0.stage",
+						"from.0.git_repository",
+						"from.0.workspace",
+						"from.0.dbt_project",
+					},
+					Description: "Specifies a workspace. (conflicts with `stage`, `git_repository`, and `dbt_project`)",
+				},
+				"dbt_project": {
+					Type:     tfschema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &tfschema.Resource{
+						Schema: map[string]*tfschema.Schema{
+							"id": {
+								Type:             tfschema.TypeString,
+								Required:         true,
+								DiffSuppressFunc: suppressIdentifierQuoting,
+								Description:      "Identifier of the dbt project.",
+							},
+							"version": {
+								Type:        tfschema.TypeString,
+								Required:    true,
+								Description: "Specifies the version of the dbt project: `live`, `last`, `head`, or a committed version like `version$1`. Snowflake replaces `head` with `live` and `last` with the last version at the time of the deployment, and the project does not follow later versions, so the plan stays empty until the configuration changes. To deploy a newer version, set its number, or change `head` to `last` or the other way.",
+							},
+							"path": {
+								Type:        tfschema.TypeString,
+								Optional:    true,
+								Description: "Specifies the path to the dbt project in the version, without a slash at the beginning or at the end. When it is not set, the project is at the root.",
+							},
+						},
+					},
+					ExactlyOneOf: []string{
+						"from.0.stage",
+						"from.0.git_repository",
+						"from.0.workspace",
+						"from.0.dbt_project",
+					},
+					Description: "Specifies an existing dbt project. (conflicts with `stage`, `git_repository`, and `workspace`)",
+				},
+			},
+		},
+		Description: "Specifies the source location of the dbt project. Exactly one of the sub-fields has to be set. A change deploys the project from the new location with ALTER DBT PROJECT ... DEPLOY FROM.",
 	},
 	"dbt_version": {
 		Type:             tfschema.TypeString,

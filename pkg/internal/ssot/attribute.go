@@ -146,11 +146,12 @@ type Attribute struct {
 	// OptionalInDb marks the database row column nullable (sql.NullString and the like).
 	// Used by the SDK paired-struct db and plain kinds. Independent of OptionalInShow.
 	OptionalInDb bool
-	// SdkString marks an optional AttrObject that is one nested block in Terraform and one string in SQL, SHOW, and DESCRIBE,
+	// SdkString marks an AttrObject that is one nested block in Terraform and one string in SQL, SHOW, and DESCRIBE,
 	// such as the schedule of a backup policy. The resource, the model, and the resource assertions read the Children as a
 	// block. CREATE, SET, UNSET, the SHOW and DESCRIBE columns, and their schemas and assertions read it as a string, see
 	// SdkType. The generated create (SkipCreate) and update skip it: ext code converts between the block and the string.
-	// Set OptionalInShow or OptionalInDb for the string column.
+	// Set OptionalInShow or OptionalInDb for the string column of an optional one. A Required one is a create constructor
+	// argument: its CreateMapping is an AttributeMappedValueCreate whose mapper turns the block into the string.
 	SdkString bool
 	// CustomParser names the SDK function that converts the db value to the plain field, such as a CSV column to a slice.
 	CustomParser string

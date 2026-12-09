@@ -2,14 +2,14 @@
 page_title: "snowflake_dbt_project Resource - terraform-provider-snowflake"
 subcategory: "Preview"
 description: |-
-  Resource used to manage dbt projects. For more information, check dbt project documentation https://docs.snowflake.com/en/sql-reference/sql/create-dbt-project. A change of from deploys the project from the new location with ALTER DBT PROJECT ... DEPLOY FROM, and a deployment made outside Terraform is not detected. Snowflake compiles the project on create unless auto_compile is false, and the create fails when the compile fails.
+  Resource used to manage dbt projects. For more information, check dbt project documentation https://docs.snowflake.com/en/sql-reference/sql/create-dbt-project. The from block names the source of the project: an internal named stage, a branch of a Git repository, a workspace, or an existing dbt project. A change of from deploys the project from the new source with ALTER DBT PROJECT ... DEPLOY FROM, also when the kind of the source changes, and a deployment made outside Terraform is a change of from. Snowflake returns the identifiers in from as they were written, with the same case and quotes, so after an import write them the same way in the configuration. Snowflake compiles the project on create unless auto_compile is false, and the create fails when the compile fails.
 ---
 
 !> **Caution: Preview Feature** This feature is considered a preview feature in the provider, regardless of the state of the resource in Snowflake. We do not guarantee its stability. It will be reworked and marked as a stable feature in future releases. Breaking changes are expected, even without bumping the major version. To use this feature, add the relevant feature name to `preview_features_enabled` field in the [provider configuration](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs#schema). Please always refer to the [Getting Help](https://github.com/snowflakedb/terraform-provider-snowflake?tab=readme-ov-file#getting-help) section in our Github repo to best determine how to get help for your questions.
 
 # snowflake_dbt_project (Resource)
 
-Resource used to manage dbt projects. For more information, check [dbt project documentation](https://docs.snowflake.com/en/sql-reference/sql/create-dbt-project). A change of `from` deploys the project from the new location with `ALTER DBT PROJECT ... DEPLOY FROM`, and a deployment made outside Terraform is not detected. Snowflake compiles the project on create unless `auto_compile` is `false`, and the create fails when the compile fails.
+Resource used to manage dbt projects. For more information, check [dbt project documentation](https://docs.snowflake.com/en/sql-reference/sql/create-dbt-project). The `from` block names the source of the project: an internal named stage, a branch of a Git repository, a workspace, or an existing dbt project. A change of `from` deploys the project from the new source with `ALTER DBT PROJECT ... DEPLOY FROM`, also when the kind of the source changes, and a deployment made outside Terraform is a change of `from`. Snowflake returns the identifiers in `from` as they were written, with the same case and quotes, so after an import write them the same way in the configuration. Snowflake compiles the project on create unless `auto_compile` is `false`, and the create fails when the compile fails.
 
 ## Example Usage
 
@@ -17,21 +17,87 @@ Resource used to manage dbt projects. For more information, check [dbt project d
 <!-- TODO(SNOW-1634854): include an example showing both methods-->
 
 ```terraform
-## Minimal
+## Minimal (internal named stage)
 resource "snowflake_dbt_project" "basic" {
   database = "database_name"
   schema   = "schema_name"
   name     = "dbt_project_name"
-  # The location of the dbt project files: an internal stage, a workspace, a Git repository, or an existing dbt project.
-  from = "@\"database_name\".\"schema_name\".\"stage_name\""
+  # The source of the dbt project files. Set exactly one of stage, git_repository, workspace, or dbt_project.
+  from {
+    stage {
+      id = "\"database_name\".\"schema_name\".\"stage_name\""
+    }
+  }
+}
+
+## Internal named stage with a path to the project
+resource "snowflake_dbt_project" "stage_with_path" {
+  database = "database_name"
+  schema   = "schema_name"
+  name     = "dbt_project_name"
+  from {
+    stage {
+      id = "\"database_name\".\"schema_name\".\"stage_name\""
+      # Without a slash at the beginning or at the end.
+      path = "project"
+    }
+  }
+}
+
+## Git repository
+resource "snowflake_dbt_project" "git_repository" {
+  database = "database_name"
+  schema   = "schema_name"
+  name     = "dbt_project_name"
+  from {
+    git_repository {
+      id = "\"database_name\".\"schema_name\".\"git_repository_name\""
+      # Snowflake accepts only a branch. A branch name with a slash has to be quoted, for example `branches/\"feat/my-branch\"/project`.
+      path = "branches/main/project"
+    }
+  }
+}
+
+## Workspace
+resource "snowflake_dbt_project" "workspace" {
+  database = "database_name"
+  schema   = "schema_name"
+  name     = "dbt_project_name"
+  from {
+    workspace {
+      id = "\"database_name\".\"schema_name\".\"workspace_name\""
+      # head, last, live, or a committed version like version$2. The project keeps the version it was deployed from.
+      # A version that is committed later does not change the plan. To deploy it, set its number, or change head to last or the other way.
+      version = "version$2"
+      path    = "project"
+    }
+  }
+}
+
+## Existing dbt project
+resource "snowflake_dbt_project" "dbt_project" {
+  database = "database_name"
+  schema   = "schema_name"
+  name     = "dbt_project_name"
+  from {
+    dbt_project {
+      id      = "\"database_name\".\"schema_name\".\"other_dbt_project_name\""
+      version = "live"
+    }
+  }
 }
 
 ## Complete
 resource "snowflake_dbt_project" "complete" {
-  database                     = "database_name"
-  schema                       = "schema_name"
-  name                         = "dbt_project_name"
-  from                         = "@\"database_name\".\"schema_name\".\"stage_name\"/project"
+  database = "database_name"
+  schema   = "schema_name"
+  name     = "dbt_project_name"
+  from {
+    stage {
+      id   = "\"database_name\".\"schema_name\".\"stage_name\""
+      path = "project"
+    }
+  }
   dbt_version                  = "1.10.15"
   default_target               = "prod"
   default_environment          = "dev"
@@ -51,7 +117,7 @@ resource "snowflake_dbt_project" "complete" {
 ### Required
 
 - `database` (String) The database in which to create the dbt project. Due to technical limitations (read more [here](../guides/identifiers_rework_design_decisions#known-limitations-and-identifier-recommendations)), avoid using the following characters: `|`, `.`, `"`.
-- `from` (String) Specifies the source location of the dbt project: an internal stage, a workspace, a Git repository, or an existing dbt project. A change deploys the project from the new location with ALTER DBT PROJECT ... DEPLOY FROM.
+- `from` (Block List, Min: 1, Max: 1) Specifies the source location of the dbt project. Exactly one of the sub-fields has to be set. A change deploys the project from the new location with ALTER DBT PROJECT ... DEPLOY FROM. (see [below for nested schema](#nestedblock--from))
 - `name` (String) Specifies the identifier for the dbt project; must be unique for the schema in which the dbt project is created. Due to technical limitations (read more [here](../guides/identifiers_rework_design_decisions#known-limitations-and-identifier-recommendations)), avoid using the following characters: `|`, `.`, `"`.
 - `schema` (String) The schema in which to create the dbt project. Due to technical limitations (read more [here](../guides/identifiers_rework_design_decisions#known-limitations-and-identifier-recommendations)), avoid using the following characters: `|`, `.`, `"`.
 
@@ -72,6 +138,64 @@ resource "snowflake_dbt_project" "complete" {
 - `fully_qualified_name` (String) Fully qualified name of the resource. For more information, see [object name resolution](https://docs.snowflake.com/en/sql-reference/name-resolution).
 - `id` (String) The ID of this resource.
 - `show_output` (List of Object) Holds the output of `SHOW DBT PROJECTS` for the given dbt project. (see [below for nested schema](#nestedatt--show_output))
+
+<a id="nestedblock--from"></a>
+### Nested Schema for `from`
+
+Optional:
+
+- `dbt_project` (Block List, Max: 1) Specifies an existing dbt project. (conflicts with `stage`, `git_repository`, and `workspace`) (see [below for nested schema](#nestedblock--from--dbt_project))
+- `git_repository` (Block List, Max: 1) Specifies a Git repository. (conflicts with `stage`, `workspace`, and `dbt_project`) (see [below for nested schema](#nestedblock--from--git_repository))
+- `stage` (Block List, Max: 1) Specifies an internal named stage. (conflicts with `git_repository`, `workspace`, and `dbt_project`) (see [below for nested schema](#nestedblock--from--stage))
+- `workspace` (Block List, Max: 1) Specifies a workspace. (conflicts with `stage`, `git_repository`, and `dbt_project`) (see [below for nested schema](#nestedblock--from--workspace))
+
+<a id="nestedblock--from--dbt_project"></a>
+### Nested Schema for `from.dbt_project`
+
+Required:
+
+- `id` (String) Identifier of the dbt project.
+- `version` (String) Specifies the version of the dbt project: `live`, `last`, `head`, or a committed version like `version$1`. Snowflake replaces `head` with `live` and `last` with the last version at the time of the deployment, and the project does not follow later versions, so the plan stays empty until the configuration changes. To deploy a newer version, set its number, or change `head` to `last` or the other way.
+
+Optional:
+
+- `path` (String) Specifies the path to the dbt project in the version, without a slash at the beginning or at the end. When it is not set, the project is at the root.
+
+
+<a id="nestedblock--from--git_repository"></a>
+### Nested Schema for `from.git_repository`
+
+Required:
+
+- `id` (String) Identifier of the Git repository.
+- `path` (String) Specifies the branch and the path to the dbt project in the repository, without a slash at the beginning or at the end, for example `branches/main/dbt`. Snowflake accepts only a branch. A branch name with a slash has to be quoted: `branches/"feat/x"`.
+
+
+<a id="nestedblock--from--stage"></a>
+### Nested Schema for `from.stage`
+
+Required:
+
+- `id` (String) Identifier of the stage.
+
+Optional:
+
+- `path` (String) Specifies the path to the dbt project in the stage, without a slash at the beginning or at the end. When it is not set, the project is at the root of the stage.
+
+
+<a id="nestedblock--from--workspace"></a>
+### Nested Schema for `from.workspace`
+
+Required:
+
+- `id` (String) Identifier of the workspace.
+- `version` (String) Specifies the version of the workspace: `head`, `last`, `live`, or a committed version like `version$2`. `head` is the live version when the workspace has one, and the last committed version otherwise. `last` is the last committed version. Snowflake deploys the project from the version that `head` or `last` resolves to at that moment, and the project does not follow later commits, so the plan stays empty until the configuration changes. To deploy a newer version, set its number, or change `head` to `last` or the other way. `live` is the version that is being edited, and it has no number: the project keeps the location `live` after the live version is committed or aborted, so it does not show whether the project matches the live version now.
+
+Optional:
+
+- `path` (String) Specifies the path to the dbt project in the workspace, without a slash at the beginning or at the end. When it is not set, the project is at the root of the workspace.
+
+
 
 <a id="nestedblock--timeouts"></a>
 ### Nested Schema for `timeouts`

@@ -38,7 +38,7 @@ func TestAcc_DbtProjects_BasicUseCase(t *testing.T) {
 	integration, integrationCleanup := testClient().ExternalAccessIntegration.CreateExternalAccessIntegration(t, networkRule.ID())
 	t.Cleanup(integrationCleanup)
 
-	projectModel := model.DbtProjectFromId("test", id, from).
+	projectModel := model.DbtProjectFromId("test", id, dbtProjectSource(t, from)).
 		WithDbtVersion(dbtVersion).
 		WithDefaultTarget(defaultTarget).
 		WithDefaultEnvironment(defaultEnvironment).
@@ -146,10 +146,10 @@ func TestAcc_DbtProjects_Filtering(t *testing.T) {
 		firstName, secondName = secondName, firstName
 	}
 
-	model1 := model.DbtProjectFromId("test1", id1, from).WithAutoCompileBool(false)
-	model2 := model.DbtProjectFromId("test2", id2, from).WithAutoCompileBool(false)
-	model3 := model.DbtProjectFromId("test3", id3, from).WithAutoCompileBool(false)
-	model4 := model.DbtProjectFromId("test4", id4, from).WithAutoCompileBool(false)
+	model1 := model.DbtProjectFromId("test1", id1, dbtProjectSource(t, from)).WithAutoCompileBool(false)
+	model2 := model.DbtProjectFromId("test2", id2, dbtProjectSource(t, from)).WithAutoCompileBool(false)
+	model3 := model.DbtProjectFromId("test3", id3, dbtProjectSource(t, from)).WithAutoCompileBool(false)
+	model4 := model.DbtProjectFromId("test4", id4, dbtProjectSource(t, from)).WithAutoCompileBool(false)
 	dependsOn := []string{model1.ResourceReference(), model2.ResourceReference(), model3.ResourceReference(), model4.ResourceReference()}
 
 	likeFirst := datasourcemodel.DbtProjects("test").

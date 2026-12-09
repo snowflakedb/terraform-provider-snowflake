@@ -1614,8 +1614,8 @@ func validateGeneratorSkips(obj Object, generator, kind string, enabled bool, co
 	}
 }
 
-// validateSdkString allows SdkString on an optional object with a string column nullability: the block is the
-// Terraform side, and the string is what SQL, SHOW, and DESCRIBE hold.
+// validateSdkString allows SdkString on an object: the block is the Terraform side, and the string is what SQL, SHOW, and
+// DESCRIBE hold. An optional one needs a nullable string column. A required one has a value, so it needs neither.
 func validateSdkString(obj Object, attr Attribute) {
 	if !attr.SdkString {
 		return
@@ -1623,9 +1623,7 @@ func validateSdkString(obj Object, attr Attribute) {
 	switch {
 	case attr.Type != AttrObject:
 		panic(fmt.Sprintf("object %q: SdkString attribute %q must be an object", obj.Name, attr.Name))
-	case attr.Required:
-		panic(fmt.Sprintf("object %q: SdkString attribute %q must be optional", obj.Name, attr.Name))
-	case !attr.OptionalInShow && !attr.OptionalInDb:
+	case !attr.Required && !attr.OptionalInShow && !attr.OptionalInDb:
 		panic(fmt.Sprintf("object %q: SdkString attribute %q needs OptionalInShow or OptionalInDb for its string column", obj.Name, attr.Name))
 	}
 }

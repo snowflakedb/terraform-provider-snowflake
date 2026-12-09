@@ -93,10 +93,7 @@ func (d *DbtProjectResourceAssert) HasExternalAccessIntegrations(expected ...str
 	return d
 }
 
-func (d *DbtProjectResourceAssert) HasFrom(expected string) *DbtProjectResourceAssert {
-	d.StringValueSet("from", expected)
-	return d
-}
+// typed assert for "from" (type: List) is not currently supported
 
 func (d *DbtProjectResourceAssert) HasFullyQualifiedName(expected string) *DbtProjectResourceAssert {
 	d.StringValueSet("fully_qualified_name", expected)
@@ -152,11 +149,6 @@ func (d *DbtProjectResourceAssert) HasDefaultWritebackString(expected string) *D
 	return d
 }
 
-func (d *DbtProjectResourceAssert) HasFromString(expected string) *DbtProjectResourceAssert {
-	d.ValueSet("from", expected)
-	return d
-}
-
 func (d *DbtProjectResourceAssert) HasFullyQualifiedNameString(expected string) *DbtProjectResourceAssert {
 	d.ValueSet("fully_qualified_name", expected)
 	return d
@@ -208,11 +200,6 @@ func (d *DbtProjectResourceAssert) HasNoDefaultTarget() *DbtProjectResourceAsser
 
 func (d *DbtProjectResourceAssert) HasNoDefaultWriteback() *DbtProjectResourceAssert {
 	d.ValueNotSet("default_writeback")
-	return d
-}
-
-func (d *DbtProjectResourceAssert) HasNoFrom() *DbtProjectResourceAssert {
-	d.ValueNotSet("from")
 	return d
 }
 
@@ -311,11 +298,6 @@ func (d *DbtProjectResourceAssert) HasDefaultTargetNotEmpty() *DbtProjectResourc
 
 func (d *DbtProjectResourceAssert) HasDefaultWritebackNotEmpty() *DbtProjectResourceAssert {
 	d.ValuePresent("default_writeback")
-	return d
-}
-
-func (d *DbtProjectResourceAssert) HasFromNotEmpty() *DbtProjectResourceAssert {
-	d.ValuePresent("from")
 	return d
 }
 

@@ -191,8 +191,20 @@ func attachBlockCreate(scope createScope, pair attributePair) bool {
 }
 
 // constructorArg is the constructor argument for a required field with no CreateMapping.
+// A required SdkString object is the exception: its AttributeMappedValueCreate mapper turns the block into the string that the constructor takes.
 // A type the constructor cannot take panics for an object field. Inside a block it returns false, so the block is not parsed, except for identifiers the constructor can parse.
 func constructorArg(scope createScope, src ssot.Attribute, resolved ResourceAttribute) (*CreateConstructorArg, bool) {
+	if src.SdkString && src.Required {
+		mapper, ok := src.CreateMapping.(ssot.AttributeMappedValueCreate)
+		if !ok {
+			panic(fmt.Sprintf("object %q: required SdkString attribute %q needs an AttributeMappedValueCreate mapper", scope.stem, src.Name))
+		}
+		return &CreateConstructorArg{
+			Var:    genhelpers.FirstLetterLowercaseParameterName(genhelpers.SnakeCaseToCamel(src.Name)),
+			Get:    fmt.Sprintf("d.Get(%s).([]any)", scope.key(src.Name)),
+			Parser: string(mapper),
+		}, true
+	}
 	if src.CreateMapping != nil || !src.Required {
 		return nil, false
 	}

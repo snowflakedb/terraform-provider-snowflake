@@ -8,6 +8,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -38,7 +39,7 @@ func DbtProject(
 	database string,
 	schema string,
 	name string,
-	from string,
+	from sdk.DbtProjectSource,
 ) *DbtProjectModel {
 	d := &DbtProjectModel{ResourceModelMeta: config.Meta(resourceName, resources.DbtProject)}
 	d.WithDatabase(database)
@@ -52,7 +53,7 @@ func DbtProjectWithDefaultMeta(
 	database string,
 	schema string,
 	name string,
-	from string,
+	from sdk.DbtProjectSource,
 ) *DbtProjectModel {
 	d := &DbtProjectModel{ResourceModelMeta: config.DefaultMeta(resources.DbtProject)}
 	d.WithDatabase(database)
@@ -155,10 +156,7 @@ func (d *DbtProjectModel) WithDefaultWritebackBool(defaultWriteback bool) *DbtPr
 
 // external_access_integrations attribute type is not yet supported, so WithExternalAccessIntegrations can't be generated
 
-func (d *DbtProjectModel) WithFrom(from string) *DbtProjectModel {
-	d.From = tfconfig.StringVariable(from)
-	return d
-}
+// from attribute type is not yet supported, so WithFrom can't be generated
 
 //////////////////////////////////////////
 // below it's possible to set any value //
