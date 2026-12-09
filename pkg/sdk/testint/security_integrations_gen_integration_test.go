@@ -168,7 +168,8 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 	}
 
 	// TODO(SNOW-1449579): move to helpers
-	assertFieldContainsList := func(details []sdk.SecurityIntegrationProperty, field, value, sep string) {
+	assertFieldContainsList := func(t *testing.T, details []sdk.SecurityIntegrationProperty, field, value, sep string) {
+		t.Helper()
 		found, err := collections.FindFirst(details, func(d sdk.SecurityIntegrationProperty) bool { return d.Name == field })
 		assert.NoError(t, err)
 		values := strings.Split(found.Value, sep)
@@ -193,7 +194,8 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		comment                    string
 	}
 
-	assertApiAuth := func(details []sdk.SecurityIntegrationProperty, d apiAuthDetails) {
+	assertApiAuth := func(t *testing.T, details []sdk.SecurityIntegrationProperty, d apiAuthDetails) {
+		t.Helper()
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "ENABLED", Type: "Boolean", Value: d.enabled, Default: "true"})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "OAUTH_ACCESS_TOKEN_VALIDITY", Type: "Long", Value: d.oauthAccessTokenValidity, Default: ""})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "OAUTH_REFRESH_TOKEN_VALIDITY", Type: "Long", Value: d.oauthRefreshTokenValidity, Default: "7776000"})
@@ -226,7 +228,8 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		comment                                    string
 	}
 
-	assertExternalOauth := func(details []sdk.SecurityIntegrationProperty, d externalOauthDetails) {
+	assertExternalOauth := func(t *testing.T, details []sdk.SecurityIntegrationProperty, d externalOauthDetails) {
+		t.Helper()
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "ENABLED", Type: "Boolean", Value: d.enabled, Default: "true"})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "EXTERNAL_OAUTH_ISSUER", Type: "String", Value: d.externalOauthIssuer, Default: ""})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "EXTERNAL_OAUTH_JWS_KEYS_URL", Type: "Object", Value: d.externalOauthJwsKeysUrl, Default: ""})
@@ -240,7 +243,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "EXTERNAL_OAUTH_SNOWFLAKE_USER_MAPPING_ATTRIBUTE", Type: "String", Value: d.externalOauthSnowflakeUserMappingAttribute, Default: ""})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "EXTERNAL_OAUTH_SCOPE_DELIMITER", Type: "String", Value: d.externalOauthScopeDelimiter, Default: ","})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "COMMENT", Type: "String", Value: d.comment, Default: ""})
-		assertFieldContainsList(details, "EXTERNAL_OAUTH_BLOCKED_ROLES_LIST", d.externalOauthBlockedRolesList, ",")
+		assertFieldContainsList(t, details, "EXTERNAL_OAUTH_BLOCKED_ROLES_LIST", d.externalOauthBlockedRolesList, ",")
 	}
 
 	type oauthPartnerDetails struct {
@@ -255,20 +258,22 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		comment                 string
 	}
 
-	assertOauthPartner := func(details []sdk.SecurityIntegrationProperty, d oauthPartnerDetails) {
+	assertOauthPartner := func(t *testing.T, details []sdk.SecurityIntegrationProperty, d oauthPartnerDetails) {
+		t.Helper()
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "ENABLED", Type: "Boolean", Value: d.enabled, Default: "true"})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "OAUTH_ISSUE_REFRESH_TOKENS", Type: "Boolean", Value: d.oauthIssueRefreshTokens, Default: "true"})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "OAUTH_REFRESH_TOKEN_VALIDITY", Type: "Long", Value: d.refreshTokenValidity, Default: "7776000"})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "OAUTH_USE_SECONDARY_ROLES", Type: "String", Value: d.useSecondaryRoles, Default: "NONE"})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "PRE_AUTHORIZED_ROLES_LIST", Type: "List", Value: d.preAuthorizedRolesList, Default: "[]"})
-		assertFieldContainsList(details, "ALLOWED_ROLES_LIST", d.allowedRolesList, ",")
+		assertFieldContainsList(t, details, "ALLOWED_ROLES_LIST", d.allowedRolesList, ",")
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "NETWORK_POLICY", Type: "String", Value: d.networkPolicy, Default: ""})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "COMMENT", Type: "String", Value: d.comment, Default: ""})
-		assertFieldContainsList(details, "BLOCKED_ROLES_LIST", d.blockedRolesList, ",")
+		assertFieldContainsList(t, details, "BLOCKED_ROLES_LIST", d.blockedRolesList, ",")
 	}
 
-	assertOauthCustom := func(details []sdk.SecurityIntegrationProperty, d oauthPartnerDetails, allowNonTlsRedirectUri, clientType, enforcePkce, key1Hash, key2Hash string) {
-		assertOauthPartner(details, d)
+	assertOauthCustom := func(t *testing.T, details []sdk.SecurityIntegrationProperty, d oauthPartnerDetails, allowNonTlsRedirectUri, clientType, enforcePkce, key1Hash, key2Hash string) {
+		t.Helper()
+		assertOauthPartner(t, details, d)
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "OAUTH_ALLOW_NON_TLS_REDIRECT_URI", Type: "Boolean", Value: allowNonTlsRedirectUri, Default: "false"})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "OAUTH_CLIENT_TYPE", Type: "String", Value: clientType, Default: "CONFIDENTIAL"})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "OAUTH_ENFORCE_PKCE", Type: "Boolean", Value: enforcePkce, Default: "false"})
@@ -276,7 +281,8 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "OAUTH_CLIENT_RSA_PUBLIC_KEY_2_FP", Type: "String", Value: fmt.Sprintf("SHA256:%s", key2Hash), Default: ""})
 	}
 
-	assertSCIMDescribe := func(details []sdk.SecurityIntegrationProperty, enabled, networkPolicy, runAsRole, syncPassword, comment string) {
+	assertSCIMDescribe := func(t *testing.T, details []sdk.SecurityIntegrationProperty, enabled, networkPolicy, runAsRole, syncPassword, comment string) {
+		t.Helper()
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "ENABLED", Type: "Boolean", Value: enabled, Default: "true"})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "NETWORK_POLICY", Type: "String", Value: networkPolicy, Default: ""})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "RUN_AS_ROLE", Type: "String", Value: runAsRole, Default: ""})
@@ -301,7 +307,8 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		allowedEmailPatterns      string
 	}
 
-	assertSAML2Describe := func(details []sdk.SecurityIntegrationProperty, d saml2Details) {
+	assertSAML2Describe := func(t *testing.T, details []sdk.SecurityIntegrationProperty, d saml2Details) {
+		t.Helper()
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_X509_CERT", Type: "String", Value: cert, Default: ""})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_PROVIDER", Type: "String", Value: d.provider, Default: ""})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_ENABLE_SP_INITIATED", Type: "Boolean", Value: d.enableSPInitiated, Default: "false"})
@@ -312,8 +319,8 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_FORCE_AUTHN", Type: "Boolean", Value: d.forceAuthn, Default: "false"})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_POST_LOGOUT_REDIRECT_URL", Type: "String", Value: d.postLogoutRedirectUrl, Default: ""})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_SIGN_REQUEST", Type: "Boolean", Value: d.signrequest, Default: "false"})
-		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_DIGEST_METHODS_USED", Type: "String", Value: "http://www.w3.org/2001/04/xmlenc#sha256", Default: ""})
-		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_SIGNATURE_METHODS_USED", Type: "String", Value: "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256", Default: ""})
+		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_DIGEST_METHODS_USED", Type: "String", Value: "http://www.w3.org/2001/04/xmlenc#sha256,http://www.w3.org/2001/04/xmldsig-more#sha384,http://www.w3.org/2001/04/xmlenc#sha512", Default: ""})
+		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_SIGNATURE_METHODS_USED", Type: "String", Value: "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256,http://www.w3.org/2001/04/xmldsig-more#rsa-sha384,http://www.w3.org/2001/04/xmldsig-more#rsa-sha512", Default: ""})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "COMMENT", Type: "String", Value: d.comment, Default: ""})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_SNOWFLAKE_ISSUER_URL", Type: "String", Value: d.snowflakeIssuerURL, Default: ""})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_SNOWFLAKE_ACS_URL", Type: "String", Value: d.snowflakeAcsURL, Default: ""})
@@ -335,7 +342,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertApiAuth(details, apiAuthDetails{
+		assertApiAuth(t, details, apiAuthDetails{
 			enabled:                   "false",
 			oauthAccessTokenValidity:  "31337",
 			oauthRefreshTokenValidity: "31337",
@@ -364,7 +371,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertApiAuth(details, apiAuthDetails{
+		assertApiAuth(t, details, apiAuthDetails{
 			enabled:                    "false",
 			oauthAccessTokenValidity:   "31337",
 			oauthRefreshTokenValidity:  "31337",
@@ -393,7 +400,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertApiAuth(details, apiAuthDetails{
+		assertApiAuth(t, details, apiAuthDetails{
 			enabled:                    "false",
 			oauthAccessTokenValidity:   "31337",
 			oauthRefreshTokenValidity:  "31337",
@@ -444,7 +451,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertExternalOauth(details, externalOauthDetails{
+		assertExternalOauth(t, details, externalOauthDetails{
 			enabled:                                    "false",
 			externalOauthIssuer:                        issuer,
 			externalOauthAnyRoleMode:                   string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionEnable),
@@ -482,7 +489,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertOauthPartner(details, oauthPartnerDetails{
+		assertOauthPartner(t, details, oauthPartnerDetails{
 			enabled:                 "true",
 			oauthIssueRefreshTokens: "true",
 			refreshTokenValidity:    "12345",
@@ -523,7 +530,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertOauthCustom(details, oauthPartnerDetails{
+		assertOauthCustom(t, details, oauthPartnerDetails{
 			enabled:                 "true",
 			oauthIssueRefreshTokens: "true",
 			refreshTokenValidity:    "12345",
@@ -591,7 +598,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertSAML2Describe(details, saml2Details{
+		assertSAML2Describe(t, details, saml2Details{
 			provider:                  string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom),
 			enableSPInitiated:         "true",
 			spInitiatedLoginPageLabel: "label",
@@ -625,7 +632,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertSCIMDescribe(details, "true", networkPolicy.Name, "GENERIC_SCIM_PROVISIONER", "false", "a")
+		assertSCIMDescribe(t, details, "true", networkPolicy.Name, "GENERIC_SCIM_PROVISIONER", "false", "a")
 
 		si, err := client.SecurityIntegrations.ShowByID(ctx, id)
 		require.NoError(t, err)
@@ -654,7 +661,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertApiAuth(details, apiAuthDetails{
+		assertApiAuth(t, details, apiAuthDetails{
 			enabled:                   "true",
 			oauthAccessTokenValidity:  "31337",
 			oauthRefreshTokenValidity: "31337",
@@ -705,7 +712,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertApiAuth(details, apiAuthDetails{
+		assertApiAuth(t, details, apiAuthDetails{
 			enabled:                    "true",
 			oauthAccessTokenValidity:   "31337",
 			oauthRefreshTokenValidity:  "31337",
@@ -756,7 +763,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertApiAuth(details, apiAuthDetails{
+		assertApiAuth(t, details, apiAuthDetails{
 			enabled:                    "true",
 			oauthAccessTokenValidity:   "31337",
 			oauthRefreshTokenValidity:  "31337",
@@ -815,7 +822,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertExternalOauth(details, externalOauthDetails{
+		assertExternalOauth(t, details, externalOauthDetails{
 			enabled:                                    "true",
 			externalOauthIssuer:                        newIssuer,
 			externalOauthAnyRoleMode:                   string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable),
@@ -873,7 +880,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertOauthPartner(details, oauthPartnerDetails{
+		assertOauthPartner(t, details, oauthPartnerDetails{
 			enabled:                 "true",
 			oauthIssueRefreshTokens: "true",
 			refreshTokenValidity:    "22222",
@@ -936,7 +943,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertOauthCustom(details, oauthPartnerDetails{
+		assertOauthCustom(t, details, oauthPartnerDetails{
 			enabled:                 "true",
 			oauthIssueRefreshTokens: "true",
 			refreshTokenValidity:    "22222",
@@ -1034,7 +1041,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertSAML2Describe(details, saml2Details{
+		assertSAML2Describe(t, details, saml2Details{
 			provider:                  string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionOkta),
 			enableSPInitiated:         "true",
 			spInitiatedLoginPageLabel: "label",
@@ -1106,7 +1113,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
 
-		assertSCIMDescribe(details, "true", "", "GENERIC_SCIM_PROVISIONER", "false", "")
+		assertSCIMDescribe(t, details, "true", "", "GENERIC_SCIM_PROVISIONER", "false", "")
 	})
 
 	t.Run("ShowByID", func(t *testing.T) {
