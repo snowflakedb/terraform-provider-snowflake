@@ -50,6 +50,7 @@ func TestAcc_NotificationIntegrationEmail_BasicUseCase(t *testing.T) {
 	assertBasic := []assert.TestCheckFuncProvider{
 		resourceassert.NotificationIntegrationEmailResource(t, ref).
 			HasNameString(id.Name()).
+			HasType("EMAIL").
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasEnabled(true).
 			HasAllowedRecipientsEmpty().
@@ -87,6 +88,7 @@ func TestAcc_NotificationIntegrationEmail_BasicUseCase(t *testing.T) {
 	assertAfterUnset := []assert.TestCheckFuncProvider{
 		resourceassert.NotificationIntegrationEmailResource(t, ref).
 			HasNameString(id.Name()).
+			HasType("EMAIL").
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasEnabled(true).
 			HasAllowedRecipientsEmpty().
@@ -124,6 +126,7 @@ func TestAcc_NotificationIntegrationEmail_BasicUseCase(t *testing.T) {
 	assertWithOptionals := []assert.TestCheckFuncProvider{
 		resourceassert.NotificationIntegrationEmailResource(t, ref).
 			HasNameString(id.Name()).
+			HasType("EMAIL").
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasEnabled(false).
 			HasAllowedRecipients(helpers.VerifiedEmail).
@@ -282,6 +285,21 @@ func TestAcc_NotificationIntegrationEmail_BasicUseCase(t *testing.T) {
 						planchecks.ExpectChange(ref, "default_subject", tfjson.ActionUpdate, sdk.String(externalSubject), sdk.String(subject)),
 						planchecks.ExpectSetChange(ref, "allowed_recipients", tfjson.ActionUpdate, nil, []string{helpers.VerifiedEmail}),
 						planchecks.ExpectSetChange(ref, "default_recipients", tfjson.ActionUpdate, nil, []string{helpers.VerifiedEmail}),
+					},
+				},
+				Config: config.FromModels(t, withOptionals),
+				Check:  assertThat(t, assertWithOptionals...),
+			},
+			// 9. Update - the integration is replaced outside of Terraform with one of another type, so it is recreated
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				PreConfig: func() {
+					testClient().NotificationIntegration.ReplaceWithOutboundAwsSns(t, id)
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionDestroyBeforeCreate),
+						planchecks.ExpectDrift(ref, "type", sdk.String("EMAIL"), sdk.String("QUEUE - AWS_SNS")),
 					},
 				},
 				Config: config.FromModels(t, withOptionals),

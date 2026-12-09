@@ -15,6 +15,7 @@ type NotificationIntegrationWebhookModel struct {
 	Name                tfconfig.Variable `json:"name,omitempty"`
 	Comment             tfconfig.Variable `json:"comment,omitempty"`
 	Enabled             tfconfig.Variable `json:"enabled,omitempty"`
+	Type_               tfconfig.Variable `json:"type,omitempty"`
 	WebhookBodyTemplate tfconfig.Variable `json:"webhook_body_template,omitempty"`
 	WebhookHeaders      tfconfig.Variable `json:"webhook_headers,omitempty"`
 	WebhookSecret       tfconfig.Variable `json:"webhook_secret,omitempty"`
@@ -105,6 +106,11 @@ func (n *NotificationIntegrationWebhookModel) WithEnabled(enabled bool) *Notific
 	return n
 }
 
+func (n *NotificationIntegrationWebhookModel) WithType(type_ string) *NotificationIntegrationWebhookModel {
+	n.Type_ = tfconfig.StringVariable(type_)
+	return n
+}
+
 func (n *NotificationIntegrationWebhookModel) WithWebhookBodyTemplate(webhookBodyTemplate string) *NotificationIntegrationWebhookModel {
 	n.WebhookBodyTemplate = tfconfig.StringVariable(webhookBodyTemplate)
 	return n
@@ -143,6 +149,11 @@ func (n *NotificationIntegrationWebhookModel) WithCommentValue(value tfconfig.Va
 
 func (n *NotificationIntegrationWebhookModel) WithEnabledValue(value tfconfig.Variable) *NotificationIntegrationWebhookModel {
 	n.Enabled = value
+	return n
+}
+
+func (n *NotificationIntegrationWebhookModel) WithTypeValue(value tfconfig.Variable) *NotificationIntegrationWebhookModel {
+	n.Type_ = value
 	return n
 }
 

@@ -2,14 +2,14 @@
 page_title: "snowflake_notification_integration_email Resource - terraform-provider-snowflake"
 subcategory: "Preview"
 description: |-
-  Resource used to manage email notification integrations. For more information, check email notification integration documentation https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-email. The recipients have to be verified email addresses of the current account, and an empty list is the same as an omitted one. Snowflake keeps default_subject empty until it is set, and reports Snowflake Email Notification after it is removed from the configuration, which does not cause a diff. Snowflake does not rename notification integrations, so a change of name recreates the integration. An integration replaced outside of Terraform with one of another type is not detected.
+  Resource used to manage email notification integrations. For more information, check email notification integration documentation https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-email. The recipients have to be verified email addresses of the current account, and an empty list is the same as an omitted one. Snowflake keeps default_subject empty until it is set, and reports Snowflake Email Notification after it is removed from the configuration, which does not cause a diff. Snowflake does not rename notification integrations, so a change of name recreates the integration. An integration replaced outside of Terraform with one of another type is recreated.
 ---
 
 !> **Caution: Preview Feature** This feature is considered a preview feature in the provider, regardless of the state of the resource in Snowflake. We do not guarantee its stability. It will be reworked and marked as a stable feature in future releases. Breaking changes are expected, even without bumping the major version. To use this feature, add the relevant feature name to `preview_features_enabled` field in the [provider configuration](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs#schema). Please always refer to the [Getting Help](https://github.com/snowflakedb/terraform-provider-snowflake?tab=readme-ov-file#getting-help) section in our Github repo to best determine how to get help for your questions.
 
 # snowflake_notification_integration_email (Resource)
 
-Resource used to manage email notification integrations. For more information, check [email notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-email). The recipients have to be verified email addresses of the current account, and an empty list is the same as an omitted one. Snowflake keeps `default_subject` empty until it is set, and reports `Snowflake Email Notification` after it is removed from the configuration, which does not cause a diff. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is not detected.
+Resource used to manage email notification integrations. For more information, check [email notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-email). The recipients have to be verified email addresses of the current account, and an empty list is the same as an omitted one. Snowflake keeps `default_subject` empty until it is set, and reports `Snowflake Email Notification` after it is removed from the configuration, which does not cause a diff. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is recreated.
 
 ## Example Usage
 
@@ -60,6 +60,7 @@ resource "snowflake_notification_integration_email" "complete" {
 - `fully_qualified_name` (String) Fully qualified name of the resource. For more information, see [object name resolution](https://docs.snowflake.com/en/sql-reference/name-resolution).
 - `id` (String) The ID of this resource.
 - `show_output` (List of Object) Holds the output of `SHOW NOTIFICATION INTEGRATIONS` for the given notification integration. (see [below for nested schema](#nestedatt--show_output))
+- `type` (String) Specifies the type of the notification integration. This field is used for checking external changes and recreating the resource if needed.
 
 <a id="nestedblock--timeouts"></a>
 ### Nested Schema for `timeouts`

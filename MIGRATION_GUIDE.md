@@ -47,7 +47,7 @@ We have also added a new preview data source, [`snowflake_notification_integrati
 
 Things to know:
 - `describe_output` has the values you need to grant Snowflake access, such as the IAM user and external ID of Amazon SNS, the service account of Google Cloud Pub/Sub, and the Azure consent URL.
-- The type, the direction, the provider, and the name cannot be changed, so changing the name recreates the integration.
+- The type, the direction, the provider, and the name cannot be changed, so changing the name recreates the integration. An integration that is replaced outside of Terraform with one of another type, direction, or provider is recreated too.
 - In production, the outbound Google Cloud Pub/Sub and Azure Event Grid integrations can be created only on an account hosted on the same cloud.
 - The webhook URL and headers can contain secrets, so they are hidden from the outputs. Snowflake requires a `Content-Type` header when `webhook_body_template` is set.
 - Changing the `queues` of a multi-queue integration replaces it, which invalidates every pipe that uses it. `active` has to be the name of one of the queues, and the plan fails otherwise.

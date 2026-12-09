@@ -53,6 +53,11 @@ func (n *NotificationIntegrationWebhookResourceAssert) HasFullyQualifiedName(exp
 	return n
 }
 
+func (n *NotificationIntegrationWebhookResourceAssert) HasType(expected string) *NotificationIntegrationWebhookResourceAssert {
+	n.StringValueSet("type", expected)
+	return n
+}
+
 func (n *NotificationIntegrationWebhookResourceAssert) HasWebhookBodyTemplate(expected string) *NotificationIntegrationWebhookResourceAssert {
 	n.StringValueSet("webhook_body_template", expected)
 	return n
@@ -99,6 +104,11 @@ func (n *NotificationIntegrationWebhookResourceAssert) HasFullyQualifiedNameStri
 	return n
 }
 
+func (n *NotificationIntegrationWebhookResourceAssert) HasTypeString(expected string) *NotificationIntegrationWebhookResourceAssert {
+	n.ValueSet("type", expected)
+	return n
+}
+
 func (n *NotificationIntegrationWebhookResourceAssert) HasWebhookBodyTemplateString(expected string) *NotificationIntegrationWebhookResourceAssert {
 	n.ValueSet("webhook_body_template", expected)
 	return n
@@ -138,6 +148,11 @@ func (n *NotificationIntegrationWebhookResourceAssert) HasNoFullyQualifiedName()
 	return n
 }
 
+func (n *NotificationIntegrationWebhookResourceAssert) HasNoType() *NotificationIntegrationWebhookResourceAssert {
+	n.ValueNotSet("type")
+	return n
+}
+
 func (n *NotificationIntegrationWebhookResourceAssert) HasNoWebhookBodyTemplate() *NotificationIntegrationWebhookResourceAssert {
 	n.ValueNotSet("webhook_body_template")
 	return n
@@ -164,6 +179,11 @@ func (n *NotificationIntegrationWebhookResourceAssert) HasCommentEmpty() *Notifi
 
 func (n *NotificationIntegrationWebhookResourceAssert) HasFullyQualifiedNameEmpty() *NotificationIntegrationWebhookResourceAssert {
 	n.ValueSet("fully_qualified_name", "")
+	return n
+}
+
+func (n *NotificationIntegrationWebhookResourceAssert) HasTypeEmpty() *NotificationIntegrationWebhookResourceAssert {
+	n.ValueSet("type", "")
 	return n
 }
 
@@ -203,6 +223,11 @@ func (n *NotificationIntegrationWebhookResourceAssert) HasEnabledNotEmpty() *Not
 
 func (n *NotificationIntegrationWebhookResourceAssert) HasFullyQualifiedNameNotEmpty() *NotificationIntegrationWebhookResourceAssert {
 	n.ValuePresent("fully_qualified_name")
+	return n
+}
+
+func (n *NotificationIntegrationWebhookResourceAssert) HasTypeNotEmpty() *NotificationIntegrationWebhookResourceAssert {
+	n.ValuePresent("type")
 	return n
 }
 

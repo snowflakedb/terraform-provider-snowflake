@@ -57,6 +57,7 @@ func TestAcc_NotificationIntegrationWebhook_BasicUseCase(t *testing.T) {
 	assertBasic := []assert.TestCheckFuncProvider{
 		resourceassert.NotificationIntegrationWebhookResource(t, ref).
 			HasNameString(id.Name()).
+			HasType("WEBHOOK").
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasEnabled(true).
 			HasWebhookUrl(webhookIntegrationUrl).
@@ -95,6 +96,7 @@ func TestAcc_NotificationIntegrationWebhook_BasicUseCase(t *testing.T) {
 	assertWithOptionals := []assert.TestCheckFuncProvider{
 		resourceassert.NotificationIntegrationWebhookResource(t, ref).
 			HasNameString(id.Name()).
+			HasType("WEBHOOK").
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasEnabled(false).
 			HasWebhookUrl(webhookIntegrationOtherUrl).
@@ -252,6 +254,21 @@ func TestAcc_NotificationIntegrationWebhook_BasicUseCase(t *testing.T) {
 						planchecks.ExpectChange(ref, "webhook_url", tfjson.ActionUpdate, sdk.String(webhookIntegrationUrl), sdk.String(webhookIntegrationOtherUrl)),
 						planchecks.ExpectChange(ref, "webhook_secret", tfjson.ActionUpdate, nil, sdk.String(secretId.FullyQualifiedName())),
 						planchecks.ExpectChange(ref, "webhook_body_template", tfjson.ActionUpdate, sdk.String(webhookIntegrationOtherBodyTemplate), sdk.String(webhookIntegrationBodyTemplate)),
+					},
+				},
+				Config: config.FromModels(t, withOptionals),
+				Check:  assertThat(t, assertWithOptionals...),
+			},
+			// 9. Update - the integration is replaced outside of Terraform with one of another type, so it is recreated
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				PreConfig: func() {
+					testClient().NotificationIntegration.ReplaceWithOutboundAwsSns(t, id)
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionDestroyBeforeCreate),
+						planchecks.ExpectDrift(ref, "type", sdk.String("WEBHOOK"), sdk.String("QUEUE - AWS_SNS")),
 					},
 				},
 				Config: config.FromModels(t, withOptionals),

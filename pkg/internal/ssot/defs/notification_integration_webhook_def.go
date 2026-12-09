@@ -55,6 +55,14 @@ var NotificationIntegrationWebhookAttrs = struct {
 	DescribeWebhookHeaders: ssot.Attribute{Name: "describe_webhook_headers", ShowName: "webhook_headers", Type: ssot.AttrList, Readonly: true, SkipInSchema: true, Elem: &ssot.Attribute{Type: ssot.AttrString}},
 }
 
+// notificationIntegrationWebhookFixedType is the type that the resource always creates. SHOW reports it in the type column.
+var notificationIntegrationWebhookFixedType = ssot.Attribute{
+	Name:        "type",
+	Type:        ssot.AttrString,
+	FixedValue:  "WEBHOOK",
+	Description: "Specifies the type of the notification integration. This field is used for checking external changes and recreating the resource if needed.",
+}
+
 var notificationIntegrationTypeWebhook = ssot.Attribute{
 	Name:      "type_webhook",
 	SqlOnly:   true,
@@ -73,8 +81,12 @@ var NotificationIntegrationWebhook = ssot.Object{
 	IdType:         "AccountObjectIdentifier",
 	PreviewFeature: true,
 	ResourceDescription: "Resource used to manage webhook notification integrations. For more information, check [webhook notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-webhooks)." +
-		" The URL and the headers can contain secrets, so they are not available in `show_output` and `describe_output`. The `SNOWFLAKE_WEBHOOK_SECRET` placeholder in the URL, the body template, and the headers is replaced with the value of the secret in `webhook_secret`. Snowflake requires a `Content-Type` header when `webhook_body_template` is set, and the template has to contain the `SNOWFLAKE_WEBHOOK_MESSAGE` placeholder. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is not detected.",
+		" The URL and the headers can contain secrets, so they are not available in `show_output` and `describe_output`. The `SNOWFLAKE_WEBHOOK_SECRET` placeholder in the URL, the body template, and the headers is replaced with the value of the secret in `webhook_secret`. Snowflake requires a `Content-Type` header when `webhook_body_template` is set, and the template has to contain the `SNOWFLAKE_WEBHOOK_MESSAGE` placeholder. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is recreated.",
 	DescribeFailRead: true,
+	// The integration is recreated when it is replaced outside of Terraform with one of another type. Listed in the extension.
+	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
+		"notificationIntegrationWebhookRecreateWhenTypeChanged",
+	},
 	// The CREATE request of a variant is named after the variant first, as in CreateWebhookNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "WebhookNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
@@ -96,7 +108,7 @@ var NotificationIntegrationWebhook = ssot.Object{
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithDescribeInSdk(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),
-		ssot.WithSetConfigFields(ssot.Generated()),
+		ssot.WithSetConfigFields(ssot.ExtCall()),
 		ssot.WithSetDescribeOutput(ssot.Generated()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
@@ -108,6 +120,7 @@ var NotificationIntegrationWebhook = ssot.Object{
 	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
+		notificationIntegrationWebhookFixedType,
 		NotificationIntegrationWebhookAttrs.WebhookUrl,
 		NotificationIntegrationWebhookAttrs.WebhookSecret,
 		NotificationIntegrationWebhookAttrs.WebhookBodyTemplate,

@@ -23,7 +23,7 @@ import (
 func NotificationIntegrationEmail() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      notificationIntegrationEmailSchema,
-		Description: docs.WithPreviewFeatureMark() + "Resource used to manage email notification integrations. For more information, check [email notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-email). The recipients have to be verified email addresses of the current account, and an empty list is the same as an omitted one. Snowflake keeps `default_subject` empty until it is set, and reports `Snowflake Email Notification` after it is removed from the configuration, which does not cause a diff. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is not detected.",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage email notification integrations. For more information, check [email notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-email). The recipients have to be verified email addresses of the current account, and an empty list is the same as an omitted one. Snowflake keeps `default_subject` empty until it is set, and reports `Snowflake Email Notification` after it is removed from the configuration, which does not cause a diff. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is recreated.",
 
 		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.NotificationIntegrationEmailResource), TrackingCreateWrapper(resources.NotificationIntegrationEmail, CreateNotificationIntegrationEmail)),
 		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.NotificationIntegrationEmailResource), TrackingReadWrapper(resources.NotificationIntegrationEmail, ReadNotificationIntegrationEmailFunc(true))),
@@ -104,6 +104,7 @@ func ReadNotificationIntegrationEmailFunc(withExternalChangesMarking bool) tfsch
 		}
 
 		if err = setStateToValuesFromConfig(d, notificationIntegrationEmailSchema, []string{
+			"type",
 			"allowed_recipients",
 			"default_recipients",
 			"default_subject",
@@ -114,7 +115,7 @@ func ReadNotificationIntegrationEmailFunc(withExternalChangesMarking bool) tfsch
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.NotificationIntegrationToSchema(notificationIntegrationEmail)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.NotificationIntegrationEmailDetailsToSchema(notificationIntegrationEmailDetails)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			notificationIntegrationEmailSetConfigFields(d, notificationIntegrationEmail),
+			notificationIntegrationEmailSetConfigFieldsExt(ctx, d, meta, notificationIntegrationEmail),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -146,8 +147,9 @@ func UpdateNotificationIntegrationEmail(ctx context.Context, d *tfschema.Resourc
 }
 
 var notificationIntegrationEmailCustomizeDiff = TrackingCustomDiffWrapper(resources.NotificationIntegrationEmail, customdiff.All(
-	ComputedIfAnyAttributeChanged(notificationIntegrationEmailSchema, ShowOutputAttributeName, "name", "enabled", "comment"),
+	ComputedIfAnyAttributeChanged(notificationIntegrationEmailSchema, ShowOutputAttributeName, "name", "type", "enabled", "comment"),
 	ComputedIfAnyAttributeChanged(notificationIntegrationEmailSchema, DescribeOutputAttributeName, "enabled", "comment", "default_subject"),
+	notificationIntegrationEmailRecreateWhenTypeChanged,
 ))
 
 func notificationIntegrationEmailParseIdFromConfig(d *tfschema.ResourceData) (sdk.AccountObjectIdentifier, error) {
@@ -212,11 +214,4 @@ func DeleteNotificationIntegrationEmail(ctx context.Context, d *tfschema.Resourc
 			return client.NotificationIntegrations.DropSafely
 		},
 	)(ctx, d, meta)
-}
-
-func notificationIntegrationEmailSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
-	return errors.Join(
-		d.Set("enabled", obj.Enabled),
-		d.Set("comment", obj.Comment),
-	)
 }

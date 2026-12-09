@@ -67,6 +67,11 @@ func (n *NotificationIntegrationEmailResourceAssert) HasFullyQualifiedName(expec
 	return n
 }
 
+func (n *NotificationIntegrationEmailResourceAssert) HasType(expected string) *NotificationIntegrationEmailResourceAssert {
+	n.StringValueSet("type", expected)
+	return n
+}
+
 ///////////////////////////////////
 // Attribute value string checks //
 ///////////////////////////////////
@@ -93,6 +98,11 @@ func (n *NotificationIntegrationEmailResourceAssert) HasEnabledString(expected s
 
 func (n *NotificationIntegrationEmailResourceAssert) HasFullyQualifiedNameString(expected string) *NotificationIntegrationEmailResourceAssert {
 	n.ValueSet("fully_qualified_name", expected)
+	return n
+}
+
+func (n *NotificationIntegrationEmailResourceAssert) HasTypeString(expected string) *NotificationIntegrationEmailResourceAssert {
+	n.ValueSet("type", expected)
 	return n
 }
 
@@ -125,6 +135,11 @@ func (n *NotificationIntegrationEmailResourceAssert) HasNoFullyQualifiedName() *
 	return n
 }
 
+func (n *NotificationIntegrationEmailResourceAssert) HasNoType() *NotificationIntegrationEmailResourceAssert {
+	n.ValueNotSet("type")
+	return n
+}
+
 ////////////////////////////
 // Attribute empty checks //
 ////////////////////////////
@@ -154,6 +169,11 @@ func (n *NotificationIntegrationEmailResourceAssert) HasFullyQualifiedNameEmpty(
 	return n
 }
 
+func (n *NotificationIntegrationEmailResourceAssert) HasTypeEmpty() *NotificationIntegrationEmailResourceAssert {
+	n.ValueSet("type", "")
+	return n
+}
+
 ///////////////////////////////
 // Attribute presence checks //
 ///////////////////////////////
@@ -180,5 +200,10 @@ func (n *NotificationIntegrationEmailResourceAssert) HasEnabledNotEmpty() *Notif
 
 func (n *NotificationIntegrationEmailResourceAssert) HasFullyQualifiedNameNotEmpty() *NotificationIntegrationEmailResourceAssert {
 	n.ValuePresent("fully_qualified_name")
+	return n
+}
+
+func (n *NotificationIntegrationEmailResourceAssert) HasTypeNotEmpty() *NotificationIntegrationEmailResourceAssert {
+	n.ValuePresent("type")
 	return n
 }

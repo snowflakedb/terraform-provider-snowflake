@@ -22,7 +22,7 @@ import (
 func NotificationIntegrationWebhook() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      notificationIntegrationWebhookSchema,
-		Description: docs.WithPreviewFeatureMark() + "Resource used to manage webhook notification integrations. For more information, check [webhook notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-webhooks). The URL and the headers can contain secrets, so they are not available in `show_output` and `describe_output`. The `SNOWFLAKE_WEBHOOK_SECRET` placeholder in the URL, the body template, and the headers is replaced with the value of the secret in `webhook_secret`. Snowflake requires a `Content-Type` header when `webhook_body_template` is set, and the template has to contain the `SNOWFLAKE_WEBHOOK_MESSAGE` placeholder. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is not detected.",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage webhook notification integrations. For more information, check [webhook notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-webhooks). The URL and the headers can contain secrets, so they are not available in `show_output` and `describe_output`. The `SNOWFLAKE_WEBHOOK_SECRET` placeholder in the URL, the body template, and the headers is replaced with the value of the secret in `webhook_secret`. Snowflake requires a `Content-Type` header when `webhook_body_template` is set, and the template has to contain the `SNOWFLAKE_WEBHOOK_MESSAGE` placeholder. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is recreated.",
 
 		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.NotificationIntegrationWebhookResource), TrackingCreateWrapper(resources.NotificationIntegrationWebhook, CreateNotificationIntegrationWebhook)),
 		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.NotificationIntegrationWebhookResource), TrackingReadWrapper(resources.NotificationIntegrationWebhook, ReadNotificationIntegrationWebhookFunc(true))),
@@ -104,6 +104,7 @@ func ReadNotificationIntegrationWebhookFunc(withExternalChangesMarking bool) tfs
 		}
 
 		if err = setStateToValuesFromConfig(d, notificationIntegrationWebhookSchema, []string{
+			"type",
 			"webhook_secret",
 			"webhook_body_template",
 		}); err != nil {
@@ -114,7 +115,7 @@ func ReadNotificationIntegrationWebhookFunc(withExternalChangesMarking bool) tfs
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.NotificationIntegrationWebhookDetailsToSchema(notificationIntegrationWebhookDetails)}),
 			d.Set("webhook_url", notificationIntegrationWebhookDetails.WebhookUrl),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			notificationIntegrationWebhookSetConfigFields(d, notificationIntegrationWebhook),
+			notificationIntegrationWebhookSetConfigFieldsExt(ctx, d, meta, notificationIntegrationWebhook),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -146,8 +147,9 @@ func UpdateNotificationIntegrationWebhook(ctx context.Context, d *tfschema.Resou
 }
 
 var notificationIntegrationWebhookCustomizeDiff = TrackingCustomDiffWrapper(resources.NotificationIntegrationWebhook, customdiff.All(
-	ComputedIfAnyAttributeChanged(notificationIntegrationWebhookSchema, ShowOutputAttributeName, "name", "enabled", "comment"),
+	ComputedIfAnyAttributeChanged(notificationIntegrationWebhookSchema, ShowOutputAttributeName, "name", "type", "enabled", "comment"),
 	ComputedIfAnyAttributeChanged(notificationIntegrationWebhookSchema, DescribeOutputAttributeName, "enabled", "comment", "webhook_url", "webhook_secret", "webhook_body_template"),
+	notificationIntegrationWebhookRecreateWhenTypeChanged,
 ))
 
 func notificationIntegrationWebhookParseIdFromConfig(d *tfschema.ResourceData) (sdk.AccountObjectIdentifier, error) {
@@ -209,11 +211,4 @@ func DeleteNotificationIntegrationWebhook(ctx context.Context, d *tfschema.Resou
 			return client.NotificationIntegrations.DropSafely
 		},
 	)(ctx, d, meta)
-}
-
-func notificationIntegrationWebhookSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
-	return errors.Join(
-		d.Set("enabled", obj.Enabled),
-		d.Set("comment", obj.Comment),
-	)
 }

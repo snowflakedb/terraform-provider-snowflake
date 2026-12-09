@@ -15,6 +15,11 @@ var notificationIntegrationEmailAttributesSchema = map[string]*tfschema.Schema{
 		Required:    true,
 		Description: "Specifies whether the notification integration is enabled. `false` suspends it, and every integration between Snowflake and a third-party service that uses it fails until it is enabled again.",
 	},
+	"type": {
+		Type:        tfschema.TypeString,
+		Computed:    true,
+		Description: "Specifies the type of the notification integration. This field is used for checking external changes and recreating the resource if needed.",
+	},
 	"allowed_recipients": {
 		Type:     tfschema.TypeSet,
 		Optional: true,

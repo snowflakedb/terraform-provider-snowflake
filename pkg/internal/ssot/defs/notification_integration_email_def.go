@@ -33,6 +33,14 @@ var NotificationIntegrationEmailAttrs = struct {
 	},
 }
 
+// notificationIntegrationEmailFixedType is the type that the resource always creates. SHOW reports it in the type column.
+var notificationIntegrationEmailFixedType = ssot.Attribute{
+	Name:        "type",
+	Type:        ssot.AttrString,
+	FixedValue:  "EMAIL",
+	Description: "Specifies the type of the notification integration. This field is used for checking external changes and recreating the resource if needed.",
+}
+
 var notificationIntegrationTypeEmail = ssot.Attribute{
 	Name:      "type_email",
 	SqlOnly:   true,
@@ -49,8 +57,12 @@ var NotificationIntegrationEmail = ssot.Object{
 	IdType:         "AccountObjectIdentifier",
 	PreviewFeature: true,
 	ResourceDescription: "Resource used to manage email notification integrations. For more information, check [email notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-email)." +
-		" The recipients have to be verified email addresses of the current account, and an empty list is the same as an omitted one. Snowflake keeps `default_subject` empty until it is set, and reports `Snowflake Email Notification` after it is removed from the configuration, which does not cause a diff. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is not detected.",
+		" The recipients have to be verified email addresses of the current account, and an empty list is the same as an omitted one. Snowflake keeps `default_subject` empty until it is set, and reports `Snowflake Email Notification` after it is removed from the configuration, which does not cause a diff. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is recreated.",
 	DescribeFailRead: true,
+	// The integration is recreated when it is replaced outside of Terraform with one of another type. Listed in the extension.
+	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
+		"notificationIntegrationEmailRecreateWhenTypeChanged",
+	},
 	// The CREATE request of a variant is named after the variant first, as in CreateEmailNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "EmailNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
@@ -72,7 +84,7 @@ var NotificationIntegrationEmail = ssot.Object{
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithDescribeInSdk(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),
-		ssot.WithSetConfigFields(ssot.Generated()),
+		ssot.WithSetConfigFields(ssot.ExtCall()),
 		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
@@ -83,6 +95,7 @@ var NotificationIntegrationEmail = ssot.Object{
 	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
+		notificationIntegrationEmailFixedType,
 		NotificationIntegrationEmailAttrs.AllowedRecipients,
 		NotificationIntegrationEmailAttrs.DefaultRecipients,
 		NotificationIntegrationEmailAttrs.DefaultSubject,

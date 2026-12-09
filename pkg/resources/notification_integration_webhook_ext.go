@@ -12,6 +12,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
+// The type is fixed at creation, so it is only read, to detect a replacement made outside of Terraform. SHOW has it in the type column.
+var notificationIntegrationWebhookRecreateWhenTypeChanged = RecreateWhenResourceStringFieldChangedExternally("type", "WEBHOOK")
+
 func toNotificationIntegrationWebhookWebhookHeaders(value any) (sdk.WebhookHeaderRequest, error) {
 	header, ok := value.(map[string]any)
 	if !ok {
@@ -50,4 +53,13 @@ func notificationIntegrationWebhookShowByIdInSdkExt(ctx context.Context, meta an
 		return nil, fmt.Errorf("invalid notification integration type, expected WEBHOOK, got %s", integration.Type)
 	}
 	return meta.(*provider.Context).Client.NotificationIntegrations.DescribeWebhookDetails(ctx, id)
+}
+
+// The type is fixed at creation, so it is only read, to detect a replacement made outside of Terraform.
+func notificationIntegrationWebhookSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
+	return errors.Join(
+		d.Set("enabled", obj.Enabled),
+		d.Set("comment", obj.Comment),
+		d.Set("type", obj.Type),
+	)
 }

@@ -17,6 +17,9 @@ var (
 )
 
 // Snowflake returns an empty list for a recipient property that is not set, so both sets are always written from DESCRIBE.
+// The type is fixed at creation, so it is only read, to detect a replacement made outside of Terraform. SHOW has it in the type column.
+var notificationIntegrationEmailRecreateWhenTypeChanged = RecreateWhenResourceStringFieldChangedExternally("type", "EMAIL")
+
 func notificationIntegrationEmailHandleExternalChangesInDescribeExt(_ context.Context, d *schema.ResourceData, _ any, details *sdk.NotificationIntegrationEmailDetails, _ bool) diag.Diagnostics {
 	return diag.FromErr(errors.Join(
 		d.Set("allowed_recipients", details.AllowedRecipients),
@@ -46,4 +49,13 @@ func notificationIntegrationEmailShowByIdInSdkExt(ctx context.Context, meta any,
 		return nil, fmt.Errorf("invalid notification integration type, expected EMAIL, got %s", integration.Type)
 	}
 	return meta.(*provider.Context).Client.NotificationIntegrations.DescribeEmailDetails(ctx, id)
+}
+
+// The type is fixed at creation, so it is only read, to detect a replacement made outside of Terraform.
+func notificationIntegrationEmailSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
+	return errors.Join(
+		d.Set("enabled", obj.Enabled),
+		d.Set("comment", obj.Comment),
+		d.Set("type", obj.Type),
+	)
 }
