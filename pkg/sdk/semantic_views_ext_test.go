@@ -1,6 +1,12 @@
 package sdk
 
-import "fmt"
+import (
+	"fmt"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
 
 func init() {
 	id := semanticViewsTestIdSchemaObjectIdentifier
@@ -264,4 +270,43 @@ func init() {
 			func(opts *ShowSemanticViewOptions) { opts.Limit = &LimitFrom{Rows: new(10)} },
 			`SHOW SEMANTIC VIEWS LIMIT 10`,
 		)
+}
+
+func TestSemanticViews_parseDescribeOutput_unknownProperties(t *testing.T) {
+	id := randomSchemaObjectIdentifier()
+	tableKind := "TABLE"
+	tableName := "table1"
+
+	t.Run("unknown top-level property is skipped", func(t *testing.T) {
+		details, err := parseSemanticViewDescribeOutput([]SemanticViewDetail{
+			{Property: "COMMENT", PropertyValue: "view comment"},
+			{Property: "SOME_NEW_PROPERTY", PropertyValue: "value"},
+		}, id)
+
+		require.NoError(t, err)
+		assert.Equal(t, "view comment", details.Comment)
+		assert.Equal(t, 2, details.DescribeRowCount)
+	})
+
+	t.Run("unknown object-level property is skipped", func(t *testing.T) {
+		details, err := parseSemanticViewDescribeOutput([]SemanticViewDetail{
+			{ObjectKind: &tableKind, ObjectName: &tableName, Property: "BASE_TABLE_NAME", PropertyValue: "BASE"},
+			{ObjectKind: &tableKind, ObjectName: &tableName, Property: "SOME_NEW_PROPERTY", PropertyValue: "value"},
+			{ObjectKind: &tableKind, ObjectName: &tableName, Property: "COMMENT", PropertyValue: "table comment"},
+		}, id)
+
+		require.NoError(t, err)
+		require.Len(t, details.Tables, 1)
+		assert.Equal(t, "BASE", details.Tables[0].BaseTable.Name())
+		assert.Equal(t, "table comment", details.Tables[0].Comment)
+		assert.Equal(t, 3, details.DescribeRowCount)
+	})
+
+	t.Run("known property with an invalid value still fails", func(t *testing.T) {
+		_, err := parseSemanticViewDescribeOutput([]SemanticViewDetail{
+			{ObjectKind: &tableKind, ObjectName: &tableName, Property: "PRIMARY_KEY", PropertyValue: "not-json"},
+		}, id)
+
+		require.Error(t, err)
+	})
 }

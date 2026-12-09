@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
+	"log"
 )
 
 type SemanticViewTableDetails struct {
@@ -357,8 +357,7 @@ func parseSemanticViewDescribeOutput(properties []SemanticViewDetail, id SchemaO
 			if prop.Property == "COMMENT" {
 				details.Comment = prop.PropertyValue
 			} else {
-				err := errors.New(fmt.Sprintf("Unknown property in DESCRIBE %s", prop.Property))
-				errs = append(errs, err)
+				log.Printf("[WARN] unrecognized semantic view property: %s", prop.Property)
 			}
 			continue
 		}
