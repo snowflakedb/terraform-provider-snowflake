@@ -10,11 +10,11 @@ var notificationIntegrationMultiQueueQueue = struct {
 	AzureStorageQueuePrimaryUri ssot.Attribute
 	AzureTenantId               ssot.Attribute
 }{
-	Name:                        ssot.Attribute{Name: "name", Type: ssot.AttrString, Required: true, Description: "Specifies the name of the queue. `active` refers to it.", CreateSql: ssot.StringParameter(ssot.Required())},
-	AwsSnsTopicArn:              ssot.Attribute{Name: "aws_sns_topic_arn", Type: ssot.AttrString, Required: true, Description: "Specifies the ARN of the Amazon SNS topic that receives the S3 event notifications."},
-	GcpPubsubSubscriptionName:   ssot.Attribute{Name: "gcp_pubsub_subscription_name", Type: ssot.AttrString, Required: true, Description: "Specifies the ID of the Pub/Sub subscription."},
-	AzureStorageQueuePrimaryUri: ssot.Attribute{Name: "azure_storage_queue_primary_uri", Type: ssot.AttrString, Required: true, Description: "Specifies the URL of the Azure Queue Storage queue."},
-	AzureTenantId:               ssot.Attribute{Name: "azure_tenant_id", Type: ssot.AttrString, Required: true, Description: "Specifies the ID of the Microsoft Entra ID tenant."},
+	Name:                        ssot.Attribute{Name: "name", Type: ssot.AttrString, Required: true, ForceNew: true, Description: "Specifies the name of the queue. `active` refers to it.", CreateSql: ssot.StringParameter(ssot.Required())},
+	AwsSnsTopicArn:              ssot.Attribute{Name: "aws_sns_topic_arn", Type: ssot.AttrString, Required: true, ForceNew: true, Description: "Specifies the ARN of the Amazon SNS topic that receives the S3 event notifications."},
+	GcpPubsubSubscriptionName:   ssot.Attribute{Name: "gcp_pubsub_subscription_name", Type: ssot.AttrString, Required: true, ForceNew: true, Description: "Specifies the ID of the Pub/Sub subscription."},
+	AzureStorageQueuePrimaryUri: ssot.Attribute{Name: "azure_storage_queue_primary_uri", Type: ssot.AttrString, Required: true, ForceNew: true, Description: "Specifies the URL of the Azure Queue Storage queue."},
+	AzureTenantId:               ssot.Attribute{Name: "azure_tenant_id", Type: ssot.AttrString, Required: true, ForceNew: true, Description: "Specifies the ID of the Microsoft Entra ID tenant."},
 }
 
 var NotificationIntegrationInboundMultiQueueAttrs = struct {
@@ -27,10 +27,11 @@ var NotificationIntegrationInboundMultiQueueAttrs = struct {
 	Direction: notificationIntegrationFixedDirection("INBOUND"),
 	Queues: ssot.Attribute{
 		Name:        "queues",
-		Type:        ssot.AttrList,
+		Type:        ssot.AttrSet,
 		Required:    true,
 		ForceNew:    true,
-		Description: "Specifies the queues of the integration, usually one for each storage location of the multi-location storage integration. The queues can use different cloud providers. By default, at most two queues are allowed.",
+		SkipCreate:  true,
+		Description: "Specifies the queues of the integration, usually one for each storage location of the multi-location storage integration. The queues can use different cloud providers. By default, at most two queues are allowed. The queues cannot be changed in place: adding, removing, or changing a queue replaces the integration, which invalidates every pipe that uses it. Every value is compared exactly with the one Snowflake returns, so a value that Snowflake returns in another form also replaces the integration. A replacement of the integration made outside of Terraform with the same queues is not detected. The private link setting that Snowflake returns for a queue is not managed, because a queue cannot set it.",
 		Elem: &ssot.Attribute{
 			Type: ssot.AttrObject,
 			CreateSql: ssot.ObjectParameter(
@@ -67,18 +68,54 @@ var (
 )
 
 // NotificationIntegrationInboundMultiQueue:
+//   - The queues are ForceNew and compared exactly, so a value that Snowflake normalizes is a permanent replacement (not seen with the values of the tests). A replacement made outside of Terraform with the same queues is not detected.
+//   - A queue accepts only its name and the fields of its provider, but DESCRIBE returns USE_PRIVATELINK_ENDPOINT for it. The resource does not model it, so a queue that has it enabled (not seen) would lose it when the integration is recreated.
 //   - ALTER SET without ACTIVE is rejected (394234), also for ENABLED and COMMENT alone.
 //   - ALTER UNSET COMMENT and UNSET ENABLED succeed and do not change the value, although the page has no UNSET.
-//   - DESCRIBE returns QUEUES as a list of maps in an order that is not the one of CREATE. An Azure queue also has AZURE_TENANT_ID, USE_PRIVATELINK_ENDPOINT, AZURE_CONSENT_URL, and AZURE_MULTI_TENANT_APP_NAME.
+//   - DESCRIBE returns QUEUES as a list of maps in an order that is not the one of CREATE, so the resource models the queues as a set. An Azure queue also has AZURE_TENANT_ID, USE_PRIVATELINK_ENDPOINT, AZURE_CONSENT_URL, and AZURE_MULTI_TENANT_APP_NAME.
 var NotificationIntegrationInboundMultiQueue = ssot.Object{
-	Name:       "NotificationIntegrationInboundMultiQueue",
-	NamePlural: "NotificationIntegrations",
-	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true},
-	IdType:     "AccountObjectIdentifier",
+	Name:             "NotificationIntegrationInboundMultiQueue",
+	NamePlural:       "NotificationIntegrations",
+	Variant:          &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
+	IdType:           "AccountObjectIdentifier",
+	DescribeFailRead: true,
+	// The queue of each provider has its own fields, and a queue has exactly one provider. The schema and the validation of the queues are in the extension.
+	AttributesModification: true,
+	// The provider fields of a queue are validated in the extension. Replacing the integration outside of Terraform with one of another type is detected by the queues, which are ForceNew and read from DESCRIBE.
+	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
+		"notificationIntegrationInboundMultiQueueValidateQueues",
+	},
+	// The CREATE request of a variant is named after the variant first, as in CreateInboundMultiQueueNotificationIntegrationRequest.
+	SdkCreateRequestObjectName: "InboundMultiQueueNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(),
+		ssot.WithModel(ssot.ModelRequestType(&NotificationIntegrationInboundMultiQueueAttrs.Queues, "[]sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest")),
+		ssot.WithResourceAssert(),
+		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
 		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe(ssot.SchemaDescribeManualFields(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues))),
 		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeInboundMultiQueue"), ssot.ObjectAssertDescribeNestedField(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues))),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails(ssot.SdkDescribeDetailsNestedField(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues)))),
+	},
+	// TODO [after the provider registration]: derive AlterUnsetInSdk and HandleExternalChanges as omitted when the ALTER spec has no UNSET clause and nothing needs external changes, so the variants do not list them.
+	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithParseIdFromConfig(ssot.Generated()),
+		ssot.WithParseId(ssot.Generated()),
+		ssot.WithNewCreateRequest(ssot.ExtCall()),
+		ssot.WithApplyCreateOptionals(ssot.Generated()),
+		ssot.WithCreateInSdk(ssot.Generated()),
+		ssot.WithShowByIdInSdk(ssot.ExtCall()),
+		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
+		ssot.WithDescribeInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
+		ssot.WithSetConfigFields(ssot.ExtCall()),
+		ssot.WithSetDescribeOutput(ssot.Generated()),
+		ssot.WithDescribeOutputSet(ssot.ExtCall()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithApplySetUnset(ssot.Generated()),
+		ssot.WithAlterSetInSdk(ssot.ExtCall()),
+		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
+		ssot.WithHandleExternalChanges(ssot.Omitted()),
+		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,

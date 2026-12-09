@@ -94,6 +94,7 @@ func acceptanceTestsProvider() *schema.Provider {
 	p.ResourcesMap["snowflake_notification_integration_inbound_gcp_pubsub"] = resources.NotificationIntegrationInboundGcpPubsub()
 	p.ResourcesMap["snowflake_notification_integration_outbound_azure_event_grid"] = resources.NotificationIntegrationOutboundAzureEventGrid()
 	p.ResourcesMap["snowflake_notification_integration_outbound_gcp_pubsub"] = resources.NotificationIntegrationOutboundGcpPubsub()
+	p.ResourcesMap["snowflake_notification_integration_inbound_multi_queue"] = resources.NotificationIntegrationInboundMultiQueue()
 	p.ResourcesMap["snowflake_notification_integration_outbound_aws_sns"] = resources.NotificationIntegrationOutboundAwsSns()
 	p.ResourcesMap["snowflake_notification_integration_webhook"] = resources.NotificationIntegrationWebhook()
 	return p

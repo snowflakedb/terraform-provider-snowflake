@@ -307,6 +307,32 @@ func (c *NotificationIntegrationClient) ReplaceWithInboundAzureStorageQueue(t *t
 	require.NoError(t, c.client().CreateInboundAzureStorageQueue(ctx, request))
 }
 
+func (c *NotificationIntegrationClient) CreateMinimalInboundMultiQueue(t *testing.T, queues []sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest, active string) (*sdk.NotificationIntegration, func()) {
+	t.Helper()
+	ctx := context.Background()
+
+	id := c.ids.RandomAccountObjectIdentifier()
+	request := sdk.NewCreateInboundMultiQueueNotificationIntegrationRequest(id, true, queues, active)
+
+	return c.createAndShow(t, id, c.client().CreateInboundMultiQueue(ctx, request))
+}
+
+func (c *NotificationIntegrationClient) AlterInboundMultiQueue(t *testing.T, request *sdk.AlterInboundMultiQueueNotificationIntegrationRequest) {
+	t.Helper()
+	ctx := context.Background()
+
+	require.NoError(t, c.client().AlterInboundMultiQueue(ctx, request))
+}
+
+// ReplaceWithInboundMultiQueue replaces the integration with an inbound multi-queue one of the same name and the given queues.
+func (c *NotificationIntegrationClient) ReplaceWithInboundMultiQueue(t *testing.T, id sdk.AccountObjectIdentifier, queues []sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest, active string) {
+	t.Helper()
+	ctx := context.Background()
+
+	request := sdk.NewCreateInboundMultiQueueNotificationIntegrationRequest(id, true, queues, active).WithOrReplace(true)
+	require.NoError(t, c.client().CreateInboundMultiQueue(ctx, request))
+}
+
 // ReplaceWithOutboundAwsSns replaces the integration with an outbound AWS SNS one of the same name.
 func (c *NotificationIntegrationClient) ReplaceWithOutboundAwsSns(t *testing.T, id sdk.AccountObjectIdentifier) {
 	t.Helper()
