@@ -31,6 +31,8 @@ func providerInitFields(providerCtx *internalprovider.Context) map[string]string
 		"arch":                                    runtime.GOARCH,
 		"ci_environment":                          string(detectCIEnvironmentFromOS()),
 		"agent_environment":                       string(detectAgentEnvironmentFromOS()),
+		"cortex_client_surface":                   cortexClientSurfaceFromOS(),
+		"cortex_terminal_launcher":                cortexTerminalLauncherFromOS(),
 		"auth_type":                               authType,
 		"terraform_host":                          string(detectTerraformHostFromOS()),
 	}

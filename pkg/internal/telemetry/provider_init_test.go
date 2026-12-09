@@ -54,6 +54,8 @@ func Test_providerInitFields(t *testing.T) {
 	require.Equal(t, runtime.GOARCH, got["arch"])
 	require.Contains(t, got, "ci_environment")
 	require.Contains(t, got, "agent_environment")
+	require.Contains(t, got, "cortex_client_surface")
+	require.Contains(t, got, "cortex_terminal_launcher")
 	require.Contains(t, got, "terraform_host")
 	require.Contains(t, got, "auth_type")
 }

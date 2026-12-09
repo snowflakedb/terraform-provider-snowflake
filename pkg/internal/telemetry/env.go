@@ -1,6 +1,7 @@
 package telemetry
 
 import (
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -36,13 +37,26 @@ const (
 type agentEnvironment string
 
 const (
-	AgentEnvironmentUnknown    agentEnvironment = "UNKNOWN"
-	AgentEnvironmentCortex     agentEnvironment = "CORTEX"
-	AgentEnvironmentCursor     agentEnvironment = "CURSOR"
-	AgentEnvironmentClaudeCode agentEnvironment = "CLAUDE_CODE"
-	AgentEnvironmentGeminiCLI  agentEnvironment = "GEMINI_CLI"
-	AgentEnvironmentOpenCode   agentEnvironment = "OPENCODE"
-	AgentEnvironmentCodex      agentEnvironment = "CODEX"
+	AgentEnvironmentUnknown     agentEnvironment = "UNKNOWN"
+	AgentEnvironmentCortex      agentEnvironment = "CORTEX"
+	AgentEnvironmentCursor      agentEnvironment = "CURSOR"
+	AgentEnvironmentClaudeCode  agentEnvironment = "CLAUDE_CODE"
+	AgentEnvironmentGeminiCLI   agentEnvironment = "GEMINI_CLI"
+	AgentEnvironmentOpenCode    agentEnvironment = "OPENCODE"
+	AgentEnvironmentCodex       agentEnvironment = "CODEX"
+	AgentEnvironmentGrok        agentEnvironment = "GROK"
+	AgentEnvironmentCowork      agentEnvironment = "COWORK"
+	AgentEnvironmentCopilotCLI  agentEnvironment = "COPILOT_CLI"
+	AgentEnvironmentKimi        agentEnvironment = "KIMI"
+	AgentEnvironmentCline       agentEnvironment = "CLINE"
+	AgentEnvironmentAntigravity agentEnvironment = "ANTIGRAVITY"
+	AgentEnvironmentAugmentCLI  agentEnvironment = "AUGMENT_CLI"
+	AgentEnvironmentGoose       agentEnvironment = "GOOSE"
+	AgentEnvironmentJunie       agentEnvironment = "JUNIE"
+	AgentEnvironmentPi          agentEnvironment = "PI"
+	AgentEnvironmentKiro        agentEnvironment = "KIRO"
+	AgentEnvironmentOpenClaw    agentEnvironment = "OPENCLAW"
+	AgentEnvironmentOther       agentEnvironment = "OTHER"
 )
 
 type terraformHost string
@@ -73,8 +87,49 @@ func truthy(lookup envLookup, name string) bool {
 	return err == nil && parsed
 }
 
+var cortexTelemetryTokenRegexp = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]*$`)
+
+const cortexTelemetryTokenMaxLength = 64
+
+// cortexTelemetryToken mirrors SnowCLI's _sanitize_cortex_telemetry_token: host-set values are trimmed
+// and lowercased, anything that is not an identifier becomes empty, and the length is capped at 64.
+func cortexTelemetryToken(lookup envLookup, name string) string {
+	v, _ := lookup(name)
+	v = strings.ToLower(strings.TrimSpace(v))
+	if !cortexTelemetryTokenRegexp.MatchString(v) {
+		return ""
+	}
+	return v[:min(len(v), cortexTelemetryTokenMaxLength)]
+}
+
+func cortexClientSurface(lookup envLookup) string {
+	return cortexTelemetryToken(lookup, "CORTEX_CODE_CLIENT_SURFACE")
+}
+
+func cortexTerminalLauncher(lookup envLookup) string {
+	return cortexTelemetryToken(lookup, "CORTEX_TERMINAL_LAUNCHER_SOURCE")
+}
+
 func anyPresent(lookup envLookup, names ...string) bool {
 	return slices.ContainsFunc(names, func(name string) bool { return present(lookup, name) })
+}
+
+// isSet is true when the variable exists and is not blank. Unlike present, a variable exported
+// with an empty value does not count, so it can't make a human session look like an agent.
+func isSet(lookup envLookup, name string) bool {
+	v, _ := lookup(name)
+	return strings.TrimSpace(v) != ""
+}
+
+func anySet(lookup envLookup, names ...string) bool {
+	return slices.ContainsFunc(names, func(name string) bool { return isSet(lookup, name) })
+}
+
+// envEquals compares the trimmed value exactly. truthy is too lenient for variables where only one
+// value marks an agent (e.g. GROK_AGENT, whose other values name an agent definition, not a terminal).
+func envEquals(lookup envLookup, name string, want string) bool {
+	v, _ := lookup(name)
+	return strings.TrimSpace(v) == want
 }
 
 // detectCIEnvironment is based on Snowflake CLI's classifier
@@ -135,31 +190,87 @@ func detectCIEnvironment(lookup envLookup) ciEnvironment {
 	}
 }
 
-// detectAgentEnvironment copies SnowCLI _detect_agent_environment (first match wins).
-// https://github.com/snowflakedb/snowflake-cli/blob/main/src/snowflake/cli/_app/telemetry.py
+// detectAgentEnvironment mirrors SnowCLI's _AGENT_RULES (first match wins, so more specific rules come first).
+// https://github.com/snowflakedb/snowflake-cli/blob/main/src/snowflake/cli/_app/telemetry.py (agent logic as of 0eb34d66e)
+//
+// Only signals set by the agent itself decide the agent. Signals that human sessions can carry too are
+// deliberately not used: CURSOR_TRACE_ID, CLAUDE_CODE_SESSION_ID, REPL_ID, COPILOT_MODEL, COPILOT_ALLOW_ALL,
+// GOOSE_PROVIDER, JUNIE_DATA.
+//
+// Differences from SnowCLI:
+//   - Devin (the /opt/.devin marker file) is not detected, as it needs a file system read.
+//   - KIRO ignores SnowCLI's "stdout is not a TTY" condition, because the provider runs as a Terraform plugin
+//     with piped stdout, so it would always hold. A person running Terraform in a Kiro terminal counts as KIRO.
+//   - truthy also accepts the strconv.ParseBool spellings and surrounding whitespace.
 func detectAgentEnvironment(lookup envLookup) agentEnvironment {
+	claudeCode := truthy(lookup, "CLAUDECODE") || isSet(lookup, "CLAUDE_CODE")
+
 	switch {
 	// https://github.com/snowflakedb/snowflake-cli/blob/main/src/snowflake/cli/_app/telemetry.py
-	case present(lookup, "CORTEX_SESSION_ID") || present(lookup, "COCO_AGENT"):
+	case present(lookup, "CORTEX_SESSION_ID") || truthy(lookup, "COCO_AGENT") ||
+		cortexClientSurface(lookup) != "" || cortexTerminalLauncher(lookup) != "":
 		return AgentEnvironmentCortex
 	// https://cursor.com/docs/agent/tools/terminal
-	case truthy(lookup, "CURSOR_AGENT"):
+	case truthy(lookup, "CURSOR_AGENT") || envEquals(lookup, "CURSOR_EXTENSION_HOST_ROLE", "agent-exec"):
 		return AgentEnvironmentCursor
+	// Before Claude Code: Grok sessions also carry Claude Code variables.
+	// Other GROK_AGENT values name an agent definition, not a terminal.
+	case envEquals(lookup, "GROK_AGENT", "1") || anySet(lookup, "GROK_PLUGIN_ROOT", "GROK_PLUGIN_DATA"):
+		return AgentEnvironmentGrok
+	// Before Claude Code, which it builds on.
+	case isSet(lookup, "CLAUDE_CODE_IS_COWORK") && claudeCode:
+		return AgentEnvironmentCowork
 	// https://code.claude.com/docs/en/env-vars
-	case truthy(lookup, "CLAUDECODE"):
+	case claudeCode:
 		return AgentEnvironmentClaudeCode
 	// https://github.com/google-gemini/gemini-cli/blob/main/packages/core/src/services/shellExecutionService.ts
 	case truthy(lookup, "GEMINI_CLI"):
 		return AgentEnvironmentGeminiCLI
 	// https://github.com/sst/opencode/blob/dev/packages/opencode/src/index.ts
-	case truthy(lookup, "OPENCODE"):
+	case truthy(lookup, "OPENCODE") || isSet(lookup, "OPENCODE_CLIENT"):
 		return AgentEnvironmentOpenCode
 	// https://developers.openai.com/codex/environment-variables
-	case present(lookup, "CODEX_API_KEY"):
+	case present(lookup, "CODEX_API_KEY") ||
+		anySet(lookup, "CODEX_SANDBOX", "CODEX_CI", "CODEX_THREAD_ID", "CODEX_SANDBOX_NETWORK_DISABLED"):
 		return AgentEnvironmentCodex
+	case truthy(lookup, "COPILOT_CLI"):
+		return AgentEnvironmentCopilotCLI
+	case isSet(lookup, "KIMI_PLUGIN_ROOT"):
+		return AgentEnvironmentKimi
+	case isSet(lookup, "CLINE_ACTIVE"):
+		return AgentEnvironmentCline
+	case anySet(lookup, "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CLI_ALIAS"):
+		return AgentEnvironmentAntigravity
+	case isSet(lookup, "AUGMENT_AGENT"):
+		return AgentEnvironmentAugmentCLI
+	case envEquals(lookup, "GOOSE_TERMINAL", "1"):
+		return AgentEnvironmentGoose
+	case isSet(lookup, "JUNIE_SHIM_PATH"):
+		return AgentEnvironmentJunie
+	case pathContainsPiAgent(lookup):
+		return AgentEnvironmentPi
+	case kiroTerminal(lookup):
+		return AgentEnvironmentKiro
+	case isSet(lookup, "OPENCLAW_SHELL"):
+		return AgentEnvironmentOpenClaw
+	// Generic standard for custom agents: any tool can set AI_AGENT to its name.
+	// Only the fixed value OTHER is reported, as the raw name is free text and would make telemetry unbounded.
+	case isSet(lookup, "AI_AGENT"):
+		return AgentEnvironmentOther
 	default:
 		return AgentEnvironmentUnknown
 	}
+}
+
+// pathContainsPiAgent detects the Pi agent, which puts its ~/.pi/agent directory on PATH.
+func pathContainsPiAgent(lookup envLookup) bool {
+	path, _ := lookup("PATH")
+	return strings.Contains(path, ".pi/agent") || strings.Contains(path, `.pi\agent`)
+}
+
+func kiroTerminal(lookup envLookup) bool {
+	termProgram, _ := lookup("TERM_PROGRAM")
+	return strings.Contains(strings.ToLower(termProgram), "kiro")
 }
 
 func detectTerraformHost(lookup envLookup) terraformHost {
@@ -185,4 +296,12 @@ func detectAgentEnvironmentFromOS() agentEnvironment {
 
 func detectTerraformHostFromOS() terraformHost {
 	return detectTerraformHost(oswrapper.LookupEnv)
+}
+
+func cortexClientSurfaceFromOS() string {
+	return cortexClientSurface(oswrapper.LookupEnv)
+}
+
+func cortexTerminalLauncherFromOS() string {
+	return cortexTerminalLauncher(oswrapper.LookupEnv)
 }
