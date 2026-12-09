@@ -124,7 +124,15 @@ func TestAcc_NotificationIntegrationOutboundGcpPubsub_BasicUseCase(t *testing.T)
 				Config:                   config.FromModels(t, providerModel, basic),
 				Check:                    assertThatGcpAccount(t, assertBasic...),
 			},
-			// 2. Update - set optionals (and change the topic)
+			// 2. Import - without optionals
+			{
+				ProtoV6ProviderFactories: gcpAccountProviderFactory,
+				Config:                   config.FromModels(t, providerModel, basic),
+				ResourceName:             ref,
+				ImportState:              true,
+				ImportStateVerify:        true,
+			},
+			// 3. Update - set optionals (and change the topic)
 			{
 				ProtoV6ProviderFactories: gcpAccountProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -138,7 +146,7 @@ func TestAcc_NotificationIntegrationOutboundGcpPubsub_BasicUseCase(t *testing.T)
 				Config: config.FromModels(t, providerModel, complete),
 				Check:  assertThatGcpAccount(t, assertComplete...),
 			},
-			// 3. Import - with optionals
+			// 4. Import - with optionals
 			{
 				ProtoV6ProviderFactories: gcpAccountProviderFactory,
 				Config:                   config.FromModels(t, providerModel, complete),
@@ -157,7 +165,7 @@ func TestAcc_NotificationIntegrationOutboundGcpPubsub_BasicUseCase(t *testing.T)
 						HasComment(comment),
 				),
 			},
-			// 4. Update - unset optionals (the comment is removed with SET COMMENT = '', because UNSET does not change it)
+			// 5. Update - unset optionals (the comment is removed with SET COMMENT = '', because UNSET does not change it)
 			{
 				ProtoV6ProviderFactories: gcpAccountProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -171,13 +179,13 @@ func TestAcc_NotificationIntegrationOutboundGcpPubsub_BasicUseCase(t *testing.T)
 				Config: config.FromModels(t, providerModel, basic),
 				Check:  assertThatGcpAccount(t, assertBasic...),
 			},
-			// 5. Destroy
+			// 6. Destroy
 			{
 				ProtoV6ProviderFactories: gcpAccountProviderFactory,
 				Config:                   config.FromModels(t, providerModel, basic),
 				Destroy:                  true,
 			},
-			// 6. Create - with optionals (the state equals the one reached by the update)
+			// 7. Create - with optionals (the state equals the one reached by the update)
 			{
 				ProtoV6ProviderFactories: gcpAccountProviderFactory,
 				PreConfig: func() {
@@ -192,7 +200,7 @@ func TestAcc_NotificationIntegrationOutboundGcpPubsub_BasicUseCase(t *testing.T)
 				Config: config.FromModels(t, providerModel, complete),
 				Check:  assertThatGcpAccount(t, assertComplete...),
 			},
-			// 7. Update - external changes
+			// 8. Update - external changes
 			{
 				ProtoV6ProviderFactories: gcpAccountProviderFactory,
 				PreConfig: func() {
@@ -218,7 +226,7 @@ func TestAcc_NotificationIntegrationOutboundGcpPubsub_BasicUseCase(t *testing.T)
 				Config: config.FromModels(t, providerModel, complete),
 				Check:  assertThatGcpAccount(t, assertComplete...),
 			},
-			// 8. Update - the integration is replaced outside of Terraform with one of another direction, so it is recreated
+			// 9. Update - the integration is replaced outside of Terraform with one of another direction, so it is recreated
 			{
 				ProtoV6ProviderFactories: gcpAccountProviderFactory,
 				PreConfig: func() {
@@ -232,56 +240,6 @@ func TestAcc_NotificationIntegrationOutboundGcpPubsub_BasicUseCase(t *testing.T)
 				},
 				Config: config.FromModels(t, providerModel, complete),
 				Check:  assertThatGcpAccount(t, assertComplete...),
-			},
-		},
-	})
-}
-
-func TestAcc_NotificationIntegrationOutboundGcpPubsub_BasicUseCase_Import(t *testing.T) {
-	// Only the required fields are set, so the object has the Snowflake values of every optional field.
-	integration, cleanup := gcpTestClient().NotificationIntegration.CreateMinimalOutboundGcpPubsub(t, outboundGcpPubsubTopicName)
-	t.Cleanup(cleanup)
-	id := integration.ID()
-	resourceId := resourcehelpers.EncodeResourceIdentifier(id)
-
-	providerModel := providermodel.SnowflakeProvider().WithProfile(testprofiles.Gcp)
-	basic := model.NotificationIntegrationOutboundGcpPubsub("t", id.Name(), true, outboundGcpPubsubTopicName)
-	ref := basic.ResourceReference()
-
-	resource.Test(t, resource.TestCase{
-		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
-			tfversion.RequireAbove(tfversion.Version1_5_0),
-		},
-		CheckDestroy: checkDestroyOutboundGcpPubsub(t),
-		Steps: []resource.TestStep{
-			// Import - without optionals (enforcing mode: the Snowflake values are imported)
-			{
-				ProtoV6ProviderFactories: gcpAccountProviderFactory,
-				Config:                   config.FromModels(t, providerModel, basic),
-				ResourceName:             ref,
-				ImportState:              true,
-				ImportStateId:            resourceId,
-				ImportStatePersist:       true,
-			},
-			// The Snowflake value of the comment is empty, so the plan after the import is empty
-			{
-				ProtoV6ProviderFactories: gcpAccountProviderFactory,
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectEmptyPlan(),
-					},
-				},
-				Config: config.FromModels(t, providerModel, basic),
-				Check: assertThatGcpAccount(t,
-					resourceassert.NotificationIntegrationOutboundGcpPubsubResource(t, ref).
-						HasNameString(id.Name()).
-						HasFullyQualifiedNameString(id.FullyQualifiedName()).
-						HasEnabled(true).
-						HasGcpPubsubTopicName(outboundGcpPubsubTopicName).
-						HasCommentEmpty(),
-					objectassert.NotificationIntegrationOutboundGcpPubsubDetails(t, id).
-						HasComment(""),
-				),
 			},
 		},
 	})

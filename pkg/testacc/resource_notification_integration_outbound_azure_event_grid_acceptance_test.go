@@ -128,7 +128,15 @@ func TestAcc_NotificationIntegrationOutboundAzureEventGrid_BasicUseCase(t *testi
 				Config:                   config.FromModels(t, providerModel, basic),
 				Check:                    assertThatAzureAccount(t, assertBasic...),
 			},
-			// 2. Update - set optionals (and change the required fields)
+			// 2. Import - without optionals
+			{
+				ProtoV6ProviderFactories: azureAccountProviderFactory,
+				Config:                   config.FromModels(t, providerModel, basic),
+				ResourceName:             ref,
+				ImportState:              true,
+				ImportStateVerify:        true,
+			},
+			// 3. Update - set optionals (and change the required fields)
 			{
 				ProtoV6ProviderFactories: azureAccountProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -143,7 +151,7 @@ func TestAcc_NotificationIntegrationOutboundAzureEventGrid_BasicUseCase(t *testi
 				Config: config.FromModels(t, providerModel, complete),
 				Check:  assertThatAzureAccount(t, assertComplete...),
 			},
-			// 3. Import - with optionals
+			// 4. Import - with optionals
 			{
 				ProtoV6ProviderFactories: azureAccountProviderFactory,
 				Config:                   config.FromModels(t, providerModel, complete),
@@ -162,7 +170,7 @@ func TestAcc_NotificationIntegrationOutboundAzureEventGrid_BasicUseCase(t *testi
 						HasComment(comment),
 				),
 			},
-			// 4. Update - unset optionals (the comment is removed with SET COMMENT = '', because UNSET does not change it)
+			// 5. Update - unset optionals (the comment is removed with SET COMMENT = '', because UNSET does not change it)
 			{
 				ProtoV6ProviderFactories: azureAccountProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -177,13 +185,13 @@ func TestAcc_NotificationIntegrationOutboundAzureEventGrid_BasicUseCase(t *testi
 				Config: config.FromModels(t, providerModel, basic),
 				Check:  assertThatAzureAccount(t, assertBasic...),
 			},
-			// 5. Destroy
+			// 6. Destroy
 			{
 				ProtoV6ProviderFactories: azureAccountProviderFactory,
 				Config:                   config.FromModels(t, providerModel, basic),
 				Destroy:                  true,
 			},
-			// 6. Create - with optionals (the state equals the one reached by the update)
+			// 7. Create - with optionals (the state equals the one reached by the update)
 			{
 				ProtoV6ProviderFactories: azureAccountProviderFactory,
 				PreConfig: func() {
@@ -198,7 +206,7 @@ func TestAcc_NotificationIntegrationOutboundAzureEventGrid_BasicUseCase(t *testi
 				Config: config.FromModels(t, providerModel, complete),
 				Check:  assertThatAzureAccount(t, assertComplete...),
 			},
-			// 7. Update - external changes
+			// 8. Update - external changes
 			{
 				ProtoV6ProviderFactories: azureAccountProviderFactory,
 				PreConfig: func() {
@@ -226,7 +234,7 @@ func TestAcc_NotificationIntegrationOutboundAzureEventGrid_BasicUseCase(t *testi
 				Config: config.FromModels(t, providerModel, complete),
 				Check:  assertThatAzureAccount(t, assertComplete...),
 			},
-			// 8. Update - the integration is replaced outside of Terraform with one of another direction and provider, so it is recreated
+			// 9. Update - the integration is replaced outside of Terraform with one of another direction and provider, so it is recreated
 			{
 				ProtoV6ProviderFactories: azureAccountProviderFactory,
 				PreConfig: func() {
@@ -241,56 +249,6 @@ func TestAcc_NotificationIntegrationOutboundAzureEventGrid_BasicUseCase(t *testi
 				},
 				Config: config.FromModels(t, providerModel, complete),
 				Check:  assertThatAzureAccount(t, assertComplete...),
-			},
-		},
-	})
-}
-
-func TestAcc_NotificationIntegrationOutboundAzureEventGrid_BasicUseCase_Import(t *testing.T) {
-	// Only the required fields are set, so the object has the Snowflake values of every optional field.
-	integration, cleanup := azureTestClient().NotificationIntegration.CreateMinimalOutboundAzureEventGrid(t, outboundAzureEventGridTopicEndpoint, outboundAzureEventGridTenantId)
-	t.Cleanup(cleanup)
-	id := integration.ID()
-	resourceId := resourcehelpers.EncodeResourceIdentifier(id)
-
-	providerModel := providermodel.SnowflakeProvider().WithProfile(testprofiles.Azure)
-	basic := model.NotificationIntegrationOutboundAzureEventGrid("t", id.Name(), outboundAzureEventGridTopicEndpoint, outboundAzureEventGridTenantId, true)
-	ref := basic.ResourceReference()
-
-	resource.Test(t, resource.TestCase{
-		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
-			tfversion.RequireAbove(tfversion.Version1_5_0),
-		},
-		CheckDestroy: checkDestroyOutboundAzureEventGrid(t),
-		Steps: []resource.TestStep{
-			// Import - without optionals (enforcing mode: the Snowflake values are imported)
-			{
-				ProtoV6ProviderFactories: azureAccountProviderFactory,
-				Config:                   config.FromModels(t, providerModel, basic),
-				ResourceName:             ref,
-				ImportState:              true,
-				ImportStateId:            resourceId,
-				ImportStatePersist:       true,
-			},
-			// The Snowflake value of the comment is empty and the tenant is read from the consent URL, so the plan after the import is empty
-			{
-				ProtoV6ProviderFactories: azureAccountProviderFactory,
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectEmptyPlan(),
-					},
-				},
-				Config: config.FromModels(t, providerModel, basic),
-				Check: assertThatAzureAccount(t,
-					resourceassert.NotificationIntegrationOutboundAzureEventGridResource(t, ref).
-						HasNameString(id.Name()).
-						HasFullyQualifiedNameString(id.FullyQualifiedName()).
-						HasEnabled(true).
-						HasAzureEventGridTopicEndpoint(outboundAzureEventGridTopicEndpoint).
-						HasCommentEmpty(),
-					objectassert.NotificationIntegrationOutboundAzureEventGridDetails(t, id).
-						HasComment(""),
-				),
 			},
 		},
 	})

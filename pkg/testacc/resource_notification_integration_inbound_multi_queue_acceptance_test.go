@@ -204,7 +204,15 @@ func TestAcc_NotificationIntegrationInboundMultiQueue_BasicUseCase(t *testing.T)
 				Config:                   config.FromModels(t, basic),
 				Check:                    assertThat(t, assertBasic...),
 			},
-			// 2. Update - set optionals (and change the active queue)
+			// 2. Import - without optionals
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   config.FromModels(t, basic),
+				ResourceName:             ref,
+				ImportState:              true,
+				ImportStateVerify:        true,
+			},
+			// 3. Update - set optionals (and change the active queue)
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -218,7 +226,7 @@ func TestAcc_NotificationIntegrationInboundMultiQueue_BasicUseCase(t *testing.T)
 				Config: config.FromModels(t, withOptionals),
 				Check:  assertThat(t, assertWithOptionals...),
 			},
-			// 3. Import - with optionals
+			// 4. Import - with optionals
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				Config:                   config.FromModels(t, withOptionals),
@@ -237,7 +245,7 @@ func TestAcc_NotificationIntegrationInboundMultiQueue_BasicUseCase(t *testing.T)
 						HasComment(comment),
 				),
 			},
-			// 4. Update - unset optionals (the comment is removed with SET COMMENT = '', because UNSET does not change it)
+			// 5. Update - unset optionals (the comment is removed with SET COMMENT = '', because UNSET does not change it)
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -251,7 +259,7 @@ func TestAcc_NotificationIntegrationInboundMultiQueue_BasicUseCase(t *testing.T)
 				Config: config.FromModels(t, basic),
 				Check:  assertThat(t, assertBasic...),
 			},
-			// 5. Update - change only the comment (the active queue is sent unchanged, because every SET needs it)
+			// 6. Update - change only the comment (the active queue is sent unchanged, because every SET needs it)
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -265,7 +273,7 @@ func TestAcc_NotificationIntegrationInboundMultiQueue_BasicUseCase(t *testing.T)
 				Config: config.FromModels(t, basicWithComment),
 				Check:  assertThat(t, assertBasicWithComment...),
 			},
-			// 6. Update - change the ForceNew queues, so the integration is recreated
+			// 7. Update - change the ForceNew queues, so the integration is recreated
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -276,7 +284,7 @@ func TestAcc_NotificationIntegrationInboundMultiQueue_BasicUseCase(t *testing.T)
 				Config: config.FromModels(t, complete),
 				Check:  assertThat(t, assertComplete...),
 			},
-			// 7. Import - with all fields
+			// 8. Import - with all fields
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				Config:                   config.FromModels(t, complete),
@@ -284,7 +292,7 @@ func TestAcc_NotificationIntegrationInboundMultiQueue_BasicUseCase(t *testing.T)
 				ImportState:              true,
 				ImportStateVerify:        true,
 			},
-			// 8. Update - external changes
+			// 9. Update - external changes
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				PreConfig: func() {
@@ -308,7 +316,7 @@ func TestAcc_NotificationIntegrationInboundMultiQueue_BasicUseCase(t *testing.T)
 				Config: config.FromModels(t, complete),
 				Check:  assertThat(t, assertComplete...),
 			},
-			// 9. Update - the integration is replaced outside of Terraform with one of another type, so it is recreated
+			// 10. Update - the integration is replaced outside of Terraform with one of another type, so it is recreated
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				PreConfig: func() {
@@ -322,56 +330,6 @@ func TestAcc_NotificationIntegrationInboundMultiQueue_BasicUseCase(t *testing.T)
 				},
 				Config: config.FromModels(t, complete),
 				Check:  assertThat(t, assertComplete...),
-			},
-		},
-	})
-}
-
-func TestAcc_NotificationIntegrationInboundMultiQueue_BasicUseCase_Import(t *testing.T) {
-	queues := []sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest{inboundMultiQueueAwsQueue(inboundMultiQueueAwsQueueName, inboundMultiQueueAwsTopicArn)}
-	// Only the required fields are set, so the object has the Snowflake values of every optional field.
-	integration, cleanup := testClient().NotificationIntegration.CreateMinimalInboundMultiQueue(t, queues, inboundMultiQueueAwsQueueName)
-	t.Cleanup(cleanup)
-	id := integration.ID()
-	resourceId := resourcehelpers.EncodeResourceIdentifier(id)
-
-	basic := model.NotificationIntegrationInboundMultiQueue("t", id.Name(), inboundMultiQueueAwsQueueName, true, queues)
-	ref := basic.ResourceReference()
-
-	resource.Test(t, resource.TestCase{
-		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
-			tfversion.RequireAbove(tfversion.Version1_5_0),
-		},
-		CheckDestroy: CheckDestroy(t, resources.NotificationIntegrationInboundMultiQueue),
-		Steps: []resource.TestStep{
-			// Import - without optionals (enforcing mode: the Snowflake values are imported)
-			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
-				Config:                   config.FromModels(t, basic),
-				ResourceName:             ref,
-				ImportState:              true,
-				ImportStateId:            resourceId,
-				ImportStatePersist:       true,
-			},
-			// The Snowflake value of the comment is empty, so the plan after the import is empty
-			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectEmptyPlan(),
-					},
-				},
-				Config: config.FromModels(t, basic),
-				Check: assertThat(t,
-					resourceassert.NotificationIntegrationInboundMultiQueueResource(t, ref).
-						HasNameString(id.Name()).
-						HasFullyQualifiedNameString(id.FullyQualifiedName()).
-						HasEnabled(true).
-						HasActive(inboundMultiQueueAwsQueueName).
-						HasCommentEmpty(),
-					objectassert.NotificationIntegrationInboundMultiQueueDetails(t, id).
-						HasComment(""),
-				),
 			},
 		},
 	})

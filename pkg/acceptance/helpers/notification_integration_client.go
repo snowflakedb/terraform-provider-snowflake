@@ -230,16 +230,6 @@ func (c *NotificationIntegrationClient) AlterOutboundAwsSns(t *testing.T, reques
 	require.NoError(t, c.client().AlterOutboundAwsSns(ctx, request))
 }
 
-func (c *NotificationIntegrationClient) CreateMinimalInboundGcpPubsub(t *testing.T, subscriptionName string) (*sdk.NotificationIntegration, func()) {
-	t.Helper()
-	ctx := context.Background()
-
-	id := c.ids.RandomAccountObjectIdentifier()
-	request := sdk.NewCreateInboundGcpPubsubNotificationIntegrationRequest(id, true, subscriptionName)
-
-	return c.createAndShow(t, id, c.client().CreateInboundGcpPubsub(ctx, request))
-}
-
 func (c *NotificationIntegrationClient) AlterInboundGcpPubsub(t *testing.T, request *sdk.AlterInboundGcpPubsubNotificationIntegrationRequest) {
 	t.Helper()
 	ctx := context.Background()
@@ -264,31 +254,11 @@ func (c *NotificationIntegrationClient) AlterInboundAzureStorageQueue(t *testing
 	require.NoError(t, c.client().AlterInboundAzureStorageQueue(ctx, request))
 }
 
-func (c *NotificationIntegrationClient) CreateMinimalOutboundGcpPubsub(t *testing.T, topicName string) (*sdk.NotificationIntegration, func()) {
-	t.Helper()
-	ctx := context.Background()
-
-	id := c.ids.RandomAccountObjectIdentifier()
-	request := sdk.NewCreateOutboundGcpPubsubNotificationIntegrationRequest(id, true, topicName)
-
-	return c.createAndShow(t, id, c.client().CreateOutboundGcpPubsub(ctx, request))
-}
-
 func (c *NotificationIntegrationClient) AlterOutboundGcpPubsub(t *testing.T, request *sdk.AlterOutboundGcpPubsubNotificationIntegrationRequest) {
 	t.Helper()
 	ctx := context.Background()
 
 	require.NoError(t, c.client().AlterOutboundGcpPubsub(ctx, request))
-}
-
-func (c *NotificationIntegrationClient) CreateMinimalOutboundAzureEventGrid(t *testing.T, topicEndpoint string, tenantId string) (*sdk.NotificationIntegration, func()) {
-	t.Helper()
-	ctx := context.Background()
-
-	id := c.ids.RandomAccountObjectIdentifier()
-	request := sdk.NewCreateOutboundAzureEventGridNotificationIntegrationRequest(id, true, topicEndpoint, tenantId)
-
-	return c.createAndShow(t, id, c.client().CreateOutboundAzureEventGrid(ctx, request))
 }
 
 func (c *NotificationIntegrationClient) AlterOutboundAzureEventGrid(t *testing.T, request *sdk.AlterOutboundAzureEventGridNotificationIntegrationRequest) {
@@ -305,16 +275,6 @@ func (c *NotificationIntegrationClient) ReplaceWithInboundAzureStorageQueue(t *t
 
 	request := sdk.NewCreateInboundAzureStorageQueueNotificationIntegrationRequest(id, true, "azure://great-bucket/great-path/", "00000000-0000-0000-0000-000000000000").WithOrReplace(true)
 	require.NoError(t, c.client().CreateInboundAzureStorageQueue(ctx, request))
-}
-
-func (c *NotificationIntegrationClient) CreateMinimalInboundMultiQueue(t *testing.T, queues []sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest, active string) (*sdk.NotificationIntegration, func()) {
-	t.Helper()
-	ctx := context.Background()
-
-	id := c.ids.RandomAccountObjectIdentifier()
-	request := sdk.NewCreateInboundMultiQueueNotificationIntegrationRequest(id, true, queues, active)
-
-	return c.createAndShow(t, id, c.client().CreateInboundMultiQueue(ctx, request))
 }
 
 func (c *NotificationIntegrationClient) AlterInboundMultiQueue(t *testing.T, request *sdk.AlterInboundMultiQueueNotificationIntegrationRequest) {

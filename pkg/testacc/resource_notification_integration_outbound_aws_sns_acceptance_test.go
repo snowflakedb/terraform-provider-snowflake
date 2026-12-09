@@ -123,7 +123,15 @@ func TestAcc_NotificationIntegrationOutboundAwsSns_BasicUseCase(t *testing.T) {
 				Config:                   config.FromModels(t, basic),
 				Check:                    assertThat(t, assertBasic...),
 			},
-			// 2. Update - set optionals (and change the required fields)
+			// 2. Import - without optionals
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   config.FromModels(t, basic),
+				ResourceName:             ref,
+				ImportState:              true,
+				ImportStateVerify:        true,
+			},
+			// 3. Update - set optionals (and change the required fields)
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -138,7 +146,7 @@ func TestAcc_NotificationIntegrationOutboundAwsSns_BasicUseCase(t *testing.T) {
 				Config: config.FromModels(t, withOptionals),
 				Check:  assertThat(t, assertWithOptionals...),
 			},
-			// 3. Import - with optionals
+			// 4. Import - with optionals
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				Config:                   config.FromModels(t, withOptionals),
@@ -158,7 +166,7 @@ func TestAcc_NotificationIntegrationOutboundAwsSns_BasicUseCase(t *testing.T) {
 						HasComment(comment),
 				),
 			},
-			// 4. Update - unset optionals (the comment is removed with SET COMMENT = '', because UNSET does not change it)
+			// 5. Update - unset optionals (the comment is removed with SET COMMENT = '', because UNSET does not change it)
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -171,13 +179,13 @@ func TestAcc_NotificationIntegrationOutboundAwsSns_BasicUseCase(t *testing.T) {
 				Config: config.FromModels(t, basic),
 				Check:  assertThat(t, assertBasic...),
 			},
-			// 5. Destroy
+			// 6. Destroy
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				Config:                   config.FromModels(t, basic),
 				Destroy:                  true,
 			},
-			// 6. Create - with optionals (the state equals the one reached by the update)
+			// 7. Create - with optionals (the state equals the one reached by the update)
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				PreConfig: func() {
@@ -192,7 +200,7 @@ func TestAcc_NotificationIntegrationOutboundAwsSns_BasicUseCase(t *testing.T) {
 				Config: config.FromModels(t, withOptionals),
 				Check:  assertThat(t, assertWithOptionals...),
 			},
-			// 7. Update - external changes
+			// 8. Update - external changes
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				PreConfig: func() {
@@ -219,7 +227,7 @@ func TestAcc_NotificationIntegrationOutboundAwsSns_BasicUseCase(t *testing.T) {
 				Config: config.FromModels(t, withOptionals),
 				Check:  assertThat(t, assertWithOptionals...),
 			},
-			// 8. Update - the integration is replaced outside of Terraform with one of another direction and provider, so it is recreated
+			// 9. Update - the integration is replaced outside of Terraform with one of another direction and provider, so it is recreated
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				PreConfig: func() {
@@ -234,56 +242,6 @@ func TestAcc_NotificationIntegrationOutboundAwsSns_BasicUseCase(t *testing.T) {
 				},
 				Config: config.FromModels(t, withOptionals),
 				Check:  assertThat(t, assertWithOptionals...),
-			},
-		},
-	})
-}
-
-func TestAcc_NotificationIntegrationOutboundAwsSns_BasicUseCase_Import(t *testing.T) {
-	// Only the required fields are set, so the object has the Snowflake values of every optional field.
-	integration, cleanup := testClient().NotificationIntegration.CreateMinimalOutboundAwsSns(t, outboundAwsSnsTopicArn, outboundAwsSnsRoleArn)
-	t.Cleanup(cleanup)
-	id := integration.ID()
-	resourceId := resourcehelpers.EncodeResourceIdentifier(id)
-
-	basic := model.NotificationIntegrationOutboundAwsSns("t", id.Name(), outboundAwsSnsRoleArn, outboundAwsSnsTopicArn, true)
-	ref := basic.ResourceReference()
-
-	resource.Test(t, resource.TestCase{
-		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
-			tfversion.RequireAbove(tfversion.Version1_5_0),
-		},
-		CheckDestroy: CheckDestroy(t, resources.NotificationIntegrationOutboundAwsSns),
-		Steps: []resource.TestStep{
-			// Import - without optionals (enforcing mode: the Snowflake values are imported)
-			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
-				Config:                   config.FromModels(t, basic),
-				ResourceName:             ref,
-				ImportState:              true,
-				ImportStateId:            resourceId,
-				ImportStatePersist:       true,
-			},
-			// The Snowflake value of the comment is empty, so the plan after the import is empty
-			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectEmptyPlan(),
-					},
-				},
-				Config: config.FromModels(t, basic),
-				Check: assertThat(t,
-					resourceassert.NotificationIntegrationOutboundAwsSnsResource(t, ref).
-						HasNameString(id.Name()).
-						HasFullyQualifiedNameString(id.FullyQualifiedName()).
-						HasEnabled(true).
-						HasAwsSnsTopicArn(outboundAwsSnsTopicArn).
-						HasAwsSnsRoleArn(outboundAwsSnsRoleArn).
-						HasCommentEmpty(),
-					objectassert.NotificationIntegrationOutboundAwsSnsDetails(t, id).
-						HasComment(""),
-				),
 			},
 		},
 	})

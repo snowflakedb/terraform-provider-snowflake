@@ -100,7 +100,15 @@ func TestAcc_NotificationIntegrationInboundGcpPubsub_BasicUseCase(t *testing.T) 
 				Config:                   config.FromModels(t, basic),
 				Check:                    assertThat(t, assertBasic...),
 			},
-			// 2. Update - set optionals
+			// 2. Import - without optionals
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   config.FromModels(t, basic),
+				ResourceName:             ref,
+				ImportState:              true,
+				ImportStateVerify:        true,
+			},
+			// 3. Update - set optionals
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -114,7 +122,7 @@ func TestAcc_NotificationIntegrationInboundGcpPubsub_BasicUseCase(t *testing.T) 
 				Config: config.FromModels(t, withOptionals),
 				Check:  assertThat(t, assertWithOptionals...),
 			},
-			// 3. Import - with optionals
+			// 4. Import - with optionals
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				Config:                   config.FromModels(t, withOptionals),
@@ -133,7 +141,7 @@ func TestAcc_NotificationIntegrationInboundGcpPubsub_BasicUseCase(t *testing.T) 
 						HasComment(comment),
 				),
 			},
-			// 4. Update - unset optionals (the comment is removed with SET COMMENT = '', because UNSET does not change it)
+			// 5. Update - unset optionals (the comment is removed with SET COMMENT = '', because UNSET does not change it)
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -146,7 +154,7 @@ func TestAcc_NotificationIntegrationInboundGcpPubsub_BasicUseCase(t *testing.T) 
 				Config: config.FromModels(t, basic),
 				Check:  assertThat(t, assertBasic...),
 			},
-			// 5. Update - change the ForceNew subscription, so the integration is recreated
+			// 6. Update - change the ForceNew subscription, so the integration is recreated
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -158,7 +166,7 @@ func TestAcc_NotificationIntegrationInboundGcpPubsub_BasicUseCase(t *testing.T) 
 				Config: config.FromModels(t, complete),
 				Check:  assertThat(t, assertComplete...),
 			},
-			// 6. Import - with all fields
+			// 7. Import - with all fields
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				Config:                   config.FromModels(t, complete),
@@ -166,7 +174,7 @@ func TestAcc_NotificationIntegrationInboundGcpPubsub_BasicUseCase(t *testing.T) 
 				ImportState:              true,
 				ImportStateVerify:        true,
 			},
-			// 7. Update - external changes
+			// 8. Update - external changes
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				PreConfig: func() {
@@ -187,7 +195,7 @@ func TestAcc_NotificationIntegrationInboundGcpPubsub_BasicUseCase(t *testing.T) 
 				Config: config.FromModels(t, complete),
 				Check:  assertThat(t, assertComplete...),
 			},
-			// 8. Update - the integration is replaced outside of Terraform with one of another direction and provider, so it is recreated
+			// 9. Update - the integration is replaced outside of Terraform with one of another direction and provider, so it is recreated
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				PreConfig: func() {
@@ -202,55 +210,6 @@ func TestAcc_NotificationIntegrationInboundGcpPubsub_BasicUseCase(t *testing.T) 
 				},
 				Config: config.FromModels(t, complete),
 				Check:  assertThat(t, assertComplete...),
-			},
-		},
-	})
-}
-
-func TestAcc_NotificationIntegrationInboundGcpPubsub_BasicUseCase_Import(t *testing.T) {
-	// Only the required fields are set, so the object has the Snowflake values of every optional field.
-	integration, cleanup := testClient().NotificationIntegration.CreateMinimalInboundGcpPubsub(t, inboundGcpPubsubSubscriptionName)
-	t.Cleanup(cleanup)
-	id := integration.ID()
-	resourceId := resourcehelpers.EncodeResourceIdentifier(id)
-
-	basic := model.NotificationIntegrationInboundGcpPubsub("t", id.Name(), true, inboundGcpPubsubSubscriptionName)
-	ref := basic.ResourceReference()
-
-	resource.Test(t, resource.TestCase{
-		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
-			tfversion.RequireAbove(tfversion.Version1_5_0),
-		},
-		CheckDestroy: CheckDestroy(t, resources.NotificationIntegrationInboundGcpPubsub),
-		Steps: []resource.TestStep{
-			// Import - without optionals (enforcing mode: the Snowflake values are imported)
-			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
-				Config:                   config.FromModels(t, basic),
-				ResourceName:             ref,
-				ImportState:              true,
-				ImportStateId:            resourceId,
-				ImportStatePersist:       true,
-			},
-			// The Snowflake value of the comment is empty, so the plan after the import is empty
-			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectEmptyPlan(),
-					},
-				},
-				Config: config.FromModels(t, basic),
-				Check: assertThat(t,
-					resourceassert.NotificationIntegrationInboundGcpPubsubResource(t, ref).
-						HasNameString(id.Name()).
-						HasFullyQualifiedNameString(id.FullyQualifiedName()).
-						HasEnabled(true).
-						HasGcpPubsubSubscriptionName(inboundGcpPubsubSubscriptionName).
-						HasCommentEmpty(),
-					objectassert.NotificationIntegrationInboundGcpPubsubDetails(t, id).
-						HasComment(""),
-				),
 			},
 		},
 	})
