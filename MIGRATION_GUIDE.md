@@ -28,6 +28,22 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 
 ## v2.24.x ➞ v2.25.0
 
+### *(new feature)* Permissive import mode rolled out to more resources
+
+The [`IMPORT_PERMISSIVE_MODE` opt-in experiment](#new-feature-opt-in-experiment-permissive-import-mode) now supports more resources, including the stage resources. The linked entry explains the enforcing and permissive import modes and how to enable the experiment. The [experimental features section of the v2.25.0 documentation](https://registry.terraform.io/providers/snowflakedb/snowflake/2.25.0/docs#experimental-features) lists all the supported resources.
+
+The stage resources no longer honor the `IMPORT_BOOLEAN_DEFAULT` experiment. If you enabled it for them, enable `IMPORT_PERMISSIVE_MODE` instead. The stream and storage integration resources still use `IMPORT_BOOLEAN_DEFAULT`.
+
+Without the experiment, the behavior of these resources does not change. No configuration changes are required unless you want to enable the experiment or you enabled `IMPORT_BOOLEAN_DEFAULT` for the stage resources.
+
+References: [#4705](https://github.com/snowflakedb/terraform-provider-snowflake/issues/4705).
+
+### *(new feature)* Hierarchy renames rolled out to more resources
+
+The [`HIERARCHY_RENAMES` opt-in experiment](#new-feature-a-new-experiment-for-handling-renames-in-object-hierarchy) now supports more resources. With the experiment enabled, changing `database` or `schema` on a supported resource no longer recreates the object. The linked entry describes every case the provider handles and how to enable the experiment. The [experimental features section of the v2.25.0 documentation](https://registry.terraform.io/providers/snowflakedb/snowflake/2.25.0/docs#experimental-features) lists all the supported resources.
+
+Without the experiment, the behavior of these resources does not change. No configuration changes are required unless you want to enable the experiment.
+
 ### *(new feature)* Notification integration resources and data source
 
 We have added a new preview resource for each type of [notification integration](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration), because the types differ in their fields and in what can be changed. You do not set the type, direction, or provider: the resource determines them.
@@ -134,6 +150,8 @@ These features will be marked as stable in future releases. Breaking changes are
 - `snowflake_dcm_project_resource` for `snowflake_dcm_project`;
 - `snowflake_dcm_projects_datasource` for `snowflake_dcm_projects`.
 
+No changes are required for existing configurations unless you want to adopt these preview features with Terraform.
+
 ### *(new feature)* Maintenance policy resource and data source
 
 We have added a new preview resource, [`snowflake_maintenance_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/maintenance_policy), for managing [maintenance policies](https://docs.snowflake.com/en/sql-reference/sql/create-maintenance-policy). CREATE requires a schedule. Snowflake does not support renaming maintenance policies, so changing `name`, `database`, or `schema` recreates the policy.
@@ -146,30 +164,6 @@ These features will be marked as stable in future releases. Breaking changes are
 - `snowflake_maintenance_policies_datasource` for `snowflake_maintenance_policies`.
 
 No changes are required for existing configurations unless you want to adopt these preview features with Terraform.
-
-### *(new feature)* Permissive import mode rolled out to the stage resources
-
-The [`IMPORT_PERMISSIVE_MODE` opt-in experiment](#new-feature-opt-in-experiment-permissive-import-mode) now supports the following resources. That entry explains the enforcing and permissive import modes and how to enable the experiment.
-
-- [`snowflake_stage_external_azure`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_azure)
-- [`snowflake_stage_external_gcs`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_gcs)
-- [`snowflake_stage_external_s3`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_s3)
-- [`snowflake_stage_external_s3_compatible`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_external_s3_compatible)
-- [`snowflake_stage_internal`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/stage_internal)
-
-These resources no longer honor the `IMPORT_BOOLEAN_DEFAULT` experiment. If you enabled it for them, switch to `IMPORT_PERMISSIVE_MODE`:
-
-```terraform
-provider "snowflake" {
-  experimental_features_enabled = ["IMPORT_PERMISSIVE_MODE"]
-}
-```
-
-In the permissive mode, the import does not write the optional `directory`, `file_format` (and, for `snowflake_stage_internal`, `encryption`) blocks, and imports `use_privatelink_endpoint` as `default`. The plan after the import is empty for a configuration that omits them. If your configuration sets any of these blocks, the plan after the import proposes adding them to the state, so you can set them in the configuration and apply the plan. Previously, `IMPORT_BOOLEAN_DEFAULT` wrote the `directory` and `file_format` blocks with the `default` value for the boolean fields, so a configuration with these blocks had no changes in the plan after the import.
-
-The default enforcing mode is unchanged. The stream and storage integration resources still use `IMPORT_BOOLEAN_DEFAULT`.
-
-References: [#4705](https://github.com/snowflakedb/terraform-provider-snowflake/issues/4705).
 
 ### *(new feature)* Data movement rule resource and data source
 
