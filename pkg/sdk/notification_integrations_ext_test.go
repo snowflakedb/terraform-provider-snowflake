@@ -761,6 +761,20 @@ func TestParseNotificationIntegrationDescribed(t *testing.T) {
 		require.Equal(t, "account@example.iam.gserviceaccount.com", details.GcpPubsubServiceAccount)
 	})
 
+	t.Run("outbound gcp pubsub without the provider property", func(t *testing.T) {
+		details, err := ParseNotificationIntegrationOutboundGcpPubsubDescribed(notificationIntegrationProperties(
+			[2]string{"ENABLED", "true"},
+			[2]string{"DIRECTION", "OUTBOUND"},
+			[2]string{"GCP_PUBSUB_TOPIC_NAME", "projects/project-1234/topics/top2"},
+			[2]string{"GCP_PUBSUB_SERVICE_ACCOUNT", "account@example.iam.gserviceaccount.com"},
+		))
+		require.NoError(t, err)
+		require.Equal(t, NotificationIntegrationNotificationProviderGcpPubsub, details.NotificationProvider)
+		require.Equal(t, NotificationIntegrationDirectionOutbound, details.Direction)
+		require.Equal(t, "projects/project-1234/topics/top2", details.GcpPubsubTopicName)
+		require.Equal(t, "account@example.iam.gserviceaccount.com", details.GcpPubsubServiceAccount)
+	})
+
 	t.Run("outbound aws sns", func(t *testing.T) {
 		details, err := ParseNotificationIntegrationOutboundAwsSnsDescribed(notificationIntegrationProperties(
 			[2]string{"ENABLED", "true"},

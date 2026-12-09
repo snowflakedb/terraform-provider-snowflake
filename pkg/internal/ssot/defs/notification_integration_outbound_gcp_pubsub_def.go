@@ -19,15 +19,48 @@ var NotificationIntegrationOutboundGcpPubsubAttrs = struct {
 
 // NotificationIntegrationOutboundGcpPubsub:
 //   - The ALTER syntax lists GCP_PUBSUB_SUBSCRIPTION_NAME in SET, which Snowflake rejects (001420). GCP_PUBSUB_TOPIC_NAME is accepted.
+//   - DIRECTION = OUTBOUND is required in CREATE. The outbound variant exists only on a Google Cloud account on prod.
 var NotificationIntegrationOutboundGcpPubsub = ssot.Object{
-	Name:       "NotificationIntegrationOutboundGcpPubsub",
-	NamePlural: "NotificationIntegrations",
-	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true},
-	IdType:     "AccountObjectIdentifier",
+	Name:             "NotificationIntegrationOutboundGcpPubsub",
+	NamePlural:       "NotificationIntegrations",
+	Variant:          &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
+	IdType:           "AccountObjectIdentifier",
+	DescribeFailRead: true,
+	// The integration is recreated when it is replaced outside of Terraform with one of another direction or provider. Listed in the extension.
+	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
+		"notificationIntegrationOutboundGcpPubsubRecreateWhenProviderChanged",
+		"notificationIntegrationOutboundGcpPubsubRecreateWhenDirectionChanged",
+	},
+	// The CREATE request of a variant is named after the variant first, as in CreateOutboundGcpPubsubNotificationIntegrationRequest.
+	SdkCreateRequestObjectName: "OutboundGcpPubsubNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(),
+		ssot.WithModel(),
+		ssot.WithResourceAssert(),
+		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
 		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
 		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeOutboundGcpPubsub"))),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
+	},
+	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithParseIdFromConfig(ssot.Generated()),
+		ssot.WithParseId(ssot.Generated()),
+		ssot.WithNewCreateRequest(ssot.Generated()),
+		ssot.WithApplyCreateOptionals(ssot.Generated()),
+		ssot.WithCreateInSdk(ssot.Generated()),
+		ssot.WithShowByIdInSdk(ssot.ExtCall()),
+		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
+		ssot.WithDescribeInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
+		ssot.WithSetConfigFields(ssot.ExtCall()),
+		ssot.WithSetDescribeOutput(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithApplySetUnset(ssot.Generated()),
+		ssot.WithAlterSetInSdk(ssot.Generated()),
+		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
+		ssot.WithHandleExternalChangesInDescribe(ssot.Omitted()),
+		ssot.WithHandleExternalChanges(ssot.Omitted()),
+		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,

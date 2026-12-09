@@ -21,3 +21,14 @@ func assertThat(t *testing.T, fs ...assert.TestCheckFuncProvider) resource.TestC
 	t.Helper()
 	return assert.AssertThat(t, testClient(), fs...)
 }
+
+// assertThatGcpAccount checks the objects on the Google Cloud account, for the tests that run on it.
+func assertThatGcpAccount(t *testing.T, fs ...assert.TestCheckFuncProvider) resource.TestCheckFunc {
+	t.Helper()
+	return assert.AssertThat(t, gcpTestClient(), fs...)
+}
+
+func assertThatImportGcpAccount(t *testing.T, fs ...assert.ImportStateCheckFuncProvider) resource.ImportStateCheckFunc {
+	t.Helper()
+	return assert.AssertThatImport(t, gcpTestClient(), fs...)
+}
