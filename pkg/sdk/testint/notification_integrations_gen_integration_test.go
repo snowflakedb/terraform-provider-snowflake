@@ -682,6 +682,27 @@ func TestInt_NotificationIntegrations(t *testing.T) {
 			HasComment(""))
 	})
 
+	t.Run("describe notification integration: outbound azure event grid consent url has the tenant", func(t *testing.T) {
+		c := azureCloud(t)
+		id := createOutboundAzureEventGrid(t, c, sdk.NewCreateOutboundAzureEventGridNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true, azureEventGridTopicEndpoint, azureTenantId))
+
+		details, err := c.client.NotificationIntegrations.DescribeOutboundAzureEventGridDetails(ctx, id)
+		require.NoError(t, err)
+		require.Contains(t, details.AzureConsentUrl, "/"+azureTenantId+"/")
+		tenantId, err := sdk.ParseNotificationIntegrationAzureTenantIdFromConsentUrl(details.AzureConsentUrl)
+		require.NoError(t, err)
+		require.Equal(t, azureTenantId, tenantId)
+
+		require.NoError(t, c.client.NotificationIntegrations.AlterOutboundAzureEventGrid(ctx, sdk.NewAlterOutboundAzureEventGridNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationOutboundAzureEventGridSetRequest().WithAzureTenantId(azureOtherTenantId))))
+
+		details, err = c.client.NotificationIntegrations.DescribeOutboundAzureEventGridDetails(ctx, id)
+		require.NoError(t, err)
+		tenantId, err = sdk.ParseNotificationIntegrationAzureTenantIdFromConsentUrl(details.AzureConsentUrl)
+		require.NoError(t, err)
+		require.Equal(t, azureOtherTenantId, tenantId)
+	})
+
 	// ---- outbound GCP Pub/Sub (Google Cloud account) ----
 
 	t.Run("create notification integration: outbound gcp pubsub basic", func(t *testing.T) {

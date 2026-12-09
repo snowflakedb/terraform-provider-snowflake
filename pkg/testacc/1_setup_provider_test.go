@@ -74,6 +74,7 @@ var (
 var (
 	secondaryAccountProviderFactory         = providerFactoryUsingCache("SecondaryAccount")
 	gcpAccountProviderFactory               = providerFactoryUsingCache("GcpAccount")
+	azureAccountProviderFactory             = providerFactoryUsingCache("AzureAccount")
 	snowflakeDefaultsAccountProviderFactory = providerFactoryUsingCache("SnowflakeDefaultsAccount")
 )
 
@@ -91,6 +92,7 @@ func acceptanceTestsProvider() *schema.Provider {
 	p.ResourcesMap["snowflake_notification_integration_email"] = resources.NotificationIntegrationEmail()
 	p.ResourcesMap["snowflake_notification_integration_inbound_azure_storage_queue"] = resources.NotificationIntegrationInboundAzureStorageQueue()
 	p.ResourcesMap["snowflake_notification_integration_inbound_gcp_pubsub"] = resources.NotificationIntegrationInboundGcpPubsub()
+	p.ResourcesMap["snowflake_notification_integration_outbound_azure_event_grid"] = resources.NotificationIntegrationOutboundAzureEventGrid()
 	p.ResourcesMap["snowflake_notification_integration_outbound_gcp_pubsub"] = resources.NotificationIntegrationOutboundGcpPubsub()
 	p.ResourcesMap["snowflake_notification_integration_outbound_aws_sns"] = resources.NotificationIntegrationOutboundAwsSns()
 	p.ResourcesMap["snowflake_notification_integration_webhook"] = resources.NotificationIntegrationWebhook()

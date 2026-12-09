@@ -32,3 +32,14 @@ func assertThatImportGcpAccount(t *testing.T, fs ...assert.ImportStateCheckFuncP
 	t.Helper()
 	return assert.AssertThatImport(t, gcpTestClient(), fs...)
 }
+
+// assertThatAzureAccount checks the objects on the Azure account, for the tests that run on it.
+func assertThatAzureAccount(t *testing.T, fs ...assert.TestCheckFuncProvider) resource.TestCheckFunc {
+	t.Helper()
+	return assert.AssertThat(t, azureTestClient(), fs...)
+}
+
+func assertThatImportAzureAccount(t *testing.T, fs ...assert.ImportStateCheckFuncProvider) resource.ImportStateCheckFunc {
+	t.Helper()
+	return assert.AssertThatImport(t, azureTestClient(), fs...)
+}

@@ -281,6 +281,32 @@ func (c *NotificationIntegrationClient) AlterOutboundGcpPubsub(t *testing.T, req
 	require.NoError(t, c.client().AlterOutboundGcpPubsub(ctx, request))
 }
 
+func (c *NotificationIntegrationClient) CreateMinimalOutboundAzureEventGrid(t *testing.T, topicEndpoint string, tenantId string) (*sdk.NotificationIntegration, func()) {
+	t.Helper()
+	ctx := context.Background()
+
+	id := c.ids.RandomAccountObjectIdentifier()
+	request := sdk.NewCreateOutboundAzureEventGridNotificationIntegrationRequest(id, true, topicEndpoint, tenantId)
+
+	return c.createAndShow(t, id, c.client().CreateOutboundAzureEventGrid(ctx, request))
+}
+
+func (c *NotificationIntegrationClient) AlterOutboundAzureEventGrid(t *testing.T, request *sdk.AlterOutboundAzureEventGridNotificationIntegrationRequest) {
+	t.Helper()
+	ctx := context.Background()
+
+	require.NoError(t, c.client().AlterOutboundAzureEventGrid(ctx, request))
+}
+
+// ReplaceWithInboundAzureStorageQueue replaces the integration with an inbound Azure storage queue one of the same name.
+func (c *NotificationIntegrationClient) ReplaceWithInboundAzureStorageQueue(t *testing.T, id sdk.AccountObjectIdentifier) {
+	t.Helper()
+	ctx := context.Background()
+
+	request := sdk.NewCreateInboundAzureStorageQueueNotificationIntegrationRequest(id, true, "azure://great-bucket/great-path/", "00000000-0000-0000-0000-000000000000").WithOrReplace(true)
+	require.NoError(t, c.client().CreateInboundAzureStorageQueue(ctx, request))
+}
+
 // ReplaceWithOutboundAwsSns replaces the integration with an outbound AWS SNS one of the same name.
 func (c *NotificationIntegrationClient) ReplaceWithOutboundAwsSns(t *testing.T, id sdk.AccountObjectIdentifier) {
 	t.Helper()

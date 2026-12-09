@@ -775,6 +775,22 @@ func TestParseNotificationIntegrationDescribed(t *testing.T) {
 		require.Equal(t, "account@example.iam.gserviceaccount.com", details.GcpPubsubServiceAccount)
 	})
 
+	t.Run("outbound azure event grid without the provider property", func(t *testing.T) {
+		details, err := ParseNotificationIntegrationOutboundAzureEventGridDescribed(notificationIntegrationProperties(
+			[2]string{"ENABLED", "true"},
+			[2]string{"DIRECTION", "OUTBOUND"},
+			[2]string{"AZURE_EVENT_GRID_TOPIC_ENDPOINT", "https://apim-hello-world.azure-api.net/dev"},
+			[2]string{"AZURE_CONSENT_URL", "https://login.microsoftonline.com/tenant/oauth2/authorize"},
+			[2]string{"AZURE_MULTI_TENANT_APP_NAME", "app_name"},
+		))
+		require.NoError(t, err)
+		require.Equal(t, NotificationIntegrationNotificationProviderAzureEventGrid, details.NotificationProvider)
+		require.Equal(t, NotificationIntegrationDirectionOutbound, details.Direction)
+		require.Equal(t, "https://apim-hello-world.azure-api.net/dev", details.AzureEventGridTopicEndpoint)
+		require.Equal(t, "https://login.microsoftonline.com/tenant/oauth2/authorize", details.AzureConsentUrl)
+		require.Equal(t, "app_name", details.AzureMultiTenantAppName)
+	})
+
 	t.Run("outbound aws sns", func(t *testing.T) {
 		details, err := ParseNotificationIntegrationOutboundAwsSnsDescribed(notificationIntegrationProperties(
 			[2]string{"ENABLED", "true"},

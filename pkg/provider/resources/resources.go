@@ -104,6 +104,7 @@ const (
 	NotificationIntegrationInboundAzureStorageQueue        resource = "snowflake_notification_integration_inbound_azure_storage_queue"
 	NotificationIntegrationInboundGcpPubsub                resource = "snowflake_notification_integration_inbound_gcp_pubsub"
 	NotificationIntegrationOutboundAwsSns                  resource = "snowflake_notification_integration_outbound_aws_sns"
+	NotificationIntegrationOutboundAzureEventGrid          resource = "snowflake_notification_integration_outbound_azure_event_grid"
 	NotificationIntegrationOutboundGcpPubsub               resource = "snowflake_notification_integration_outbound_gcp_pubsub"
 	NotificationIntegrationWebhook                         resource = "snowflake_notification_integration_webhook"
 	OauthIntegration                                       resource = "snowflake_oauth_integration"

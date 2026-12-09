@@ -26,16 +26,52 @@ var NotificationIntegrationOutboundAzureEventGridAttrs = struct {
 
 // NotificationIntegrationOutboundAzureEventGrid:
 //   - The CREATE syntax block has a semicolon before COMMENT.
+//   - DIRECTION = OUTBOUND is required in CREATE. The outbound variant exists only on an Azure account on prod.
 //   - DESCRIBE has AZURE_CONSENT_URL and AZURE_MULTI_TENANT_APP_NAME, and does not return AZURE_TENANT_ID.
 var NotificationIntegrationOutboundAzureEventGrid = ssot.Object{
-	Name:       "NotificationIntegrationOutboundAzureEventGrid",
-	NamePlural: "NotificationIntegrations",
-	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true},
-	IdType:     "AccountObjectIdentifier",
+	Name:             "NotificationIntegrationOutboundAzureEventGrid",
+	NamePlural:       "NotificationIntegrations",
+	Variant:          &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
+	IdType:           "AccountObjectIdentifier",
+	DescribeFailRead: true,
+	// DESCRIBE does not return the tenant, so it is read from the consent URL. An imported integration has no azure_tenant_id in the state when the URL cannot be read, which the extension suppresses.
+	AttributesModification: true,
+	// The integration is recreated when it is replaced outside of Terraform with one of another direction or provider. Listed in the extension.
+	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
+		"notificationIntegrationOutboundAzureEventGridRecreateWhenProviderChanged",
+		"notificationIntegrationOutboundAzureEventGridRecreateWhenDirectionChanged",
+	},
+	// The CREATE request of a variant is named after the variant first, as in CreateOutboundAzureEventGridNotificationIntegrationRequest.
+	SdkCreateRequestObjectName: "OutboundAzureEventGridNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(),
+		ssot.WithModel(),
+		ssot.WithResourceAssert(),
+		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
 		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
 		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeOutboundAzureEventGrid"))),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
+	},
+	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithParseIdFromConfig(ssot.Generated()),
+		ssot.WithParseId(ssot.Generated()),
+		ssot.WithNewCreateRequest(ssot.Generated()),
+		ssot.WithApplyCreateOptionals(ssot.Generated()),
+		ssot.WithCreateInSdk(ssot.Generated()),
+		ssot.WithShowByIdInSdk(ssot.ExtCall()),
+		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
+		ssot.WithDescribeInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
+		ssot.WithSetConfigFields(ssot.ExtCall()),
+		ssot.WithSetDescribeOutput(ssot.Generated()),
+		ssot.WithSetStateToValuesFromConfig(ssot.Omitted()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithApplySetUnset(ssot.Generated()),
+		ssot.WithAlterSetInSdk(ssot.Generated()),
+		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
+		ssot.WithHandleExternalChangesInDescribe(ssot.ExtCall()),
+		ssot.WithHandleExternalChanges(ssot.Omitted()),
+		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,

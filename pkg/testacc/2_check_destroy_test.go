@@ -426,6 +426,9 @@ var showByIdFunctions = map[resources.Resource]runShowByIdFunc{
 	resources.NotificationIntegrationOutboundAwsSns: func(ctx context.Context, client *sdk.Client, id sdk.ObjectIdentifier) error {
 		return runShowById(ctx, id, client.NotificationIntegrations.ShowByID)
 	},
+	resources.NotificationIntegrationOutboundAzureEventGrid: func(ctx context.Context, client *sdk.Client, id sdk.ObjectIdentifier) error {
+		return runShowById(ctx, id, client.NotificationIntegrations.ShowByID)
+	},
 	resources.NotificationIntegrationOutboundGcpPubsub: func(ctx context.Context, client *sdk.Client, id sdk.ObjectIdentifier) error {
 		return runShowById(ctx, id, client.NotificationIntegrations.ShowByID)
 	},
