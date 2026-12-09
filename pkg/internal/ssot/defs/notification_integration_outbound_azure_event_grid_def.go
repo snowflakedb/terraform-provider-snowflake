@@ -29,10 +29,13 @@ var NotificationIntegrationOutboundAzureEventGridAttrs = struct {
 //   - DIRECTION = OUTBOUND is required in CREATE. The outbound variant exists only on an Azure account on prod.
 //   - DESCRIBE has AZURE_CONSENT_URL and AZURE_MULTI_TENANT_APP_NAME, and does not return AZURE_TENANT_ID.
 var NotificationIntegrationOutboundAzureEventGrid = ssot.Object{
-	Name:             "NotificationIntegrationOutboundAzureEventGrid",
-	NamePlural:       "NotificationIntegrations",
-	Variant:          &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
-	IdType:           "AccountObjectIdentifier",
+	Name:           "NotificationIntegrationOutboundAzureEventGrid",
+	NamePlural:     "NotificationIntegrations",
+	Variant:        &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
+	IdType:         "AccountObjectIdentifier",
+	PreviewFeature: true,
+	ResourceDescription: "Resource used to manage outbound Azure Event Grid notification integrations. For more information, check [outbound Azure Event Grid notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-outbound-azure)." +
+		" In production, Snowflake creates it only on an account hosted on Azure, and rejects it on an account hosted on another cloud. `azure_consent_url` and `azure_multi_tenant_app_name` in `describe_output` are the values for granting access to the topic. DESCRIBE does not return the tenant, so `azure_tenant_id` is read from the consent URL. The direction and the provider cannot be changed, so an integration replaced outside of Terraform with one of another direction or provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 	DescribeFailRead: true,
 	// DESCRIBE does not return the tenant, so it is read from the consent URL. An imported integration has no azure_tenant_id in the state when the URL cannot be read, which the extension suppresses.
 	AttributesModification: true,

@@ -164,6 +164,8 @@ func NotificationIntegration() *schema.Resource {
 	)
 
 	return &schema.Resource{
+		DeprecationMessage: deprecatedResourceDescription(string(resources.NotificationIntegrationOutboundAwsSns), string(resources.NotificationIntegrationOutboundGcpPubsub), string(resources.NotificationIntegrationInboundGcpPubsub), string(resources.NotificationIntegrationInboundAzureStorageQueue)),
+
 		Description:   docs.WithPreviewFeatureMark(),
 		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.NotificationIntegrationResource), TrackingCreateWrapper(resources.NotificationIntegration, CreateNotificationIntegration)),
 		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.NotificationIntegrationResource), TrackingReadWrapper(resources.NotificationIntegration, ReadNotificationIntegration)),

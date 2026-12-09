@@ -27,6 +27,7 @@
 - [snowflake_maintenance_policies](./docs/data-sources/maintenance_policies)
 - [snowflake_materialized_views](./docs/data-sources/materialized_views)
 - [snowflake_notebooks](./docs/data-sources/notebooks)
+- [snowflake_notification_integrations](./docs/data-sources/notification_integrations)
 - [snowflake_parameters](./docs/data-sources/parameters)
 - [snowflake_pipes](./docs/data-sources/pipes)
 - [snowflake_postgres_mirrors](./docs/data-sources/postgres_mirrors)

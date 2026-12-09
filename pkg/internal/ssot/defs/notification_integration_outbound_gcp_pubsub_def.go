@@ -21,10 +21,13 @@ var NotificationIntegrationOutboundGcpPubsubAttrs = struct {
 //   - The ALTER syntax lists GCP_PUBSUB_SUBSCRIPTION_NAME in SET, which Snowflake rejects (001420). GCP_PUBSUB_TOPIC_NAME is accepted.
 //   - DIRECTION = OUTBOUND is required in CREATE. The outbound variant exists only on a Google Cloud account on prod.
 var NotificationIntegrationOutboundGcpPubsub = ssot.Object{
-	Name:             "NotificationIntegrationOutboundGcpPubsub",
-	NamePlural:       "NotificationIntegrations",
-	Variant:          &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
-	IdType:           "AccountObjectIdentifier",
+	Name:           "NotificationIntegrationOutboundGcpPubsub",
+	NamePlural:     "NotificationIntegrations",
+	Variant:        &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
+	IdType:         "AccountObjectIdentifier",
+	PreviewFeature: true,
+	ResourceDescription: "Resource used to manage outbound Google Cloud Pub/Sub notification integrations. For more information, check [outbound Google Cloud Pub/Sub notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-outbound-gcp)." +
+		" In production, Snowflake creates it only on an account hosted on Google Cloud, and rejects it on an account hosted on another cloud. `gcp_pubsub_service_account` in `describe_output` is the service account to grant access to the topic. The direction and the provider cannot be changed, so an integration replaced outside of Terraform with one of another direction or provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 	DescribeFailRead: true,
 	// The integration is recreated when it is replaced outside of Terraform with one of another direction or provider. Listed in the extension.
 	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{

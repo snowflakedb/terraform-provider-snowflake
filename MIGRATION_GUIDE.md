@@ -28,6 +28,75 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 
 ## v2.24.x ➞ v2.25.0
 
+### *(new feature)* Notification integration resources and data source
+
+We have added a new preview resource for each type of [notification integration](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration), because the types differ in their fields and in what can be changed. You do not set the type, direction, or provider: the resource determines them.
+
+| Type | Resource |
+| --- | --- |
+| Email | [`snowflake_notification_integration_email`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_email) |
+| Webhook | [`snowflake_notification_integration_webhook`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_webhook) |
+| Outbound Amazon SNS | [`snowflake_notification_integration_outbound_aws_sns`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_outbound_aws_sns) |
+| Outbound Google Cloud Pub/Sub | [`snowflake_notification_integration_outbound_gcp_pubsub`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_outbound_gcp_pubsub) |
+| Outbound Azure Event Grid | [`snowflake_notification_integration_outbound_azure_event_grid`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_outbound_azure_event_grid) |
+| Inbound Google Cloud Pub/Sub | [`snowflake_notification_integration_inbound_gcp_pubsub`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_inbound_gcp_pubsub) |
+| Inbound Azure Storage Queue | [`snowflake_notification_integration_inbound_azure_storage_queue`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_inbound_azure_storage_queue) |
+| Inbound multi-queue | [`snowflake_notification_integration_inbound_multi_queue`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_inbound_multi_queue) |
+
+We have also added a new preview data source, [`snowflake_notification_integrations`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/notification_integrations), for listing notification integrations of every type. It supports `like`. `with_describe` is on by default and runs DESCRIBE for each integration returned by SHOW. Properties that a type does not have are empty in `describe_output`, and the webhook URL and headers are not returned.
+
+Things to know:
+- `describe_output` has the values you need to grant Snowflake access, such as the IAM user and external ID of Amazon SNS, the service account of Google Cloud Pub/Sub, and the Azure consent URL.
+- The type, the direction, the provider, and the name cannot be changed, so changing the name recreates the integration.
+- In production, the outbound Google Cloud Pub/Sub and Azure Event Grid integrations can be created only on an account hosted on the same cloud.
+- The webhook URL and headers can contain secrets, so they are hidden from the outputs. Snowflake requires a `Content-Type` header when `webhook_body_template` is set.
+- Changing the `queues` of a multi-queue integration replaces it, which invalidates every pipe that uses it. `active` has to be the name of one of the queues, and the plan fails otherwise.
+- To manage an existing integration with a new resource, import it with its name and remove the old resource from the state with `terraform state rm`.
+
+The email and inbound Azure Storage Queue resources support the [`IMPORT_PERMISSIVE_MODE` experiment](#new-feature-opt-in-experiment-permissive-import-mode).
+
+These features will be marked as stable in future releases. Breaking changes are expected, even without bumping the major version. To use them, add the corresponding value to the `preview_features_enabled` field in the provider configuration:
+
+- `snowflake_notification_integration_email_resource` for `snowflake_notification_integration_email`;
+- `snowflake_notification_integration_webhook_resource` for `snowflake_notification_integration_webhook`;
+- `snowflake_notification_integration_outbound_aws_sns_resource` for `snowflake_notification_integration_outbound_aws_sns`;
+- `snowflake_notification_integration_outbound_gcp_pubsub_resource` for `snowflake_notification_integration_outbound_gcp_pubsub`;
+- `snowflake_notification_integration_outbound_azure_event_grid_resource` for `snowflake_notification_integration_outbound_azure_event_grid`;
+- `snowflake_notification_integration_inbound_gcp_pubsub_resource` for `snowflake_notification_integration_inbound_gcp_pubsub`;
+- `snowflake_notification_integration_inbound_azure_storage_queue_resource` for `snowflake_notification_integration_inbound_azure_storage_queue`;
+- `snowflake_notification_integration_inbound_multi_queue_resource` for `snowflake_notification_integration_inbound_multi_queue`;
+- `snowflake_notification_integrations_datasource` for `snowflake_notification_integrations`.
+
+No changes are required for existing configurations unless you want to adopt these preview features with Terraform.
+
+#### *(deprecation)* `snowflake_notification_integration` and `snowflake_email_notification_integration` resources deprecated
+
+Following the introduction of the new resources, [`snowflake_notification_integration`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration) and [`snowflake_email_notification_integration`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/email_notification_integration) have been deprecated. They will be removed in a future major version release.
+
+The old `snowflake_notification_integration` handled every queue type with one schema that contained the fields of all providers. Each new resource manages a single type, so its schema contains only the fields valid for that type, and it adheres to our [new conventions](#general-changes).
+
+Please migrate to the resource that matches your integration:
+
+| Old resource | Configuration | New resource |
+|---|---|---|
+| `snowflake_notification_integration` | `notification_provider = "AWS_SNS"` | `snowflake_notification_integration_outbound_aws_sns` |
+| `snowflake_notification_integration` | `notification_provider = "GCP_PUBSUB"` with `gcp_pubsub_topic_name` | `snowflake_notification_integration_outbound_gcp_pubsub` |
+| `snowflake_notification_integration` | `notification_provider = "GCP_PUBSUB"` with `gcp_pubsub_subscription_name` | `snowflake_notification_integration_inbound_gcp_pubsub` |
+| `snowflake_notification_integration` | `notification_provider = "AZURE_STORAGE_QUEUE"` | `snowflake_notification_integration_inbound_azure_storage_queue` |
+| `snowflake_notification_integration` | `notification_provider = "AWS_SQS"` | no replacement, because the old resource already marks AWS SQS as no longer supported |
+| `snowflake_email_notification_integration` | any | `snowflake_notification_integration_email` |
+
+Notes when migrating:
+- `type`, `direction`, and `notification_provider` are not configurable in the new resources. Remove them from your configuration.
+- `enabled` is required in all the new resources. The old `snowflake_notification_integration` defaulted it to `true`.
+- non-settable attributes were moved to `show_output` and `describe_output`.
+- the email resource adds `default_recipients` and `default_subject`.
+- to achieve zero-downtime migration, please follow our [Resource migration guide](./docs/guides/resource_migration.md).
+
+No immediate action is required - the deprecated resources still work, but you will see a deprecation warning in the plan output until you migrate.
+
+References: [#2223](https://github.com/snowflakedb/terraform-provider-snowflake/issues/2223), [#1051](https://github.com/snowflakedb/terraform-provider-snowflake/issues/1051), [#2966](https://github.com/snowflakedb/terraform-provider-snowflake/issues/2966), [#2965](https://github.com/snowflakedb/terraform-provider-snowflake/issues/2965), [#3138](https://github.com/snowflakedb/terraform-provider-snowflake/issues/3138).
+
 ### *(new feature)* Privacy policy resource and data source
 
 We have added a new preview resource, [`snowflake_privacy_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/privacy_policy), for managing [privacy policies](https://docs.snowflake.com/en/sql-reference/sql/create-privacy-policy). CREATE requires a body, an SQL expression that calls `PRIVACY_BUDGET` or `NO_PRIVACY_POLICY`. Changes to the body and the comment are applied in separate `ALTER PRIVACY POLICY ... SET` statements, because Snowflake does not accept both in one statement.

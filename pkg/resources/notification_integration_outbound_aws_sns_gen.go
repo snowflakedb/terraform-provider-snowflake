@@ -9,6 +9,8 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -20,12 +22,12 @@ import (
 func NotificationIntegrationOutboundAwsSns() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      notificationIntegrationOutboundAwsSnsSchema,
-		Description: "Resource used to manage notification integrations. For more information, check [notification integration outbound aws sns documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-outbound-aws-sns).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage outbound Amazon SNS notification integrations. For more information, check [outbound Amazon SNS notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-outbound-aws). `aws_sns_iam_user_arn` and `aws_sns_external_id` in `describe_output` are the values for the trust policy of the IAM role. The direction and the provider cannot be changed, so an integration replaced outside of Terraform with one of another direction or provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 
-		CreateContext: TrackingCreateWrapper(resources.NotificationIntegrationOutboundAwsSns, CreateNotificationIntegrationOutboundAwsSns),
-		ReadContext:   TrackingReadWrapper(resources.NotificationIntegrationOutboundAwsSns, ReadNotificationIntegrationOutboundAwsSnsFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.NotificationIntegrationOutboundAwsSns, UpdateNotificationIntegrationOutboundAwsSns),
-		DeleteContext: TrackingDeleteWrapper(resources.NotificationIntegrationOutboundAwsSns, DeleteNotificationIntegrationOutboundAwsSns),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.NotificationIntegrationOutboundAwsSnsResource), TrackingCreateWrapper(resources.NotificationIntegrationOutboundAwsSns, CreateNotificationIntegrationOutboundAwsSns)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.NotificationIntegrationOutboundAwsSnsResource), TrackingReadWrapper(resources.NotificationIntegrationOutboundAwsSns, ReadNotificationIntegrationOutboundAwsSnsFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.NotificationIntegrationOutboundAwsSnsResource), TrackingUpdateWrapper(resources.NotificationIntegrationOutboundAwsSns, UpdateNotificationIntegrationOutboundAwsSns)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.NotificationIntegrationOutboundAwsSnsResource), TrackingDeleteWrapper(resources.NotificationIntegrationOutboundAwsSns, DeleteNotificationIntegrationOutboundAwsSns)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.NotificationIntegrationOutboundAwsSns, ImportNotificationIntegrationOutboundAwsSns)},
 
 		CustomizeDiff: notificationIntegrationOutboundAwsSnsCustomizeDiff,

@@ -74,10 +74,13 @@ var (
 //   - ALTER UNSET COMMENT and UNSET ENABLED succeed and do not change the value, although the page has no UNSET.
 //   - DESCRIBE returns QUEUES as a list of maps in an order that is not the one of CREATE, so the resource models the queues as a set. An Azure queue also has AZURE_TENANT_ID, USE_PRIVATELINK_ENDPOINT, AZURE_CONSENT_URL, and AZURE_MULTI_TENANT_APP_NAME.
 var NotificationIntegrationInboundMultiQueue = ssot.Object{
-	Name:             "NotificationIntegrationInboundMultiQueue",
-	NamePlural:       "NotificationIntegrations",
-	Variant:          &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
-	IdType:           "AccountObjectIdentifier",
+	Name:           "NotificationIntegrationInboundMultiQueue",
+	NamePlural:     "NotificationIntegrations",
+	Variant:        &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
+	IdType:         "AccountObjectIdentifier",
+	PreviewFeature: true,
+	ResourceDescription: "Resource used to manage inbound multi-queue notification integrations, which pair the queues of every storage location of a multi-location storage integration. For more information, check [multi-queue notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-multi-queue)." +
+		" The `queues` cannot be changed: adding, removing, or changing a queue replaces the integration, which invalidates every pipe that uses it. They are compared with what Snowflake returns, so a value that Snowflake returns in another form also replaces the integration, and a replacement made outside of Terraform with the same queues is not detected. `active` has to be the name of one of the queues, including the case. It can be changed in place, and Snowflake rejects every change without it, so the provider sends it with every update. By default, at most two queues are allowed. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 	DescribeFailRead: true,
 	// The queue of each provider has its own fields, and a queue has exactly one provider. The schema and the validation of the queues are in the extension.
 	AttributesModification: true,

@@ -9,6 +9,8 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -20,12 +22,12 @@ import (
 func NotificationIntegrationWebhook() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      notificationIntegrationWebhookSchema,
-		Description: "Resource used to manage notification integrations. For more information, check [notification integration webhook documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-webhook).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage webhook notification integrations. For more information, check [webhook notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-webhooks). The URL and the headers can contain secrets, so they are not available in `show_output` and `describe_output`. The `SNOWFLAKE_WEBHOOK_SECRET` placeholder in the URL, the body template, and the headers is replaced with the value of the secret in `webhook_secret`. Snowflake requires a `Content-Type` header when `webhook_body_template` is set, and the template has to contain the `SNOWFLAKE_WEBHOOK_MESSAGE` placeholder. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is not detected.",
 
-		CreateContext: TrackingCreateWrapper(resources.NotificationIntegrationWebhook, CreateNotificationIntegrationWebhook),
-		ReadContext:   TrackingReadWrapper(resources.NotificationIntegrationWebhook, ReadNotificationIntegrationWebhookFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.NotificationIntegrationWebhook, UpdateNotificationIntegrationWebhook),
-		DeleteContext: TrackingDeleteWrapper(resources.NotificationIntegrationWebhook, DeleteNotificationIntegrationWebhook),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.NotificationIntegrationWebhookResource), TrackingCreateWrapper(resources.NotificationIntegrationWebhook, CreateNotificationIntegrationWebhook)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.NotificationIntegrationWebhookResource), TrackingReadWrapper(resources.NotificationIntegrationWebhook, ReadNotificationIntegrationWebhookFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.NotificationIntegrationWebhookResource), TrackingUpdateWrapper(resources.NotificationIntegrationWebhook, UpdateNotificationIntegrationWebhook)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.NotificationIntegrationWebhookResource), TrackingDeleteWrapper(resources.NotificationIntegrationWebhook, DeleteNotificationIntegrationWebhook)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.NotificationIntegrationWebhook, ImportNotificationIntegrationWebhook)},
 
 		CustomizeDiff: notificationIntegrationWebhookCustomizeDiff,

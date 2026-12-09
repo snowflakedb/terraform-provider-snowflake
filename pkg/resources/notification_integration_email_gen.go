@@ -9,7 +9,9 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -21,12 +23,12 @@ import (
 func NotificationIntegrationEmail() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      notificationIntegrationEmailSchema,
-		Description: "Resource used to manage notification integrations. For more information, check [notification integration email documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-email).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage email notification integrations. For more information, check [email notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-email). The recipients have to be verified email addresses of the current account, and an empty list is the same as an omitted one. Snowflake keeps `default_subject` empty until it is set, and reports `Snowflake Email Notification` after it is removed from the configuration, which does not cause a diff. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is not detected.",
 
-		CreateContext: TrackingCreateWrapper(resources.NotificationIntegrationEmail, CreateNotificationIntegrationEmail),
-		ReadContext:   TrackingReadWrapper(resources.NotificationIntegrationEmail, ReadNotificationIntegrationEmailFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.NotificationIntegrationEmail, UpdateNotificationIntegrationEmail),
-		DeleteContext: TrackingDeleteWrapper(resources.NotificationIntegrationEmail, DeleteNotificationIntegrationEmail),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.NotificationIntegrationEmailResource), TrackingCreateWrapper(resources.NotificationIntegrationEmail, CreateNotificationIntegrationEmail)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.NotificationIntegrationEmailResource), TrackingReadWrapper(resources.NotificationIntegrationEmail, ReadNotificationIntegrationEmailFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.NotificationIntegrationEmailResource), TrackingUpdateWrapper(resources.NotificationIntegrationEmail, UpdateNotificationIntegrationEmail)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.NotificationIntegrationEmailResource), TrackingDeleteWrapper(resources.NotificationIntegrationEmail, DeleteNotificationIntegrationEmail)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.NotificationIntegrationEmail, ImportNotificationIntegrationEmail)},
 
 		CustomizeDiff: notificationIntegrationEmailCustomizeDiff,

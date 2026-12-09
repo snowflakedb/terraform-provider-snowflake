@@ -37,10 +37,13 @@ var NotificationIntegrationInboundAzureStorageQueueAttrs = struct {
 //   - ALTER UNSET ENABLED and UNSET COMMENT succeed and do not change the value.
 //   - CREATE rejects DIRECTION (001420), so the direction is not sent. The inbound direction is implied by the provider.
 var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
-	Name:             "NotificationIntegrationInboundAzureStorageQueue",
-	NamePlural:       "NotificationIntegrations",
-	Variant:          &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
-	IdType:           "AccountObjectIdentifier",
+	Name:           "NotificationIntegrationInboundAzureStorageQueue",
+	NamePlural:     "NotificationIntegrations",
+	Variant:        &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
+	IdType:         "AccountObjectIdentifier",
+	PreviewFeature: true,
+	ResourceDescription: "Resource used to manage inbound Azure Storage Queue notification integrations. For more information, check [inbound Azure Storage Queue notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-inbound-azure)." +
+		" `azure_storage_queue_primary_uri` and `use_privatelink_endpoint` cannot be changed, so a change recreates the integration; `use_privatelink_endpoint = true` needs a private link endpoint and has not been tested. `azure_tenant_id` is updated in place, which the ALTER page does not list but Snowflake accepts, and DESCRIBE does not return it, so it is read from the consent URL. `azure_consent_url` and `azure_multi_tenant_app_name` in `describe_output` are the values for granting access to the queue. An integration replaced outside of Terraform with one of another provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 	DescribeFailRead: true,
 	// DESCRIBE does not return the tenant, so it is read from the consent URL. An imported integration has no azure_tenant_id in the state when the URL cannot be read, which the extension suppresses.
 	AttributesModification: true,

@@ -187,8 +187,10 @@ var NotificationIntegration = ssot.Object{
 	NamePlural:  "NotificationIntegrations",
 	IdType:      "AccountObjectIdentifier",
 	BaseVariant: &ssot.BaseVariant{NotResource: true},
+	// The data source reads the integrations of every variant, and its DESCRIBE output is the union of their properties.
+	PreviewFeature: true,
 	Generators: []ssot.GeneratorOption{
-		ssot.WithDataSource(),
+		ssot.WithDataSource(ssot.DataSourceAdditionalDescribeOutputDescription("The output is the union of the DESCRIBE properties of all notification integration types, so a property that a type does not have is empty. `notification_provider` is empty for Google Cloud Pub/Sub integrations, because Snowflake does not return it. The webhook URL and headers can contain secrets, so they are not in the output.")),
 		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe(ssot.ShowOutputDescribeSkipFields(&notificationIntegrationDescribeColumns.WebhookHeaders, &notificationIntegrationDescribeColumns.Queues))),
 		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe(ssot.SchemaDescribeManualFields(&notificationIntegrationDescribeColumns.Queues))),
 		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeMethod("DescribeDetails"), ssot.ObjectAssertDescribeNestedField(&notificationIntegrationDescribeColumns.WebhookHeaders), ssot.ObjectAssertDescribeNestedField(&notificationIntegrationDescribeColumns.Queues))),

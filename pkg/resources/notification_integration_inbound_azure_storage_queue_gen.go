@@ -9,7 +9,9 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -21,12 +23,12 @@ import (
 func NotificationIntegrationInboundAzureStorageQueue() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      notificationIntegrationInboundAzureStorageQueueSchema,
-		Description: "Resource used to manage notification integrations. For more information, check [notification integration inbound azure storage queue documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-inbound-azure-storage-queue).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage inbound Azure Storage Queue notification integrations. For more information, check [inbound Azure Storage Queue notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-inbound-azure). `azure_storage_queue_primary_uri` and `use_privatelink_endpoint` cannot be changed, so a change recreates the integration; `use_privatelink_endpoint = true` needs a private link endpoint and has not been tested. `azure_tenant_id` is updated in place, which the ALTER page does not list but Snowflake accepts, and DESCRIBE does not return it, so it is read from the consent URL. `azure_consent_url` and `azure_multi_tenant_app_name` in `describe_output` are the values for granting access to the queue. An integration replaced outside of Terraform with one of another provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 
-		CreateContext: TrackingCreateWrapper(resources.NotificationIntegrationInboundAzureStorageQueue, CreateNotificationIntegrationInboundAzureStorageQueue),
-		ReadContext:   TrackingReadWrapper(resources.NotificationIntegrationInboundAzureStorageQueue, ReadNotificationIntegrationInboundAzureStorageQueueFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.NotificationIntegrationInboundAzureStorageQueue, UpdateNotificationIntegrationInboundAzureStorageQueue),
-		DeleteContext: TrackingDeleteWrapper(resources.NotificationIntegrationInboundAzureStorageQueue, DeleteNotificationIntegrationInboundAzureStorageQueue),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.NotificationIntegrationInboundAzureStorageQueueResource), TrackingCreateWrapper(resources.NotificationIntegrationInboundAzureStorageQueue, CreateNotificationIntegrationInboundAzureStorageQueue)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.NotificationIntegrationInboundAzureStorageQueueResource), TrackingReadWrapper(resources.NotificationIntegrationInboundAzureStorageQueue, ReadNotificationIntegrationInboundAzureStorageQueueFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.NotificationIntegrationInboundAzureStorageQueueResource), TrackingUpdateWrapper(resources.NotificationIntegrationInboundAzureStorageQueue, UpdateNotificationIntegrationInboundAzureStorageQueue)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.NotificationIntegrationInboundAzureStorageQueueResource), TrackingDeleteWrapper(resources.NotificationIntegrationInboundAzureStorageQueue, DeleteNotificationIntegrationInboundAzureStorageQueue)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.NotificationIntegrationInboundAzureStorageQueue, ImportNotificationIntegrationInboundAzureStorageQueue)},
 
 		CustomizeDiff: notificationIntegrationInboundAzureStorageQueueCustomizeDiff,

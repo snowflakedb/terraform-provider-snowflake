@@ -40,6 +40,11 @@ var manualShortLabels = map[string]string{
 	"snowflake_oauth_integration_for_partner_applications":                   "oauth_integration_for_partner_application",
 	"snowflake_api_integration_external_mcp_dynamic_client":                  "api_integration_ext_mcp_dynamic_client",
 	"snowflake_api_integration_git_repository_private_link":                  "api_integration_git_repo_private_link",
+	"snowflake_notification_integration_inbound_azure_storage_queue":         "notification_integration_in_azure_queue",
+	"snowflake_notification_integration_inbound_gcp_pubsub":                  "notification_integration_in_gcp_pubsub",
+	"snowflake_notification_integration_inbound_multi_queue":                 "notification_integration_in_multi_queue",
+	"snowflake_notification_integration_outbound_azure_event_grid":           "notification_integration_out_azure_grid",
+	"snowflake_notification_integration_outbound_gcp_pubsub":                 "notification_integration_out_gcp_pubsub",
 } // #nosec G101
 
 // categoryLabels are the static category labels. They are not derived from the provider; edit this

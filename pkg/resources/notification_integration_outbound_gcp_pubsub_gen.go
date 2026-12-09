@@ -9,6 +9,8 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -20,12 +22,12 @@ import (
 func NotificationIntegrationOutboundGcpPubsub() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      notificationIntegrationOutboundGcpPubsubSchema,
-		Description: "Resource used to manage notification integrations. For more information, check [notification integration outbound gcp pubsub documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-outbound-gcp-pubsub).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage outbound Google Cloud Pub/Sub notification integrations. For more information, check [outbound Google Cloud Pub/Sub notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-outbound-gcp). In production, Snowflake creates it only on an account hosted on Google Cloud, and rejects it on an account hosted on another cloud. `gcp_pubsub_service_account` in `describe_output` is the service account to grant access to the topic. The direction and the provider cannot be changed, so an integration replaced outside of Terraform with one of another direction or provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 
-		CreateContext: TrackingCreateWrapper(resources.NotificationIntegrationOutboundGcpPubsub, CreateNotificationIntegrationOutboundGcpPubsub),
-		ReadContext:   TrackingReadWrapper(resources.NotificationIntegrationOutboundGcpPubsub, ReadNotificationIntegrationOutboundGcpPubsubFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.NotificationIntegrationOutboundGcpPubsub, UpdateNotificationIntegrationOutboundGcpPubsub),
-		DeleteContext: TrackingDeleteWrapper(resources.NotificationIntegrationOutboundGcpPubsub, DeleteNotificationIntegrationOutboundGcpPubsub),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.NotificationIntegrationOutboundGcpPubsubResource), TrackingCreateWrapper(resources.NotificationIntegrationOutboundGcpPubsub, CreateNotificationIntegrationOutboundGcpPubsub)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.NotificationIntegrationOutboundGcpPubsubResource), TrackingReadWrapper(resources.NotificationIntegrationOutboundGcpPubsub, ReadNotificationIntegrationOutboundGcpPubsubFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.NotificationIntegrationOutboundGcpPubsubResource), TrackingUpdateWrapper(resources.NotificationIntegrationOutboundGcpPubsub, UpdateNotificationIntegrationOutboundGcpPubsub)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.NotificationIntegrationOutboundGcpPubsubResource), TrackingDeleteWrapper(resources.NotificationIntegrationOutboundGcpPubsub, DeleteNotificationIntegrationOutboundGcpPubsub)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.NotificationIntegrationOutboundGcpPubsub, ImportNotificationIntegrationOutboundGcpPubsub)},
 
 		CustomizeDiff: notificationIntegrationOutboundGcpPubsubCustomizeDiff,

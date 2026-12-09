@@ -8,6 +8,8 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -19,12 +21,12 @@ import (
 func NotificationIntegrationInboundMultiQueue() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      notificationIntegrationInboundMultiQueueSchema,
-		Description: "Resource used to manage notification integrations. For more information, check [notification integration inbound multi queue documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-inbound-multi-queue).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage inbound multi-queue notification integrations, which pair the queues of every storage location of a multi-location storage integration. For more information, check [multi-queue notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-multi-queue). The `queues` cannot be changed: adding, removing, or changing a queue replaces the integration, which invalidates every pipe that uses it. They are compared with what Snowflake returns, so a value that Snowflake returns in another form also replaces the integration, and a replacement made outside of Terraform with the same queues is not detected. `active` has to be the name of one of the queues, including the case. It can be changed in place, and Snowflake rejects every change without it, so the provider sends it with every update. By default, at most two queues are allowed. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 
-		CreateContext: TrackingCreateWrapper(resources.NotificationIntegrationInboundMultiQueue, CreateNotificationIntegrationInboundMultiQueue),
-		ReadContext:   TrackingReadWrapper(resources.NotificationIntegrationInboundMultiQueue, ReadNotificationIntegrationInboundMultiQueueFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.NotificationIntegrationInboundMultiQueue, UpdateNotificationIntegrationInboundMultiQueue),
-		DeleteContext: TrackingDeleteWrapper(resources.NotificationIntegrationInboundMultiQueue, DeleteNotificationIntegrationInboundMultiQueue),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.NotificationIntegrationInboundMultiQueueResource), TrackingCreateWrapper(resources.NotificationIntegrationInboundMultiQueue, CreateNotificationIntegrationInboundMultiQueue)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.NotificationIntegrationInboundMultiQueueResource), TrackingReadWrapper(resources.NotificationIntegrationInboundMultiQueue, ReadNotificationIntegrationInboundMultiQueueFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.NotificationIntegrationInboundMultiQueueResource), TrackingUpdateWrapper(resources.NotificationIntegrationInboundMultiQueue, UpdateNotificationIntegrationInboundMultiQueue)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.NotificationIntegrationInboundMultiQueueResource), TrackingDeleteWrapper(resources.NotificationIntegrationInboundMultiQueue, DeleteNotificationIntegrationInboundMultiQueue)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.NotificationIntegrationInboundMultiQueue, ImportNotificationIntegrationInboundMultiQueue)},
 
 		CustomizeDiff: notificationIntegrationInboundMultiQueueCustomizeDiff,

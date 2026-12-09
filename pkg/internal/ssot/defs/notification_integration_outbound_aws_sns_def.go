@@ -27,10 +27,13 @@ var NotificationIntegrationOutboundAwsSnsAttrs = struct {
 // NotificationIntegrationOutboundAwsSns:
 //   - The ALTER syntax shows AWS_SNS_TOPIC_ARN and AWS_SNS_ROLE_ARN as required, but Snowflake accepts each alone.
 var NotificationIntegrationOutboundAwsSns = ssot.Object{
-	Name:             "NotificationIntegrationOutboundAwsSns",
-	NamePlural:       "NotificationIntegrations",
-	Variant:          &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
-	IdType:           "AccountObjectIdentifier",
+	Name:           "NotificationIntegrationOutboundAwsSns",
+	NamePlural:     "NotificationIntegrations",
+	Variant:        &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
+	IdType:         "AccountObjectIdentifier",
+	PreviewFeature: true,
+	ResourceDescription: "Resource used to manage outbound Amazon SNS notification integrations. For more information, check [outbound Amazon SNS notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-outbound-aws)." +
+		" `aws_sns_iam_user_arn` and `aws_sns_external_id` in `describe_output` are the values for the trust policy of the IAM role. The direction and the provider cannot be changed, so an integration replaced outside of Terraform with one of another direction or provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 	DescribeFailRead: true,
 	// The integration is recreated when it is replaced outside of Terraform with one of another direction or provider. Listed in the extension.
 	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{

@@ -67,10 +67,13 @@ var notificationIntegrationTypeWebhook = ssot.Attribute{
 //   - DESCRIBE returns WEBHOOK_HEADERS as a map sorted by header name, not in the order of CREATE, and without escaping, so a value with ", " cannot be told from the next entry.
 //   - DESCRIBE returns WEBHOOK_SECRET as the fully qualified name, with a quoted name kept quoted, and empty when it is not set.
 var NotificationIntegrationWebhook = ssot.Object{
-	Name:             "NotificationIntegrationWebhook",
-	NamePlural:       "NotificationIntegrations",
-	Variant:          &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
-	IdType:           "AccountObjectIdentifier",
+	Name:           "NotificationIntegrationWebhook",
+	NamePlural:     "NotificationIntegrations",
+	Variant:        &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
+	IdType:         "AccountObjectIdentifier",
+	PreviewFeature: true,
+	ResourceDescription: "Resource used to manage webhook notification integrations. For more information, check [webhook notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-webhooks)." +
+		" The URL and the headers can contain secrets, so they are not available in `show_output` and `describe_output`. The `SNOWFLAKE_WEBHOOK_SECRET` placeholder in the URL, the body template, and the headers is replaced with the value of the secret in `webhook_secret`. Snowflake requires a `Content-Type` header when `webhook_body_template` is set, and the template has to contain the `SNOWFLAKE_WEBHOOK_MESSAGE` placeholder. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is not detected.",
 	DescribeFailRead: true,
 	// The CREATE request of a variant is named after the variant first, as in CreateWebhookNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "WebhookNotificationIntegration",

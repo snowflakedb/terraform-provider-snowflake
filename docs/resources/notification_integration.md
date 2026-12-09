@@ -9,7 +9,7 @@ description: |-
 
 # snowflake_notification_integration (Resource)
 
-
+~> **Deprecation** This resource is deprecated and will be removed in a future major version release. Please use one of the new resources instead: [snowflake_notification_integration_outbound_aws_sns](./notification_integration_outbound_aws_sns) | [snowflake_notification_integration_outbound_gcp_pubsub](./notification_integration_outbound_gcp_pubsub) | [snowflake_notification_integration_inbound_gcp_pubsub](./notification_integration_inbound_gcp_pubsub) | [snowflake_notification_integration_inbound_azure_storage_queue](./notification_integration_inbound_azure_storage_queue). <deprecation>
 
 ## Example Usage
 

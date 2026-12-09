@@ -7,7 +7,9 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -30,7 +32,7 @@ var notificationIntegrationsSchema = collections.MergeMaps(
 			Elem: &schema.Resource{
 				Schema: collections.MergeMaps(
 					schemas.ShowOutputListSchema(sdk.ObjectTypeNotificationIntegration, schemas.ShowNotificationIntegrationSchema),
-					schemas.DescribeOutputListSchema(sdk.ObjectTypeNotificationIntegration, schemas.DescribeNotificationIntegrationDetailsSchema),
+					schemas.DescribeOutputListSchema(sdk.ObjectTypeNotificationIntegration, schemas.DescribeNotificationIntegrationDetailsSchema, "The output is the union of the DESCRIBE properties of all notification integration types, so a property that a type does not have is empty. `notification_provider` is empty for Google Cloud Pub/Sub integrations, because Snowflake does not return it. The webhook URL and headers can contain secrets, so they are not in the output."),
 				),
 			},
 		},
@@ -39,9 +41,9 @@ var notificationIntegrationsSchema = collections.MergeMaps(
 
 func NotificationIntegrations() *schema.Resource {
 	return &schema.Resource{
-		ReadContext: TrackingReadWrapper(datasources.NotificationIntegrations, ReadNotificationIntegrations),
+		ReadContext: PreviewFeatureReadWrapper(string(previewfeatures.NotificationIntegrationsDatasource), TrackingReadWrapper(datasources.NotificationIntegrations, ReadNotificationIntegrations)),
 		Schema:      notificationIntegrationsSchema,
-		Description: "Data source used to get details of filtered notification integrations. Filtering is aligned with the current possibilities for [SHOW NOTIFICATION INTEGRATIONS](https://docs.snowflake.com/en/sql-reference/sql/show-notification-integrations) query. The results of SHOW and DESCRIBE are encapsulated in one output collection `notification_integrations`.",
+		Description: docs.WithPreviewFeatureMark() + "Data source used to get details of filtered notification integrations. Filtering is aligned with the current possibilities for [SHOW NOTIFICATION INTEGRATIONS](https://docs.snowflake.com/en/sql-reference/sql/show-notification-integrations) query. The results of SHOW and DESCRIBE are encapsulated in one output collection `notification_integrations`.",
 	}
 }
 

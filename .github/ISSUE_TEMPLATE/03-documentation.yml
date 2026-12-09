@@ -125,6 +125,14 @@ body:
         - resource:network_rule
         - resource:notebook
         - resource:notification_integration
+        - resource:notification_integration_email
+        - resource:notification_integration_in_azure_queue
+        - resource:notification_integration_in_gcp_pubsub
+        - resource:notification_integration_in_multi_queue
+        - resource:notification_integration_out_azure_grid
+        - resource:notification_integration_out_gcp_pubsub
+        - resource:notification_integration_outbound_aws_sns
+        - resource:notification_integration_webhook
         - resource:oauth_integration
         - resource:oauth_integration_for_custom_clients
         - resource:oauth_integration_for_partner_application
@@ -251,6 +259,7 @@ body:
         - data_source:network_policies
         - data_source:network_rules
         - data_source:notebooks
+        - data_source:notification_integrations
         - data_source:openflow_connector_definitions
         - data_source:openflow_connectors
         - data_source:openflow_deployments

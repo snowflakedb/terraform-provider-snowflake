@@ -9,6 +9,8 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -20,12 +22,12 @@ import (
 func NotificationIntegrationOutboundAzureEventGrid() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      notificationIntegrationOutboundAzureEventGridSchema,
-		Description: "Resource used to manage notification integrations. For more information, check [notification integration outbound azure event grid documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-outbound-azure-event-grid).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage outbound Azure Event Grid notification integrations. For more information, check [outbound Azure Event Grid notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-outbound-azure). In production, Snowflake creates it only on an account hosted on Azure, and rejects it on an account hosted on another cloud. `azure_consent_url` and `azure_multi_tenant_app_name` in `describe_output` are the values for granting access to the topic. DESCRIBE does not return the tenant, so `azure_tenant_id` is read from the consent URL. The direction and the provider cannot be changed, so an integration replaced outside of Terraform with one of another direction or provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 
-		CreateContext: TrackingCreateWrapper(resources.NotificationIntegrationOutboundAzureEventGrid, CreateNotificationIntegrationOutboundAzureEventGrid),
-		ReadContext:   TrackingReadWrapper(resources.NotificationIntegrationOutboundAzureEventGrid, ReadNotificationIntegrationOutboundAzureEventGridFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.NotificationIntegrationOutboundAzureEventGrid, UpdateNotificationIntegrationOutboundAzureEventGrid),
-		DeleteContext: TrackingDeleteWrapper(resources.NotificationIntegrationOutboundAzureEventGrid, DeleteNotificationIntegrationOutboundAzureEventGrid),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.NotificationIntegrationOutboundAzureEventGridResource), TrackingCreateWrapper(resources.NotificationIntegrationOutboundAzureEventGrid, CreateNotificationIntegrationOutboundAzureEventGrid)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.NotificationIntegrationOutboundAzureEventGridResource), TrackingReadWrapper(resources.NotificationIntegrationOutboundAzureEventGrid, ReadNotificationIntegrationOutboundAzureEventGridFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.NotificationIntegrationOutboundAzureEventGridResource), TrackingUpdateWrapper(resources.NotificationIntegrationOutboundAzureEventGrid, UpdateNotificationIntegrationOutboundAzureEventGrid)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.NotificationIntegrationOutboundAzureEventGridResource), TrackingDeleteWrapper(resources.NotificationIntegrationOutboundAzureEventGrid, DeleteNotificationIntegrationOutboundAzureEventGrid)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.NotificationIntegrationOutboundAzureEventGrid, ImportNotificationIntegrationOutboundAzureEventGrid)},
 
 		CustomizeDiff: notificationIntegrationOutboundAzureEventGridCustomizeDiff,
