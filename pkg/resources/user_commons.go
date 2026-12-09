@@ -4,7 +4,6 @@ import (
 	"slices"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
@@ -12,14 +11,10 @@ import (
 // which is applicable to service_user and legacy_service_user resources.
 var defaultWorkloadIdentitySchema = map[string]*schema.Schema{
 	"default_workload_identity": {
-		Type:     schema.TypeList,
-		Optional: true,
-		MaxItems: 1,
-		Description: joinWithSpace(
-			"Configures the default workload identity for the user. This is used for workload identity federation to allow third-party services to authenticate as this user. Only applicable for service users and legacy service users.",
-			experimentalFeatureEnabledByDefaultDescription(experimentalfeatures.UserEnableDefaultWorkloadIdentity),
-			"If this experiment is opted out, attempting to set this field will result in an error. The provider will not get WIF information from Snowflake.",
-		),
+		Type:        schema.TypeList,
+		Optional:    true,
+		MaxItems:    1,
+		Description: "Configures the default workload identity for the user. This is used for workload identity federation to allow third-party services to authenticate as this user. Only applicable for service users and legacy service users.",
 		Elem: &schema.Resource{
 			Schema: map[string]*schema.Schema{
 				"aws": {

@@ -44,24 +44,23 @@ func Test_Experiments_IsEnabled(t *testing.T) {
 	})
 
 	t.Run("default-on experiment is enabled without being listed", func(t *testing.T) {
-		require.True(t, New(nil, nil).IsEnabled(UserEnableDefaultWorkloadIdentity))
 		require.True(t, New(nil, nil).IsEnabled(ObjectParameterParseOnSet))
 		require.True(t, New(nil, nil).IsEnabled(AccountParameterCatalogWritePath))
 	})
 
 	t.Run("default-on experiment can be disabled", func(t *testing.T) {
-		require.False(t, New(nil, []string{string(UserEnableDefaultWorkloadIdentity)}).IsEnabled(UserEnableDefaultWorkloadIdentity))
+		require.False(t, New(nil, []string{string(ObjectParameterParseOnSet)}).IsEnabled(ObjectParameterParseOnSet))
 	})
 
 	t.Run("disabled wins over enabled for default-on experiment", func(t *testing.T) {
-		name := string(UserEnableDefaultWorkloadIdentity)
-		require.False(t, New([]string{name}, []string{name}).IsEnabled(UserEnableDefaultWorkloadIdentity))
+		name := string(ObjectParameterParseOnSet)
+		require.False(t, New([]string{name}, []string{name}).IsEnabled(ObjectParameterParseOnSet))
 	})
 }
 
 func Test_Experiments_UserLists(t *testing.T) {
 	enabled := []string{string(HierarchyRenames)}
-	disabled := []string{string(UserEnableDefaultWorkloadIdentity), string(ObjectParameterParseOnSet), string(AccountParameterCatalogWritePath)}
+	disabled := []string{string(ObjectParameterParseOnSet), string(AccountParameterCatalogWritePath)}
 	experiments := New(enabled, disabled)
 
 	gotEnabled := experiments.UserEnabled()
@@ -78,7 +77,7 @@ func Test_Experiments_UserLists(t *testing.T) {
 	require.Equal(t, enabled, gotEffective)
 	gotEffective[0] = "mutated"
 	require.Equal(t, enabled, experiments.EffectiveEnabled())
-	require.NotContains(t, experiments.EffectiveEnabled(), string(UserEnableDefaultWorkloadIdentity))
+	require.NotContains(t, experiments.EffectiveEnabled(), string(ObjectParameterParseOnSet))
 }
 
 func Test_ConstructorsAssignState(t *testing.T) {
@@ -129,10 +128,9 @@ func Test_EnabledByDefaultExperimentsHaveRemoveInVersions(t *testing.T) {
 
 func Test_ComputeEffectiveExperimentsEnabled_Public(t *testing.T) {
 	optIn := string(HierarchyRenames)
-	userWif := string(UserEnableDefaultWorkloadIdentity)
 	objectParameterParseOnSet := string(ObjectParameterParseOnSet)
 	accountParameterCatalogWritePath := string(AccountParameterCatalogWritePath)
-	allDefaultOn := []string{userWif, objectParameterParseOnSet, accountParameterCatalogWritePath}
+	allDefaultOn := []string{objectParameterParseOnSet, accountParameterCatalogWritePath}
 
 	t.Run("empty lists enable default-on experiments only", func(t *testing.T) {
 		got := ComputeEffectiveExperimentsEnabled(nil, nil)
@@ -141,7 +139,7 @@ func Test_ComputeEffectiveExperimentsEnabled_Public(t *testing.T) {
 
 	t.Run("opt-in experiment is included when listed in enabled", func(t *testing.T) {
 		got := ComputeEffectiveExperimentsEnabled([]string{optIn}, nil)
-		require.Equal(t, []string{userWif, optIn, objectParameterParseOnSet, accountParameterCatalogWritePath}, got)
+		require.Equal(t, []string{optIn, objectParameterParseOnSet, accountParameterCatalogWritePath}, got)
 	})
 
 	t.Run("default-on experiment is excluded when listed in disabled", func(t *testing.T) {
@@ -155,7 +153,7 @@ func Test_ComputeEffectiveExperimentsEnabled_Public(t *testing.T) {
 	})
 
 	t.Run("matching is case-insensitive", func(t *testing.T) {
-		got := ComputeEffectiveExperimentsEnabled([]string{strings.ToLower(optIn)}, []string{strings.ToLower(userWif)})
-		require.Equal(t, []string{optIn, objectParameterParseOnSet, accountParameterCatalogWritePath}, got)
+		got := ComputeEffectiveExperimentsEnabled([]string{strings.ToLower(optIn)}, []string{strings.ToLower(objectParameterParseOnSet)})
+		require.Equal(t, []string{optIn, accountParameterCatalogWritePath}, got)
 	})
 }

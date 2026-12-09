@@ -39,7 +39,7 @@ func Test_providerInitFields(t *testing.T) {
 	providerCtx := &internalprovider.Context{
 		Experiments: experimentalfeatures.New(
 			[]string{string(experimentalfeatures.HierarchyRenames)},
-			[]string{string(experimentalfeatures.UserEnableDefaultWorkloadIdentity)},
+			[]string{string(experimentalfeatures.AccountParameterCatalogWritePath)},
 		),
 		EnabledFeatures: []string{
 			string(previewfeatures.AlertResource),
@@ -47,8 +47,8 @@ func Test_providerInitFields(t *testing.T) {
 	}
 	got := providerInitFields(providerCtx)
 	require.Equal(t, string(experimentalfeatures.HierarchyRenames), got["experimental_features_enabled"])
-	require.Equal(t, string(experimentalfeatures.UserEnableDefaultWorkloadIdentity), got["experimental_features_disabled"])
-	require.Equal(t, "ACCOUNT_PARAMETER_CATALOG_WRITE_PATH,HIERARCHY_RENAMES,OBJECT_PARAMETER_PARSE_ON_SET", got["experimental_features_effective_enabled"])
+	require.Equal(t, string(experimentalfeatures.AccountParameterCatalogWritePath), got["experimental_features_disabled"])
+	require.Equal(t, "HIERARCHY_RENAMES,OBJECT_PARAMETER_PARSE_ON_SET", got["experimental_features_effective_enabled"])
 	require.Equal(t, string(previewfeatures.AlertResource), got["preview_features_enabled"])
 	require.Equal(t, runtime.GOOS, got["os"])
 	require.Equal(t, runtime.GOARCH, got["arch"])

@@ -170,6 +170,16 @@ No configuration changes are required.
 
 Reference: [#5362](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5362).
 
+### *(improvement)* Promoted experiment: `USER_ENABLE_DEFAULT_WORKLOAD_IDENTITY`
+
+`USER_ENABLE_DEFAULT_WORKLOAD_IDENTITY` is promoted, so its behavior is now always on:
+
+- The `default_workload_identity` block on [`snowflake_service_user`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/service_user) and [`snowflake_legacy_service_user`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/legacy_service_user) is always managed and read from Snowflake. When the block is omitted, a workload identity configured outside Terraform is unset on the next apply.
+
+Listing `USER_ENABLE_DEFAULT_WORKLOAD_IDENTITY` in `experimental_features_enabled` or `experimental_features_disabled` now only produces a warning. If you had opted out with `experimental_features_disabled`, the opt-out no longer has any effect, and you get the behavior above. To keep an external workload identity, add the matching `default_workload_identity` block to your configuration. The name stays accepted until the next major version.
+
+You can remove the name from both provider lists. No other configuration changes are required.
+
 ### *(improvement)* `snowflake_iceberg_table_from_files` reads `metadata_file_path`
 
 Previously, [`snowflake_iceberg_table_from_files`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/iceberg_table_from_files) did not read `metadata_file_path` from Snowflake, so external changes to it were not detected, and the field had to be ignored after an import.

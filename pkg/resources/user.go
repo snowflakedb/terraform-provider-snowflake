@@ -353,9 +353,6 @@ func GetCreateUserFunc(userType sdk.UserType) func(ctx context.Context, d *schem
 	return func(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 		providerCtx := meta.(*provider.Context)
 		client := providerCtx.Client
-		if _, ok := d.GetOk("default_workload_identity"); ok && !providerCtx.Experiments.IsEnabled(experimentalfeatures.UserEnableDefaultWorkloadIdentity) {
-			return diag.Errorf("to use `default_workload_identity`, you need the %q experiment to be enabled. Remove it from the `experimental_features_disabled` list in the provider configuration", experimentalfeatures.UserEnableDefaultWorkloadIdentity)
-		}
 
 		objectProperties := &sdk.UserObjectPropertiesRequest{}
 		name := d.Get("name").(string)
@@ -597,9 +594,7 @@ func GetReadUserFunc(userType sdk.UserType, withExternalChangesMarking bool) sch
 						rd.Set("last_name", ud.LastName),
 					)
 				}
-				providerCtx := meta.(*provider.Context)
-				if providerCtx.Experiments.IsEnabled(experimentalfeatures.UserEnableDefaultWorkloadIdentity) &&
-					(userType == sdk.UserTypeService || userType == sdk.UserTypeLegacyService) {
+				if userType == sdk.UserTypeService || userType == sdk.UserTypeLegacyService {
 					wifMethods, err := client.Users.ShowUserWorkloadIdentityAuthenticationMethodOptions(ctx, sdk.NewShowUserWorkloadIdentityAuthenticationMethodOptionsUserRequest(id))
 					if err != nil {
 						return err
@@ -638,9 +633,6 @@ func GetUpdateUserFunc(userType sdk.UserType) func(ctx context.Context, d *schem
 	return func(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 		providerCtx := meta.(*provider.Context)
 		client := providerCtx.Client
-		if ok := d.HasChange("default_workload_identity"); ok && !providerCtx.Experiments.IsEnabled(experimentalfeatures.UserEnableDefaultWorkloadIdentity) {
-			return diag.Errorf("to use `default_workload_identity`, you need the %q experiment to be enabled. Remove it from the `experimental_features_disabled` list in the provider configuration", experimentalfeatures.UserEnableDefaultWorkloadIdentity)
-		}
 		id, err := sdk.ParseAccountObjectIdentifier(d.Id())
 		if err != nil {
 			return diag.FromErr(err)

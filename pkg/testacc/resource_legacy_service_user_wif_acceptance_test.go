@@ -14,7 +14,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testvars"
@@ -693,13 +692,6 @@ func TestAcc_LegacyServiceUser_WIF_Validations(t *testing.T) {
 		WithDefaultWorkloadIdentityMultipleProviders()
 	userModelWithEmptyBlock := model.LegacyServiceUser("w", id.Name()).
 		WithDefaultWorkloadIdentityEmpty()
-	userModelWithoutEnabledFlag := model.LegacyServiceUser("w", id.Name()).
-		WithDefaultWorkloadIdentityAzure(
-			testvars.MicrosoftIssuer,
-			"subject",
-		)
-	providerModelWithExperimentDisabled := providermodel.SnowflakeProvider().
-		WithAllEnabledByDefaultExperimentsDisabled()
 
 	resource.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -742,12 +734,6 @@ func TestAcc_LegacyServiceUser_WIF_Validations(t *testing.T) {
 				PlanOnly:                 true,
 				ExpectError:              regexp.MustCompile("one of\n`default_workload_identity.0.aws,default_workload_identity.0.azure,default_workload_identity.0.gcp,default_workload_identity.0.oidc`\nmust be specified"),
 			},
-			{
-				ProtoV6ProviderFactories: enabledByDefaultExperimentsDisabledProviderFactory,
-				Config:                   config.FromModels(t, providerModelWithExperimentDisabled, userModelWithoutEnabledFlag),
-				// PlanOnly is not set because the validation happens during resource operations.
-				ExpectError: regexp.MustCompile("to use `default_workload_identity`, you need the .*USER_ENABLE_DEFAULT_WORKLOAD_IDENTITY.* experiment to be enabled. Remove it from the `experimental_features_disabled` list"),
-			},
 		},
 	})
 }
@@ -762,8 +748,6 @@ func TestAcc_LegacyServiceUser_WIF_MigrateFrom_v2_12_0(t *testing.T) {
 			testvars.OidcIssuer,
 			subject,
 		)
-	providerModelWithExperimentDisabled := providermodel.SnowflakeProvider().
-		WithAllEnabledByDefaultExperimentsDisabled()
 
 	resource.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -783,36 +767,11 @@ func TestAcc_LegacyServiceUser_WIF_MigrateFrom_v2_12_0(t *testing.T) {
 						HasHasWorkloadIdentity(false),
 				),
 			},
-			// Externally add WIF, current provider with the experiment opted out. Expect an empty plan.
+			// Externally add WIF and config includes it. Expect an empty plan.
 			{
 				PreConfig: func() {
 					testClient().User.SetOidcWorkloadIdentity(t, id, testvars.OidcIssuer, subject)
 				},
-				ProtoV6ProviderFactories: enabledByDefaultExperimentsDisabledProviderFactory,
-				Config:                   config.FromModels(t, providerModelWithExperimentDisabled, userModelWithoutWIF),
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectEmptyPlan(),
-					},
-				},
-				Check: assertThat(
-					t,
-					resourceassert.LegacyServiceUserResource(t, userModelWithoutWIF.ResourceReference()).
-						HasNameString(id.Name()),
-					resourceshowoutputassert.UserShowOutput(t, userModelWithoutWIF.ResourceReference()).
-						HasHasWorkloadIdentity(true),
-					objectassert.UserDefaultWorkloadIdentityAuthenticationMethods(t, id).
-						HasName("DEFAULT").
-						HasType(sdk.WIFTypeOidc).
-						HasOidcAdditionalInfo(sdk.UserWorkloadIdentityAuthenticationMethodsOidcAdditionalInfo{
-							Issuer:       testvars.OidcIssuer,
-							Subject:      subject,
-							AudienceList: []string{},
-						}),
-				),
-			},
-			// Experiment enabled by default and config includes WIF. Expect an empty plan.
-			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				Config:                   config.FromModels(t, userModelWithOIDC),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -821,7 +780,7 @@ func TestAcc_LegacyServiceUser_WIF_MigrateFrom_v2_12_0(t *testing.T) {
 					},
 				},
 			},
-			// Experiment enabled by default and config omits WIF. Expect a non-empty plan.
+			// Config omits WIF. Expect a non-empty plan.
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				Config:                   config.FromModels(t, userModelWithoutWIF),
@@ -830,65 +789,6 @@ func TestAcc_LegacyServiceUser_WIF_MigrateFrom_v2_12_0(t *testing.T) {
 						plancheck.ExpectNonEmptyPlan(),
 					},
 				},
-			},
-		},
-	})
-}
-
-func TestAcc_LegacyServiceUser_WIF_OptOut(t *testing.T) {
-	id := testClient().Ids.RandomAccountObjectIdentifier()
-	subject := fmt.Sprintf("system:serviceaccount:namespace:%s", random.AlphaN(10))
-
-	userModelWithoutWIF := model.LegacyServiceUser("w", id.Name())
-	providerModelWithExperimentDisabled := providermodel.SnowflakeProvider().
-		WithAllEnabledByDefaultExperimentsDisabled()
-
-	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: enabledByDefaultExperimentsDisabledProviderFactory,
-		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
-			tfversion.RequireAbove(tfversion.Version1_5_0),
-		},
-		CheckDestroy: CheckDestroy(t, resources.LegacyServiceUser),
-		Steps: []resource.TestStep{
-			// Opt out. The provider does not manage workload identity.
-			{
-				Config: config.FromModels(t, providerModelWithExperimentDisabled, userModelWithoutWIF),
-				Check: assertThat(
-					t,
-					resourceassert.LegacyServiceUserResource(t, userModelWithoutWIF.ResourceReference()).
-						HasNameString(id.Name()).
-						HasDefaultWorkloadIdentityEmpty(),
-					resourceshowoutputassert.UserShowOutput(t, userModelWithoutWIF.ResourceReference()).
-						HasHasWorkloadIdentity(false),
-				),
-			},
-			// A workload identity set outside Terraform stays in place and does not plan a change.
-			{
-				PreConfig: func() {
-					testClient().User.SetOidcWorkloadIdentity(t, id, testvars.OidcIssuer, subject)
-				},
-				Config: config.FromModels(t, providerModelWithExperimentDisabled, userModelWithoutWIF),
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectEmptyPlan(),
-					},
-				},
-				Check: assertThat(
-					t,
-					resourceassert.LegacyServiceUserResource(t, userModelWithoutWIF.ResourceReference()).
-						HasNameString(id.Name()).
-						HasDefaultWorkloadIdentityEmpty(),
-					resourceshowoutputassert.UserShowOutput(t, userModelWithoutWIF.ResourceReference()).
-						HasHasWorkloadIdentity(true),
-					objectassert.UserDefaultWorkloadIdentityAuthenticationMethods(t, id).
-						HasName("DEFAULT").
-						HasType(sdk.WIFTypeOidc).
-						HasOidcAdditionalInfo(sdk.UserWorkloadIdentityAuthenticationMethodsOidcAdditionalInfo{
-							Issuer:       testvars.OidcIssuer,
-							Subject:      subject,
-							AudienceList: []string{},
-						}),
-				),
 			},
 		},
 	})

@@ -133,17 +133,6 @@ The following experiments are enabled by default. They are the provider's curren
 
 To share feedback please reach out to us through your Snowflake account manager.
 
-#### USER_ENABLE_DEFAULT_WORKLOAD_IDENTITY
-The `default_workload_identity` field on the `snowflake_legacy_service_user` and `snowflake_service_user` resources manages workload identity federation (WIF).
-
-When the field is omitted, a workload identity configured outside Terraform is unset on the next apply.
-
-Read more in our [migration guide](https://github.com/snowflakedb/terraform-provider-snowflake/blob/main/MIGRATION_GUIDE.md#new-feature-user_enable_default_workload_identity-enabled-by-default).
-
-This experiment is enabled by default. Opt out by listing it in `experimental_features_disabled`.
-
-It will be promoted in v2.24.0 or v2.25.0.
-
 #### OBJECT_PARAMETER_PARSE_ON_SET
 Changes how `snowflake_object_parameter` handles the `value` field for covered parameters.
 
@@ -182,6 +171,7 @@ They will be removed from the allowed-value lists in the next major release of t
 - `WAREHOUSE_SHOW_IMPROVED_PERFORMANCE`
 - `GRANTS_STRICT_PRIVILEGE_MANAGEMENT`
 - `PARAMETERS_IGNORE_VALUE_CHANGES_IF_NOT_ON_OBJECT_LEVEL`
+- `USER_ENABLE_DEFAULT_WORKLOAD_IDENTITY`
 - `GRANTS_IMPORT_VALIDATION`
 - `GRANTS_SAFE_DESTROY`
 - `TAG_ASSOCIATION_SAFE_DESTROY`
