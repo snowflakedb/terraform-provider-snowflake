@@ -405,6 +405,22 @@ func TestInt_NotificationIntegrations(t *testing.T) {
 			HasComment(""))
 	})
 
+	t.Run("describe notification integration: inbound azure storage queue consent url has the tenant", func(t *testing.T) {
+		c := defaultCloud(t)
+		id := basicInboundAzureStorageQueue(t)
+
+		details, err := c.client.NotificationIntegrations.DescribeInboundAzureStorageQueueDetails(ctx, id)
+		require.NoError(t, err)
+		require.Contains(t, details.AzureConsentUrl, "/"+azureTenantId+"/")
+
+		require.NoError(t, c.client.NotificationIntegrations.AlterInboundAzureStorageQueue(ctx, sdk.NewAlterInboundAzureStorageQueueNotificationIntegrationRequest(id).
+			WithSet(*sdk.NewNotificationIntegrationInboundAzureStorageQueueSetRequest().WithAzureTenantId(azureOtherTenantId))))
+
+		details, err = c.client.NotificationIntegrations.DescribeInboundAzureStorageQueueDetails(ctx, id)
+		require.NoError(t, err)
+		require.Contains(t, details.AzureConsentUrl, "/"+azureOtherTenantId+"/")
+	})
+
 	// ---- inbound GCP Pub/Sub ----
 
 	t.Run("create notification integration: inbound gcp pubsub basic", func(t *testing.T) {

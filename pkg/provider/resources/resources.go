@@ -101,6 +101,7 @@ const (
 	Notebook                                               resource = "snowflake_notebook"
 	NotificationIntegration                                resource = "snowflake_notification_integration"
 	NotificationIntegrationEmail                           resource = "snowflake_notification_integration_email"
+	NotificationIntegrationInboundAzureStorageQueue        resource = "snowflake_notification_integration_inbound_azure_storage_queue"
 	NotificationIntegrationInboundGcpPubsub                resource = "snowflake_notification_integration_inbound_gcp_pubsub"
 	NotificationIntegrationOutboundAwsSns                  resource = "snowflake_notification_integration_outbound_aws_sns"
 	NotificationIntegrationWebhook                         resource = "snowflake_notification_integration_webhook"

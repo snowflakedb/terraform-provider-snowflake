@@ -715,6 +715,39 @@ func TestParseNotificationIntegrationDescribed(t *testing.T) {
 		require.Error(t, err)
 	})
 
+	t.Run("inbound azure storage queue without the provider property and with an empty comment", func(t *testing.T) {
+		details, err := ParseNotificationIntegrationInboundAzureStorageQueueDescribed(notificationIntegrationProperties(
+			[2]string{"ENABLED", "true"},
+			[2]string{"DIRECTION", "INBOUND"},
+			[2]string{"COMMENT", ""},
+			[2]string{"AZURE_STORAGE_QUEUE_PRIMARY_URI", "https://account.queue.core.windows.net/queue"},
+			[2]string{"USE_PRIVATELINK_ENDPOINT", "false"},
+			[2]string{"AZURE_CONSENT_URL", "https://login.microsoftonline.com/tenant/oauth2/authorize"},
+			[2]string{"AZURE_MULTI_TENANT_APP_NAME", "app_name"},
+		))
+		require.NoError(t, err)
+		require.Equal(t, NotificationIntegrationNotificationProviderAzureStorageQueue, details.NotificationProvider)
+		require.Equal(t, NotificationIntegrationDirectionInbound, details.Direction)
+		require.Empty(t, details.Comment)
+		require.False(t, details.UsePrivatelinkEndpoint)
+		require.Equal(t, "https://account.queue.core.windows.net/queue", details.AzureStorageQueuePrimaryUri)
+		require.Equal(t, "app_name", details.AzureMultiTenantAppName)
+
+		_, err = ParseNotificationIntegrationInboundAzureStorageQueueDescribed(notificationIntegrationProperties([2]string{"USE_PRIVATELINK_ENDPOINT", "not_a_bool"}))
+		require.Error(t, err)
+	})
+
+	t.Run("azure tenant from the consent url", func(t *testing.T) {
+		tenantId, err := ParseNotificationIntegrationAzureTenantIdFromConsentUrl("https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/oauth2/authorize?client_id=22222222-2222-2222-2222-222222222222&response_type=code")
+		require.NoError(t, err)
+		require.Equal(t, "00000000-0000-0000-0000-000000000000", tenantId)
+
+		for _, consentUrl := range []string{"", "not a url", "https://login.microsoftonline.com/", "https://login.microsoftonline.com/oauth2/authorize", "https://login.microsoftonline.com/tenant/other/authorize", "https://login.microsoftonline.com/tenant/oauth2/authorize/more", "%"} {
+			_, err = ParseNotificationIntegrationAzureTenantIdFromConsentUrl(consentUrl)
+			require.Error(t, err, consentUrl)
+		}
+	})
+
 	t.Run("inbound gcp pubsub without the provider property", func(t *testing.T) {
 		details, err := ParseNotificationIntegrationInboundGcpPubsubDescribed(notificationIntegrationProperties(
 			[2]string{"ENABLED", "true"},

@@ -2,6 +2,8 @@ package sdk
 
 import (
 	"errors"
+	"fmt"
+	"net/url"
 	"strconv"
 	"strings"
 )
@@ -157,6 +159,19 @@ func ParseNotificationIntegrationWebhookHeadersDescribed(value string) ([]Notifi
 
 func ParseNotificationIntegrationUsePrivatelinkEndpointDescribed(value string) (bool, error) {
 	return strconv.ParseBool(value)
+}
+
+// DESCRIBE does not return the Azure tenant, but the consent URL has it as the first segment of its path: https://login.microsoftonline.com/<tenant>/oauth2/authorize?...
+func ParseNotificationIntegrationAzureTenantIdFromConsentUrl(consentUrl string) (string, error) {
+	parsed, err := url.Parse(consentUrl)
+	if err != nil {
+		return "", fmt.Errorf("invalid azure consent url: %w", err)
+	}
+	segments := strings.Split(strings.Trim(parsed.Path, "/"), "/")
+	if len(segments) != 3 || segments[0] == "" || segments[1] != "oauth2" || segments[2] != "authorize" {
+		return "", fmt.Errorf("unexpected format of the azure consent url, cannot read the tenant: %s", consentUrl)
+	}
+	return segments[0], nil
 }
 
 func ParseNotificationIntegrationQueuesDescribed(value string) ([]NotificationIntegrationQueueDetails, error) {

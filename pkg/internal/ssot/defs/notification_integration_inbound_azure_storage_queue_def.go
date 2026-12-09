@@ -23,10 +23,11 @@ var NotificationIntegrationInboundAzureStorageQueueAttrs = struct {
 		Description: "Specifies the ID of the Azure Active Directory tenant that Snowflake uses to generate the consent URL for the Event Grid subscription.",
 	},
 	UsePrivatelinkEndpoint: ssot.Attribute{
-		Name:        "use_privatelink_endpoint",
-		Type:        ssot.AttrBool,
-		ForceNew:    true,
-		Description: "Specifies whether to use private connectivity to the queue.",
+		Name:          "use_privatelink_endpoint",
+		Type:          ssot.AttrBool,
+		ForceNew:      true,
+		ServerDefault: true,
+		Description:   "Specifies whether to use private connectivity to the queue.",
 	},
 }
 
@@ -34,15 +35,51 @@ var NotificationIntegrationInboundAzureStorageQueueAttrs = struct {
 //   - ALTER SET AZURE_TENANT_ID is accepted and not documented. SET AZURE_STORAGE_QUEUE_PRIMARY_URI and USE_PRIVATELINK_ENDPOINT are rejected (001420).
 //   - USE_PRIVATELINK_ENDPOINT = TRUE fails on the default account (0A000) and on the Azure account (000005, privatelink not provisioned).
 //   - ALTER UNSET ENABLED and UNSET COMMENT succeed and do not change the value.
+//   - CREATE rejects DIRECTION (001420), so the direction is not sent. The inbound direction is implied by the provider.
 var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
-	Name:       "NotificationIntegrationInboundAzureStorageQueue",
-	NamePlural: "NotificationIntegrations",
-	Variant:    &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true},
-	IdType:     "AccountObjectIdentifier",
+	Name:             "NotificationIntegrationInboundAzureStorageQueue",
+	NamePlural:       "NotificationIntegrations",
+	Variant:          &ssot.ObjectVariant{Of: &NotificationIntegration, SchemaShowFromBase: true, ObjectAssertShowRowFromBase: true, ShowOutputShowRowFromBase: true},
+	IdType:           "AccountObjectIdentifier",
+	DescribeFailRead: true,
+	// DESCRIBE does not return the tenant, so it is read from the consent URL. An imported integration has no azure_tenant_id in the state when the URL cannot be read, which the extension suppresses.
+	AttributesModification: true,
+	// The integration is recreated when it is replaced outside of Terraform with one of another provider. Listed in the extension.
+	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
+		"notificationIntegrationInboundAzureStorageQueueRecreateWhenProviderChanged",
+	},
+	// The CREATE request of a variant is named after the variant first, as in CreateInboundAzureStorageQueueNotificationIntegrationRequest.
+	SdkCreateRequestObjectName: "InboundAzureStorageQueueNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(),
+		ssot.WithModel(),
+		ssot.WithResourceAssert(),
+		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
 		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
 		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeInboundAzureStorageQueue"))),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
+	},
+	// TODO [next PRs]: derive AlterUnsetInSdk and HandleExternalChanges as omitted when the ALTER spec has no UNSET clause and nothing needs external changes, so the variants do not list them. HandleExternalChangesInDescribe is omitted by default.
+	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithParseIdFromConfig(ssot.Generated()),
+		ssot.WithParseId(ssot.Generated()),
+		ssot.WithNewCreateRequest(ssot.Generated()),
+		ssot.WithApplyCreateOptionals(ssot.Generated()),
+		ssot.WithCreateInSdk(ssot.Generated()),
+		ssot.WithShowByIdInSdk(ssot.ExtCall()),
+		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
+		ssot.WithDescribeInSdk(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
+		ssot.WithSetConfigFields(ssot.ExtCall()),
+		ssot.WithSetDescribeOutput(ssot.Generated()),
+		ssot.WithSetStateToValuesFromConfig(ssot.Omitted()),
+		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
+		ssot.WithApplySetUnset(ssot.Generated()),
+		ssot.WithAlterSetInSdk(ssot.Generated()),
+		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
+		ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),
+		ssot.WithHandleExternalChanges(ssot.Omitted()),
+		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,

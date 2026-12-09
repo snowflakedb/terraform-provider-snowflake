@@ -247,6 +247,23 @@ func (c *NotificationIntegrationClient) AlterInboundGcpPubsub(t *testing.T, requ
 	require.NoError(t, c.client().AlterInboundGcpPubsub(ctx, request))
 }
 
+func (c *NotificationIntegrationClient) CreateMinimalInboundAzureStorageQueue(t *testing.T, primaryUri string, tenantId string) (*sdk.NotificationIntegration, func()) {
+	t.Helper()
+	ctx := context.Background()
+
+	id := c.ids.RandomAccountObjectIdentifier()
+	request := sdk.NewCreateInboundAzureStorageQueueNotificationIntegrationRequest(id, true, primaryUri, tenantId)
+
+	return c.createAndShow(t, id, c.client().CreateInboundAzureStorageQueue(ctx, request))
+}
+
+func (c *NotificationIntegrationClient) AlterInboundAzureStorageQueue(t *testing.T, request *sdk.AlterInboundAzureStorageQueueNotificationIntegrationRequest) {
+	t.Helper()
+	ctx := context.Background()
+
+	require.NoError(t, c.client().AlterInboundAzureStorageQueue(ctx, request))
+}
+
 // ReplaceWithOutboundAwsSns replaces the integration with an outbound AWS SNS one of the same name.
 func (c *NotificationIntegrationClient) ReplaceWithOutboundAwsSns(t *testing.T, id sdk.AccountObjectIdentifier) {
 	t.Helper()
