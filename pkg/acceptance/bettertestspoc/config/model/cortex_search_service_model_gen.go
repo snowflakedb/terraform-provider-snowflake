@@ -23,6 +23,7 @@ type CortexSearchServiceModel struct {
 	On                 tfconfig.Variable `json:"on,omitempty"`
 	PrimaryKey         tfconfig.Variable `json:"primary_key,omitempty"`
 	Query              tfconfig.Variable `json:"query,omitempty"`
+	RequestLogging     tfconfig.Variable `json:"request_logging,omitempty"`
 	TargetLag          tfconfig.Variable `json:"target_lag,omitempty"`
 	Warehouse          tfconfig.Variable `json:"warehouse,omitempty"`
 
@@ -166,6 +167,11 @@ func (c *CortexSearchServiceModel) WithQuery(query string) *CortexSearchServiceM
 	return c
 }
 
+func (c *CortexSearchServiceModel) WithRequestLogging(requestLogging string) *CortexSearchServiceModel {
+	c.RequestLogging = tfconfig.StringVariable(requestLogging)
+	return c
+}
+
 func (c *CortexSearchServiceModel) WithTargetLag(targetLag string) *CortexSearchServiceModel {
 	c.TargetLag = tfconfig.StringVariable(targetLag)
 	return c
@@ -237,6 +243,11 @@ func (c *CortexSearchServiceModel) WithPrimaryKeyValue(value tfconfig.Variable) 
 
 func (c *CortexSearchServiceModel) WithQueryValue(value tfconfig.Variable) *CortexSearchServiceModel {
 	c.Query = value
+	return c
+}
+
+func (c *CortexSearchServiceModel) WithRequestLoggingValue(value tfconfig.Variable) *CortexSearchServiceModel {
+	c.RequestLogging = value
 	return c
 }
 

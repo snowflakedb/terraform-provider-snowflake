@@ -26,6 +26,16 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
+## v2.25.x ➞ v2.26.0
+
+### *(new feature)* New `request_logging` field in `snowflake_cortex_search_service` resource
+
+We added the `request_logging` field to the [`snowflake_cortex_search_service`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/cortex_search_service) resource. It specifies whether the Cortex search service records information about search requests. It accepts `"true"` or `"false"` and is updated in place.
+
+Snowflake has no `UNSET` for `REQUEST_LOGGING`, so removing the field from the configuration sets it back to the Snowflake default (`FALSE`). External changes to this field are not detected, because Snowflake does not return it on `SHOW` or `DESCRIBE`.
+
+No configuration changes are required. The first plan after the upgrade shows an in-place update that fills `request_logging` in state with the `"default"` value. Applying it does not change the service in Snowflake, so request logging enabled outside the resource (for example with `snowflake_execute`) stays enabled. The same applies to the first plan after an import. To manage the value with the resource, set `request_logging` in the configuration.
+
 ## v2.24.x ➞ v2.25.0
 
 ### *(breaking change)* `primary_key` replaced by `primary_key_constraint`

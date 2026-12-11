@@ -92,6 +92,11 @@ func (c *CortexSearchServiceResourceAssert) HasQuery(expected string) *CortexSea
 	return c
 }
 
+func (c *CortexSearchServiceResourceAssert) HasRequestLogging(expected string) *CortexSearchServiceResourceAssert {
+	c.StringValueSet("request_logging", expected)
+	return c
+}
+
 func (c *CortexSearchServiceResourceAssert) HasTargetLag(expected string) *CortexSearchServiceResourceAssert {
 	c.StringValueSet("target_lag", expected)
 	return c
@@ -153,6 +158,11 @@ func (c *CortexSearchServiceResourceAssert) HasOnString(expected string) *Cortex
 
 func (c *CortexSearchServiceResourceAssert) HasQueryString(expected string) *CortexSearchServiceResourceAssert {
 	c.ValueSet("query", expected)
+	return c
+}
+
+func (c *CortexSearchServiceResourceAssert) HasRequestLoggingString(expected string) *CortexSearchServiceResourceAssert {
+	c.ValueSet("request_logging", expected)
 	return c
 }
 
@@ -220,6 +230,11 @@ func (c *CortexSearchServiceResourceAssert) HasNoQuery() *CortexSearchServiceRes
 	return c
 }
 
+func (c *CortexSearchServiceResourceAssert) HasNoRequestLogging() *CortexSearchServiceResourceAssert {
+	c.ValueNotSet("request_logging")
+	return c
+}
+
 func (c *CortexSearchServiceResourceAssert) HasNoTargetLag() *CortexSearchServiceResourceAssert {
 	c.ValueNotSet("target_lag")
 	return c
@@ -266,6 +281,11 @@ func (c *CortexSearchServiceResourceAssert) HasFullyQualifiedNameEmpty() *Cortex
 
 func (c *CortexSearchServiceResourceAssert) HasPrimaryKeyEmpty() *CortexSearchServiceResourceAssert {
 	c.ValueSet("primary_key.#", "0")
+	return c
+}
+
+func (c *CortexSearchServiceResourceAssert) HasRequestLoggingEmpty() *CortexSearchServiceResourceAssert {
+	c.ValueSet("request_logging", "")
 	return c
 }
 
@@ -320,6 +340,11 @@ func (c *CortexSearchServiceResourceAssert) HasOnNotEmpty() *CortexSearchService
 
 func (c *CortexSearchServiceResourceAssert) HasQueryNotEmpty() *CortexSearchServiceResourceAssert {
 	c.ValuePresent("query")
+	return c
+}
+
+func (c *CortexSearchServiceResourceAssert) HasRequestLoggingNotEmpty() *CortexSearchServiceResourceAssert {
+	c.ValuePresent("request_logging")
 	return c
 }
 
