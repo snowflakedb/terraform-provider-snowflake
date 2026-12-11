@@ -84,6 +84,16 @@ func (r QuotaScopeSharedResource) NormalizedDomain() (QuotaSharedResourceDomain,
 	return ToQuotaSharedResourceDomain(domain)
 }
 
+// NormalizeQuotaSnowflakeCocoInstance returns a SNOWFLAKE COCO instance by its current name, in upper case. GET_QUOTA_SCOPE returns
+// the instances by their former names (e.g. CORTEX_CODE_CLI for SNOWFLAKE_COCO_CLI), and Snowflake accepts both.
+func NormalizeQuotaSnowflakeCocoInstance(instance string) string {
+	upper := strings.ToUpper(instance)
+	if surface, found := strings.CutPrefix(upper, "CORTEX_CODE_"); found {
+		return "SNOWFLAKE_COCO_" + surface
+	}
+	return upper
+}
+
 type QuotaScopeUserTags struct {
 	Operator QuotaUserTagsOperator `json:"operator"`
 	Tags     []QuotaScopeTag       `json:"tags"`
