@@ -3,33 +3,43 @@
 package sdk
 
 var (
-	_ optionsProvider[CreateQuotaOptions]                        = new(CreateQuotaRequest)
-	_ optionsProvider[AlterQuotaOptions]                         = new(AlterQuotaRequest)
-	_ optionsProvider[DropQuotaOptions]                          = new(DropQuotaRequest)
-	_ optionsProvider[ShowQuotaOptions]                          = new(ShowQuotaRequest)
-	_ optionsProvider[AddSharedResourceQuotaOptions]             = new(AddSharedResourceQuotaRequest)
-	_ optionsProvider[RemoveSharedResourceQuotaOptions]          = new(RemoveSharedResourceQuotaRequest)
-	_ optionsProvider[SetUserTagsQuotaOptions]                   = new(SetUserTagsQuotaRequest)
-	_ optionsProvider[ExcludeUsersQuotaOptions]                  = new(ExcludeUsersQuotaRequest)
-	_ optionsProvider[IncludeUsersQuotaOptions]                  = new(IncludeUsersQuotaRequest)
-	_ optionsProvider[GetQuotaScopeQuotaOptions]                 = new(GetQuotaScopeQuotaRequest)
-	_ optionsProvider[SetPerUserLimitQuotaOptions]               = new(SetPerUserLimitQuotaRequest)
-	_ optionsProvider[UnsetPerUserLimitQuotaOptions]             = new(UnsetPerUserLimitQuotaRequest)
-	_ optionsProvider[SetBlockEnforcementEnabledQuotaOptions]    = new(SetBlockEnforcementEnabledQuotaRequest)
-	_ optionsProvider[GetConfigQuotaOptions]                     = new(GetConfigQuotaRequest)
-	_ optionsProvider[AddNotificationThresholdQuotaOptions]      = new(AddNotificationThresholdQuotaRequest)
-	_ optionsProvider[RemoveNotificationThresholdQuotaOptions]   = new(RemoveNotificationThresholdQuotaRequest)
-	_ optionsProvider[GetNotificationThresholdsQuotaOptions]     = new(GetNotificationThresholdsQuotaRequest)
-	_ optionsProvider[AddNotificationIntegrationQuotaOptions]    = new(AddNotificationIntegrationQuotaRequest)
-	_ optionsProvider[RemoveNotificationIntegrationQuotaOptions] = new(RemoveNotificationIntegrationQuotaRequest)
-	_ optionsProvider[GetNotificationIntegrationsQuotaOptions]   = new(GetNotificationIntegrationsQuotaRequest)
-	_ optionsProvider[SetAdminEmailsQuotaOptions]                = new(SetAdminEmailsQuotaRequest)
-	_ optionsProvider[AddCustomActionQuotaOptions]               = new(AddCustomActionQuotaRequest)
-	_ optionsProvider[RemoveCustomActionsQuotaOptions]           = new(RemoveCustomActionsQuotaRequest)
-	_ optionsProvider[GetCustomActionsQuotaOptions]              = new(GetCustomActionsQuotaRequest)
-	_ optionsProvider[SetCycleStartActionQuotaOptions]           = new(SetCycleStartActionQuotaRequest)
-	_ optionsProvider[RemoveCycleStartActionQuotaOptions]        = new(RemoveCycleStartActionQuotaRequest)
-	_ optionsProvider[GetCycleStartActionQuotaOptions]           = new(GetCycleStartActionQuotaRequest)
+	_ optionsProvider[CreateQuotaOptions]                          = new(CreateQuotaRequest)
+	_ optionsProvider[AlterQuotaOptions]                           = new(AlterQuotaRequest)
+	_ optionsProvider[DropQuotaOptions]                            = new(DropQuotaRequest)
+	_ optionsProvider[ShowQuotaOptions]                            = new(ShowQuotaRequest)
+	_ optionsProvider[AddSharedResourceQuotaOptions]               = new(AddSharedResourceQuotaRequest)
+	_ optionsProvider[RemoveSharedResourceQuotaOptions]            = new(RemoveSharedResourceQuotaRequest)
+	_ optionsProvider[SetUserTagsQuotaOptions]                     = new(SetUserTagsQuotaRequest)
+	_ optionsProvider[ExcludeUsersQuotaOptions]                    = new(ExcludeUsersQuotaRequest)
+	_ optionsProvider[IncludeUsersQuotaOptions]                    = new(IncludeUsersQuotaRequest)
+	_ optionsProvider[GetQuotaScopeQuotaOptions]                   = new(GetQuotaScopeQuotaRequest)
+	_ optionsProvider[SetQuotaUserScopeQuotaOptions]               = new(SetQuotaUserScopeQuotaRequest)
+	_ optionsProvider[AddQuotaUserScopeQuotaOptions]               = new(AddQuotaUserScopeQuotaRequest)
+	_ optionsProvider[RemoveQuotaUserScopeQuotaOptions]            = new(RemoveQuotaUserScopeQuotaRequest)
+	_ optionsProvider[GetQuotaScopeV2QuotaOptions]                 = new(GetQuotaScopeV2QuotaRequest)
+	_ optionsProvider[SetPerUserLimitQuotaOptions]                 = new(SetPerUserLimitQuotaRequest)
+	_ optionsProvider[UnsetPerUserLimitQuotaOptions]               = new(UnsetPerUserLimitQuotaRequest)
+	_ optionsProvider[SetBlockEnforcementEnabledQuotaOptions]      = new(SetBlockEnforcementEnabledQuotaRequest)
+	_ optionsProvider[GetConfigQuotaOptions]                       = new(GetConfigQuotaRequest)
+	_ optionsProvider[SetUserQuotaOverrideQuotaOptions]            = new(SetUserQuotaOverrideQuotaRequest)
+	_ optionsProvider[ListUserQuotaOverridesQuotaOptions]          = new(ListUserQuotaOverridesQuotaRequest)
+	_ optionsProvider[RemoveUserQuotaOverrideQuotaOptions]         = new(RemoveUserQuotaOverrideQuotaRequest)
+	_ optionsProvider[RemoveUserQuotaOverridesByUserQuotaOptions]  = new(RemoveUserQuotaOverridesByUserQuotaRequest)
+	_ optionsProvider[RemoveUserQuotaOverridesByCycleQuotaOptions] = new(RemoveUserQuotaOverridesByCycleQuotaRequest)
+	_ optionsProvider[RemoveAllUserQuotaOverridesQuotaOptions]     = new(RemoveAllUserQuotaOverridesQuotaRequest)
+	_ optionsProvider[AddNotificationThresholdQuotaOptions]        = new(AddNotificationThresholdQuotaRequest)
+	_ optionsProvider[RemoveNotificationThresholdQuotaOptions]     = new(RemoveNotificationThresholdQuotaRequest)
+	_ optionsProvider[GetNotificationThresholdsQuotaOptions]       = new(GetNotificationThresholdsQuotaRequest)
+	_ optionsProvider[AddNotificationIntegrationQuotaOptions]      = new(AddNotificationIntegrationQuotaRequest)
+	_ optionsProvider[RemoveNotificationIntegrationQuotaOptions]   = new(RemoveNotificationIntegrationQuotaRequest)
+	_ optionsProvider[GetNotificationIntegrationsQuotaOptions]     = new(GetNotificationIntegrationsQuotaRequest)
+	_ optionsProvider[SetAdminEmailsQuotaOptions]                  = new(SetAdminEmailsQuotaRequest)
+	_ optionsProvider[AddCustomActionQuotaOptions]                 = new(AddCustomActionQuotaRequest)
+	_ optionsProvider[RemoveCustomActionsQuotaOptions]             = new(RemoveCustomActionsQuotaRequest)
+	_ optionsProvider[GetCustomActionsQuotaOptions]                = new(GetCustomActionsQuotaRequest)
+	_ optionsProvider[SetCycleStartActionQuotaOptions]             = new(SetCycleStartActionQuotaRequest)
+	_ optionsProvider[RemoveCycleStartActionQuotaOptions]          = new(RemoveCycleStartActionQuotaRequest)
+	_ optionsProvider[GetCycleStartActionQuotaOptions]             = new(GetCycleStartActionQuotaRequest)
 )
 
 type CreateQuotaRequest struct {
@@ -202,6 +212,91 @@ type GetQuotaScopeQuotaRequest struct {
 	name SchemaObjectIdentifier // required
 }
 
+type SetQuotaUserScopeQuotaRequest struct {
+	name SchemaObjectIdentifier            // required
+	args QuotaSetQuotaUserScopeArgsRequest // required
+}
+
+type QuotaSetQuotaUserScopeArgsRequest struct {
+	Scope QuotaSetUserScopeRequest // required
+}
+
+type QuotaSetUserScopeRequest struct {
+	AppliesTo  *QuotaUserScopeAppliesToRequest
+	ExcludedBy *QuotaUserScopeTagsAndRolesRequest
+	Usernames  *QuotaUserScopeUsernamesRequest
+}
+
+type QuotaUserScopeAppliesToRequest struct {
+	ScopeType QuotaUserScopeType // required
+	Operator  *QuotaUserScopeOperatorValueRequest
+	UserTags  *QuotaUserScopeUserTagsRequest
+	Roles     *QuotaUserScopeRolesRequest
+}
+
+type QuotaUserScopeOperatorValueRequest struct {
+	Operator QuotaUserScopeOperator // required
+}
+
+type QuotaUserScopeTagsAndRolesRequest struct {
+	UserTags *QuotaUserScopeUserTagsRequest
+	Roles    *QuotaUserScopeRolesRequest
+}
+
+type QuotaUserScopeUserTagsRequest struct {
+	Tags []QuotaUserScopeTagRequest // required
+}
+
+type QuotaUserScopeTagRequest struct {
+	Tag   SchemaObjectIdentifier // required
+	Value string                 // required
+}
+
+type QuotaUserScopeRolesRequest struct {
+	Roles []string // required
+}
+
+type QuotaUserScopeUsernamesRequest struct {
+	Included *QuotaUserScopeIncludedUsersRequest
+	Excluded *QuotaUserScopeExcludedUsersRequest
+}
+
+type QuotaUserScopeIncludedUsersRequest struct {
+	Users []string // required
+}
+
+type QuotaUserScopeExcludedUsersRequest struct {
+	Users []string // required
+}
+
+type AddQuotaUserScopeQuotaRequest struct {
+	name SchemaObjectIdentifier            // required
+	args QuotaAddQuotaUserScopeArgsRequest // required
+}
+
+type QuotaAddQuotaUserScopeArgsRequest struct {
+	Scope QuotaUserScopeChangeRequest // required
+}
+
+type QuotaUserScopeChangeRequest struct {
+	AppliesTo  *QuotaUserScopeTagsAndRolesRequest
+	ExcludedBy *QuotaUserScopeTagsAndRolesRequest
+	Usernames  *QuotaUserScopeUsernamesRequest
+}
+
+type RemoveQuotaUserScopeQuotaRequest struct {
+	name SchemaObjectIdentifier               // required
+	args QuotaRemoveQuotaUserScopeArgsRequest // required
+}
+
+type QuotaRemoveQuotaUserScopeArgsRequest struct {
+	Scope QuotaUserScopeChangeRequest // required
+}
+
+type GetQuotaScopeV2QuotaRequest struct {
+	name SchemaObjectIdentifier // required
+}
+
 type SetPerUserLimitQuotaRequest struct {
 	name SchemaObjectIdentifier          // required
 	args QuotaSetPerUserLimitArgsRequest // required
@@ -232,6 +327,54 @@ type QuotaSetBlockEnforcementEnabledArgsRequest struct {
 }
 
 type GetConfigQuotaRequest struct {
+	name SchemaObjectIdentifier // required
+}
+
+type SetUserQuotaOverrideQuotaRequest struct {
+	name SchemaObjectIdentifier               // required
+	args QuotaSetUserQuotaOverrideArgsRequest // required
+}
+
+type QuotaSetUserQuotaOverrideArgsRequest struct {
+	Users     []string   // required
+	Cycle     QuotaCycle // required
+	Limit     int        // required
+	ExpiresOn *string
+}
+
+type ListUserQuotaOverridesQuotaRequest struct {
+	name SchemaObjectIdentifier // required
+}
+
+type RemoveUserQuotaOverrideQuotaRequest struct {
+	name SchemaObjectIdentifier                  // required
+	args QuotaRemoveUserQuotaOverrideArgsRequest // required
+}
+
+type QuotaRemoveUserQuotaOverrideArgsRequest struct {
+	User  string     // required
+	Cycle QuotaCycle // required
+}
+
+type RemoveUserQuotaOverridesByUserQuotaRequest struct {
+	name SchemaObjectIdentifier                         // required
+	args QuotaRemoveUserQuotaOverridesByUserArgsRequest // required
+}
+
+type QuotaRemoveUserQuotaOverridesByUserArgsRequest struct {
+	User string // required
+}
+
+type RemoveUserQuotaOverridesByCycleQuotaRequest struct {
+	name SchemaObjectIdentifier                          // required
+	args QuotaRemoveUserQuotaOverridesByCycleArgsRequest // required
+}
+
+type QuotaRemoveUserQuotaOverridesByCycleArgsRequest struct {
+	Cycle QuotaCycle // required
+}
+
+type RemoveAllUserQuotaOverridesQuotaRequest struct {
 	name SchemaObjectIdentifier // required
 }
 
