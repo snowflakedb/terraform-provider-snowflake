@@ -13,6 +13,7 @@ var (
 	_ Quotas                                       = (*quotas)(nil)
 	_ convertibleRow[Quota]                        = new(quotaDBRow)
 	_ convertibleRow[QuotaConfig]                  = new(quotaConfigRow)
+	_ convertibleRow[QuotaUserQuotaOverride]       = new(quotaUserQuotaOverrideRow)
 	_ convertibleRow[QuotaNotificationThreshold]   = new(quotaNotificationThresholdRow)
 	_ convertibleRow[QuotaNotificationIntegration] = new(quotaNotificationIntegrationRow)
 	_ convertibleRow[QuotaCustomAction]            = new(quotaCustomActionRow)
@@ -90,6 +91,22 @@ func (v *quotas) GetQuotaScope(ctx context.Context, request *GetQuotaScopeQuotaR
 	return validateAndQueryOne[string](v.client, ctx, request.toOpts())
 }
 
+func (v *quotas) SetQuotaUserScope(ctx context.Context, request *SetQuotaUserScopeQuotaRequest) (*string, error) {
+	return validateAndQueryOne[string](v.client, ctx, request.toOpts())
+}
+
+func (v *quotas) AddQuotaUserScope(ctx context.Context, request *AddQuotaUserScopeQuotaRequest) (*string, error) {
+	return validateAndQueryOne[string](v.client, ctx, request.toOpts())
+}
+
+func (v *quotas) RemoveQuotaUserScope(ctx context.Context, request *RemoveQuotaUserScopeQuotaRequest) (*string, error) {
+	return validateAndQueryOne[string](v.client, ctx, request.toOpts())
+}
+
+func (v *quotas) GetQuotaScopeV2(ctx context.Context, request *GetQuotaScopeV2QuotaRequest) (*string, error) {
+	return validateAndQueryOne[string](v.client, ctx, request.toOpts())
+}
+
 func (v *quotas) SetPerUserLimit(ctx context.Context, request *SetPerUserLimitQuotaRequest) (*string, error) {
 	return validateAndQueryOne[string](v.client, ctx, request.toOpts())
 }
@@ -109,6 +126,35 @@ func (v *quotas) GetConfig(ctx context.Context, request *GetConfigQuotaRequest) 
 		return nil, err
 	}
 	return conversionErrorWrapped(result.convert())
+}
+
+func (v *quotas) SetUserQuotaOverride(ctx context.Context, request *SetUserQuotaOverrideQuotaRequest) (*string, error) {
+	return validateAndQueryOne[string](v.client, ctx, request.toOpts())
+}
+
+func (v *quotas) ListUserQuotaOverrides(ctx context.Context, request *ListUserQuotaOverridesQuotaRequest) ([]QuotaUserQuotaOverride, error) {
+	opts := request.toOpts()
+	dbRows, err := validateAndQuery[quotaUserQuotaOverrideRow](v.client, ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return convertRows[quotaUserQuotaOverrideRow, QuotaUserQuotaOverride](dbRows)
+}
+
+func (v *quotas) RemoveUserQuotaOverride(ctx context.Context, request *RemoveUserQuotaOverrideQuotaRequest) (*string, error) {
+	return validateAndQueryOne[string](v.client, ctx, request.toOpts())
+}
+
+func (v *quotas) RemoveUserQuotaOverridesByUser(ctx context.Context, request *RemoveUserQuotaOverridesByUserQuotaRequest) (*string, error) {
+	return validateAndQueryOne[string](v.client, ctx, request.toOpts())
+}
+
+func (v *quotas) RemoveUserQuotaOverridesByCycle(ctx context.Context, request *RemoveUserQuotaOverridesByCycleQuotaRequest) (*string, error) {
+	return validateAndQueryOne[string](v.client, ctx, request.toOpts())
+}
+
+func (v *quotas) RemoveAllUserQuotaOverrides(ctx context.Context, request *RemoveAllUserQuotaOverridesQuotaRequest) (*string, error) {
+	return validateAndQueryOne[string](v.client, ctx, request.toOpts())
 }
 
 func (v *quotas) AddNotificationThreshold(ctx context.Context, request *AddNotificationThresholdQuotaRequest) (*string, error) {
@@ -391,6 +437,62 @@ func (r *GetQuotaScopeQuotaRequest) toOpts() *GetQuotaScopeQuotaOptions {
 	return opts
 }
 
+func (r *SetQuotaUserScopeQuotaRequest) toOpts() *SetQuotaUserScopeQuotaOptions {
+	opts := &SetQuotaUserScopeQuotaOptions{
+		name: r.name,
+	}
+	opts.args = QuotaSetQuotaUserScopeArgs{}
+	opts.args.Scope = QuotaSetUserScope{}
+	if r.args.Scope.AppliesTo != nil {
+		opts.args.Scope.AppliesTo = &QuotaUserScopeAppliesTo{
+			ScopeType: r.args.Scope.AppliesTo.ScopeType,
+		}
+		if r.args.Scope.AppliesTo.Operator != nil {
+			opts.args.Scope.AppliesTo.Operator = &QuotaUserScopeOperatorValue{
+				Operator: r.args.Scope.AppliesTo.Operator.Operator,
+			}
+		}
+		if r.args.Scope.AppliesTo.UserTags != nil {
+			opts.args.Scope.AppliesTo.UserTags = r.args.Scope.AppliesTo.UserTags.toOpts()
+		}
+		if r.args.Scope.AppliesTo.Roles != nil {
+			opts.args.Scope.AppliesTo.Roles = r.args.Scope.AppliesTo.Roles.toOpts()
+		}
+	}
+	if r.args.Scope.ExcludedBy != nil {
+		opts.args.Scope.ExcludedBy = r.args.Scope.ExcludedBy.toOpts()
+	}
+	if r.args.Scope.Usernames != nil {
+		opts.args.Scope.Usernames = r.args.Scope.Usernames.toOpts()
+	}
+	return opts
+}
+
+func (r *AddQuotaUserScopeQuotaRequest) toOpts() *AddQuotaUserScopeQuotaOptions {
+	opts := &AddQuotaUserScopeQuotaOptions{
+		name: r.name,
+	}
+	opts.args = QuotaAddQuotaUserScopeArgs{}
+	opts.args.Scope = *r.args.Scope.toOpts()
+	return opts
+}
+
+func (r *RemoveQuotaUserScopeQuotaRequest) toOpts() *RemoveQuotaUserScopeQuotaOptions {
+	opts := &RemoveQuotaUserScopeQuotaOptions{
+		name: r.name,
+	}
+	opts.args = QuotaRemoveQuotaUserScopeArgs{}
+	opts.args.Scope = *r.args.Scope.toOpts()
+	return opts
+}
+
+func (r *GetQuotaScopeV2QuotaRequest) toOpts() *GetQuotaScopeV2QuotaOptions {
+	opts := &GetQuotaScopeV2QuotaOptions{
+		name: r.name,
+	}
+	return opts
+}
+
 func (r *SetPerUserLimitQuotaRequest) toOpts() *SetPerUserLimitQuotaOptions {
 	opts := &SetPerUserLimitQuotaOptions{
 		name: r.name,
@@ -449,6 +551,75 @@ func (r quotaConfigRow) convert() (*QuotaConfig, error) {
 	mapNullString(&result.AdminLastSentAt, r.AdminLastSentAt)
 	mapNullString(&result.RefreshTier, r.RefreshTier)
 	return result, nil
+}
+
+func (r *SetUserQuotaOverrideQuotaRequest) toOpts() *SetUserQuotaOverrideQuotaOptions {
+	opts := &SetUserQuotaOverrideQuotaOptions{
+		name: r.name,
+	}
+	opts.args = QuotaSetUserQuotaOverrideArgs{
+		Users:     r.args.Users,
+		Cycle:     r.args.Cycle,
+		Limit:     r.args.Limit,
+		ExpiresOn: r.args.ExpiresOn,
+	}
+	return opts
+}
+
+func (r *ListUserQuotaOverridesQuotaRequest) toOpts() *ListUserQuotaOverridesQuotaOptions {
+	opts := &ListUserQuotaOverridesQuotaOptions{
+		name: r.name,
+	}
+	return opts
+}
+
+func (r quotaUserQuotaOverrideRow) convert() (*QuotaUserQuotaOverride, error) {
+	result := &QuotaUserQuotaOverride{
+		UserId:        r.UserId,
+		OverrideValue: r.OverrideValue,
+	}
+	mapNullString(&result.UserName, r.UserName)
+	mapStringWithMapping(&result.Cycle, r.Cycle, ToQuotaCycle)
+	mapNullTime(&result.ExpiryDate, r.ExpiryDate)
+	return result, nil
+}
+
+func (r *RemoveUserQuotaOverrideQuotaRequest) toOpts() *RemoveUserQuotaOverrideQuotaOptions {
+	opts := &RemoveUserQuotaOverrideQuotaOptions{
+		name: r.name,
+	}
+	opts.args = QuotaRemoveUserQuotaOverrideArgs{
+		User:  r.args.User,
+		Cycle: r.args.Cycle,
+	}
+	return opts
+}
+
+func (r *RemoveUserQuotaOverridesByUserQuotaRequest) toOpts() *RemoveUserQuotaOverridesByUserQuotaOptions {
+	opts := &RemoveUserQuotaOverridesByUserQuotaOptions{
+		name: r.name,
+	}
+	opts.args = QuotaRemoveUserQuotaOverridesByUserArgs{
+		User: r.args.User,
+	}
+	return opts
+}
+
+func (r *RemoveUserQuotaOverridesByCycleQuotaRequest) toOpts() *RemoveUserQuotaOverridesByCycleQuotaOptions {
+	opts := &RemoveUserQuotaOverridesByCycleQuotaOptions{
+		name: r.name,
+	}
+	opts.args = QuotaRemoveUserQuotaOverridesByCycleArgs{
+		Cycle: r.args.Cycle,
+	}
+	return opts
+}
+
+func (r *RemoveAllUserQuotaOverridesQuotaRequest) toOpts() *RemoveAllUserQuotaOverridesQuotaOptions {
+	opts := &RemoveAllUserQuotaOverridesQuotaOptions{
+		name: r.name,
+	}
+	return opts
 }
 
 func (r *AddNotificationThresholdQuotaRequest) toOpts() *AddNotificationThresholdQuotaOptions {
@@ -627,4 +798,76 @@ func (r quotaCycleStartActionRow) convert() (*QuotaCycleStartAction, error) {
 	mapNullTime(&result.AddedTimestamp, r.AddedTimestamp)
 	mapNullTime(&result.LastTriggerAttemptTime, r.LastTriggerAttemptTime)
 	return result, nil
+}
+
+func (r *QuotaUserScopeTagsAndRolesRequest) toOpts() *QuotaUserScopeTagsAndRoles {
+	opts := &QuotaUserScopeTagsAndRoles{}
+	if r.UserTags != nil {
+		opts.UserTags = r.UserTags.toOpts()
+	}
+	if r.Roles != nil {
+		opts.Roles = r.Roles.toOpts()
+	}
+	return opts
+}
+
+func (r *QuotaUserScopeUserTagsRequest) toOpts() *QuotaUserScopeUserTags {
+	opts := &QuotaUserScopeUserTags{}
+	if r.Tags != nil {
+		tags := make([]QuotaUserScopeTag, len(r.Tags))
+		for i, v := range r.Tags {
+			tags[i] = QuotaUserScopeTag{
+				Tag:   v.Tag,
+				Value: v.Value,
+			}
+		}
+		opts.Tags = tags
+	}
+	return opts
+}
+
+func (r *QuotaUserScopeRolesRequest) toOpts() *QuotaUserScopeRoles {
+	opts := &QuotaUserScopeRoles{
+		Roles: r.Roles,
+	}
+	return opts
+}
+
+func (r *QuotaUserScopeUsernamesRequest) toOpts() *QuotaUserScopeUsernames {
+	opts := &QuotaUserScopeUsernames{}
+	if r.Included != nil {
+		opts.Included = r.Included.toOpts()
+	}
+	if r.Excluded != nil {
+		opts.Excluded = r.Excluded.toOpts()
+	}
+	return opts
+}
+
+func (r *QuotaUserScopeIncludedUsersRequest) toOpts() *QuotaUserScopeIncludedUsers {
+	opts := &QuotaUserScopeIncludedUsers{
+		Users: r.Users,
+	}
+	return opts
+}
+
+func (r *QuotaUserScopeExcludedUsersRequest) toOpts() *QuotaUserScopeExcludedUsers {
+	opts := &QuotaUserScopeExcludedUsers{
+		Users: r.Users,
+	}
+	return opts
+}
+
+func (r *QuotaUserScopeChangeRequest) toOpts() *QuotaUserScopeChange {
+	opts := &QuotaUserScopeChange{}
+	if r.AppliesTo != nil {
+		opts.AppliesTo = r.AppliesTo.toOpts()
+	}
+	if r.ExcludedBy != nil {
+		opts.ExcludedBy = r.ExcludedBy.toOpts()
+	}
+	if r.Usernames != nil {
+		opts.Usernames = r.Usernames.toOpts()
+	}
+	return opts
 }
