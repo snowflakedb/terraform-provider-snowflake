@@ -10,6 +10,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testdatatypes"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	r "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -48,6 +49,7 @@ func TestAcc_CortexSearchService_basic(t *testing.T) {
 		WithEmbeddingModel("snowflake-arctic-embed-m-v1.5").
 		WithPrimaryKey("SOME_TEXT").
 		WithAutoSuspend(3600).
+		WithRequestLogging(r.BooleanTrue).
 		WithDependsOn(tableModelComplete.ResourceReference())
 
 	cssModelPrimaryKeyUpdated := model.CortexSearchService("css", TestDatabaseName, TestSchemaName, id.Name(), "SOME_TEXT",
@@ -57,6 +59,7 @@ func TestAcc_CortexSearchService_basic(t *testing.T) {
 		WithEmbeddingModel("snowflake-arctic-embed-m-v1.5").
 		WithPrimaryKey("SOME_OTHER_TEXT").
 		WithAutoSuspend(7200).
+		WithRequestLogging(r.BooleanFalse).
 		WithDependsOn(tableModelComplete.ResourceReference())
 
 	cssModelPrimaryKeyUnset := model.CortexSearchService("css", TestDatabaseName, TestSchemaName, id.Name(), "SOME_TEXT",
@@ -73,6 +76,7 @@ func TestAcc_CortexSearchService_basic(t *testing.T) {
 		WithEmbeddingModel("snowflake-arctic-embed-m-v1.5").
 		WithPrimaryKey("SOME_TEXT").
 		WithAutoSuspend(3600).
+		WithRequestLogging(r.BooleanTrue).
 		WithDependsOn(tableModelComplete.ResourceReference())
 
 	cssModelAttributesUnset := model.CortexSearchService("css", TestDatabaseName, TestSchemaName, id.Name(), "SOME_TEXT",
@@ -81,6 +85,7 @@ func TestAcc_CortexSearchService_basic(t *testing.T) {
 		WithEmbeddingModel("snowflake-arctic-embed-m-v1.5").
 		WithPrimaryKey("SOME_TEXT").
 		WithAutoSuspend(3600).
+		WithRequestLogging(r.BooleanTrue).
 		WithDependsOn(tableModelComplete.ResourceReference())
 
 	cssModelForImport := model.CortexSearchService("css", TestDatabaseName, TestSchemaName, id.Name(), "SOME_TEXT",
@@ -89,6 +94,7 @@ func TestAcc_CortexSearchService_basic(t *testing.T) {
 		WithComment("Terraform acceptance test - updated").
 		WithPrimaryKey("SOME_TEXT").
 		WithAutoSuspend(3600).
+		WithRequestLogging(r.BooleanTrue).
 		WithDependsOn(tableModelComplete.ResourceReference())
 
 	resourceName := "snowflake_cortex_search_service.css"
@@ -121,6 +127,7 @@ func TestAcc_CortexSearchService_basic(t *testing.T) {
 					resource.TestCheckNoResourceAttr(resourceName, "embedding_model"),
 					resource.TestCheckNoResourceAttr(resourceName, "primary_key"),
 					resource.TestCheckNoResourceAttr(resourceName, "auto_suspend"),
+					resource.TestCheckResourceAttr(resourceName, "request_logging", r.BooleanDefault),
 
 					resource.TestCheckResourceAttrSet(resourceName, "describe_output.0.created_on"),
 					resource.TestCheckResourceAttr(resourceName, "describe_output.0.name", id.Name()),
@@ -168,6 +175,7 @@ func TestAcc_CortexSearchService_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "primary_key.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "primary_key.0", "SOME_TEXT"),
 					resource.TestCheckResourceAttr(resourceName, "auto_suspend", "3600"),
+					resource.TestCheckResourceAttr(resourceName, "request_logging", r.BooleanTrue),
 
 					resource.TestCheckResourceAttrSet(resourceName, "describe_output.0.created_on"),
 					resource.TestCheckResourceAttr(resourceName, "describe_output.0.name", id.Name()),
@@ -193,7 +201,7 @@ func TestAcc_CortexSearchService_basic(t *testing.T) {
 					resource.TestCheckResourceAttrSet(resourceName, "describe_output.0.scoring_profile_count"),
 				),
 			},
-			// primary_key and auto_suspend are updated in place
+			// primary_key, auto_suspend, and request_logging are updated in place
 			{
 				Config: accconfig.FromModels(t, tableModelComplete, cssModelPrimaryKeyUpdated),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -205,11 +213,12 @@ func TestAcc_CortexSearchService_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "primary_key.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "primary_key.0", "SOME_OTHER_TEXT"),
 					resource.TestCheckResourceAttr(resourceName, "auto_suspend", "7200"),
+					resource.TestCheckResourceAttr(resourceName, "request_logging", r.BooleanFalse),
 					resource.TestCheckResourceAttr(resourceName, "describe_output.0.primary_key_columns.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "describe_output.0.primary_key_columns.0", "SOME_OTHER_TEXT"),
 				),
 			},
-			// removing primary_key and auto_suspend from the config unsets them
+			// removing primary_key, auto_suspend, and request_logging from the config resets them
 			{
 				Config: accconfig.FromModels(t, tableModelComplete, cssModelPrimaryKeyUnset),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -220,10 +229,11 @@ func TestAcc_CortexSearchService_basic(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(resourceName, "primary_key.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "auto_suspend", "0"),
+					resource.TestCheckResourceAttr(resourceName, "request_logging", r.BooleanDefault),
 					resource.TestCheckResourceAttr(resourceName, "describe_output.0.primary_key_columns.#", "0"),
 				),
 			},
-			// setting primary_key and auto_suspend again
+			// setting primary_key, auto_suspend, and request_logging again
 			{
 				Config: accconfig.FromModels(t, tableModelComplete, cssModelPrimaryKeyRestored),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -235,6 +245,7 @@ func TestAcc_CortexSearchService_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "primary_key.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "primary_key.0", "SOME_TEXT"),
 					resource.TestCheckResourceAttr(resourceName, "auto_suspend", "3600"),
+					resource.TestCheckResourceAttr(resourceName, "request_logging", r.BooleanTrue),
 					resource.TestCheckResourceAttr(resourceName, "describe_output.0.primary_key_columns.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "describe_output.0.primary_key_columns.0", "SOME_TEXT"),
 				),
@@ -273,8 +284,8 @@ func TestAcc_CortexSearchService_basic(t *testing.T) {
 				ResourceName:      resourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
-				// auto_suspend is not returned on SHOW/DESCRIBE, so it cannot be read back on import
-				ImportStateVerifyIgnore: []string{"attributes", "on", "query", "target_lag", "warehouse", "describe_output.0.data_timestamp", "auto_suspend"},
+				// auto_suspend and request_logging are not returned on SHOW/DESCRIBE, so they cannot be read back on import
+				ImportStateVerifyIgnore: []string{"attributes", "on", "query", "target_lag", "warehouse", "describe_output.0.data_timestamp", "auto_suspend", "request_logging"},
 			},
 		},
 	})

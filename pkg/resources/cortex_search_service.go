@@ -84,6 +84,13 @@ var cortexSearchServiceSchema = map[string]*schema.Schema{
 		ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(1)),
 		Description:      externalChangesNotDetectedFieldDescription("Specifies the number of seconds of inactivity after which the Cortex search service automatically suspends its serving compute, releasing the resources. Snowflake requires a minimum of 1800 (30 minutes). If unset, Snowflake defaults to no automatic suspension."),
 	},
+	"request_logging": {
+		Type:             schema.TypeString,
+		Optional:         true,
+		ValidateDiagFunc: validateBooleanString,
+		Description:      externalChangesNotDetectedFieldDescription(booleanStringFieldDescription("Specifies whether the Cortex search service records information about search requests, which can be queried for monitoring and analysis.")),
+		Default:          BooleanDefault,
+	},
 	"query": {
 		Type:             schema.TypeString,
 		Required:         true,
@@ -294,6 +301,9 @@ func CreateCortexSearchService(ctx context.Context, d *schema.ResourceData, meta
 	if v, ok := d.GetOk("auto_suspend"); ok {
 		request.WithAutoSuspend(v.(int))
 	}
+	if err := booleanStringAttributeCreate(d, "request_logging", &request.RequestLogging); err != nil {
+		return diag.FromErr(err)
+	}
 	var diags diag.Diagnostics
 	if err := client.CortexSearchServices.Create(ctx, request); err != nil {
 		diags = append(diags, diag.FromErr(err)...)
@@ -323,6 +333,15 @@ func UpdateCortexSearchService(ctx context.Context, d *schema.ResourceData, meta
 	if d.HasChange("comment") {
 		comment := d.Get("comment").(string)
 		set.WithComment(comment)
+	}
+
+	// REQUEST_LOGGING has no UNSET or NULL form, so removing it from the config sets the Snowflake default (FALSE) explicitly.
+	// An empty old value means the field was never managed (state from before the field existed, or right after import);
+	// the fallback is skipped then, because the current value can't be read and resetting it would silently disable logging.
+	if old, _ := d.GetChange("request_logging"); old.(string) != "" || d.Get("request_logging").(string) != BooleanDefault {
+		if err := booleanStringAttributeUnsetFallbackUpdate(d, "request_logging", &set.RequestLogging, false); err != nil {
+			return diag.FromErr(err)
+		}
 	}
 
 	setDefaults := sdk.NewCortexSearchServiceSetDefaultsRequest()

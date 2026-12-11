@@ -81,6 +81,7 @@ resource "snowflake_cortex_search_service" "test" {
 - `comment` (String) Specifies a comment for the Cortex search service.
 - `embedding_model` (String) Specifies the embedding model to use for the Cortex search service.
 - `primary_key` (Set of String) Specifies the column(s) in the base table that uniquely identify each row, used to enable optimized (incremental) refreshes when the underlying data changes. All primary key columns must use the TEXT data type.
+- `request_logging` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Specifies whether the Cortex search service records information about search requests, which can be queried for monitoring and analysis. Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value. External changes for this field won't be detected. In case you want to apply external changes, you can re-create the resource manually using "terraform taint".
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only
