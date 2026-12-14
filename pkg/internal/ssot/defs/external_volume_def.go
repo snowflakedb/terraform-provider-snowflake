@@ -368,7 +368,6 @@ var ExternalVolumeObject = ssot.Object{
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithApplyCreateOptionals(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
-		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
 		ssot.WithSetDescribeOutput(ssot.ExtCall()),
 		ssot.WithStateUpgraders(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),

@@ -187,7 +187,6 @@ var DcmProject = ssot.Object{
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),
-		ssot.WithHandleExternalChanges(ssot.Omitted()),
 		ssot.WithApplyParametersCreate(ssot.Generated()),
 		ssot.WithShowParametersInSdk(ssot.Generated()),
 		ssot.WithParametersDetailsFromRaw(ssot.Generated()),

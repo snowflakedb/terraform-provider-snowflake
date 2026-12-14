@@ -311,7 +311,7 @@ func (m ResourceModel) RequiresUpdate() bool {
 }
 
 func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleModel, _ *log.Logger) ResourceModel {
-	hooks := ssot.DefaultResourceExtHooks(input.ResourceHooks...)
+	hooks := input.Hooks()
 	resourceAttributes := input.ResourceAttributes()
 	attributes := applyResourceAttributeRules(input.IdType, resourceAttributes)
 	pairs := pairAttributes(resourceAttributes, attributes)
@@ -367,6 +367,9 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 	}
 	model.applyDerivedOutputDiffSuppress(pairs)
 	model.ConfigFieldSets = configFieldSets(input.Object, model)
+	if model.comparesNoShowColumn() {
+		model.Hooks = input.Hooks(ssot.WithHandleExternalChanges(ssot.Omitted()))
+	}
 	// Building the mappings panics when a generated hook cannot describe a column.
 	model.ShowExternalChanges()
 	model.DescribeExternalChanges()

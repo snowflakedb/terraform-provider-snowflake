@@ -138,9 +138,7 @@ var CatalogIntegrationAwsGlue = ssot.Object{
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
-		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),
-		ssot.WithHandleExternalChanges(ssot.Omitted()),
 		ssot.WithConstructor(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{

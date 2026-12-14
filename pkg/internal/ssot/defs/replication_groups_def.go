@@ -589,9 +589,7 @@ var ReplicationGroupSecondary = ssot.Object{
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Omitted()),
 		ssot.WithAlterSetInSdk(ssot.Omitted()),
-		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
 		ssot.WithSetConfigFields(ssot.Generated()),
-		ssot.WithHandleExternalChanges(ssot.Omitted()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
 	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{

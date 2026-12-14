@@ -183,6 +183,7 @@ var Schema = ssot.Object{
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),
+		ssot.WithHandleExternalChanges(ssot.ExtCall()),
 		// Describe is best-effort and its output is a list, so the ext sets it.
 		ssot.WithDescribeOutputSet(ssot.Omitted()),
 		ssot.WithSetDescribeOutput(ssot.ExtCall()),

@@ -123,9 +123,21 @@ func hasSuppressKind(suppress ssot.DiffSuppress, kind ssot.DiffSuppressKind) boo
 	return false
 }
 
-// includeExternalChange reports a column that the generated external changes compare with the config. A DESCRIBE column is
-// left to SHOW when SHOW has it too, and is compared only when Snowflake fills it in (ServerDefault).
+// includeExternalChange reports a column that the generated external changes compare with the config.
 func (m ResourceModel) includeExternalChange(column ssot.Column, identity map[string]struct{}, attrs map[string]ResourceAttribute) bool {
+	if !m.comparesExternally(column, identity, attrs) {
+		return false
+	}
+	col := column.Attr
+	if len(col.Children) > 0 || col.Type == ssot.AttrList || col.Type == ssot.AttrSet {
+		m.panicExternal(col.Name, "nested blocks are not generated")
+	}
+	return true
+}
+
+// comparesExternally reports a column that external changes compare with the config, whether or not it can be generated.
+// A DESCRIBE column is left to SHOW when SHOW has it too, and is compared only when Snowflake fills it in (ServerDefault).
+func (m ResourceModel) comparesExternally(column ssot.Column, identity map[string]struct{}, attrs map[string]ResourceAttribute) bool {
 	col := column.Attr
 	describe := column.Kind == ssot.DescribeOutput
 	if _, inShow := findColumn(m.ShowColumns, col.Name); describe && inShow {
@@ -138,11 +150,20 @@ func (m ResourceModel) includeExternalChange(column ssot.Column, identity map[st
 	if _, skip := identity[col.Name]; skip || readFromShow(col.Name) || col.CreateOnly {
 		return false
 	}
-	if describe && !col.ServerDefault {
-		return false
+	return !describe || col.ServerDefault
+}
+
+// comparesNoShowColumn reports that no SHOW column is compared with the config, so HandleExternalChanges has nothing to do.
+func (m ResourceModel) comparesNoShowColumn() bool {
+	attrs := make(map[string]ResourceAttribute, len(m.Attributes))
+	for _, attr := range m.Attributes {
+		attrs[attr.Name] = attr
 	}
-	if len(col.Children) > 0 || col.Type == ssot.AttrList || col.Type == ssot.AttrSet {
-		m.panicExternal(col.Name, "nested blocks are not generated")
+	identity := m.identityNames()
+	for _, col := range m.ShowColumns {
+		if m.comparesExternally(col, identity, attrs) {
+			return false
+		}
 	}
 	return true
 }

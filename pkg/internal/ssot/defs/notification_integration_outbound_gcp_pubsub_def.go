@@ -57,9 +57,6 @@ var NotificationIntegrationOutboundGcpPubsub = ssot.Object{
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
-		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
-		ssot.WithHandleExternalChangesInDescribe(ssot.Omitted()),
-		ssot.WithHandleExternalChanges(ssot.Omitted()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{

@@ -137,7 +137,6 @@ var OrganizationListing = ssot.Object{
 		ssot.WithHierarchyRename(ssot.ExtCall()),
 		ssot.WithApplySetUnset(ssot.Omitted()),
 		ssot.WithAlterSetInSdk(ssot.Omitted()),
-		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
 		ssot.WithBeforeAlter(ssot.ExtCall()),
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithCustomizeDiff(ssot.Generated()),

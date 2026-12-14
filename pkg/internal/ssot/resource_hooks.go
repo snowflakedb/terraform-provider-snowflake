@@ -127,6 +127,15 @@ func DefaultResourceExtHooks(opts ...ResourceHookOption) ResourceHooks {
 	return h
 }
 
+// Hooks are the object's hooks with the defaults applied. Hooks the spec makes pointless start as Omitted, so an option
+// of the definition still wins. The derived options are applied before the definition's own.
+func (obj Object) Hooks(derived ...ResourceHookOption) ResourceHooks {
+	if !obj.HasAlterUnsetBlock() {
+		derived = append(derived, WithAlterUnsetInSdk(Omitted()))
+	}
+	return DefaultResourceExtHooks(append(derived, obj.ResourceHooks...)...)
+}
+
 // deriveConstructorHooks makes a generated constructor generate Delete as well, so the constructor never mixes generated
 // and ext contexts. It overrides an explicit DropSafelyInSdk setting.
 func deriveConstructorHooks(h *ResourceHooks) {

@@ -197,6 +197,8 @@ var PostgresMirror = ssot.Object{
 		ssot.WithDescribeOutputSchema(ssot.ExtCall()),
 		ssot.WithIdentitySchema(ssot.ExtCall()),
 		ssot.WithSetStateToValuesFromConfig(ssot.ExtCall()),
+		ssot.WithHandleExternalChanges(ssot.ExtCall()),
+		ssot.WithAlterUnsetInSdk(ssot.ExtCall()),
 	},
 	Attributes: []ssot.Attribute{
 		PostgresMirrorAttrs.PostgresInstance,

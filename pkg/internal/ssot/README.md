@@ -276,6 +276,10 @@ remaining CRUD hooks default to `ExtCall()`. Common hooks: `WithCreateInSdk`, `W
 lists the state upgrade functions in version order, and `AdditionalCustomizeDiffs` appends custom diff functions after
 the generated ones.
 
+Two defaults follow the spec. `AlterUnsetInSdk` starts as `Omitted()` when the ALTER spec has no UNSET block, and
+`HandleExternalChanges` starts as `Omitted()` when no SHOW column is compared with the config. An explicit option on the
+object overrides both, so an object with a hand-written `…Ext` function sets `ExtCall()`.
+
 `Constructor` defaults to `ExtCall()`, which keeps the description and the contexts in the `*_ext.go`. With
 `Generated()`, the constructor emits them, wraps them with the preview wrappers when `PreviewFeature` is set, and turns
 on `DropSafelyInSdk`. It needs `IdType` and `ShowByIdInSdk`. `ResourceDescription` replaces the generated description

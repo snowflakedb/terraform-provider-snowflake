@@ -476,7 +476,6 @@ var AuthenticationPolicy = ssot.Object{
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
-		ssot.WithHandleExternalChanges(ssot.Omitted()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.ExtCall()),
 		ssot.WithHierarchyRename(ssot.Generated()),
 		ssot.WithApplyCreateOptionals(ssot.Generated()),

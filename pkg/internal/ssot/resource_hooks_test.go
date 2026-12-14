@@ -105,3 +105,29 @@ func Test_DefaultResourceExtHooks_constructor(t *testing.T) {
 		}
 	})
 }
+
+func Test_Object_Hooks_alterUnset(t *testing.T) {
+	comment := Attribute{Name: "comment", Type: AttrString}
+	withSet := Object{Alter: AlterSpec{Clauses: []AlterClause{AlterSet(&comment)}}}
+	withUnset := Object{Alter: AlterSpec{Clauses: []AlterClause{AlterSet(&comment), AlterUnset(&comment)}}}
+
+	t.Run("omitted without an UNSET block", func(t *testing.T) {
+		require.Equal(t, Omitted(), withSet.Hooks().AlterUnsetInSdk)
+	})
+
+	t.Run("ext call with an UNSET block", func(t *testing.T) {
+		require.Equal(t, ExtCall(), withUnset.Hooks().AlterUnsetInSdk)
+	})
+
+	t.Run("explicit ext call stays without an UNSET block", func(t *testing.T) {
+		obj := withSet
+		obj.ResourceHooks = []ResourceHookOption{WithAlterUnsetInSdk(ExtCall())}
+		require.Equal(t, ExtCall(), obj.Hooks().AlterUnsetInSdk)
+	})
+
+	t.Run("explicit generated stays without an UNSET block", func(t *testing.T) {
+		obj := withSet
+		obj.ResourceHooks = []ResourceHookOption{WithAlterUnsetInSdk(Generated())}
+		require.Equal(t, Generated(), obj.Hooks().AlterUnsetInSdk)
+	})
+}

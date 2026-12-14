@@ -126,7 +126,7 @@ func Test_DerivedOutputDiffSuppress(t *testing.T) {
 }
 
 func Test_HandleExternalChanges_extCallUnchanged(t *testing.T) {
-	model := lifecycleModel()
+	model := lifecycleModel(withHooks(ssot.WithHandleExternalChanges(ssot.ExtCall())))
 	require.Contains(t, renderTemplate(t, "handleExternalChanges", model), "poolHandleExternalChangesExt")
 	require.Empty(t, model.ShowExternalChanges().Mappings)
 	require.NotContains(t, renderLifecycle(t, model), "func poolHandleExternalChanges(")
@@ -151,5 +151,34 @@ func Test_ExternalChanges_panicsOnNestedDescribeColumn(t *testing.T) {
 				ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),
 			},
 		}}, nil, nil)
+	})
+}
+
+func Test_HandleExternalChanges_derivedOmitted(t *testing.T) {
+	size := ssot.Attribute{Name: "size", Type: ssot.AttrString}
+	created := ssot.Attribute{Name: "created_on", Type: ssot.AttrTime, Readonly: true}
+	input := func(columns []*ssot.Attribute, hooks ...ssot.ResourceHookOption) ResourceObject {
+		return ResourceObject{Object: ssot.Object{
+			Name:          "Fake",
+			IdType:        "AccountObjectIdentifier",
+			Attributes:    []ssot.Attribute{size},
+			Show:          ssot.OutputSpec{Columns: columns},
+			ResourceHooks: hooks,
+		}}
+	}
+
+	t.Run("omitted when no SHOW column is compared", func(t *testing.T) {
+		model := ModelFromInputObject(input([]*ssot.Attribute{&created}), nil, nil)
+		require.Equal(t, ssot.Omitted(), model.Hooks.HandleExternalChanges)
+	})
+
+	t.Run("ext call when a SHOW column is compared", func(t *testing.T) {
+		model := ModelFromInputObject(input([]*ssot.Attribute{&created, &size}), nil, nil)
+		require.Equal(t, ssot.ExtCall(), model.Hooks.HandleExternalChanges)
+	})
+
+	t.Run("explicit ext call stays when no SHOW column is compared", func(t *testing.T) {
+		model := ModelFromInputObject(input([]*ssot.Attribute{&created}, ssot.WithHandleExternalChanges(ssot.ExtCall())), nil, nil)
+		require.Equal(t, ssot.ExtCall(), model.Hooks.HandleExternalChanges)
 	})
 }
