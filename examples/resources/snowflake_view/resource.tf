@@ -34,7 +34,7 @@ resource "snowflake_view" "test" {
   column {
     column_name = "address"
     projection_policy {
-      policy_name = "projection_policy"
+      policy_name = "database.schema.projection_policy"
     }
     masking_policy {
       policy_name = snowflake_masking_policy.example.fully_qualified_name
@@ -46,11 +46,11 @@ resource "snowflake_view" "test" {
     on          = ["id"]
   }
   aggregation_policy {
-    policy_name = "aggregation_policy"
+    policy_name = "database.schema.aggregation_policy"
     entity_key  = ["id"]
   }
   data_metric_function {
-    function_name   = "data_metric_function"
+    function_name   = "database.schema.data_metric_function"
     on              = ["id"]
     schedule_status = "STARTED"
   }

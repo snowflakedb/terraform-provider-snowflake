@@ -20,7 +20,7 @@ A secondary database creates a replica of an existing primary database (i.e. a s
 ```terraform
 # 1. Preparing primary database
 resource "snowflake_database" "primary" {
-  provider = primary_account # notice the provider fields
+  provider = snowflake.primary_account # notice the provider fields
   name     = "database_name"
   replication {
     enable_to_account {
@@ -34,14 +34,14 @@ resource "snowflake_database" "primary" {
 # 2. Creating secondary database
 ## 2.1. Minimal version
 resource "snowflake_secondary_database" "test" {
-  provider      = secondary_account
+  provider      = snowflake.secondary_account
   name          = snowflake_database.primary.name # It's recommended to give a secondary database the same name as its primary database
   as_replica_of = "<primary_account_organization_name>.<primary_account_name>.${snowflake_database.primary.name}"
 }
 
 ## 2.2. Complete version (with every optional set)
 resource "snowflake_secondary_database" "test" {
-  provider      = secondary_account
+  provider      = snowflake.secondary_account
   name          = snowflake_database.primary.name # It's recommended to give a secondary database the same name as its primary database
   is_transient  = false
   as_replica_of = "<primary_account_organization_name>.<primary_account_name>.${snowflake_database.primary.name}"

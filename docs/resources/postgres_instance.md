@@ -24,6 +24,7 @@ resource "snowflake_postgres_instance" "basic" {
   compute_family           = "STANDARD_M"
   storage_size_gb          = 10
   authentication_authority = "POSTGRES"
+  postgres_version         = 16
 }
 
 # with custom timeouts (postgres operations can take longer than the defaults)
@@ -32,6 +33,7 @@ resource "snowflake_postgres_instance" "with_timeouts" {
   compute_family           = "STANDARD_M"
   storage_size_gb          = 10
   authentication_authority = "POSTGRES"
+  postgres_version         = 16
 
   timeouts {
     create = "30m"

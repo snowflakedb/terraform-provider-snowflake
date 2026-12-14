@@ -51,7 +51,7 @@ EOT
 resource "snowflake_listing" "basic_staged" {
   name = "LISTING"
   manifest {
-    from_stage = {
+    from_stage {
       stage = snowflake_stage.test_stage.fully_qualified_name
     }
   }
@@ -82,7 +82,7 @@ EOT
 resource "snowflake_listing" "basic_staged" {
   name = "LISTING"
   manifest {
-    from_stage = {
+    from_stage {
       stage           = snowflake_stage.test_stage.fully_qualified_name
       location        = "path/to/manifest"
       version_name    = "v1.0.0"

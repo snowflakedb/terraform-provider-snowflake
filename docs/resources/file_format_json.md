@@ -46,7 +46,6 @@ resource "snowflake_file_format_json" "complete" {
   strip_outer_array          = "true"
   strip_null_values          = "false"
   replace_invalid_characters = "false"
-  ignore_utf8_errors         = "false"
   skip_byte_order_mark       = "true"
   comment                    = "My JSON file format"
 }

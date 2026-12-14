@@ -1,9 +1,11 @@
 ## Minimal
 resource "snowflake_current_organization_account" "minimal" {
+  name = "ORGANIZATION_ACCOUNT_NAME"
 }
 
 ## Complete (with every optional set)
 resource "snowflake_current_organization_account" "complete" {
+  name                                                            = "ORGANIZATION_ACCOUNT_NAME"
   abort_detached_query                                            = true
   active_python_profiler                                          = "LINE"
   allow_bind_values_access                                        = true

@@ -70,7 +70,7 @@ resource "snowflake_iceberg_table" "complete" {
     type    = "VARCHAR(16777216)"
     comment = "Name of the entity"
     masking_policy {
-      policy_name = "MASKING_POLICY"
+      policy_name = "DATABASE.SCHEMA.MASKING_POLICY"
       using       = ["NAME"]
     }
   }
@@ -78,7 +78,7 @@ resource "snowflake_iceberg_table" "complete" {
     name = "REGION"
     type = "VARCHAR(16777216)"
     projection_policy {
-      policy_name = "PROJECTION_POLICY"
+      policy_name = "DATABASE.SCHEMA.PROJECTION_POLICY"
     }
   }
   column {
@@ -89,7 +89,7 @@ resource "snowflake_iceberg_table" "complete" {
     name = "CATEGORY"
     type = "VARCHAR(16777216)"
     masking_policy {
-      policy_name = "CONDITIONAL_MASKING_POLICY"
+      policy_name = "DATABASE.SCHEMA.CONDITIONAL_MASKING_POLICY"
       using       = ["CATEGORY", "STATUS"]
     }
   }
@@ -156,12 +156,12 @@ resource "snowflake_iceberg_table" "complete" {
   }
 
   row_access_policy {
-    policy_name = "ROW_ACCESS_POLICY"
+    policy_name = "DATABASE.SCHEMA.ROW_ACCESS_POLICY"
     on          = ["ID"]
   }
 
   aggregation_policy {
-    policy_name = "AGGREGATION_POLICY"
+    policy_name = "DATABASE.SCHEMA.AGGREGATION_POLICY"
     entity_key  = ["ID"]
   }
 

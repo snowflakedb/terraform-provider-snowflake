@@ -20,18 +20,18 @@ A shared database creates a database from a share provided by another Snowflake 
 ```terraform
 # 1. Preparing database to share
 resource "snowflake_share" "test" {
-  provider = primary_account # notice the provider fields
+  provider = snowflake.primary_account # notice the provider fields
   name     = "share_name"
   accounts = ["<secondary_account_organization_name>.<secondary_account_name>"]
 }
 
 resource "snowflake_database" "test" {
-  provider = primary_account
+  provider = snowflake.primary_account
   name     = "shared_database"
 }
 
 resource "snowflake_grant_privileges_to_share" "test" {
-  provider    = primary_account
+  provider    = snowflake.primary_account
   to_share    = snowflake_share.test.name
   privileges  = ["USAGE"]
   on_database = snowflake_database.test.name
@@ -40,7 +40,7 @@ resource "snowflake_grant_privileges_to_share" "test" {
 # 2. Creating shared database
 ## 2.1. Minimal version
 resource "snowflake_shared_database" "test" {
-  provider   = secondary_account
+  provider   = snowflake.secondary_account
   depends_on = [snowflake_grant_privileges_to_share.test]
   name       = snowflake_database.test.name # shared database should have the same as the "imported" one
   from_share = "<primary_account_organization_name>.<primary_account_name>.${snowflake_share.test.name}"
@@ -48,7 +48,7 @@ resource "snowflake_shared_database" "test" {
 
 ## 2.2. Complete version (with every optional set)
 resource "snowflake_shared_database" "test" {
-  provider   = secondary_account
+  provider   = snowflake.secondary_account
   depends_on = [snowflake_grant_privileges_to_share.test]
   name       = snowflake_database.test.name # shared database should have the same as the "imported" one
   from_share = "<primary_account_organization_name>.<primary_account_name>.${snowflake_share.test.name}"

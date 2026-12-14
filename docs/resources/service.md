@@ -86,7 +86,7 @@ spec:
 }
 
 # complete resource
-resource "snowflake_compute_pool" "complete" {
+resource "snowflake_service" "complete" {
   database        = snowflake_database.test.name
   schema          = snowflake_schema.test.name
   name            = "SERVICE"

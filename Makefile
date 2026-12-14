@@ -68,6 +68,9 @@ terraform-fmt-check: ## check if all Terraform configuration files are correctly
 	terraform fmt -check -diff -recursive ./examples/
 	terraform fmt -check -diff -recursive ./pkg/testacc/testdata/
 
+validate-examples: terraform-version-check ## run terraform validate on the examples (builds the provider from the current checkout)
+	go run ./pkg/internal/tools/examples-validate-helper
+
 terraform-version-check: ## fail if the terraform binary is older than 1.11
 	version=$$(terraform version -json 2>/dev/null | sed -n 's/.*"terraform_version": *"\([^"]*\)".*/\1/p'); \
 	printf '1.11\n%s\n' "$$version" | sort -V -C || { echo "terraform 1.11 or later is required (found '$${version:-none}')"; exit 1; }
@@ -356,4 +359,4 @@ generate-poc-provider-plugin-framework-model-and-schema: ## Generate model and s
 clean-poc-provider-plugin-framework-model-and-schema: ## Clean generated model and schema for Plugin Framework PoC
 	rm -f ./pkg/testacc/13_plugin_framework_model_and_schema_gen.go
 
-.PHONY: build-local check-compilation terraform-version-check dev-setup dev-cleanup docs docs-check fmt fmt-check fumpt help install lint lint-fix mod mod-check pre-push pre-push-check sweep sweep-after-tests sweep-stale terraform-fmt terraform-fmt-check test test-acceptance uninstall-tf generate-all generate-all-check generate-sdk-check generate-sdk-examples-check generate-snowflake-object-assertions-check generate-snowflake-object-parameters-assertions-check generate-resource-assertions-check generate-resource-parameters-assertions-check generate-resource-show-output-assertions-check generate-show-output-schemas-check generate-resource-check generate-datasource-check
+.PHONY: build-local check-compilation terraform-version-check dev-setup dev-cleanup docs docs-check fmt fmt-check fumpt help install lint lint-fix mod mod-check pre-push pre-push-check sweep sweep-after-tests sweep-stale terraform-fmt terraform-fmt-check validate-examples test test-acceptance uninstall-tf generate-all generate-all-check generate-sdk-check generate-sdk-examples-check generate-snowflake-object-assertions-check generate-snowflake-object-parameters-assertions-check generate-resource-assertions-check generate-resource-parameters-assertions-check generate-resource-show-output-assertions-check generate-show-output-schemas-check generate-resource-check generate-datasource-check

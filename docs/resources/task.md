@@ -108,7 +108,9 @@ resource "snowflake_task" "complete_child_task" {
   error_integration           = snowflake_notification_integration.example.fully_qualified_name
   when                        = "SYSTEM$STREAM_HAS_DATA('my_stream')"
   comment                     = "complete child task with all parameters"
-  target_completion_interval  = "10 MINUTES"
+  target_completion_interval {
+    minutes = 10
+  }
 
   # Task Parameters
   suspend_task_after_num_failures               = 5
