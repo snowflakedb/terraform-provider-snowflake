@@ -26,13 +26,9 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
-## v2.25.x ➞ v2.26.0
+## v2.26.0 and later
 
-### *(bug fix)* Azure notification integration resources no longer hide a missing `azure_tenant_id`
-
-Previously, [`snowflake_notification_integration_inbound_azure_storage_queue`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_inbound_azure_storage_queue) and [`snowflake_notification_integration_outbound_azure_event_grid`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_outbound_azure_event_grid) did not plan an update of `azure_tenant_id` when the provider could not read the tenant from the integration. The provider now plans it, and the next apply sets the tenant once.
-
-No configuration changes are required.
+From v2.26.0 on, the entries for each version are in a separate file at the repository root, named after the version: `MIGRATION_GUIDE_v<major>_<minor>_<patch>.md`. For example, the changes between v2.25.x and v2.26.0 are in [MIGRATION_GUIDE_v2_26_0.md](./MIGRATION_GUIDE_v2_26_0.md). This file is not updated for these versions.
 
 ## v2.24.x ➞ v2.25.0
 

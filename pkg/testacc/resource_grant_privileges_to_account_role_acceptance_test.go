@@ -2248,6 +2248,50 @@ resource "snowflake_grant_privileges_to_account_role" "test" {
 `, roleName.Name(), privilege, databaseName.Name())
 }
 
+// TestAcc_GrantPrivilegesToAccountRole_RevokedExternally_CanBeDestroyed covers destroying a grant that was revoked
+// outside Terraform. The refresh before the destroy empties privileges in the state, so a revoke built from the
+// state fails validation before any SQL is sent.
+func TestAcc_GrantPrivilegesToAccountRole_RevokedExternally_CanBeDestroyed(t *testing.T) {
+	role, roleCleanup := testClient().Role.CreateRole(t)
+	t.Cleanup(roleCleanup)
+
+	database, databaseCleanup := testClient().Database.CreateDatabase(t)
+	t.Cleanup(databaseCleanup)
+
+	grantModel := model.GrantPrivilegesToAccountRole("test", role.ID().FullyQualifiedName()).
+		WithAccountObjectPrivileges(sdk.AccountObjectPrivilegeUsage).
+		WithOnAccountObject(sdk.ObjectTypeDatabase, database.ID())
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckAccountRolePrivilegesRevoked(t),
+		Steps: []resource.TestStep{
+			{
+				ExternalProviders: ExternalProviderWithExactVersion("2.25.0"),
+				Config:            accconfig.FromModels(t, grantModel),
+			},
+			// Revoke the grant externally; destroying it fails in 2.25.0.
+			{
+				PreConfig: func() {
+					testClient().Grant.RevokePrivilegesOnDatabaseFromAccountRole(t, role.ID(), database.ID(), []sdk.AccountObjectPrivilege{sdk.AccountObjectPrivilegeUsage})
+				},
+				ExternalProviders: ExternalProviderWithExactVersion("2.25.0"),
+				Config:            accconfig.FromModels(t, grantModel),
+				Destroy:           true,
+				ExpectError:       regexp.MustCompile(`revokePrivilegesFromAccountRoleOptions\.Privileges`),
+			},
+			// Prove the fix in later versions.
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, grantModel),
+				Destroy:                  true,
+			},
+		},
+	})
+}
+
 func grantPrivilegesToAccountObjectConfigInvalid() string {
 	return `
 resource "snowflake_grant_privileges_to_account_role" "test" {

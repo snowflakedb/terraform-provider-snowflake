@@ -957,7 +957,7 @@ func DeleteGrantPrivilegesToAccountRole(ctx context.Context, d *schema.ResourceD
 		}
 	}
 
-	privileges := getAccountRolePrivilegesFromSchema(d)
+	privileges := getAccountRolePrivilegesToRevoke(d, id)
 	opts := sdk.NewRevokePrivilegesFromAccountRoleRequest(id.RoleName)
 	err = revokeAccountRolePrivileges(ctx, client, d, id, privileges, opts, true)
 	if err != nil {
@@ -1212,6 +1212,26 @@ func getAccountRolePrivilegesFromSchema(d *schema.ResourceData) *sdk.AccountRole
 		onAccountObjectOk,
 		onSchemaOk,
 		onSchemaObjectOk,
+	)
+}
+
+// getAccountRolePrivilegesToRevoke builds the revoke payload from the union of the privileges in the id and in the state.
+func getAccountRolePrivilegesToRevoke(d *schema.ResourceData, id GrantPrivilegesToAccountRoleId) *sdk.AccountRoleGrantPrivilegesRequest {
+	privileges := slices.Clone(id.Privileges)
+	for _, privilege := range expandStringList(d.Get("privileges").(*schema.Set).List()) {
+		if !slices.Contains(privileges, privilege) {
+			privileges = append(privileges, privilege)
+		}
+	}
+
+	plainKind := id.Kind.Plain()
+	return getAccountRolePrivileges(
+		id.AllPrivileges || d.Get("all_privileges").(bool),
+		privileges,
+		plainKind == OnAccountAccountRoleGrantKind,
+		plainKind == OnAccountObjectAccountRoleGrantKind,
+		plainKind == OnSchemaAccountRoleGrantKind,
+		plainKind == OnSchemaObjectAccountRoleGrantKind,
 	)
 }
 
