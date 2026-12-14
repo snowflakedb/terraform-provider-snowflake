@@ -40,14 +40,6 @@ func (r *CreateOutboundGcpPubsubNotificationIntegrationRequest) GetName() Accoun
 	return r.name
 }
 
-// additionalValidations for NotificationIntegrationInboundMultiQueueSet. Snowflake rejects a SET without ACTIVE.
-func (s *NotificationIntegrationInboundMultiQueueSet) additionalValidations() error {
-	if s.Active == nil {
-		return errNotSet("NotificationIntegrationInboundMultiQueueSet", "Active")
-	}
-	return nil
-}
-
 func (d *NotificationIntegrationDetails) ID() AccountObjectIdentifier {
 	return d.Id
 }

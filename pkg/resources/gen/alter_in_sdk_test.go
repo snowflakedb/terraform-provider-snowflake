@@ -219,3 +219,18 @@ func Test_ModelFromInputObject_alterStatementsFollowDeclarationOrder(t *testing.
 	require.Equal(t, []string{"set"}, model.Set)
 	require.Equal(t, []string{"unset"}, model.Unset)
 }
+
+func Test_AlterInSdk_requiredSetAttribute(t *testing.T) {
+	label := ssot.Attribute{Name: "label", Type: ssot.AttrString, SetSql: ssot.StringParameter(ssot.Required())}
+	note := ssot.Attribute{Name: "note", Type: ssot.AttrString, SetSql: ssot.StringParameter()}
+	model := lifecycleModel(withHooks(ssot.WithAlterSetInSdk(ssot.Generated()), ssot.WithApplySetUnset(ssot.Generated())), func(obj *ssot.Object) {
+		obj.Attributes = []ssot.Attribute{label, note}
+		obj.Alter = ssot.AlterSpec{Clauses: []ssot.AlterClause{ssot.AlterSet(&label, &note)}}
+	})
+
+	got := renderLifecycle(t, model)
+	require.Contains(t, got, `if d.HasChange("label") || !reflect.DeepEqual(*setUnset.set, *sdk.NewPoolSetRequest(d.Get("label").(string))) {`)
+	require.Contains(t, got, `set := sdk.NewPoolSetRequest(d.Get("label").(string))`)
+	require.NotContains(t, got, `"label", &set.Label`)
+	require.Contains(t, got, `"note"`)
+}

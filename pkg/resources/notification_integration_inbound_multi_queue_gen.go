@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
@@ -120,8 +121,10 @@ func UpdateNotificationIntegrationInboundMultiQueue(ctx context.Context, d *tfsc
 	if err != nil {
 		return diag.FromErr(err)
 	}
-	if err := notificationIntegrationInboundMultiQueueAlterSetInSdkExt(ctx, d, meta, id, setUnset); err != nil {
-		return diag.FromErr(err)
+	if d.HasChange("active") || !reflect.DeepEqual(*setUnset.set, *sdk.NewNotificationIntegrationInboundMultiQueueSetRequest(d.Get("active").(string))) {
+		if err := meta.(*provider.Context).Client.NotificationIntegrations.AlterInboundMultiQueue(ctx, sdk.NewAlterInboundMultiQueueNotificationIntegrationRequest(id).WithSet(*setUnset.set)); err != nil {
+			return diag.FromErr(err)
+		}
 	}
 	return ReadNotificationIntegrationInboundMultiQueueFunc(false)(ctx, d, meta)
 }
@@ -152,10 +155,9 @@ type notificationIntegrationInboundMultiQueueAlterRequests struct {
 }
 
 func notificationIntegrationInboundMultiQueueApplySetUnset(d *tfschema.ResourceData) (*notificationIntegrationInboundMultiQueueAlterRequests, error) {
-	set := sdk.NewNotificationIntegrationInboundMultiQueueSetRequest()
+	set := sdk.NewNotificationIntegrationInboundMultiQueueSetRequest(d.Get("active").(string))
 	errs := errors.Join(
 		booleanAttributeUpdateSetOnlyBuilder(d, "enabled", set.WithEnabled),
-		stringAttributeUpdateSetOnlyNotEmpty(d, "active", &set.Active),
 		stringAttributeUpdateSetOnly(d, "comment", &set.Comment),
 	)
 	if errs != nil {

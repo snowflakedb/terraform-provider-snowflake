@@ -297,8 +297,7 @@ func TestAcc_NotificationIntegrationInboundMultiQueue_BasicUseCase(t *testing.T)
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				PreConfig: func() {
 					testClient().NotificationIntegration.AlterInboundMultiQueue(t, sdk.NewAlterInboundMultiQueueNotificationIntegrationRequest(id).
-						WithSet(*sdk.NewNotificationIntegrationInboundMultiQueueSetRequest().
-							WithActive(inboundMultiQueueAwsQueueName).
+						WithSet(*sdk.NewNotificationIntegrationInboundMultiQueueSetRequest(inboundMultiQueueAwsQueueName).
 							WithEnabled(true).
 							WithComment(sdk.StringAllowEmpty{Value: externalComment})))
 				},

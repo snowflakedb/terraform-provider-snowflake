@@ -638,6 +638,38 @@ func Test_CreateAlterFromObject(t *testing.T) {
 	})
 }
 
+func Test_AlterOperationFromObject_requiredSetString(t *testing.T) {
+	label := ssot.Attribute{Name: "label", Type: ssot.AttrString, SetSql: ssot.StringParameter(ssot.Required())}
+	note := ssot.Attribute{Name: "note", Type: ssot.AttrString, SetSql: ssot.StringParameter()}
+	obj := ssot.Object{
+		Name:       "Widget",
+		Attributes: []ssot.Attribute{label, note},
+		Alter:      ssot.AlterSpec{Clauses: []ssot.AlterClause{ssot.AlterSet(&label, &note)}},
+		Generators: []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkAlter())},
+	}
+	got := NewInterface("Widgets", "Widget", "AccountObjectIdentifier").AlterOperationFromObject(obj)
+	want := NewInterface("Widgets", "Widget", "AccountObjectIdentifier").AlterOperation(
+		"https://docs.snowflake.com/en/sql-reference/sql/alter-widget",
+		NewQueryStruct("AlterWidget").
+			Alter().
+			SQL("WIDGET").
+			IfExists().
+			Name().
+			OptionalQueryStructField(
+				"Set",
+				NewQueryStruct("WidgetSet").
+					TextAssignment("LABEL", ParameterOptions().SingleQuotes().Required()).
+					OptionalTextAssignment("NOTE", ParameterOptions().SingleQuotes()).
+					WithValidation(AtLeastOneValueSet, "Label", "Note").
+					WithValidation(ValidateValueSet, "Label"),
+				KeywordOptions().SQL("SET"),
+			).
+			WithValidation(ValidIdentifier, "name").
+			WithValidation(ExactlyOneValueSet, "Set"),
+	)
+	requireSameOperations(t, want, got)
+}
+
 func Test_CreateOperationFromObject_atLeastOneOf(t *testing.T) {
 	schedule := ssot.Attribute{Name: "schedule", Type: ssot.AttrString, CreateSql: ssot.StringParameter()}
 	expire := ssot.Attribute{Name: "expire_after_days", Type: ssot.AttrInt, CreateSql: ssot.IntParameter()}

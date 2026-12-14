@@ -91,6 +91,7 @@ const (
 	case_NotificationIntegrations_validation_AlterInboundMultiQueue_opts_ExactlyOneValueSet_NoneSet                                                               testCaseName = "validation_AlterInboundMultiQueue_opts_ExactlyOneValueSet_NoneSet"
 	case_NotificationIntegrations_validation_AlterInboundMultiQueue_opts_ExactlyOneValueSet_MoreThanOneSet                                                        testCaseName = "validation_AlterInboundMultiQueue_opts_ExactlyOneValueSet_MoreThanOneSet"
 	case_NotificationIntegrations_validation_AlterInboundMultiQueue_opts_Set_AtLeastOneValueSet                                                                   testCaseName = "validation_AlterInboundMultiQueue_opts_Set_AtLeastOneValueSet"
+	case_NotificationIntegrations_validation_AlterInboundMultiQueue_Set_Active_ValidateValueSet                                                                   testCaseName = "validation_AlterInboundMultiQueue_Set_Active_ValidateValueSet"
 	case_NotificationIntegrations_validation_AlterInboundMultiQueue_SetTags_ValidIdentifier                                                                       testCaseName = "validation_AlterInboundMultiQueue_SetTags_ValidIdentifier"
 	case_NotificationIntegrations_sql_AlterInboundMultiQueue_Set                                                                                                  testCaseName = "sql_AlterInboundMultiQueue_Set"
 	case_NotificationIntegrations_sql_AlterInboundMultiQueue_SetTags                                                                                              testCaseName = "sql_AlterInboundMultiQueue_SetTags"
@@ -775,9 +776,17 @@ var notificationIntegrationsTests = NotificationIntegrationsTestsContext{
 				ExpectedErr: errAtLeastOneOf("AlterInboundMultiQueueNotificationIntegrationOptions.Set", "Active", "Enabled", "Comment"),
 				DefaultModify: func(opts *AlterInboundMultiQueueNotificationIntegrationOptions) {
 					opts.Set = &NotificationIntegrationInboundMultiQueueSet{}
-					opts.Set.Active = nil
+					opts.Set.Active = ""
 					opts.Set.Enabled = nil
 					opts.Set.Comment = nil
+				},
+			},
+			validationCase[*AlterInboundMultiQueueNotificationIntegrationOptions]{
+				Name:        case_NotificationIntegrations_validation_AlterInboundMultiQueue_Set_Active_ValidateValueSet,
+				ExpectedErr: errNotSet("AlterInboundMultiQueueNotificationIntegrationOptions.Set", "Active"),
+				DefaultModify: func(opts *AlterInboundMultiQueueNotificationIntegrationOptions) {
+					opts.Set = &NotificationIntegrationInboundMultiQueueSet{}
+					opts.Set.Active = ""
 				},
 			},
 			validationCase[*AlterInboundMultiQueueNotificationIntegrationOptions]{

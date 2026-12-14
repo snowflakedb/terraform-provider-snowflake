@@ -119,6 +119,7 @@ An `Attribute` is one field. The most common settings:
 | `Children` | The fields of an `AttrObject`, which is one nested block. |
 | `SdkString` | `AttrObject` that is a single nested block in Terraform and one string in SQL, SHOW, and DESCRIBE (ext code converts between them). A `Required` one is a create constructor argument and needs `CreateMapping: ssot.AttributeMappedValueCreate(mapper)`, where `mapper(blocks []any) (string, error)` builds the string. Model builders take its Go type from `ssot.ModelRequestType`. |
 | `CreateSql`, `SetSql`, `UnsetSql` | The SQL clause for CREATE, ALTER SET, and ALTER UNSET. See [SQL clauses](#sql-clauses). |
+| `SetSql` with `Required()` | Snowflake rejects a SET without the attribute, such as `ACTIVE` of the multi-queue notification integration. A string only, in the main group of the only SET group. The SDK SET struct holds it as a value and its request constructor takes it. The generated update sends it with every SET, and sends the SET when it changed. |
 | `SqlOnly` | The attribute is only in the SQL, not in the schema, resource, model, or assertions. |
 | `SkipCreate`, `SkipUpdate` | Leave the field out of the generated create or update. Ext code handles it. |
 | `CreateMapping`, `UpdateMapping` | Override the helper that the generator deduces to send the value on create or update. Leave unset unless the deduced one is wrong. |

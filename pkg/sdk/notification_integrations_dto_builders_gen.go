@@ -636,14 +636,12 @@ func (s *AlterInboundMultiQueueNotificationIntegrationRequest) WithUnsetTags(uns
 	return s
 }
 
-func NewNotificationIntegrationInboundMultiQueueSetRequest() *NotificationIntegrationInboundMultiQueueSetRequest {
+func NewNotificationIntegrationInboundMultiQueueSetRequest(
+	active string,
+) *NotificationIntegrationInboundMultiQueueSetRequest {
 	s := NotificationIntegrationInboundMultiQueueSetRequest{}
+	s.Active = active
 	return &s
-}
-
-func (s *NotificationIntegrationInboundMultiQueueSetRequest) WithActive(active string) *NotificationIntegrationInboundMultiQueueSetRequest {
-	s.Active = &active
-	return s
 }
 
 func (s *NotificationIntegrationInboundMultiQueueSetRequest) WithEnabled(enabled bool) *NotificationIntegrationInboundMultiQueueSetRequest {

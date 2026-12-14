@@ -285,7 +285,9 @@ func (opts *AlterInboundMultiQueueNotificationIntegrationOptions) validate() err
 		if !anyValueSet(opts.Set.Active, opts.Set.Enabled, opts.Set.Comment) {
 			errs = append(errs, errAtLeastOneOf("AlterInboundMultiQueueNotificationIntegrationOptions.Set", "Active", "Enabled", "Comment"))
 		}
-		errs = append(errs, opts.Set.additionalValidations())
+		if !valueSet(opts.Set.Active) {
+			errs = append(errs, errNotSet("AlterInboundMultiQueueNotificationIntegrationOptions.Set", "Active"))
+		}
 	}
 	if valueSet(opts.SetTags) {
 		for setTagIdx, setTag := range opts.SetTags {

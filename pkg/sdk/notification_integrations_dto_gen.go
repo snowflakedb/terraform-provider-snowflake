@@ -222,7 +222,7 @@ type AlterInboundMultiQueueNotificationIntegrationRequest struct {
 }
 
 type NotificationIntegrationInboundMultiQueueSetRequest struct {
-	Active  *string
+	Active  string // required
 	Enabled *bool
 	Comment *StringAllowEmpty
 }

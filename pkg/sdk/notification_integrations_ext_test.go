@@ -434,13 +434,6 @@ func init() {
 		)
 
 	notificationIntegrationsTests.AlterInboundMultiQueue.
-		withAdditionalValidationCase(
-			"validation_AlterInboundMultiQueue_Set_Active_required",
-			func(opts *AlterInboundMultiQueueNotificationIntegrationOptions) {
-				opts.Set = &NotificationIntegrationInboundMultiQueueSet{Enabled: new(true)}
-			},
-			errNotSet("NotificationIntegrationInboundMultiQueueSet", "Active"),
-		).
 		withModify(case_NotificationIntegrations_validation_AlterInboundMultiQueue_opts_ExactlyOneValueSet_MoreThanOneSet, func(opts *AlterInboundMultiQueueNotificationIntegrationOptions) {
 			opts.Set = &NotificationIntegrationInboundMultiQueueSet{}
 			opts.SetTags = []TagAssociation{{Name: NewAccountObjectIdentifier("name"), Value: "value"}}
@@ -449,7 +442,7 @@ func init() {
 			case_NotificationIntegrations_sql_AlterInboundMultiQueue_Set,
 			func(opts *AlterInboundMultiQueueNotificationIntegrationOptions) {
 				opts.Set = &NotificationIntegrationInboundMultiQueueSet{
-					Active:  new("queue_aws"),
+					Active:  "queue_aws",
 					Enabled: new(true),
 					Comment: &StringAllowEmpty{Value: "some comment"},
 				}

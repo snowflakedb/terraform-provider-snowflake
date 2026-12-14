@@ -547,8 +547,7 @@ func TestInt_NotificationIntegrations(t *testing.T) {
 			[]sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest{awsQueue("q_aws"), gcpQueue("q_gcp")}, "q_aws"))
 
 		require.NoError(t, c.client.NotificationIntegrations.AlterInboundMultiQueue(ctx, sdk.NewAlterInboundMultiQueueNotificationIntegrationRequest(id).
-			WithSet(*sdk.NewNotificationIntegrationInboundMultiQueueSetRequest().
-				WithActive("q_gcp").
+			WithSet(*sdk.NewNotificationIntegrationInboundMultiQueueSetRequest("q_gcp").
 				WithEnabled(false).
 				WithComment(sdk.StringAllowEmpty{Value: "changed comment"}))))
 
@@ -559,8 +558,7 @@ func TestInt_NotificationIntegrations(t *testing.T) {
 
 		// every SET has to contain ACTIVE
 		require.NoError(t, c.client.NotificationIntegrations.AlterInboundMultiQueue(ctx, sdk.NewAlterInboundMultiQueueNotificationIntegrationRequest(id).
-			WithSet(*sdk.NewNotificationIntegrationInboundMultiQueueSetRequest().
-				WithActive("q_gcp").
+			WithSet(*sdk.NewNotificationIntegrationInboundMultiQueueSetRequest("q_gcp").
 				WithEnabled(true).
 				WithComment(sdk.StringAllowEmpty{Value: ""}))))
 

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"reflect"
 	"slices"
 	"strings"
 
@@ -137,14 +136,4 @@ func notificationIntegrationInboundMultiQueueShowByIdInSdkExt(ctx context.Contex
 		return nil, fmt.Errorf("invalid notification integration type, expected MULTI_QUEUE, got %s", integration.Type)
 	}
 	return meta.(*provider.Context).Client.NotificationIntegrations.DescribeInboundMultiQueueDetails(ctx, id)
-}
-
-// Snowflake rejects every SET without ACTIVE, even one with only the comment, so the current value is sent with every SET.
-// TODO(SNOW-4663124): send ACTIVE only when it changes once Snowflake accepts a SET without it.
-func notificationIntegrationInboundMultiQueueAlterSetInSdkExt(ctx context.Context, d *schema.ResourceData, meta any, id sdk.AccountObjectIdentifier, setUnset *notificationIntegrationInboundMultiQueueAlterRequests) error {
-	if reflect.DeepEqual(*setUnset.set, *sdk.NewNotificationIntegrationInboundMultiQueueSetRequest()) {
-		return nil
-	}
-	setUnset.set.WithActive(d.Get("active").(string))
-	return meta.(*provider.Context).Client.NotificationIntegrations.AlterInboundMultiQueue(ctx, sdk.NewAlterInboundMultiQueueNotificationIntegrationRequest(id).WithSet(*setUnset.set))
 }

@@ -148,6 +148,19 @@ type AlterStatementsModel struct {
 	Set      []string
 	Unset    []string
 	Requests []AlterStatementRequest
+	// SetRequired are the schema keys of the string attributes that every SET has to carry. The SET request takes them
+	// from the configuration when it is built, and the SET is sent when one of them changed too.
+	SetRequired []string
+}
+
+// SetRequiredArgs are the arguments of the SET request constructor.
+func (m AlterStatementsModel) SetRequiredArgs() string {
+	return strings.Join(collections.Map(m.SetRequired, func(key string) string { return fmt.Sprintf("d.Get(%q).(string)", key) }), ", ")
+}
+
+// SetRequiredChanged is the condition that a required SET attribute changed, and ends with the operator that joins it to the next condition.
+func (m AlterStatementsModel) SetRequiredChanged() string {
+	return strings.Join(collections.Map(m.SetRequired, func(key string) string { return fmt.Sprintf("d.HasChange(%q) ||", key) }), " ")
 }
 
 type AlterStatementRequest struct {
@@ -175,6 +188,12 @@ func newAlterStatementsModel(obj ssot.Object) AlterStatementsModel {
 		Stem:  obj.Name,
 		Set:   fields("set", obj.AlterSetGroups(), obj.HasAlterSetBlock()),
 		Unset: fields("unset", obj.AlterUnsetGroups(), obj.HasAlterUnsetBlock()),
+	}
+	for _, attr := range obj.RequiredSetAttributes() {
+		if attr.SdkType() != ssot.AttrString || len(obj.AlterSetGroups()) != 1 || obj.AlterSetGroups()[0].Name != ssot.MainAlterGroup {
+			panic(fmt.Sprintf("object %q: required SET attribute %q has to be a string in the main group, the only group of the SET block", obj.Name, attr.Name))
+		}
+		model.SetRequired = append(model.SetRequired, attr.Name)
 	}
 	for _, field := range model.Set {
 		model.Requests = append(model.Requests, AlterStatementRequest{Field: field, Kind: "Set"})

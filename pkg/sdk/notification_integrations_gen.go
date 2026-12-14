@@ -301,7 +301,7 @@ type AlterInboundMultiQueueNotificationIntegrationOptions struct {
 }
 
 type NotificationIntegrationInboundMultiQueueSet struct {
-	Active  *string           `ddl:"parameter,single_quotes" sql:"ACTIVE"`
+	Active  string            `ddl:"parameter,single_quotes" sql:"ACTIVE"`
 	Enabled *bool             `ddl:"parameter" sql:"ENABLED"`
 	Comment *StringAllowEmpty `ddl:"parameter" sql:"COMMENT"`
 }

@@ -1110,6 +1110,12 @@ func newAlterSetQueryStruct(obj ssot.Object, cfg ssot.SdkGenerator, supplied map
 	setStruct = setStruct.withIdentifierParameterValidations(setParams)
 	setStruct = setStruct.withConflictingAlterGroups(obj.AlterSetGroups(), attributeSqlSet, setParams)
 	setStruct = setStruct.WithValidation(AtLeastOneValueSet, atLeastOneFields(setStruct, setParams)...)
+	for _, attr := range obj.SetAttributes() {
+		clause := attr.EffectiveSqlClause(ssot.ClauseSet)
+		if clauseRequired(*attr, clause, attributeSqlSet) && attr.SdkType() == ssot.AttrString {
+			setStruct = setStruct.WithValidation(ValidateValueSet, clauseGoFieldName(*attr, clause))
+		}
+	}
 	if cfg.AlterSetAdditionalValidations {
 		setStruct = setStruct.WithAdditionalValidations()
 	}

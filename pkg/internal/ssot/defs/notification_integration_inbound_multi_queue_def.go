@@ -52,9 +52,12 @@ var NotificationIntegrationInboundMultiQueueAttrs = struct {
 		},
 	},
 	Active: ssot.Attribute{
-		Name:        "active",
-		Type:        ssot.AttrString,
-		Required:    true,
+		Name:     "active",
+		Type:     ssot.AttrString,
+		Required: true,
+		// Snowflake rejects every SET without ACTIVE, so the SET always carries it.
+		// TODO(SNOW-4663124): make it optional in SET once Snowflake accepts a SET without it.
+		SetSql:      ssot.StringParameter(ssot.Required()),
 		Description: "Specifies the name of the queue that is active in the current account. It has to match the name of one of the `queues`, including the case. Changing it rebinds every auto-ingest pipe that uses the integration.",
 	},
 	DescribeQueues: ssot.Attribute{Name: "describe_queues", ShowName: "queues", Type: ssot.AttrList, Readonly: true, Elem: &ssot.Attribute{Type: ssot.AttrString}},
@@ -113,8 +116,8 @@ var NotificationIntegrationInboundMultiQueue = ssot.Object{
 		ssot.WithSetDescribeOutput(ssot.Generated()),
 		ssot.WithDescribeOutputSet(ssot.ExtCall()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
-		ssot.WithAlterSetInSdk(ssot.ExtCall()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{
@@ -135,12 +138,8 @@ var NotificationIntegrationInboundMultiQueue = ssot.Object{
 			&notificationIntegrationQueueComment,
 		},
 	},
-	// TODO [next PRs]: support an ALTER attribute that every SET has to send (ACTIVE here), instead of the hand-written
-	// additional validation of the SET struct and the resource sending the current value on every update.
-	// TODO(SNOW-4663124): drop both once Snowflake accepts a SET without ACTIVE.
 	Alter: ssot.AlterSpec{
-		Doc:                      "https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-multi-queue",
-		SetAdditionalValidations: true,
+		Doc: "https://docs.snowflake.com/en/sql-reference/sql/alter-notification-integration-multi-queue",
 		Clauses: []ssot.AlterClause{
 			ssot.AlterSet(
 				&NotificationIntegrationInboundMultiQueueAttrs.Active,

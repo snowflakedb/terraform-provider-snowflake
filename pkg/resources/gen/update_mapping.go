@@ -32,6 +32,10 @@ func attachUpdateMappings(obj ssot.Object, pairs []attributePair) {
 			continue
 		}
 		name := src.Name
+		// The SET request constructor takes a required SET attribute.
+		if slices.ContainsFunc(obj.RequiredSetAttributes(), func(attr *ssot.Attribute) bool { return attr.Name == name }) {
+			continue
+		}
 		placement := placeInAlter(obj, name)
 		// A custom update decides itself, so it can fill a SET attribute from a field of a nested block.
 		_, custom := src.UpdateMapping.(ssot.CustomUpdateMapping)

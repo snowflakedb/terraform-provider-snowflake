@@ -482,6 +482,18 @@ func (obj Object) LinkedAlterKeyword(attributeName string, value bool) (AlterCla
 	return AlterClause{}, false
 }
 
+// RequiredSetAttributes are the SET attributes whose SET clause is Required: Snowflake rejects a SET without them.
+// The SDK SET struct holds them as values and its request constructor takes them.
+func (obj Object) RequiredSetAttributes() []*Attribute {
+	var required []*Attribute
+	for _, attr := range obj.SetAttributes() {
+		if attr.SetSql.Required != nil && *attr.SetSql.Required {
+			required = append(required, attr)
+		}
+	}
+	return required
+}
+
 // SetAttributes are the SET attributes, in the order of the groups of the SET block.
 func (obj Object) SetAttributes() []*Attribute {
 	return alterGroupAttributes(obj.alterGroups(AlterClauseSet))
