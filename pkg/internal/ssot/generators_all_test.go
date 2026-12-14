@@ -159,3 +159,15 @@ func Test_Without_leavesAnObjectThatValidates(t *testing.T) {
 	}
 	require.NotPanics(t, func() { ValidateObject(obj) })
 }
+
+func Test_WithAllGenerators_leavesTheParametersSchemaAlone(t *testing.T) {
+	require.Equal(t, ParametersSchemaGenerator{}, ObjectGenerators(WithAllGenerators()).ParametersSchema)
+
+	g := ObjectGenerators(WithAllGenerators(), WithParametersSchema())
+	require.True(t, g.ParametersSchema.Enabled)
+	require.True(t, g.Model.Enabled)
+}
+
+func Test_WithoutParametersSchema(t *testing.T) {
+	require.False(t, ObjectGenerators(WithParametersSchema(), WithoutParametersSchema()).ParametersSchema.Enabled)
+}

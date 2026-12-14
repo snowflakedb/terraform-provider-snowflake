@@ -253,6 +253,12 @@ type ResourceParametersAssertGenerator struct {
 	Enabled bool
 }
 
+// ParametersSchemaGenerator emits the schema of the parameters block and the mapper that fills it from SHOW PARAMETERS.
+// Both cover the parameters of the object's catalog level.
+type ParametersSchemaGenerator struct {
+	Enabled bool
+}
+
 type Generators struct {
 	Schema                   SchemaGenerator
 	Sdk                      SdkGenerator
@@ -264,6 +270,7 @@ type Generators struct {
 	ObjectAssert             ObjectAssertGenerator
 	ObjectParametersAssert   ObjectParametersAssertGenerator
 	ResourceParametersAssert ResourceParametersAssertGenerator
+	ParametersSchema         ParametersSchemaGenerator
 }
 
 type GeneratorOption func(*Generators)
@@ -1043,6 +1050,17 @@ func WithObjectParametersAssert(opts ...ObjectParametersAssertOption) GeneratorO
 		g.ObjectParametersAssert.Enabled = true
 		for _, opt := range opts {
 			opt(&g.ObjectParametersAssert)
+		}
+	}
+}
+
+type ParametersSchemaOption func(*ParametersSchemaGenerator)
+
+func WithParametersSchema(opts ...ParametersSchemaOption) GeneratorOption {
+	return func(g *Generators) {
+		g.ParametersSchema.Enabled = true
+		for _, opt := range opts {
+			opt(&g.ParametersSchema)
 		}
 	}
 }

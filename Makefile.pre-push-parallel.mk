@@ -20,9 +20,10 @@ include Makefile
 .PHONY: pre-push-parallel-run pre-push-gofumpt
 pre-push-parallel-run: test-architecture
 
-PP_AFTER_SDK_SCHEMAS_AND_RESOURCES = generate-sdk generate-show-output-schemas generate-resource
+PP_AFTER_SDK_SCHEMAS_AND_RESOURCES = generate-sdk generate-show-output-schemas generate-parameter-schemas generate-resource
 
 generate-show-output-schemas: generate-sdk
+generate-parameter-schemas: generate-sdk
 generate-snowflake-object-assertions: generate-sdk
 generate-snowflake-object-parameters-assertions: generate-sdk
 generate-resource-parameters-assertions: generate-sdk

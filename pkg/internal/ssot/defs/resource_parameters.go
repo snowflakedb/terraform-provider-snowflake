@@ -12,10 +12,16 @@ func ResourceParameters(obj ssot.Object) []ssot.ParameterDef {
 	return ssot.FilterResourceParameters(ParameterDefsForLevel(obj.ParameterLevel()), obj.ResourceParameters)
 }
 
+// ShowParameters are the catalog parameters that SHOW PARAMETERS of the object reports: those of its level and of each
+// variant, in catalog order.
+func ShowParameters(obj ssot.Object, variants []ssot.Object) []ssot.ParameterDef {
+	return ParameterDefsForLevels(obj.ShowParametersLevels(variants)...)
+}
+
 // DataSourceResourceParameters are the resource parameters that the data source of the object reports: those of the level of
 // the object and of each of its variants, in catalog order. An object without variants has ResourceParameters.
 func DataSourceResourceParameters(obj ssot.Object) []ssot.ParameterDef {
-	return ssot.FilterResourceParameters(ParameterDefsForLevels(obj.ShowParametersLevels(VariantsOf(obj))...), obj.ResourceParameters)
+	return ssot.FilterResourceParameters(ShowParameters(obj, VariantsOf(obj)), obj.ResourceParameters)
 }
 
 // ParameterAttributes are the resource parameters that are attributes of the generated schema: ResourceParameters when the

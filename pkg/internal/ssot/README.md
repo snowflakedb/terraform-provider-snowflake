@@ -246,8 +246,9 @@ Each generator is a `With...()` option in `Object.Generators`. SHOW and DESCRIBE
 | `WithObjectAssert(...)` | Snowflake object assertions | `generate-snowflake-object-assertions` |
 | `WithObjectParametersAssert()` | Snowflake object parameters assertions | `generate-snowflake-object-parameters-assertions` |
 | `WithResourceParametersAssert()` | Resource parameters assertions | `generate-resource-parameters-assertions` |
+| `WithParametersSchema()` | Schema of the `parameters` block and its mapper, in `pkg/schemas/parameterschemas` | `generate-parameter-schemas` |
 
-- `WithAllGenerators(overrides...)` turns on every generator except `WithSdk`, then applies the overrides. A generator
+- `WithAllGenerators(overrides...)` turns on every generator except `WithSdk` and `WithParametersSchema`, then applies the overrides. A generator
   without input for the object (no parameters, no columns) is skipped automatically by its selector. `WithoutX()`
   options turn a generator off, for example `WithoutResource()` or `WithoutDataSource()` while migrating an object.
 - Common `WithSdk` settings: `SdkCreate()`, `SdkAlter()`, `SdkDrop()`, `SdkShow()`, `SdkDescribe()` build the operation
@@ -304,6 +305,14 @@ overrides go in `pkg/datasources/<plural_snake>_ext.go`.
 - Setting `PreviewFeature` switches the generated read wrapper from `TrackingReadWrapper` to
   `PreviewFeatureReadWrapper` and adds the preview feature mark to the description.
 
+### Parameters schema generator
+
+`WithParametersSchema()` generates `pkg/schemas/parameterschemas/<snake>_gen.go` (`make generate-parameter-schemas`): the
+schema of the `parameters` block, `Show<Name>ParametersSchema`, and the mapper that fills it from SHOW PARAMETERS,
+`<Name>ParametersToSchema`, both for the parameters of the object's catalog level. The generated resource and data source
+call them from `parameterschemas`, and from `schemas` for an object that does not enable it. The generator is not part of
+`WithAllGenerators()`. Enable it together with deleting the hand-written `pkg/schemas/<snake>_parameters.go`.
+
 ### Adding a new entity
 
 A new object is one definition in [defs](defs). Generator flags stay off until a step turns one on, so each step is a
@@ -318,7 +327,10 @@ small, reviewable change. Do one step at a time:
 3. **Object assertions.** `WithObjectAssert(ObjectAssertShow())`, then `ObjectAssertDescribe()` when DESCRIBE has
    columns, and `WithObjectParametersAssert()` when the object has parameters.
 4. **SDK integration tests.** Cover each operation the SDK has, using the generated assertions.
-5. **Schemas.** `WithSchema(SchemaShow())`, then `SchemaDescribe()`.
+5. **Schemas.** `WithSchema(SchemaShow())`, then `SchemaDescribe()`. An object with parameters then enables
+   `WithParametersSchema()`, because the generated resource and data source call `Show<Name>ParametersSchema` and
+   `<Name>ParametersToSchema`. The manual way, still used by objects that have not moved, is a hand-written
+   `pkg/schemas/<snake>_parameters.go` that defines the same two names; the generated code then reads them from `schemas`.
 6. **Resource.** `WithResource()` and the hooks it needs.
 7. **Resource helpers.** `WithModel()`, `WithResourceAssert()`, `WithShowOutputAssert(...)`, and
    `WithResourceParametersAssert()` when the object has parameters.
@@ -329,7 +341,7 @@ small, reviewable change. Do one step at a time:
     feature constants (a custom `templates/resources/<name>.md.tmpl` has to split the `<preview_feature>` mark off the
     description), docs templates (only when custom text is needed beyond the defaults), examples, and a migration
     guide entry. Once every applicable generator is on, replace individual non-SDK generator options with
-    `WithAllGenerators(...)`.
+    `WithAllGenerators(...)`; `WithParametersSchema()` is not part of it and stays next to it.
 
 Rules that apply to every step:
 

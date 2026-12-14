@@ -63,6 +63,11 @@ func ValidateObject(obj Object) {
 	case obj.Create.WithoutOrReplace:
 		panic(fmt.Sprintf("object %q: Create.WithoutOrReplace is for a variant", obj.Name))
 	}
+	for _, show := range obj.ShowVariants() {
+		if show == nil || show.VariantBase() == nil || show.VariantBase().Name != obj.Name {
+			panic(fmt.Sprintf("object %q: every ShowVariants entry must be a variant of it", obj.Name))
+		}
+	}
 	validateSqlSequence(obj, "SET", obj.SetAttributes(), attrs, func(attr Attribute) SqlClause { return attr.SetSql })
 	validateSqlSequence(obj, "UNSET", obj.UnsetAttributes(), attrs, func(attr Attribute) SqlClause { return attr.UnsetSql })
 	validateAlterSpec(obj)
@@ -155,6 +160,24 @@ func validateDataSource(obj Object, g Generators) {
 	}
 	if hooks.ShowParametersInSdk.Generate && !obj.HasDataSourceParameters() {
 		panic(fmt.Sprintf("object %q: the generated data source parameters need SdkShowParameters()", obj.Name))
+	}
+	validateDataSourceAssertions(obj, g, hooks)
+}
+
+// validateDataSourceAssertions rejects a generated data source whose outputs have no assertion generator. The data source
+// assertion constructors are emitted by those generators, so without them the data source has no constructors.
+func validateDataSourceAssertions(obj Object, g Generators, hooks DataSourceHooks) {
+	if obj.DataSourceAssertName() == "" {
+		return
+	}
+	if obj.HasShowOutput() && !g.ShowOutputAssert.Show {
+		panic(fmt.Sprintf("object %q: the generated data source show output needs WithShowOutputAssert(ShowOutputShow())", obj.Name))
+	}
+	if hooks.DescribeOutputSchema.Generate && obj.HasDescribeOutput() && !g.ShowOutputAssert.Describe {
+		panic(fmt.Sprintf("object %q: the generated data source describe output needs WithShowOutputAssert(ShowOutputDescribe())", obj.Name))
+	}
+	if hooks.ParametersOutputSchema.Generate && !g.ResourceParametersAssert.Enabled {
+		panic(fmt.Sprintf("object %q: the generated data source parameters need WithResourceParametersAssert()", obj.Name))
 	}
 }
 

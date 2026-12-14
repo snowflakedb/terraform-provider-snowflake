@@ -21,10 +21,12 @@ type DataSourceModel struct {
 	PreviewFeature      bool
 	// ParametersAcrossLevels is set when the parameters of the data source cover the levels of more than one variant.
 	ParametersAcrossLevels bool
-	Filters                ssot.DataSourceFilters
-	Describe               ssot.DataSourceDescribe
-	Hooks                  ssot.DataSourceHooks
-	Additional             ssot.DataSourceGenerator
+	// ParametersPackage is the package of the parameters schema and mapper of the object, see ssot.Object.ParametersSchemaPackage.
+	ParametersPackage string
+	Filters           ssot.DataSourceFilters
+	Describe          ssot.DataSourceDescribe
+	Hooks             ssot.DataSourceHooks
+	Additional        ssot.DataSourceGenerator
 	*genhelpers.PreambleModel
 }
 
@@ -74,12 +76,20 @@ func (m DataSourceModel) ResultDescription() string {
 	return "Holds the aggregated output of all " + genhelpers.CamelToWords(m.Name) + " details queries."
 }
 
+// ParametersSchemaPackage is the package of the parameters schema and mapper. The union across levels is hand-written in schemas.
+func (m DataSourceModel) ParametersSchemaPackage() string {
+	if m.ParametersAcrossLevels || m.ParametersPackage == "" {
+		return "schemas"
+	}
+	return m.ParametersPackage
+}
+
 // ParametersSchemaExpr is the schema of the parameters block. Across levels it is the hand-written union of all of them.
 func (m DataSourceModel) ParametersSchemaExpr() string {
 	if m.ParametersAcrossLevels {
-		return "schemas.ShowAll" + m.Name + "ParametersSchema()"
+		return m.ParametersSchemaPackage() + ".ShowAll" + m.Name + "ParametersSchema()"
 	}
-	return "schemas.Show" + m.Name + "ParametersSchema"
+	return m.ParametersSchemaPackage() + ".Show" + m.Name + "ParametersSchema"
 }
 
 func (m DataSourceModel) ParametersMapperName() string {
@@ -139,6 +149,7 @@ func ModelFromInputObject(input DataSourceObject, preamble *genhelpers.PreambleM
 		DescribeDetailsName:    input.DescribeDetailsName,
 		PreviewFeature:         input.PreviewFeature,
 		ParametersAcrossLevels: input.ParametersAcrossLevels(),
+		ParametersPackage:      input.ParametersSchemaPackage(),
 		Filters:                input.DataSourceFilters(),
 		Describe:               input.DataSourceDescribe(),
 		Hooks:                  input.EffectiveDataSourceHooks(),

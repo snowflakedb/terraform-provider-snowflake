@@ -17,7 +17,7 @@ var variantsOf = defs.VariantsOf
 
 // ParametersAcrossLevels is true when a variant level adds parameters that ParameterLevel() does not have.
 func (obj DataSourceObject) ParametersAcrossLevels() bool {
-	all := defs.ParameterDefsForLevels(obj.ShowParametersLevels(variantsOf(obj.Object))...)
+	all := defs.ShowParameters(obj.Object, variantsOf(obj.Object))
 	return len(all) > len(defs.ParameterDefsForLevel(obj.ParameterLevel()))
 }
 

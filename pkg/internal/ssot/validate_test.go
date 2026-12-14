@@ -2474,3 +2474,28 @@ func Test_ValidateObject_constructor(t *testing.T) {
 		})
 	})
 }
+
+func Test_ValidateObject_showVariants(t *testing.T) {
+	column := &Attribute{Name: "name", Readonly: true}
+	base := Object{Name: "Thing", Show: OutputSpec{Columns: []*Attribute{column}}}
+	variant := func(of *Object) Object {
+		return Object{Name: "ThingSecondary", Variant: &ObjectVariant{Of: of}, Show: OutputSpec{Columns: []*Attribute{column}}}
+	}
+
+	t.Run("a variant of the base", func(t *testing.T) {
+		v := variant(&base)
+		base.BaseVariant = &BaseVariant{ShowVariants: []*Object{&v}}
+		require.NotPanics(t, func() { ValidateObject(base) })
+	})
+	t.Run("an object that is a variant of another base", func(t *testing.T) {
+		other := Object{Name: "Other"}
+		v := variant(&other)
+		withVariant := Object{Name: "Thing", Show: base.Show, BaseVariant: &BaseVariant{ShowVariants: []*Object{&v}}}
+		require.PanicsWithValue(t, `object "Thing": every ShowVariants entry must be a variant of it`, func() { ValidateObject(withVariant) })
+	})
+	t.Run("an object that is not a variant", func(t *testing.T) {
+		plain := Object{Name: "ThingSecondary", Show: base.Show}
+		withPlain := Object{Name: "Thing", Show: base.Show, BaseVariant: &BaseVariant{ShowVariants: []*Object{&plain}}}
+		require.Panics(t, func() { ValidateObject(withPlain) })
+	})
+}

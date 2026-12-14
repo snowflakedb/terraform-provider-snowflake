@@ -41,7 +41,9 @@ type ResourceModel struct {
 	ConfigFieldSets   []ConfigFieldSet
 	ComputedFieldSets []ConfigFieldSet
 	// ShowSchemaOwner is the object whose generated SHOW schema and mapper this resource uses. A variant that reuses its base uses the base.
-	ShowSchemaOwner          string
+	ShowSchemaOwner string
+	// ParametersSchemaPackage is the package of the schema of the parameters block and its mapper, see ssot.Object.ParametersSchemaPackage.
+	ParametersSchemaPackage  string
 	AttributesModification   bool
 	ObjectType               string
 	Hooks                    ssot.ResourceHooks
@@ -362,6 +364,7 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 		Attributes:                          attributes,
 		Identity:                            resourceIdentityFields(input.Object),
 		ShowSchemaOwner:                     input.SchemaShowOwnerName(),
+		ParametersSchemaPackage:             input.ParametersSchemaPackage(),
 		AttributesModification:              input.AttributesModification,
 		ObjectType:                          input.ObjectType(),
 		Hooks:                               hooks,

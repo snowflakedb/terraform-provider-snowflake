@@ -160,6 +160,15 @@ func (obj Object) SelectsForDataSource() bool {
 	return obj.VariantBase() == nil && len(obj.PairedShowColumns()) > 0 && obj.SdkConfig().Show
 }
 
+// ParametersSchemaPackage is the package that holds the schema of the parameters block of the object and its mapper:
+// parameterschemas when the object generates them, schemas when they are hand-written.
+func (obj Object) ParametersSchemaPackage() string {
+	if ObjectGenerators(obj.Generators...).ParametersSchema.Enabled {
+		return "parameterschemas"
+	}
+	return "schemas"
+}
+
 // DataSourceAssertName is the plural name that prefixes the data source assertion constructors, such as Schemas in
 // SchemasDatasourceShowOutput. It is empty when the object has no generated data source.
 func (obj Object) DataSourceAssertName() string {

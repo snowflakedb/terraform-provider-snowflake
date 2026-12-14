@@ -270,6 +270,15 @@ generate-datasource-check: clean-datasource generate-datasource ## Check that ge
 clean-datasource: ## Clean generated data source files
 	rm -f ./pkg/datasources/*_gen.go
 
+generate-parameter-schemas: ## Generate the schemas of the parameters blocks and their mappers
+	$(call GO_GENERATE,./pkg/schemas/parameterschemas/generate.go)
+
+generate-parameter-schemas-check: clean-parameter-schemas generate-parameter-schemas ## Check that generated parameter schemas are up-to-date
+	$(call GIT_DIFF_CHECK,pkg/schemas/parameterschemas)
+
+clean-parameter-schemas: ## Clean generated parameter schemas
+	rm -f ./pkg/schemas/parameterschemas/*_gen.go
+
 generate-snowflake-object-assertions: ## Generate snowflake object assertions
 	$(call GO_GENERATE,./pkg/acceptance/bettertestspoc/assert/objectassert/generate.go)
 
@@ -345,9 +354,9 @@ generate-all-config-model-builders-check: clean-all-config-model-builders genera
 	$(call GIT_DIFF_CHECK,pkg/acceptance/bettertestspoc/config/datasourcemodel)
 	$(call GIT_DIFF_CHECK,pkg/acceptance/bettertestspoc/config/providermodel)
 
-generate-all: generate-all-config-model-builders generate-sdk generate-sdk-examples generate-snowflake-object-assertions generate-snowflake-object-parameters-assertions generate-resource-assertions generate-resource-parameters-assertions generate-resource-show-output-assertions generate-show-output-schemas generate-resource generate-datasource ## generate every generator used by pre-push
+generate-all: generate-all-config-model-builders generate-sdk generate-sdk-examples generate-snowflake-object-assertions generate-snowflake-object-parameters-assertions generate-resource-assertions generate-resource-parameters-assertions generate-resource-show-output-assertions generate-show-output-schemas generate-parameter-schemas generate-resource generate-datasource ## generate every generator used by pre-push
 
-generate-all-check: generate-all-config-model-builders-check generate-sdk-check generate-sdk-examples-check generate-snowflake-object-assertions-check generate-snowflake-object-parameters-assertions-check generate-resource-assertions-check generate-resource-parameters-assertions-check generate-resource-show-output-assertions-check generate-show-output-schemas-check generate-resource-check generate-datasource-check ## check every generator used by pre-push-check
+generate-all-check: generate-all-config-model-builders-check generate-sdk-check generate-sdk-examples-check generate-snowflake-object-assertions-check generate-snowflake-object-parameters-assertions-check generate-resource-assertions-check generate-resource-parameters-assertions-check generate-resource-show-output-assertions-check generate-show-output-schemas-check generate-parameter-schemas-check generate-resource-check generate-datasource-check ## check every generator used by pre-push-check
 
 clean-all-assertions-and-config-models: clean-snowflake-object-assertions clean-snowflake-object-parameters-assertions clean-resource-assertions clean-resource-parameters-assertions clean-resource-show-output-assertions clean-resource-model-builders clean-provider-model-builders clean-datasource-model-builders ## clean all generated assertions and config models
 
@@ -359,4 +368,4 @@ generate-poc-provider-plugin-framework-model-and-schema: ## Generate model and s
 clean-poc-provider-plugin-framework-model-and-schema: ## Clean generated model and schema for Plugin Framework PoC
 	rm -f ./pkg/testacc/13_plugin_framework_model_and_schema_gen.go
 
-.PHONY: build-local check-compilation terraform-version-check dev-setup dev-cleanup docs docs-check fmt fmt-check fumpt help install lint lint-fix mod mod-check pre-push pre-push-check sweep sweep-after-tests sweep-stale terraform-fmt terraform-fmt-check validate-examples test test-acceptance uninstall-tf generate-all generate-all-check generate-sdk-check generate-sdk-examples-check generate-snowflake-object-assertions-check generate-snowflake-object-parameters-assertions-check generate-resource-assertions-check generate-resource-parameters-assertions-check generate-resource-show-output-assertions-check generate-show-output-schemas-check generate-resource-check generate-datasource-check
+.PHONY: build-local check-compilation terraform-version-check dev-setup dev-cleanup docs docs-check fmt fmt-check fumpt help install lint lint-fix mod mod-check pre-push pre-push-check sweep sweep-after-tests sweep-stale terraform-fmt terraform-fmt-check validate-examples test test-acceptance uninstall-tf generate-all generate-all-check generate-sdk-check generate-sdk-examples-check generate-snowflake-object-assertions-check generate-snowflake-object-parameters-assertions-check generate-resource-assertions-check generate-resource-parameters-assertions-check generate-resource-show-output-assertions-check generate-show-output-schemas-check generate-parameter-schemas-check generate-resource-check generate-datasource-check

@@ -203,8 +203,37 @@ func Test_ValidateObject_dataSource(t *testing.T) {
 		return obj
 	}
 
+	asserted := func(opts ...GeneratorOption) Object {
+		return dataSourceTestObject(append([]GeneratorOption{WithDataSource(), WithShowOutputAssert(ShowOutputShow())}, opts...)...)
+	}
+
 	t.Run("a valid data source", func(t *testing.T) {
-		require.NotPanics(t, func() { ValidateObject(dataSourceTestObject(WithDataSource())) })
+		require.NotPanics(t, func() { ValidateObject(asserted()) })
+	})
+	t.Run("a data source needs the show output assertion", func(t *testing.T) {
+		require.PanicsWithValue(t,
+			`object "Thing": the generated data source show output needs WithShowOutputAssert(ShowOutputShow())`,
+			func() { ValidateObject(dataSourceTestObject(WithDataSource())) },
+		)
+	})
+	t.Run("a data source with describe needs the describe output assertion", func(t *testing.T) {
+		withDescribe := func(opts ...GeneratorOption) Object {
+			obj := asserted(append([]GeneratorOption{WithSdk(SdkDescribe())}, opts...)...)
+			obj.Describe = OutputSpec{Columns: []*Attribute{{Name: "created_on", Readonly: true}}}
+			return obj
+		}
+		require.PanicsWithValue(t,
+			`object "Thing": the generated data source describe output needs WithShowOutputAssert(ShowOutputDescribe())`,
+			func() { ValidateObject(withDescribe()) },
+		)
+		require.NotPanics(t, func() { ValidateObject(withDescribe(WithShowOutputAssert(ShowOutputShow(), ShowOutputDescribe()))) })
+	})
+	t.Run("a data source with parameters needs the resource parameters assertion", func(t *testing.T) {
+		require.PanicsWithValue(t,
+			`object "Thing": the generated data source parameters need WithResourceParametersAssert()`,
+			func() { ValidateObject(asserted(WithSdk(SdkShowParameters()))) },
+		)
+		require.NotPanics(t, func() { ValidateObject(asserted(WithSdk(SdkShowParameters()), WithResourceParametersAssert())) })
 	})
 	t.Run("an enabled variant is skipped, not an error", func(t *testing.T) {
 		base := dataSourceTestObject()
@@ -242,7 +271,7 @@ func Test_ValidateObject_dataSource(t *testing.T) {
 		})
 	})
 	t.Run("a custom-operation describe does not need SdkDescribe", func(t *testing.T) {
-		obj := dataSourceTestObject(WithDataSource(DataSourceDescribeMethod("DescribeColumns")))
+		obj := asserted(WithDataSource(DataSourceDescribeMethod("DescribeColumns")))
 		obj.CustomOperations = []CustomOperationSpec{describeColumnsOperation()}
 		require.NotPanics(t, func() { ValidateObject(obj) })
 	})
@@ -257,7 +286,7 @@ func Test_ValidateObject_dataSource(t *testing.T) {
 	t.Run("a hand-written describe with no generated schema is allowed", func(t *testing.T) {
 		require.NotPanics(t, func() {
 			ValidateObject(withHooks(
-				dataSourceTestObject(WithDataSource()),
+				asserted(),
 				WithDataSourceDescribeInSdk(ExtCall()),
 				WithDataSourceDescribeOutputSchema(ExtCall()),
 				WithDataSourceDescribeOutputSet(ExtCall()),
@@ -267,7 +296,7 @@ func Test_ValidateObject_dataSource(t *testing.T) {
 
 	t.Run("a property-list describe needs the details method", func(t *testing.T) {
 		propertyList := func(sdk ...SdkOption) Object {
-			obj := dataSourceTestObject(WithDataSource(), WithSdk(sdk...))
+			obj := asserted(WithSdk(sdk...), WithShowOutputAssert(ShowOutputShow(), ShowOutputDescribe()))
 			obj.DescribeRows = OutputSpec{Columns: []*Attribute{{Name: "property", Readonly: true}}}
 			obj.Describe = OutputSpec{Columns: []*Attribute{{Name: "created_on", Readonly: true}}}
 			return obj
@@ -337,4 +366,9 @@ func Test_Object_DataSourceAssertName(t *testing.T) {
 		variant.Variant = &ObjectVariant{Of: &base}
 		require.Empty(t, variant.DataSourceAssertName())
 	})
+}
+
+func Test_Object_ParametersSchemaPackage(t *testing.T) {
+	require.Equal(t, "schemas", dataSourceTestObject().ParametersSchemaPackage())
+	require.Equal(t, "parameterschemas", dataSourceTestObject(WithParametersSchema()).ParametersSchemaPackage())
 }

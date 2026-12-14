@@ -4,7 +4,7 @@ package ssot
 //
 // Enabled: SHOW and DESCRIBE of the schema, object assertion, and show output assertion generators, the resource, the
 // config model builders, the resource assertions, the object and resource parameter assertions, and the data source.
-// The SDK (WithSdk) is not part of it: pass WithSdk next to it in Generators.
+// The SDK (WithSdk) and the parameters schema (WithParametersSchema) are not part of it: pass them next to it in Generators.
 //
 // An enabled generator that has no input for the object is skipped by its selector, so enabling all of them is safe for an
 // object that has, for example, no parameters or no DESCRIBE columns. An object that is still being migrated and cannot
@@ -137,4 +137,9 @@ func WithoutObjectParametersAssert() GeneratorOption {
 // WithoutResourceParametersAssert turns off the resource parameter assertion generator.
 func WithoutResourceParametersAssert() GeneratorOption {
 	return func(g *Generators) { g.ResourceParametersAssert = ResourceParametersAssertGenerator{} }
+}
+
+// WithoutParametersSchema turns off the parameters schema generator.
+func WithoutParametersSchema() GeneratorOption {
+	return func(g *Generators) { g.ParametersSchema = ParametersSchemaGenerator{} }
 }

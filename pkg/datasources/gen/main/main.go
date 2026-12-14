@@ -19,6 +19,7 @@ func main() {
 		genhelpers.NewPreambleModel(name, version).
 			WithImport("github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources").
 			WithImport("github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures").
+			WithImport("github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas").
 			WithImport("github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"),
 		gen.GetAllObjects,
 		gen.ModelFromInputObject,

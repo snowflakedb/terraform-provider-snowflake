@@ -1,0 +1,23 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas/gen.ParametersSchemaModel*/ -}}
+
+var Show{{ .Name }}ParametersSchema = map[string]*schema.Schema{
+{{- range .Parameters }}
+	{{ printf "%q" .FieldName }}: schemas.ParameterListSchema,
+{{- end }}
+}
+
+var {{ .Prefix }}ParameterNames = []string{
+{{- range .Parameters }}
+	{{ printf "%q" .SqlName }},
+{{- end }}
+}
+
+func {{ .Name }}ParametersToSchema(parameters []*sdk.Parameter, providerCtx *provider.Context) map[string]any {
+	{{ .Prefix }}ParametersValue := make(map[string]any)
+	for _, parameter := range parameters {
+		if slices.Contains({{ .Prefix }}ParameterNames, parameter.Key) {
+			{{ .Prefix }}ParametersValue[strings.ToLower(parameter.Key)] = []map[string]any{schemas.ParameterToSchemaReducedOutput(parameter, providerCtx)}
+		}
+	}
+	return {{ .Prefix }}ParametersValue
+}
