@@ -298,6 +298,8 @@ overrides go in `pkg/datasources/<plural_snake>_ext.go`.
 - Unlike resource hooks, data source hooks (`Object.DataSourceHooks`) default to `Generated()` in
   `EffectiveDataSourceHooks` ([datasource_hooks.go](datasource_hooks.go)) and automatically omit DESCRIBE or parameters
   steps when the object does not have them, so a definition only lists exceptions.
+- The show output, describe output, and parameters assertion generators emit `<Plural>Datasource*` constructors for an object
+  with a generated data source, named after `NamePlural`.
 - Setting `PreviewFeature` switches the generated read wrapper from `TrackingReadWrapper` to
   `PreviewFeatureReadWrapper` and adds the preview feature mark to the description.
 

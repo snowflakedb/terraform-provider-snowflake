@@ -31,6 +31,21 @@ func ImportedDcmProjectResourceParameters(t *testing.T, id string) *DcmProjectRe
 	return &resourceParameterAssert
 }
 
+func DcmProjectsDatasourceParameters(t *testing.T, name string) *DcmProjectResourceParametersAssert {
+	t.Helper()
+
+	return DcmProjectsDatasourceParametersOnIdx(t, name, 0)
+}
+
+func DcmProjectsDatasourceParametersOnIdx(t *testing.T, name string, idx int) *DcmProjectResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := DcmProjectResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssert(name, "dcm_projects", idx),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

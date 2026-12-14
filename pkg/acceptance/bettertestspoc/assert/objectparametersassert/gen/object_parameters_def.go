@@ -18,6 +18,8 @@ type SnowflakeObjectParameters struct {
 	ParameterConstantPrefix string
 	ObjectTypeName          string
 	IgnoreIdInProvider      bool
+	// DataSourceName is the plural of the data source assertion constructors. Empty falls back to the hand-written mapping.
+	DataSourceName string
 }
 
 func (p SnowflakeObjectParameters) ObjectName() string {

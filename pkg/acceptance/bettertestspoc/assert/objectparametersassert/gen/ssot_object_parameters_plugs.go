@@ -13,9 +13,10 @@ func SnowflakeObjectParametersForAssertions() []SnowflakeObjectParameters {
 }
 
 // SnowflakeResourceParametersForAssertions returns the hand-written definitions merged with objects
-// opted in through WithResourceParametersAssert. A resource asserts its resource parameters only.
+// opted in through WithResourceParametersAssert. A resource asserts its resource parameters only. The base of variants
+// asserts those of all its variants too, because its data source reports them.
 func SnowflakeResourceParametersForAssertions() []SnowflakeObjectParameters {
-	return parametersForAssertions(func(g ssot.Generators) bool { return g.ResourceParametersAssert.Enabled }, defs.ResourceParameters)
+	return parametersForAssertions(func(g ssot.Generators) bool { return g.ResourceParametersAssert.Enabled }, defs.DataSourceResourceParameters)
 }
 
 // parametersForAssertions adapts the enabled objects that have parameters, and merges them with the hand-written

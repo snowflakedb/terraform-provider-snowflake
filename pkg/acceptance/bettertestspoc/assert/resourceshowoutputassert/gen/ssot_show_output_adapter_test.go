@@ -151,3 +151,26 @@ func Test_ShowOutputAssertionsFromSsot_showRowFromBase(t *testing.T) {
 		require.Contains(t, render(t, DefinitionTemplate, model), "type WidgetGlueDescribeOutputAssert struct")
 	})
 }
+
+func Test_showOutputDetailsFromSsot_dataSourceName(t *testing.T) {
+	name := ssot.Attribute{Name: "name", Type: ssot.AttrString, Readonly: true}
+	obj := ssot.Object{
+		Name:       "Widget",
+		NamePlural: "Widgets",
+		IdType:     "AccountObjectIdentifier",
+		Show:       ssot.OutputSpec{Columns: []*ssot.Attribute{&name}},
+		Generators: []ssot.GeneratorOption{
+			ssot.WithSdk(ssot.SdkShow()),
+			ssot.WithShowOutputAssert(ssot.ShowOutputShow()),
+		},
+	}
+
+	t.Run("without a generated data source", func(t *testing.T) {
+		require.Empty(t, showOutputDetailsFromSsot(obj, ssot.ShowOutput).dataSourceDef.pluralName)
+	})
+	t.Run("with a generated data source", func(t *testing.T) {
+		withDataSource := obj
+		withDataSource.Generators = append(withDataSource.Generators, ssot.WithDataSource())
+		require.Equal(t, "Widgets", showOutputDetailsFromSsot(withDataSource, ssot.ShowOutput).dataSourceDef.pluralName)
+	})
+}

@@ -155,6 +155,20 @@ func (obj Object) DataSourceFilters() DataSourceFilters {
 	return filters
 }
 
+// SelectsForDataSource takes the base of a plural that has an SDK SHOW. A variant is covered by its base.
+func (obj Object) SelectsForDataSource() bool {
+	return obj.VariantBase() == nil && len(obj.PairedShowColumns()) > 0 && obj.SdkConfig().Show
+}
+
+// DataSourceAssertName is the plural name that prefixes the data source assertion constructors, such as Schemas in
+// SchemasDatasourceShowOutput. It is empty when the object has no generated data source.
+func (obj Object) DataSourceAssertName() string {
+	if !ObjectGenerators(obj.Generators...).DataSource.Enabled || !obj.SelectsForDataSource() {
+		return ""
+	}
+	return obj.NamePlural
+}
+
 // DataSourceDescribe is how the data source calls DESCRIBE.
 type DataSourceDescribe struct {
 	Method string

@@ -284,3 +284,57 @@ func Test_ValidateObject_dataSource(t *testing.T) {
 		require.NotPanics(t, func() { ValidateObject(hooks) })
 	})
 }
+
+func Test_Object_SelectsForDataSource(t *testing.T) {
+	base := dataSourceTestObject()
+
+	t.Run("an object with SDK SHOW and show columns", func(t *testing.T) {
+		require.True(t, base.SelectsForDataSource())
+	})
+	t.Run("a variant is covered by its base", func(t *testing.T) {
+		variant := base
+		variant.Name = "ThingSecondary"
+		variant.Variant = &ObjectVariant{Of: &base}
+		require.False(t, variant.SelectsForDataSource())
+	})
+	t.Run("a base-only object", func(t *testing.T) {
+		baseOnly := base
+		baseOnly.BaseVariant = &BaseVariant{NotResource: true}
+		require.True(t, baseOnly.SelectsForDataSource())
+	})
+	t.Run("the paired SHOW union counts as show columns", func(t *testing.T) {
+		variant := Object{Name: "ThingSecondary", Show: base.Show}
+		generic := base
+		generic.BaseVariant = &BaseVariant{ShowVariants: []*Object{&variant}}
+		generic.Show = OutputSpec{}
+		require.True(t, generic.SelectsForDataSource())
+	})
+	t.Run("without show columns", func(t *testing.T) {
+		noColumns := base
+		noColumns.Show = OutputSpec{}
+		require.False(t, noColumns.SelectsForDataSource())
+	})
+	t.Run("without SDK SHOW", func(t *testing.T) {
+		noSdk := base
+		noSdk.Generators = nil
+		require.False(t, noSdk.SelectsForDataSource())
+	})
+}
+
+func Test_Object_DataSourceAssertName(t *testing.T) {
+	t.Run("an object with a generated data source", func(t *testing.T) {
+		require.Equal(t, "Things", dataSourceTestObject(WithDataSource()).DataSourceAssertName())
+	})
+	t.Run("without the data source generator", func(t *testing.T) {
+		require.Empty(t, dataSourceTestObject().DataSourceAssertName())
+	})
+	t.Run("a generated data source is turned off", func(t *testing.T) {
+		require.Empty(t, dataSourceTestObject(WithDataSource(), WithoutDataSource()).DataSourceAssertName())
+	})
+	t.Run("a variant is covered by its base", func(t *testing.T) {
+		base := dataSourceTestObject(WithDataSource())
+		variant := base
+		variant.Variant = &ObjectVariant{Of: &base}
+		require.Empty(t, variant.DataSourceAssertName())
+	})
+}

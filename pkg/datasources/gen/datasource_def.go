@@ -26,16 +26,11 @@ func GetAllObjects() []DataSourceObject {
 		log.Fatal("no object definitions registered")
 	}
 	fmt.Println("data source object definitions:")
-	objects := defs.SelectObjects(func(g ssot.Generators) bool { return g.DataSource.Enabled }, selectsForDataSource)
+	objects := defs.SelectObjects(func(g ssot.Generators) bool { return g.DataSource.Enabled }, ssot.Object.SelectsForDataSource)
 	out := make([]DataSourceObject, 0, len(objects))
 	for _, def := range objects {
 		fmt.Printf(" - %s\n", def.Name)
 		out = append(out, DataSourceObject{Object: def})
 	}
 	return out
-}
-
-// selectsForDataSource takes the base of a plural that has an SDK SHOW. A variant is covered by its base.
-func selectsForDataSource(obj ssot.Object) bool {
-	return obj.VariantBase() == nil && len(obj.PairedShowColumns()) > 0 && obj.SdkConfig().Show
 }

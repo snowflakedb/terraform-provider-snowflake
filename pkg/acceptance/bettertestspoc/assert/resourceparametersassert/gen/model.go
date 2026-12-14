@@ -26,15 +26,11 @@ type ResourceParameterAssertionModel struct {
 }
 
 var dataSourceParametersMapping = map[string]string{
-	"Account":              "Accounts",
-	"Database":             "Databases",
-	"HybridTable":          "HybridTables",
-	"Pipe":                 "Pipes",
-	"Table":                "Tables",
-	"Schema":               "Schemas",
-	"Task":                 "Tasks",
-	"User":                 "Users",
-	"WarehouseInteractive": "Warehouses",
+	"Account":     "Accounts",
+	"Database":    "Databases",
+	"HybridTable": "HybridTables",
+	"Task":        "Tasks",
+	"User":        "Users",
 }
 
 func ModelFromSnowflakeObjectParameters(snowflakeObjectParameters objectparametersassertgen.SnowflakeObjectParameters, preamble *genhelpers.PreambleModel, _ *log.Logger) ResourceParametersAssertionsModel {
@@ -66,7 +62,10 @@ func ModelFromSnowflakeObjectParameters(snowflakeObjectParameters objectparamete
 	}
 
 	name := snowflakeObjectParameters.ObjectName()
-	dataSourceName := dataSourceParametersMapping[name]
+	dataSourceName := snowflakeObjectParameters.DataSourceName
+	if dataSourceName == "" {
+		dataSourceName = dataSourceParametersMapping[name]
+	}
 
 	parameterConstantName := name
 	if snowflakeObjectParameters.ParameterConstantPrefix != "" {

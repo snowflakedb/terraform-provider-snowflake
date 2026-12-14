@@ -31,6 +31,21 @@ func ImportedAuthenticationPolicyDescribeOutput(t *testing.T, id string) *Authen
 	return &authenticationPolicyAssert
 }
 
+func AuthenticationPoliciesDatasourceDescribeOutput(t *testing.T, name string) *AuthenticationPolicyDescribeOutputAssert {
+	t.Helper()
+
+	return AuthenticationPoliciesDatasourceDescribeOutputOnIdx(t, name, 0)
+}
+
+func AuthenticationPoliciesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *AuthenticationPolicyDescribeOutputAssert {
+	t.Helper()
+
+	authenticationPolicyAssert := AuthenticationPolicyDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssert(name, "authentication_policies", idx),
+	}
+	return &authenticationPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

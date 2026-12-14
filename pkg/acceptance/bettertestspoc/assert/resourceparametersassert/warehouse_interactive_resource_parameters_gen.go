@@ -31,21 +31,6 @@ func ImportedWarehouseInteractiveResourceParameters(t *testing.T, id string) *Wa
 	return &resourceParameterAssert
 }
 
-func WarehousesDatasourceParameters(t *testing.T, name string) *WarehouseInteractiveResourceParametersAssert {
-	t.Helper()
-
-	return WarehousesDatasourceParametersOnIdx(t, name, 0)
-}
-
-func WarehousesDatasourceParametersOnIdx(t *testing.T, name string, idx int) *WarehouseInteractiveResourceParametersAssert {
-	t.Helper()
-
-	resourceParameterAssert := WarehouseInteractiveResourceParametersAssert{
-		ResourceAssert: assert.NewDatasourceParametersAssert(name, "warehouses", idx),
-	}
-	return &resourceParameterAssert
-}
-
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

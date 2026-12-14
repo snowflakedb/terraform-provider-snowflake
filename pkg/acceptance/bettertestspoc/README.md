@@ -62,7 +62,7 @@ Resource show output assertions can be generated automatically. Inputs are merge
 
 Filter names stay `sdk.<Type>` (`--filter-object-names=sdk.ComputePool,sdk.ComputePoolDetails,sdk.Schema`). A name that is both reflected and opted in is taken from ssot. The merge skips that reflected name. A repeated ssot `ObjectName()` panics.
 
-Datasource constructors stay on `dataSourceMappingNormalized`. A slice does not get `Has`; that method stays in the ext file.
+Datasource constructors of an ssot object come from its generated data source (`WithDataSource()`), named after `NamePlural`. `dataSourceMappingNormalized` is for objects not on ssot. A slice does not get `Has`; that method stays in the ext file.
 
 For an object that stays on the SDK struct, add it to `allStructs`. To add custom (not generated) assertions create file `abc_show_output_ext.go` in the `assert/resourceshowoutputassert` package. Example would be:
 ```go
@@ -88,6 +88,8 @@ func (u *UserShowOutputAssert) HasNameAndLoginName(expected string) *UserShowOut
 
 ### Adding new resource parameters assertions
 Resource parameters assertions can be generated automatically. Inputs are merged the same way as [Snowflake object parameters assertions](#adding-new-snowflake-object-parameters-assertions), filtered by `WithResourceParametersAssert()` ([ssot generators](../../internal/ssot/README.md#generators)). For an object that stays hand-written, add it to `allObjectsParameters`. A name that is both hand-written and opted in for this generator is taken from ssot. Leave the hand-written entry while object parameters assertions still use that name. Remove it when both generators take the name from ssot.
+
+Datasource constructors follow the same rule as in show output assertions: an ssot object with a generated data source is named after `NamePlural`, and `dataSourceParametersMapping` is for the rest. The base of variants asserts the parameters of all its variants, because its data source reports them, so its constructors are on the base as well. A variant does not get them.
 
 To add custom (not generated) assertions create file `warehouse_resource_parameters_ext.go` in the `assert/resourceparametersassert` package. Example would be:
 ```go

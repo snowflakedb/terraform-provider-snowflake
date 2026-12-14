@@ -32,6 +32,21 @@ func ImportedShareDescribeOutput(t *testing.T, id string) *ShareDescribeOutputAs
 	return &shareAssert
 }
 
+func SharesDatasourceDescribeOutput(t *testing.T, name string) *ShareDescribeOutputAssert {
+	t.Helper()
+
+	return SharesDatasourceDescribeOutputOnIdx(t, name, 0)
+}
+
+func SharesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *ShareDescribeOutputAssert {
+	t.Helper()
+
+	shareAssert := ShareDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssert(name, "shares", idx),
+	}
+	return &shareAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

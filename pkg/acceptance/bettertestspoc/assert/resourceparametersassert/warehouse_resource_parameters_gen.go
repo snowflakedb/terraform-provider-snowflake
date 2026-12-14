@@ -31,9 +31,29 @@ func ImportedWarehouseResourceParameters(t *testing.T, id string) *WarehouseReso
 	return &resourceParameterAssert
 }
 
+func WarehousesDatasourceParameters(t *testing.T, name string) *WarehouseResourceParametersAssert {
+	t.Helper()
+
+	return WarehousesDatasourceParametersOnIdx(t, name, 0)
+}
+
+func WarehousesDatasourceParametersOnIdx(t *testing.T, name string, idx int) *WarehouseResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := WarehouseResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssert(name, "warehouses", idx),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////
+
+func (w *WarehouseResourceParametersAssert) HasFallbackWarehouse(expected string) *WarehouseResourceParametersAssert {
+	w.ParameterValueSet(string(sdk.WarehouseParameterFallbackWarehouse), expected)
+	return w
+}
 
 func (w *WarehouseResourceParametersAssert) HasMaxConcurrencyLevel(expected int) *WarehouseResourceParametersAssert {
 	w.ParameterIntValueSet(string(sdk.WarehouseParameterMaxConcurrencyLevel), expected)
@@ -53,6 +73,11 @@ func (w *WarehouseResourceParametersAssert) HasStatementTimeoutInSeconds(expecte
 ////////////////////////////
 // Parameter level checks //
 ////////////////////////////
+
+func (w *WarehouseResourceParametersAssert) HasFallbackWarehouseLevel(expected sdk.ParameterType) *WarehouseResourceParametersAssert {
+	w.ParameterLevelSet(string(sdk.WarehouseParameterFallbackWarehouse), expected)
+	return w
+}
 
 func (w *WarehouseResourceParametersAssert) HasMaxConcurrencyLevelLevel(expected sdk.ParameterType) *WarehouseResourceParametersAssert {
 	w.ParameterLevelSet(string(sdk.WarehouseParameterMaxConcurrencyLevel), expected)

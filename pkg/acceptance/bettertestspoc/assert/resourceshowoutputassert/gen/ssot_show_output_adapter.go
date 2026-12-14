@@ -33,6 +33,9 @@ func showOutputDetailsFromSsot(obj ssot.Object, kind ssot.OutputKind) SdkObjectS
 	})
 	name := obj.OutputStruct(kind)
 	dataSource := dataSourceMappingNormalized[name]
+	if plural := obj.DataSourceAssertName(); plural != "" {
+		dataSource = dataSourceDef{pluralName: plural}
+	}
 	reusedBase := ""
 	if kind == ssot.ShowOutput && obj.ReusesBaseShowOutputAssertShow() {
 		reusedBase = obj.ShowOutputAssertShowOwnerName()

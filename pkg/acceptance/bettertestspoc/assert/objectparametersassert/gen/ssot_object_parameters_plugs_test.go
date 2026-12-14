@@ -58,3 +58,27 @@ func Test_SnowflakeResourceParametersForAssertions_usesResourceParameters(t *tes
 func parameterObjectNames(parameters []SnowflakeObjectParameters) []string {
 	return collections.Map(parameters, func(p SnowflakeObjectParameters) string { return p.ObjectName() })
 }
+
+func Test_objectParametersFromSsot_dataSourceName(t *testing.T) {
+	require.Equal(t, "Schemas", objectParametersFromSsot(defs.Schema, catalogParameters(defs.Schema)).DataSourceName)
+	require.Equal(t, "Warehouses", objectParametersFromSsot(defs.Warehouse, catalogParameters(defs.Warehouse)).DataSourceName)
+	require.Empty(t, objectParametersFromSsot(defs.WarehouseInteractive, catalogParameters(defs.WarehouseInteractive)).DataSourceName, "a variant is covered by its base")
+}
+
+func Test_SnowflakeResourceParametersForAssertions_baseOfVariantsAssertsAllVariantParameters(t *testing.T) {
+	byName := func(parameters []SnowflakeObjectParameters) SnowflakeObjectParameters {
+		for _, p := range parameters {
+			if p.ObjectName() == "Warehouse" {
+				return p
+			}
+		}
+		t.Fatal("Warehouse not found")
+		return SnowflakeObjectParameters{}
+	}
+	resourceWarehouse := byName(SnowflakeResourceParametersForAssertions())
+	objectWarehouse := byName(SnowflakeObjectParametersForAssertions())
+
+	require.Len(t, resourceWarehouse.Parameters, len(defs.ParameterDefsForLevels(defs.Warehouse.ShowParametersLevels(defs.VariantsOf(defs.Warehouse))...)))
+	require.Len(t, objectWarehouse.Parameters, len(defs.ParameterDefsForLevel(defs.Warehouse.ParameterLevel())), "real warehouse parameters stay at the level of the object")
+	require.Greater(t, len(resourceWarehouse.Parameters), len(objectWarehouse.Parameters))
+}

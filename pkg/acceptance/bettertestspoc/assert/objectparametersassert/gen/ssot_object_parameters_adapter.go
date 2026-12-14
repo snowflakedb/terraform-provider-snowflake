@@ -13,6 +13,7 @@ func objectParametersFromSsot(obj ssot.Object, parameters []ssot.ParameterDef) S
 		IdType:                  "sdk." + obj.IdType,
 		ParameterConstantPrefix: names.ConstantPrefix,
 		ObjectTypeName:          names.ObjectTypeName,
+		DataSourceName:          obj.DataSourceAssertName(),
 		Parameters:              snowflakeParameters(parameters),
 	}
 }

@@ -32,6 +32,21 @@ func ImportedComputePoolDescribeOutput(t *testing.T, id string) *ComputePoolDesc
 	return &computePoolAssert
 }
 
+func ComputePoolsDatasourceDescribeOutput(t *testing.T, name string) *ComputePoolDescribeOutputAssert {
+	t.Helper()
+
+	return ComputePoolsDatasourceDescribeOutputOnIdx(t, name, 0)
+}
+
+func ComputePoolsDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *ComputePoolDescribeOutputAssert {
+	t.Helper()
+
+	computePoolAssert := ComputePoolDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssert(name, "compute_pools", idx),
+	}
+	return &computePoolAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

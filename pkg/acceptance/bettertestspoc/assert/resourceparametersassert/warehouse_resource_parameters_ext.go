@@ -17,3 +17,9 @@ func (w *WarehouseResourceParametersAssert) HasDefaultStatementTimeoutInSeconds(
 		HasStatementTimeoutInSeconds(172800).
 		HasStatementTimeoutInSecondsLevel("")
 }
+
+func (w *WarehouseResourceParametersAssert) HasDefaultFallbackWarehouse() *WarehouseResourceParametersAssert {
+	return w.
+		HasFallbackWarehouse("").
+		HasFallbackWarehouseLevel("")
+}
