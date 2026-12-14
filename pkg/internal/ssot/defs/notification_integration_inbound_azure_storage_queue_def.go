@@ -45,8 +45,6 @@ var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
 	ResourceDescription: "Resource used to manage inbound Azure Storage Queue notification integrations. For more information, check [inbound Azure Storage Queue notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-inbound-azure)." +
 		" `azure_storage_queue_primary_uri` and `use_privatelink_endpoint` cannot be changed, so a change recreates the integration; `use_privatelink_endpoint = true` needs a private link endpoint and has not been tested. `azure_tenant_id` is updated in place, which the ALTER page does not list but Snowflake accepts, and DESCRIBE does not return it, so it is read from the consent URL. `azure_consent_url` and `azure_multi_tenant_app_name` in `describe_output` are the values for granting access to the queue. An integration replaced outside of Terraform with one of another provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 	DescribeFailRead: true,
-	// DESCRIBE does not return the tenant, so it is read from the consent URL. An imported integration has no azure_tenant_id in the state when the URL cannot be read, which the extension suppresses.
-	AttributesModification: true,
 	// The integration is recreated when it is replaced outside of Terraform with one of another provider. Listed in the extension.
 	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
 		"notificationIntegrationInboundAzureStorageQueueRecreateWhenProviderChanged",
@@ -54,12 +52,9 @@ var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
 	// The CREATE request of a variant is named after the variant first, as in CreateInboundAzureStorageQueueNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "InboundAzureStorageQueueNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
-		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
-		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
-		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeInboundAzureStorageQueue"))),
+		ssot.WithAllGenerators(
+			ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeInboundAzureStorageQueue"))),
+		),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
 	},
 	// TODO [next PRs]: derive AlterUnsetInSdk and HandleExternalChanges as omitted when the ALTER spec has no UNSET clause and nothing needs external changes, so the variants do not list them. HandleExternalChangesInDescribe is omitted by default.

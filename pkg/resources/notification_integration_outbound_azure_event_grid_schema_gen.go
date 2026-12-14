@@ -9,7 +9,7 @@ import (
 	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-var notificationIntegrationOutboundAzureEventGridAttributesSchema = notificationIntegrationOutboundAzureEventGridAttributesModificationExt(map[string]*tfschema.Schema{
+var notificationIntegrationOutboundAzureEventGridAttributesSchema = map[string]*tfschema.Schema{
 	"enabled": {
 		Type:        tfschema.TypeBool,
 		Required:    true,
@@ -40,7 +40,7 @@ var notificationIntegrationOutboundAzureEventGridAttributesSchema = notification
 		Optional:    true,
 		Description: "Specifies a comment for the notification integration.",
 	},
-})
+}
 
 var notificationIntegrationOutboundAzureEventGridSchema = collections.MergeMaps(
 	map[string]*tfschema.Schema{

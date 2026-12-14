@@ -37,8 +37,6 @@ var NotificationIntegrationOutboundAzureEventGrid = ssot.Object{
 	ResourceDescription: "Resource used to manage outbound Azure Event Grid notification integrations. For more information, check [outbound Azure Event Grid notification integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration-queue-outbound-azure)." +
 		" In production, Snowflake creates it only on an account hosted on Azure, and rejects it on an account hosted on another cloud. `azure_consent_url` and `azure_multi_tenant_app_name` in `describe_output` are the values for granting access to the topic. DESCRIBE does not return the tenant, so `azure_tenant_id` is read from the consent URL. The direction and the provider cannot be changed, so an integration replaced outside of Terraform with one of another direction or provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 	DescribeFailRead: true,
-	// DESCRIBE does not return the tenant, so it is read from the consent URL. An imported integration has no azure_tenant_id in the state when the URL cannot be read, which the extension suppresses.
-	AttributesModification: true,
 	// The integration is recreated when it is replaced outside of Terraform with one of another direction or provider. Listed in the extension.
 	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
 		"notificationIntegrationOutboundAzureEventGridRecreateWhenProviderChanged",
@@ -47,12 +45,9 @@ var NotificationIntegrationOutboundAzureEventGrid = ssot.Object{
 	// The CREATE request of a variant is named after the variant first, as in CreateOutboundAzureEventGridNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "OutboundAzureEventGridNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
-		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
-		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
-		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeOutboundAzureEventGrid"))),
+		ssot.WithAllGenerators(
+			ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeOutboundAzureEventGrid"))),
+		),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{

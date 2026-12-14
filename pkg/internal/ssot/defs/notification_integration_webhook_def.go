@@ -90,12 +90,10 @@ var NotificationIntegrationWebhook = ssot.Object{
 	// The CREATE request of a variant is named after the variant first, as in CreateWebhookNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "WebhookNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
-		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe(ssot.ShowOutputDescribeSkipFields(&NotificationIntegrationWebhookAttrs.WebhookUrl, &NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders))),
-		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
-		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeWebhook"), ssot.ObjectAssertDescribeNestedField(&NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders))),
+		ssot.WithAllGenerators(
+			ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe(ssot.ShowOutputDescribeSkipFields(&NotificationIntegrationWebhookAttrs.WebhookUrl, &NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders))),
+			ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeWebhook"), ssot.ObjectAssertDescribeNestedField(&NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders))),
+		),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails(ssot.SdkDescribeDetailsNestedField(&NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders)))),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{

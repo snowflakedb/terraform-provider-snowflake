@@ -223,6 +223,7 @@ func TestAcc_NotificationIntegrationInboundAzureStorageQueue_BasicUseCase(t *tes
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
 						planchecks.ExpectDrift(ref, "enabled", sdk.String("false"), sdk.String("true")),
 						planchecks.ExpectDrift(ref, "comment", sdk.String(comment), sdk.String(externalComment)),
+						planchecks.ExpectDrift(ref, "azure_tenant_id", sdk.String(inboundAzureStorageQueueOtherTenantId), sdk.String(inboundAzureStorageQueueTenantId)),
 						planchecks.ExpectChange(ref, "enabled", tfjson.ActionUpdate, sdk.String("true"), sdk.String("false")),
 						planchecks.ExpectChange(ref, "comment", tfjson.ActionUpdate, sdk.String(externalComment), sdk.String(comment)),
 						planchecks.ExpectChange(ref, "azure_tenant_id", tfjson.ActionUpdate, sdk.String(inboundAzureStorageQueueTenantId), sdk.String(inboundAzureStorageQueueOtherTenantId)),

@@ -37,12 +37,9 @@ var NotificationIntegrationOutboundGcpPubsub = ssot.Object{
 	// The CREATE request of a variant is named after the variant first, as in CreateOutboundGcpPubsubNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "OutboundGcpPubsubNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
-		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
-		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
-		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeOutboundGcpPubsub"))),
+		ssot.WithAllGenerators(
+			ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeOutboundGcpPubsub"))),
+		),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{

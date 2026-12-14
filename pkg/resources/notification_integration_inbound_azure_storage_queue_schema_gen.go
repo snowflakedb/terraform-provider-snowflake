@@ -9,7 +9,7 @@ import (
 	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-var notificationIntegrationInboundAzureStorageQueueAttributesSchema = notificationIntegrationInboundAzureStorageQueueAttributesModificationExt(map[string]*tfschema.Schema{
+var notificationIntegrationInboundAzureStorageQueueAttributesSchema = map[string]*tfschema.Schema{
 	"enabled": {
 		Type:        tfschema.TypeBool,
 		Required:    true,
@@ -45,7 +45,7 @@ var notificationIntegrationInboundAzureStorageQueueAttributesSchema = notificati
 		Optional:    true,
 		Description: "Specifies a comment for the notification integration.",
 	},
-})
+}
 
 var notificationIntegrationInboundAzureStorageQueueSchema = collections.MergeMaps(
 	map[string]*tfschema.Schema{

@@ -50,6 +50,7 @@ var notificationIntegrationTypeEmail = ssot.Attribute{
 // NotificationIntegrationEmail:
 //   - SHOW and DESCRIBE report DIRECTION = OUTBOUND.
 //   - DESCRIBE lists ALLOWED_RECIPIENTS and DEFAULT_RECIPIENTS as comma-separated text.
+//   - CREATE and ALTER SET reject an empty ALLOWED_RECIPIENTS = () (394204, "Use UNSET to disable this property"), so an empty list is sent as no clause or as UNSET.
 var NotificationIntegrationEmail = ssot.Object{
 	Name:           "NotificationIntegrationEmail",
 	NamePlural:     "NotificationIntegrations",
@@ -66,12 +67,9 @@ var NotificationIntegrationEmail = ssot.Object{
 	// The CREATE request of a variant is named after the variant first, as in CreateEmailNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "EmailNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
-		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
-		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
-		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeEmail"))),
+		ssot.WithAllGenerators(
+			ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeEmail"))),
+		),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails())),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{

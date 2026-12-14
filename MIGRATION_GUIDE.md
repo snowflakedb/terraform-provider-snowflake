@@ -26,6 +26,14 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
+## v2.25.x ➞ v2.26.0
+
+### *(bug fix)* Azure notification integration resources no longer hide a missing `azure_tenant_id`
+
+Previously, [`snowflake_notification_integration_inbound_azure_storage_queue`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_inbound_azure_storage_queue) and [`snowflake_notification_integration_outbound_azure_event_grid`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_outbound_azure_event_grid) did not plan an update of `azure_tenant_id` when the provider could not read the tenant from the integration. The provider now plans it, and the next apply sets the tenant once.
+
+No configuration changes are required.
+
 ## v2.24.x ➞ v2.25.0
 
 ### *(breaking change)* `primary_key` replaced by `primary_key_constraint`

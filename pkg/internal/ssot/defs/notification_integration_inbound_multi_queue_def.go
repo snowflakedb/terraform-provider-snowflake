@@ -91,12 +91,11 @@ var NotificationIntegrationInboundMultiQueue = ssot.Object{
 	// The CREATE request of a variant is named after the variant first, as in CreateInboundMultiQueueNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "InboundMultiQueueNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
-		ssot.WithResource(),
-		ssot.WithModel(ssot.ModelRequestType(&NotificationIntegrationInboundMultiQueueAttrs.Queues, "[]sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest")),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
-		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe(ssot.SchemaDescribeManualFields(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues))),
-		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeInboundMultiQueue"), ssot.ObjectAssertDescribeNestedField(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues))),
+		ssot.WithAllGenerators(
+			ssot.WithModel(ssot.ModelRequestType(&NotificationIntegrationInboundMultiQueueAttrs.Queues, "[]sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest")),
+			ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe(ssot.SchemaDescribeManualFields(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues))),
+			ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeInboundMultiQueue"), ssot.ObjectAssertDescribeNestedField(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues))),
+		),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails(ssot.SdkDescribeDetailsNestedField(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues)))),
 	},
 	// TODO [after the provider registration]: derive AlterUnsetInSdk and HandleExternalChanges as omitted when the ALTER spec has no UNSET clause and nothing needs external changes, so the variants do not list them.

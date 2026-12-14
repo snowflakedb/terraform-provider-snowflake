@@ -226,6 +226,7 @@ func TestAcc_NotificationIntegrationOutboundAzureEventGrid_BasicUseCase(t *testi
 						planchecks.ExpectDrift(ref, "enabled", sdk.String("false"), sdk.String("true")),
 						planchecks.ExpectDrift(ref, "comment", sdk.String(comment), sdk.String(externalComment)),
 						planchecks.ExpectDrift(ref, "azure_event_grid_topic_endpoint", sdk.String(outboundAzureEventGridOtherTopicEndpoint), sdk.String(outboundAzureEventGridTopicEndpoint)),
+						planchecks.ExpectDrift(ref, "azure_tenant_id", sdk.String(outboundAzureEventGridOtherTenantId), sdk.String(outboundAzureEventGridTenantId)),
 						planchecks.ExpectChange(ref, "enabled", tfjson.ActionUpdate, sdk.String("true"), sdk.String("false")),
 						planchecks.ExpectChange(ref, "comment", tfjson.ActionUpdate, sdk.String(externalComment), sdk.String(comment)),
 						planchecks.ExpectChange(ref, "azure_event_grid_topic_endpoint", tfjson.ActionUpdate, sdk.String(outboundAzureEventGridTopicEndpoint), sdk.String(outboundAzureEventGridOtherTopicEndpoint)),
