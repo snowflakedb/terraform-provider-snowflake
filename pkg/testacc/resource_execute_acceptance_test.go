@@ -427,6 +427,53 @@ func TestAcc_Execute_executeUpdated(t *testing.T) {
 	})
 }
 
+// The resource documents that it does not detect drifts: dropping the object created by `execute` outside of Terraform
+// results in an empty plan, and the resource is not recreated.
+func TestAcc_Execute_noDriftDetection(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	execute := fmt.Sprintf("CREATE STAGE %s", id.FullyQualifiedName())
+	// IF EXISTS makes the revert safe to run after the stage was dropped externally.
+	revert := fmt.Sprintf("DROP STAGE IF EXISTS %s", id.FullyQualifiedName())
+	executeModel := model.Execute("test", execute, revert)
+
+	stageExistence := func(shouldExist bool) func(state *terraform.State) error {
+		return func(state *terraform.State) error {
+			_, err := testClient().Stage.Show(t, id)
+			if shouldExist && err != nil {
+				return fmt.Errorf("error while retrieving stage %s, err = %w", id.FullyQualifiedName(), err)
+			}
+			if !shouldExist && err == nil {
+				return fmt.Errorf("stage %s still exists", id.FullyQualifiedName())
+			}
+			return nil
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config: accconfig.FromModels(t, executeModel),
+				Check:  stageExistence(true),
+			},
+			{
+				PreConfig: func() {
+					testClient().Stage.DropStageFunc(t, id)()
+				},
+				Config: accconfig.FromModels(t, executeModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+				// The stage was dropped outside of Terraform and is not recreated.
+				Check: stageExistence(false),
+			},
+		},
+	})
+}
+
 func TestAcc_Execute_grants(t *testing.T) {
 	client := testClient()
 

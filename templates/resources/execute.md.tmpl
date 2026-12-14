@@ -13,15 +13,19 @@ description: |-
 
 !> **Warning** This is a dangerous resource that allows executing **ANY** SQL statement. It may destroy resources if used incorrectly. It may behave incorrectly combined with other resources. Use at your own risk.
 
-!> **Warning** Do not run `USE ROLE ...` or `USE WAREHOUSE ...` statements as they will cause the provider to produce inconsistent results. Use [provider aliases](https://developer.hashicorp.com/terraform/language/providers/configuration#alias-multiple-provider-configurations) with different roles instead.
+!> **Warning** This resource does not detect drifts. The provider only runs the `execute` statement on creation and the `revert` statement on destruction; it never checks whether the effects of `execute` still exist in Snowflake. If the object (or grant, setting, etc.) created by `execute` is modified or dropped outside of Terraform, `terraform plan` will show no changes. To re-run the statements, recreate the resource (e.g. with `terraform apply -replace`).
+
+~> **Note** Consider writing idempotent statements (e.g. `CREATE ... IF NOT EXISTS` and `DROP ... IF EXISTS`) to make recreation and retries safe.
+
+!> **Warning** Do not run `USE ROLE ...` or `USE WAREHOUSE ...` statements as they will cause the provider to produce inconsistent results. We also do not recommend altering the session (e.g. with `ALTER SESSION SET ...` or `ALTER SESSION UNSET ...`), as it may change the behavior of subsequent operations performed by the provider. Use [provider aliases](https://developer.hashicorp.com/terraform/language/providers/configuration#alias-multiple-provider-configurations) with different roles instead (see the [provider alias example](#example-usage) below).
 
 !> **Sensitive values** This resource's `execute`, `query`, `revert` and `query_results` fields are not marked as sensitive in the provider. Ensure that no personal data, sensitive data, export-controlled data, or other regulated data is entered as metadata when using the provider. If you use one of these fields, they may be present in logs, so ensure that the provider logs are properly restricted. For more information, see [Sensitive values limitations](../#sensitive-values-limitations) and [Metadata fields in Snowflake](https://docs.snowflake.com/en/sql-reference/metadata).
 
-~> **Note** It can be theoretically used to manage resource that are not supported by the provider. This is risky and may break other resources if used incorrectly.
+~> **Note** It can be theoretically used to manage resources that are not (yet) supported by the provider. This is risky and may break other resources if used incorrectly.
 
 ~> **Note** Use `query` parameter with caution. It will fetch **ALL** the results returned by the query provided. Try to limit the number of results by writing query with filters. Query failure does not stop resource creation; it simply results in `query_results` being empty.
 
--> **Note**: Default timeout is set to 60 minutes for each Terraform operation.
+-> **Note** Default timeout is set to 60 minutes for each Terraform operation.
 
 {{ .Description | trimspace }}
 
@@ -29,9 +33,6 @@ description: |-
 ## Example Usage
 
 {{ tffile .ExampleFile }}
--> **Note** Instead of using fully_qualified_name, you can reference objects managed outside Terraform by constructing a correct ID, consult [identifiers guide](../guides/identifiers_rework_design_decisions#new-computed-fully-qualified-name-field-in-resources).
-<!-- TODO(SNOW-1634854): include an example showing both methods-->
-
 {{- end }}
 
 -> **Note** If a field has a default value, it is shown next to the type in the schema.
@@ -44,4 +45,6 @@ description: |-
 Import is supported using the following syntax:
 
 {{ codefile "shell" (printf "examples/resources/%s/import.sh" .Name)}}
+
+~> **Note** Import is a no-op: it only stores the given ID in the state and does not run any SQL statement in Snowflake. The `execute` and `revert` statements are not run by the import, nor by the first `terraform apply` after it, which only fills the state with the values from your configuration (the `query`, if configured, is run then to populate `query_results`).
 {{- end }}

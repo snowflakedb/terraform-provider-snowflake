@@ -18,17 +18,17 @@ var executeSchema = map[string]*schema.Schema{
 	"execute": {
 		Type:        schema.TypeString,
 		Required:    true,
-		Description: "SQL statement to execute. Forces recreation of resource on change.",
+		Description: "SQL statement to execute. Run only on resource creation. Changing it forces recreation of the resource: the previous `revert` statement is run, then the new `execute` statement.",
 	},
 	"revert": {
 		Type:        schema.TypeString,
 		Required:    true,
-		Description: "SQL statement to revert the execute statement. Invoked when resource is being destroyed.",
+		Description: "SQL statement to revert the execute statement. Invoked when resource is being destroyed. Changing it does not recreate the resource; the latest value is used on destroy.",
 	},
 	"query": {
 		Type:        schema.TypeString,
 		Optional:    true,
-		Description: "Optional SQL statement to do a read. Invoked on every resource refresh and every time it is changed.",
+		Description: "Optional SQL statement used only to populate `query_results`; it does not re-run `execute` or detect drifts. Invoked on every resource refresh and every time it is changed. Changing it does not recreate the resource.",
 	},
 	"query_results": {
 		Type:        schema.TypeList,
@@ -53,7 +53,7 @@ func Execute() *schema.Resource {
 
 		Schema: executeSchema,
 		Importer: &schema.ResourceImporter{
-			StateContext: schema.ImportStatePassthroughContext,
+			StateContext: TrackingImportWrapper(resources.Execute, schema.ImportStatePassthroughContext),
 		},
 
 		Description: "Resource allowing execution of ANY SQL statement.",
