@@ -236,6 +236,32 @@ func TestInt_Quotas(t *testing.T) {
 		)
 	})
 
+	t.Run("describe scope and config: only these are read", func(t *testing.T) {
+		id := createQuota(t)
+		testClientHelper().Quota.AddSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainAiFunction)
+		testClientHelper().Quota.SetPerUserLimit(t, id, 1000, sdk.QuotaCycleMonthly)
+		_, err := client.Quotas.AddNotificationThreshold(ctx, sdk.NewAddNotificationThresholdQuotaRequest(id,
+			*sdk.NewQuotaAddNotificationThresholdArgsRequest(80, sdk.QuotaSpendStrategyProjected, true, sdk.QuotaCycleMonthly)))
+		require.NoError(t, err)
+
+		details, err := client.Quotas.DescribeScopeAndConfig(ctx, id)
+		require.NoError(t, err)
+		assert.Equal(t, id, details.Id)
+		require.Len(t, details.Scope.SharedResources, 1)
+		assert.True(t, details.Scope.SharedResources[0].IsWholeDomain())
+		require.NotNil(t, details.Config.PerUserLimit)
+		assert.Equal(t, 1000, *details.Config.PerUserLimit)
+		assert.Empty(t, details.NotificationThresholds)
+		assert.Empty(t, details.NotificationIntegrations)
+		assert.Empty(t, details.CustomActions)
+		assert.Nil(t, details.CycleStartAction)
+	})
+
+	t.Run("describe scope and config: non-existing", func(t *testing.T) {
+		_, err := client.Quotas.DescribeScopeAndConfig(ctx, NonExistingSchemaObjectIdentifier)
+		require.ErrorContains(t, err, "Unknown user-defined function")
+	})
+
 	t.Run("describe: non-existing", func(t *testing.T) {
 		_, err := client.Quotas.DescribeDetails(ctx, NonExistingSchemaObjectIdentifier)
 		require.ErrorContains(t, err, "Unknown user-defined function")
@@ -409,7 +435,7 @@ func TestInt_Quotas(t *testing.T) {
 		t.Cleanup(testClientHelper().CortexAgent.CreateWithId(t, agentId))
 
 		testClientHelper().Quota.AddSharedResourceWithId(t, id, sdk.QuotaSharedResourceDomainCortexAgent, agentId)
-		// GET_QUOTA_SCOPE returns the agent's name only; DescribeDetails resolves its identifier
+		// GET_QUOTA_SCOPE returns the agent's name only
 		assertThatObject(
 			t, objectassert.QuotaDetails(t, id).
 				HasScopeWith(
@@ -418,8 +444,7 @@ func TestInt_Quotas(t *testing.T) {
 							objectassert.NewQuotaScopeSharedResourceAssert().
 								HasNormalizedDomain(sdk.QuotaSharedResourceDomainCortexAgent).
 								HasWholeDomain(false).
-								HasName(agentId.Name()).
-								HasCortexAgentId(agentId),
+								HasName(agentId.Name()),
 						),
 				),
 		)
@@ -614,27 +639,6 @@ func TestInt_Quotas(t *testing.T) {
 		)
 	})
 
-	// DescribeDetails can't tell which agent the quota monitors when another one in the account has the same name
-	t.Run("add shared resources: Cortex Agent with a name used in another schema", func(t *testing.T) {
-		id := createQuota(t)
-		schema, schemaCleanup := testClientHelper().Schema.CreateSchema(t)
-		t.Cleanup(schemaCleanup)
-		agentId := testClientHelper().Ids.RandomSchemaObjectIdentifier()
-		t.Cleanup(testClientHelper().CortexAgent.CreateWithId(t, agentId))
-		t.Cleanup(testClientHelper().CortexAgent.CreateWithId(t, sdk.NewSchemaObjectIdentifierInSchema(schema.ID(), agentId.Name())))
-
-		testClientHelper().Quota.AddSharedResourceWithId(t, id, sdk.QuotaSharedResourceDomainCortexAgent, agentId)
-		assertThatObject(t, objectassert.QuotaDetails(t, id).
-			HasScopeWith(objectassert.NewQuotaScopeAssert().
-				HasSharedResourcesWith(objectassert.NewQuotaScopeSharedResourceAssert().
-					HasNormalizedDomain(sdk.QuotaSharedResourceDomainCortexAgent).
-					HasName(agentId.Name()).
-					HasNoCortexAgentId(),
-				),
-			),
-		)
-	})
-
 	t.Run("add and remove shared resources: Cortex Agent name with double quotes", func(t *testing.T) {
 		id := createQuota(t)
 		agentId := testClientHelper().Ids.RandomSchemaObjectIdentifierContaining(`"`)
@@ -644,8 +648,7 @@ func TestInt_Quotas(t *testing.T) {
 		assertThatObject(t, objectassert.QuotaDetails(t, id).
 			HasScopeWith(objectassert.NewQuotaScopeAssert().
 				HasSharedResourcesWith(objectassert.NewQuotaScopeSharedResourceAssert().
-					HasName(agentId.Name()).
-					HasCortexAgentId(agentId),
+					HasName(agentId.Name()),
 				),
 			),
 		)

@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
@@ -59,9 +58,7 @@ type QuotaScopeSharedResource struct {
 	Domain string `json:"domain"`
 	Id     int    `json:"id"`
 	Name   string `json:"name"`
-	// GET_QUOTA_SCOPE returns a Cortex agent's name only; DescribeDetails resolves the agent when exactly one in the account
-	// has that name.
-	CortexAgentId *SchemaObjectIdentifier `json:"-"`
+	// GET_QUOTA_SCOPE returns only the name of a Cortex agent, without its database and schema.
 }
 
 func (r QuotaScopeSharedResource) IsWholeDomain() bool {
@@ -82,6 +79,16 @@ func (r QuotaScopeSharedResource) NormalizedDomain() (QuotaSharedResourceDomain,
 		return renamed, nil
 	}
 	return ToQuotaSharedResourceDomain(domain)
+}
+
+// NormalizeQuotaSnowflakeCocoInstance returns a SNOWFLAKE COCO instance by its current name, in upper case. GET_QUOTA_SCOPE returns
+// the instances by their former names (e.g. CORTEX_CODE_CLI for SNOWFLAKE_COCO_CLI), and Snowflake accepts both.
+func NormalizeQuotaSnowflakeCocoInstance(instance string) string {
+	upper := strings.ToUpper(instance)
+	if surface, found := strings.CutPrefix(upper, "CORTEX_CODE_"); found {
+		return "SNOWFLAKE_COCO_" + surface
+	}
+	return upper
 }
 
 type QuotaScopeUserTags struct {
@@ -170,7 +177,8 @@ func ParseQuotaScope(value string) (*QuotaScope, error) {
 	return scope, nil
 }
 
-func (v *quotas) DescribeDetails(ctx context.Context, id SchemaObjectIdentifier) (*QuotaDetails, error) {
+// DescribeScopeAndConfig fills only the scope and the config of the quota, which is all that the quota resource manages.
+func (v *quotas) DescribeScopeAndConfig(ctx context.Context, id SchemaObjectIdentifier) (*QuotaDetails, error) {
 	details := &QuotaDetails{Id: id}
 
 	scope, err := v.GetQuotaScope(ctx, NewGetQuotaScopeQuotaRequest(id))
@@ -182,15 +190,21 @@ func (v *quotas) DescribeDetails(ctx context.Context, id SchemaObjectIdentifier)
 		return nil, err
 	}
 	details.Scope = *parsedScope
-	if err := v.resolveCortexAgents(ctx, details.Scope.SharedResources); err != nil {
-		return nil, err
-	}
 
 	config, err := v.GetConfig(ctx, NewGetConfigQuotaRequest(id))
 	if err != nil {
 		return nil, err
 	}
 	details.Config = *config
+
+	return details, nil
+}
+
+func (v *quotas) DescribeDetails(ctx context.Context, id SchemaObjectIdentifier) (*QuotaDetails, error) {
+	details, err := v.DescribeScopeAndConfig(ctx, id)
+	if err != nil {
+		return nil, err
+	}
 
 	if details.NotificationThresholds, err = v.GetNotificationThresholds(ctx, NewGetNotificationThresholdsQuotaRequest(id)); err != nil {
 		return nil, err
@@ -212,31 +226,6 @@ func (v *quotas) DescribeDetails(ctx context.Context, id SchemaObjectIdentifier)
 	}
 
 	return details, nil
-}
-
-// resolveCortexAgents works around GET_QUOTA_SCOPE returning only the name of a Cortex agent, without its database and schema:
-// it sets CortexAgentId when exactly one agent in the account has that name, and leaves it nil otherwise. Without it, a quota
-// can't tell which agent it monitors, so it can't be compared with configuration or imported. It can be removed once Snowflake
-// returns the agent's fully qualified name.
-func (v *quotas) resolveCortexAgents(ctx context.Context, resources []QuotaScopeSharedResource) error {
-	for i := range resources {
-		resource := &resources[i]
-		domain, err := resource.NormalizedDomain()
-		if err != nil || domain != QuotaSharedResourceDomainCortexAgent || resource.IsWholeDomain() {
-			continue
-		}
-		agents, err := v.client.CortexAgents.Show(ctx, NewShowCortexAgentRequest().
-			WithLike(Like{Pattern: String(resource.Name)}).
-			WithIn(ExtendedIn{In: In{Account: Bool(true)}}))
-		if err != nil {
-			return fmt.Errorf("resolving the Cortex Agent %s of the quota: %w", resource.Name, err)
-		}
-		agents = slices.DeleteFunc(agents, func(agent CortexAgent) bool { return agent.Name != resource.Name })
-		if len(agents) == 1 {
-			resource.CortexAgentId = new(agents[0].ID())
-		}
-	}
-	return nil
 }
 
 func (v *QuotaRemoveCustomActionsArgs) additionalValidations() error {

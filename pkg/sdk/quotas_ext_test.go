@@ -626,6 +626,21 @@ func TestQuotaScopeSharedResource_NormalizedDomain(t *testing.T) {
 	})
 }
 
+func TestNormalizeQuotaSnowflakeCocoInstance(t *testing.T) {
+	testCases := map[string]string{
+		"SNOWFLAKE_COCO_CLI":    "SNOWFLAKE_COCO_CLI",
+		"snowflake_coco_cli":    "SNOWFLAKE_COCO_CLI",
+		"CORTEX_CODE_SNOWSIGHT": "SNOWFLAKE_COCO_SNOWSIGHT",
+		"cortex_code_desktop":   "SNOWFLAKE_COCO_DESKTOP",
+		"OTHER":                 "OTHER",
+	}
+	for input, expected := range testCases {
+		t.Run(input, func(t *testing.T) {
+			assert.Equal(t, expected, NormalizeQuotaSnowflakeCocoInstance(input))
+		})
+	}
+}
+
 func TestQuotaConfig_PerUserLimitFor(t *testing.T) {
 	config := QuotaConfig{PerUserLimit: new(1000), PerUserLimitDaily: new(60)}
 

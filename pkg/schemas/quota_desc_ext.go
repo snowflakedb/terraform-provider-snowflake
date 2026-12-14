@@ -1,0 +1,134 @@
+package schemas
+
+import (
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+)
+
+func quotaComputedValue(valueType schema.ValueType) *schema.Schema {
+	return &schema.Schema{Type: valueType, Computed: true}
+}
+
+func quotaComputedStringList() *schema.Schema {
+	return &schema.Schema{Type: schema.TypeList, Computed: true, Elem: &schema.Schema{Type: schema.TypeString}}
+}
+
+func quotaComputedNestedList(nested map[string]*schema.Schema) *schema.Schema {
+	return &schema.Schema{Type: schema.TypeList, Computed: true, Elem: &schema.Resource{Schema: nested}}
+}
+
+func (quotaDetailsToSchemaMapper) additionalSchema() map[string]*schema.Schema {
+	return map[string]*schema.Schema{
+		"scope": quotaComputedNestedList(map[string]*schema.Schema{
+			"shared_resources": quotaComputedNestedList(map[string]*schema.Schema{
+				"domain": quotaComputedValue(schema.TypeString),
+				"id":     quotaComputedValue(schema.TypeInt),
+				"name":   quotaComputedValue(schema.TypeString),
+			}),
+			"included_users": quotaComputedStringList(),
+			"excluded_users": quotaComputedStringList(),
+			// ALL_USERS when the users are not selected by tags
+			"user_tags_operator": quotaComputedValue(schema.TypeString),
+			"user_tags": quotaComputedNestedList(map[string]*schema.Schema{
+				"tag":    quotaComputedValue(schema.TypeString),
+				"values": quotaComputedStringList(),
+			}),
+			"excluded_user_tags": quotaComputedNestedList(map[string]*schema.Schema{
+				"tag":    quotaComputedValue(schema.TypeString),
+				"values": quotaComputedStringList(),
+			}),
+		}),
+		"config": quotaComputedNestedList(map[string]*schema.Schema{
+			"per_user_limit":                       quotaComputedValue(schema.TypeInt),
+			"per_user_limit_weekly":                quotaComputedValue(schema.TypeInt),
+			"per_user_limit_daily":                 quotaComputedValue(schema.TypeInt),
+			"block_enforcement_enabled":            quotaComputedValue(schema.TypeBool),
+			"per_user_block_notifications_enabled": quotaComputedValue(schema.TypeBool),
+			"admin_emails":                         quotaComputedStringList(),
+			"refresh_tier":                         quotaComputedValue(schema.TypeString),
+		}),
+	}
+}
+
+// The nested values are mapped to []any with every key set, so that they equal the ones read back from the state and can be
+// compared with them without conversions.
+func (quotaDetailsToSchemaMapper) additionalToSchema(src *sdk.QuotaDetails, dst map[string]any) {
+	dst["scope"] = []any{quotaScopeToSchema(src.Scope)}
+	dst["config"] = []any{quotaConfigToSchema(src.Config)}
+}
+
+func quotaScopeToSchema(scope sdk.QuotaScope) map[string]any {
+	sharedResources := make([]any, len(scope.SharedResources))
+	for i, resource := range scope.SharedResources {
+		// GET_QUOTA_SCOPE returns domains with underscores (e.g. AI_FUNCTION); they're shown in the form used by the configuration.
+		domain := resource.Domain
+		if normalized, err := resource.NormalizedDomain(); err == nil {
+			domain = string(normalized)
+		}
+		sharedResources[i] = map[string]any{
+			"domain": domain,
+			"id":     resource.Id,
+			"name":   resource.Name,
+		}
+	}
+	userNames := func(users []sdk.QuotaScopeUser) []any {
+		names := make([]any, len(users))
+		for i, user := range users {
+			names[i] = user.UserName
+		}
+		return names
+	}
+	userTagsOperator := ""
+	if scope.UserTags != nil {
+		userTagsOperator = string(scope.UserTags.Operator)
+	}
+	return map[string]any{
+		"shared_resources":   sharedResources,
+		"included_users":     userNames(scope.IncludedUsers),
+		"excluded_users":     userNames(scope.ExcludedUsers),
+		"user_tags_operator": userTagsOperator,
+		"user_tags":          quotaScopeTagsToSchema(scope.SelectionTags()),
+		"excluded_user_tags": quotaScopeTagsToSchema(scope.ExclusionTags()),
+	}
+}
+
+func quotaScopeTagsToSchema(tags []sdk.QuotaScopeTag) []any {
+	result := make([]any, len(tags))
+	for i, tag := range tags {
+		values := make([]any, len(tag.TagValues))
+		for j, value := range tag.TagValues {
+			values[j] = value
+		}
+		result[i] = map[string]any{
+			"tag":    tag.TagId().FullyQualifiedName(),
+			"values": values,
+		}
+	}
+	return result
+}
+
+func quotaConfigToSchema(config sdk.QuotaConfig) map[string]any {
+	limit := func(value *int) int {
+		if value == nil {
+			return 0
+		}
+		return *value
+	}
+	adminEmails := make([]any, len(config.AdminEmails))
+	for i, email := range config.AdminEmails {
+		adminEmails[i] = email
+	}
+	refreshTier := ""
+	if config.RefreshTier != nil {
+		refreshTier = *config.RefreshTier
+	}
+	return map[string]any{
+		"per_user_limit":                       limit(config.PerUserLimit),
+		"per_user_limit_weekly":                limit(config.PerUserLimitWeekly),
+		"per_user_limit_daily":                 limit(config.PerUserLimitDaily),
+		"block_enforcement_enabled":            config.BlockEnforcementEnabled,
+		"per_user_block_notifications_enabled": config.PerUserBlockNotificationsEnabled,
+		"admin_emails":                         adminEmails,
+		"refresh_tier":                         refreshTier,
+	}
+}

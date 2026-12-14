@@ -92,6 +92,7 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.PostgresInstance{}, ManualFields: []string{"is_highly_available"}},
 	{ObjectStruct: sdk.PostgresMirror{}},
 	{ObjectStruct: sdk.Procedure{}, SkipFields: []string{"arguments", "arguments_raw_list", "return_type", "return_type_raw"}},
+	{ObjectStruct: sdk.Quota{}},
 	{ObjectStruct: sdk.ReplicationAccount{}},
 	{ObjectStruct: sdk.ReplicationDatabase{}},
 	{ObjectStruct: sdk.Region{}},
@@ -253,6 +254,11 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 		"normalized_arguments", "normalized_external_access_integrations", "normalized_secrets", "normalized_packages",
 		"snowpark_version",
 	}},
+	// ManualFields: the GET_* results are nested structs and slices of structs, mapped in ext.
+	// SkipFields: the notifications and actions are not managed by the resource, so they are not read (see DescribeScopeAndConfig).
+	{ObjectStruct: sdk.QuotaDetails{}, IsDescribe: true, SkipFields: []string{
+		"id", "notification_thresholds", "notification_integrations", "custom_actions", "cycle_start_action",
+	}, ManualFields: []string{"scope", "config"}},
 	// ManualFields `signature` stays ext (slice of structs). `return_type` is string (not datatypes.DataType) so it generates natively.
 	// database_name and schema_name are copied from the identifier by DescribeDetails. DESCRIBE does not return them.
 	{ObjectStruct: sdk.RowAccessPolicyDescription{}, IsDescribe: true, SkipFields: []string{"database_name", "schema_name"}, ManualFields: []string{"signature"}},

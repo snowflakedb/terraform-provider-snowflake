@@ -40,6 +40,7 @@ type Quotas interface {
 	RemoveCycleStartAction(ctx context.Context, request *RemoveCycleStartActionQuotaRequest) (*string, error)
 	GetCycleStartAction(ctx context.Context, request *GetCycleStartActionQuotaRequest) (*QuotaCycleStartAction, error)
 	DescribeDetails(ctx context.Context, id SchemaObjectIdentifier) (*QuotaDetails, error)
+	DescribeScopeAndConfig(ctx context.Context, id SchemaObjectIdentifier) (*QuotaDetails, error)
 }
 
 // CreateQuotaOptions is based on https://docs.snowflake.com/en/user-guide/budgets/per-user-quotas-reference#create-a-quota.

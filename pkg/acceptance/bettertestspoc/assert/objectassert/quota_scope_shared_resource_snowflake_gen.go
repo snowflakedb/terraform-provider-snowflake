@@ -72,28 +72,3 @@ func (q *QuotaScopeSharedResourceAssert) HasNameNotEmpty() *QuotaScopeSharedReso
 	})
 	return q
 }
-
-func (q *QuotaScopeSharedResourceAssert) HasCortexAgentId(expected sdk.SchemaObjectIdentifier) *QuotaScopeSharedResourceAssert {
-	q.AddAssertion(func(t *testing.T, o *sdk.QuotaScopeSharedResource) error {
-		t.Helper()
-		if o.CortexAgentId == nil {
-			return fmt.Errorf("expected cortex agent id to have value; got: nil")
-		}
-		if (*o.CortexAgentId).FullyQualifiedName() != expected.FullyQualifiedName() {
-			return fmt.Errorf("expected cortex agent id: %v; got: %v", expected.FullyQualifiedName(), (*o.CortexAgentId).FullyQualifiedName())
-		}
-		return nil
-	})
-	return q
-}
-
-func (q *QuotaScopeSharedResourceAssert) HasNoCortexAgentId() *QuotaScopeSharedResourceAssert {
-	q.AddAssertion(func(t *testing.T, o *sdk.QuotaScopeSharedResource) error {
-		t.Helper()
-		if o.CortexAgentId != nil {
-			return fmt.Errorf("expected cortex agent id to be nil; got: %v", *o.CortexAgentId)
-		}
-		return nil
-	})
-	return q
-}
