@@ -572,6 +572,26 @@ func TestParseDescribeSignature_Invalid(t *testing.T) {
 			Error:     "invalid data type",
 		},
 		{
+			Name:      "unsupported multi-word data type",
+			Signature: "(A DOUBLE PRECISION)",
+			Error:     "invalid data type",
+		},
+		{
+			Name:      "unsupported default value",
+			Signature: "(A NUMBER DEFAULT 1)",
+			Error:     "invalid data type",
+		},
+		{
+			Name:      "missing closing parenthesis",
+			Signature: "(A VARCHAR",
+			Error:     "expected argument name and type, got (A VARCHAR",
+		},
+		{
+			Name:      "missing opening parenthesis",
+			Signature: "A VARCHAR)",
+			Error:     "invalid data type",
+		},
+		{
 			Name:      "unsupported name with a comma",
 			Signature: "(a,b VARCHAR)",
 			Error:     "expected argument name and type, got a",

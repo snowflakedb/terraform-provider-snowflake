@@ -103,50 +103,6 @@ func parseFunctionOrProcedureReturns(returns string) (datatypes.DataType, bool, 
 	return dt, returnNotNull, err
 }
 
-// Format in Snowflake DB is: (argName argType, argName argType, ...).
-// TODO [SNOW-1850370]: use ParseDescribeSignature in the functions and procedures rework (it supports VECTOR and names with spaces)
-func parseFunctionOrProcedureSignature(signature string) ([]NormalizedArgument, error) {
-	normalizedArguments := make([]NormalizedArgument, 0)
-	trimmed := strings.TrimSpace(signature)
-	if trimmed == "" {
-		return normalizedArguments, fmt.Errorf("could not parse signature from Snowflake: %s, can't be empty", signature)
-	}
-	if trimmed == "()" {
-		return normalizedArguments, nil
-	}
-	if !strings.HasPrefix(trimmed, "(") || !strings.HasSuffix(trimmed, ")") {
-		return normalizedArguments, fmt.Errorf("could not parse signature from Snowflake: %s, wrapping parentheses not found", trimmed)
-	}
-	raw := trimmed[1 : len(trimmed)-1]
-	args := strings.SplitSeq(raw, ",")
-
-	for arg := range args {
-		a, err := parseFunctionOrProcedureArgument(arg)
-		if err != nil {
-			return nil, fmt.Errorf("could not parse signature from Snowflake: %s, err: %w", trimmed, err)
-		}
-		normalizedArguments = append(normalizedArguments, *a)
-	}
-	return normalizedArguments, nil
-}
-
-// TODO [SNOW-1850370]: test with strange arg names (first integration test)
-func parseFunctionOrProcedureArgument(arg string) (*NormalizedArgument, error) {
-	log.Printf("[DEBUG] parsing argument: %s", arg)
-	trimmed := strings.TrimSpace(arg)
-	idx := strings.Index(trimmed, " ")
-	if idx < 0 {
-		return nil, fmt.Errorf("arg %s cannot be split into arg name, data type, and default", arg)
-	}
-	argName := trimmed[:idx]
-	rest := strings.TrimSpace(trimmed[idx:])
-	dt, err := datatypes.ParseDataType(rest)
-	if err != nil {
-		return nil, fmt.Errorf("arg type %s cannot be parsed, err: %w", rest, err)
-	}
-	return &NormalizedArgument{argName, dt}, nil
-}
-
 // TODO [SNOW-1850370]: is this combo enough? - e.g. whitespace looks to be not trimmed
 func parseFunctionOrProcedureExternalAccessIntegrations(raw string) ([]AccountObjectIdentifier, error) {
 	log.Printf("[DEBUG] external access integrations: %s", raw)

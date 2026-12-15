@@ -1362,7 +1362,7 @@ func TestInt_Procedures(t *testing.T) {
 	})
 
 	t.Run("create procedure for SQL - inline minimal", func(t *testing.T) {
-		argName := "x"
+		argName := "x y"
 		dataType := testdatatypes.DataTypeFloat
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
 
@@ -2513,7 +2513,7 @@ def filter_by_role(session, table_name, role):
 			dataTypeWithoutAttrs := dataType.ToLegacyDataTypeSql()
 			idWithArguments := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
 
-			packages := []sdk.ProcedurePackageRequest{*sdk.NewProcedurePackageRequest("snowflake-snowpark-python")}
+			packages := []sdk.ProcedurePackageRequest{*sdk.NewProcedurePackageRequest("snowflake-snowpark-python==1.14.0")}
 			definition := fmt.Sprintf("def add(%[1]s): %[1]s", argName)
 
 			err = client.Procedures.CreateForPython(
@@ -2547,6 +2547,14 @@ def filter_by_role(session, table_name, role):
 			}
 			assert.Equal(t, fmt.Sprintf("(%s %s)", argName, dataTypeWithoutAttrs), pairs["signature"])
 			assert.Equal(t, dataType.Canonical(), pairs["returns"])
+
+			procedureDetails, err := client.Procedures.DescribeDetails(ctx, idWithArguments)
+			require.NoError(t, err)
+			expectedArgDataType, err := datatypes.ParseDataType(dataTypeWithoutAttrs)
+			require.NoError(t, err)
+			require.Len(t, procedureDetails.NormalizedArguments, 1)
+			assert.Equal(t, argName, procedureDetails.NormalizedArguments[0].Name)
+			assert.True(t, datatypes.AreTheSame(expectedArgDataType, procedureDetails.NormalizedArguments[0].DataType))
 		})
 	}
 }

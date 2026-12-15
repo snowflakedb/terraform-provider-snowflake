@@ -113,7 +113,7 @@ func procedureDetailsFromRows(rows []ProcedureDetail) (*ProcedureDetails, error)
 		v.ReturnNotNull = returnNotNull
 	}
 
-	if args, err := parseFunctionOrProcedureSignature(v.Signature); err != nil {
+	if args, err := ParseDescribeSignature(v.Signature); err != nil {
 		errs = append(errs, err)
 	} else {
 		v.NormalizedArguments = args

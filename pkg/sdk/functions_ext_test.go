@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 	"github.com/stretchr/testify/require"
 )
 
@@ -472,63 +471,6 @@ func Test_parseFunctionOrProcedureReturns(t *testing.T) {
 		t.Run(fmt.Sprintf("incorrect return data type raw: %s, expecting error with: %s", tc.rawInput, tc.expectedErrorPart), func(t *testing.T) {
 			_, _, err := parseFunctionOrProcedureReturns(tc.rawInput)
 			require.Error(t, err)
-			require.ErrorContains(t, err, tc.expectedErrorPart)
-		})
-	}
-}
-
-func Test_parseFunctionOrProcedureSignature(t *testing.T) {
-	inputs := []struct {
-		rawInput     string
-		expectedArgs []NormalizedArgument
-	}{
-		{"()", []NormalizedArgument{}},
-		{"(abc CHAR)", []NormalizedArgument{{"abc", dataTypeChar}}},
-		{"(abc CHAR(1))", []NormalizedArgument{{"abc", dataTypeChar}}},
-		{"(abc CHAR(100))", []NormalizedArgument{{"abc", dataTypeChar_100}}},
-		{"  (   abc CHAR(100  )  )", []NormalizedArgument{{"abc", dataTypeChar_100}}},
-		{"(  abc   CHAR  )", []NormalizedArgument{{"abc", dataTypeChar}}},
-		{"(abc DOUBLE PRECISION)", []NormalizedArgument{{"abc", dataTypeDoublePrecision}}},
-		{"(abc double precision)", []NormalizedArgument{{"abc", dataTypeDoublePrecision}}},
-		{"(abc TIMESTAMP WITHOUT TIME ZONE(5))", []NormalizedArgument{{"abc", dataTypeTimestampWithoutTimeZone_5}}},
-	}
-
-	badInputs := []struct {
-		rawInput          string
-		expectedErrorPart string
-	}{
-		{"", "can't be empty"},
-		{"(abc CHAR", "wrapping parentheses not found"},
-		{"abc CHAR)", "wrapping parentheses not found"},
-		{"(abc)", "cannot be split into arg name, data type, and default"},
-		{"(CHAR)", "cannot be split into arg name, data type, and default"},
-		{"(abc CHA)", "invalid data type"},
-		{"(abc CHA(123))", "invalid data type"},
-		{"(abc CHAR(1) DEFAULT)", "cannot be parsed"},
-		{"(abc CHAR(1) DEFAULT 'a')", "cannot be parsed"},
-		// TODO [SNOW-1850370]: Snowflake currently does not return concrete data types so we can fail on them currently but it should be improved in the future
-		{"(abc NUMBER(30,2))", "cannot be parsed"},
-		{"(abc NUMBER(30, 2))", "cannot be parsed"},
-	}
-
-	for _, tc := range inputs {
-		t.Run(fmt.Sprintf("return data type raw: %s", tc.rawInput), func(t *testing.T) {
-			args, err := parseFunctionOrProcedureSignature(tc.rawInput)
-
-			require.NoError(t, err)
-			require.Len(t, args, len(tc.expectedArgs))
-			for i, arg := range args {
-				require.Equal(t, tc.expectedArgs[i].Name, arg.Name)
-				require.True(t, datatypes.AreTheSame(tc.expectedArgs[i].DataType, arg.DataType))
-			}
-		})
-	}
-
-	for _, tc := range badInputs {
-		t.Run(fmt.Sprintf("incorrect signature raw: %s, expecting error with: %s", tc.rawInput, tc.expectedErrorPart), func(t *testing.T) {
-			_, err := parseFunctionOrProcedureSignature(tc.rawInput)
-			require.Error(t, err)
-			require.ErrorContains(t, err, "could not parse signature from Snowflake")
 			require.ErrorContains(t, err, tc.expectedErrorPart)
 		})
 	}

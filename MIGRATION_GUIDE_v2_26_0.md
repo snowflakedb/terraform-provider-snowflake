@@ -4,6 +4,14 @@ This document describes the changes between v2.25.x and v2.26.0. For the general
 
 ## v2.25.x ➞ v2.26.0
 
+### *(improvement)* `VECTOR` arguments and argument names with spaces in function and procedure resources
+
+The function resources and the procedure resources now support arguments with a [`VECTOR`](https://docs.snowflake.com/en/sql-reference/data-types-vector) type, for example `VECTOR(FLOAT, 768)`, and argument names containing spaces. Previously, the provider created such a function or procedure but failed to read its signature back from [`DESCRIBE FUNCTION`](https://docs.snowflake.com/en/sql-reference/sql/desc-function) or [`DESCRIBE PROCEDURE`](https://docs.snowflake.com/en/sql-reference/sql/desc-procedure), so the read after create, and every later refresh or import, failed with a `could not parse signature` error.
+
+Argument names containing commas or parentheses are still not supported.
+
+No configuration changes are required.
+
 ### *(bug fix)* `snowflake_grant_privileges_to_account_role` can be destroyed after its privileges are revoked outside Terraform
 
 Previously, when the privileges managed by [`snowflake_grant_privileges_to_account_role`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/grant_privileges_to_account_role) were revoked outside Terraform, the next refresh kept the resource in state with `privileges = []`. Destroying the resource then failed before any SQL was sent to Snowflake:

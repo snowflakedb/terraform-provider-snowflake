@@ -1400,7 +1400,7 @@ func TestInt_Functions(t *testing.T) {
 	})
 
 	t.Run("create function for SQL - inline minimal", func(t *testing.T) {
-		argName := "x"
+		argName := "x y"
 		dataType := testdatatypes.DataTypeFloat
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
 
@@ -2149,6 +2149,14 @@ func TestInt_Functions(t *testing.T) {
 			}
 			assert.Equal(t, fmt.Sprintf("(%s %s)", argName, dataTypeWithoutAttrs), pairs["signature"])
 			assert.Equal(t, dataType.Canonical(), pairs["returns"])
+
+			functionDetails, err := client.Functions.DescribeDetails(ctx, idWithArguments)
+			require.NoError(t, err)
+			expectedArgDataType, err := datatypes.ParseDataType(dataTypeWithoutAttrs)
+			require.NoError(t, err)
+			require.Len(t, functionDetails.NormalizedArguments, 1)
+			assert.Equal(t, argName, functionDetails.NormalizedArguments[0].Name)
+			assert.True(t, datatypes.AreTheSame(expectedArgDataType, functionDetails.NormalizedArguments[0].DataType))
 		})
 	}
 
