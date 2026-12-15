@@ -62,7 +62,6 @@ var Schema = ssot.Object{
 	IdentityNamesCreatedBySnowflake:     []string{"PUBLIC"},
 	AttributesModification:              true,
 	Generators: []ssot.GeneratorOption{
-		ssot.WithDataSourceModel(),
 		ssot.WithAllGenerators(
 			ssot.WithObjectAssert(
 				ssot.ObjectAssertShow(),

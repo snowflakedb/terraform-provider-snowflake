@@ -18,6 +18,7 @@ func Test_WithAllGenerators_equalsEnablingEveryGeneratorByHand(t *testing.T) {
 		WithResourceAssert(),
 		WithDataSource(),
 		WithParametersSchema(),
+		WithDataSourceModel(),
 	)
 	require.Equal(t, byHand, ObjectGenerators(WithAllGenerators()))
 }
@@ -77,6 +78,7 @@ func Test_Without_wholeGeneratorIsZero(t *testing.T) {
 		WithoutResourceParametersAssert(),
 		WithoutDataSource(),
 		WithoutParametersSchema(),
+		WithoutDataSourceModel(),
 	))
 	require.Equal(t, Generators{}, g)
 }
@@ -167,7 +169,7 @@ func Test_WithoutParametersSchema(t *testing.T) {
 }
 
 func Test_WithDataSourceModel(t *testing.T) {
-	require.False(t, ObjectGenerators(WithAllGenerators()).DataSourceModel.Enabled, "not part of WithAllGenerators yet")
+	require.True(t, ObjectGenerators(WithAllGenerators()).DataSourceModel.Enabled)
 	require.True(t, ObjectGenerators(WithDataSourceModel()).DataSourceModel.Enabled)
 	require.False(t, ObjectGenerators(WithDataSourceModel(), WithoutDataSourceModel()).DataSourceModel.Enabled)
 }

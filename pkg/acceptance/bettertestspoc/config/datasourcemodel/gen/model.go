@@ -26,7 +26,7 @@ func mergeModels(legacy, adapted []resourcemodelgen.ResourceConfigBuilderModel) 
 
 func ssotModels() []resourcemodelgen.ResourceConfigBuilderModel {
 	objects := defs.SelectObjects(
-		func(g ssot.Generators) bool { return g.DataSourceModel.Enabled },
+		func(g ssot.Generators) bool { return g.DataSourceModel.Enabled && g.DataSource.Enabled },
 		ssot.Object.SelectsForDataSource,
 	)
 	return collections.Map(objects, ModelFromSsotObject)

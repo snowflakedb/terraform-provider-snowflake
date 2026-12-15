@@ -456,10 +456,8 @@ func Test_ValidateObject_dataSourceModel(t *testing.T) {
 	t.Run("a generated data source", func(t *testing.T) {
 		require.NotPanics(t, func() { ValidateObject(withHooks()) })
 	})
-	t.Run("needs the data source", func(t *testing.T) {
-		require.PanicsWithValue(t, `object "Thing": WithDataSourceModel() needs WithDataSource()`, func() {
-			ValidateObject(dataSourceTestObject(WithDataSourceModel()))
-		})
+	t.Run("a data source that is turned off is skipped", func(t *testing.T) {
+		require.NotPanics(t, func() { ValidateObject(dataSourceTestObject(WithDataSourceModel())) })
 	})
 	t.Run("hand-written filters", func(t *testing.T) {
 		require.PanicsWithValue(t, `object "Thing": WithDataSourceModel() needs the generated data source filters schema`, func() {

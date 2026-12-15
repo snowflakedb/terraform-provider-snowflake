@@ -315,7 +315,7 @@ additional schema; `ValidateObject` rejects the rest. The data source generator 
 from what the SDK offers (a DESCRIBE with columns, SHOW PARAMETERS) unless the `DescribeInSdk` or `ShowParametersInSdk` step
 is omitted, and the results list. `ValidateObject` rejects such a step without the SDK output behind it.
 A data source that is not ssot-defined yet stays in `allDatasourcesSchemaDefs` and is reflected from its schema; remove that
-entry when the object enables `WithDataSourceModel()`, because the generator fails while both exist.
+entry when the object enables `WithDataSourceModel()` or `WithAllGenerators()`, because the generator fails while both exist.
 
 ### Parameters schema generator
 

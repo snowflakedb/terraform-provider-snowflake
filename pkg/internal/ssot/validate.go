@@ -174,11 +174,8 @@ func validateDataSource(obj Object, g Generators) {
 // validateDataSourceModel rejects a data source model builder for a data source whose top-level attributes are not all known:
 // hand-written filters or switches, or an additional schema.
 func validateDataSourceModel(obj Object, g Generators) {
-	if !g.DataSourceModel.Enabled {
+	if !g.DataSourceModel.Enabled || !g.DataSource.Enabled {
 		return
-	}
-	if !g.DataSource.Enabled {
-		panic(fmt.Sprintf("object %q: WithDataSourceModel() needs WithDataSource()", obj.Name))
 	}
 	hooks := obj.EffectiveDataSourceHooks()
 	if hooks.FiltersSchema.Present && !hooks.FiltersSchema.Generate {

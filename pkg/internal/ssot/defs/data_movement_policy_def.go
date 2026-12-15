@@ -138,6 +138,7 @@ var DataMovementPolicy = ssot.Object{
 		),
 		ssot.WithResource(),
 		ssot.WithDataSource(),
+		ssot.WithDataSourceModel(),
 		ssot.WithModel(),
 		ssot.WithResourceAssert(),
 		ssot.WithShowOutputAssert(
