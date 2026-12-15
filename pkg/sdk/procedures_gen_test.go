@@ -20,122 +20,113 @@ var (
 )
 
 const (
-	case_Procedures_validation_CreateJava_Packages_ValidateValueSet                                          testCaseName = "validation_CreateJava_Packages_ValidateValueSet"
-	case_Procedures_validation_CreateJava_name_ValidIdentifier                                               testCaseName = "validation_CreateJava_name_ValidIdentifier"
-	case_Procedures_validation_CreateJava_opts_ConflictingFields                                             testCaseName = "validation_CreateJava_opts_ConflictingFields"
-	case_Procedures_validation_CreateJava_opts_Returns_ExactlyOneValueSet_NoneSet                            testCaseName = "validation_CreateJava_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_CreateJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                     testCaseName = "validation_CreateJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields                      testCaseName = "validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields"
-	case_Procedures_validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier                         testCaseName = "validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier"
-	case_Procedures_sql_CreateJava_basic                                                                     testCaseName = "sql_CreateJava_basic"
-	case_Procedures_sql_CreateJava_all                                                                       testCaseName = "sql_CreateJava_all"
-	case_Procedures_validation_CreateJavascript_name_ValidIdentifier                                         testCaseName = "validation_CreateJavascript_name_ValidIdentifier"
-	case_Procedures_validation_CreateJavascript_opts_ConflictingFields                                       testCaseName = "validation_CreateJavascript_opts_ConflictingFields"
-	case_Procedures_validation_CreateJavascript_opts_Returns_ConflictingFields                               testCaseName = "validation_CreateJavascript_opts_Returns_ConflictingFields"
-	case_Procedures_sql_CreateJavascript_basic                                                               testCaseName = "sql_CreateJavascript_basic"
-	case_Procedures_sql_CreateJavascript_all                                                                 testCaseName = "sql_CreateJavascript_all"
-	case_Procedures_validation_CreatePython_ArtifactRepository_ValidIdentifierIfSet                          testCaseName = "validation_CreatePython_ArtifactRepository_ValidIdentifierIfSet"
-	case_Procedures_validation_CreatePython_name_ValidIdentifier                                             testCaseName = "validation_CreatePython_name_ValidIdentifier"
-	case_Procedures_validation_CreatePython_opts_ConflictingFields                                           testCaseName = "validation_CreatePython_opts_ConflictingFields"
-	case_Procedures_validation_CreatePython_opts_Returns_ExactlyOneValueSet_NoneSet                          testCaseName = "validation_CreatePython_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_CreatePython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                   testCaseName = "validation_CreatePython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields                    testCaseName = "validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields"
-	case_Procedures_validation_CreatePython_ExternalAccessIntegrations_ValidIdentifier                       testCaseName = "validation_CreatePython_ExternalAccessIntegrations_ValidIdentifier"
-	case_Procedures_sql_CreatePython_basic                                                                   testCaseName = "sql_CreatePython_basic"
-	case_Procedures_sql_CreatePython_all                                                                     testCaseName = "sql_CreatePython_all"
-	case_Procedures_validation_CreateScala_Packages_ValidateValueSet                                         testCaseName = "validation_CreateScala_Packages_ValidateValueSet"
-	case_Procedures_validation_CreateScala_name_ValidIdentifier                                              testCaseName = "validation_CreateScala_name_ValidIdentifier"
-	case_Procedures_validation_CreateScala_opts_ConflictingFields                                            testCaseName = "validation_CreateScala_opts_ConflictingFields"
-	case_Procedures_validation_CreateScala_opts_Returns_ExactlyOneValueSet_NoneSet                           testCaseName = "validation_CreateScala_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_CreateScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                    testCaseName = "validation_CreateScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateScala_opts_Returns_ResultDataType_ConflictingFields                     testCaseName = "validation_CreateScala_opts_Returns_ResultDataType_ConflictingFields"
-	case_Procedures_validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier                        testCaseName = "validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier"
-	case_Procedures_sql_CreateScala_basic                                                                    testCaseName = "sql_CreateScala_basic"
-	case_Procedures_sql_CreateScala_all                                                                      testCaseName = "sql_CreateScala_all"
-	case_Procedures_validation_CreateSql_name_ValidIdentifier                                                testCaseName = "validation_CreateSql_name_ValidIdentifier"
-	case_Procedures_validation_CreateSql_opts_ConflictingFields                                              testCaseName = "validation_CreateSql_opts_ConflictingFields"
-	case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet                             testCaseName = "validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                      testCaseName = "validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_sql_CreateSql_basic                                                                      testCaseName = "sql_CreateSql_basic"
-	case_Procedures_sql_CreateSql_all                                                                        testCaseName = "sql_CreateSql_all"
-	case_Procedures_validation_Alter_name_ValidIdentifier                                                    testCaseName = "validation_Alter_name_ValidIdentifier"
-	case_Procedures_validation_Alter_RenameTo_ValidIdentifierIfSet                                           testCaseName = "validation_Alter_RenameTo_ValidIdentifierIfSet"
-	case_Procedures_validation_Alter_opts_ExactlyOneValueSet_NoneSet                                         testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet                                  testCaseName = "validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_Alter_opts_Set_AtLeastOneValueSet                                             testCaseName = "validation_Alter_opts_Set_AtLeastOneValueSet"
-	case_Procedures_validation_Alter_Set_ExternalAccessIntegrations_ValidIdentifier                          testCaseName = "validation_Alter_Set_ExternalAccessIntegrations_ValidIdentifier"
-	case_Procedures_validation_Alter_opts_Unset_AtLeastOneValueSet                                           testCaseName = "validation_Alter_opts_Unset_AtLeastOneValueSet"
-	case_Procedures_validation_Alter_SetTags_ValidIdentifier                                                 testCaseName = "validation_Alter_SetTags_ValidIdentifier"
-	case_Procedures_sql_Alter_RenameTo                                                                       testCaseName = "sql_Alter_RenameTo"
-	case_Procedures_sql_Alter_Set                                                                            testCaseName = "sql_Alter_Set"
-	case_Procedures_sql_Alter_Unset                                                                          testCaseName = "sql_Alter_Unset"
-	case_Procedures_sql_Alter_SetTags                                                                        testCaseName = "sql_Alter_SetTags"
-	case_Procedures_sql_Alter_UnsetTags                                                                      testCaseName = "sql_Alter_UnsetTags"
-	case_Procedures_sql_Alter_ExecuteAs                                                                      testCaseName = "sql_Alter_ExecuteAs"
-	case_Procedures_validation_Drop_name_ValidIdentifier                                                     testCaseName = "validation_Drop_name_ValidIdentifier"
-	case_Procedures_sql_Drop_basic                                                                           testCaseName = "sql_Drop_basic"
-	case_Procedures_sql_Drop_all                                                                             testCaseName = "sql_Drop_all"
-	case_Procedures_sql_Show_basic                                                                           testCaseName = "sql_Show_basic"
-	case_Procedures_sql_Show_all                                                                             testCaseName = "sql_Show_all"
-	case_Procedures_sql_Show_Like                                                                            testCaseName = "sql_Show_Like"
-	case_Procedures_sql_Show_In                                                                              testCaseName = "sql_Show_In"
-	case_Procedures_validation_Describe_name_ValidIdentifier                                                 testCaseName = "validation_Describe_name_ValidIdentifier"
-	case_Procedures_sql_Describe_basic                                                                       testCaseName = "sql_Describe_basic"
-	case_Procedures_validation_Call_name_ValidIdentifier                                                     testCaseName = "validation_Call_name_ValidIdentifier"
-	case_Procedures_sql_Call_basic                                                                           testCaseName = "sql_Call_basic"
-	case_Procedures_validation_CreateAndCallForJava_RuntimeVersion_ValidateValueSet                          testCaseName = "validation_CreateAndCallForJava_RuntimeVersion_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForJava_Packages_ValidateValueSet                                testCaseName = "validation_CreateAndCallForJava_Packages_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForJava_Handler_ValidateValueSet                                 testCaseName = "validation_CreateAndCallForJava_Handler_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForJava_Name_ValidIdentifier                                     testCaseName = "validation_CreateAndCallForJava_Name_ValidIdentifier"
-	case_Procedures_validation_CreateAndCallForJava_ProcedureName_ValidIdentifier                            testCaseName = "validation_CreateAndCallForJava_ProcedureName_ValidIdentifier"
-	case_Procedures_validation_CreateAndCallForJava_Arguments_ArgDataType_ValidateValueSet                   testCaseName = "validation_CreateAndCallForJava_Arguments_ArgDataType_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForJava_opts_Returns_ExactlyOneValueSet_NoneSet                  testCaseName = "validation_CreateAndCallForJava_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_CreateAndCallForJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet           testCaseName = "validation_CreateAndCallForJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateAndCallForJava_Returns_ResultDataType_ResultDataType_ValidateValueSet   testCaseName = "validation_CreateAndCallForJava_Returns_ResultDataType_ResultDataType_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForJava_Returns_Table_Columns_ColumnDataType_ValidateValueSet    testCaseName = "validation_CreateAndCallForJava_Returns_Table_Columns_ColumnDataType_ValidateValueSet"
-	case_Procedures_sql_CreateAndCallForJava_basic                                                           testCaseName = "sql_CreateAndCallForJava_basic"
-	case_Procedures_sql_CreateAndCallForJava_all                                                             testCaseName = "sql_CreateAndCallForJava_all"
-	case_Procedures_validation_CreateAndCallForScala_RuntimeVersion_ValidateValueSet                         testCaseName = "validation_CreateAndCallForScala_RuntimeVersion_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForScala_Packages_ValidateValueSet                               testCaseName = "validation_CreateAndCallForScala_Packages_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForScala_Handler_ValidateValueSet                                testCaseName = "validation_CreateAndCallForScala_Handler_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForScala_Name_ValidIdentifier                                    testCaseName = "validation_CreateAndCallForScala_Name_ValidIdentifier"
-	case_Procedures_validation_CreateAndCallForScala_ProcedureName_ValidIdentifier                           testCaseName = "validation_CreateAndCallForScala_ProcedureName_ValidIdentifier"
-	case_Procedures_validation_CreateAndCallForScala_Arguments_ArgDataType_ValidateValueSet                  testCaseName = "validation_CreateAndCallForScala_Arguments_ArgDataType_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForScala_opts_Returns_ExactlyOneValueSet_NoneSet                 testCaseName = "validation_CreateAndCallForScala_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_CreateAndCallForScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet          testCaseName = "validation_CreateAndCallForScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateAndCallForScala_Returns_ResultDataType_ResultDataType_ValidateValueSet  testCaseName = "validation_CreateAndCallForScala_Returns_ResultDataType_ResultDataType_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForScala_Returns_Table_Columns_ColumnDataType_ValidateValueSet   testCaseName = "validation_CreateAndCallForScala_Returns_Table_Columns_ColumnDataType_ValidateValueSet"
-	case_Procedures_sql_CreateAndCallForScala_basic                                                          testCaseName = "sql_CreateAndCallForScala_basic"
-	case_Procedures_sql_CreateAndCallForScala_all                                                            testCaseName = "sql_CreateAndCallForScala_all"
-	case_Procedures_validation_CreateAndCallForJavaScript_ProcedureDefinition_ValidateValueSet               testCaseName = "validation_CreateAndCallForJavaScript_ProcedureDefinition_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForJavaScript_ResultDataType_ValidateValueSet                    testCaseName = "validation_CreateAndCallForJavaScript_ResultDataType_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForJavaScript_Name_ValidIdentifier                               testCaseName = "validation_CreateAndCallForJavaScript_Name_ValidIdentifier"
-	case_Procedures_validation_CreateAndCallForJavaScript_ProcedureName_ValidIdentifier                      testCaseName = "validation_CreateAndCallForJavaScript_ProcedureName_ValidIdentifier"
-	case_Procedures_validation_CreateAndCallForJavaScript_Arguments_ArgDataType_ValidateValueSet             testCaseName = "validation_CreateAndCallForJavaScript_Arguments_ArgDataType_ValidateValueSet"
-	case_Procedures_sql_CreateAndCallForJavaScript_basic                                                     testCaseName = "sql_CreateAndCallForJavaScript_basic"
-	case_Procedures_sql_CreateAndCallForJavaScript_all                                                       testCaseName = "sql_CreateAndCallForJavaScript_all"
-	case_Procedures_validation_CreateAndCallForPython_RuntimeVersion_ValidateValueSet                        testCaseName = "validation_CreateAndCallForPython_RuntimeVersion_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForPython_Packages_ValidateValueSet                              testCaseName = "validation_CreateAndCallForPython_Packages_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForPython_Handler_ValidateValueSet                               testCaseName = "validation_CreateAndCallForPython_Handler_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForPython_Name_ValidIdentifier                                   testCaseName = "validation_CreateAndCallForPython_Name_ValidIdentifier"
-	case_Procedures_validation_CreateAndCallForPython_ProcedureName_ValidIdentifier                          testCaseName = "validation_CreateAndCallForPython_ProcedureName_ValidIdentifier"
-	case_Procedures_validation_CreateAndCallForPython_Arguments_ArgDataType_ValidateValueSet                 testCaseName = "validation_CreateAndCallForPython_Arguments_ArgDataType_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForPython_opts_Returns_ExactlyOneValueSet_NoneSet                testCaseName = "validation_CreateAndCallForPython_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_CreateAndCallForPython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet         testCaseName = "validation_CreateAndCallForPython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateAndCallForPython_Returns_ResultDataType_ResultDataType_ValidateValueSet testCaseName = "validation_CreateAndCallForPython_Returns_ResultDataType_ResultDataType_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForPython_Returns_Table_Columns_ColumnDataType_ValidateValueSet  testCaseName = "validation_CreateAndCallForPython_Returns_Table_Columns_ColumnDataType_ValidateValueSet"
-	case_Procedures_sql_CreateAndCallForPython_basic                                                         testCaseName = "sql_CreateAndCallForPython_basic"
-	case_Procedures_sql_CreateAndCallForPython_all                                                           testCaseName = "sql_CreateAndCallForPython_all"
-	case_Procedures_validation_CreateAndCallForSQL_ProcedureDefinition_ValidateValueSet                      testCaseName = "validation_CreateAndCallForSQL_ProcedureDefinition_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForSQL_Name_ValidIdentifier                                      testCaseName = "validation_CreateAndCallForSQL_Name_ValidIdentifier"
-	case_Procedures_validation_CreateAndCallForSQL_ProcedureName_ValidIdentifier                             testCaseName = "validation_CreateAndCallForSQL_ProcedureName_ValidIdentifier"
-	case_Procedures_validation_CreateAndCallForSQL_Arguments_ArgDataType_ValidateValueSet                    testCaseName = "validation_CreateAndCallForSQL_Arguments_ArgDataType_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForSQL_opts_Returns_ExactlyOneValueSet_NoneSet                   testCaseName = "validation_CreateAndCallForSQL_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_CreateAndCallForSQL_opts_Returns_ExactlyOneValueSet_MoreThanOneSet            testCaseName = "validation_CreateAndCallForSQL_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateAndCallForSQL_Returns_ResultDataType_ResultDataType_ValidateValueSet    testCaseName = "validation_CreateAndCallForSQL_Returns_ResultDataType_ResultDataType_ValidateValueSet"
-	case_Procedures_validation_CreateAndCallForSQL_Returns_Table_Columns_ColumnDataType_ValidateValueSet     testCaseName = "validation_CreateAndCallForSQL_Returns_Table_Columns_ColumnDataType_ValidateValueSet"
-	case_Procedures_sql_CreateAndCallForSQL_basic                                                            testCaseName = "sql_CreateAndCallForSQL_basic"
-	case_Procedures_sql_CreateAndCallForSQL_all                                                              testCaseName = "sql_CreateAndCallForSQL_all"
+	case_Procedures_validation_CreateJava_Packages_ValidateValueSet                                  testCaseName = "validation_CreateJava_Packages_ValidateValueSet"
+	case_Procedures_validation_CreateJava_name_ValidIdentifier                                       testCaseName = "validation_CreateJava_name_ValidIdentifier"
+	case_Procedures_validation_CreateJava_opts_ConflictingFields                                     testCaseName = "validation_CreateJava_opts_ConflictingFields"
+	case_Procedures_validation_CreateJava_opts_Returns_ExactlyOneValueSet_NoneSet                    testCaseName = "validation_CreateJava_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_CreateJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet             testCaseName = "validation_CreateJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields              testCaseName = "validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields"
+	case_Procedures_validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier                 testCaseName = "validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier"
+	case_Procedures_sql_CreateJava_basic                                                             testCaseName = "sql_CreateJava_basic"
+	case_Procedures_sql_CreateJava_all                                                               testCaseName = "sql_CreateJava_all"
+	case_Procedures_validation_CreateJavascript_name_ValidIdentifier                                 testCaseName = "validation_CreateJavascript_name_ValidIdentifier"
+	case_Procedures_validation_CreateJavascript_opts_ConflictingFields                               testCaseName = "validation_CreateJavascript_opts_ConflictingFields"
+	case_Procedures_validation_CreateJavascript_opts_Returns_ConflictingFields                       testCaseName = "validation_CreateJavascript_opts_Returns_ConflictingFields"
+	case_Procedures_sql_CreateJavascript_basic                                                       testCaseName = "sql_CreateJavascript_basic"
+	case_Procedures_sql_CreateJavascript_all                                                         testCaseName = "sql_CreateJavascript_all"
+	case_Procedures_validation_CreatePython_ArtifactRepository_ValidIdentifierIfSet                  testCaseName = "validation_CreatePython_ArtifactRepository_ValidIdentifierIfSet"
+	case_Procedures_validation_CreatePython_name_ValidIdentifier                                     testCaseName = "validation_CreatePython_name_ValidIdentifier"
+	case_Procedures_validation_CreatePython_opts_ConflictingFields                                   testCaseName = "validation_CreatePython_opts_ConflictingFields"
+	case_Procedures_validation_CreatePython_opts_Returns_ExactlyOneValueSet_NoneSet                  testCaseName = "validation_CreatePython_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_CreatePython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet           testCaseName = "validation_CreatePython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields            testCaseName = "validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields"
+	case_Procedures_validation_CreatePython_ExternalAccessIntegrations_ValidIdentifier               testCaseName = "validation_CreatePython_ExternalAccessIntegrations_ValidIdentifier"
+	case_Procedures_sql_CreatePython_basic                                                           testCaseName = "sql_CreatePython_basic"
+	case_Procedures_sql_CreatePython_all                                                             testCaseName = "sql_CreatePython_all"
+	case_Procedures_validation_CreateScala_Packages_ValidateValueSet                                 testCaseName = "validation_CreateScala_Packages_ValidateValueSet"
+	case_Procedures_validation_CreateScala_name_ValidIdentifier                                      testCaseName = "validation_CreateScala_name_ValidIdentifier"
+	case_Procedures_validation_CreateScala_opts_ConflictingFields                                    testCaseName = "validation_CreateScala_opts_ConflictingFields"
+	case_Procedures_validation_CreateScala_opts_Returns_ExactlyOneValueSet_NoneSet                   testCaseName = "validation_CreateScala_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_CreateScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet            testCaseName = "validation_CreateScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_validation_CreateScala_opts_Returns_ResultDataType_ConflictingFields             testCaseName = "validation_CreateScala_opts_Returns_ResultDataType_ConflictingFields"
+	case_Procedures_validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier                testCaseName = "validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier"
+	case_Procedures_sql_CreateScala_basic                                                            testCaseName = "sql_CreateScala_basic"
+	case_Procedures_sql_CreateScala_all                                                              testCaseName = "sql_CreateScala_all"
+	case_Procedures_validation_CreateSql_name_ValidIdentifier                                        testCaseName = "validation_CreateSql_name_ValidIdentifier"
+	case_Procedures_validation_CreateSql_opts_ConflictingFields                                      testCaseName = "validation_CreateSql_opts_ConflictingFields"
+	case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet                     testCaseName = "validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet              testCaseName = "validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_sql_CreateSql_basic                                                              testCaseName = "sql_CreateSql_basic"
+	case_Procedures_sql_CreateSql_all                                                                testCaseName = "sql_CreateSql_all"
+	case_Procedures_validation_Alter_name_ValidIdentifier                                            testCaseName = "validation_Alter_name_ValidIdentifier"
+	case_Procedures_validation_Alter_opts_ExactlyOneValueSet_NoneSet                                 testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet                          testCaseName = "validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_validation_Alter_RenameTo_ValidIdentifierIfSet                                   testCaseName = "validation_Alter_RenameTo_ValidIdentifierIfSet"
+	case_Procedures_validation_Alter_opts_Set_AtLeastOneValueSet                                     testCaseName = "validation_Alter_opts_Set_AtLeastOneValueSet"
+	case_Procedures_validation_Alter_Set_ExternalAccessIntegrations_ValidIdentifier                  testCaseName = "validation_Alter_Set_ExternalAccessIntegrations_ValidIdentifier"
+	case_Procedures_validation_Alter_opts_Unset_AtLeastOneValueSet                                   testCaseName = "validation_Alter_opts_Unset_AtLeastOneValueSet"
+	case_Procedures_validation_Alter_SetTags_ValidIdentifier                                         testCaseName = "validation_Alter_SetTags_ValidIdentifier"
+	case_Procedures_sql_Alter_RenameTo                                                               testCaseName = "sql_Alter_RenameTo"
+	case_Procedures_sql_Alter_Set                                                                    testCaseName = "sql_Alter_Set"
+	case_Procedures_sql_Alter_Unset                                                                  testCaseName = "sql_Alter_Unset"
+	case_Procedures_sql_Alter_SetTags                                                                testCaseName = "sql_Alter_SetTags"
+	case_Procedures_sql_Alter_UnsetTags                                                              testCaseName = "sql_Alter_UnsetTags"
+	case_Procedures_sql_Alter_ExecuteAs                                                              testCaseName = "sql_Alter_ExecuteAs"
+	case_Procedures_validation_Drop_name_ValidIdentifier                                             testCaseName = "validation_Drop_name_ValidIdentifier"
+	case_Procedures_sql_Drop_basic                                                                   testCaseName = "sql_Drop_basic"
+	case_Procedures_sql_Drop_all                                                                     testCaseName = "sql_Drop_all"
+	case_Procedures_sql_Show_basic                                                                   testCaseName = "sql_Show_basic"
+	case_Procedures_sql_Show_all                                                                     testCaseName = "sql_Show_all"
+	case_Procedures_sql_Show_Like                                                                    testCaseName = "sql_Show_Like"
+	case_Procedures_sql_Show_In                                                                      testCaseName = "sql_Show_In"
+	case_Procedures_validation_Describe_name_ValidIdentifier                                         testCaseName = "validation_Describe_name_ValidIdentifier"
+	case_Procedures_sql_Describe_basic                                                               testCaseName = "sql_Describe_basic"
+	case_Procedures_validation_Call_name_ValidIdentifier                                             testCaseName = "validation_Call_name_ValidIdentifier"
+	case_Procedures_sql_Call_basic                                                                   testCaseName = "sql_Call_basic"
+	case_Procedures_validation_CreateAndCallForJava_RuntimeVersion_ValidateValueSet                  testCaseName = "validation_CreateAndCallForJava_RuntimeVersion_ValidateValueSet"
+	case_Procedures_validation_CreateAndCallForJava_Packages_ValidateValueSet                        testCaseName = "validation_CreateAndCallForJava_Packages_ValidateValueSet"
+	case_Procedures_validation_CreateAndCallForJava_Handler_ValidateValueSet                         testCaseName = "validation_CreateAndCallForJava_Handler_ValidateValueSet"
+	case_Procedures_validation_CreateAndCallForJava_Name_ValidIdentifier                             testCaseName = "validation_CreateAndCallForJava_Name_ValidIdentifier"
+	case_Procedures_validation_CreateAndCallForJava_ProcedureName_ValidIdentifier                    testCaseName = "validation_CreateAndCallForJava_ProcedureName_ValidIdentifier"
+	case_Procedures_validation_CreateAndCallForJava_opts_Returns_ExactlyOneValueSet_NoneSet          testCaseName = "validation_CreateAndCallForJava_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_CreateAndCallForJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet   testCaseName = "validation_CreateAndCallForJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_validation_CreateAndCallForJava_opts_Returns_ResultDataType_ConflictingFields    testCaseName = "validation_CreateAndCallForJava_opts_Returns_ResultDataType_ConflictingFields"
+	case_Procedures_sql_CreateAndCallForJava_basic                                                   testCaseName = "sql_CreateAndCallForJava_basic"
+	case_Procedures_sql_CreateAndCallForJava_all                                                     testCaseName = "sql_CreateAndCallForJava_all"
+	case_Procedures_validation_CreateAndCallForScala_RuntimeVersion_ValidateValueSet                 testCaseName = "validation_CreateAndCallForScala_RuntimeVersion_ValidateValueSet"
+	case_Procedures_validation_CreateAndCallForScala_Packages_ValidateValueSet                       testCaseName = "validation_CreateAndCallForScala_Packages_ValidateValueSet"
+	case_Procedures_validation_CreateAndCallForScala_Handler_ValidateValueSet                        testCaseName = "validation_CreateAndCallForScala_Handler_ValidateValueSet"
+	case_Procedures_validation_CreateAndCallForScala_Name_ValidIdentifier                            testCaseName = "validation_CreateAndCallForScala_Name_ValidIdentifier"
+	case_Procedures_validation_CreateAndCallForScala_ProcedureName_ValidIdentifier                   testCaseName = "validation_CreateAndCallForScala_ProcedureName_ValidIdentifier"
+	case_Procedures_validation_CreateAndCallForScala_opts_Returns_ExactlyOneValueSet_NoneSet         testCaseName = "validation_CreateAndCallForScala_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_CreateAndCallForScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet  testCaseName = "validation_CreateAndCallForScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_validation_CreateAndCallForScala_opts_Returns_ResultDataType_ConflictingFields   testCaseName = "validation_CreateAndCallForScala_opts_Returns_ResultDataType_ConflictingFields"
+	case_Procedures_sql_CreateAndCallForScala_basic                                                  testCaseName = "sql_CreateAndCallForScala_basic"
+	case_Procedures_sql_CreateAndCallForScala_all                                                    testCaseName = "sql_CreateAndCallForScala_all"
+	case_Procedures_validation_CreateAndCallForJavaScript_ProcedureDefinition_ValidateValueSet       testCaseName = "validation_CreateAndCallForJavaScript_ProcedureDefinition_ValidateValueSet"
+	case_Procedures_validation_CreateAndCallForJavaScript_ResultDataType_ValidateValueSet            testCaseName = "validation_CreateAndCallForJavaScript_ResultDataType_ValidateValueSet"
+	case_Procedures_validation_CreateAndCallForJavaScript_Name_ValidIdentifier                       testCaseName = "validation_CreateAndCallForJavaScript_Name_ValidIdentifier"
+	case_Procedures_validation_CreateAndCallForJavaScript_ProcedureName_ValidIdentifier              testCaseName = "validation_CreateAndCallForJavaScript_ProcedureName_ValidIdentifier"
+	case_Procedures_sql_CreateAndCallForJavaScript_basic                                             testCaseName = "sql_CreateAndCallForJavaScript_basic"
+	case_Procedures_sql_CreateAndCallForJavaScript_all                                               testCaseName = "sql_CreateAndCallForJavaScript_all"
+	case_Procedures_validation_CreateAndCallForPython_RuntimeVersion_ValidateValueSet                testCaseName = "validation_CreateAndCallForPython_RuntimeVersion_ValidateValueSet"
+	case_Procedures_validation_CreateAndCallForPython_Packages_ValidateValueSet                      testCaseName = "validation_CreateAndCallForPython_Packages_ValidateValueSet"
+	case_Procedures_validation_CreateAndCallForPython_Handler_ValidateValueSet                       testCaseName = "validation_CreateAndCallForPython_Handler_ValidateValueSet"
+	case_Procedures_validation_CreateAndCallForPython_Name_ValidIdentifier                           testCaseName = "validation_CreateAndCallForPython_Name_ValidIdentifier"
+	case_Procedures_validation_CreateAndCallForPython_ProcedureName_ValidIdentifier                  testCaseName = "validation_CreateAndCallForPython_ProcedureName_ValidIdentifier"
+	case_Procedures_validation_CreateAndCallForPython_opts_Returns_ExactlyOneValueSet_NoneSet        testCaseName = "validation_CreateAndCallForPython_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_CreateAndCallForPython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet testCaseName = "validation_CreateAndCallForPython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_validation_CreateAndCallForPython_opts_Returns_ResultDataType_ConflictingFields  testCaseName = "validation_CreateAndCallForPython_opts_Returns_ResultDataType_ConflictingFields"
+	case_Procedures_sql_CreateAndCallForPython_basic                                                 testCaseName = "sql_CreateAndCallForPython_basic"
+	case_Procedures_sql_CreateAndCallForPython_all                                                   testCaseName = "sql_CreateAndCallForPython_all"
+	case_Procedures_validation_CreateAndCallForSQL_ProcedureDefinition_ValidateValueSet              testCaseName = "validation_CreateAndCallForSQL_ProcedureDefinition_ValidateValueSet"
+	case_Procedures_validation_CreateAndCallForSQL_Name_ValidIdentifier                              testCaseName = "validation_CreateAndCallForSQL_Name_ValidIdentifier"
+	case_Procedures_validation_CreateAndCallForSQL_ProcedureName_ValidIdentifier                     testCaseName = "validation_CreateAndCallForSQL_ProcedureName_ValidIdentifier"
+	case_Procedures_validation_CreateAndCallForSQL_opts_Returns_ExactlyOneValueSet_NoneSet           testCaseName = "validation_CreateAndCallForSQL_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_CreateAndCallForSQL_opts_Returns_ExactlyOneValueSet_MoreThanOneSet    testCaseName = "validation_CreateAndCallForSQL_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_validation_CreateAndCallForSQL_opts_Returns_ResultDataType_ConflictingFields     testCaseName = "validation_CreateAndCallForSQL_opts_Returns_ResultDataType_ConflictingFields"
+	case_Procedures_sql_CreateAndCallForSQL_basic                                                    testCaseName = "sql_CreateAndCallForSQL_basic"
+	case_Procedures_sql_CreateAndCallForSQL_all                                                      testCaseName = "sql_CreateAndCallForSQL_all"
 )
 
 type ProceduresTestsContext struct {
@@ -485,13 +476,6 @@ var proceduresTests = ProceduresTestsContext{
 				},
 			},
 			validationCase[*AlterProcedureOptions]{
-				Name:        case_Procedures_validation_Alter_RenameTo_ValidIdentifierIfSet,
-				ExpectedErr: errInvalidIdentifier("AlterProcedureOptions", "RenameTo"),
-				DefaultModify: func(opts *AlterProcedureOptions) {
-					opts.RenameTo = new(emptySchemaObjectIdentifier)
-				},
-			},
-			validationCase[*AlterProcedureOptions]{
 				Name:        case_Procedures_validation_Alter_opts_ExactlyOneValueSet_NoneSet,
 				ExpectedErr: errExactlyOneOf("AlterProcedureOptions", "RenameTo", "Set", "Unset", "SetTags", "UnsetTags", "ExecuteAs"),
 				DefaultModify: func(opts *AlterProcedureOptions) {
@@ -512,8 +496,15 @@ var proceduresTests = ProceduresTestsContext{
 				},
 			},
 			validationCase[*AlterProcedureOptions]{
+				Name:        case_Procedures_validation_Alter_RenameTo_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("AlterProcedureOptions", "RenameTo"),
+				DefaultModify: func(opts *AlterProcedureOptions) {
+					opts.RenameTo = new(emptySchemaObjectIdentifier)
+				},
+			},
+			validationCase[*AlterProcedureOptions]{
 				Name:        case_Procedures_validation_Alter_opts_Set_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterProcedureOptions.Set", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations", "SecretsList"),
+				ExpectedErr: errAtLeastOneOf("AlterProcedureOptions.Set", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations", "Secrets"),
 				DefaultModify: func(opts *AlterProcedureOptions) {
 					opts.Set = &ProcedureSet{}
 					opts.Set.EnableConsoleOutput = nil
@@ -523,7 +514,7 @@ var proceduresTests = ProceduresTestsContext{
 					opts.Set.TraceLevel = nil
 					opts.Set.Comment = nil
 					opts.Set.ExternalAccessIntegrations = nil
-					opts.Set.SecretsList = nil
+					opts.Set.Secrets = nil
 				},
 			},
 			validationCase[*AlterProcedureOptions]{
@@ -536,7 +527,7 @@ var proceduresTests = ProceduresTestsContext{
 			},
 			validationCase[*AlterProcedureOptions]{
 				Name:        case_Procedures_validation_Alter_opts_Unset_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterProcedureOptions.Unset", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations"),
+				ExpectedErr: errAtLeastOneOf("AlterProcedureOptions.Unset", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations", "Secrets"),
 				DefaultModify: func(opts *AlterProcedureOptions) {
 					opts.Unset = &ProcedureUnset{}
 					opts.Unset.EnableConsoleOutput = nil
@@ -546,6 +537,7 @@ var proceduresTests = ProceduresTestsContext{
 					opts.Unset.TraceLevel = nil
 					opts.Unset.Comment = nil
 					opts.Unset.ExternalAccessIntegrations = nil
+					opts.Unset.Secrets = nil
 				},
 			},
 			validationCase[*AlterProcedureOptions]{
@@ -715,14 +707,6 @@ var proceduresTests = ProceduresTestsContext{
 				},
 			},
 			validationCase[*CreateAndCallForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForJava_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForJavaProcedureOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateAndCallForJavaProcedureOptions) {
-					opts.Arguments = []ProcedureArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
-				},
-			},
-			validationCase[*CreateAndCallForJavaProcedureOptions]{
 				Name:        case_Procedures_validation_CreateAndCallForJava_opts_Returns_ExactlyOneValueSet_NoneSet,
 				ExpectedErr: errExactlyOneOf("CreateAndCallForJavaProcedureOptions.Returns", "ResultDataType", "Table"),
 				DefaultModify: func(opts *CreateAndCallForJavaProcedureOptions) {
@@ -739,20 +723,12 @@ var proceduresTests = ProceduresTestsContext{
 				},
 			},
 			validationCase[*CreateAndCallForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForJava_Returns_ResultDataType_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForJavaProcedureOptions.Returns.ResultDataType", "ResultDataType"),
+				Name:        case_Procedures_validation_CreateAndCallForJava_opts_Returns_ResultDataType_ConflictingFields,
+				ExpectedErr: errOneOf("CreateAndCallForJavaProcedureOptions.Returns.ResultDataType", "Null", "NotNull"),
 				DefaultModify: func(opts *CreateAndCallForJavaProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
-					opts.Returns.ResultDataType.ResultDataType = nil
-				},
-			},
-			validationCase[*CreateAndCallForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForJava_Returns_Table_Columns_ColumnDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForJavaProcedureOptions.Returns.Table.Columns[0]", "ColumnDataType"),
-				DefaultModify: func(opts *CreateAndCallForJavaProcedureOptions) {
-					opts.Returns.Table = &ProcedureReturnsTable{}
-					opts.Returns.Table.Columns = []ProcedureColumn{{}}
-					opts.Returns.Table.Columns[0].ColumnDataType = nil
+					opts.Returns.ResultDataType.Null = new(true)
+					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
 		).
@@ -810,14 +786,6 @@ var proceduresTests = ProceduresTestsContext{
 				},
 			},
 			validationCase[*CreateAndCallForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForScala_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForScalaProcedureOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateAndCallForScalaProcedureOptions) {
-					opts.Arguments = []ProcedureArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
-				},
-			},
-			validationCase[*CreateAndCallForScalaProcedureOptions]{
 				Name:        case_Procedures_validation_CreateAndCallForScala_opts_Returns_ExactlyOneValueSet_NoneSet,
 				ExpectedErr: errExactlyOneOf("CreateAndCallForScalaProcedureOptions.Returns", "ResultDataType", "Table"),
 				DefaultModify: func(opts *CreateAndCallForScalaProcedureOptions) {
@@ -834,20 +802,12 @@ var proceduresTests = ProceduresTestsContext{
 				},
 			},
 			validationCase[*CreateAndCallForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForScala_Returns_ResultDataType_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForScalaProcedureOptions.Returns.ResultDataType", "ResultDataType"),
+				Name:        case_Procedures_validation_CreateAndCallForScala_opts_Returns_ResultDataType_ConflictingFields,
+				ExpectedErr: errOneOf("CreateAndCallForScalaProcedureOptions.Returns.ResultDataType", "Null", "NotNull"),
 				DefaultModify: func(opts *CreateAndCallForScalaProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
-					opts.Returns.ResultDataType.ResultDataType = nil
-				},
-			},
-			validationCase[*CreateAndCallForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForScala_Returns_Table_Columns_ColumnDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForScalaProcedureOptions.Returns.Table.Columns[0]", "ColumnDataType"),
-				DefaultModify: func(opts *CreateAndCallForScalaProcedureOptions) {
-					opts.Returns.Table = &ProcedureReturnsTable{}
-					opts.Returns.Table.Columns = []ProcedureColumn{{}}
-					opts.Returns.Table.Columns[0].ColumnDataType = nil
+					opts.Returns.ResultDataType.Null = new(true)
+					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
 		).
@@ -895,14 +855,6 @@ var proceduresTests = ProceduresTestsContext{
 				ExpectedErr: errInvalidIdentifier("CreateAndCallForJavaScriptProcedureOptions", "ProcedureName"),
 				DefaultModify: func(opts *CreateAndCallForJavaScriptProcedureOptions) {
 					opts.ProcedureName = emptyAccountObjectIdentifier
-				},
-			},
-			validationCase[*CreateAndCallForJavaScriptProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForJavaScript_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForJavaScriptProcedureOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateAndCallForJavaScriptProcedureOptions) {
-					opts.Arguments = []ProcedureArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
 				},
 			},
 		).
@@ -960,14 +912,6 @@ var proceduresTests = ProceduresTestsContext{
 				},
 			},
 			validationCase[*CreateAndCallForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForPython_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForPythonProcedureOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateAndCallForPythonProcedureOptions) {
-					opts.Arguments = []ProcedureArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
-				},
-			},
-			validationCase[*CreateAndCallForPythonProcedureOptions]{
 				Name:        case_Procedures_validation_CreateAndCallForPython_opts_Returns_ExactlyOneValueSet_NoneSet,
 				ExpectedErr: errExactlyOneOf("CreateAndCallForPythonProcedureOptions.Returns", "ResultDataType", "Table"),
 				DefaultModify: func(opts *CreateAndCallForPythonProcedureOptions) {
@@ -984,20 +928,12 @@ var proceduresTests = ProceduresTestsContext{
 				},
 			},
 			validationCase[*CreateAndCallForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForPython_Returns_ResultDataType_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForPythonProcedureOptions.Returns.ResultDataType", "ResultDataType"),
+				Name:        case_Procedures_validation_CreateAndCallForPython_opts_Returns_ResultDataType_ConflictingFields,
+				ExpectedErr: errOneOf("CreateAndCallForPythonProcedureOptions.Returns.ResultDataType", "Null", "NotNull"),
 				DefaultModify: func(opts *CreateAndCallForPythonProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
-					opts.Returns.ResultDataType.ResultDataType = nil
-				},
-			},
-			validationCase[*CreateAndCallForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForPython_Returns_Table_Columns_ColumnDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForPythonProcedureOptions.Returns.Table.Columns[0]", "ColumnDataType"),
-				DefaultModify: func(opts *CreateAndCallForPythonProcedureOptions) {
-					opts.Returns.Table = &ProcedureReturnsTable{}
-					opts.Returns.Table.Columns = []ProcedureColumn{{}}
-					opts.Returns.Table.Columns[0].ColumnDataType = nil
+					opts.Returns.ResultDataType.Null = new(true)
+					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
 		).
@@ -1041,14 +977,6 @@ var proceduresTests = ProceduresTestsContext{
 				},
 			},
 			validationCase[*CreateAndCallForSQLProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForSQL_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForSQLProcedureOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateAndCallForSQLProcedureOptions) {
-					opts.Arguments = []ProcedureArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
-				},
-			},
-			validationCase[*CreateAndCallForSQLProcedureOptions]{
 				Name:        case_Procedures_validation_CreateAndCallForSQL_opts_Returns_ExactlyOneValueSet_NoneSet,
 				ExpectedErr: errExactlyOneOf("CreateAndCallForSQLProcedureOptions.Returns", "ResultDataType", "Table"),
 				DefaultModify: func(opts *CreateAndCallForSQLProcedureOptions) {
@@ -1065,20 +993,12 @@ var proceduresTests = ProceduresTestsContext{
 				},
 			},
 			validationCase[*CreateAndCallForSQLProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForSQL_Returns_ResultDataType_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForSQLProcedureOptions.Returns.ResultDataType", "ResultDataType"),
+				Name:        case_Procedures_validation_CreateAndCallForSQL_opts_Returns_ResultDataType_ConflictingFields,
+				ExpectedErr: errOneOf("CreateAndCallForSQLProcedureOptions.Returns.ResultDataType", "Null", "NotNull"),
 				DefaultModify: func(opts *CreateAndCallForSQLProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
-					opts.Returns.ResultDataType.ResultDataType = nil
-				},
-			},
-			validationCase[*CreateAndCallForSQLProcedureOptions]{
-				Name:        case_Procedures_validation_CreateAndCallForSQL_Returns_Table_Columns_ColumnDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateAndCallForSQLProcedureOptions.Returns.Table.Columns[0]", "ColumnDataType"),
-				DefaultModify: func(opts *CreateAndCallForSQLProcedureOptions) {
-					opts.Returns.Table = &ProcedureReturnsTable{}
-					opts.Returns.Table.Columns = []ProcedureColumn{{}}
-					opts.Returns.Table.Columns[0].ColumnDataType = nil
+					opts.Returns.ResultDataType.Null = new(true)
+					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
 		).

@@ -1936,6 +1936,32 @@ func Test_AlterOperationFromObject_keywordListAndPlainText(t *testing.T) {
 	requireSameOperations(t, want, got)
 }
 
+func Test_AlterOperationFromObject_enum(t *testing.T) {
+	executeAs := ssot.NewEnum("WidgetExecuteAs", "WidgetExecuteAsValues", "OWNER", "CALLER")
+	obj := ssot.Object{
+		Name: "Widget",
+		Alter: ssot.AlterSpec{Clauses: []ssot.AlterClause{
+			ssot.AlterRenameTo(),
+			ssot.AlterEnum("ExecuteAs", "EXECUTE AS", executeAs),
+		}},
+		Generators: []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkAlter(ssot.SdkAlterWithoutIfExists()))},
+	}
+	got := NewInterface("Widgets", "Widget", "AccountObjectIdentifier").AlterOperationFromObject(obj)
+	want := NewInterface("Widgets", "Widget", "AccountObjectIdentifier").AlterOperation(
+		"https://docs.snowflake.com/en/sql-reference/sql/alter-widget",
+		NewQueryStruct("AlterWidget").
+			Alter().
+			SQL("WIDGET").
+			Name().
+			RenameTo().
+			OptionalAssignmentWithFieldName("EXECUTE AS", "*WidgetExecuteAs", ParameterOptions().NoQuotes().NoEquals(), "ExecuteAs").
+			WithValidation(ValidIdentifier, "name").
+			WithValidation(ExactlyOneValueSet, "RenameTo", "ExecuteAs").
+			WithValidation(ValidIdentifierIfSet, "RenameTo"),
+	)
+	requireSameOperations(t, want, got)
+}
+
 func Test_AlterOperationFromObject_textAndBlocks(t *testing.T) {
 	widget := newWidgetLocationAttributes()
 	locations := widget.list

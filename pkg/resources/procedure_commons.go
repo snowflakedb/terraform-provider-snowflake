@@ -429,8 +429,11 @@ func UpdateProcedure(language string, readFunc func(ctx context.Context, d *sche
 			err = errors.Join(
 				func() error {
 					if d.HasChange("secrets") {
-						return setSecretsInBuilder(d, func(references []sdk.SecretReference) *sdk.ProcedureSetRequest {
-							return setRequest.WithSecretsList(sdk.SecretsListRequest{SecretsList: references})
+						return setSecretsInBuilder(d, func(references []sdk.SecretReference) any {
+							if len(references) == 0 {
+								return unsetRequest.WithSecrets(true)
+							}
+							return setRequest.WithSecrets(references)
 						})
 					}
 					return nil

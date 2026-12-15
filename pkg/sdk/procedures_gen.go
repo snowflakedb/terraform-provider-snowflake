@@ -215,8 +215,8 @@ type AlterProcedureOptions struct {
 	IfExists  *bool                               `ddl:"keyword" sql:"IF EXISTS"`
 	name      SchemaObjectIdentifierWithArguments `ddl:"identifier"`
 	RenameTo  *SchemaObjectIdentifier             `ddl:"identifier" sql:"RENAME TO"`
-	Set       *ProcedureSet                       `ddl:"list" sql:"SET"`
-	Unset     *ProcedureUnset                     `ddl:"list" sql:"UNSET"`
+	Set       *ProcedureSet                       `ddl:"list,no_parentheses" sql:"SET"`
+	Unset     *ProcedureUnset                     `ddl:"list,no_parentheses" sql:"UNSET"`
 	SetTags   []TagAssociation                    `ddl:"keyword" sql:"SET TAG"`
 	UnsetTags []ObjectIdentifier                  `ddl:"keyword" sql:"UNSET TAG"`
 	ExecuteAs *ExecuteAs                          `ddl:"parameter,no_quotes,no_equals" sql:"EXECUTE AS"`
@@ -225,7 +225,7 @@ type AlterProcedureOptions struct {
 type ProcedureSet struct {
 	Comment                    *string                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
 	ExternalAccessIntegrations []AccountObjectIdentifier `ddl:"parameter,parentheses" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
-	SecretsList                *SecretsList              `ddl:"parameter,parentheses" sql:"SECRETS"`
+	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`
 	EnableConsoleOutput        *bool                     `ddl:"parameter" sql:"ENABLE_CONSOLE_OUTPUT"`
 	LogEventLevel              *LogLevel                 `ddl:"parameter,single_quotes" sql:"LOG_EVENT_LEVEL"`
 	LogLevel                   *LogLevel                 `ddl:"parameter,single_quotes" sql:"LOG_LEVEL"`
@@ -236,6 +236,7 @@ type ProcedureSet struct {
 type ProcedureUnset struct {
 	Comment                    *bool `ddl:"keyword" sql:"COMMENT"`
 	ExternalAccessIntegrations *bool `ddl:"keyword" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
+	Secrets                    *bool `ddl:"keyword" sql:"SECRETS"`
 	EnableConsoleOutput        *bool `ddl:"keyword" sql:"ENABLE_CONSOLE_OUTPUT"`
 	LogEventLevel              *bool `ddl:"keyword" sql:"LOG_EVENT_LEVEL"`
 	LogLevel                   *bool `ddl:"keyword" sql:"LOG_LEVEL"`

@@ -1,11 +1,8 @@
 package defs
 
 import (
-	"slices"
-
 	g "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/gen"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	ssotdefs "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/gen/sdkcommons"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/parameterdefs"
@@ -13,21 +10,17 @@ import (
 
 var procedureParameters = ParameterDefsForLevel(parameterdefs.ParameterLevelProcedure)
 
-var procedureParameterFieldNames = collections.Map(procedureParameters, g.ParameterSqlToFieldName)
-
 var procedureArgument = func() *g.QueryStruct {
 	return g.NewQueryStruct("ProcedureArgument").
 		Text("ArgName", g.KeywordOptions().DoubleQuotes().Required()).
 		PredefinedQueryStructField("ArgDataType", "datatypes.DataType", g.ParameterOptions().NoQuotes().NoEquals().Required()).
-		PredefinedQueryStructField("DefaultValue", "*string", g.ParameterOptions().NoEquals().SQL("DEFAULT")).
-		WithValidation(g.ValidateValueSet, "ArgDataType")
+		PredefinedQueryStructField("DefaultValue", "*string", g.ParameterOptions().NoEquals().SQL("DEFAULT"))
 }
 
 var procedureColumn = func() *g.QueryStruct {
 	return g.NewQueryStruct("ProcedureColumn").
 		Text("ColumnName", g.KeywordOptions().DoubleQuotes().Required()).
-		PredefinedQueryStructField("ColumnDataType", "datatypes.DataType", g.ParameterOptions().NoQuotes().NoEquals().Required()).
-		WithValidation(g.ValidateValueSet, "ColumnDataType")
+		PredefinedQueryStructField("ColumnDataType", "datatypes.DataType", g.ParameterOptions().NoQuotes().NoEquals().Required())
 }
 
 var procedureReturns = func() *g.QueryStruct {
@@ -38,7 +31,7 @@ var procedureReturns = func() *g.QueryStruct {
 				PredefinedQueryStructField("ResultDataType", "datatypes.DataType", g.ParameterOptions().NoQuotes().NoEquals().Required()).
 				OptionalSQL("NULL").
 				OptionalSQL("NOT NULL").
-				WithValidation(g.ValidateValueSet, "ResultDataType"),
+				WithValidation(g.ConflictingFields, "Null", "NotNull"),
 			g.KeywordOptions(),
 		).
 		OptionalQueryStructField(
@@ -96,41 +89,7 @@ var proceduresDef = g.NewInterface(
 	"Procedures",
 	"Procedure",
 	g.KindOfT[sdkcommons.SchemaObjectIdentifierWithArguments](),
-).CreateVariantOperationsFromObject(ssotdefs.Procedure).AlterOperation(
-	"https://docs.snowflake.com/en/sql-reference/sql/alter-procedure",
-	g.NewQueryStruct("AlterProcedure").
-		Alter().
-		SQL("PROCEDURE").
-		IfExists().
-		Name().
-		OptionalIdentifier("RenameTo", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().SQL("RENAME TO")).
-		OptionalQueryStructField(
-			"Set",
-			g.NewQueryStruct("ProcedureSet").
-				OptionalTextAssignment("COMMENT", g.ParameterOptions().SingleQuotes()).
-				ListAssignment("EXTERNAL_ACCESS_INTEGRATIONS", "AccountObjectIdentifier", g.ParameterOptions().Parentheses()).
-				OptionalSharedQueryStructField("SecretsList", functionSecretsListWrapper, g.ParameterOptions().SQL("SECRETS").Parentheses()).
-				WithParameters(procedureParameters...).
-				WithValidation(g.ValidIdentifier, "ExternalAccessIntegrations").
-				WithValidation(g.AtLeastOneValueSet, append(slices.Clone(procedureParameterFieldNames), "Comment", "ExternalAccessIntegrations", "SecretsList")...),
-			g.ListOptions().SQL("SET"),
-		).
-		OptionalQueryStructField(
-			"Unset",
-			g.NewQueryStruct("ProcedureUnset").
-				OptionalSQL("COMMENT").
-				OptionalSQL("EXTERNAL_ACCESS_INTEGRATIONS").
-				WithParametersUnset(procedureParameters...).
-				WithValidation(g.AtLeastOneValueSet, append(slices.Clone(procedureParameterFieldNames), "Comment", "ExternalAccessIntegrations")...),
-			g.ListOptions().SQL("UNSET"),
-		).
-		OptionalSetTags().
-		OptionalUnsetTags().
-		PredefinedQueryStructField("ExecuteAs", "*ExecuteAs", g.ParameterOptions().NoQuotes().NoEquals().SQL("EXECUTE AS")).
-		WithValidation(g.ValidIdentifier, "name").
-		WithValidation(g.ValidIdentifierIfSet, "RenameTo").
-		WithValidation(g.ExactlyOneValueSet, "RenameTo", "Set", "Unset", "SetTags", "UnsetTags", "ExecuteAs"),
-).DropOperation(
+).CreateVariantOperationsFromObject(ssotdefs.Procedure).AlterOperationFromObject(ssotdefs.Procedure).DropOperation(
 	"https://docs.snowflake.com/en/sql-reference/sql/drop-procedure",
 	g.NewQueryStruct("DropProcedure").
 		Drop().

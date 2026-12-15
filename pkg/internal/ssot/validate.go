@@ -834,6 +834,14 @@ func validateAlterSpec(obj Object) {
 				panic(fmt.Sprintf("object %q: duplicate ALTER clause %q", obj.Name, clause.SQL))
 			}
 			seenList[clause.SQL] = struct{}{}
+		case AlterClauseEnum:
+			if clause.Field == "" || clause.SQL == "" || clause.Enum == nil {
+				panic(fmt.Sprintf("object %q: ALTER enum needs a field, SQL, and an enum", obj.Name))
+			}
+			if _, dup := seenList[clause.SQL]; dup {
+				panic(fmt.Sprintf("object %q: duplicate ALTER clause %q", obj.Name, clause.SQL))
+			}
+			seenList[clause.SQL] = struct{}{}
 		case AlterClauseBlock:
 			if clause.Field == "" || clause.Block == nil {
 				panic(fmt.Sprintf("object %q: ALTER block needs a field and an attribute", obj.Name))

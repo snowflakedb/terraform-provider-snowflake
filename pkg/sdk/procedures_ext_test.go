@@ -274,24 +274,44 @@ func init() {
 		).
 		withModifyAndExpectedSqlf(
 			case_Procedures_sql_Alter_ExecuteAs,
-			func(opts *AlterProcedureOptions) { opts.ExecuteAs = new(ExecuteAsCaller) },
-			`ALTER PROCEDURE IF EXISTS %s EXECUTE AS CALLER`,
+			func(opts *AlterProcedureOptions) {
+				opts.ExecuteAs = new(ExecuteAsRestrictedCaller)
+			},
+			`ALTER PROCEDURE IF EXISTS %s EXECUTE AS RESTRICTED CALLER`,
 			proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
 			case_Procedures_sql_Alter_Set,
 			func(opts *AlterProcedureOptions) {
-				opts.Set = &ProcedureSet{Comment: new("comment"), TraceLevel: new(TraceLevelOff)}
+				opts.Set = &ProcedureSet{
+					Comment:                    new("comment"),
+					ExternalAccessIntegrations: []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")},
+					Secrets:                    []SecretReference{{VariableName: "abc", Name: secretId}},
+					EnableConsoleOutput:        new(true),
+					LogEventLevel:              new(LogLevelWarn),
+					LogLevel:                   new(LogLevelInfo),
+					MetricLevel:                new(MetricLevelAll),
+					TraceLevel:                 new(TraceLevelOff),
+				}
 			},
-			`ALTER PROCEDURE IF EXISTS %s SET COMMENT = 'comment', TRACE_LEVEL = 'OFF'`,
-			proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(),
+			`ALTER PROCEDURE IF EXISTS %s SET COMMENT = 'comment', EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration"), SECRETS = ('abc' = %s), ENABLE_CONSOLE_OUTPUT = true, LOG_EVENT_LEVEL = 'WARN', LOG_LEVEL = 'INFO', METRIC_LEVEL = 'ALL', TRACE_LEVEL = 'OFF'`,
+			proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(), secretId.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
 			case_Procedures_sql_Alter_Unset,
 			func(opts *AlterProcedureOptions) {
-				opts.Unset = &ProcedureUnset{Comment: new(true), TraceLevel: new(true)}
+				opts.Unset = &ProcedureUnset{
+					Comment:                    new(true),
+					ExternalAccessIntegrations: new(true),
+					Secrets:                    new(true),
+					EnableConsoleOutput:        new(true),
+					LogEventLevel:              new(true),
+					LogLevel:                   new(true),
+					MetricLevel:                new(true),
+					TraceLevel:                 new(true),
+				}
 			},
-			`ALTER PROCEDURE IF EXISTS %s UNSET COMMENT, TRACE_LEVEL`,
+			`ALTER PROCEDURE IF EXISTS %s UNSET COMMENT, EXTERNAL_ACCESS_INTEGRATIONS, SECRETS, ENABLE_CONSOLE_OUTPUT, LOG_EVENT_LEVEL, LOG_LEVEL, METRIC_LEVEL, TRACE_LEVEL`,
 			proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
@@ -309,20 +329,6 @@ func init() {
 			},
 			`ALTER PROCEDURE IF EXISTS %s UNSET TAG "tag1", "tag2"`,
 			proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(),
-		).
-		withAdditionalSqlCasef(
-			"sql_Alter_Set_emptySecrets",
-			func(opts *AlterProcedureOptions) { opts.Set = &ProcedureSet{SecretsList: &SecretsList{}} },
-			`ALTER PROCEDURE IF EXISTS %s SET SECRETS = ()`,
-			proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(),
-		).
-		withAdditionalSqlCasef(
-			"sql_Alter_Set_nonEmptySecrets",
-			func(opts *AlterProcedureOptions) {
-				opts.Set = &ProcedureSet{SecretsList: &SecretsList{SecretsList: []SecretReference{{VariableName: "abc", Name: secretId}}}}
-			},
-			`ALTER PROCEDURE IF EXISTS %s SET SECRETS = ('abc' = %s)`,
-			proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(), secretId.FullyQualifiedName(),
 		)
 
 	proceduresTests.Drop.

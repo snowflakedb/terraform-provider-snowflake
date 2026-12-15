@@ -2499,3 +2499,19 @@ func Test_ValidateObject_showVariants(t *testing.T) {
 		require.Panics(t, func() { ValidateObject(withPlain) })
 	})
 }
+
+func Test_ValidateObject_alterEnum(t *testing.T) {
+	executeAs := NewEnum("ExecuteAs", "ExecuteAsValues", "OWNER", "CALLER")
+	object := func(clause AlterClause) Object {
+		return Object{Name: "Thing", IdType: "AccountObjectIdentifier", Alter: AlterSpec{Clauses: []AlterClause{clause}}}
+	}
+
+	t.Run("field, SQL, and enum", func(t *testing.T) {
+		require.NotPanics(t, func() { ValidateObject(object(AlterEnum("ExecuteAs", "EXECUTE AS", executeAs))) })
+	})
+	t.Run("no enum", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Thing": ALTER enum needs a field, SQL, and an enum`, func() {
+			ValidateObject(object(AlterEnum("ExecuteAs", "EXECUTE AS", nil)))
+		})
+	})
+}

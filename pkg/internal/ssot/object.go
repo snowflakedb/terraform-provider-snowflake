@@ -266,6 +266,7 @@ const (
 	AlterClauseKeywordList AlterClauseKind = "keyword_list"
 	AlterClauseText        AlterClauseKind = "text"
 	AlterClausePlainText   AlterClauseKind = "plain_text"
+	AlterClauseEnum        AlterClauseKind = "enum"
 	AlterClauseBlock       AlterClauseKind = "block"
 )
 
@@ -293,6 +294,8 @@ type AlterClause struct {
 	ListItem string
 	// Field is the Go field name of a block.
 	Field string
+	// Enum is the value type of AlterEnum.
+	Enum *Enum
 	// Block is the nested struct: a list of objects, whose element is the block, or a SqlOnly object attribute whose
 	// Children are the block fields. It is not the ALTER field join; that is BlockJoin.
 	Block *Attribute
@@ -353,6 +356,12 @@ func AlterKeywordList(field, sql, itemType string) AlterClause {
 // field is the Go field name. It is one branch of ExactlyOneValueSet.
 func AlterPlainText(field, sql string) AlterClause {
 	return AlterClause{Kind: AlterClausePlainText, Field: field, SQL: sql}
+}
+
+// AlterEnum is an optional unquoted enum value with no equals, such as EXECUTE AS OWNER.
+// field is the Go field name. It is one branch of ExactlyOneValueSet.
+func AlterEnum(field, sql string, enum *Enum) AlterClause {
+	return AlterClause{Kind: AlterClauseEnum, Field: field, SQL: sql, Enum: enum}
 }
 
 // AlterParameterBlock is an optional nested block after the name, as a parameter clause, such as ADD STORAGE_LOCATION.

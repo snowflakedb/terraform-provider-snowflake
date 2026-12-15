@@ -24,6 +24,18 @@ var procedureAttrs = struct {
 	},
 }
 
+// procedureAlterAttrs are the fields of the shared ALTER that differ from the CREATE clause of the variants.
+var procedureAlterAttrs = struct {
+	Secrets ssot.Attribute
+}{
+	Secrets: ssot.Attribute{
+		Name:   "secrets",
+		Type:   ssot.AttrSet,
+		Elem:   functionAndProcedureAttrs.Secrets.Elem,
+		SetSql: ssot.PredefinedType("[]SecretReference", ssot.Sql("SECRETS"), ssot.Parentheses()),
+	},
+}
+
 // procedureReturns is RETURNS of Java, Python, and Scala: a type that may be NULL or NOT NULL, or a table.
 func procedureReturns() ssot.Attribute {
 	resultDataType := procedureResultDataType("result_data_type", ssot.ObjectParameter(ssot.KeywordShape(), ssot.StructName("ProcedureReturnsResultDataType")))
@@ -167,7 +179,7 @@ var Procedure = ssot.Object{
 	BaseVariant:     &ssot.BaseVariant{NotResource: true},
 	AdditionalEnums: []*ssot.Enum{NullInputBehavior, ReturnResultsBehavior, ProcedureExecuteAs, ProcedureArgumentMode},
 	Generators: []ssot.GeneratorOption{
-		ssot.WithSdk(ssot.SdkCreateForVariants()),
+		ssot.WithSdk(ssot.SdkCreateForVariants(), ssot.SdkAlter(ssot.SdkAlterSetList())),
 	},
 	Show: ssot.OutputSpec{
 		Columns: []*ssot.Attribute{
@@ -218,18 +230,18 @@ var Procedure = ssot.Object{
 			ssot.AlterSet(
 				&functionAndProcedureAttrs.Comment,
 				&functionAndProcedureAttrs.ExternalAccessIntegrations,
-				&functionAndProcedureAttrs.Secrets,
+				&procedureAlterAttrs.Secrets,
 				ssot.Parameters,
 			),
 			ssot.AlterUnset(
 				&functionAndProcedureAttrs.Comment,
 				&functionAndProcedureAttrs.ExternalAccessIntegrations,
-				&functionAndProcedureAttrs.Secrets,
+				&procedureAlterAttrs.Secrets,
 				ssot.Parameters,
 			),
 			ssot.AlterSetTags(),
 			ssot.AlterUnsetTags(),
-			ssot.AlterPlainText("ExecuteAs", "EXECUTE AS"),
+			ssot.AlterEnum("ExecuteAs", "EXECUTE AS", ProcedureExecuteAs),
 		},
 	},
 }

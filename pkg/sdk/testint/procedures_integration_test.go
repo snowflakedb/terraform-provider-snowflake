@@ -2105,7 +2105,7 @@ def filter_by_role(session, table_name, role):
 		request := sdk.NewAlterProcedureRequest(id).WithSet(
 			*sdk.NewProcedureSetRequest().
 				WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
-				WithSecretsList(*sdk.NewSecretsListRequest([]sdk.SecretReference{{VariableName: "abc", Name: secretId}})).
+				WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
 				// TODO [SNOW-1850370]: every value end with invalid value [OFF] for parameter 'AUTO_EVENT_LOGGING'
 				// WithAutoEventLogging(sdk.AutoEventLoggingAll).
 				WithEnableConsoleOutput(true).
@@ -2172,9 +2172,9 @@ def filter_by_role(session, table_name, role):
 				HasAllDefaultsExplicit(),
 		)
 
-		unsetSecretsRequest := sdk.NewAlterProcedureRequest(id).WithSet(
-			*sdk.NewProcedureSetRequest().
-				WithSecretsList(*sdk.NewSecretsListRequest([]sdk.SecretReference{})),
+		unsetSecretsRequest := sdk.NewAlterProcedureRequest(id).WithUnset(
+			*sdk.NewProcedureUnsetRequest().
+				WithSecrets(true),
 		)
 
 		err = client.Procedures.Alter(ctx, unsetSecretsRequest)
@@ -2263,6 +2263,14 @@ def filter_by_role(session, table_name, role):
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, id).
 				HasExecuteAs("CALLER"),
+		)
+
+		err = client.Procedures.Alter(ctx, sdk.NewAlterProcedureRequest(id).WithExecuteAs(sdk.ExecuteAsRestrictedCaller))
+		require.NoError(t, err)
+
+		assertThatObject(
+			t, objectassert.ProcedureDetails(t, id).
+				HasExecuteAs("RESTRICTED CALLER"),
 		)
 
 		err = client.Procedures.Alter(ctx, sdk.NewAlterProcedureRequest(id).WithExecuteAs(sdk.ExecuteAsOwner))

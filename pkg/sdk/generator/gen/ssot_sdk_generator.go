@@ -1053,6 +1053,11 @@ func alterQueryStructFromConfig(obj ssot.Object, cfg ssot.SdkGenerator, supplied
 				panic(fmt.Sprintf("object %q: ALTER plain text %q needs a field and SQL", obj.Name, clause.SQL))
 			}
 			q = q.OptionalAssignmentWithFieldName(clause.SQL, "string", ParameterOptions().NoEquals(), clause.Field)
+		case ssot.AlterClauseEnum:
+			if clause.Field == "" || clause.SQL == "" || clause.Enum == nil {
+				panic(fmt.Sprintf("object %q: ALTER enum %q needs a field, SQL, and an enum", obj.Name, clause.SQL))
+			}
+			q = q.OptionalAssignmentWithFieldName(clause.SQL, clause.Enum.KindPtr(), ParameterOptions().NoQuotes().NoEquals(), clause.Field)
 		case ssot.AlterClauseBlock:
 			block := alterBlockQueryStruct(q, obj, clause)
 			if clause.SharedToOpts {
@@ -1279,7 +1284,7 @@ func alterExactlyOneFields(obj ssot.Object) []string {
 			fields = append(fields, sqlToFieldName(clause.SQL, true))
 		case ssot.AlterClauseList, ssot.AlterClauseText:
 			fields = append(fields, sqlToFieldName(clause.SQL, true))
-		case ssot.AlterClauseKeywordList, ssot.AlterClausePlainText:
+		case ssot.AlterClauseKeywordList, ssot.AlterClausePlainText, ssot.AlterClauseEnum:
 			fields = append(fields, clause.Field)
 		case ssot.AlterClauseBlock:
 			fields = append(fields, clause.Field)

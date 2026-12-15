@@ -195,6 +195,8 @@ from the default, pass options to `ssot.Clause(...)` (which overlays the type de
   `unset<Name>`.
 - `ssot.AlterKeywordFor(&attr, true, "RESUME")` links a `NativeBool` attribute to the ALTER keyword that applies it
   (used for suspend and resume).
+- `ssot.AlterEnum(field, sql, enum)` is an enum value after the SQL text, unquoted and without equals, such as
+  `EXECUTE AS OWNER`. The SDK field has the enum type. `ssot.AlterPlainText` is the same for a plain string.
 
 An attribute updated in place must be in a SET block, and in the UNSET block when Snowflake can unset it. An attribute
 that is only in SET is only ever set. A variant without its own `Alter` is updated through its base's `Alter`.
