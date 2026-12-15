@@ -123,7 +123,6 @@ var WarehouseInteractive = ssot.Object{
 	SuspendForAlter:        &ssot.SuspendForAlter{When: []*ssot.Attribute{&WarehouseInteractiveAttrs.WarehouseSize}},
 	AttributesModification: true,
 	Generators: []ssot.GeneratorOption{
-		ssot.WithParametersSchema(),
 		ssot.WithAllGenerators(
 			// show_output.tables was released as a list. A set would break indexing, so SHOW stays TypeList.
 			ssot.WithSchema(ssot.SchemaShow(ssot.SchemaShowListFields(&WarehouseInteractiveAttrs.Tables)), ssot.SchemaDescribe()),

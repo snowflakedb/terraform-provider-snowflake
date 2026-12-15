@@ -91,7 +91,6 @@ var WarehouseAdaptive = ssot.Object{
 		ObjectAssertShowFromBase: "ShowByIDAdaptive",
 	},
 	Generators: []ssot.GeneratorOption{
-		ssot.WithParametersSchema(),
 		ssot.WithAllGenerators(
 			ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
 		),

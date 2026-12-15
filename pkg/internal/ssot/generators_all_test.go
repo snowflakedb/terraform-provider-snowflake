@@ -17,6 +17,7 @@ func Test_WithAllGenerators_equalsEnablingEveryGeneratorByHand(t *testing.T) {
 		WithModel(),
 		WithResourceAssert(),
 		WithDataSource(),
+		WithParametersSchema(),
 	)
 	require.Equal(t, byHand, ObjectGenerators(WithAllGenerators()))
 }
@@ -75,6 +76,7 @@ func Test_Without_wholeGeneratorIsZero(t *testing.T) {
 		WithoutObjectParametersAssert(),
 		WithoutResourceParametersAssert(),
 		WithoutDataSource(),
+		WithoutParametersSchema(),
 	))
 	require.Equal(t, Generators{}, g)
 }
@@ -158,14 +160,6 @@ func Test_Without_leavesAnObjectThatValidates(t *testing.T) {
 		},
 	}
 	require.NotPanics(t, func() { ValidateObject(obj) })
-}
-
-func Test_WithAllGenerators_leavesTheParametersSchemaAlone(t *testing.T) {
-	require.Equal(t, ParametersSchemaGenerator{}, ObjectGenerators(WithAllGenerators()).ParametersSchema)
-
-	g := ObjectGenerators(WithAllGenerators(), WithParametersSchema())
-	require.True(t, g.ParametersSchema.Enabled)
-	require.True(t, g.Model.Enabled)
 }
 
 func Test_WithoutParametersSchema(t *testing.T) {

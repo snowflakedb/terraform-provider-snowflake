@@ -302,7 +302,6 @@ var Warehouse = ssot.Object{
 		},
 	},
 	Generators: []ssot.GeneratorOption{
-		ssot.WithParametersSchema(),
 		ssot.WithAllGenerators(
 			ssot.WithShowOutputAssert(
 				ssot.ShowOutputShow(ssot.ShowOutputShowSkipFields(&WarehouseInteractiveAttrs.Tables)),

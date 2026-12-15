@@ -3,8 +3,9 @@ package ssot
 // WithAllGenerators enables every generator except the SDK, then applies overrides in order.
 //
 // Enabled: SHOW and DESCRIBE of the schema, object assertion, and show output assertion generators, the resource, the
-// config model builders, the resource assertions, the object and resource parameter assertions, and the data source.
-// The SDK (WithSdk) and the parameters schema (WithParametersSchema) are not part of it: pass them next to it in Generators.
+// config model builders, the resource assertions, the object and resource parameter assertions, the data source, and the
+// parameters schema.
+// The SDK (WithSdk) is not part of it: pass WithSdk next to it in Generators.
 //
 // An enabled generator that has no input for the object is skipped by its selector, so enabling all of them is safe for an
 // object that has, for example, no parameters or no DESCRIBE columns. An object that is still being migrated and cannot
@@ -27,6 +28,7 @@ func WithAllGenerators(overrides ...GeneratorOption) GeneratorOption {
 		g.ObjectParametersAssert.Enabled = true
 		g.ResourceParametersAssert.Enabled = true
 		g.DataSource.Enabled = true
+		g.ParametersSchema.Enabled = true
 		for _, override := range overrides {
 			override(g)
 		}

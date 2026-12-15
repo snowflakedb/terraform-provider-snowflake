@@ -248,7 +248,7 @@ Each generator is a `With...()` option in `Object.Generators`. SHOW and DESCRIBE
 | `WithResourceParametersAssert()` | Resource parameters assertions | `generate-resource-parameters-assertions` |
 | `WithParametersSchema()` | Schema of the `parameters` block and its mapper, in `pkg/schemas/parameterschemas` | `generate-parameter-schemas` |
 
-- `WithAllGenerators(overrides...)` turns on every generator except `WithSdk` and `WithParametersSchema`, then applies the overrides. A generator
+- `WithAllGenerators(overrides...)` turns on every generator except `WithSdk`, then applies the overrides. A generator
   without input for the object (no parameters, no columns) is skipped automatically by its selector. `WithoutX()`
   options turn a generator off, for example `WithoutResource()` or `WithoutDataSource()` while migrating an object.
 - Common `WithSdk` settings: `SdkCreate()`, `SdkAlter()`, `SdkDrop()`, `SdkShow()`, `SdkDescribe()` build the operation
@@ -315,8 +315,8 @@ reports. Generated and hand-written resources and data sources call them from `p
 
 An object that is not ssot-defined yet is listed in the legacy definitions,
 [legacy_defs.go](../../schemas/parameterschemas/gen/legacy_defs.go), with its parameters from the catalog. It gets the same
-generated schema. When the object moves to ssot and enables `WithParametersSchema()`, remove its legacy entry; the generator
-fails while both exist. The generator is not part of `WithAllGenerators()`.
+generated schema. When the object moves to ssot and enables `WithAllGenerators()` or `WithParametersSchema()`, remove its legacy
+entry; the generator fails while both exist.
 
 ### Adding a new entity
 
@@ -346,7 +346,7 @@ small, reviewable change. Do one step at a time:
     feature constants (a custom `templates/resources/<name>.md.tmpl` has to split the `<preview_feature>` mark off the
     description), docs templates (only when custom text is needed beyond the defaults), examples, and a migration
     guide entry. Once every applicable generator is on, replace individual non-SDK generator options with
-    `WithAllGenerators(...)`; `WithParametersSchema()` is not part of it and stays next to it.
+    `WithAllGenerators(...)`.
 
 Rules that apply to every step:
 
