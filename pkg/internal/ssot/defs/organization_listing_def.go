@@ -107,6 +107,7 @@ var OrganizationListing = ssot.Object{
 	Name:                   "OrganizationListing",
 	NamePlural:             "Listings",
 	IdType:                 "AccountObjectIdentifier",
+	PreviewFeature:         true,
 	SupportsRenameTo:       true,
 	DescribeFailRead:       true,
 	AttributesModification: true,
@@ -138,7 +139,6 @@ var OrganizationListing = ssot.Object{
 		ssot.WithApplySetUnset(ssot.Omitted()),
 		ssot.WithAlterSetInSdk(ssot.Omitted()),
 		ssot.WithBeforeAlter(ssot.ExtCall()),
-		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{

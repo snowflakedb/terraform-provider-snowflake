@@ -131,6 +131,7 @@ var RepositoryLabels = []string{
 	"resource:openflow_deployment_byoc",
 	"resource:openflow_deployment_snowflake_managed",
 	"resource:openflow_runtime",
+	"resource:organization_listing",
 	"resource:password_policy",
 	"resource:pipe",
 	"resource:postgres_instance",

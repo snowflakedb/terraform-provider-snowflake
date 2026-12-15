@@ -733,6 +733,7 @@ func getResources() map[string]*schema.Resource {
 		"snowflake_openflow_deployment_byoc":                                     resources.OpenflowDeploymentByoc(),
 		"snowflake_openflow_deployment_snowflake_managed":                        resources.OpenflowDeploymentSnowflakeManaged(),
 		"snowflake_openflow_runtime":                                             resources.OpenflowRuntime(),
+		"snowflake_organization_listing":                                         resources.OrganizationListing(),
 		"snowflake_password_policy":                                              resources.PasswordPolicy(),
 		"snowflake_pipe":                                                         resources.Pipe(),
 		"snowflake_postgres_instance":                                            resources.PostgresInstance(),

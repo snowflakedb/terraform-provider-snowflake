@@ -9,6 +9,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -19,13 +20,13 @@ import (
 func OrganizationListing() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      organizationListingSchema,
-		Description: "Resource used to manage listings. For more information, check [organization listing documentation](https://docs.snowflake.com/en/sql-reference/sql/create-organization-listing).",
+		Description: organizationListingDescriptionExt,
 
-		CreateContext: TrackingCreateWrapper(resources.OrganizationListing, CreateOrganizationListing),
-		ReadContext:   TrackingReadWrapper(resources.OrganizationListing, ReadOrganizationListingFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.OrganizationListing, UpdateOrganizationListing),
-		DeleteContext: TrackingDeleteWrapper(resources.OrganizationListing, DeleteOrganizationListing),
-		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.OrganizationListing, ImportOrganizationListing)},
+		CreateContext: organizationListingCreateExt,
+		ReadContext:   organizationListingReadExt,
+		UpdateContext: organizationListingUpdateExt,
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.OrganizationListingResource), TrackingDeleteWrapper(resources.OrganizationListing, DeleteOrganizationListing)),
+		Importer:      organizationListingImporterExt,
 
 		CustomizeDiff: organizationListingCustomizeDiff,
 		Timeouts:      defaultTimeouts,

@@ -6,10 +6,23 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+)
+
+var (
+	organizationListingCreateExt      = PreviewFeatureCreateContextWrapper(string(previewfeatures.OrganizationListingResource), TrackingCreateWrapper(resources.OrganizationListing, CreateOrganizationListing))
+	organizationListingReadExt        = PreviewFeatureReadContextWrapper(string(previewfeatures.OrganizationListingResource), TrackingReadWrapper(resources.OrganizationListing, ReadOrganizationListingFunc(true)))
+	organizationListingUpdateExt      = PreviewFeatureUpdateContextWrapper(string(previewfeatures.OrganizationListingResource), TrackingUpdateWrapper(resources.OrganizationListing, UpdateOrganizationListing))
+	organizationListingDescriptionExt = docs.WithPreviewFeatureMark() + "Resource used to manage organization listings. For more information, check [organization listing documentation](https://docs.snowflake.com/en/sql-reference/sql/create-organization-listing)."
+	organizationListingImporterExt    = &schema.ResourceImporter{
+		StateContext: TrackingImportWrapper(resources.OrganizationListing, ImportOrganizationListing),
+	}
 )
 
 // organizationListingShowOutputSchemaExt is the show_output of SHOW LISTINGS, the same as for snowflake_listing.

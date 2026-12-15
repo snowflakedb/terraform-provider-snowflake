@@ -1,0 +1,68 @@
+{{- $isPreview := gt (len (split .Description "<preview_feature>")) 1 -}}
+{{- $frontmatter := .Description -}}
+{{- if gt (len (split $frontmatter "<deprecation>")) 1 -}}
+{{- $frontmatter = index (split $frontmatter "<deprecation>") 1 -}}
+{{- end -}}
+{{- if $isPreview -}}
+{{- $frontmatter = index (split $frontmatter "<preview_feature>") 1 -}}
+{{- end -}}
+{{- $body := .Description | trimspace -}}
+{{- if $isPreview -}}
+{{- $body = printf "%s%s" (index (split .Description "<preview_feature>") 0) (trimspace (index (split .Description "<preview_feature>") 1)) | trimspace -}}
+{{- end -}}
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+{{ if $isPreview -}}
+subcategory: "Preview"
+{{- else -}}
+subcategory: "Stable"
+{{- end }}
+description: |-
+{{ $frontmatter | plainmarkdown | trimspace | prefixlines "  " }}
+---
+{{ if $isPreview }}
+!> **Caution: Preview Feature** This feature is considered a preview feature in the provider, regardless of the state of the resource in Snowflake. We do not guarantee its stability. It will be reworked and marked as a stable feature in future releases. Breaking changes are expected, even without bumping the major version. To use this feature, add the relevant feature name to `preview_features_enabled` field in the [provider configuration](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs#schema). Please always refer to the [Getting Help](https://github.com/snowflakedb/terraform-provider-snowflake?tab=readme-ov-file#getting-help) section in our Github repo to best determine how to get help for your questions.
+{{ end }}
+!> **Warning** Versioning only works if your listing ever sourced the manifest from stage. This is a Snowflake limitation.
+
+!> **Warning** External changes to the manifest (inlined and staged) won't be detected by the provider automatically. You need to manually trigger updates when manifest content changes.
+
+!> **Warning** The manifest is not read from Snowflake on import. `DESCRIBE LISTING` returns only the manifest YAML, so the provider cannot tell whether it came from a string or from a stage. After an import, the required `manifest` is missing in the state, so the first plan always updates the resource to set it, even with the `IMPORT_PERMISSIVE_MODE` experiment enabled. Apply that plan to finish the import. Because the manifest is not read, its drift is not detected either.
+
+!> **Warning** To use external resources in your manifest (e.g., company logo) you must be sourcing your manifest from a stage. Any references to external resources are relative to the manifest location in the stage.
+
+-> **Note** Snowflake does not allow changing the comment of an organization listing with `ALTER LISTING ... SET COMMENT`, so this resource has no `comment` field.
+
+-> **Note** When `publish` is not set, Snowflake publishes the listing on creation. Publish changes made outside Terraform are detected from `show_output`, so leaving `publish` unset does not cause a permanent diff. The provider sends `REVIEW` with the same value as `PUBLISH`, as `snowflake_listing` does.
+
+-> **Note** When using manifest from stage, the change in either stage id, location, or version will create a new listing version that can be seen by calling the [SHOW VERSIONS IN LISTING](https://docs.snowflake.com/en/sql-reference/sql/show-versions-in-listing) command.
+
+-> **Note** For inlined manifest version, only string is accepted. The manifest structure is not mapped to the resource schema to keep it simple and aligned with other resources that accept similar metadata (e.g., service templates). While it's more recommended to keep your manifest in a stage, the inlined version may be useful for initial setup and testing.
+
+-> **Note** For manifest reference visit [Snowflake's organization listing manifest reference documentation](https://docs.snowflake.com/en/progaccess/listing-manifest-reference).
+
+# {{.Name}} ({{.Type}})
+
+{{ $body }}
+
+{{ if .HasExample -}}
+## Example Usage
+
+-> **Note** Instead of using fully_qualified_name, you can reference objects managed outside Terraform by constructing a correct ID, consult [identifiers guide](../guides/identifiers_rework_design_decisions#new-computed-fully-qualified-name-field-in-resources).
+<!-- TODO(SNOW-1634854): include an example showing both methods-->
+
+{{ tffile .ExampleFile }}
+
+{{- end }}
+
+-> **Note** If a field has a default value, it is shown next to the type in the schema.
+
+{{ .SchemaMarkdown | trimspace }}
+{{- if .HasImport }}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" (printf "examples/resources/%s/import.sh" .Name)}}
+{{- end }}
