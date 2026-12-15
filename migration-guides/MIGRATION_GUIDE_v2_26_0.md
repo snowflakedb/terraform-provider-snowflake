@@ -1,6 +1,6 @@
 # Migration guide: v2.25.x ➞ v2.26.0
 
-This document describes the changes between v2.25.x and v2.26.0. For the general upgrade advice and the other versions, see the [migration guide](./MIGRATION_GUIDE.md).
+This document describes the changes between v2.25.x and v2.26.0. For the general upgrade advice and the other versions, see the [migration guide](../MIGRATION_GUIDE.md).
 
 ## v2.25.x ➞ v2.26.0
 
@@ -14,7 +14,7 @@ This feature will be marked as stable in future releases. Breaking changes are e
 
 - `snowflake_organization_listing_resource` for `snowflake_organization_listing`.
 
-The resource supports the [import modes](./MIGRATION_GUIDE.md#new-feature-opt-in-experiment-permissive-import-mode). The manifest is not read from Snowflake on import, because `DESCRIBE LISTING` returns only the manifest YAML and the provider cannot tell whether it came from a string or from a stage. Because of that, the first plan after an import always updates the resource to set the manifest, in both modes, and changes to the manifest are not detected as drift.
+The resource supports the [import modes](../MIGRATION_GUIDE.md#new-feature-opt-in-experiment-permissive-import-mode). The manifest is not read from Snowflake on import, because `DESCRIBE LISTING` returns only the manifest YAML and the provider cannot tell whether it came from a string or from a stage. Because of that, the first plan after an import always updates the resource to set the manifest, in both modes, and changes to the manifest are not detected as drift.
 
 No changes are required for existing configurations unless you want to adopt this preview feature with Terraform.
 

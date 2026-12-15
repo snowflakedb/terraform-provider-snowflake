@@ -28,7 +28,7 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 
 ## v2.26.0 and later
 
-From v2.26.0 on, the entries for each version are in a separate file at the repository root, named after the version: `MIGRATION_GUIDE_v<major>_<minor>_<patch>.md`. For example, the changes between v2.25.x and v2.26.0 are in [MIGRATION_GUIDE_v2_26_0.md](./MIGRATION_GUIDE_v2_26_0.md). This file is not updated for these versions.
+From v2.26.0 on, the entries for each version are in a separate file in the [`migration-guides`](./migration-guides) directory, named after the version: `MIGRATION_GUIDE_v<major>_<minor>_<patch>.md`. For example, the changes between v2.25.x and v2.26.0 are in [migration-guides/MIGRATION_GUIDE_v2_26_0.md](./migration-guides/MIGRATION_GUIDE_v2_26_0.md). This file is not updated for these versions.
 
 ## v2.24.x ➞ v2.25.0
 

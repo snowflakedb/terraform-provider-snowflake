@@ -204,7 +204,7 @@ It's best to discuss with us what checks we expect prior to making the change.
 
 ### Describe the breaking changes
 
-If the change requires manual actions when bumping the provider version, they should be added to the [migration guide](MIGRATION_GUIDE.md). From v2.26.0 on, every version has its own file, `MIGRATION_GUIDE_v<major>_<minor>_<patch>.md` (e.g. `MIGRATION_GUIDE_v2_26_0.md`). Add the entry to the file of the unreleased version, newer than the last released version in `version.txt`.
+If the change requires manual actions when bumping the provider version, they should be added to the [migration guide](MIGRATION_GUIDE.md). From v2.26.0 on, every version has its own file in `migration-guides/`, `MIGRATION_GUIDE_v<major>_<minor>_<patch>.md` (e.g. `migration-guides/MIGRATION_GUIDE_v2_26_0.md`). Add the entry to the file of the unreleased version, newer than the last released version in `version.txt`.
 
 ### Hide the changes behind the feature switch (if applies)
 
