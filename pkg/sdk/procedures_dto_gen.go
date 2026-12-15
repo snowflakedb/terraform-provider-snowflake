@@ -5,21 +5,15 @@ package sdk
 import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 
 var (
-	_ optionsProvider[CreateJavaProcedureOptions]                 = new(CreateJavaProcedureRequest)
-	_ optionsProvider[CreateJavascriptProcedureOptions]           = new(CreateJavascriptProcedureRequest)
-	_ optionsProvider[CreatePythonProcedureOptions]               = new(CreatePythonProcedureRequest)
-	_ optionsProvider[CreateScalaProcedureOptions]                = new(CreateScalaProcedureRequest)
-	_ optionsProvider[CreateSqlProcedureOptions]                  = new(CreateSqlProcedureRequest)
-	_ optionsProvider[AlterProcedureOptions]                      = new(AlterProcedureRequest)
-	_ optionsProvider[DropProcedureOptions]                       = new(DropProcedureRequest)
-	_ optionsProvider[ShowProcedureOptions]                       = new(ShowProcedureRequest)
-	_ optionsProvider[DescribeProcedureOptions]                   = new(DescribeProcedureRequest)
-	_ optionsProvider[CallProcedureOptions]                       = new(CallProcedureRequest)
-	_ optionsProvider[CreateAndCallForJavaProcedureOptions]       = new(CreateAndCallForJavaProcedureRequest)
-	_ optionsProvider[CreateAndCallForScalaProcedureOptions]      = new(CreateAndCallForScalaProcedureRequest)
-	_ optionsProvider[CreateAndCallForJavaScriptProcedureOptions] = new(CreateAndCallForJavaScriptProcedureRequest)
-	_ optionsProvider[CreateAndCallForPythonProcedureOptions]     = new(CreateAndCallForPythonProcedureRequest)
-	_ optionsProvider[CreateAndCallForSQLProcedureOptions]        = new(CreateAndCallForSQLProcedureRequest)
+	_ optionsProvider[CreateJavaProcedureOptions]       = new(CreateJavaProcedureRequest)
+	_ optionsProvider[CreateJavascriptProcedureOptions] = new(CreateJavascriptProcedureRequest)
+	_ optionsProvider[CreatePythonProcedureOptions]     = new(CreatePythonProcedureRequest)
+	_ optionsProvider[CreateScalaProcedureOptions]      = new(CreateScalaProcedureRequest)
+	_ optionsProvider[CreateSqlProcedureOptions]        = new(CreateSqlProcedureRequest)
+	_ optionsProvider[AlterProcedureOptions]            = new(AlterProcedureRequest)
+	_ optionsProvider[DropProcedureOptions]             = new(DropProcedureRequest)
+	_ optionsProvider[ShowProcedureOptions]             = new(ShowProcedureRequest)
+	_ optionsProvider[DescribeProcedureOptions]         = new(DescribeProcedureRequest)
 )
 
 type CreateJavaProcedureRequest struct {
@@ -197,97 +191,4 @@ type ShowProcedureRequest struct {
 
 type DescribeProcedureRequest struct {
 	name SchemaObjectIdentifierWithArguments // required
-}
-
-type CallProcedureRequest struct {
-	name              SchemaObjectIdentifier // required
-	CallArguments     []string
-	ScriptingVariable *string
-}
-
-type CreateAndCallForJavaProcedureRequest struct {
-	Name                AccountObjectIdentifier // required
-	Arguments           []ProcedureArgumentRequest
-	Returns             ProcedureReturnsRequest // required
-	NullInputBehavior   *NullInputBehavior
-	RuntimeVersion      string                    // required
-	Packages            []ProcedurePackageRequest // required
-	Imports             []ProcedureImportRequest
-	Handler             string // required
-	ProcedureDefinition *string
-	WithClause          *ProcedureWithClauseRequest
-	ProcedureName       AccountObjectIdentifier // required
-	CallArguments       []string
-	ScriptingVariable   *string
-}
-
-type ProcedurePackageRequest struct {
-	ProcedurePackage string // required
-}
-
-type ProcedureImportRequest struct {
-	ProcedureImport string // required
-}
-
-type ProcedureWithClauseRequest struct {
-	CteName    AccountObjectIdentifier // required
-	CteColumns []string
-	Statement  string // required
-}
-
-type CreateAndCallForScalaProcedureRequest struct {
-	Name                AccountObjectIdentifier // required
-	Arguments           []ProcedureArgumentRequest
-	Returns             ProcedureReturnsRequest // required
-	NullInputBehavior   *NullInputBehavior
-	RuntimeVersion      string                    // required
-	Packages            []ProcedurePackageRequest // required
-	Imports             []ProcedureImportRequest
-	Handler             string // required
-	ProcedureDefinition *string
-	WithClauses         []ProcedureWithClauseRequest
-	ProcedureName       AccountObjectIdentifier // required
-	CallArguments       []string
-	ScriptingVariable   *string
-}
-
-type CreateAndCallForJavaScriptProcedureRequest struct {
-	Name                AccountObjectIdentifier // required
-	Arguments           []ProcedureArgumentRequest
-	ResultDataType      datatypes.DataType // required
-	NotNull             *bool
-	NullInputBehavior   *NullInputBehavior
-	ProcedureDefinition string // required
-	WithClauses         []ProcedureWithClauseRequest
-	ProcedureName       AccountObjectIdentifier // required
-	CallArguments       []string
-	ScriptingVariable   *string
-}
-
-type CreateAndCallForPythonProcedureRequest struct {
-	Name                AccountObjectIdentifier // required
-	Arguments           []ProcedureArgumentRequest
-	Returns             ProcedureReturnsRequest // required
-	NullInputBehavior   *NullInputBehavior
-	RuntimeVersion      string                    // required
-	Packages            []ProcedurePackageRequest // required
-	Imports             []ProcedureImportRequest
-	Handler             string // required
-	ProcedureDefinition *string
-	WithClauses         []ProcedureWithClauseRequest
-	ProcedureName       AccountObjectIdentifier // required
-	CallArguments       []string
-	ScriptingVariable   *string
-}
-
-type CreateAndCallForSQLProcedureRequest struct {
-	Name                AccountObjectIdentifier // required
-	Arguments           []ProcedureArgumentRequest
-	Returns             ProcedureReturnsRequest // required
-	NullInputBehavior   *NullInputBehavior
-	ProcedureDefinition string // required
-	WithClauses         []ProcedureWithClauseRequest
-	ProcedureName       AccountObjectIdentifier // required
-	CallArguments       []string
-	ScriptingVariable   *string
 }
