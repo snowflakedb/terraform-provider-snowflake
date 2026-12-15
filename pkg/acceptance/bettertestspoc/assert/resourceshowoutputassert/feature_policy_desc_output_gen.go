@@ -30,6 +30,21 @@ func ImportedFeaturePolicyDescribeOutput(t *testing.T, id string) *FeaturePolicy
 	return &featurePolicyAssert
 }
 
+func FeaturePoliciesDatasourceDescribeOutput(t *testing.T, name string) *FeaturePolicyDescribeOutputAssert {
+	t.Helper()
+
+	return FeaturePoliciesDatasourceDescribeOutputOnIdx(t, name, 0)
+}
+
+func FeaturePoliciesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *FeaturePolicyDescribeOutputAssert {
+	t.Helper()
+
+	featurePolicyAssert := FeaturePolicyDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssert(name, "feature_policies", idx),
+	}
+	return &featurePolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

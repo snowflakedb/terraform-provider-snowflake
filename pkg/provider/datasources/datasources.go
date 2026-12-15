@@ -32,6 +32,7 @@ const (
 	ExternalTables                   datasource = "snowflake_external_tables"
 	ExternalVolumes                  datasource = "snowflake_external_volumes"
 	FailoverGroups                   datasource = "snowflake_failover_groups"
+	FeaturePolicies                  datasource = "snowflake_feature_policies"
 	FileFormats                      datasource = "snowflake_file_formats"
 	Functions                        datasource = "snowflake_functions"
 	GitRepositories                  datasource = "snowflake_git_repositories"
