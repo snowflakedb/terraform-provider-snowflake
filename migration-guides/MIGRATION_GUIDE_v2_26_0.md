@@ -18,6 +18,15 @@ The resource supports the [import modes](../MIGRATION_GUIDE.md#new-feature-opt-i
 
 No changes are required for existing configurations unless you want to adopt this preview feature with Terraform.
 
+### *(new feature)* Feature policy resource and data source
+
+We have added a preview resource for managing [feature policies](https://docs.snowflake.com/en/sql-reference/sql/create-feature-policy) and a preview data source for listing them.
+
+To use these features, add the corresponding value to `preview_features_enabled` in the provider configuration.
+
+- `snowflake_feature_policy_resource` for [`snowflake_feature_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/feature_policy).
+- `snowflake_feature_policies_datasource` for [`snowflake_feature_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/feature_policies).
+
 ### *(improvement)* `VECTOR` arguments and argument names with spaces in function and procedure resources
 
 The function resources and the procedure resources now support arguments with a [`VECTOR`](https://docs.snowflake.com/en/sql-reference/data-types-vector) type, for example `VECTOR(FLOAT, 768)`, and argument names containing spaces. Previously, the provider created such a function or procedure but failed to read its signature back from [`DESCRIBE FUNCTION`](https://docs.snowflake.com/en/sql-reference/sql/desc-function) or [`DESCRIBE PROCEDURE`](https://docs.snowflake.com/en/sql-reference/sql/desc-procedure), so the read after create, and every later refresh or import, failed with a `could not parse signature` error.

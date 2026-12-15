@@ -20,6 +20,7 @@
 - [snowflake_external_functions](./docs/data-sources/external_functions)
 - [snowflake_external_tables](./docs/data-sources/external_tables)
 - [snowflake_failover_groups](./docs/data-sources/failover_groups)
+- [snowflake_feature_policies](./docs/data-sources/feature_policies)
 - [snowflake_functions](./docs/data-sources/functions)
 - [snowflake_hybrid_tables](./docs/data-sources/hybrid_tables)
 - [snowflake_iceberg_tables](./docs/data-sources/iceberg_tables)

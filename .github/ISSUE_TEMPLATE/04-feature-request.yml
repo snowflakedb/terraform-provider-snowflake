@@ -133,6 +133,7 @@ body:
         - resource:external_volume
         - resource:failover_group
         - resource:failover_group_secondary
+        - resource:feature_policy
         - resource:file_format
         - resource:file_format_avro
         - resource:file_format_csv
@@ -295,6 +296,7 @@ body:
         - data_source:external_tables
         - data_source:external_volumes
         - data_source:failover_groups
+        - data_source:feature_policies
         - data_source:file_formats
         - data_source:functions
         - data_source:git_repositories

@@ -85,6 +85,8 @@ func Test_StringToFeature(t *testing.T) {
 		{input: "snowflake_external_volumes_datasource", want: ExternalVolumesDatasource},
 		{input: "snowflake_failover_group_resource", want: FailoverGroupResource},
 		{input: "snowflake_failover_groups_datasource", want: FailoverGroupsDatasource},
+		{input: "snowflake_feature_policies_datasource", want: FeaturePoliciesDatasource},
+		{input: "snowflake_feature_policy_resource", want: FeaturePolicyResource},
 		{input: "snowflake_file_format_resource", want: FileFormatResource},
 		{input: "snowflake_file_format_avro_resource", want: FileFormatAvroResource},
 		{input: "snowflake_file_format_csv_resource", want: FileFormatCsvResource},

@@ -9,6 +9,8 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -20,12 +22,12 @@ import (
 func FeaturePolicy() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      featurePolicySchema,
-		Description: "Resource used to manage feature policies. For more information, check [feature policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-feature-policy).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage feature policies. For more information, check [feature policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-feature-policy).",
 
-		CreateContext: TrackingCreateWrapper(resources.FeaturePolicy, CreateFeaturePolicy),
-		ReadContext:   TrackingReadWrapper(resources.FeaturePolicy, ReadFeaturePolicyFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.FeaturePolicy, UpdateFeaturePolicy),
-		DeleteContext: TrackingDeleteWrapper(resources.FeaturePolicy, DeleteFeaturePolicy),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.FeaturePolicyResource), TrackingCreateWrapper(resources.FeaturePolicy, CreateFeaturePolicy)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.FeaturePolicyResource), TrackingReadWrapper(resources.FeaturePolicy, ReadFeaturePolicyFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.FeaturePolicyResource), TrackingUpdateWrapper(resources.FeaturePolicy, UpdateFeaturePolicy)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.FeaturePolicyResource), TrackingDeleteWrapper(resources.FeaturePolicy, DeleteFeaturePolicy)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.FeaturePolicy, ImportFeaturePolicy)},
 
 		CustomizeDiff: featurePolicyCustomizeDiff,

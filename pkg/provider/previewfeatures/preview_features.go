@@ -79,6 +79,8 @@ const (
 	FailoverGroupResource                                   feature = "snowflake_failover_group_resource"
 	FailoverGroupSecondaryResource                          feature = "snowflake_failover_group_secondary_resource"
 	FailoverGroupsDatasource                                feature = "snowflake_failover_groups_datasource"
+	FeaturePoliciesDatasource                               feature = "snowflake_feature_policies_datasource"
+	FeaturePolicyResource                                   feature = "snowflake_feature_policy_resource"
 	FileFormatResource                                      feature = "snowflake_file_format_resource"
 	FileFormatAvroResource                                  feature = "snowflake_file_format_avro_resource"
 	FileFormatCsvResource                                   feature = "snowflake_file_format_csv_resource"
@@ -243,6 +245,8 @@ var allPreviewFeatures = []feature{
 	FailoverGroupResource,
 	FailoverGroupSecondaryResource,
 	FailoverGroupsDatasource,
+	FeaturePoliciesDatasource,
+	FeaturePolicyResource,
 	FileFormatResource,
 	FunctionJavaResource,
 	FunctionJavascriptResource,
