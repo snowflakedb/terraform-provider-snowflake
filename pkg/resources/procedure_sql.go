@@ -58,7 +58,7 @@ func CreateContextProcedureSql(ctx context.Context, d *schema.ResourceData, meta
 	if err != nil {
 		return diag.FromErr(err)
 	}
-	returns, err := parseProcedureSqlReturns(d)
+	returns, err := parseProcedureReturnsCommon(d)
 	if err != nil {
 		return diag.FromErr(err)
 	}

@@ -91,7 +91,8 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.PolicyReference{}},
 	{ObjectStruct: sdk.PostgresInstance{}, ManualFields: []string{"is_highly_available"}},
 	{ObjectStruct: sdk.PostgresMirror{}},
-	{ObjectStruct: sdk.Procedure{}, SkipFields: []string{"arguments", "arguments_raw_list", "return_type", "return_type_raw"}},
+	// ManualFields `arguments` and `return_type`: public mapping is ArgumentsStrings() and ReturnTypeString() (raw SHOW fallback when parse fails), not ToSql().
+	{ObjectStruct: sdk.Procedure{}, SkipFields: []string{"arguments_raw", "return_type_raw"}, ManualFields: []string{"arguments", "return_type"}},
 	{ObjectStruct: sdk.Quota{}},
 	{ObjectStruct: sdk.ReplicationAccount{}},
 	{ObjectStruct: sdk.ReplicationDatabase{}},

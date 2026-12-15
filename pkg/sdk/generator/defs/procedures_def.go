@@ -58,29 +58,6 @@ var procedureWithClause = g.NewQueryStruct("ProcedureWithClause").
 	PredefinedQueryStructField("CteColumns", "[]string", g.KeywordOptions().Parentheses()).
 	PredefinedQueryStructField("Statement", "string", g.ParameterOptions().NoEquals().NoQuotes().SQL("AS").Required())
 
-var procedurePairs = g.StructPair("procedureRow", "Procedure").
-	Text("created_on").
-	Text("name").
-	Text("schema_name", g.WithManualConvert()).
-	BoolFromText("is_builtin").
-	BoolFromText("is_aggregate").
-	BoolFromText("is_ansi").
-	Number("min_num_arguments").
-	Number("max_num_arguments").
-	// TODO(SNOW-1850370): in the procedures rework, remove ArgumentsRawList and make ArgumentsRaw a slice of raw argument types.
-	Text("arguments", g.WithPlainFieldName("ArgumentsRaw")).
-	PlainOnlyField("Arguments", "[]datatypes.DataType").
-	PlainOnlyField("ArgumentsRawList", "[]string").
-	PlainOnlyField("ReturnType", "datatypes.DataType").
-	PlainOnlyField("ReturnTypeRaw", "string").
-	Text("description").
-	Text("catalog_name", g.WithManualConvert()).
-	BoolFromText("is_table_function").
-	BoolFromText("valid_for_clustering").
-	OptionalBoolFromText("is_secure", g.WithRequiredInPlain()).
-	OptionalText("secrets").
-	OptionalText("external_access_integrations")
-
 var procedureDetailPairs = g.StructPair("procedureDetailRow", "ProcedureDetail").
 	Text("property").
 	OptionalText("value", g.WithManualConvert())
@@ -97,17 +74,7 @@ var proceduresDef = g.NewInterface(
 		IfExists().
 		Name().
 		WithValidation(g.ValidIdentifier, "name"),
-).ShowOperationWithPairedStructs(
-	"https://docs.snowflake.com/en/sql-reference/sql/show-procedures",
-	procedurePairs,
-	g.NewQueryStruct("ShowProcedures").
-		Show().
-		SQL("PROCEDURES").
-		OptionalLike().
-		OptionalExtendedIn(),
-	g.ShowByIDExtendedInFiltering,
-	g.ShowByIDLikeFiltering,
-).DescribeOperationWithPairedStructs(
+).ShowOperationFromObject(ssotdefs.Procedure).DescribeOperationWithPairedStructs(
 	g.DescriptionMappingKindSlice,
 	"https://docs.snowflake.com/en/sql-reference/sql/desc-procedure",
 	procedureDetailPairs,
@@ -333,4 +300,4 @@ var proceduresDef = g.NewInterface(
 	"*ProcedureDetails", "error",
 ).ShowParameters("SchemaObjectIdentifierWithArguments").
 	ShowParametersDetails(procedureParameters...).
-	WithEnums(ssotdefs.NullInputBehavior, ssotdefs.ReturnResultsBehavior, ssotdefs.ProcedureExecuteAs, ssotdefs.ProcedureArgumentMode)
+	WithEnums(ssotdefs.NullInputBehavior, ssotdefs.ProcedureExecuteAs, ssotdefs.ProcedureArgumentMode)

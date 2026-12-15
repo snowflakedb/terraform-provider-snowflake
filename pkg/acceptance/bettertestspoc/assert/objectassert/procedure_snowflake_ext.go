@@ -65,14 +65,3 @@ func (p *ProcedureAssert) HasExactlySecrets(expectedSecrets map[string]sdk.Schem
 	})
 	return p
 }
-
-func (p *ProcedureAssert) HasArgumentsRawContains(substring string) *ProcedureAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
-		t.Helper()
-		if !strings.Contains(o.ArgumentsRaw, substring) {
-			return fmt.Errorf("expected arguments raw contain: %v, to contain: %v", o.ArgumentsRaw, substring)
-		}
-		return nil
-	})
-	return p
-}

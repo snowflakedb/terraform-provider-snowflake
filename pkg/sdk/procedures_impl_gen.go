@@ -12,7 +12,7 @@ import (
 
 var (
 	_ Procedures                      = (*procedures)(nil)
-	_ convertibleRow[Procedure]       = new(procedureRow)
+	_ convertibleRow[Procedure]       = new(proceduresRow)
 	_ convertibleRow[ProcedureDetail] = new(procedureDetailRow)
 )
 
@@ -61,17 +61,17 @@ func (v *procedures) DropSafely(ctx context.Context, id SchemaObjectIdentifierWi
 
 func (v *procedures) Show(ctx context.Context, request *ShowProcedureRequest) ([]Procedure, error) {
 	opts := request.toOpts()
-	dbRows, err := validateAndQuery[procedureRow](v.client, ctx, opts)
+	dbRows, err := validateAndQuery[proceduresRow](v.client, ctx, opts)
 	if err != nil {
 		return nil, err
 	}
-	return convertRows[procedureRow, Procedure](dbRows)
+	return convertRows[proceduresRow, Procedure](dbRows)
 }
 
 func (v *procedures) ShowByID(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*Procedure, error) {
 	request := NewShowProcedureRequest().
-		WithLike(Like{Pattern: String(id.Name())}).
-		WithIn(ExtendedIn{Schema: id.SchemaId()})
+		WithIn(ExtendedIn{Schema: id.SchemaId()}).
+		WithLike(Like{Pattern: String(id.Name())})
 	procedures, err := v.Show(ctx, request)
 	if err != nil {
 		return nil, err
@@ -132,7 +132,6 @@ func (r *CreateJavaProcedureRequest) toOpts() *CreateJavaProcedureOptions {
 		name:                       r.name,
 		CopyGrants:                 r.CopyGrants,
 		NullInputBehavior:          r.NullInputBehavior,
-		ReturnResultsBehavior:      r.ReturnResultsBehavior,
 		RuntimeVersion:             r.RuntimeVersion,
 		Packages:                   r.Packages,
 		Imports:                    r.Imports,
@@ -181,16 +180,15 @@ func (r *CreateJavaProcedureRequest) toOpts() *CreateJavaProcedureOptions {
 
 func (r *CreateJavascriptProcedureRequest) toOpts() *CreateJavascriptProcedureOptions {
 	opts := &CreateJavascriptProcedureOptions{
-		OrReplace:             r.OrReplace,
-		Secure:                r.Secure,
-		IfNotExists:           r.IfNotExists,
-		name:                  r.name,
-		CopyGrants:            r.CopyGrants,
-		NullInputBehavior:     r.NullInputBehavior,
-		ReturnResultsBehavior: r.ReturnResultsBehavior,
-		Comment:               r.Comment,
-		ExecuteAs:             r.ExecuteAs,
-		ProcedureDefinition:   r.ProcedureDefinition,
+		OrReplace:           r.OrReplace,
+		Secure:              r.Secure,
+		IfNotExists:         r.IfNotExists,
+		name:                r.name,
+		CopyGrants:          r.CopyGrants,
+		NullInputBehavior:   r.NullInputBehavior,
+		Comment:             r.Comment,
+		ExecuteAs:           r.ExecuteAs,
+		ProcedureDefinition: r.ProcedureDefinition,
 	}
 	if r.Arguments != nil {
 		arguments := make([]ProcedureArgument, len(r.Arguments))
@@ -219,7 +217,6 @@ func (r *CreatePythonProcedureRequest) toOpts() *CreatePythonProcedureOptions {
 		name:                       r.name,
 		CopyGrants:                 r.CopyGrants,
 		NullInputBehavior:          r.NullInputBehavior,
-		ReturnResultsBehavior:      r.ReturnResultsBehavior,
 		RuntimeVersion:             r.RuntimeVersion,
 		ArtifactRepository:         r.ArtifactRepository,
 		Packages:                   r.Packages,
@@ -274,7 +271,6 @@ func (r *CreateScalaProcedureRequest) toOpts() *CreateScalaProcedureOptions {
 		name:                       r.name,
 		CopyGrants:                 r.CopyGrants,
 		NullInputBehavior:          r.NullInputBehavior,
-		ReturnResultsBehavior:      r.ReturnResultsBehavior,
 		RuntimeVersion:             r.RuntimeVersion,
 		Packages:                   r.Packages,
 		Imports:                    r.Imports,
@@ -323,16 +319,15 @@ func (r *CreateScalaProcedureRequest) toOpts() *CreateScalaProcedureOptions {
 
 func (r *CreateSqlProcedureRequest) toOpts() *CreateSqlProcedureOptions {
 	opts := &CreateSqlProcedureOptions{
-		OrReplace:             r.OrReplace,
-		Secure:                r.Secure,
-		IfNotExists:           r.IfNotExists,
-		name:                  r.name,
-		CopyGrants:            r.CopyGrants,
-		NullInputBehavior:     r.NullInputBehavior,
-		ReturnResultsBehavior: r.ReturnResultsBehavior,
-		Comment:               r.Comment,
-		ExecuteAs:             r.ExecuteAs,
-		ProcedureDefinition:   r.ProcedureDefinition,
+		OrReplace:           r.OrReplace,
+		Secure:              r.Secure,
+		IfNotExists:         r.IfNotExists,
+		name:                r.name,
+		CopyGrants:          r.CopyGrants,
+		NullInputBehavior:   r.NullInputBehavior,
+		Comment:             r.Comment,
+		ExecuteAs:           r.ExecuteAs,
+		ProcedureDefinition: r.ProcedureDefinition,
 	}
 	if r.Arguments != nil {
 		arguments := make([]ProcedureSqlArgument, len(r.Arguments))
@@ -346,12 +341,12 @@ func (r *CreateSqlProcedureRequest) toOpts() *CreateSqlProcedureOptions {
 		}
 		opts.Arguments = arguments
 	}
-	opts.Returns = ProcedureSQLReturns{
-		NotNull: r.Returns.NotNull,
-	}
+	opts.Returns = ProcedureReturns{}
 	if r.Returns.ResultDataType != nil {
-		opts.Returns.ResultDataType = &ProcedureSQLReturnsResultDataType{
+		opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
+			Null:           r.Returns.ResultDataType.Null,
+			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}
 	if r.Returns.Table != nil {
@@ -422,7 +417,7 @@ func (r *ShowProcedureRequest) toOpts() *ShowProcedureOptions {
 	return opts
 }
 
-func (r procedureRow) convert() (*Procedure, error) {
+func (r proceduresRow) convert() (*Procedure, error) {
 	result := &Procedure{
 		CreatedOn:          r.CreatedOn,
 		Name:               r.Name,
@@ -431,7 +426,6 @@ func (r procedureRow) convert() (*Procedure, error) {
 		IsAnsi:             r.IsAnsi == "Y",
 		MinNumArguments:    r.MinNumArguments,
 		MaxNumArguments:    r.MaxNumArguments,
-		ArgumentsRaw:       r.Arguments,
 		Description:        r.Description,
 		IsTableFunction:    r.IsTableFunction == "Y",
 		ValidForClustering: r.ValidForClustering == "Y",

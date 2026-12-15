@@ -46,7 +46,6 @@ var ProcedurePython = ssot.Object{
 			&procedurePythonAttrs.Returns,
 			&procedurePythonAttrs.Language,
 			&functionAndProcedureAttrs.NullInputBehavior,
-			&functionAndProcedureAttrs.ReturnResultsBehavior,
 			&procedurePythonAttrs.RuntimeVersion,
 			&functionAndProcedureAttrs.ArtifactRepository,
 			&functionAndProcedureAttrs.Packages,

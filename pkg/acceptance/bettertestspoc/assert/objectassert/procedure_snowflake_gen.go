@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers"
@@ -34,7 +35,7 @@ func ProcedureFromObject(t *testing.T, procedure *sdk.Procedure) *ProcedureAsser
 	}
 }
 
-func (p *ProcedureAssert) HasCreatedOn(expected string) *ProcedureAssert {
+func (p *ProcedureAssert) HasCreatedOn(expected time.Time) *ProcedureAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
 		t.Helper()
 		if o.CreatedOn != expected {
@@ -48,8 +49,8 @@ func (p *ProcedureAssert) HasCreatedOn(expected string) *ProcedureAssert {
 func (p *ProcedureAssert) HasCreatedOnNotEmpty() *ProcedureAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
 		t.Helper()
-		if o.CreatedOn == "" {
-			return fmt.Errorf("expected created on to be non-empty")
+		if o.CreatedOn.IsZero() {
+			return fmt.Errorf("expected created on to be set; got zero value")
 		}
 		return nil
 	})
@@ -155,28 +156,6 @@ func (p *ProcedureAssert) HasMaxNumArguments(expected int) *ProcedureAssert {
 	return p
 }
 
-func (p *ProcedureAssert) HasArgumentsRaw(expected string) *ProcedureAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
-		t.Helper()
-		if o.ArgumentsRaw != expected {
-			return fmt.Errorf("expected arguments raw: %v; got: %v", expected, o.ArgumentsRaw)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureAssert) HasArgumentsRawNotEmpty() *ProcedureAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
-		t.Helper()
-		if o.ArgumentsRaw == "" {
-			return fmt.Errorf("expected arguments raw to be non-empty")
-		}
-		return nil
-	})
-	return p
-}
-
 func (p *ProcedureAssert) HasArguments(expected ...datatypes.DataType) *ProcedureAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
 		t.Helper()
@@ -193,63 +172,6 @@ func (p *ProcedureAssert) HasNoArguments() *ProcedureAssert {
 		t.Helper()
 		if len(o.Arguments) > 0 {
 			return fmt.Errorf("expected arguments to be empty; got: %v", o.Arguments)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureAssert) HasArgumentsRawList(expected ...string) *ProcedureAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
-		t.Helper()
-		mapped := collections.Map(o.ArgumentsRawList, func(item string) any { return item })
-		mappedExpected := collections.Map(expected, func(item string) any { return item })
-		if !slices.Equal(mapped, mappedExpected) {
-			return fmt.Errorf("expected arguments raw list: %v; got: %v", expected, o.ArgumentsRawList)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureAssert) HasNoArgumentsRawList() *ProcedureAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
-		t.Helper()
-		if len(o.ArgumentsRawList) > 0 {
-			return fmt.Errorf("expected arguments raw list to be empty; got: %v", o.ArgumentsRawList)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureAssert) HasReturnType(expected datatypes.DataType) *ProcedureAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
-		t.Helper()
-		if !datatypes.AreTheSame(o.ReturnType, expected) {
-			return fmt.Errorf("expected return type: %v; got: %v", expected.ToSql(), o.ReturnType.ToSql())
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureAssert) HasReturnTypeRaw(expected string) *ProcedureAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
-		t.Helper()
-		if o.ReturnTypeRaw != expected {
-			return fmt.Errorf("expected return type raw: %v; got: %v", expected, o.ReturnTypeRaw)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureAssert) HasReturnTypeRawNotEmpty() *ProcedureAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
-		t.Helper()
-		if o.ReturnTypeRaw == "" {
-			return fmt.Errorf("expected return type raw to be non-empty")
 		}
 		return nil
 	})
@@ -377,6 +299,63 @@ func (p *ProcedureAssert) HasNoExternalAccessIntegrations() *ProcedureAssert {
 		t.Helper()
 		if o.ExternalAccessIntegrations != nil {
 			return fmt.Errorf("expected external access integrations to be nil; got: %v", *o.ExternalAccessIntegrations)
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureAssert) HasArgumentsRaw(expected ...string) *ProcedureAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
+		t.Helper()
+		mapped := collections.Map(o.ArgumentsRaw, func(item string) any { return item })
+		mappedExpected := collections.Map(expected, func(item string) any { return item })
+		if !slices.Equal(mapped, mappedExpected) {
+			return fmt.Errorf("expected arguments raw: %v; got: %v", expected, o.ArgumentsRaw)
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureAssert) HasNoArgumentsRaw() *ProcedureAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
+		t.Helper()
+		if len(o.ArgumentsRaw) > 0 {
+			return fmt.Errorf("expected arguments raw to be empty; got: %v", o.ArgumentsRaw)
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureAssert) HasReturnType(expected datatypes.DataType) *ProcedureAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
+		t.Helper()
+		if !datatypes.AreTheSame(o.ReturnType, expected) {
+			return fmt.Errorf("expected return type: %v; got: %v", expected.ToSql(), o.ReturnType.ToSql())
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureAssert) HasReturnTypeRaw(expected string) *ProcedureAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
+		t.Helper()
+		if o.ReturnTypeRaw != expected {
+			return fmt.Errorf("expected return type raw: %v; got: %v", expected, o.ReturnTypeRaw)
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureAssert) HasReturnTypeRawNotEmpty() *ProcedureAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
+		t.Helper()
+		if o.ReturnTypeRaw == "" {
+			return fmt.Errorf("expected return type raw to be non-empty")
 		}
 		return nil
 	})

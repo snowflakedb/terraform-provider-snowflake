@@ -7,8 +7,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
+type procedureToSchemaMapper struct{}
+
+var _ additionalSchemaMapper[sdk.Procedure] = procedureToSchemaMapper{}
+
 // ShowProcedureSchema represents output of SHOW query for the single Procedure.
-var ShowProcedureSchema = map[string]*schema.Schema{
+var ShowProcedureSchema = mergeSchema(map[string]*schema.Schema{
 	"created_on": {
 		Type:     schema.TypeString,
 		Computed: true,
@@ -41,14 +45,7 @@ var ShowProcedureSchema = map[string]*schema.Schema{
 		Type:     schema.TypeInt,
 		Computed: true,
 	},
-	"arguments_raw": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
-	// arguments is skipped and won't be generated
-	// arguments_raw_list is skipped and won't be generated
-	// return_type is skipped and won't be generated
-	// return_type_raw is skipped and won't be generated
+	// arguments: manual addition and mapping is needed
 	"description": {
 		Type:     schema.TypeString,
 		Computed: true,
@@ -77,13 +74,16 @@ var ShowProcedureSchema = map[string]*schema.Schema{
 		Type:     schema.TypeString,
 		Computed: true,
 	},
-}
+	// arguments_raw is skipped and won't be generated
+	// return_type: manual addition and mapping is needed
+	// return_type_raw is skipped and won't be generated
+}, procedureToSchemaMapper{}.additionalSchema())
 
 var _ = ShowProcedureSchema
 
 func ProcedureToSchema(procedure *sdk.Procedure) map[string]any {
 	procedureSchema := make(map[string]any)
-	procedureSchema["created_on"] = procedure.CreatedOn
+	procedureSchema["created_on"] = procedure.CreatedOn.String()
 	procedureSchema["name"] = procedure.Name
 	procedureSchema["schema_name"] = procedure.SchemaName
 	procedureSchema["is_builtin"] = procedure.IsBuiltin
@@ -91,11 +91,7 @@ func ProcedureToSchema(procedure *sdk.Procedure) map[string]any {
 	procedureSchema["is_ansi"] = procedure.IsAnsi
 	procedureSchema["min_num_arguments"] = procedure.MinNumArguments
 	procedureSchema["max_num_arguments"] = procedure.MaxNumArguments
-	procedureSchema["arguments_raw"] = procedure.ArgumentsRaw
-	// arguments is skipped and won't be generated
-	// arguments_raw_list is skipped and won't be generated
-	// return_type is skipped and won't be generated
-	// return_type_raw is skipped and won't be generated
+	// arguments: manual addition and mapping is needed
 	procedureSchema["description"] = procedure.Description
 	procedureSchema["catalog_name"] = procedure.CatalogName
 	procedureSchema["is_table_function"] = procedure.IsTableFunction
@@ -107,6 +103,10 @@ func ProcedureToSchema(procedure *sdk.Procedure) map[string]any {
 	if procedure.ExternalAccessIntegrations != nil {
 		procedureSchema["external_access_integrations"] = (*procedure.ExternalAccessIntegrations)
 	}
+	// arguments_raw is skipped and won't be generated
+	// return_type: manual addition and mapping is needed
+	// return_type_raw is skipped and won't be generated
+	procedureToSchemaMapper{}.additionalToSchema(procedure, procedureSchema)
 	return procedureSchema
 }
 

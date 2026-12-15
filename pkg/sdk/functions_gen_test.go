@@ -6,6 +6,10 @@ import (
 	"testing"
 )
 
+func init() {
+	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[ReturnResultsBehavior]{"ReturnResultsBehavior", AllReturnResultsBehaviors, ToReturnResultsBehavior})
+}
+
 var (
 	functionsTestIdSchemaObjectIdentifier              = randomSchemaObjectIdentifier()
 	functionsTestIdSchemaObjectIdentifierWithArguments = randomSchemaObjectIdentifierWithArguments(dataTypeVarchar, dataTypeNumber)

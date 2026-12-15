@@ -37,30 +37,6 @@ func ToNullInputBehavior(s string) (NullInputBehavior, error) {
 	}
 }
 
-type ReturnResultsBehavior string
-
-const (
-	ReturnResultsBehaviorVolatile  ReturnResultsBehavior = "VOLATILE"
-	ReturnResultsBehaviorImmutable ReturnResultsBehavior = "IMMUTABLE"
-)
-
-var AllReturnResultsBehaviors = []ReturnResultsBehavior{
-	ReturnResultsBehaviorVolatile,
-	ReturnResultsBehaviorImmutable,
-}
-
-func ToReturnResultsBehavior(s string) (ReturnResultsBehavior, error) {
-	s = strings.ToUpper(s)
-	switch s {
-	case string(ReturnResultsBehaviorVolatile):
-		return ReturnResultsBehaviorVolatile, nil
-	case string(ReturnResultsBehaviorImmutable):
-		return ReturnResultsBehaviorImmutable, nil
-	default:
-		return "", fmt.Errorf("invalid return results behavior: %s", s)
-	}
-}
-
 type ExecuteAs string
 
 const (

@@ -199,7 +199,8 @@ from the default, pass options to `ssot.Clause(...)` (which overlays the type de
   `EXECUTE AS OWNER`. The SDK field has the enum type. `ssot.AlterPlainText` is the same for a plain string.
 
 An attribute updated in place must be in a SET block, and in the UNSET block when Snowflake can unset it. An attribute
-that is only in SET is only ever set. A variant without its own `Alter` is updated through its base's `Alter`.
+that is only in SET is only ever set. A variant without its own `Alter` is updated through its base's `Alter`, so its
+attributes can carry the `SetSql` and `UnsetSql` that the base sends.
 
 ### SHOW and DESCRIBE
 
@@ -207,6 +208,8 @@ that is only in SET is only ever set. A variant without its own `Alter` is updat
 because outputs have more columns than settable fields, include CREATE-only values, and rename fields.
 
 - Reuse the attribute that is also writable, so its description lives in one place.
+- A base that is not a resource (`BaseVariant.NotResource`, such as `Procedure`) does not list the attributes that its
+  SHOW and DESCRIBE columns reuse in `Attributes`: it has no resource fields to match them to.
 - A column that is not writable is `Readonly` and is not in `Attributes`.
 - Use `OptionalInShow` and `OptionalInDb` for columns that can be null.
 - For a **property-list DESCRIBE** (rows of `property`, `property_type`, `property_value`, …), put the raw `Readonly`

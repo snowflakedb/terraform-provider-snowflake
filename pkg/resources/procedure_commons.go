@@ -676,26 +676,6 @@ func parseProcedureReturnsCommon(d *schema.ResourceData) (*sdk.ProcedureReturnsR
 	return returns, nil
 }
 
-func parseProcedureSqlReturns(d *schema.ResourceData) (*sdk.ProcedureSQLReturnsRequest, error) {
-	returnTypeRaw := d.Get("return_type").(string)
-	dataType, err := datatypes.ParseDataType(returnTypeRaw)
-	if err != nil {
-		return nil, err
-	}
-	returns := sdk.NewProcedureSQLReturnsRequest()
-	switch v := dataType.(type) {
-	case *datatypes.TableDataType:
-		var cr []sdk.ProcedureColumnRequest
-		for _, c := range v.Columns() {
-			cr = append(cr, *sdk.NewProcedureColumnRequest(c.ColumnName(), c.ColumnType()))
-		}
-		returns.WithTable(*sdk.NewProcedureReturnsTableRequest().WithColumns(cr))
-	default:
-		returns.WithResultDataType(*sdk.NewProcedureSQLReturnsResultDataTypeRequest(dataType))
-	}
-	return returns, nil
-}
-
 func setProcedureImportsInBuilder[T any](d *schema.ResourceData, setImports func([]sdk.StringListItemWrapper) T) error {
 	imports, err := parseProcedureImportsCommon(d)
 	if err != nil {

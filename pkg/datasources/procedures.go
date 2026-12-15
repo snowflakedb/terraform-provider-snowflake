@@ -105,7 +105,7 @@ func ReadContextProcedures(ctx context.Context, d *schema.ResourceData, meta any
 		procedureMap["database"] = procedure.CatalogName
 		procedureMap["schema"] = procedure.SchemaName
 		procedureMap["comment"] = procedure.Description
-		procedureMap["argument_types"] = procedure.ArgumentsRawList
+		procedureMap["argument_types"] = procedure.ArgumentsRaw
 		procedureMap["return_type"] = procedure.ReturnTypeRaw
 		proceduresList = append(proceduresList, procedureMap)
 	}

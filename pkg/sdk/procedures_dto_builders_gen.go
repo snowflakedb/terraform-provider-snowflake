@@ -55,11 +55,6 @@ func (s *CreateJavaProcedureRequest) WithNullInputBehavior(nullInputBehavior Nul
 	return s
 }
 
-func (s *CreateJavaProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateJavaProcedureRequest {
-	s.ReturnResultsBehavior = &returnResultsBehavior
-	return s
-}
-
 func (s *CreateJavaProcedureRequest) WithImports(imports []StringListItemWrapper) *CreateJavaProcedureRequest {
 	s.Imports = imports
 	return s
@@ -205,11 +200,6 @@ func (s *CreateJavascriptProcedureRequest) WithNullInputBehavior(nullInputBehavi
 	return s
 }
 
-func (s *CreateJavascriptProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateJavascriptProcedureRequest {
-	s.ReturnResultsBehavior = &returnResultsBehavior
-	return s
-}
-
 func (s *CreateJavascriptProcedureRequest) WithComment(comment string) *CreateJavascriptProcedureRequest {
 	s.Comment = &comment
 	return s
@@ -279,11 +269,6 @@ func (s *CreatePythonProcedureRequest) WithCopyGrants(copyGrants bool) *CreatePy
 
 func (s *CreatePythonProcedureRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreatePythonProcedureRequest {
 	s.NullInputBehavior = &nullInputBehavior
-	return s
-}
-
-func (s *CreatePythonProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreatePythonProcedureRequest {
-	s.ReturnResultsBehavior = &returnResultsBehavior
 	return s
 }
 
@@ -373,11 +358,6 @@ func (s *CreateScalaProcedureRequest) WithNullInputBehavior(nullInputBehavior Nu
 	return s
 }
 
-func (s *CreateScalaProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateScalaProcedureRequest {
-	s.ReturnResultsBehavior = &returnResultsBehavior
-	return s
-}
-
 func (s *CreateScalaProcedureRequest) WithImports(imports []StringListItemWrapper) *CreateScalaProcedureRequest {
 	s.Imports = imports
 	return s
@@ -415,7 +395,7 @@ func (s *CreateScalaProcedureRequest) WithProcedureDefinition(procedureDefinitio
 
 func NewCreateSqlProcedureRequest(
 	name SchemaObjectIdentifier,
-	returns ProcedureSQLReturnsRequest,
+	returns ProcedureReturnsRequest,
 	procedureDefinition string,
 ) *CreateSqlProcedureRequest {
 	s := CreateSqlProcedureRequest{}
@@ -455,11 +435,6 @@ func (s *CreateSqlProcedureRequest) WithNullInputBehavior(nullInputBehavior Null
 	return s
 }
 
-func (s *CreateSqlProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateSqlProcedureRequest {
-	s.ReturnResultsBehavior = &returnResultsBehavior
-	return s
-}
-
 func (s *CreateSqlProcedureRequest) WithComment(comment string) *CreateSqlProcedureRequest {
 	s.Comment = &comment
 	return s
@@ -488,34 +463,6 @@ func (s *ProcedureSqlArgumentRequest) WithArgMode(argMode ProcedureArgumentMode)
 func (s *ProcedureSqlArgumentRequest) WithDefaultValue(defaultValue string) *ProcedureSqlArgumentRequest {
 	s.DefaultValue = &defaultValue
 	return s
-}
-
-func NewProcedureSQLReturnsRequest() *ProcedureSQLReturnsRequest {
-	s := ProcedureSQLReturnsRequest{}
-	return &s
-}
-
-func (s *ProcedureSQLReturnsRequest) WithResultDataType(resultDataType ProcedureSQLReturnsResultDataTypeRequest) *ProcedureSQLReturnsRequest {
-	s.ResultDataType = &resultDataType
-	return s
-}
-
-func (s *ProcedureSQLReturnsRequest) WithTable(table ProcedureReturnsTableRequest) *ProcedureSQLReturnsRequest {
-	s.Table = &table
-	return s
-}
-
-func (s *ProcedureSQLReturnsRequest) WithNotNull(notNull bool) *ProcedureSQLReturnsRequest {
-	s.NotNull = &notNull
-	return s
-}
-
-func NewProcedureSQLReturnsResultDataTypeRequest(
-	resultDataType datatypes.DataType,
-) *ProcedureSQLReturnsResultDataTypeRequest {
-	s := ProcedureSQLReturnsResultDataTypeRequest{}
-	s.ResultDataType = resultDataType
-	return &s
 }
 
 func NewAlterProcedureRequest(

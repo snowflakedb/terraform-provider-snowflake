@@ -2517,3 +2517,60 @@ func Test_ValidateObject_alterEnum(t *testing.T) {
 		})
 	})
 }
+
+func Test_ValidateObject_nestedColumnShownAsString(t *testing.T) {
+	secrets := Attribute{
+		Name:       "secrets",
+		Type:       AttrSet,
+		Elem:       ObjectElem([]Attribute{{Name: "name", Type: AttrString}}),
+		ShowString: true,
+	}
+	require.NotPanics(t, func() {
+		ValidateObject(Object{Name: "Widget", Attributes: []Attribute{secrets}, Show: OutputSpec{Columns: []*Attribute{&secrets}}})
+	})
+	notString := secrets
+	notString.ShowString = false
+	require.PanicsWithValue(t, `object "Widget": nested attribute "secrets" is not a SHOW column`, func() {
+		ValidateObject(Object{Name: "Widget", Attributes: []Attribute{notString}, Show: OutputSpec{Columns: []*Attribute{&notString}}})
+	})
+}
+
+func Test_ValidateObject_baseThatIsNotResourceReusesVariantAttribute(t *testing.T) {
+	secure := Attribute{Name: "is_secure", Type: AttrBool, CreateSql: BoolKeyword(Sql("SECURE")), StoredAsText: true, BoolTrueValue: "Y"}
+	base := Object{
+		Name:   "Thing",
+		IdType: "AccountObjectIdentifier",
+		Show:   OutputSpec{Columns: []*Attribute{&secure}},
+	}
+
+	t.Run("a base that is not a resource", func(t *testing.T) {
+		base.BaseVariant = &BaseVariant{NotResource: true}
+		require.NotPanics(t, func() { ValidateObject(base) })
+	})
+	t.Run("an object that is a resource", func(t *testing.T) {
+		base.BaseVariant = nil
+		require.PanicsWithValue(t, `object "Thing": SHOW entry "is_secure" is writable but not in Attributes`, func() { ValidateObject(base) })
+	})
+}
+
+func Test_ValidateObject_variantWithoutAlterCarriesSetClause(t *testing.T) {
+	comment := Attribute{Name: "comment", Type: AttrString, SetSql: StringParameter(Sql("COMMENT"))}
+	base := Object{
+		Name:        "Thing",
+		IdType:      "AccountObjectIdentifier",
+		BaseVariant: &BaseVariant{NotResource: true},
+		Alter:       AlterSpec{Clauses: []AlterClause{AlterSet(&comment)}},
+	}
+	variant := Object{
+		Name:       "ThingSecondary",
+		IdType:     "AccountObjectIdentifier",
+		Variant:    &ObjectVariant{Of: &base},
+		Attributes: []Attribute{comment},
+		Create:     CreateSpec{Clauses: []*Attribute{&comment}},
+	}
+	require.NotPanics(t, func() { ValidateObject(variant) })
+
+	plain := variant
+	plain.Variant = nil
+	require.PanicsWithValue(t, `object "ThingSecondary": attribute "comment" SET clause is not in the SET sequence`, func() { ValidateObject(plain) })
+}

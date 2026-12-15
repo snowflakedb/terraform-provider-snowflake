@@ -49,7 +49,6 @@ var ProcedureScala = ssot.Object{
 			&procedureScalaAttrs.Returns,
 			&procedureScalaAttrs.Language,
 			&functionAndProcedureAttrs.NullInputBehavior,
-			&functionAndProcedureAttrs.ReturnResultsBehavior,
 			&procedureScalaAttrs.RuntimeVersion,
 			&procedureScalaAttrs.Packages,
 			&functionAndProcedureAttrs.Imports,

@@ -40,7 +40,6 @@ var ProcedureJavascript = ssot.Object{
 			&procedureJavascriptAttrs.Returns,
 			&procedureJavascriptAttrs.Language,
 			&functionAndProcedureAttrs.NullInputBehavior,
-			&functionAndProcedureAttrs.ReturnResultsBehavior,
 			&functionAndProcedureAttrs.Comment,
 			&procedureAttrs.ExecuteAs,
 			&procedureJavascriptAttrs.ProcedureDefinition,

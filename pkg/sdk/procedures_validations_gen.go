@@ -160,6 +160,11 @@ func (opts *CreateSqlProcedureOptions) validate() error {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
 			errs = append(errs, errExactlyOneOf("CreateSqlProcedureOptions.Returns", "ResultDataType", "Table"))
 		}
+		if valueSet(opts.Returns.ResultDataType) {
+			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
+				errs = append(errs, errOneOf("CreateSqlProcedureOptions.Returns.ResultDataType", "Null", "NotNull"))
+			}
+		}
 	}
 	return JoinErrors(errs...)
 }

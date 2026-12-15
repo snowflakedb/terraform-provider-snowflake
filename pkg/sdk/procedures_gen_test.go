@@ -8,7 +8,6 @@ import (
 
 func init() {
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[NullInputBehavior]{"NullInputBehavior", AllNullInputBehaviors, ToNullInputBehavior})
-	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[ReturnResultsBehavior]{"ReturnResultsBehavior", AllReturnResultsBehaviors, ToReturnResultsBehavior})
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[ExecuteAs]{"ExecuteAs", AllExecuteAsValues, ToExecuteAs})
 	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[ProcedureArgumentMode]{"ProcedureArgumentMode", AllProcedureArgumentModes, ToProcedureArgumentMode})
 }
@@ -56,6 +55,7 @@ const (
 	case_Procedures_validation_CreateSql_opts_ConflictingFields                                      testCaseName = "validation_CreateSql_opts_ConflictingFields"
 	case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet                     testCaseName = "validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet"
 	case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet              testCaseName = "validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_validation_CreateSql_opts_Returns_ResultDataType_ConflictingFields               testCaseName = "validation_CreateSql_opts_Returns_ResultDataType_ConflictingFields"
 	case_Procedures_sql_CreateSql_basic                                                              testCaseName = "sql_CreateSql_basic"
 	case_Procedures_sql_CreateSql_all                                                                testCaseName = "sql_CreateSql_all"
 	case_Procedures_validation_Alter_name_ValidIdentifier                                            testCaseName = "validation_Alter_name_ValidIdentifier"
@@ -445,8 +445,17 @@ var proceduresTests = ProceduresTestsContext{
 				Name:        case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
 				ExpectedErr: errExactlyOneOf("CreateSqlProcedureOptions.Returns", "ResultDataType", "Table"),
 				DefaultModify: func(opts *CreateSqlProcedureOptions) {
-					opts.Returns.ResultDataType = &ProcedureSQLReturnsResultDataType{}
+					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
 					opts.Returns.Table = &ProcedureReturnsTable{}
+				},
+			},
+			validationCase[*CreateSqlProcedureOptions]{
+				Name:        case_Procedures_validation_CreateSql_opts_Returns_ResultDataType_ConflictingFields,
+				ExpectedErr: errOneOf("CreateSqlProcedureOptions.Returns.ResultDataType", "Null", "NotNull"),
+				DefaultModify: func(opts *CreateSqlProcedureOptions) {
+					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
+					opts.Returns.ResultDataType.Null = new(true)
+					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
 		).

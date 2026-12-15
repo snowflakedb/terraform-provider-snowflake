@@ -5,6 +5,7 @@ package sdk
 import (
 	"context"
 	"database/sql"
+	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 )
@@ -56,7 +57,6 @@ type CreateJavaProcedureOptions struct {
 	Returns                    ProcedureReturns          `ddl:"keyword" sql:"RETURNS"`
 	language                   bool                      `ddl:"static" sql:"LANGUAGE JAVA"`
 	NullInputBehavior          *NullInputBehavior        `ddl:"keyword"`
-	ReturnResultsBehavior      *ReturnResultsBehavior    `ddl:"keyword"`
 	RuntimeVersion             string                    `ddl:"parameter,single_quotes" sql:"RUNTIME_VERSION"`
 	Packages                   []StringListItemWrapper   `ddl:"parameter,parentheses" sql:"PACKAGES"`
 	Imports                    []StringListItemWrapper   `ddl:"parameter,parentheses" sql:"IMPORTS"`
@@ -97,21 +97,20 @@ type ProcedureColumn struct {
 
 // CreateJavascriptProcedureOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-procedure.
 type CreateJavascriptProcedureOptions struct {
-	create                bool                       `ddl:"static" sql:"CREATE"`
-	OrReplace             *bool                      `ddl:"keyword" sql:"OR REPLACE"`
-	Secure                *bool                      `ddl:"keyword" sql:"SECURE"`
-	procedure             bool                       `ddl:"static" sql:"PROCEDURE"`
-	IfNotExists           *bool                      `ddl:"keyword" sql:"IF NOT EXISTS"`
-	name                  SchemaObjectIdentifier     `ddl:"identifier"`
-	Arguments             []ProcedureArgument        `ddl:"list,must_parentheses"`
-	CopyGrants            *bool                      `ddl:"keyword" sql:"COPY GRANTS"`
-	Returns               ProcedureJavascriptReturns `ddl:"keyword" sql:"RETURNS"`
-	language              bool                       `ddl:"static" sql:"LANGUAGE JAVASCRIPT"`
-	NullInputBehavior     *NullInputBehavior         `ddl:"keyword"`
-	ReturnResultsBehavior *ReturnResultsBehavior     `ddl:"keyword"`
-	Comment               *string                    `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	ExecuteAs             *ExecuteAs                 `ddl:"parameter,no_quotes,no_equals" sql:"EXECUTE AS"`
-	ProcedureDefinition   string                     `ddl:"parameter,no_equals" sql:"AS"`
+	create              bool                       `ddl:"static" sql:"CREATE"`
+	OrReplace           *bool                      `ddl:"keyword" sql:"OR REPLACE"`
+	Secure              *bool                      `ddl:"keyword" sql:"SECURE"`
+	procedure           bool                       `ddl:"static" sql:"PROCEDURE"`
+	IfNotExists         *bool                      `ddl:"keyword" sql:"IF NOT EXISTS"`
+	name                SchemaObjectIdentifier     `ddl:"identifier"`
+	Arguments           []ProcedureArgument        `ddl:"list,must_parentheses"`
+	CopyGrants          *bool                      `ddl:"keyword" sql:"COPY GRANTS"`
+	Returns             ProcedureJavascriptReturns `ddl:"keyword" sql:"RETURNS"`
+	language            bool                       `ddl:"static" sql:"LANGUAGE JAVASCRIPT"`
+	NullInputBehavior   *NullInputBehavior         `ddl:"keyword"`
+	Comment             *string                    `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	ExecuteAs           *ExecuteAs                 `ddl:"parameter,no_quotes,no_equals" sql:"EXECUTE AS"`
+	ProcedureDefinition string                     `ddl:"parameter,no_equals" sql:"AS"`
 }
 
 type ProcedureJavascriptReturns struct {
@@ -133,7 +132,6 @@ type CreatePythonProcedureOptions struct {
 	Returns                    ProcedureReturns          `ddl:"keyword" sql:"RETURNS"`
 	language                   bool                      `ddl:"static" sql:"LANGUAGE PYTHON"`
 	NullInputBehavior          *NullInputBehavior        `ddl:"keyword"`
-	ReturnResultsBehavior      *ReturnResultsBehavior    `ddl:"keyword"`
 	RuntimeVersion             string                    `ddl:"parameter,single_quotes" sql:"RUNTIME_VERSION"`
 	ArtifactRepository         *SchemaObjectIdentifier   `ddl:"identifier" sql:"ARTIFACT_REPOSITORY ="`
 	Packages                   []StringListItemWrapper   `ddl:"parameter,parentheses" sql:"PACKAGES"`
@@ -159,7 +157,6 @@ type CreateScalaProcedureOptions struct {
 	Returns                    ProcedureReturns          `ddl:"keyword" sql:"RETURNS"`
 	language                   bool                      `ddl:"static" sql:"LANGUAGE SCALA"`
 	NullInputBehavior          *NullInputBehavior        `ddl:"keyword"`
-	ReturnResultsBehavior      *ReturnResultsBehavior    `ddl:"keyword"`
 	RuntimeVersion             string                    `ddl:"parameter,single_quotes" sql:"RUNTIME_VERSION"`
 	Packages                   []StringListItemWrapper   `ddl:"parameter,parentheses" sql:"PACKAGES"`
 	Imports                    []StringListItemWrapper   `ddl:"parameter,parentheses" sql:"IMPORTS"`
@@ -174,21 +171,20 @@ type CreateScalaProcedureOptions struct {
 
 // CreateSqlProcedureOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-procedure.
 type CreateSqlProcedureOptions struct {
-	create                bool                   `ddl:"static" sql:"CREATE"`
-	OrReplace             *bool                  `ddl:"keyword" sql:"OR REPLACE"`
-	Secure                *bool                  `ddl:"keyword" sql:"SECURE"`
-	procedure             bool                   `ddl:"static" sql:"PROCEDURE"`
-	IfNotExists           *bool                  `ddl:"keyword" sql:"IF NOT EXISTS"`
-	name                  SchemaObjectIdentifier `ddl:"identifier"`
-	Arguments             []ProcedureSqlArgument `ddl:"list,must_parentheses"`
-	CopyGrants            *bool                  `ddl:"keyword" sql:"COPY GRANTS"`
-	Returns               ProcedureSQLReturns    `ddl:"keyword" sql:"RETURNS"`
-	language              bool                   `ddl:"static" sql:"LANGUAGE SQL"`
-	NullInputBehavior     *NullInputBehavior     `ddl:"keyword"`
-	ReturnResultsBehavior *ReturnResultsBehavior `ddl:"keyword"`
-	Comment               *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	ExecuteAs             *ExecuteAs             `ddl:"parameter,no_quotes,no_equals" sql:"EXECUTE AS"`
-	ProcedureDefinition   string                 `ddl:"parameter,no_equals" sql:"AS"`
+	create              bool                   `ddl:"static" sql:"CREATE"`
+	OrReplace           *bool                  `ddl:"keyword" sql:"OR REPLACE"`
+	Secure              *bool                  `ddl:"keyword" sql:"SECURE"`
+	procedure           bool                   `ddl:"static" sql:"PROCEDURE"`
+	IfNotExists         *bool                  `ddl:"keyword" sql:"IF NOT EXISTS"`
+	name                SchemaObjectIdentifier `ddl:"identifier"`
+	Arguments           []ProcedureSqlArgument `ddl:"list,must_parentheses"`
+	CopyGrants          *bool                  `ddl:"keyword" sql:"COPY GRANTS"`
+	Returns             ProcedureReturns       `ddl:"keyword" sql:"RETURNS"`
+	language            bool                   `ddl:"static" sql:"LANGUAGE SQL"`
+	NullInputBehavior   *NullInputBehavior     `ddl:"keyword"`
+	Comment             *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	ExecuteAs           *ExecuteAs             `ddl:"parameter,no_quotes,no_equals" sql:"EXECUTE AS"`
+	ProcedureDefinition string                 `ddl:"parameter,no_equals" sql:"AS"`
 }
 
 type ProcedureSqlArgument struct {
@@ -196,16 +192,6 @@ type ProcedureSqlArgument struct {
 	ArgMode      *ProcedureArgumentMode `ddl:"keyword"`
 	ArgDataType  datatypes.DataType     `ddl:"parameter,no_quotes,no_equals"`
 	DefaultValue *string                `ddl:"parameter,no_equals" sql:"DEFAULT"`
-}
-
-type ProcedureSQLReturns struct {
-	ResultDataType *ProcedureSQLReturnsResultDataType `ddl:"keyword"`
-	Table          *ProcedureReturnsTable             `ddl:"keyword" sql:"TABLE"`
-	NotNull        *bool                              `ddl:"keyword" sql:"NOT NULL"`
-}
-
-type ProcedureSQLReturnsResultDataType struct {
-	ResultDataType datatypes.DataType `ddl:"parameter,no_quotes,no_equals"`
 }
 
 // AlterProcedureOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-procedure.
@@ -260,8 +246,8 @@ type ShowProcedureOptions struct {
 	In         *ExtendedIn `ddl:"keyword" sql:"IN"`
 }
 
-type procedureRow struct {
-	CreatedOn                  string         `db:"created_on"`
+type proceduresRow struct {
+	CreatedOn                  time.Time      `db:"created_on"`
 	Name                       string         `db:"name"`
 	SchemaName                 string         `db:"schema_name"`
 	IsBuiltin                  string         `db:"is_builtin"`
@@ -280,7 +266,7 @@ type procedureRow struct {
 }
 
 type Procedure struct {
-	CreatedOn                  string
+	CreatedOn                  time.Time
 	Name                       string
 	SchemaName                 string
 	IsBuiltin                  bool
@@ -288,11 +274,7 @@ type Procedure struct {
 	IsAnsi                     bool
 	MinNumArguments            int
 	MaxNumArguments            int
-	ArgumentsRaw               string
 	Arguments                  []datatypes.DataType
-	ArgumentsRawList           []string
-	ReturnType                 datatypes.DataType
-	ReturnTypeRaw              string
 	Description                string
 	CatalogName                string
 	IsTableFunction            bool
@@ -300,6 +282,9 @@ type Procedure struct {
 	IsSecure                   bool
 	Secrets                    *string
 	ExternalAccessIntegrations *string
+	ArgumentsRaw               []string
+	ReturnType                 datatypes.DataType
+	ReturnTypeRaw              string
 }
 
 func (v *Procedure) ObjectType() ObjectType {

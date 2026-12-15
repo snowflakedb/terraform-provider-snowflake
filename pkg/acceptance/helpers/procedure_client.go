@@ -43,8 +43,8 @@ func (c *ProcedureClient) CreateSqlWithIdentifierAndArgument(t *testing.T, id sd
 
 	idWithArgs := sdk.NewSchemaObjectIdentifierWithArgumentsInSchema(id.SchemaId(), id.Name(), dataType)
 	argName := "x"
-	dt := sdk.NewProcedureSQLReturnsResultDataTypeRequest(dataType)
-	returns := sdk.NewProcedureSQLReturnsRequest().WithResultDataType(*dt)
+	dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
+	returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 	argument := sdk.NewProcedureSqlArgumentRequest(argName, dataType)
 
 	request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id, *returns, definition).
@@ -162,7 +162,7 @@ func (c *ProcedureClient) CreateWithIdentifier(t *testing.T, id sdk.SchemaObject
 		ctx,
 		sdk.NewCreateSqlProcedureRequestDefinitionWrapped(
 			id.SchemaObjectId(),
-			*sdk.NewProcedureSQLReturnsRequest().WithResultDataType(*sdk.NewProcedureSQLReturnsResultDataTypeRequest(testdatatypes.DataTypeInteger)),
+			*sdk.NewProcedureReturnsRequest().WithResultDataType(*sdk.NewProcedureReturnsResultDataTypeRequest(testdatatypes.DataTypeInteger)),
 			`BEGIN RETURN 1; END`,
 		).WithArguments(argumentRequests),
 	)

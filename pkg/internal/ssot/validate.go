@@ -68,8 +68,11 @@ func ValidateObject(obj Object) {
 			panic(fmt.Sprintf("object %q: every ShowVariants entry must be a variant of it", obj.Name))
 		}
 	}
-	validateSqlSequence(obj, "SET", obj.SetAttributes(), attrs, func(attr Attribute) SqlClause { return attr.SetSql })
-	validateSqlSequence(obj, "UNSET", obj.UnsetAttributes(), attrs, func(attr Attribute) SqlClause { return attr.UnsetSql })
+	// A variant without its own ALTER is updated through the ALTER of its base, which sends the SET and UNSET clauses.
+	if obj.VariantBase() == nil || obj.HasAlterSpec() {
+		validateSqlSequence(obj, "SET", obj.SetAttributes(), attrs, func(attr Attribute) SqlClause { return attr.SetSql })
+		validateSqlSequence(obj, "UNSET", obj.UnsetAttributes(), attrs, func(attr Attribute) SqlClause { return attr.UnsetSql })
+	}
 	validateAlterSpec(obj)
 	validateAlterGroups(obj)
 	validateCustomOperations(obj, attrs)
@@ -1344,8 +1347,9 @@ func validateColumnList(obj Object, kind string, list []*Attribute, attrs map[st
 		if _, ok := sqlOnly[a.Name]; ok {
 			panic(fmt.Sprintf("object %q: %s entry %q is SQL-only", obj.Name, kind, a.Name))
 		}
-		// A variant SHOW struct reuses the parent's show attributes, not this object's resource fields.
-		if obj.VariantBase() == nil {
+		// A variant SHOW struct reuses the parent's show attributes, not this object's resource fields. A base that is not a
+		// resource has no resource fields to match.
+		if obj.VariantBase() == nil && !obj.IsVariantBaseOnly() {
 			if a.Readonly {
 				if _, w := attrs[a.Name]; w {
 					panic(fmt.Sprintf("object %q: %s Readonly %q duplicates a CREATE/ALTER attribute", obj.Name, kind, a.Name))
@@ -1364,7 +1368,8 @@ func validateColumnList(obj Object, kind string, list []*Attribute, attrs map[st
 		// A column that is an object is a nested struct of the details, from the Children of the attribute.
 		// TODO (next PRs): Support the other nested attributes.
 		_, nestedAttr := nested[a.Name]
-		if !a.SdkString && (nestedAttr || len(a.NestedFields()) > 0) && !(kind == "DESCRIBE" && a.Type == AttrObject && ObjectGenerators(obj.Generators...).Sdk.DescribeDetails) {
+		asString := (kind == "SHOW" && a.ShowString) || (kind == "DESCRIBE" && a.DescribeString)
+		if !a.SdkString && !asString && (nestedAttr || len(a.NestedFields()) > 0) && !(kind == "DESCRIBE" && a.Type == AttrObject && ObjectGenerators(obj.Generators...).Sdk.DescribeDetails) {
 			panic(fmt.Sprintf("object %q: nested attribute %q is not a %s column", obj.Name, a.Name, kind))
 		}
 		seenKey[key] = struct{}{}

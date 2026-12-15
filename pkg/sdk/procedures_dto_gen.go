@@ -31,7 +31,6 @@ type CreateJavaProcedureRequest struct {
 	CopyGrants                 *bool
 	Returns                    ProcedureReturnsRequest // required
 	NullInputBehavior          *NullInputBehavior
-	ReturnResultsBehavior      *ReturnResultsBehavior
 	RuntimeVersion             string                  // required
 	Packages                   []StringListItemWrapper // required
 	Imports                    []StringListItemWrapper
@@ -71,18 +70,17 @@ type ProcedureColumnRequest struct {
 }
 
 type CreateJavascriptProcedureRequest struct {
-	OrReplace             *bool
-	Secure                *bool
-	IfNotExists           *bool
-	name                  SchemaObjectIdentifier // required
-	Arguments             []ProcedureArgumentRequest
-	CopyGrants            *bool
-	Returns               ProcedureJavascriptReturnsRequest // required
-	NullInputBehavior     *NullInputBehavior
-	ReturnResultsBehavior *ReturnResultsBehavior
-	Comment               *string
-	ExecuteAs             *ExecuteAs
-	ProcedureDefinition   string // required
+	OrReplace           *bool
+	Secure              *bool
+	IfNotExists         *bool
+	name                SchemaObjectIdentifier // required
+	Arguments           []ProcedureArgumentRequest
+	CopyGrants          *bool
+	Returns             ProcedureJavascriptReturnsRequest // required
+	NullInputBehavior   *NullInputBehavior
+	Comment             *string
+	ExecuteAs           *ExecuteAs
+	ProcedureDefinition string // required
 }
 
 type ProcedureJavascriptReturnsRequest struct {
@@ -100,7 +98,6 @@ type CreatePythonProcedureRequest struct {
 	CopyGrants                 *bool
 	Returns                    ProcedureReturnsRequest // required
 	NullInputBehavior          *NullInputBehavior
-	ReturnResultsBehavior      *ReturnResultsBehavior
 	RuntimeVersion             string // required
 	ArtifactRepository         *SchemaObjectIdentifier
 	Packages                   []StringListItemWrapper
@@ -122,7 +119,6 @@ type CreateScalaProcedureRequest struct {
 	CopyGrants                 *bool
 	Returns                    ProcedureReturnsRequest // required
 	NullInputBehavior          *NullInputBehavior
-	ReturnResultsBehavior      *ReturnResultsBehavior
 	RuntimeVersion             string                  // required
 	Packages                   []StringListItemWrapper // required
 	Imports                    []StringListItemWrapper
@@ -136,18 +132,17 @@ type CreateScalaProcedureRequest struct {
 }
 
 type CreateSqlProcedureRequest struct {
-	OrReplace             *bool
-	Secure                *bool
-	IfNotExists           *bool
-	name                  SchemaObjectIdentifier // required
-	Arguments             []ProcedureSqlArgumentRequest
-	CopyGrants            *bool
-	Returns               ProcedureSQLReturnsRequest // required
-	NullInputBehavior     *NullInputBehavior
-	ReturnResultsBehavior *ReturnResultsBehavior
-	Comment               *string
-	ExecuteAs             *ExecuteAs
-	ProcedureDefinition   string // required
+	OrReplace           *bool
+	Secure              *bool
+	IfNotExists         *bool
+	name                SchemaObjectIdentifier // required
+	Arguments           []ProcedureSqlArgumentRequest
+	CopyGrants          *bool
+	Returns             ProcedureReturnsRequest // required
+	NullInputBehavior   *NullInputBehavior
+	Comment             *string
+	ExecuteAs           *ExecuteAs
+	ProcedureDefinition string // required
 }
 
 type ProcedureSqlArgumentRequest struct {
@@ -155,16 +150,6 @@ type ProcedureSqlArgumentRequest struct {
 	ArgMode      *ProcedureArgumentMode
 	ArgDataType  datatypes.DataType // required
 	DefaultValue *string
-}
-
-type ProcedureSQLReturnsRequest struct {
-	ResultDataType *ProcedureSQLReturnsResultDataTypeRequest
-	Table          *ProcedureReturnsTableRequest
-	NotNull        *bool
-}
-
-type ProcedureSQLReturnsResultDataTypeRequest struct {
-	ResultDataType datatypes.DataType // required
 }
 
 type AlterProcedureRequest struct {

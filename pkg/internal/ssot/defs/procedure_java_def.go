@@ -55,7 +55,6 @@ var ProcedureJava = ssot.Object{
 			&procedureJavaAttrs.Returns,
 			&procedureJavaAttrs.Language,
 			&functionAndProcedureAttrs.NullInputBehavior,
-			&functionAndProcedureAttrs.ReturnResultsBehavior,
 			&procedureJavaAttrs.RuntimeVersion,
 			&procedureJavaAttrs.Packages,
 			&functionAndProcedureAttrs.Imports,

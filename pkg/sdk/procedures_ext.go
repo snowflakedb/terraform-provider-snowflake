@@ -20,6 +20,27 @@ func (v *Procedure) ID() SchemaObjectIdentifierWithArguments {
 	return NewSchemaObjectIdentifierWithArguments(v.CatalogName, v.SchemaName, v.Name, v.Arguments...)
 }
 
+// ArgumentsStrings returns the SQL of each parsed argument type, falling back to the raw SHOW value when parsing failed.
+func (v *Procedure) ArgumentsStrings() []string {
+	result := make([]string, len(v.ArgumentsRaw))
+	for i, raw := range v.ArgumentsRaw {
+		if i < len(v.Arguments) && v.Arguments[i] != nil {
+			result[i] = v.Arguments[i].ToSql()
+		} else {
+			result[i] = raw
+		}
+	}
+	return result
+}
+
+// ReturnTypeString returns the SQL of the parsed return type, falling back to the raw SHOW value when parsing failed.
+func (v *Procedure) ReturnTypeString() string {
+	if v.ReturnType != nil {
+		return v.ReturnType.ToSql()
+	}
+	return v.ReturnTypeRaw
+}
+
 // ProcedureDetails contains aggregated describe results for the given procedure.
 type ProcedureDetails struct {
 	Id                         SchemaObjectIdentifierWithArguments
@@ -254,7 +275,7 @@ func (s *CreateScalaProcedureRequest) WithProcedureDefinitionWrapped(procedureDe
 
 func NewCreateSqlProcedureRequestDefinitionWrapped(
 	name SchemaObjectIdentifier,
-	returns ProcedureSQLReturnsRequest,
+	returns ProcedureReturnsRequest,
 	procedureDefinition string,
 ) *CreateSqlProcedureRequest {
 	s := CreateSqlProcedureRequest{}
@@ -292,7 +313,7 @@ func (opts *CreateScalaProcedureOptions) additionalValidations() error {
 	return JoinErrors(errs...)
 }
 
-func (r procedureRow) additionalConvert(result *Procedure) error {
+func (r proceduresRow) additionalConvert(result *Procedure) error {
 	result.SchemaName = strings.Trim(r.SchemaName, `"`)
 	result.CatalogName = strings.Trim(r.CatalogName, `"`)
 	showArguments, err := parseFunctionOrProcedureShowArguments(r.Name, r.Arguments)
@@ -300,7 +321,7 @@ func (r procedureRow) additionalConvert(result *Procedure) error {
 		return fmt.Errorf("failed to parse procedure arguments: %w", err)
 	}
 	result.Arguments = showArguments.Arguments
-	result.ArgumentsRawList = showArguments.ArgumentsRaw
+	result.ArgumentsRaw = showArguments.ArgumentsRaw
 	result.ReturnType = showArguments.ReturnType
 	result.ReturnTypeRaw = showArguments.ReturnTypeRaw
 	return nil

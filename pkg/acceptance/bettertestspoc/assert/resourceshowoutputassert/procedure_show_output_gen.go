@@ -4,6 +4,7 @@ package resourceshowoutputassert
 
 import (
 	"testing"
+	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 )
@@ -34,8 +35,8 @@ func ImportedProcedureShowOutput(t *testing.T, id string) *ProcedureShowOutputAs
 // Attribute value checks //
 ////////////////////////////
 
-func (p *ProcedureShowOutputAssert) HasCreatedOn(expected string) *ProcedureShowOutputAssert {
-	p.StringValueSet("created_on", expected)
+func (p *ProcedureShowOutputAssert) HasCreatedOn(expected time.Time) *ProcedureShowOutputAssert {
+	p.StringValueSet("created_on", expected.String())
 	return p
 }
 
@@ -74,16 +75,6 @@ func (p *ProcedureShowOutputAssert) HasMaxNumArguments(expected int) *ProcedureS
 	return p
 }
 
-func (p *ProcedureShowOutputAssert) HasArgumentsRaw(expected string) *ProcedureShowOutputAssert {
-	p.StringValueSet("arguments_raw", expected)
-	return p
-}
-
-func (p *ProcedureShowOutputAssert) HasReturnTypeRaw(expected string) *ProcedureShowOutputAssert {
-	p.StringValueSet("return_type_raw", expected)
-	return p
-}
-
 func (p *ProcedureShowOutputAssert) HasDescription(expected string) *ProcedureShowOutputAssert {
 	p.StringValueSet("description", expected)
 	return p
@@ -116,6 +107,11 @@ func (p *ProcedureShowOutputAssert) HasSecrets(expected string) *ProcedureShowOu
 
 func (p *ProcedureShowOutputAssert) HasExternalAccessIntegrations(expected string) *ProcedureShowOutputAssert {
 	p.StringValueSet("external_access_integrations", expected)
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasReturnTypeRaw(expected string) *ProcedureShowOutputAssert {
+	p.StringValueSet("return_type_raw", expected)
 	return p
 }
 
@@ -172,28 +168,8 @@ func (p *ProcedureShowOutputAssert) HasNoMaxNumArguments() *ProcedureShowOutputA
 	return p
 }
 
-func (p *ProcedureShowOutputAssert) HasNoArgumentsRaw() *ProcedureShowOutputAssert {
-	p.ValueNotSet("arguments_raw")
-	return p
-}
-
 func (p *ProcedureShowOutputAssert) HasNoArguments() *ProcedureShowOutputAssert {
 	p.ValueSet("arguments.#", "0")
-	return p
-}
-
-func (p *ProcedureShowOutputAssert) HasNoArgumentsRawList() *ProcedureShowOutputAssert {
-	p.ValueSet("arguments_raw_list.#", "0")
-	return p
-}
-
-func (p *ProcedureShowOutputAssert) HasNoReturnType() *ProcedureShowOutputAssert {
-	p.ValueNotSet("return_type")
-	return p
-}
-
-func (p *ProcedureShowOutputAssert) HasNoReturnTypeRaw() *ProcedureShowOutputAssert {
-	p.ValueNotSet("return_type_raw")
 	return p
 }
 
@@ -229,5 +205,20 @@ func (p *ProcedureShowOutputAssert) HasNoSecrets() *ProcedureShowOutputAssert {
 
 func (p *ProcedureShowOutputAssert) HasNoExternalAccessIntegrations() *ProcedureShowOutputAssert {
 	p.ValueNotSet("external_access_integrations")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasNoArgumentsRaw() *ProcedureShowOutputAssert {
+	p.ValueSet("arguments_raw.#", "0")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasNoReturnType() *ProcedureShowOutputAssert {
+	p.ValueNotSet("return_type")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasNoReturnTypeRaw() *ProcedureShowOutputAssert {
+	p.ValueNotSet("return_type_raw")
 	return p
 }

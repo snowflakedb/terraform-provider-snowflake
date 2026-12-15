@@ -91,10 +91,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, procedure.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultProcedureComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -162,7 +161,6 @@ func TestInt_Procedures(t *testing.T) {
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
-			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
 			WithComment("comment").
 			WithImports([]sdk.StringListItemWrapper{{Value: tmpJavaProcedure.JarLocation()}}).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
@@ -189,10 +187,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, proc.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -211,7 +208,7 @@ func TestInt_Procedures(t *testing.T) {
 				HasLanguage("JAVA").
 				HasBody(definition).
 				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorImmutable)).
+				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
 				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
 				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
 				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
@@ -275,10 +272,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultProcedureComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -343,7 +339,6 @@ func TestInt_Procedures(t *testing.T) {
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
-			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
 			WithComment("comment").
 			WithImports([]sdk.StringListItemWrapper{{Value: tmpJavaProcedure.JarLocation()}}).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
@@ -367,10 +362,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -389,7 +383,7 @@ func TestInt_Procedures(t *testing.T) {
 				HasLanguage("JAVA").
 				HasNoBody().
 				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorImmutable)).
+				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
 				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
 				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
 				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
@@ -486,7 +480,7 @@ func TestInt_Procedures(t *testing.T) {
 
 		assertThatObject(
 			t, objectassert.ProcedureFromObject(t, function).
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(DEFAULT %[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())),
+				HasReturnTypeRaw(dataType.ToLegacyDataTypeSql()),
 		)
 
 		assertThatObject(
@@ -524,10 +518,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeFloat).
-				HasArgumentsRawList("FLOAT").
+				HasArgumentsRaw("FLOAT").
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultProcedureComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -580,7 +573,6 @@ func TestInt_Procedures(t *testing.T) {
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
-			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
 			WithExecuteAs(sdk.ExecuteAsCaller).
 			WithComment("comment")
 
@@ -602,10 +594,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeFloat).
-				HasArgumentsRawList("FLOAT").
+				HasArgumentsRaw("FLOAT").
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -624,7 +615,7 @@ func TestInt_Procedures(t *testing.T) {
 				HasLanguage("JAVASCRIPT").
 				HasBody(definition).
 				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorImmutable)).
+				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
 				HasNoExternalAccessIntegrations().
 				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets().
@@ -682,10 +673,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeNumber).
-				HasArgumentsRawList("NUMBER").
+				HasArgumentsRaw("NUMBER").
 				HasReturnType(testdatatypes.DataTypeNumber).
 				HasReturnTypeRaw("NUMBER").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultProcedureComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -750,7 +740,6 @@ func TestInt_Procedures(t *testing.T) {
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
-			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
 			WithComment("comment").
 			WithImports([]sdk.StringListItemWrapper{{Value: tmpPythonFunction.PythonModuleLocation()}}).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
@@ -776,10 +765,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeNumber).
-				HasArgumentsRawList("NUMBER").
+				HasArgumentsRaw("NUMBER").
 				HasReturnType(testdatatypes.DataTypeNumber).
 				HasReturnTypeRaw("NUMBER").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -798,7 +786,7 @@ func TestInt_Procedures(t *testing.T) {
 				HasLanguage("PYTHON").
 				HasBody(definition).
 				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorImmutable)).
+				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
 				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
 				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
 				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
@@ -859,10 +847,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultProcedureComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -927,7 +914,6 @@ func TestInt_Procedures(t *testing.T) {
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
-			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
 			WithComment("comment").
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
@@ -952,10 +938,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -974,7 +959,7 @@ func TestInt_Procedures(t *testing.T) {
 				HasLanguage("PYTHON").
 				HasNoBody().
 				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorImmutable)).
+				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
 				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
 				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
 				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
@@ -1038,10 +1023,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultProcedureComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -1110,7 +1094,6 @@ func TestInt_Procedures(t *testing.T) {
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
-			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
 			WithComment("comment").
 			WithImports([]sdk.StringListItemWrapper{{Value: tmpJavaProcedure.JarLocation()}}).
 			WithTargetPath(targetPath).
@@ -1138,10 +1121,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -1160,7 +1142,7 @@ func TestInt_Procedures(t *testing.T) {
 				HasLanguage("SCALA").
 				HasBody(definition).
 				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorImmutable)).
+				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
 				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
 				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
 				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
@@ -1221,10 +1203,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultProcedureComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -1290,7 +1271,6 @@ func TestInt_Procedures(t *testing.T) {
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
-			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
 			WithComment("comment").
 			WithExecuteAs(sdk.ExecuteAsCaller).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
@@ -1315,10 +1295,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -1337,7 +1316,7 @@ func TestInt_Procedures(t *testing.T) {
 				HasLanguage("SCALA").
 				HasNoBody().
 				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorImmutable)).
+				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
 				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
 				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
 				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
@@ -1370,8 +1349,8 @@ func TestInt_Procedures(t *testing.T) {
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
 
 		definition := testClientHelper().Procedure.SampleSqlDefinition(t)
-		dt := sdk.NewProcedureSQLReturnsResultDataTypeRequest(dataType)
-		returns := sdk.NewProcedureSQLReturnsRequest().WithResultDataType(*dt)
+		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
+		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureSqlArgumentRequest(argName, dataType)
 		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument})
@@ -1394,10 +1373,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeFloat).
-				HasArgumentsRawList("FLOAT").
+				HasArgumentsRaw("FLOAT").
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultProcedureComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -1445,8 +1423,8 @@ func TestInt_Procedures(t *testing.T) {
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
 
 		definition := testClientHelper().Procedure.SampleSqlDefinition(t)
-		dt := sdk.NewProcedureSQLReturnsResultDataTypeRequest(dataType)
-		returns := sdk.NewProcedureSQLReturnsRequest().WithResultDataType(*dt)
+		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
+		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureSqlArgumentRequest(argName, dataType).WithDefaultValue("3.123")
 		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument})
@@ -1460,7 +1438,7 @@ func TestInt_Procedures(t *testing.T) {
 
 		assertThatObject(
 			t, objectassert.ProcedureFromObject(t, function).
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(DEFAULT %[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())),
+				HasReturnTypeRaw(dataType.ToLegacyDataTypeSql()),
 		)
 
 		assertThatObject(
@@ -1475,15 +1453,14 @@ func TestInt_Procedures(t *testing.T) {
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
 
 		definition := testClientHelper().Procedure.SampleSqlDefinition(t)
-		dt := sdk.NewProcedureSQLReturnsResultDataTypeRequest(dataType)
-		returns := sdk.NewProcedureSQLReturnsRequest().WithResultDataType(*dt)
+		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
+		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureSqlArgumentRequest(argName, dataType)
 		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithOrReplace(true).
 			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
-			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
 			WithExecuteAs(sdk.ExecuteAsCaller).
 			WithComment("comment")
 
@@ -1505,10 +1482,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeFloat).
-				HasArgumentsRawList("FLOAT").
+				HasArgumentsRaw("FLOAT").
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -1556,8 +1532,8 @@ func TestInt_Procedures(t *testing.T) {
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments()
 
 		definition := testClientHelper().Procedure.SampleSqlDefinition(t)
-		dt := sdk.NewProcedureSQLReturnsResultDataTypeRequest(dataType)
-		returns := sdk.NewProcedureSQLReturnsRequest().WithResultDataType(*dt)
+		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
+		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition)
 
 		err := client.Procedures.CreateSql(ctx, request)
@@ -1578,10 +1554,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasMinNumArguments(0).
 				HasMaxNumArguments(0).
 				HasArguments().
-				HasArgumentsRawList().
+				HasArgumentsRaw().
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s() RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultProcedureComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
@@ -1871,8 +1846,8 @@ def filter_by_role(session, table_name, role):
 			RETURN message;
 		END;`
 
-		dt := sdk.NewProcedureSQLReturnsResultDataTypeRequest(testdatatypes.DataTypeVarchar)
-		returns := sdk.NewProcedureSQLReturnsRequest().WithResultDataType(*dt).WithNotNull(true)
+		dt := sdk.NewProcedureReturnsResultDataTypeRequest(testdatatypes.DataTypeVarchar).WithNotNull(true)
+		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureSqlArgumentRequest("message", testdatatypes.DataTypeVarchar)
 		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithOrReplace(true).
@@ -1908,12 +1883,11 @@ def filter_by_role(session, table_name, role):
 		BEGIN
 			RETURN TABLE(res);
 		END;`
-		returns := sdk.NewProcedureSQLReturnsRequest().WithTable(*returnsTable)
+		returns := sdk.NewProcedureReturnsRequest().WithTable(*returnsTable)
 		argument := sdk.NewProcedureSqlArgumentRequest("id", testdatatypes.DataTypeVarchar)
 		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithOrReplace(true).
-			// SNOW-1051627 todo: uncomment once null input behavior working again
-			// WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
+			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument})
 		err = client.Procedures.CreateSql(ctx, request)
 		require.NoError(t, err)
@@ -1924,7 +1898,7 @@ def filter_by_role(session, table_name, role):
 				HasCreatedOnNotEmpty().
 				HasName(id.Name()).
 				HasSchemaName(id.SchemaName()).
-				HasArgumentsRawContains(strings.ReplaceAll(expectedReturnDataType.ToLegacyDataTypeSql(), "TABLE(", "TABLE (")),
+				HasReturnType(expectedReturnDataType),
 		)
 
 		assertThatObject(
@@ -2548,8 +2522,8 @@ def filter_by_role(session, table_name, role):
 			require.NoError(t, err)
 			assertThatObject(t, objectassert.ProcedureFromObject(t, procedure).
 				HasArguments(expectedShowDataType).
-				HasArgumentsRawList(tc.expectedShowValue).
-				HasArgumentsRaw(fmt.Sprintf("%[1]s(%[2]s) RETURN %[2]s", idWithArguments.Name(), tc.expectedShowValue)),
+				HasArgumentsRaw(tc.expectedShowValue).
+				HasReturnTypeRaw(tc.expectedShowValue),
 			)
 
 			details, err := client.Procedures.Describe(ctx, idWithArguments)
@@ -2612,8 +2586,8 @@ func TestInt_CallProcedure(t *testing.T) {
 			RETURN MESSAGE;
 		END;`
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(testdatatypes.DataTypeVarchar)
-		dt := sdk.NewProcedureSQLReturnsResultDataTypeRequest(testdatatypes.DataTypeVarchar)
-		returns := sdk.NewProcedureSQLReturnsRequest().WithResultDataType(*dt).WithNotNull(true)
+		dt := sdk.NewProcedureReturnsResultDataTypeRequest(testdatatypes.DataTypeVarchar).WithNotNull(true)
+		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureSqlArgumentRequest("MESSAGE", testdatatypes.DataTypeVarchar)
 		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithSecure(true).

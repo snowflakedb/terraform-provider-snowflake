@@ -228,7 +228,7 @@ Read-Only:
 
 Read-Only:
 
-- `arguments_raw` (String)
+- `arguments` (List of String)
 - `catalog_name` (String)
 - `created_on` (String)
 - `description` (String)
@@ -241,6 +241,7 @@ Read-Only:
 - `max_num_arguments` (Number)
 - `min_num_arguments` (Number)
 - `name` (String)
+- `return_type` (String)
 - `schema_name` (String)
 - `secrets` (String)
 - `valid_for_clustering` (Boolean)

@@ -6,6 +6,7 @@ import (
 	g "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/gen"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	ssotdefs "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/gen/sdkcommons"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/parameterdefs"
 )
@@ -375,4 +376,5 @@ var functionsDef = g.NewInterface(
 	[]*g.MethodParameter{g.NewMethodParameter("id", g.KindOfT[sdkcommons.SchemaObjectIdentifierWithArguments]())},
 	"*FunctionDetails", "error",
 ).ShowParameters("SchemaObjectIdentifierWithArguments").
-	ShowParametersDetails(functionParameters...)
+	ShowParametersDetails(functionParameters...).
+	WithEnums(ssotdefs.ReturnResultsBehavior)
