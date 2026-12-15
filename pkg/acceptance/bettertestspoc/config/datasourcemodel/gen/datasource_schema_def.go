@@ -231,10 +231,6 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.RowAccessPolicies().Schema,
 	},
 	{
-		name:   "Schemas",
-		schema: datasources.Schemas().Schema,
-	},
-	{
 		name:   "Secrets",
 		schema: datasources.Secrets().Schema,
 	},

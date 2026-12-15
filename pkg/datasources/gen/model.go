@@ -21,12 +21,13 @@ type DataSourceModel struct {
 	PreviewFeature      bool
 	// ParametersAcrossLevels is set when the parameters of the data source cover the levels of more than one variant.
 	ParametersAcrossLevels bool
-	// ParametersPackage is the package of the parameters schema and mapper of the object, see ssot.Object.ParametersSchemaPackage.
-	ParametersPackage string
-	Filters           ssot.DataSourceFilters
-	Describe          ssot.DataSourceDescribe
-	Hooks             ssot.DataSourceHooks
-	Additional        ssot.DataSourceGenerator
+	// FilterAttributes and SwitchAttributes are the top-level attributes that the filters and the switches schemas hold.
+	FilterAttributes []ssot.DataSourceAttribute
+	SwitchAttributes []ssot.DataSourceAttribute
+	Filters          ssot.DataSourceFilters
+	Describe         ssot.DataSourceDescribe
+	Hooks            ssot.DataSourceHooks
+	Additional       ssot.DataSourceGenerator
 	*genhelpers.PreambleModel
 }
 
@@ -121,8 +122,40 @@ func (m DataSourceModel) UsesDiagnostics() bool {
 }
 
 func (m DataSourceModel) HasFilters() bool {
-	f := m.Filters
-	return f.Like || f.StartsWith || f.Limit || f.On != ssot.DataSourceOnNone || f.Terse || f.History || f.In != ssot.DataSourceInNone
+	return len(m.FilterAttributes) > 0
+}
+
+// FilterSchemaExpr is the Go expression of the schema of a filter attribute. The attribute names come from ssot.
+func (m DataSourceModel) FilterSchemaExpr(name string) string {
+	switch name {
+	case "like":
+		return "likeSchema"
+	case "in":
+		switch m.Filters.In {
+		case ssot.DataSourceInPlain:
+			return "inSchema"
+		case ssot.DataSourceInExtended:
+			return "extendedInSchema"
+		case ssot.DataSourceInExtendedWithoutSchema:
+			return "extendedInWithoutSchemaSchema"
+		}
+	case "on":
+		switch m.Filters.On {
+		case ssot.DataSourceOnPlain:
+			return "onSchema"
+		case ssot.DataSourceOnWithApplication:
+			return "onWithApplicationSchema"
+		}
+	case "starts_with":
+		return "startsWithSchema"
+	case "limit":
+		return "limitFromSchema"
+	case "terse":
+		return "terseSchema"
+	case "history":
+		return "historySchema"
+	}
+	panic("data source " + m.Name + " has no schema for the filter " + name)
 }
 
 func ModelFromInputObject(input DataSourceObject, preamble *genhelpers.PreambleModel, _ *log.Logger) DataSourceModel {
@@ -142,6 +175,8 @@ func ModelFromInputObject(input DataSourceObject, preamble *genhelpers.PreambleM
 		PreviewFeature:         input.PreviewFeature,
 		ParametersAcrossLevels: input.ParametersAcrossLevels(),
 		Filters:                input.DataSourceFilters(),
+		FilterAttributes:       input.DataSourceFilterAttributes(),
+		SwitchAttributes:       input.DataSourceSwitchAttributes(),
 		Describe:               input.DataSourceDescribe(),
 		Hooks:                  input.EffectiveDataSourceHooks(),
 		Additional:             ssot.ObjectGenerators(input.Generators...).DataSource,

@@ -259,6 +259,11 @@ type ParametersSchemaGenerator struct {
 	Enabled bool
 }
 
+// DataSourceModelGenerator emits the config model builder of the data source from its top-level attributes.
+type DataSourceModelGenerator struct {
+	Enabled bool
+}
+
 type Generators struct {
 	Schema                   SchemaGenerator
 	Sdk                      SdkGenerator
@@ -271,6 +276,7 @@ type Generators struct {
 	ObjectParametersAssert   ObjectParametersAssertGenerator
 	ResourceParametersAssert ResourceParametersAssertGenerator
 	ParametersSchema         ParametersSchemaGenerator
+	DataSourceModel          DataSourceModelGenerator
 }
 
 type GeneratorOption func(*Generators)
@@ -1050,6 +1056,17 @@ func WithObjectParametersAssert(opts ...ObjectParametersAssertOption) GeneratorO
 		g.ObjectParametersAssert.Enabled = true
 		for _, opt := range opts {
 			opt(&g.ObjectParametersAssert)
+		}
+	}
+}
+
+type DataSourceModelOption func(*DataSourceModelGenerator)
+
+func WithDataSourceModel(opts ...DataSourceModelOption) GeneratorOption {
+	return func(g *Generators) {
+		g.DataSourceModel.Enabled = true
+		for _, opt := range opts {
+			opt(&g.DataSourceModel)
 		}
 	}
 }

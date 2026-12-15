@@ -178,7 +178,8 @@ func (w *AbcModel) WithWarehouseSizeEnum(warehouseSize sdk.WarehouseSize) *AbcMo
 
 ### Adding new datasource config model builders
 Data source config model builders can be generated automatically. For object `abc` do the following:
-- add object you want to generate to `allDatasourcesSchemaDefs` slice in the `config/datasourcemodel/gen/datasource_schema_def.go`
+- for an ssot-defined object, enable `WithDataSourceModel()` ([ssot generators](../../internal/ssot/README.md#data-source-model-generator)); nothing else is needed. Remove its entry from `allDatasourcesSchemaDefs` first, if it has one
+- for an object that is not ssot-defined yet, add it to `allDatasourcesSchemaDefs` slice in the `config/datasourcemodel/gen/datasource_schema_def.go`
 - to add custom (not generated) config builder methods create file `abc_model_ext` in the `config/datasourcemodel` package. Example would be:
 ```go
 func BasicAbcModel(

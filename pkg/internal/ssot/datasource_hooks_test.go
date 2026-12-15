@@ -284,14 +284,30 @@ func Test_ValidateObject_dataSource(t *testing.T) {
 		require.Panics(t, func() { ValidateObject(obj) })
 	})
 	t.Run("a hand-written describe with no generated schema is allowed", func(t *testing.T) {
-		require.NotPanics(t, func() {
-			ValidateObject(withHooks(
-				asserted(),
-				WithDataSourceDescribeInSdk(ExtCall()),
-				WithDataSourceDescribeOutputSchema(ExtCall()),
-				WithDataSourceDescribeOutputSet(ExtCall()),
-			))
-		})
+		obj := withHooks(
+			asserted(WithSdk(SdkDescribe()), WithShowOutputAssert(ShowOutputShow(), ShowOutputDescribe())),
+			WithDataSourceDescribeInSdk(ExtCall()),
+			WithDataSourceDescribeOutputSchema(ExtCall()),
+			WithDataSourceDescribeOutputSet(ExtCall()),
+		)
+		obj.Describe = OutputSpec{Columns: []*Attribute{{Name: "created_on", Readonly: true}}}
+		require.NotPanics(t, func() { ValidateObject(obj) })
+	})
+	t.Run("the describe step needs the SDK DESCRIBE", func(t *testing.T) {
+		withoutSdkDescribe := withHooks(asserted(), WithDataSourceDescribeInSdk(ExtCall()))
+		require.Panics(t, func() { ValidateObject(withoutSdkDescribe) })
+	})
+	t.Run("the describe step can be omitted although the SDK has DESCRIBE", func(t *testing.T) {
+		optedOut := asserted(WithSdk(SdkDescribe()))
+		optedOut.Describe = OutputSpec{Columns: []*Attribute{{Name: "created_on", Readonly: true}}}
+		optedOut.DataSourceHooks = []DataSourceHookOption{WithDataSourceDescribeInSdk(Omitted())}
+		require.NotPanics(t, func() { ValidateObject(optedOut) })
+	})
+	t.Run("the parameters step needs the SDK SHOW PARAMETERS", func(t *testing.T) {
+		withoutSdkParameters := withHooks(asserted(), WithDataSourceShowParametersInSdk(ExtCall()))
+		require.Panics(t, func() { ValidateObject(withoutSdkParameters) })
+		optedOut := withHooks(asserted(WithSdk(SdkShowParameters()), WithResourceParametersAssert()), WithDataSourceShowParametersInSdk(Omitted()))
+		require.NotPanics(t, func() { ValidateObject(optedOut) })
 	})
 
 	t.Run("a property-list describe needs the details method", func(t *testing.T) {
@@ -365,5 +381,99 @@ func Test_Object_DataSourceAssertName(t *testing.T) {
 		variant := base
 		variant.Variant = &ObjectVariant{Of: &base}
 		require.Empty(t, variant.DataSourceAssertName())
+	})
+}
+
+func dataSourceAttributeNames(attributes []DataSourceAttribute) []string {
+	names := make([]string, len(attributes))
+	for i, attribute := range attributes {
+		names[i] = attribute.Name
+	}
+	return names
+}
+
+func Test_Object_DataSourceTopLevelAttributes(t *testing.T) {
+	t.Run("only the results", func(t *testing.T) {
+		require.Equal(t, []DataSourceAttribute{{Name: "things", Type: AttrList}}, dataSourceTestObject().DataSourceTopLevelAttributes())
+	})
+	t.Run("the switches follow what the SDK offers", func(t *testing.T) {
+		obj := dataSourceTestObject(WithSdk(SdkDescribe(), SdkShowParameters()))
+		obj.Describe = OutputSpec{Columns: []*Attribute{{Name: "created_on", Readonly: true}}}
+		require.Equal(t, []string{"with_describe", "with_parameters", "things"}, dataSourceAttributeNames(obj.DataSourceTopLevelAttributes()))
+
+		onlyParameters := dataSourceTestObject(WithSdk(SdkShowParameters()))
+		require.Equal(t, []string{"with_parameters", "things"}, dataSourceAttributeNames(onlyParameters.DataSourceTopLevelAttributes()))
+	})
+	t.Run("an omitted step has no switch", func(t *testing.T) {
+		obj := dataSourceTestObject(WithSdk(SdkDescribe(), SdkShowParameters()))
+		obj.Describe = OutputSpec{Columns: []*Attribute{{Name: "created_on", Readonly: true}}}
+		obj.DataSourceHooks = []DataSourceHookOption{WithDataSourceDescribeInSdk(Omitted())}
+		require.Equal(t, []string{"with_parameters", "things"}, dataSourceAttributeNames(obj.DataSourceTopLevelAttributes()))
+		obj.DataSourceHooks = []DataSourceHookOption{WithDataSourceShowParametersInSdk(Omitted())}
+		require.Equal(t, []string{"with_describe", "things"}, dataSourceAttributeNames(obj.DataSourceTopLevelAttributes()))
+	})
+	t.Run("a hand-written step keeps its switch", func(t *testing.T) {
+		obj := dataSourceTestObject(WithSdk(SdkDescribe()))
+		obj.Describe = OutputSpec{Columns: []*Attribute{{Name: "created_on", Readonly: true}}}
+		obj.DataSourceHooks = []DataSourceHookOption{WithDataSourceDescribeInSdk(ExtCall())}
+		require.Equal(t, []string{"with_describe", "things"}, dataSourceAttributeNames(obj.DataSourceTopLevelAttributes()))
+	})
+	t.Run("filters in the order of the schema, then the results", func(t *testing.T) {
+		obj := dataSourceTestObject(WithSdk(SdkShow(
+			SdkShowOptionalLike(), SdkShowOptionalExtendedIn(), SdkShowOptionalOn(), SdkShowOptionalStartsWith(), SdkShowOptionalLimit(),
+		)))
+		require.Equal(t, []DataSourceAttribute{
+			{Name: "like", Type: AttrString},
+			{Name: "in", Type: AttrList},
+			{Name: "on", Type: AttrList},
+			{Name: "starts_with", Type: AttrString},
+			{Name: "limit", Type: AttrList},
+			{Name: "things", Type: AttrList},
+		}, obj.DataSourceTopLevelAttributes())
+	})
+	t.Run("in account is a string", func(t *testing.T) {
+		obj := dataSourceTestObject(WithSdk(SdkShow(SdkShowOptionalInAccount())))
+		require.Equal(t, []DataSourceAttribute{
+			{Name: "in_account", Type: AttrString},
+			{Name: "things", Type: AttrList},
+		}, obj.DataSourceTopLevelAttributes())
+	})
+	t.Run("terse and history are opt-in", func(t *testing.T) {
+		show := WithSdk(SdkShow(SdkShowTerse(), SdkShowOptionalSql("HISTORY")))
+		require.Equal(t, []string{"things"}, dataSourceAttributeNames(dataSourceTestObject(show).DataSourceTopLevelAttributes()))
+		obj := dataSourceTestObject(show, WithDataSource(DataSourceWithTerse(), DataSourceWithHistory()))
+		require.Equal(t, []string{"terse", "history", "things"}, dataSourceAttributeNames(obj.DataSourceTopLevelAttributes()))
+	})
+}
+
+func Test_ValidateObject_dataSourceModel(t *testing.T) {
+	withHooks := func(opts ...DataSourceHookOption) Object {
+		obj := dataSourceTestObject(WithDataSource(), WithShowOutputAssert(ShowOutputShow()), WithDataSourceModel())
+		obj.DataSourceHooks = opts
+		return obj
+	}
+
+	t.Run("a generated data source", func(t *testing.T) {
+		require.NotPanics(t, func() { ValidateObject(withHooks()) })
+	})
+	t.Run("needs the data source", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Thing": WithDataSourceModel() needs WithDataSource()`, func() {
+			ValidateObject(dataSourceTestObject(WithDataSourceModel()))
+		})
+	})
+	t.Run("hand-written filters", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Thing": WithDataSourceModel() needs the generated data source filters schema`, func() {
+			ValidateObject(withHooks(WithDataSourceFiltersSchema(ExtCall())))
+		})
+	})
+	t.Run("hand-written switches", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Thing": WithDataSourceModel() needs the generated data source switches schema`, func() {
+			ValidateObject(withHooks(WithDataSourceSwitchesSchema(ExtCall())))
+		})
+	})
+	t.Run("an additional schema", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Thing": WithDataSourceModel() does not know the attributes of the data source additional schema`, func() {
+			ValidateObject(withHooks(WithDataSourceAdditionalSchema(ExtCall())))
+		})
 	})
 }

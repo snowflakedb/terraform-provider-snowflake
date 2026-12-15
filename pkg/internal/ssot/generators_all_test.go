@@ -165,3 +165,9 @@ func Test_Without_leavesAnObjectThatValidates(t *testing.T) {
 func Test_WithoutParametersSchema(t *testing.T) {
 	require.False(t, ObjectGenerators(WithParametersSchema(), WithoutParametersSchema()).ParametersSchema.Enabled)
 }
+
+func Test_WithDataSourceModel(t *testing.T) {
+	require.False(t, ObjectGenerators(WithAllGenerators()).DataSourceModel.Enabled, "not part of WithAllGenerators yet")
+	require.True(t, ObjectGenerators(WithDataSourceModel()).DataSourceModel.Enabled)
+	require.False(t, ObjectGenerators(WithDataSourceModel(), WithoutDataSourceModel()).DataSourceModel.Enabled)
+}

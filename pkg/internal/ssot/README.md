@@ -241,6 +241,7 @@ Each generator is a `With...()` option in `Object.Generators`. SHOW and DESCRIBE
 | `WithResource()` | Resource lifecycle, schema, and parameters | `generate-resource` |
 | `WithDataSource()` | Data source | `generate-datasource` |
 | `WithModel()` | Resource config model builders | `generate-resource-model-builders` |
+| `WithDataSourceModel()` | Data source config model builders | `generate-datasource-model-builders` |
 | `WithResourceAssert()` | Resource assertions | `generate-resource-assertions` |
 | `WithShowOutputAssert(...)` | `show_output` / `describe_output` assertions | `generate-resource-show-output-assertions` |
 | `WithObjectAssert(...)` | Snowflake object assertions | `generate-snowflake-object-assertions` |
@@ -304,6 +305,17 @@ overrides go in `pkg/datasources/<plural_snake>_ext.go`.
   with a generated data source, named after `NamePlural`.
 - Setting `PreviewFeature` switches the generated read wrapper from `TrackingReadWrapper` to
   `PreviewFeatureReadWrapper` and adds the preview feature mark to the description.
+
+### Data source model generator
+
+`WithDataSourceModel()` generates `pkg/acceptance/bettertestspoc/config/datasourcemodel/<plural_snake>_model_gen.go`
+(`make generate-datasource-model-builders`). It needs `WithDataSource()` with generated filters and switches schemas and no
+additional schema; `ValidateObject` rejects the rest. The data source generator and the model builder read the same
+`DataSourceTopLevelAttributes()`: the filters from the SDK SHOW options, the switches `with_describe` and `with_parameters`
+from what the SDK offers (a DESCRIBE with columns, SHOW PARAMETERS) unless the `DescribeInSdk` or `ShowParametersInSdk` step
+is omitted, and the results list. `ValidateObject` rejects such a step without the SDK output behind it.
+A data source that is not ssot-defined yet stays in `allDatasourcesSchemaDefs` and is reflected from its schema; remove that
+entry when the object enables `WithDataSourceModel()`, because the generator fails while both exist.
 
 ### Parameters schema generator
 

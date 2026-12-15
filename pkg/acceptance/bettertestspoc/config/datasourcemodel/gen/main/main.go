@@ -21,14 +21,14 @@ func main() {
 			WithImport("github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources").
 			WithImport("github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config").
 			WithNamedImport("tfconfig", "github.com/hashicorp/terraform-plugin-testing/config"),
-		gen.GetDatasourceSchemaDetails,
-		resourcemodelgen.ModelFromResourceSchemaDetails,
+		gen.DatasourceModelBuilderModels,
+		gen.WithPreamble,
 		getFilename,
 		gen.AllTemplates,
 	).
 		RunAndHandleOsReturn()
 }
 
-func getFilename(_ genhelpers.ResourceSchemaDetails, model resourcemodelgen.ResourceConfigBuilderModel) string {
+func getFilename(_ resourcemodelgen.ResourceConfigBuilderModel, model resourcemodelgen.ResourceConfigBuilderModel) string {
 	return genhelpers.ToSnakeCase(model.Name) + "_model" + "_gen.go"
 }

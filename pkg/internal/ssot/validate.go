@@ -140,6 +140,7 @@ func validateDataSource(obj Object, g Generators) {
 			panic(fmt.Sprintf("object %q: DataSourceHooks belong to the base, a variant is covered by it", obj.Name))
 		}
 	}
+	validateDataSourceModel(obj, g)
 	if !g.DataSource.Enabled || obj.VariantBase() != nil {
 		return
 	}
@@ -161,7 +162,34 @@ func validateDataSource(obj Object, g Generators) {
 	if hooks.ShowParametersInSdk.Generate && !obj.HasDataSourceParameters() {
 		panic(fmt.Sprintf("object %q: the generated data source parameters need SdkShowParameters()", obj.Name))
 	}
+	if hooks.DescribeInSdk.Present && !obj.HasDataSourceDescribe() {
+		panic(fmt.Sprintf("object %q: the data source describe step needs SdkDescribe() and DESCRIBE columns, or DataSourceDescribeMethod", obj.Name))
+	}
+	if hooks.ShowParametersInSdk.Present && !obj.HasDataSourceParameters() {
+		panic(fmt.Sprintf("object %q: the data source parameters step needs SdkShowParameters()", obj.Name))
+	}
 	validateDataSourceAssertions(obj, g, hooks)
+}
+
+// validateDataSourceModel rejects a data source model builder for a data source whose top-level attributes are not all known:
+// hand-written filters or switches, or an additional schema.
+func validateDataSourceModel(obj Object, g Generators) {
+	if !g.DataSourceModel.Enabled {
+		return
+	}
+	if !g.DataSource.Enabled {
+		panic(fmt.Sprintf("object %q: WithDataSourceModel() needs WithDataSource()", obj.Name))
+	}
+	hooks := obj.EffectiveDataSourceHooks()
+	if hooks.FiltersSchema.Present && !hooks.FiltersSchema.Generate {
+		panic(fmt.Sprintf("object %q: WithDataSourceModel() needs the generated data source filters schema", obj.Name))
+	}
+	if hooks.SwitchesSchema.Present && !hooks.SwitchesSchema.Generate {
+		panic(fmt.Sprintf("object %q: WithDataSourceModel() needs the generated data source switches schema", obj.Name))
+	}
+	if hooks.AdditionalSchema.Present {
+		panic(fmt.Sprintf("object %q: WithDataSourceModel() does not know the attributes of the data source additional schema", obj.Name))
+	}
 }
 
 // validateDataSourceAssertions rejects a generated data source whose outputs have no assertion generator. The data source

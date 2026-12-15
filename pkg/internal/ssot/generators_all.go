@@ -145,3 +145,8 @@ func WithoutResourceParametersAssert() GeneratorOption {
 func WithoutParametersSchema() GeneratorOption {
 	return func(g *Generators) { g.ParametersSchema = ParametersSchemaGenerator{} }
 }
+
+// WithoutDataSourceModel turns off the data source config model builder generator.
+func WithoutDataSourceModel() GeneratorOption {
+	return func(g *Generators) { g.DataSourceModel = DataSourceModelGenerator{} }
+}
