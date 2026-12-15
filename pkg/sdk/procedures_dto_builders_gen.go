@@ -9,14 +9,14 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 )
 
-func NewCreateForJavaProcedureRequest(
+func NewCreateJavaProcedureRequest(
 	name SchemaObjectIdentifier,
 	returns ProcedureReturnsRequest,
 	runtimeVersion string,
-	packages []ProcedurePackageRequest,
+	packages []StringListItemWrapper,
 	handler string,
-) *CreateForJavaProcedureRequest {
-	s := CreateForJavaProcedureRequest{}
+) *CreateJavaProcedureRequest {
+	s := CreateJavaProcedureRequest{}
 	s.name = name
 	s.Returns = returns
 	s.RuntimeVersion = runtimeVersion
@@ -25,67 +25,72 @@ func NewCreateForJavaProcedureRequest(
 	return &s
 }
 
-func (s *CreateForJavaProcedureRequest) WithOrReplace(orReplace bool) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithOrReplace(orReplace bool) *CreateJavaProcedureRequest {
 	s.OrReplace = &orReplace
 	return s
 }
 
-func (s *CreateForJavaProcedureRequest) WithSecure(secure bool) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithSecure(secure bool) *CreateJavaProcedureRequest {
 	s.Secure = &secure
 	return s
 }
 
-func (s *CreateForJavaProcedureRequest) WithArguments(arguments []ProcedureArgumentRequest) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithIfNotExists(ifNotExists bool) *CreateJavaProcedureRequest {
+	s.IfNotExists = &ifNotExists
+	return s
+}
+
+func (s *CreateJavaProcedureRequest) WithArguments(arguments []ProcedureArgumentRequest) *CreateJavaProcedureRequest {
 	s.Arguments = arguments
 	return s
 }
 
-func (s *CreateForJavaProcedureRequest) WithCopyGrants(copyGrants bool) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithCopyGrants(copyGrants bool) *CreateJavaProcedureRequest {
 	s.CopyGrants = &copyGrants
 	return s
 }
 
-func (s *CreateForJavaProcedureRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateJavaProcedureRequest {
 	s.NullInputBehavior = &nullInputBehavior
 	return s
 }
 
-func (s *CreateForJavaProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateJavaProcedureRequest {
 	s.ReturnResultsBehavior = &returnResultsBehavior
 	return s
 }
 
-func (s *CreateForJavaProcedureRequest) WithImports(imports []ProcedureImportRequest) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithImports(imports []StringListItemWrapper) *CreateJavaProcedureRequest {
 	s.Imports = imports
 	return s
 }
 
-func (s *CreateForJavaProcedureRequest) WithExternalAccessIntegrations(externalAccessIntegrations []AccountObjectIdentifier) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithExternalAccessIntegrations(externalAccessIntegrations []AccountObjectIdentifier) *CreateJavaProcedureRequest {
 	s.ExternalAccessIntegrations = externalAccessIntegrations
 	return s
 }
 
-func (s *CreateForJavaProcedureRequest) WithSecrets(secrets []SecretReference) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithSecrets(secrets []SecretReference) *CreateJavaProcedureRequest {
 	s.Secrets = secrets
 	return s
 }
 
-func (s *CreateForJavaProcedureRequest) WithTargetPath(targetPath string) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithTargetPath(targetPath string) *CreateJavaProcedureRequest {
 	s.TargetPath = &targetPath
 	return s
 }
 
-func (s *CreateForJavaProcedureRequest) WithComment(comment string) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithComment(comment string) *CreateJavaProcedureRequest {
 	s.Comment = &comment
 	return s
 }
 
-func (s *CreateForJavaProcedureRequest) WithExecuteAs(executeAs ExecuteAs) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithExecuteAs(executeAs ExecuteAs) *CreateJavaProcedureRequest {
 	s.ExecuteAs = &executeAs
 	return s
 }
 
-func (s *CreateForJavaProcedureRequest) WithProcedureDefinition(procedureDefinition string) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithProcedureDefinition(procedureDefinition string) *CreateJavaProcedureRequest {
 	s.ProcedureDefinition = &procedureDefinition
 	return s
 }
@@ -158,163 +163,178 @@ func NewProcedureColumnRequest(
 	return &s
 }
 
-func NewProcedurePackageRequest(
-	procedurePackage string,
-) *ProcedurePackageRequest {
-	s := ProcedurePackageRequest{}
-	s.ProcedurePackage = procedurePackage
-	return &s
-}
-
-func NewProcedureImportRequest(
-	procedureImport string,
-) *ProcedureImportRequest {
-	s := ProcedureImportRequest{}
-	s.ProcedureImport = procedureImport
-	return &s
-}
-
-func NewCreateForJavaScriptProcedureRequest(
+func NewCreateJavascriptProcedureRequest(
 	name SchemaObjectIdentifier,
-	resultDataType datatypes.DataType,
+	returns ProcedureJavascriptReturnsRequest,
 	procedureDefinition string,
-) *CreateForJavaScriptProcedureRequest {
-	s := CreateForJavaScriptProcedureRequest{}
+) *CreateJavascriptProcedureRequest {
+	s := CreateJavascriptProcedureRequest{}
 	s.name = name
-	s.ResultDataType = resultDataType
+	s.Returns = returns
 	s.ProcedureDefinition = procedureDefinition
 	return &s
 }
 
-func (s *CreateForJavaScriptProcedureRequest) WithOrReplace(orReplace bool) *CreateForJavaScriptProcedureRequest {
+func (s *CreateJavascriptProcedureRequest) WithOrReplace(orReplace bool) *CreateJavascriptProcedureRequest {
 	s.OrReplace = &orReplace
 	return s
 }
 
-func (s *CreateForJavaScriptProcedureRequest) WithSecure(secure bool) *CreateForJavaScriptProcedureRequest {
+func (s *CreateJavascriptProcedureRequest) WithSecure(secure bool) *CreateJavascriptProcedureRequest {
 	s.Secure = &secure
 	return s
 }
 
-func (s *CreateForJavaScriptProcedureRequest) WithArguments(arguments []ProcedureArgumentRequest) *CreateForJavaScriptProcedureRequest {
+func (s *CreateJavascriptProcedureRequest) WithIfNotExists(ifNotExists bool) *CreateJavascriptProcedureRequest {
+	s.IfNotExists = &ifNotExists
+	return s
+}
+
+func (s *CreateJavascriptProcedureRequest) WithArguments(arguments []ProcedureArgumentRequest) *CreateJavascriptProcedureRequest {
 	s.Arguments = arguments
 	return s
 }
 
-func (s *CreateForJavaScriptProcedureRequest) WithCopyGrants(copyGrants bool) *CreateForJavaScriptProcedureRequest {
+func (s *CreateJavascriptProcedureRequest) WithCopyGrants(copyGrants bool) *CreateJavascriptProcedureRequest {
 	s.CopyGrants = &copyGrants
 	return s
 }
 
-func (s *CreateForJavaScriptProcedureRequest) WithNotNull(notNull bool) *CreateForJavaScriptProcedureRequest {
+func (s *CreateJavascriptProcedureRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateJavascriptProcedureRequest {
+	s.NullInputBehavior = &nullInputBehavior
+	return s
+}
+
+func (s *CreateJavascriptProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateJavascriptProcedureRequest {
+	s.ReturnResultsBehavior = &returnResultsBehavior
+	return s
+}
+
+func (s *CreateJavascriptProcedureRequest) WithComment(comment string) *CreateJavascriptProcedureRequest {
+	s.Comment = &comment
+	return s
+}
+
+func (s *CreateJavascriptProcedureRequest) WithExecuteAs(executeAs ExecuteAs) *CreateJavascriptProcedureRequest {
+	s.ExecuteAs = &executeAs
+	return s
+}
+
+func NewProcedureJavascriptReturnsRequest(
+	resultDataType datatypes.DataType,
+) *ProcedureJavascriptReturnsRequest {
+	s := ProcedureJavascriptReturnsRequest{}
+	s.ResultDataType = resultDataType
+	return &s
+}
+
+func (s *ProcedureJavascriptReturnsRequest) WithNull(null bool) *ProcedureJavascriptReturnsRequest {
+	s.Null = &null
+	return s
+}
+
+func (s *ProcedureJavascriptReturnsRequest) WithNotNull(notNull bool) *ProcedureJavascriptReturnsRequest {
 	s.NotNull = &notNull
 	return s
 }
 
-func (s *CreateForJavaScriptProcedureRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateForJavaScriptProcedureRequest {
-	s.NullInputBehavior = &nullInputBehavior
-	return s
-}
-
-func (s *CreateForJavaScriptProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateForJavaScriptProcedureRequest {
-	s.ReturnResultsBehavior = &returnResultsBehavior
-	return s
-}
-
-func (s *CreateForJavaScriptProcedureRequest) WithComment(comment string) *CreateForJavaScriptProcedureRequest {
-	s.Comment = &comment
-	return s
-}
-
-func (s *CreateForJavaScriptProcedureRequest) WithExecuteAs(executeAs ExecuteAs) *CreateForJavaScriptProcedureRequest {
-	s.ExecuteAs = &executeAs
-	return s
-}
-
-func NewCreateForPythonProcedureRequest(
+func NewCreatePythonProcedureRequest(
 	name SchemaObjectIdentifier,
 	returns ProcedureReturnsRequest,
 	runtimeVersion string,
-	packages []ProcedurePackageRequest,
 	handler string,
-) *CreateForPythonProcedureRequest {
-	s := CreateForPythonProcedureRequest{}
+) *CreatePythonProcedureRequest {
+	s := CreatePythonProcedureRequest{}
 	s.name = name
 	s.Returns = returns
 	s.RuntimeVersion = runtimeVersion
-	s.Packages = packages
 	s.Handler = handler
 	return &s
 }
 
-func (s *CreateForPythonProcedureRequest) WithOrReplace(orReplace bool) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithOrReplace(orReplace bool) *CreatePythonProcedureRequest {
 	s.OrReplace = &orReplace
 	return s
 }
 
-func (s *CreateForPythonProcedureRequest) WithSecure(secure bool) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithSecure(secure bool) *CreatePythonProcedureRequest {
 	s.Secure = &secure
 	return s
 }
 
-func (s *CreateForPythonProcedureRequest) WithArguments(arguments []ProcedureArgumentRequest) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithIfNotExists(ifNotExists bool) *CreatePythonProcedureRequest {
+	s.IfNotExists = &ifNotExists
+	return s
+}
+
+func (s *CreatePythonProcedureRequest) WithArguments(arguments []ProcedureArgumentRequest) *CreatePythonProcedureRequest {
 	s.Arguments = arguments
 	return s
 }
 
-func (s *CreateForPythonProcedureRequest) WithCopyGrants(copyGrants bool) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithCopyGrants(copyGrants bool) *CreatePythonProcedureRequest {
 	s.CopyGrants = &copyGrants
 	return s
 }
 
-func (s *CreateForPythonProcedureRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreatePythonProcedureRequest {
 	s.NullInputBehavior = &nullInputBehavior
 	return s
 }
 
-func (s *CreateForPythonProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreatePythonProcedureRequest {
 	s.ReturnResultsBehavior = &returnResultsBehavior
 	return s
 }
 
-func (s *CreateForPythonProcedureRequest) WithImports(imports []ProcedureImportRequest) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithArtifactRepository(artifactRepository SchemaObjectIdentifier) *CreatePythonProcedureRequest {
+	s.ArtifactRepository = &artifactRepository
+	return s
+}
+
+func (s *CreatePythonProcedureRequest) WithPackages(packages []StringListItemWrapper) *CreatePythonProcedureRequest {
+	s.Packages = packages
+	return s
+}
+
+func (s *CreatePythonProcedureRequest) WithImports(imports []StringListItemWrapper) *CreatePythonProcedureRequest {
 	s.Imports = imports
 	return s
 }
 
-func (s *CreateForPythonProcedureRequest) WithExternalAccessIntegrations(externalAccessIntegrations []AccountObjectIdentifier) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithExternalAccessIntegrations(externalAccessIntegrations []AccountObjectIdentifier) *CreatePythonProcedureRequest {
 	s.ExternalAccessIntegrations = externalAccessIntegrations
 	return s
 }
 
-func (s *CreateForPythonProcedureRequest) WithSecrets(secrets []SecretReference) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithSecrets(secrets []SecretReference) *CreatePythonProcedureRequest {
 	s.Secrets = secrets
 	return s
 }
 
-func (s *CreateForPythonProcedureRequest) WithComment(comment string) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithComment(comment string) *CreatePythonProcedureRequest {
 	s.Comment = &comment
 	return s
 }
 
-func (s *CreateForPythonProcedureRequest) WithExecuteAs(executeAs ExecuteAs) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithExecuteAs(executeAs ExecuteAs) *CreatePythonProcedureRequest {
 	s.ExecuteAs = &executeAs
 	return s
 }
 
-func (s *CreateForPythonProcedureRequest) WithProcedureDefinition(procedureDefinition string) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithProcedureDefinition(procedureDefinition string) *CreatePythonProcedureRequest {
 	s.ProcedureDefinition = &procedureDefinition
 	return s
 }
 
-func NewCreateForScalaProcedureRequest(
+func NewCreateScalaProcedureRequest(
 	name SchemaObjectIdentifier,
 	returns ProcedureReturnsRequest,
 	runtimeVersion string,
-	packages []ProcedurePackageRequest,
+	packages []StringListItemWrapper,
 	handler string,
-) *CreateForScalaProcedureRequest {
-	s := CreateForScalaProcedureRequest{}
+) *CreateScalaProcedureRequest {
+	s := CreateScalaProcedureRequest{}
 	s.name = name
 	s.Returns = returns
 	s.RuntimeVersion = runtimeVersion
@@ -323,120 +343,150 @@ func NewCreateForScalaProcedureRequest(
 	return &s
 }
 
-func (s *CreateForScalaProcedureRequest) WithOrReplace(orReplace bool) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithOrReplace(orReplace bool) *CreateScalaProcedureRequest {
 	s.OrReplace = &orReplace
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithSecure(secure bool) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithSecure(secure bool) *CreateScalaProcedureRequest {
 	s.Secure = &secure
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithArguments(arguments []ProcedureArgumentRequest) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithIfNotExists(ifNotExists bool) *CreateScalaProcedureRequest {
+	s.IfNotExists = &ifNotExists
+	return s
+}
+
+func (s *CreateScalaProcedureRequest) WithArguments(arguments []ProcedureArgumentRequest) *CreateScalaProcedureRequest {
 	s.Arguments = arguments
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithCopyGrants(copyGrants bool) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithCopyGrants(copyGrants bool) *CreateScalaProcedureRequest {
 	s.CopyGrants = &copyGrants
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateScalaProcedureRequest {
 	s.NullInputBehavior = &nullInputBehavior
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateScalaProcedureRequest {
 	s.ReturnResultsBehavior = &returnResultsBehavior
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithImports(imports []ProcedureImportRequest) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithImports(imports []StringListItemWrapper) *CreateScalaProcedureRequest {
 	s.Imports = imports
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithExternalAccessIntegrations(externalAccessIntegrations []AccountObjectIdentifier) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithExternalAccessIntegrations(externalAccessIntegrations []AccountObjectIdentifier) *CreateScalaProcedureRequest {
 	s.ExternalAccessIntegrations = externalAccessIntegrations
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithSecrets(secrets []SecretReference) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithSecrets(secrets []SecretReference) *CreateScalaProcedureRequest {
 	s.Secrets = secrets
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithTargetPath(targetPath string) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithTargetPath(targetPath string) *CreateScalaProcedureRequest {
 	s.TargetPath = &targetPath
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithComment(comment string) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithComment(comment string) *CreateScalaProcedureRequest {
 	s.Comment = &comment
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithExecuteAs(executeAs ExecuteAs) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithExecuteAs(executeAs ExecuteAs) *CreateScalaProcedureRequest {
 	s.ExecuteAs = &executeAs
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithProcedureDefinition(procedureDefinition string) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithProcedureDefinition(procedureDefinition string) *CreateScalaProcedureRequest {
 	s.ProcedureDefinition = &procedureDefinition
 	return s
 }
 
-func NewCreateForSQLProcedureRequest(
+func NewCreateSqlProcedureRequest(
 	name SchemaObjectIdentifier,
 	returns ProcedureSQLReturnsRequest,
 	procedureDefinition string,
-) *CreateForSQLProcedureRequest {
-	s := CreateForSQLProcedureRequest{}
+) *CreateSqlProcedureRequest {
+	s := CreateSqlProcedureRequest{}
 	s.name = name
 	s.Returns = returns
 	s.ProcedureDefinition = procedureDefinition
 	return &s
 }
 
-func (s *CreateForSQLProcedureRequest) WithOrReplace(orReplace bool) *CreateForSQLProcedureRequest {
+func (s *CreateSqlProcedureRequest) WithOrReplace(orReplace bool) *CreateSqlProcedureRequest {
 	s.OrReplace = &orReplace
 	return s
 }
 
-func (s *CreateForSQLProcedureRequest) WithSecure(secure bool) *CreateForSQLProcedureRequest {
+func (s *CreateSqlProcedureRequest) WithSecure(secure bool) *CreateSqlProcedureRequest {
 	s.Secure = &secure
 	return s
 }
 
-func (s *CreateForSQLProcedureRequest) WithArguments(arguments []ProcedureArgumentRequest) *CreateForSQLProcedureRequest {
+func (s *CreateSqlProcedureRequest) WithIfNotExists(ifNotExists bool) *CreateSqlProcedureRequest {
+	s.IfNotExists = &ifNotExists
+	return s
+}
+
+func (s *CreateSqlProcedureRequest) WithArguments(arguments []ProcedureSqlArgumentRequest) *CreateSqlProcedureRequest {
 	s.Arguments = arguments
 	return s
 }
 
-func (s *CreateForSQLProcedureRequest) WithCopyGrants(copyGrants bool) *CreateForSQLProcedureRequest {
+func (s *CreateSqlProcedureRequest) WithCopyGrants(copyGrants bool) *CreateSqlProcedureRequest {
 	s.CopyGrants = &copyGrants
 	return s
 }
 
-func (s *CreateForSQLProcedureRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateForSQLProcedureRequest {
+func (s *CreateSqlProcedureRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateSqlProcedureRequest {
 	s.NullInputBehavior = &nullInputBehavior
 	return s
 }
 
-func (s *CreateForSQLProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateForSQLProcedureRequest {
+func (s *CreateSqlProcedureRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateSqlProcedureRequest {
 	s.ReturnResultsBehavior = &returnResultsBehavior
 	return s
 }
 
-func (s *CreateForSQLProcedureRequest) WithComment(comment string) *CreateForSQLProcedureRequest {
+func (s *CreateSqlProcedureRequest) WithComment(comment string) *CreateSqlProcedureRequest {
 	s.Comment = &comment
 	return s
 }
 
-func (s *CreateForSQLProcedureRequest) WithExecuteAs(executeAs ExecuteAs) *CreateForSQLProcedureRequest {
+func (s *CreateSqlProcedureRequest) WithExecuteAs(executeAs ExecuteAs) *CreateSqlProcedureRequest {
 	s.ExecuteAs = &executeAs
+	return s
+}
+
+func NewProcedureSqlArgumentRequest(
+	argName string,
+	argDataType datatypes.DataType,
+) *ProcedureSqlArgumentRequest {
+	s := ProcedureSqlArgumentRequest{}
+	s.ArgName = argName
+	s.ArgDataType = argDataType
+	return &s
+}
+
+func (s *ProcedureSqlArgumentRequest) WithArgMode(argMode ProcedureArgumentMode) *ProcedureSqlArgumentRequest {
+	s.ArgMode = &argMode
+	return s
+}
+
+func (s *ProcedureSqlArgumentRequest) WithDefaultValue(defaultValue string) *ProcedureSqlArgumentRequest {
+	s.DefaultValue = &defaultValue
 	return s
 }
 
@@ -736,6 +786,22 @@ func (s *CreateAndCallForJavaProcedureRequest) WithCallArguments(callArguments [
 func (s *CreateAndCallForJavaProcedureRequest) WithScriptingVariable(scriptingVariable string) *CreateAndCallForJavaProcedureRequest {
 	s.ScriptingVariable = &scriptingVariable
 	return s
+}
+
+func NewProcedurePackageRequest(
+	procedurePackage string,
+) *ProcedurePackageRequest {
+	s := ProcedurePackageRequest{}
+	s.ProcedurePackage = procedurePackage
+	return &s
+}
+
+func NewProcedureImportRequest(
+	procedureImport string,
+) *ProcedureImportRequest {
+	s := ProcedureImportRequest{}
+	s.ProcedureImport = procedureImport
+	return &s
 }
 
 func NewProcedureWithClauseRequest(

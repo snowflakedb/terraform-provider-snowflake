@@ -45,12 +45,12 @@ func (c *ProcedureClient) CreateSqlWithIdentifierAndArgument(t *testing.T, id sd
 	argName := "x"
 	dt := sdk.NewProcedureSQLReturnsResultDataTypeRequest(dataType)
 	returns := sdk.NewProcedureSQLReturnsRequest().WithResultDataType(*dt)
-	argument := sdk.NewProcedureArgumentRequest(argName, dataType)
+	argument := sdk.NewProcedureSqlArgumentRequest(argName, dataType)
 
-	request := sdk.NewCreateForSQLProcedureRequestDefinitionWrapped(id, *returns, definition).
-		WithArguments([]sdk.ProcedureArgumentRequest{*argument})
+	request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id, *returns, definition).
+		WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument})
 
-	err := c.client().CreateForSQL(ctx, request)
+	err := c.client().CreateSql(ctx, request)
 	require.NoError(t, err)
 
 	procedure, err := c.client().ShowByID(ctx, idWithArgs)
@@ -74,13 +74,13 @@ func (c *ProcedureClient) CreateJava(t *testing.T) (*sdk.Procedure, func()) {
 	returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 	handler := fmt.Sprintf("%s.%s", className, funcName)
 	definition := c.SampleJavaDefinition(t, className, funcName, argName)
-	packages := []sdk.ProcedurePackageRequest{*sdk.NewProcedurePackageRequest("com.snowflake:snowpark:1.14.0")}
+	packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:1.14.0"}}
 
-	request := sdk.NewCreateForJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
+	request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 		WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 		WithProcedureDefinitionWrapped(definition)
 
-	err := c.client().CreateForJava(ctx, request)
+	err := c.client().CreateJava(ctx, request)
 	require.NoError(t, err)
 
 	procedure, err := c.client().ShowByID(ctx, id)
@@ -102,14 +102,13 @@ func (c *ProcedureClient) CreatePythonInSchema(t *testing.T, schemaId sdk.Databa
 	dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
 	returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 	argument := sdk.NewProcedureArgumentRequest(argName, dataType)
-	packages := []sdk.ProcedurePackageRequest{
-		*sdk.NewProcedurePackageRequest("snowflake-snowpark-python==1.14.0"),
-	}
-	request := sdk.NewCreateForPythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, packages, funcName).
+	packages := []sdk.StringListItemWrapper{{Value: "snowflake-snowpark-python==1.14.0"}}
+	request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 		WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
+		WithPackages(packages).
 		WithProcedureDefinitionWrapped(definition)
 
-	err := c.client().CreateForPython(ctx, request)
+	err := c.client().CreatePython(ctx, request)
 	require.NoError(t, err)
 
 	procedure, err := c.client().ShowByID(ctx, id)
@@ -126,13 +125,13 @@ func (c *ProcedureClient) CreateScalaStaged(t *testing.T, id sdk.SchemaObjectIde
 	argument := sdk.NewProcedureArgumentRequest(argName, dataType)
 	dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
 	returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
-	packages := []sdk.ProcedurePackageRequest{*sdk.NewProcedurePackageRequest("com.snowflake:snowpark:1.14.0")}
+	packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:1.14.0"}}
 
-	request := sdk.NewCreateForScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, handler).
+	request := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, handler).
 		WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-		WithImports([]sdk.ProcedureImportRequest{*sdk.NewProcedureImportRequest(importPath)})
+		WithImports([]sdk.StringListItemWrapper{{Value: importPath}})
 
-	err := c.client().CreateForScala(ctx, request)
+	err := c.client().CreateScala(ctx, request)
 	require.NoError(t, err)
 
 	function, err := c.client().ShowByID(ctx, id)
@@ -155,13 +154,13 @@ func (c *ProcedureClient) CreateInSchema(t *testing.T, schemaId sdk.DatabaseObje
 func (c *ProcedureClient) CreateWithIdentifier(t *testing.T, id sdk.SchemaObjectIdentifierWithArguments) (*sdk.Procedure, func()) {
 	t.Helper()
 	ctx := context.Background()
-	argumentRequests := make([]sdk.ProcedureArgumentRequest, len(id.ArgumentDataTypes()))
+	argumentRequests := make([]sdk.ProcedureSqlArgumentRequest, len(id.ArgumentDataTypes()))
 	for i, argumentDataType := range id.ArgumentDataTypes() {
-		argumentRequests[i] = *sdk.NewProcedureArgumentRequest(c.ids.Alpha(), argumentDataType)
+		argumentRequests[i] = *sdk.NewProcedureSqlArgumentRequest(c.ids.Alpha(), argumentDataType)
 	}
-	err := c.client().CreateForSQL(
+	err := c.client().CreateSql(
 		ctx,
-		sdk.NewCreateForSQLProcedureRequestDefinitionWrapped(
+		sdk.NewCreateSqlProcedureRequestDefinitionWrapped(
 			id.SchemaObjectId(),
 			*sdk.NewProcedureSQLReturnsRequest().WithResultDataType(*sdk.NewProcedureSQLReturnsResultDataTypeRequest(testdatatypes.DataTypeInteger)),
 			`BEGIN RETURN 1; END`,

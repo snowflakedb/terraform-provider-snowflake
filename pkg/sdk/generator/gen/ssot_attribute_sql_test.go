@@ -299,3 +299,28 @@ func Test_appendSqlSequence_objectListWithoutSqlPrefix(t *testing.T) {
 		WithValidation(ValidateValueSet, "Columns")
 	require.Equal(t, want.fields, got.fields)
 }
+
+func Test_appendSqlSequence_objectListWithoutSqlPrefixMustParentheses(t *testing.T) {
+	arguments := ssot.Attribute{
+		Name:      "arguments",
+		Type:      ssot.AttrList,
+		CreateSql: ssot.ListOfObjects(ssot.MustParentheses(), ssot.FieldName("Arguments"), ssot.StructName("ProcedureArgument")),
+		Elem: &ssot.Attribute{
+			Type:      ssot.AttrObject,
+			CreateSql: ssot.ObjectParameter(),
+			Children: []ssot.Attribute{
+				{Name: "arg_name", Type: ssot.AttrString, Required: true, CreateSql: ssot.TextKeyword(ssot.DoubleQuotes())},
+			},
+		},
+	}
+	got := NewQueryStruct("CreateProcedureJava")
+	got.owner = "ProcedureJava"
+	got = got.appendSqlSequence([]*ssot.Attribute{&arguments}, attributeSqlCreate)
+	want := NewQueryStruct("CreateProcedureJava").
+		ListQueryStructField(
+			"Arguments",
+			NewQueryStruct("ProcedureArgument").Text("ArgName", KeywordOptions().DoubleQuotes().Required()),
+			ListOptions().MustParentheses(),
+		)
+	require.Equal(t, want.fields, got.fields)
+}

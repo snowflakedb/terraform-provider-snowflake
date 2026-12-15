@@ -5,11 +5,11 @@ package sdk
 import "fmt"
 
 var (
-	_ validatable = new(CreateForJavaProcedureOptions)
-	_ validatable = new(CreateForJavaScriptProcedureOptions)
-	_ validatable = new(CreateForPythonProcedureOptions)
-	_ validatable = new(CreateForScalaProcedureOptions)
-	_ validatable = new(CreateForSQLProcedureOptions)
+	_ validatable = new(CreateJavaProcedureOptions)
+	_ validatable = new(CreateJavascriptProcedureOptions)
+	_ validatable = new(CreatePythonProcedureOptions)
+	_ validatable = new(CreateScalaProcedureOptions)
+	_ validatable = new(CreateSqlProcedureOptions)
 	_ validatable = new(AlterProcedureOptions)
 	_ validatable = new(DropProcedureOptions)
 	_ validatable = new(ShowProcedureOptions)
@@ -22,226 +22,143 @@ var (
 	_ validatable = new(CreateAndCallForSQLProcedureOptions)
 )
 
-func (opts *CreateForJavaProcedureOptions) validate() error {
+func (opts *CreateJavaProcedureOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}
 	var errs []error
-	if !valueSet(opts.RuntimeVersion) {
-		errs = append(errs, errNotSet("CreateForJavaProcedureOptions", "RuntimeVersion"))
-	}
 	if !valueSet(opts.Packages) {
-		errs = append(errs, errNotSet("CreateForJavaProcedureOptions", "Packages"))
-	}
-	if !valueSet(opts.Handler) {
-		errs = append(errs, errNotSet("CreateForJavaProcedureOptions", "Handler"))
+		errs = append(errs, errNotSet("CreateJavaProcedureOptions", "Packages"))
 	}
 	if !ValidObjectIdentifier(opts.name) {
-		errs = append(errs, errInvalidIdentifier("CreateForJavaProcedureOptions", "name"))
+		errs = append(errs, errInvalidIdentifier("CreateJavaProcedureOptions", "name"))
+	}
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreateJavaProcedureOptions", "OrReplace", "IfNotExists"))
 	}
 	errs = append(errs, opts.additionalValidations())
-	if valueSet(opts.Arguments) {
-		for argumentIdx, argument := range opts.Arguments {
-			if !valueSet(argument.ArgDataType) {
-				errs = append(errs, errNotSet(fmt.Sprintf("CreateForJavaProcedureOptions.Arguments[%d]", argumentIdx), "ArgDataType"))
-			}
-		}
-	}
 	if valueSet(opts.Returns) {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
-			errs = append(errs, errExactlyOneOf("CreateForJavaProcedureOptions.Returns", "ResultDataType", "Table"))
+			errs = append(errs, errExactlyOneOf("CreateJavaProcedureOptions.Returns", "ResultDataType", "Table"))
 		}
 		if valueSet(opts.Returns.ResultDataType) {
-			if !valueSet(opts.Returns.ResultDataType.ResultDataType) {
-				errs = append(errs, errNotSet("CreateForJavaProcedureOptions.Returns.ResultDataType", "ResultDataType"))
-			}
-		}
-		if valueSet(opts.Returns.Table) {
-			if valueSet(opts.Returns.Table.Columns) {
-				for columnIdx, column := range opts.Returns.Table.Columns {
-					if !valueSet(column.ColumnDataType) {
-						errs = append(errs, errNotSet(fmt.Sprintf("CreateForJavaProcedureOptions.Returns.Table.Columns[%d]", columnIdx), "ColumnDataType"))
-					}
-				}
+			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
+				errs = append(errs, errOneOf("CreateJavaProcedureOptions.Returns.ResultDataType", "Null", "NotNull"))
 			}
 		}
 	}
 	if valueSet(opts.ExternalAccessIntegrations) {
 		for externalAccessIntegrationIdx, externalAccessIntegration := range opts.ExternalAccessIntegrations {
 			if !ValidObjectIdentifier(externalAccessIntegration) {
-				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateForJavaProcedureOptions.ExternalAccessIntegrations[%d]", externalAccessIntegrationIdx), "ExternalAccessIntegrations"))
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateJavaProcedureOptions.ExternalAccessIntegrations[%d]", externalAccessIntegrationIdx), "ExternalAccessIntegrations"))
 			}
 		}
 	}
 	return JoinErrors(errs...)
 }
 
-func (opts *CreateForJavaScriptProcedureOptions) validate() error {
+func (opts *CreateJavascriptProcedureOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}
 	var errs []error
-	if !valueSet(opts.ProcedureDefinition) {
-		errs = append(errs, errNotSet("CreateForJavaScriptProcedureOptions", "ProcedureDefinition"))
-	}
 	if !ValidObjectIdentifier(opts.name) {
-		errs = append(errs, errInvalidIdentifier("CreateForJavaScriptProcedureOptions", "name"))
+		errs = append(errs, errInvalidIdentifier("CreateJavascriptProcedureOptions", "name"))
 	}
-	if !valueSet(opts.ResultDataType) {
-		errs = append(errs, errNotSet("CreateForJavaScriptProcedureOptions", "ResultDataType"))
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreateJavascriptProcedureOptions", "OrReplace", "IfNotExists"))
 	}
-	if valueSet(opts.Arguments) {
-		for argumentIdx, argument := range opts.Arguments {
-			if !valueSet(argument.ArgDataType) {
-				errs = append(errs, errNotSet(fmt.Sprintf("CreateForJavaScriptProcedureOptions.Arguments[%d]", argumentIdx), "ArgDataType"))
-			}
+	if valueSet(opts.Returns) {
+		if everyValueSet(opts.Returns.Null, opts.Returns.NotNull) {
+			errs = append(errs, errOneOf("CreateJavascriptProcedureOptions.Returns", "Null", "NotNull"))
 		}
 	}
 	return JoinErrors(errs...)
 }
 
-func (opts *CreateForPythonProcedureOptions) validate() error {
+func (opts *CreatePythonProcedureOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}
 	var errs []error
-	if !valueSet(opts.RuntimeVersion) {
-		errs = append(errs, errNotSet("CreateForPythonProcedureOptions", "RuntimeVersion"))
-	}
-	if !valueSet(opts.Packages) {
-		errs = append(errs, errNotSet("CreateForPythonProcedureOptions", "Packages"))
-	}
-	if !valueSet(opts.Handler) {
-		errs = append(errs, errNotSet("CreateForPythonProcedureOptions", "Handler"))
+	if opts.ArtifactRepository != nil && !ValidObjectIdentifier(opts.ArtifactRepository) {
+		errs = append(errs, errInvalidIdentifier("CreatePythonProcedureOptions", "ArtifactRepository"))
 	}
 	if !ValidObjectIdentifier(opts.name) {
-		errs = append(errs, errInvalidIdentifier("CreateForPythonProcedureOptions", "name"))
+		errs = append(errs, errInvalidIdentifier("CreatePythonProcedureOptions", "name"))
 	}
-	if valueSet(opts.Arguments) {
-		for argumentIdx, argument := range opts.Arguments {
-			if !valueSet(argument.ArgDataType) {
-				errs = append(errs, errNotSet(fmt.Sprintf("CreateForPythonProcedureOptions.Arguments[%d]", argumentIdx), "ArgDataType"))
-			}
-		}
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreatePythonProcedureOptions", "OrReplace", "IfNotExists"))
 	}
 	if valueSet(opts.Returns) {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
-			errs = append(errs, errExactlyOneOf("CreateForPythonProcedureOptions.Returns", "ResultDataType", "Table"))
+			errs = append(errs, errExactlyOneOf("CreatePythonProcedureOptions.Returns", "ResultDataType", "Table"))
 		}
 		if valueSet(opts.Returns.ResultDataType) {
-			if !valueSet(opts.Returns.ResultDataType.ResultDataType) {
-				errs = append(errs, errNotSet("CreateForPythonProcedureOptions.Returns.ResultDataType", "ResultDataType"))
-			}
-		}
-		if valueSet(opts.Returns.Table) {
-			if valueSet(opts.Returns.Table.Columns) {
-				for columnIdx, column := range opts.Returns.Table.Columns {
-					if !valueSet(column.ColumnDataType) {
-						errs = append(errs, errNotSet(fmt.Sprintf("CreateForPythonProcedureOptions.Returns.Table.Columns[%d]", columnIdx), "ColumnDataType"))
-					}
-				}
+			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
+				errs = append(errs, errOneOf("CreatePythonProcedureOptions.Returns.ResultDataType", "Null", "NotNull"))
 			}
 		}
 	}
 	if valueSet(opts.ExternalAccessIntegrations) {
 		for externalAccessIntegrationIdx, externalAccessIntegration := range opts.ExternalAccessIntegrations {
 			if !ValidObjectIdentifier(externalAccessIntegration) {
-				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateForPythonProcedureOptions.ExternalAccessIntegrations[%d]", externalAccessIntegrationIdx), "ExternalAccessIntegrations"))
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreatePythonProcedureOptions.ExternalAccessIntegrations[%d]", externalAccessIntegrationIdx), "ExternalAccessIntegrations"))
 			}
 		}
 	}
 	return JoinErrors(errs...)
 }
 
-func (opts *CreateForScalaProcedureOptions) validate() error {
+func (opts *CreateScalaProcedureOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}
 	var errs []error
-	if !valueSet(opts.RuntimeVersion) {
-		errs = append(errs, errNotSet("CreateForScalaProcedureOptions", "RuntimeVersion"))
-	}
 	if !valueSet(opts.Packages) {
-		errs = append(errs, errNotSet("CreateForScalaProcedureOptions", "Packages"))
-	}
-	if !valueSet(opts.Handler) {
-		errs = append(errs, errNotSet("CreateForScalaProcedureOptions", "Handler"))
+		errs = append(errs, errNotSet("CreateScalaProcedureOptions", "Packages"))
 	}
 	if !ValidObjectIdentifier(opts.name) {
-		errs = append(errs, errInvalidIdentifier("CreateForScalaProcedureOptions", "name"))
+		errs = append(errs, errInvalidIdentifier("CreateScalaProcedureOptions", "name"))
+	}
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreateScalaProcedureOptions", "OrReplace", "IfNotExists"))
 	}
 	errs = append(errs, opts.additionalValidations())
-	if valueSet(opts.Arguments) {
-		for argumentIdx, argument := range opts.Arguments {
-			if !valueSet(argument.ArgDataType) {
-				errs = append(errs, errNotSet(fmt.Sprintf("CreateForScalaProcedureOptions.Arguments[%d]", argumentIdx), "ArgDataType"))
-			}
-		}
-	}
 	if valueSet(opts.Returns) {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
-			errs = append(errs, errExactlyOneOf("CreateForScalaProcedureOptions.Returns", "ResultDataType", "Table"))
+			errs = append(errs, errExactlyOneOf("CreateScalaProcedureOptions.Returns", "ResultDataType", "Table"))
 		}
 		if valueSet(opts.Returns.ResultDataType) {
-			if !valueSet(opts.Returns.ResultDataType.ResultDataType) {
-				errs = append(errs, errNotSet("CreateForScalaProcedureOptions.Returns.ResultDataType", "ResultDataType"))
-			}
-		}
-		if valueSet(opts.Returns.Table) {
-			if valueSet(opts.Returns.Table.Columns) {
-				for columnIdx, column := range opts.Returns.Table.Columns {
-					if !valueSet(column.ColumnDataType) {
-						errs = append(errs, errNotSet(fmt.Sprintf("CreateForScalaProcedureOptions.Returns.Table.Columns[%d]", columnIdx), "ColumnDataType"))
-					}
-				}
+			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
+				errs = append(errs, errOneOf("CreateScalaProcedureOptions.Returns.ResultDataType", "Null", "NotNull"))
 			}
 		}
 	}
 	if valueSet(opts.ExternalAccessIntegrations) {
 		for externalAccessIntegrationIdx, externalAccessIntegration := range opts.ExternalAccessIntegrations {
 			if !ValidObjectIdentifier(externalAccessIntegration) {
-				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateForScalaProcedureOptions.ExternalAccessIntegrations[%d]", externalAccessIntegrationIdx), "ExternalAccessIntegrations"))
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateScalaProcedureOptions.ExternalAccessIntegrations[%d]", externalAccessIntegrationIdx), "ExternalAccessIntegrations"))
 			}
 		}
 	}
 	return JoinErrors(errs...)
 }
 
-func (opts *CreateForSQLProcedureOptions) validate() error {
+func (opts *CreateSqlProcedureOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}
 	var errs []error
-	if !valueSet(opts.ProcedureDefinition) {
-		errs = append(errs, errNotSet("CreateForSQLProcedureOptions", "ProcedureDefinition"))
-	}
 	if !ValidObjectIdentifier(opts.name) {
-		errs = append(errs, errInvalidIdentifier("CreateForSQLProcedureOptions", "name"))
+		errs = append(errs, errInvalidIdentifier("CreateSqlProcedureOptions", "name"))
 	}
-	if valueSet(opts.Arguments) {
-		for argumentIdx, argument := range opts.Arguments {
-			if !valueSet(argument.ArgDataType) {
-				errs = append(errs, errNotSet(fmt.Sprintf("CreateForSQLProcedureOptions.Arguments[%d]", argumentIdx), "ArgDataType"))
-			}
-		}
+	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
+		errs = append(errs, errOneOf("CreateSqlProcedureOptions", "OrReplace", "IfNotExists"))
 	}
 	if valueSet(opts.Returns) {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
-			errs = append(errs, errExactlyOneOf("CreateForSQLProcedureOptions.Returns", "ResultDataType", "Table"))
-		}
-		if valueSet(opts.Returns.ResultDataType) {
-			if !valueSet(opts.Returns.ResultDataType.ResultDataType) {
-				errs = append(errs, errNotSet("CreateForSQLProcedureOptions.Returns.ResultDataType", "ResultDataType"))
-			}
-		}
-		if valueSet(opts.Returns.Table) {
-			if valueSet(opts.Returns.Table.Columns) {
-				for columnIdx, column := range opts.Returns.Table.Columns {
-					if !valueSet(column.ColumnDataType) {
-						errs = append(errs, errNotSet(fmt.Sprintf("CreateForSQLProcedureOptions.Returns.Table.Columns[%d]", columnIdx), "ColumnDataType"))
-					}
-				}
-			}
+			errs = append(errs, errExactlyOneOf("CreateSqlProcedureOptions.Returns", "ResultDataType", "Table"))
 		}
 	}
 	return JoinErrors(errs...)

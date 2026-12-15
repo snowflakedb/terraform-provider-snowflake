@@ -6,6 +6,7 @@ import (
 	g "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/gen"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	ssotdefs "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/gen/sdkcommons"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/parameterdefs"
 )
@@ -52,28 +53,6 @@ var procedureReturns = func() *g.QueryStruct {
 		).WithValidation(g.ExactlyOneValueSet, "ResultDataType", "Table")
 }
 
-// TODO [SNOW-1850370]: docs (https://docs.snowflake.com/en/sql-reference/sql/create-procedure#snowflake-scripting-handler) do not include null/not null; verify it during stabilization
-var procedureSQLReturns = g.NewQueryStruct("ProcedureSQLReturns").
-	OptionalQueryStructField(
-		"ResultDataType",
-		g.NewQueryStruct("ProcedureSQLReturnsResultDataType").
-			PredefinedQueryStructField("ResultDataType", "datatypes.DataType", g.ParameterOptions().NoQuotes().NoEquals().Required()).
-			WithValidation(g.ValidateValueSet, "ResultDataType"),
-		g.KeywordOptions(),
-	).
-	OptionalQueryStructField(
-		"Table",
-		g.NewQueryStruct("ProcedureReturnsTable").
-			ListQueryStructField(
-				"Columns",
-				procedureColumn(),
-				g.ListOptions().MustParentheses(),
-			),
-		g.KeywordOptions().SQL("TABLE"),
-	).
-	OptionalSQL("NOT NULL").
-	WithValidation(g.ExactlyOneValueSet, "ResultDataType", "Table")
-
 var (
 	procedureImport  = g.NewQueryStruct("ProcedureImport").Text("ProcedureImport", g.KeywordOptions().SingleQuotes().Required())
 	procedurePackage = g.NewQueryStruct("ProcedurePackage").Text("ProcedurePackage", g.KeywordOptions().SingleQuotes().Required())
@@ -117,201 +96,7 @@ var proceduresDef = g.NewInterface(
 	"Procedures",
 	"Procedure",
 	g.KindOfT[sdkcommons.SchemaObjectIdentifierWithArguments](),
-).CustomOperation(
-	"CreateForJava",
-	"https://docs.snowflake.com/en/sql-reference/sql/create-procedure#java-handler",
-	g.NewQueryStruct("CreateForJava").
-		Create().
-		OrReplace().
-		OptionalSQL("SECURE").
-		SQL("PROCEDURE").
-		Identifier("name", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().Required()).
-		ListQueryStructField(
-			"Arguments",
-			procedureArgument(),
-			g.ListOptions().MustParentheses(),
-		).
-		OptionalSQL("COPY GRANTS").
-		QueryStructField(
-			"Returns",
-			procedureReturns(),
-			g.KeywordOptions().SQL("RETURNS").Required(),
-		).
-		SQL("LANGUAGE JAVA").
-		PredefinedQueryStructField("NullInputBehavior", "*NullInputBehavior", g.KeywordOptions()).
-		PredefinedQueryStructField("ReturnResultsBehavior", "*ReturnResultsBehavior", g.KeywordOptions()).
-		TextAssignment("RUNTIME_VERSION", g.ParameterOptions().SingleQuotes().Required()).
-		ListQueryStructField(
-			"Packages",
-			procedurePackage,
-			g.ParameterOptions().Parentheses().SQL("PACKAGES").Required(),
-		).
-		ListQueryStructField(
-			"Imports",
-			procedureImport,
-			g.ParameterOptions().Parentheses().SQL("IMPORTS"),
-		).
-		TextAssignment("HANDLER", g.ParameterOptions().SingleQuotes().Required()).
-		ListAssignment("EXTERNAL_ACCESS_INTEGRATIONS", "AccountObjectIdentifier", g.ParameterOptions().Parentheses()).
-		ListAssignment("SECRETS", "SecretReference", g.ParameterOptions().Parentheses()).
-		OptionalTextAssignment("TARGET_PATH", g.ParameterOptions().SingleQuotes()).
-		OptionalTextAssignment("COMMENT", g.ParameterOptions().SingleQuotes()).
-		PredefinedQueryStructField("ExecuteAs", "*ExecuteAs", g.ParameterOptions().NoQuotes().NoEquals().SQL("EXECUTE AS")).
-		PredefinedQueryStructField("ProcedureDefinition", "*string", g.ParameterOptions().NoEquals().SQL("AS")).
-		WithValidation(g.ValidateValueSet, "RuntimeVersion").
-		WithValidation(g.ValidateValueSet, "Packages").
-		WithValidation(g.ValidateValueSet, "Handler").
-		WithValidation(g.ValidIdentifier, "name").
-		WithValidation(g.ValidIdentifier, "ExternalAccessIntegrations").
-		WithAdditionalValidations(),
-).CustomOperation(
-	"CreateForJavaScript",
-	"https://docs.snowflake.com/en/sql-reference/sql/create-procedure#javascript-handler",
-	g.NewQueryStruct("CreateForJavaScript").
-		Create().
-		OrReplace().
-		OptionalSQL("SECURE").
-		SQL("PROCEDURE").
-		Identifier("name", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().Required()).
-		ListQueryStructField(
-			"Arguments",
-			procedureArgument(),
-			g.ListOptions().MustParentheses(),
-		).
-		OptionalSQL("COPY GRANTS").
-		SQL("RETURNS").
-		PredefinedQueryStructField("ResultDataType", "datatypes.DataType", g.ParameterOptions().NoQuotes().NoEquals().Required()).
-		OptionalSQL("NOT NULL").
-		SQL("LANGUAGE JAVASCRIPT").
-		PredefinedQueryStructField("NullInputBehavior", "*NullInputBehavior", g.KeywordOptions()).
-		PredefinedQueryStructField("ReturnResultsBehavior", "*ReturnResultsBehavior", g.KeywordOptions()).
-		OptionalTextAssignment("COMMENT", g.ParameterOptions().SingleQuotes()).
-		PredefinedQueryStructField("ExecuteAs", "*ExecuteAs", g.ParameterOptions().NoQuotes().NoEquals().SQL("EXECUTE AS")).
-		PredefinedQueryStructField("ProcedureDefinition", "string", g.ParameterOptions().NoEquals().SQL("AS").Required()).
-		WithValidation(g.ValidateValueSet, "ProcedureDefinition").
-		WithValidation(g.ValidIdentifier, "name").
-		WithValidation(g.ValidateValueSet, "ResultDataType"),
-).CustomOperation(
-	"CreateForPython",
-	"https://docs.snowflake.com/en/sql-reference/sql/create-procedure#python-handler",
-	g.NewQueryStruct("CreateForPython").
-		Create().
-		OrReplace().
-		OptionalSQL("SECURE").
-		SQL("PROCEDURE").
-		Identifier("name", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().Required()).
-		ListQueryStructField(
-			"Arguments",
-			procedureArgument(),
-			g.ListOptions().MustParentheses(),
-		).
-		OptionalSQL("COPY GRANTS").
-		QueryStructField(
-			"Returns",
-			procedureReturns(),
-			g.KeywordOptions().SQL("RETURNS").Required(),
-		).
-		SQL("LANGUAGE PYTHON").
-		PredefinedQueryStructField("NullInputBehavior", "*NullInputBehavior", g.KeywordOptions()).
-		PredefinedQueryStructField("ReturnResultsBehavior", "*ReturnResultsBehavior", g.KeywordOptions()).
-		TextAssignment("RUNTIME_VERSION", g.ParameterOptions().SingleQuotes().Required()).
-		ListQueryStructField(
-			"Packages",
-			procedurePackage,
-			g.ParameterOptions().Parentheses().SQL("PACKAGES").Required(),
-		).
-		ListQueryStructField(
-			"Imports",
-			procedureImport,
-			g.ParameterOptions().Parentheses().SQL("IMPORTS"),
-		).
-		TextAssignment("HANDLER", g.ParameterOptions().SingleQuotes().Required()).
-		ListAssignment("EXTERNAL_ACCESS_INTEGRATIONS", "AccountObjectIdentifier", g.ParameterOptions().Parentheses()).
-		ListAssignment("SECRETS", "SecretReference", g.ParameterOptions().Parentheses()).
-		OptionalTextAssignment("COMMENT", g.ParameterOptions().SingleQuotes()).
-		PredefinedQueryStructField("ExecuteAs", "*ExecuteAs", g.ParameterOptions().NoQuotes().NoEquals().SQL("EXECUTE AS")).
-		PredefinedQueryStructField("ProcedureDefinition", "*string", g.ParameterOptions().NoEquals().SQL("AS")).
-		WithValidation(g.ValidateValueSet, "RuntimeVersion").
-		WithValidation(g.ValidateValueSet, "Packages").
-		WithValidation(g.ValidateValueSet, "Handler").
-		WithValidation(g.ValidIdentifier, "name").
-		WithValidation(g.ValidIdentifier, "ExternalAccessIntegrations"),
-).CustomOperation(
-	"CreateForScala",
-	"https://docs.snowflake.com/en/sql-reference/sql/create-procedure#scala-handler",
-	g.NewQueryStruct("CreateForScala").
-		Create().
-		OrReplace().
-		OptionalSQL("SECURE").
-		SQL("PROCEDURE").
-		Identifier("name", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().Required()).
-		ListQueryStructField(
-			"Arguments",
-			procedureArgument(),
-			g.ListOptions().MustParentheses(),
-		).
-		OptionalSQL("COPY GRANTS").
-		QueryStructField(
-			"Returns",
-			procedureReturns(),
-			g.KeywordOptions().SQL("RETURNS").Required(),
-		).
-		SQL("LANGUAGE SCALA").
-		PredefinedQueryStructField("NullInputBehavior", "*NullInputBehavior", g.KeywordOptions()).
-		PredefinedQueryStructField("ReturnResultsBehavior", "*ReturnResultsBehavior", g.KeywordOptions()).
-		TextAssignment("RUNTIME_VERSION", g.ParameterOptions().SingleQuotes().Required()).
-		ListQueryStructField(
-			"Packages",
-			procedurePackage,
-			g.ParameterOptions().Parentheses().SQL("PACKAGES").Required(),
-		).
-		ListQueryStructField(
-			"Imports",
-			procedureImport,
-			g.ParameterOptions().Parentheses().SQL("IMPORTS"),
-		).
-		TextAssignment("HANDLER", g.ParameterOptions().SingleQuotes().Required()).
-		ListAssignment("EXTERNAL_ACCESS_INTEGRATIONS", "AccountObjectIdentifier", g.ParameterOptions().Parentheses()).
-		ListAssignment("SECRETS", "SecretReference", g.ParameterOptions().Parentheses()).
-		OptionalTextAssignment("TARGET_PATH", g.ParameterOptions().SingleQuotes()).
-		OptionalTextAssignment("COMMENT", g.ParameterOptions().SingleQuotes()).
-		PredefinedQueryStructField("ExecuteAs", "*ExecuteAs", g.ParameterOptions().NoQuotes().NoEquals().SQL("EXECUTE AS")).
-		PredefinedQueryStructField("ProcedureDefinition", "*string", g.ParameterOptions().NoEquals().SQL("AS")).
-		WithValidation(g.ValidateValueSet, "RuntimeVersion").
-		WithValidation(g.ValidateValueSet, "Packages").
-		WithValidation(g.ValidateValueSet, "Handler").
-		WithValidation(g.ValidIdentifier, "name").
-		WithValidation(g.ValidIdentifier, "ExternalAccessIntegrations").
-		WithAdditionalValidations(),
-).CustomOperation(
-	"CreateForSQL",
-	"https://docs.snowflake.com/en/sql-reference/sql/create-procedure#snowflake-scripting-handler",
-	g.NewQueryStruct("CreateForSQL").
-		Create().
-		OrReplace().
-		OptionalSQL("SECURE").
-		SQL("PROCEDURE").
-		Identifier("name", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().Required()).
-		ListQueryStructField(
-			"Arguments",
-			procedureArgument(),
-			g.ListOptions().MustParentheses(),
-		).
-		OptionalSQL("COPY GRANTS").
-		QueryStructField(
-			"Returns",
-			procedureSQLReturns,
-			g.KeywordOptions().SQL("RETURNS").Required(),
-		).
-		SQL("LANGUAGE SQL").
-		PredefinedQueryStructField("NullInputBehavior", "*NullInputBehavior", g.KeywordOptions()).
-		PredefinedQueryStructField("ReturnResultsBehavior", "*ReturnResultsBehavior", g.KeywordOptions()).
-		OptionalTextAssignment("COMMENT", g.ParameterOptions().SingleQuotes()).
-		PredefinedQueryStructField("ExecuteAs", "*ExecuteAs", g.ParameterOptions().NoQuotes().NoEquals().SQL("EXECUTE AS")).
-		PredefinedQueryStructField("ProcedureDefinition", "string", g.ParameterOptions().NoEquals().SQL("AS").Required()).
-		WithValidation(g.ValidateValueSet, "ProcedureDefinition").
-		WithValidation(g.ValidIdentifier, "name"),
-).AlterOperation(
+).CreateVariantOperationsFromObject(ssotdefs.Procedure).AlterOperation(
 	"https://docs.snowflake.com/en/sql-reference/sql/alter-procedure",
 	g.NewQueryStruct("AlterProcedure").
 		Alter().
@@ -588,4 +373,5 @@ var proceduresDef = g.NewInterface(
 	[]*g.MethodParameter{g.NewMethodParameter("id", g.KindOfT[sdkcommons.SchemaObjectIdentifierWithArguments]())},
 	"*ProcedureDetails", "error",
 ).ShowParameters("SchemaObjectIdentifierWithArguments").
-	ShowParametersDetails(procedureParameters...)
+	ShowParametersDetails(procedureParameters...).
+	WithEnums(ssotdefs.NullInputBehavior, ssotdefs.ReturnResultsBehavior, ssotdefs.ProcedureExecuteAs, ssotdefs.ProcedureArgumentMode)

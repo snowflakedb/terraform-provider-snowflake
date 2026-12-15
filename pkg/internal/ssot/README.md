@@ -82,7 +82,7 @@ Registering the object in `All()` runs `ValidateObject`, which panics on an inva
 | Field | What it does |
 |---|---|
 | `Name`, `NamePlural` | The object name (`Alert`) and its plural (`Alerts`). |
-| `IdType` | The identifier type without the `sdk.` prefix: `AccountObjectIdentifier`, `DatabaseObjectIdentifier`, `SchemaObjectIdentifier`. It decides the identity fields of the resource. |
+| `IdType` | The identifier type without the `sdk.` prefix: `AccountObjectIdentifier`, `DatabaseObjectIdentifier`, `SchemaObjectIdentifier`, or `SchemaObjectIdentifierWithArguments` for an overloadable object (procedures, functions). It decides the identity fields of the resource. With `SchemaObjectIdentifierWithArguments`, ALTER, DROP, DESCRIBE, and ShowByID take the id with its argument types, while the CREATE name and `RENAME TO` take a `SchemaObjectIdentifier` (`Object.NameIdType()`): CREATE lists the arguments in its own clauses, and a rename keeps them. The resource and test-helper generators do not support it yet. |
 | `Attributes` | The settable fields, in CREATE/ALTER order. This is also the resource schema. |
 | `ComputedAttributes` | Read-only resource fields, such as a SHOW column exposed on the resource. They are not part of CREATE or ALTER. |
 | `Create` | The CREATE statement: `KeywordsBefore` (words after `OR REPLACE`) and `Clauses` (the SQL fields in order). |

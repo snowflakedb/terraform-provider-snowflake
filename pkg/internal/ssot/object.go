@@ -145,6 +145,16 @@ type BaseVariant struct {
 	ShowVariants []*Object
 }
 
+// NameIdType is the identifier type of the name that CREATE declares and RENAME TO sets. It is IdType, except for
+// SchemaObjectIdentifierWithArguments: CREATE lists the arguments in its own clauses, and RENAME TO keeps them, so both
+// take a SchemaObjectIdentifier.
+func (obj Object) NameIdType() string {
+	if obj.IdType == "SchemaObjectIdentifierWithArguments" {
+		return "SchemaObjectIdentifier"
+	}
+	return obj.IdType
+}
+
 // VariantBase is the base object, or nil when this object is not a variant.
 func (obj Object) VariantBase() *Object {
 	if obj.Variant == nil {

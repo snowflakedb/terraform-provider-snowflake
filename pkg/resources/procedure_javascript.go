@@ -67,7 +67,7 @@ func CreateContextProcedureJavascript(ctx context.Context, d *schema.ResourceDat
 
 	argumentDataTypes := collections.Map(argumentRequests, func(r sdk.ProcedureArgumentRequest) datatypes.DataType { return r.ArgDataType })
 	id := sdk.NewSchemaObjectIdentifierWithArguments(database, sc, name, argumentDataTypes...)
-	request := sdk.NewCreateForJavaScriptProcedureRequestDefinitionWrapped(id.SchemaObjectId(), returnDataType, procedureDefinition).
+	request := sdk.NewCreateJavascriptProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *sdk.NewProcedureJavascriptReturnsRequest(returnDataType), procedureDefinition).
 		WithArguments(argumentRequests)
 
 	errs := errors.Join(
@@ -80,7 +80,7 @@ func CreateContextProcedureJavascript(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(errs)
 	}
 
-	if err := client.Procedures.CreateForJavaScript(ctx, request); err != nil {
+	if err := client.Procedures.CreateJavascript(ctx, request); err != nil {
 		return diag.FromErr(err)
 	}
 	d.SetId(helpers.EncodeResourceIdentifier(id))

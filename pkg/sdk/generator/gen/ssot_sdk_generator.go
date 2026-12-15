@@ -367,6 +367,7 @@ func dropQueryStructFromConfig(cfg ssot.SdkGenerator) *QueryStruct {
 
 // CreateOperationFromObject adds CREATE from obj.SdkConfig.
 // Clauses are Create, optional OR REPLACE, Create.KeywordsBefore, SQL, optional IF NOT EXISTS, Name, then Create.Clauses, then ValidIdentifier.
+// The name is obj.NameIdType(), which differs from the interface identifier for SchemaObjectIdentifierWithArguments.
 // helperStructs are extra query structs to emit beside the statement, such as a list-parameter item.
 // A list of enums adds its item query struct here. The struct name is the enum name plus ListItem, and its field is Value.
 func (i *Interface) CreateOperationFromObject(obj ssot.Object, helperStructs ...IntoField) *Interface {
@@ -423,7 +424,11 @@ func createQueryStructFromConfig(obj ssot.Object, cfg ssot.SdkGenerator, supplie
 	if !cfg.CreateWithoutIfNotExists {
 		q = q.IfNotExists()
 	}
-	q = q.Name()
+	if obj.NameIdType() != obj.IdType {
+		q = q.Identifier("name", obj.NameIdType(), IdentifierOptions().Required())
+	} else {
+		q = q.Name()
+	}
 	q = q.appendSqlSequenceParams(obj.Create.Clauses, attributeSqlCreate, createParams).WithValidation(ValidIdentifier, "name")
 	if !cfg.CreateWithoutOrReplace && !cfg.CreateWithoutIfNotExists {
 		q = q.WithValidation(ConflictingFields, "OrReplace", "IfNotExists")
@@ -871,6 +876,7 @@ func customOperationAttribute(obj ssot.Object, spec ssot.CustomOperationSpec, cl
 
 // AlterOperationFromObject adds ALTER from obj.SdkConfig.
 // Clauses are Alter, SQL, optional IF EXISTS, Name, then obj.Alter in order, then ValidIdentifier.
+// RENAME TO takes obj.NameIdType(), like the CREATE name.
 // helpers are preexisting structs a block or SET names. A helper whose name is a block attribute's
 // SqlStruct is that block. The rest are SET clauses, such as a stage file format.
 // AtLeastOneValueSet on SET and UNSET lists the fields those structs contain.
@@ -992,7 +998,11 @@ func alterQueryStructFromConfig(obj ssot.Object, cfg ssot.SdkGenerator, supplied
 				panic(fmt.Sprintf("object %q: duplicate ALTER rename_to", obj.Name))
 			}
 			seen[clause.Kind] = struct{}{}
-			q = q.RenameTo()
+			if obj.NameIdType() != obj.IdType {
+				q = q.OptionalIdentifier("RenameTo", obj.NameIdType(), IdentifierOptions().SQL("RENAME TO"))
+			} else {
+				q = q.RenameTo()
+			}
 		case ssot.AlterClauseSwapWith:
 			if _, dup := seen[clause.Kind]; dup {
 				panic(fmt.Sprintf("object %q: duplicate ALTER swap_with", obj.Name))

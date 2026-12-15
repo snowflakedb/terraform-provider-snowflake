@@ -66,8 +66,8 @@ func CreateContextProcedureSql(ctx context.Context, d *schema.ResourceData, meta
 
 	argumentDataTypes := collections.Map(argumentRequests, func(r sdk.ProcedureArgumentRequest) datatypes.DataType { return r.ArgDataType })
 	id := sdk.NewSchemaObjectIdentifierWithArguments(database, sc, name, argumentDataTypes...)
-	request := sdk.NewCreateForSQLProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, procedureDefinition).
-		WithArguments(argumentRequests)
+	request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, procedureDefinition).
+		WithArguments(collections.Map(argumentRequests, procedureSqlArgumentRequest))
 
 	errs := errors.Join(
 		booleanStringAttributeCreateBuilder(d, "is_secure", request.WithSecure),
@@ -79,7 +79,7 @@ func CreateContextProcedureSql(ctx context.Context, d *schema.ResourceData, meta
 		return diag.FromErr(errs)
 	}
 
-	if err := client.Procedures.CreateForSQL(ctx, request); err != nil {
+	if err := client.Procedures.CreateSql(ctx, request); err != nil {
 		return diag.FromErr(err)
 	}
 	d.SetId(helpers.EncodeResourceIdentifier(id))

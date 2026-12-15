@@ -70,11 +70,11 @@ func CreateContextProcedureScala(ctx context.Context, d *schema.ResourceData, me
 	if err != nil {
 		return diag.FromErr(err)
 	}
-	packages = append(packages, *sdk.NewProcedurePackageRequest(fmt.Sprintf(`%s%s`, sdk.JavaSnowparkPackageString, d.Get("snowpark_package").(string))))
+	packages = append(packages, sdk.StringListItemWrapper{Value: fmt.Sprintf(`%s%s`, sdk.JavaSnowparkPackageString, d.Get("snowpark_package").(string))})
 
 	argumentDataTypes := collections.Map(argumentRequests, func(r sdk.ProcedureArgumentRequest) datatypes.DataType { return r.ArgDataType })
 	id := sdk.NewSchemaObjectIdentifierWithArguments(database, sc, name, argumentDataTypes...)
-	request := sdk.NewCreateForScalaProcedureRequest(id.SchemaObjectId(), *returns, runtimeVersion, packages, handler).
+	request := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, runtimeVersion, packages, handler).
 		WithArguments(argumentRequests)
 
 	errs := errors.Join(
@@ -92,7 +92,7 @@ func CreateContextProcedureScala(ctx context.Context, d *schema.ResourceData, me
 		return diag.FromErr(errs)
 	}
 
-	if err := client.Procedures.CreateForScala(ctx, request); err != nil {
+	if err := client.Procedures.CreateScala(ctx, request); err != nil {
 		return diag.FromErr(err)
 	}
 	d.SetId(helpers.EncodeResourceIdentifier(id))

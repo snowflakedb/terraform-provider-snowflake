@@ -237,46 +237,46 @@ func (v *procedures) ShowParameters(ctx context.Context, id SchemaObjectIdentifi
 	})
 }
 
-func (s *CreateForJavaProcedureRequest) WithProcedureDefinitionWrapped(procedureDefinition string) *CreateForJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithProcedureDefinitionWrapped(procedureDefinition string) *CreateJavaProcedureRequest {
 	s.ProcedureDefinition = String(fmt.Sprintf(`$$%s$$`, procedureDefinition))
 	return s
 }
 
-func (s *CreateForPythonProcedureRequest) WithProcedureDefinitionWrapped(procedureDefinition string) *CreateForPythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithProcedureDefinitionWrapped(procedureDefinition string) *CreatePythonProcedureRequest {
 	s.ProcedureDefinition = String(fmt.Sprintf(`$$%s$$`, procedureDefinition))
 	return s
 }
 
-func (s *CreateForScalaProcedureRequest) WithProcedureDefinitionWrapped(procedureDefinition string) *CreateForScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithProcedureDefinitionWrapped(procedureDefinition string) *CreateScalaProcedureRequest {
 	s.ProcedureDefinition = String(fmt.Sprintf(`$$%s$$`, procedureDefinition))
 	return s
 }
 
-func NewCreateForSQLProcedureRequestDefinitionWrapped(
+func NewCreateSqlProcedureRequestDefinitionWrapped(
 	name SchemaObjectIdentifier,
 	returns ProcedureSQLReturnsRequest,
 	procedureDefinition string,
-) *CreateForSQLProcedureRequest {
-	s := CreateForSQLProcedureRequest{}
+) *CreateSqlProcedureRequest {
+	s := CreateSqlProcedureRequest{}
 	s.name = name
 	s.Returns = returns
 	s.ProcedureDefinition = fmt.Sprintf(`$$%s$$`, procedureDefinition)
 	return &s
 }
 
-func NewCreateForJavaScriptProcedureRequestDefinitionWrapped(
+func NewCreateJavascriptProcedureRequestDefinitionWrapped(
 	name SchemaObjectIdentifier,
-	resultDataType datatypes.DataType,
+	returns ProcedureJavascriptReturnsRequest,
 	procedureDefinition string,
-) *CreateForJavaScriptProcedureRequest {
-	s := CreateForJavaScriptProcedureRequest{}
+) *CreateJavascriptProcedureRequest {
+	s := CreateJavascriptProcedureRequest{}
 	s.name = name
-	s.ResultDataType = resultDataType
+	s.Returns = returns
 	s.ProcedureDefinition = fmt.Sprintf(`$$%s$$`, procedureDefinition)
 	return &s
 }
 
-func (opts *CreateForJavaProcedureOptions) additionalValidations() error {
+func (opts *CreateJavaProcedureOptions) additionalValidations() error {
 	var errs []error
 	if opts.ProcedureDefinition == nil && opts.TargetPath != nil {
 		errs = append(errs, NewError("TARGET_PATH must be nil when AS is nil"))
@@ -284,7 +284,7 @@ func (opts *CreateForJavaProcedureOptions) additionalValidations() error {
 	return JoinErrors(errs...)
 }
 
-func (opts *CreateForScalaProcedureOptions) additionalValidations() error {
+func (opts *CreateScalaProcedureOptions) additionalValidations() error {
 	var errs []error
 	if opts.ProcedureDefinition == nil && opts.TargetPath != nil {
 		errs = append(errs, NewError("TARGET_PATH must be nil when AS is nil"))

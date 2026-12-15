@@ -472,8 +472,11 @@ func structFieldTransformer(clause ssot.SqlClause, required bool) FieldTransform
 
 func listOptionsFromClause(clause ssot.SqlClause, required bool) *ListTransformer {
 	opts := ListOptions()
-	if clause.Parentheses == ssot.SqlParensYes {
+	switch clause.Parentheses {
+	case ssot.SqlParensYes:
 		opts = opts.Parentheses()
+	case ssot.SqlParensMust:
+		opts = opts.MustParentheses()
 	}
 	if clause.NoComma {
 		opts = opts.NoComma()

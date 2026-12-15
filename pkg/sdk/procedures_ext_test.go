@@ -7,202 +7,255 @@ func init() {
 	secretId2 := randomSchemaObjectIdentifier()
 	cteId := NewAccountObjectIdentifier("album_info_1976")
 
-	proceduresTests.CreateForJava.
-		withDefaultOpts(func() *CreateForJavaProcedureOptions {
-			return &CreateForJavaProcedureOptions{
+	artifactRepositoryId := randomSchemaObjectIdentifier()
+
+	proceduresTests.CreateJava.
+		withDefaultOpts(func() *CreateJavaProcedureOptions {
+			return &CreateJavaProcedureOptions{
 				name:           proceduresTestIdSchemaObjectIdentifier,
 				Returns:        ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeVarchar_100}},
 				Handler:        "TestFunc.echoVarchar",
-				Packages:       []ProcedurePackage{{ProcedurePackage: "com.snowflake:snowpark:1.2.0"}},
+				Packages:       []StringListItemWrapper{{Value: "com.snowflake:snowpark:1.2.0"}},
 				RuntimeVersion: "1.8",
 			}
 		}).
 		withAdditionalValidationCase(
-			"validation_CreateForJava_procedureDefinition",
-			func(opts *CreateForJavaProcedureOptions) { opts.TargetPath = new("@~/testfunc.jar") },
+			"validation_CreateJava_procedureDefinition",
+			func(opts *CreateJavaProcedureOptions) { opts.TargetPath = new("@~/testfunc.jar") },
 			NewError("TARGET_PATH must be nil when AS is nil"),
 		).
 		withExpectedSqlf(
-			case_Procedures_sql_CreateForJava_basic,
+			case_Procedures_sql_CreateJava_basic,
 			`CREATE PROCEDURE %s () RETURNS VARCHAR(100) LANGUAGE JAVA RUNTIME_VERSION = '1.8' PACKAGES = ('com.snowflake:snowpark:1.2.0') HANDLER = 'TestFunc.echoVarchar'`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
-			case_Procedures_sql_CreateForJava_all,
-			func(opts *CreateForJavaProcedureOptions) {
-				opts.OrReplace = new(true)
+			case_Procedures_sql_CreateJava_all,
+			func(opts *CreateJavaProcedureOptions) {
+				opts.IfNotExists = new(true)
 				opts.Secure = new(true)
 				opts.Arguments = []ProcedureArgument{
 					{ArgName: "id", ArgDataType: dataTypeNumber_36_2},
 					{ArgName: "name", ArgDataType: dataTypeVarchar_100, DefaultValue: new("'test'")},
 				}
-				opts.CopyGrants = new(true)
 				opts.Returns = ProcedureReturns{
 					Table: &ProcedureReturnsTable{
 						Columns: []ProcedureColumn{{ColumnName: "country_code", ColumnDataType: dataTypeVarchar_100}},
 					},
 				}
-				opts.NullInputBehavior = new(NullInputBehaviorStrict)
-				opts.ReturnResultsBehavior = new(ReturnResultsBehaviorImmutable)
-				opts.Imports = []ProcedureImport{{ProcedureImport: "test_jar.jar"}}
+				opts.Imports = []StringListItemWrapper{{Value: "test_jar.jar"}}
 				opts.ExternalAccessIntegrations = []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")}
 				opts.Secrets = []SecretReference{{VariableName: "variable1", Name: secretId}, {VariableName: "variable2", Name: secretId2}}
 				opts.TargetPath = new("@~/testfunc.jar")
+				opts.NullInputBehavior = new(NullInputBehaviorReturnsNullInput)
+				opts.ReturnResultsBehavior = new(ReturnResultsBehaviorImmutable)
 				opts.Comment = new("test comment")
-				opts.ExecuteAs = new(ExecuteAsCaller)
+				opts.ExecuteAs = new(ExecuteAsRestrictedCaller)
 				opts.ProcedureDefinition = new("return id + name;")
 			},
-			`CREATE OR REPLACE SECURE PROCEDURE %s ("id" NUMBER(36, 2), "name" VARCHAR(100) DEFAULT 'test') COPY GRANTS RETURNS TABLE ("country_code" VARCHAR(100)) LANGUAGE JAVA STRICT IMMUTABLE RUNTIME_VERSION = '1.8' PACKAGES = ('com.snowflake:snowpark:1.2.0') IMPORTS = ('test_jar.jar') HANDLER = 'TestFunc.echoVarchar' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) TARGET_PATH = '@~/testfunc.jar' COMMENT = 'test comment' EXECUTE AS CALLER AS return id + name;`,
+			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("id" NUMBER(36, 2), "name" VARCHAR(100) DEFAULT 'test') RETURNS TABLE ("country_code" VARCHAR(100)) LANGUAGE JAVA RETURNS NULL ON NULL INPUT IMMUTABLE RUNTIME_VERSION = '1.8' PACKAGES = ('com.snowflake:snowpark:1.2.0') IMPORTS = ('test_jar.jar') HANDLER = 'TestFunc.echoVarchar' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) TARGET_PATH = '@~/testfunc.jar' COMMENT = 'test comment' EXECUTE AS RESTRICTED CALLER AS return id + name;`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(), secretId.FullyQualifiedName(), secretId2.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateJava_orReplace",
+			func(opts *CreateJavaProcedureOptions) {
+				opts.OrReplace = new(true)
+				opts.CopyGrants = new(true)
+			},
+			`CREATE OR REPLACE PROCEDURE %s () COPY GRANTS RETURNS VARCHAR(100) LANGUAGE JAVA RUNTIME_VERSION = '1.8' PACKAGES = ('com.snowflake:snowpark:1.2.0') HANDLER = 'TestFunc.echoVarchar'`,
+			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		)
 
-	proceduresTests.CreateForJavaScript.
-		withDefaultOpts(func() *CreateForJavaScriptProcedureOptions {
-			return &CreateForJavaScriptProcedureOptions{
+	proceduresTests.CreateJavascript.
+		withDefaultOpts(func() *CreateJavascriptProcedureOptions {
+			return &CreateJavascriptProcedureOptions{
 				name:                proceduresTestIdSchemaObjectIdentifier,
-				ResultDataType:      dataTypeFloat,
+				Returns:             ProcedureJavascriptReturns{ResultDataType: dataTypeFloat},
 				ProcedureDefinition: "return 1;",
 			}
 		}).
 		withExpectedSqlf(
-			case_Procedures_sql_CreateForJavaScript_basic,
+			case_Procedures_sql_CreateJavascript_basic,
 			`CREATE PROCEDURE %s () RETURNS FLOAT LANGUAGE JAVASCRIPT AS return 1;`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
-			case_Procedures_sql_CreateForJavaScript_all,
-			func(opts *CreateForJavaScriptProcedureOptions) {
-				opts.OrReplace = new(true)
+			case_Procedures_sql_CreateJavascript_all,
+			func(opts *CreateJavascriptProcedureOptions) {
+				opts.IfNotExists = new(true)
 				opts.Secure = new(true)
 				opts.Arguments = []ProcedureArgument{{ArgName: "d", ArgDataType: dataTypeFloat, DefaultValue: new("1.0")}}
-				opts.CopyGrants = new(true)
-				opts.NotNull = new(true)
-				opts.NullInputBehavior = new(NullInputBehaviorStrict)
+				opts.Returns = ProcedureJavascriptReturns{ResultDataType: dataTypeFloat, NotNull: new(true)}
+				opts.NullInputBehavior = new(NullInputBehaviorReturnsNullInput)
 				opts.ReturnResultsBehavior = new(ReturnResultsBehaviorImmutable)
 				opts.Comment = new("test comment")
 				opts.ExecuteAs = new(ExecuteAsCaller)
-				opts.ProcedureDefinition = "return 1;"
 			},
-			`CREATE OR REPLACE SECURE PROCEDURE %s ("d" FLOAT DEFAULT 1.0) COPY GRANTS RETURNS FLOAT NOT NULL LANGUAGE JAVASCRIPT STRICT IMMUTABLE COMMENT = 'test comment' EXECUTE AS CALLER AS return 1;`,
+			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("d" FLOAT DEFAULT 1.0) RETURNS FLOAT NOT NULL LANGUAGE JAVASCRIPT RETURNS NULL ON NULL INPUT IMMUTABLE COMMENT = 'test comment' EXECUTE AS CALLER AS return 1;`,
+			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateJavascript_null",
+			func(opts *CreateJavascriptProcedureOptions) {
+				opts.Returns = ProcedureJavascriptReturns{ResultDataType: dataTypeFloat, Null: new(true)}
+			},
+			`CREATE PROCEDURE %s () RETURNS FLOAT NULL LANGUAGE JAVASCRIPT AS return 1;`,
+			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateJavascript_orReplace",
+			func(opts *CreateJavascriptProcedureOptions) {
+				opts.OrReplace = new(true)
+				opts.CopyGrants = new(true)
+			},
+			`CREATE OR REPLACE PROCEDURE %s () COPY GRANTS RETURNS FLOAT LANGUAGE JAVASCRIPT AS return 1;`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		)
 
-	proceduresTests.CreateForPython.
-		withDefaultOpts(func() *CreateForPythonProcedureOptions {
-			return &CreateForPythonProcedureOptions{
+	proceduresTests.CreatePython.
+		withDefaultOpts(func() *CreatePythonProcedureOptions {
+			return &CreatePythonProcedureOptions{
 				name:           proceduresTestIdSchemaObjectIdentifier,
 				Returns:        ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeVarchar_100}},
 				Handler:        "udf",
-				Packages:       []ProcedurePackage{{ProcedurePackage: "snowflake-snowpark-python"}},
 				RuntimeVersion: "3.9",
 			}
 		}).
 		withExpectedSqlf(
-			case_Procedures_sql_CreateForPython_basic,
-			`CREATE PROCEDURE %s () RETURNS VARCHAR(100) LANGUAGE PYTHON RUNTIME_VERSION = '3.9' PACKAGES = ('snowflake-snowpark-python') HANDLER = 'udf'`,
+			case_Procedures_sql_CreatePython_basic,
+			`CREATE PROCEDURE %s () RETURNS VARCHAR(100) LANGUAGE PYTHON RUNTIME_VERSION = '3.9' HANDLER = 'udf'`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
-			case_Procedures_sql_CreateForPython_all,
-			func(opts *CreateForPythonProcedureOptions) {
-				opts.OrReplace = new(true)
+			case_Procedures_sql_CreatePython_all,
+			func(opts *CreatePythonProcedureOptions) {
+				opts.IfNotExists = new(true)
 				opts.Secure = new(true)
 				opts.Arguments = []ProcedureArgument{{ArgName: "i", ArgDataType: dataTypeNumber_36_2, DefaultValue: new("1")}}
-				opts.CopyGrants = new(true)
 				opts.Returns = ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeVariant, Null: new(true)}}
-				opts.Packages = []ProcedurePackage{{ProcedurePackage: "numpy"}, {ProcedurePackage: "pandas"}}
-				opts.Imports = []ProcedureImport{{ProcedureImport: "numpy"}, {ProcedureImport: "pandas"}}
+				opts.ArtifactRepository = &artifactRepositoryId
+				opts.Packages = []StringListItemWrapper{{Value: "numpy"}, {Value: "pandas"}}
+				opts.Imports = []StringListItemWrapper{{Value: "numpy"}, {Value: "pandas"}}
 				opts.ExternalAccessIntegrations = []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")}
 				opts.Secrets = []SecretReference{{VariableName: "variable1", Name: secretId}, {VariableName: "variable2", Name: secretId2}}
-				opts.NullInputBehavior = new(NullInputBehaviorStrict)
+				opts.NullInputBehavior = new(NullInputBehaviorReturnsNullInput)
 				opts.ReturnResultsBehavior = new(ReturnResultsBehaviorImmutable)
 				opts.Comment = new("test comment")
 				opts.ExecuteAs = new(ExecuteAsCaller)
 				opts.ProcedureDefinition = new("import numpy as np")
 			},
-			`CREATE OR REPLACE SECURE PROCEDURE %s ("i" NUMBER(36, 2) DEFAULT 1) COPY GRANTS RETURNS VARIANT NULL LANGUAGE PYTHON STRICT IMMUTABLE RUNTIME_VERSION = '3.9' PACKAGES = ('numpy', 'pandas') IMPORTS = ('numpy', 'pandas') HANDLER = 'udf' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) COMMENT = 'test comment' EXECUTE AS CALLER AS import numpy as np`,
-			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(), secretId.FullyQualifiedName(), secretId2.FullyQualifiedName(),
+			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("i" NUMBER(36, 2) DEFAULT 1) RETURNS VARIANT NULL LANGUAGE PYTHON RETURNS NULL ON NULL INPUT IMMUTABLE RUNTIME_VERSION = '3.9' ARTIFACT_REPOSITORY = %s PACKAGES = ('numpy', 'pandas') IMPORTS = ('numpy', 'pandas') HANDLER = 'udf' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) COMMENT = 'test comment' EXECUTE AS CALLER AS import numpy as np`,
+			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(), artifactRepositoryId.FullyQualifiedName(), secretId.FullyQualifiedName(), secretId2.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreatePython_orReplace",
+			func(opts *CreatePythonProcedureOptions) {
+				opts.OrReplace = new(true)
+				opts.CopyGrants = new(true)
+			},
+			`CREATE OR REPLACE PROCEDURE %s () COPY GRANTS RETURNS VARCHAR(100) LANGUAGE PYTHON RUNTIME_VERSION = '3.9' HANDLER = 'udf'`,
+			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		)
 
-	proceduresTests.CreateForScala.
-		withDefaultOpts(func() *CreateForScalaProcedureOptions {
-			return &CreateForScalaProcedureOptions{
+	proceduresTests.CreateScala.
+		withDefaultOpts(func() *CreateScalaProcedureOptions {
+			return &CreateScalaProcedureOptions{
 				name:           proceduresTestIdSchemaObjectIdentifier,
 				Returns:        ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeVarchar_100}},
 				Handler:        "Echo.echoVarchar",
-				Packages:       []ProcedurePackage{{ProcedurePackage: "com.snowflake:snowpark:1.2.0"}},
+				Packages:       []StringListItemWrapper{{Value: "com.snowflake:snowpark:1.2.0"}},
 				RuntimeVersion: "2.0",
 			}
 		}).
 		withAdditionalValidationCase(
-			"validation_CreateForScala_procedureDefinition",
-			func(opts *CreateForScalaProcedureOptions) { opts.TargetPath = new("@~/testfunc.jar") },
+			"validation_CreateScala_procedureDefinition",
+			func(opts *CreateScalaProcedureOptions) { opts.TargetPath = new("@~/testfunc.jar") },
 			NewError("TARGET_PATH must be nil when AS is nil"),
 		).
 		withExpectedSqlf(
-			case_Procedures_sql_CreateForScala_basic,
+			case_Procedures_sql_CreateScala_basic,
 			`CREATE PROCEDURE %s () RETURNS VARCHAR(100) LANGUAGE SCALA RUNTIME_VERSION = '2.0' PACKAGES = ('com.snowflake:snowpark:1.2.0') HANDLER = 'Echo.echoVarchar'`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
-			case_Procedures_sql_CreateForScala_all,
-			func(opts *CreateForScalaProcedureOptions) {
-				opts.OrReplace = new(true)
+			case_Procedures_sql_CreateScala_all,
+			func(opts *CreateScalaProcedureOptions) {
+				opts.IfNotExists = new(true)
 				opts.Secure = new(true)
 				opts.Arguments = []ProcedureArgument{{ArgName: "x", ArgDataType: dataTypeVarchar_100, DefaultValue: new("'test'")}}
-				opts.CopyGrants = new(true)
 				opts.Returns = ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeVarchar_100, NotNull: new(true)}}
-				opts.NullInputBehavior = new(NullInputBehaviorStrict)
-				opts.ReturnResultsBehavior = new(ReturnResultsBehaviorImmutable)
-				opts.Imports = []ProcedureImport{{ProcedureImport: "@udf_libs/echohandler.jar"}}
+				opts.Imports = []StringListItemWrapper{{Value: "@udf_libs/echohandler.jar"}}
+				opts.ExternalAccessIntegrations = []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")}
+				opts.Secrets = []SecretReference{{VariableName: "variable1", Name: secretId}}
 				opts.TargetPath = new("@~/testfunc.jar")
+				opts.NullInputBehavior = new(NullInputBehaviorReturnsNullInput)
+				opts.ReturnResultsBehavior = new(ReturnResultsBehaviorImmutable)
 				opts.Comment = new("test comment")
 				opts.ExecuteAs = new(ExecuteAsCaller)
 				opts.ProcedureDefinition = new("return x")
 			},
-			`CREATE OR REPLACE SECURE PROCEDURE %s ("x" VARCHAR(100) DEFAULT 'test') COPY GRANTS RETURNS VARCHAR(100) NOT NULL LANGUAGE SCALA STRICT IMMUTABLE RUNTIME_VERSION = '2.0' PACKAGES = ('com.snowflake:snowpark:1.2.0') IMPORTS = ('@udf_libs/echohandler.jar') HANDLER = 'Echo.echoVarchar' TARGET_PATH = '@~/testfunc.jar' COMMENT = 'test comment' EXECUTE AS CALLER AS return x`,
+			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("x" VARCHAR(100) DEFAULT 'test') RETURNS VARCHAR(100) NOT NULL LANGUAGE SCALA RETURNS NULL ON NULL INPUT IMMUTABLE RUNTIME_VERSION = '2.0' PACKAGES = ('com.snowflake:snowpark:1.2.0') IMPORTS = ('@udf_libs/echohandler.jar') HANDLER = 'Echo.echoVarchar' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s) TARGET_PATH = '@~/testfunc.jar' COMMENT = 'test comment' EXECUTE AS CALLER AS return x`,
+			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(), secretId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateScala_orReplace",
+			func(opts *CreateScalaProcedureOptions) {
+				opts.OrReplace = new(true)
+				opts.CopyGrants = new(true)
+			},
+			`CREATE OR REPLACE PROCEDURE %s () COPY GRANTS RETURNS VARCHAR(100) LANGUAGE SCALA RUNTIME_VERSION = '2.0' PACKAGES = ('com.snowflake:snowpark:1.2.0') HANDLER = 'Echo.echoVarchar'`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		)
 
-	proceduresTests.CreateForSQL.
-		withDefaultOpts(func() *CreateForSQLProcedureOptions {
-			return &CreateForSQLProcedureOptions{
+	proceduresTests.CreateSql.
+		withDefaultOpts(func() *CreateSqlProcedureOptions {
+			return &CreateSqlProcedureOptions{
 				name:                proceduresTestIdSchemaObjectIdentifier,
 				Returns:             ProcedureSQLReturns{ResultDataType: &ProcedureSQLReturnsResultDataType{ResultDataType: dataTypeVarchar_100}},
 				ProcedureDefinition: "3.141592654::FLOAT",
 			}
 		}).
 		withExpectedSqlf(
-			case_Procedures_sql_CreateForSQL_basic,
+			case_Procedures_sql_CreateSql_basic,
 			`CREATE PROCEDURE %s () RETURNS VARCHAR(100) LANGUAGE SQL AS 3.141592654::FLOAT`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
-			case_Procedures_sql_CreateForSQL_all,
-			func(opts *CreateForSQLProcedureOptions) {
-				opts.OrReplace = new(true)
+			case_Procedures_sql_CreateSql_all,
+			func(opts *CreateSqlProcedureOptions) {
+				opts.IfNotExists = new(true)
 				opts.Secure = new(true)
-				opts.Arguments = []ProcedureArgument{{ArgName: "message", ArgDataType: dataTypeVarchar_100, DefaultValue: new("'test'")}}
-				opts.CopyGrants = new(true)
+				opts.Arguments = []ProcedureSqlArgument{
+					{ArgName: "message", ArgMode: new(ProcedureArgumentModeIn), ArgDataType: dataTypeVarchar_100, DefaultValue: new("'test'")},
+					{ArgName: "result", ArgMode: new(ProcedureArgumentModeOut), ArgDataType: dataTypeVarchar_100},
+				}
 				opts.Returns = ProcedureSQLReturns{
 					ResultDataType: &ProcedureSQLReturnsResultDataType{ResultDataType: dataTypeVarchar_100},
 					NotNull:        new(true),
 				}
-				opts.NullInputBehavior = new(NullInputBehaviorStrict)
+				opts.NullInputBehavior = new(NullInputBehaviorReturnsNullInput)
 				opts.ReturnResultsBehavior = new(ReturnResultsBehaviorImmutable)
 				opts.Comment = new("test comment")
 				opts.ExecuteAs = new(ExecuteAsCaller)
-				opts.ProcedureDefinition = "3.141592654::FLOAT"
 			},
-			`CREATE OR REPLACE SECURE PROCEDURE %s ("message" VARCHAR(100) DEFAULT 'test') COPY GRANTS RETURNS VARCHAR(100) NOT NULL LANGUAGE SQL STRICT IMMUTABLE COMMENT = 'test comment' EXECUTE AS CALLER AS 3.141592654::FLOAT`,
+			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("message" IN VARCHAR(100) DEFAULT 'test', "result" OUT VARCHAR(100)) RETURNS VARCHAR(100) NOT NULL LANGUAGE SQL RETURNS NULL ON NULL INPUT IMMUTABLE COMMENT = 'test comment' EXECUTE AS CALLER AS 3.141592654::FLOAT`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
-			"sql_CreateForSQL_createWithNoArguments",
-			func(opts *CreateForSQLProcedureOptions) {
-				opts.Returns = ProcedureSQLReturns{ResultDataType: &ProcedureSQLReturnsResultDataType{ResultDataType: dataTypeFloat}}
+			"sql_CreateSql_returnsEmptyTable",
+			func(opts *CreateSqlProcedureOptions) {
+				opts.Returns = ProcedureSQLReturns{Table: &ProcedureReturnsTable{}}
 			},
-			`CREATE PROCEDURE %s () RETURNS FLOAT LANGUAGE SQL AS 3.141592654::FLOAT`,
+			`CREATE PROCEDURE %s () RETURNS TABLE () LANGUAGE SQL AS 3.141592654::FLOAT`,
+			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateSql_orReplace",
+			func(opts *CreateSqlProcedureOptions) {
+				opts.OrReplace = new(true)
+				opts.CopyGrants = new(true)
+			},
+			`CREATE OR REPLACE PROCEDURE %s () COPY GRANTS RETURNS VARCHAR(100) LANGUAGE SQL AS 3.141592654::FLOAT`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		)
 
@@ -366,13 +419,13 @@ func init() {
 				opts.Arguments = []ProcedureArgument{{ArgName: "id", ArgDataType: dataTypeNumber_36_2}, {ArgName: "name", ArgDataType: dataTypeVarchar_100}}
 				opts.Returns = ProcedureReturns{Table: &ProcedureReturnsTable{Columns: []ProcedureColumn{{ColumnName: "country_code", ColumnDataType: dataTypeVarchar_100}}}}
 				opts.Imports = []ProcedureImport{{ProcedureImport: "test_jar.jar"}}
-				opts.NullInputBehavior = new(NullInputBehaviorStrict)
+				opts.NullInputBehavior = new(NullInputBehaviorReturnsNullInput)
 				opts.ProcedureDefinition = new("return id + name;")
 				opts.WithClause = &ProcedureWithClause{CteName: cteId, CteColumns: []string{"x", "y"}, Statement: "(select m.album_ID, m.album_name, b.band_name from music_albums)"}
 				opts.ScriptingVariable = new(":ret")
 				opts.CallArguments = []string{"1", "rnd"}
 			},
-			`WITH %s AS PROCEDURE ("id" NUMBER(36, 2), "name" VARCHAR(100)) RETURNS TABLE ("country_code" VARCHAR(100)) LANGUAGE JAVA STRICT RUNTIME_VERSION = '1.8' PACKAGES = ('com.snowflake:snowpark:1.2.0') IMPORTS = ('test_jar.jar') HANDLER = 'TestFunc.echoVarchar' AS 'return id + name;' , %s (x, y) AS (select m.album_ID, m.album_name, b.band_name from music_albums) CALL %s (1, rnd) INTO :ret`,
+			`WITH %s AS PROCEDURE ("id" NUMBER(36, 2), "name" VARCHAR(100)) RETURNS TABLE ("country_code" VARCHAR(100)) LANGUAGE JAVA RETURNS NULL ON NULL INPUT RUNTIME_VERSION = '1.8' PACKAGES = ('com.snowflake:snowpark:1.2.0') IMPORTS = ('test_jar.jar') HANDLER = 'TestFunc.echoVarchar' AS 'return id + name;' , %s (x, y) AS (select m.album_ID, m.album_name, b.band_name from music_albums) CALL %s (1, rnd) INTO :ret`,
 			proceduresTestIdAccountObjectIdentifier.FullyQualifiedName(), cteId.FullyQualifiedName(), proceduresTestIdAccountObjectIdentifier.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
@@ -407,13 +460,13 @@ func init() {
 				opts.Arguments = []ProcedureArgument{{ArgName: "id", ArgDataType: dataTypeNumber_36_2}, {ArgName: "name", ArgDataType: dataTypeVarchar_100}}
 				opts.Returns = ProcedureReturns{Table: &ProcedureReturnsTable{Columns: []ProcedureColumn{{ColumnName: "country_code", ColumnDataType: dataTypeVarchar_100}}}}
 				opts.Imports = []ProcedureImport{{ProcedureImport: "test_jar.jar"}}
-				opts.NullInputBehavior = new(NullInputBehaviorStrict)
+				opts.NullInputBehavior = new(NullInputBehaviorReturnsNullInput)
 				opts.ProcedureDefinition = new("return id + name;")
 				opts.WithClauses = []ProcedureWithClause{{CteName: cteId, CteColumns: []string{"x", "y"}, Statement: "(select m.album_ID, m.album_name, b.band_name from music_albums)"}}
 				opts.ScriptingVariable = new(":ret")
 				opts.CallArguments = []string{"1", "rnd"}
 			},
-			`WITH %s AS PROCEDURE ("id" NUMBER(36, 2), "name" VARCHAR(100)) RETURNS TABLE ("country_code" VARCHAR(100)) LANGUAGE SCALA STRICT RUNTIME_VERSION = '2.12' PACKAGES = ('com.snowflake:snowpark:1.2.0') IMPORTS = ('test_jar.jar') HANDLER = 'TestFunc.echoVarchar' AS 'return id + name;' , %s (x, y) AS (select m.album_ID, m.album_name, b.band_name from music_albums) CALL %s (1, rnd) INTO :ret`,
+			`WITH %s AS PROCEDURE ("id" NUMBER(36, 2), "name" VARCHAR(100)) RETURNS TABLE ("country_code" VARCHAR(100)) LANGUAGE SCALA RETURNS NULL ON NULL INPUT RUNTIME_VERSION = '2.12' PACKAGES = ('com.snowflake:snowpark:1.2.0') IMPORTS = ('test_jar.jar') HANDLER = 'TestFunc.echoVarchar' AS 'return id + name;' , %s (x, y) AS (select m.album_ID, m.album_name, b.band_name from music_albums) CALL %s (1, rnd) INTO :ret`,
 			proceduresTestIdAccountObjectIdentifier.FullyQualifiedName(), cteId.FullyQualifiedName(), proceduresTestIdAccountObjectIdentifier.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
@@ -444,13 +497,13 @@ func init() {
 			func(opts *CreateAndCallForJavaScriptProcedureOptions) {
 				opts.Arguments = []ProcedureArgument{{ArgName: "d", ArgDataType: dataTypeFloat, DefaultValue: new("1.0")}}
 				opts.NotNull = new(true)
-				opts.NullInputBehavior = new(NullInputBehaviorStrict)
+				opts.NullInputBehavior = new(NullInputBehaviorReturnsNullInput)
 				opts.ProcedureDefinition = "return 1;"
 				opts.WithClauses = []ProcedureWithClause{{CteName: cteId, CteColumns: []string{"x", "y"}, Statement: "(select m.album_ID, m.album_name, b.band_name from music_albums)"}}
 				opts.ScriptingVariable = new(":ret")
 				opts.CallArguments = []string{"1"}
 			},
-			`WITH %s AS PROCEDURE ("d" FLOAT DEFAULT 1.0) RETURNS FLOAT NOT NULL LANGUAGE JAVASCRIPT STRICT AS 'return 1;' , %s (x, y) AS (select m.album_ID, m.album_name, b.band_name from music_albums) CALL %s (1) INTO :ret`,
+			`WITH %s AS PROCEDURE ("d" FLOAT DEFAULT 1.0) RETURNS FLOAT NOT NULL LANGUAGE JAVASCRIPT RETURNS NULL ON NULL INPUT AS 'return 1;' , %s (x, y) AS (select m.album_ID, m.album_name, b.band_name from music_albums) CALL %s (1) INTO :ret`,
 			proceduresTestIdAccountObjectIdentifier.FullyQualifiedName(), cteId.FullyQualifiedName(), proceduresTestIdAccountObjectIdentifier.FullyQualifiedName(),
 		)
 
@@ -477,13 +530,13 @@ func init() {
 				opts.Returns = ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeVariant, Null: new(true)}}
 				opts.Packages = []ProcedurePackage{{ProcedurePackage: "numpy"}, {ProcedurePackage: "pandas"}}
 				opts.Imports = []ProcedureImport{{ProcedureImport: "numpy"}, {ProcedureImport: "pandas"}}
-				opts.NullInputBehavior = new(NullInputBehaviorStrict)
+				opts.NullInputBehavior = new(NullInputBehaviorReturnsNullInput)
 				opts.ProcedureDefinition = new("import numpy as np")
 				opts.WithClauses = []ProcedureWithClause{{CteName: cteId, CteColumns: []string{"x", "y"}, Statement: "(select m.album_ID, m.album_name, b.band_name from music_albums)"}}
 				opts.ScriptingVariable = new(":ret")
 				opts.CallArguments = []string{"1"}
 			},
-			`WITH %s AS PROCEDURE ("i" NUMBER(36, 2) DEFAULT 1) RETURNS VARIANT NULL LANGUAGE PYTHON STRICT RUNTIME_VERSION = '3.9' PACKAGES = ('numpy', 'pandas') IMPORTS = ('numpy', 'pandas') HANDLER = 'udf' AS 'import numpy as np' , %s (x, y) AS (select m.album_ID, m.album_name, b.band_name from music_albums) CALL %s (1) INTO :ret`,
+			`WITH %s AS PROCEDURE ("i" NUMBER(36, 2) DEFAULT 1) RETURNS VARIANT NULL LANGUAGE PYTHON RETURNS NULL ON NULL INPUT RUNTIME_VERSION = '3.9' PACKAGES = ('numpy', 'pandas') IMPORTS = ('numpy', 'pandas') HANDLER = 'udf' AS 'import numpy as np' , %s (x, y) AS (select m.album_ID, m.album_name, b.band_name from music_albums) CALL %s (1) INTO :ret`,
 			proceduresTestIdAccountObjectIdentifier.FullyQualifiedName(), cteId.FullyQualifiedName(), proceduresTestIdAccountObjectIdentifier.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
@@ -514,13 +567,13 @@ func init() {
 			func(opts *CreateAndCallForSQLProcedureOptions) {
 				opts.Arguments = []ProcedureArgument{{ArgName: "message", ArgDataType: dataTypeVarchar_100, DefaultValue: new("'test'")}}
 				opts.Returns = ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeFloat}}
-				opts.NullInputBehavior = new(NullInputBehaviorStrict)
+				opts.NullInputBehavior = new(NullInputBehaviorReturnsNullInput)
 				opts.ProcedureDefinition = "3.141592654::FLOAT"
 				opts.WithClauses = []ProcedureWithClause{{CteName: cteId, CteColumns: []string{"x", "y"}, Statement: "(select m.album_ID, m.album_name, b.band_name from music_albums)"}}
 				opts.ScriptingVariable = new(":ret")
 				opts.CallArguments = []string{"1"}
 			},
-			`WITH %s AS PROCEDURE ("message" VARCHAR(100) DEFAULT 'test') RETURNS FLOAT LANGUAGE SQL STRICT AS '3.141592654::FLOAT' , %s (x, y) AS (select m.album_ID, m.album_name, b.band_name from music_albums) CALL %s (1) INTO :ret`,
+			`WITH %s AS PROCEDURE ("message" VARCHAR(100) DEFAULT 'test') RETURNS FLOAT LANGUAGE SQL RETURNS NULL ON NULL INPUT AS '3.141592654::FLOAT' , %s (x, y) AS (select m.album_ID, m.album_name, b.band_name from music_albums) CALL %s (1) INTO :ret`,
 			proceduresTestIdAccountObjectIdentifier.FullyQualifiedName(), cteId.FullyQualifiedName(), proceduresTestIdAccountObjectIdentifier.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(

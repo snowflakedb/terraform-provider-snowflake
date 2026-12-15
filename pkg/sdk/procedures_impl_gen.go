@@ -20,27 +20,27 @@ type procedures struct {
 	client *Client
 }
 
-func (v *procedures) CreateForJava(ctx context.Context, request *CreateForJavaProcedureRequest) error {
+func (v *procedures) CreateJava(ctx context.Context, request *CreateJavaProcedureRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
 }
 
-func (v *procedures) CreateForJavaScript(ctx context.Context, request *CreateForJavaScriptProcedureRequest) error {
+func (v *procedures) CreateJavascript(ctx context.Context, request *CreateJavascriptProcedureRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
 }
 
-func (v *procedures) CreateForPython(ctx context.Context, request *CreateForPythonProcedureRequest) error {
+func (v *procedures) CreatePython(ctx context.Context, request *CreatePythonProcedureRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
 }
 
-func (v *procedures) CreateForScala(ctx context.Context, request *CreateForScalaProcedureRequest) error {
+func (v *procedures) CreateScala(ctx context.Context, request *CreateScalaProcedureRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
 }
 
-func (v *procedures) CreateForSQL(ctx context.Context, request *CreateForSQLProcedureRequest) error {
+func (v *procedures) CreateSql(ctx context.Context, request *CreateSqlProcedureRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
 }
@@ -124,15 +124,18 @@ func (v *procedures) CreateAndCallForSQL(ctx context.Context, request *CreateAnd
 	return validateAndExec(v.client, ctx, opts)
 }
 
-func (r *CreateForJavaProcedureRequest) toOpts() *CreateForJavaProcedureOptions {
-	opts := &CreateForJavaProcedureOptions{
+func (r *CreateJavaProcedureRequest) toOpts() *CreateJavaProcedureOptions {
+	opts := &CreateJavaProcedureOptions{
 		OrReplace:                  r.OrReplace,
 		Secure:                     r.Secure,
+		IfNotExists:                r.IfNotExists,
 		name:                       r.name,
 		CopyGrants:                 r.CopyGrants,
 		NullInputBehavior:          r.NullInputBehavior,
 		ReturnResultsBehavior:      r.ReturnResultsBehavior,
 		RuntimeVersion:             r.RuntimeVersion,
+		Packages:                   r.Packages,
+		Imports:                    r.Imports,
 		Handler:                    r.Handler,
 		ExternalAccessIntegrations: r.ExternalAccessIntegrations,
 		Secrets:                    r.Secrets,
@@ -173,35 +176,16 @@ func (r *CreateForJavaProcedureRequest) toOpts() *CreateForJavaProcedureOptions 
 			opts.Returns.Table.Columns = columns
 		}
 	}
-	if r.Packages != nil {
-		packages := make([]ProcedurePackage, len(r.Packages))
-		for i, v := range r.Packages {
-			packages[i] = ProcedurePackage{
-				ProcedurePackage: v.ProcedurePackage,
-			}
-		}
-		opts.Packages = packages
-	}
-	if r.Imports != nil {
-		imports := make([]ProcedureImport, len(r.Imports))
-		for i, v := range r.Imports {
-			imports[i] = ProcedureImport{
-				ProcedureImport: v.ProcedureImport,
-			}
-		}
-		opts.Imports = imports
-	}
 	return opts
 }
 
-func (r *CreateForJavaScriptProcedureRequest) toOpts() *CreateForJavaScriptProcedureOptions {
-	opts := &CreateForJavaScriptProcedureOptions{
+func (r *CreateJavascriptProcedureRequest) toOpts() *CreateJavascriptProcedureOptions {
+	opts := &CreateJavascriptProcedureOptions{
 		OrReplace:             r.OrReplace,
 		Secure:                r.Secure,
+		IfNotExists:           r.IfNotExists,
 		name:                  r.name,
 		CopyGrants:            r.CopyGrants,
-		ResultDataType:        r.ResultDataType,
-		NotNull:               r.NotNull,
 		NullInputBehavior:     r.NullInputBehavior,
 		ReturnResultsBehavior: r.ReturnResultsBehavior,
 		Comment:               r.Comment,
@@ -219,18 +203,27 @@ func (r *CreateForJavaScriptProcedureRequest) toOpts() *CreateForJavaScriptProce
 		}
 		opts.Arguments = arguments
 	}
+	opts.Returns = ProcedureJavascriptReturns{
+		ResultDataType: r.Returns.ResultDataType,
+		Null:           r.Returns.Null,
+		NotNull:        r.Returns.NotNull,
+	}
 	return opts
 }
 
-func (r *CreateForPythonProcedureRequest) toOpts() *CreateForPythonProcedureOptions {
-	opts := &CreateForPythonProcedureOptions{
+func (r *CreatePythonProcedureRequest) toOpts() *CreatePythonProcedureOptions {
+	opts := &CreatePythonProcedureOptions{
 		OrReplace:                  r.OrReplace,
 		Secure:                     r.Secure,
+		IfNotExists:                r.IfNotExists,
 		name:                       r.name,
 		CopyGrants:                 r.CopyGrants,
 		NullInputBehavior:          r.NullInputBehavior,
 		ReturnResultsBehavior:      r.ReturnResultsBehavior,
 		RuntimeVersion:             r.RuntimeVersion,
+		ArtifactRepository:         r.ArtifactRepository,
+		Packages:                   r.Packages,
+		Imports:                    r.Imports,
 		Handler:                    r.Handler,
 		ExternalAccessIntegrations: r.ExternalAccessIntegrations,
 		Secrets:                    r.Secrets,
@@ -270,36 +263,21 @@ func (r *CreateForPythonProcedureRequest) toOpts() *CreateForPythonProcedureOpti
 			opts.Returns.Table.Columns = columns
 		}
 	}
-	if r.Packages != nil {
-		packages := make([]ProcedurePackage, len(r.Packages))
-		for i, v := range r.Packages {
-			packages[i] = ProcedurePackage{
-				ProcedurePackage: v.ProcedurePackage,
-			}
-		}
-		opts.Packages = packages
-	}
-	if r.Imports != nil {
-		imports := make([]ProcedureImport, len(r.Imports))
-		for i, v := range r.Imports {
-			imports[i] = ProcedureImport{
-				ProcedureImport: v.ProcedureImport,
-			}
-		}
-		opts.Imports = imports
-	}
 	return opts
 }
 
-func (r *CreateForScalaProcedureRequest) toOpts() *CreateForScalaProcedureOptions {
-	opts := &CreateForScalaProcedureOptions{
+func (r *CreateScalaProcedureRequest) toOpts() *CreateScalaProcedureOptions {
+	opts := &CreateScalaProcedureOptions{
 		OrReplace:                  r.OrReplace,
 		Secure:                     r.Secure,
+		IfNotExists:                r.IfNotExists,
 		name:                       r.name,
 		CopyGrants:                 r.CopyGrants,
 		NullInputBehavior:          r.NullInputBehavior,
 		ReturnResultsBehavior:      r.ReturnResultsBehavior,
 		RuntimeVersion:             r.RuntimeVersion,
+		Packages:                   r.Packages,
+		Imports:                    r.Imports,
 		Handler:                    r.Handler,
 		ExternalAccessIntegrations: r.ExternalAccessIntegrations,
 		Secrets:                    r.Secrets,
@@ -340,31 +318,14 @@ func (r *CreateForScalaProcedureRequest) toOpts() *CreateForScalaProcedureOption
 			opts.Returns.Table.Columns = columns
 		}
 	}
-	if r.Packages != nil {
-		packages := make([]ProcedurePackage, len(r.Packages))
-		for i, v := range r.Packages {
-			packages[i] = ProcedurePackage{
-				ProcedurePackage: v.ProcedurePackage,
-			}
-		}
-		opts.Packages = packages
-	}
-	if r.Imports != nil {
-		imports := make([]ProcedureImport, len(r.Imports))
-		for i, v := range r.Imports {
-			imports[i] = ProcedureImport{
-				ProcedureImport: v.ProcedureImport,
-			}
-		}
-		opts.Imports = imports
-	}
 	return opts
 }
 
-func (r *CreateForSQLProcedureRequest) toOpts() *CreateForSQLProcedureOptions {
-	opts := &CreateForSQLProcedureOptions{
+func (r *CreateSqlProcedureRequest) toOpts() *CreateSqlProcedureOptions {
+	opts := &CreateSqlProcedureOptions{
 		OrReplace:             r.OrReplace,
 		Secure:                r.Secure,
+		IfNotExists:           r.IfNotExists,
 		name:                  r.name,
 		CopyGrants:            r.CopyGrants,
 		NullInputBehavior:     r.NullInputBehavior,
@@ -374,10 +335,11 @@ func (r *CreateForSQLProcedureRequest) toOpts() *CreateForSQLProcedureOptions {
 		ProcedureDefinition:   r.ProcedureDefinition,
 	}
 	if r.Arguments != nil {
-		arguments := make([]ProcedureArgument, len(r.Arguments))
+		arguments := make([]ProcedureSqlArgument, len(r.Arguments))
 		for i, v := range r.Arguments {
-			arguments[i] = ProcedureArgument{
+			arguments[i] = ProcedureSqlArgument{
 				ArgName:      v.ArgName,
+				ArgMode:      v.ArgMode,
 				ArgDataType:  v.ArgDataType,
 				DefaultValue: v.DefaultValue,
 			}

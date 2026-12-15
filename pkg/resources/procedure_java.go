@@ -70,11 +70,11 @@ func CreateContextProcedureJava(ctx context.Context, d *schema.ResourceData, met
 	if err != nil {
 		return diag.FromErr(err)
 	}
-	packages = append(packages, *sdk.NewProcedurePackageRequest(fmt.Sprintf(`%s%s`, sdk.JavaSnowparkPackageString, d.Get("snowpark_package").(string))))
+	packages = append(packages, sdk.StringListItemWrapper{Value: fmt.Sprintf(`%s%s`, sdk.JavaSnowparkPackageString, d.Get("snowpark_package").(string))})
 
 	argumentDataTypes := collections.Map(argumentRequests, func(r sdk.ProcedureArgumentRequest) datatypes.DataType { return r.ArgDataType })
 	id := sdk.NewSchemaObjectIdentifierWithArguments(database, sc, name, argumentDataTypes...)
-	request := sdk.NewCreateForJavaProcedureRequest(id.SchemaObjectId(), *returns, runtimeVersion, packages, handler).
+	request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, runtimeVersion, packages, handler).
 		WithArguments(argumentRequests)
 
 	errs := errors.Join(
@@ -92,7 +92,7 @@ func CreateContextProcedureJava(ctx context.Context, d *schema.ResourceData, met
 		return diag.FromErr(errs)
 	}
 
-	if err := client.Procedures.CreateForJava(ctx, request); err != nil {
+	if err := client.Procedures.CreateJava(ctx, request); err != nil {
 		return diag.FromErr(err)
 	}
 	d.SetId(helpers.EncodeResourceIdentifier(id))

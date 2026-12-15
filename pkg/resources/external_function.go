@@ -286,10 +286,8 @@ func CreateContextExternalFunction(ctx context.Context, d *schema.ResourceData, 
 		switch {
 		case v.(string) == "CALLED ON NULL INPUT":
 			req.WithNullInputBehavior(sdk.NullInputBehaviorCalledOnNullInput)
-		case v.(string) == "RETURNS NULL ON NULL INPUT":
-			req.WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput)
 		default:
-			req.WithNullInputBehavior(sdk.NullInputBehaviorStrict)
+			req.WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput)
 		}
 	}
 

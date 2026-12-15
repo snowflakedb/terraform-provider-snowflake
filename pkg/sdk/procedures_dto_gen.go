@@ -5,11 +5,11 @@ package sdk
 import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 
 var (
-	_ optionsProvider[CreateForJavaProcedureOptions]              = new(CreateForJavaProcedureRequest)
-	_ optionsProvider[CreateForJavaScriptProcedureOptions]        = new(CreateForJavaScriptProcedureRequest)
-	_ optionsProvider[CreateForPythonProcedureOptions]            = new(CreateForPythonProcedureRequest)
-	_ optionsProvider[CreateForScalaProcedureOptions]             = new(CreateForScalaProcedureRequest)
-	_ optionsProvider[CreateForSQLProcedureOptions]               = new(CreateForSQLProcedureRequest)
+	_ optionsProvider[CreateJavaProcedureOptions]                 = new(CreateJavaProcedureRequest)
+	_ optionsProvider[CreateJavascriptProcedureOptions]           = new(CreateJavascriptProcedureRequest)
+	_ optionsProvider[CreatePythonProcedureOptions]               = new(CreatePythonProcedureRequest)
+	_ optionsProvider[CreateScalaProcedureOptions]                = new(CreateScalaProcedureRequest)
+	_ optionsProvider[CreateSqlProcedureOptions]                  = new(CreateSqlProcedureRequest)
 	_ optionsProvider[AlterProcedureOptions]                      = new(AlterProcedureRequest)
 	_ optionsProvider[DropProcedureOptions]                       = new(DropProcedureRequest)
 	_ optionsProvider[ShowProcedureOptions]                       = new(ShowProcedureRequest)
@@ -22,18 +22,19 @@ var (
 	_ optionsProvider[CreateAndCallForSQLProcedureOptions]        = new(CreateAndCallForSQLProcedureRequest)
 )
 
-type CreateForJavaProcedureRequest struct {
+type CreateJavaProcedureRequest struct {
 	OrReplace                  *bool
 	Secure                     *bool
+	IfNotExists                *bool
 	name                       SchemaObjectIdentifier // required
 	Arguments                  []ProcedureArgumentRequest
 	CopyGrants                 *bool
 	Returns                    ProcedureReturnsRequest // required
 	NullInputBehavior          *NullInputBehavior
 	ReturnResultsBehavior      *ReturnResultsBehavior
-	RuntimeVersion             string                    // required
-	Packages                   []ProcedurePackageRequest // required
-	Imports                    []ProcedureImportRequest
+	RuntimeVersion             string                  // required
+	Packages                   []StringListItemWrapper // required
+	Imports                    []StringListItemWrapper
 	Handler                    string // required
 	ExternalAccessIntegrations []AccountObjectIdentifier
 	Secrets                    []SecretReference
@@ -69,22 +70,14 @@ type ProcedureColumnRequest struct {
 	ColumnDataType datatypes.DataType // required
 }
 
-type ProcedurePackageRequest struct {
-	ProcedurePackage string // required
-}
-
-type ProcedureImportRequest struct {
-	ProcedureImport string // required
-}
-
-type CreateForJavaScriptProcedureRequest struct {
+type CreateJavascriptProcedureRequest struct {
 	OrReplace             *bool
 	Secure                *bool
+	IfNotExists           *bool
 	name                  SchemaObjectIdentifier // required
 	Arguments             []ProcedureArgumentRequest
 	CopyGrants            *bool
-	ResultDataType        datatypes.DataType // required
-	NotNull               *bool
+	Returns               ProcedureJavascriptReturnsRequest // required
 	NullInputBehavior     *NullInputBehavior
 	ReturnResultsBehavior *ReturnResultsBehavior
 	Comment               *string
@@ -92,18 +85,26 @@ type CreateForJavaScriptProcedureRequest struct {
 	ProcedureDefinition   string // required
 }
 
-type CreateForPythonProcedureRequest struct {
+type ProcedureJavascriptReturnsRequest struct {
+	ResultDataType datatypes.DataType // required
+	Null           *bool
+	NotNull        *bool
+}
+
+type CreatePythonProcedureRequest struct {
 	OrReplace                  *bool
 	Secure                     *bool
+	IfNotExists                *bool
 	name                       SchemaObjectIdentifier // required
 	Arguments                  []ProcedureArgumentRequest
 	CopyGrants                 *bool
 	Returns                    ProcedureReturnsRequest // required
 	NullInputBehavior          *NullInputBehavior
 	ReturnResultsBehavior      *ReturnResultsBehavior
-	RuntimeVersion             string                    // required
-	Packages                   []ProcedurePackageRequest // required
-	Imports                    []ProcedureImportRequest
+	RuntimeVersion             string // required
+	ArtifactRepository         *SchemaObjectIdentifier
+	Packages                   []StringListItemWrapper
+	Imports                    []StringListItemWrapper
 	Handler                    string // required
 	ExternalAccessIntegrations []AccountObjectIdentifier
 	Secrets                    []SecretReference
@@ -112,18 +113,19 @@ type CreateForPythonProcedureRequest struct {
 	ProcedureDefinition        *string
 }
 
-type CreateForScalaProcedureRequest struct {
+type CreateScalaProcedureRequest struct {
 	OrReplace                  *bool
 	Secure                     *bool
+	IfNotExists                *bool
 	name                       SchemaObjectIdentifier // required
 	Arguments                  []ProcedureArgumentRequest
 	CopyGrants                 *bool
 	Returns                    ProcedureReturnsRequest // required
 	NullInputBehavior          *NullInputBehavior
 	ReturnResultsBehavior      *ReturnResultsBehavior
-	RuntimeVersion             string                    // required
-	Packages                   []ProcedurePackageRequest // required
-	Imports                    []ProcedureImportRequest
+	RuntimeVersion             string                  // required
+	Packages                   []StringListItemWrapper // required
+	Imports                    []StringListItemWrapper
 	Handler                    string // required
 	ExternalAccessIntegrations []AccountObjectIdentifier
 	Secrets                    []SecretReference
@@ -133,11 +135,12 @@ type CreateForScalaProcedureRequest struct {
 	ProcedureDefinition        *string
 }
 
-type CreateForSQLProcedureRequest struct {
+type CreateSqlProcedureRequest struct {
 	OrReplace             *bool
 	Secure                *bool
+	IfNotExists           *bool
 	name                  SchemaObjectIdentifier // required
-	Arguments             []ProcedureArgumentRequest
+	Arguments             []ProcedureSqlArgumentRequest
 	CopyGrants            *bool
 	Returns               ProcedureSQLReturnsRequest // required
 	NullInputBehavior     *NullInputBehavior
@@ -145,6 +148,13 @@ type CreateForSQLProcedureRequest struct {
 	Comment               *string
 	ExecuteAs             *ExecuteAs
 	ProcedureDefinition   string // required
+}
+
+type ProcedureSqlArgumentRequest struct {
+	ArgName      string // required
+	ArgMode      *ProcedureArgumentMode
+	ArgDataType  datatypes.DataType // required
+	DefaultValue *string
 }
 
 type ProcedureSQLReturnsRequest struct {
@@ -223,6 +233,14 @@ type CreateAndCallForJavaProcedureRequest struct {
 	ProcedureName       AccountObjectIdentifier // required
 	CallArguments       []string
 	ScriptingVariable   *string
+}
+
+type ProcedurePackageRequest struct {
+	ProcedurePackage string // required
+}
+
+type ProcedureImportRequest struct {
+	ProcedureImport string // required
 }
 
 type ProcedureWithClauseRequest struct {

@@ -97,14 +97,14 @@ func (c *TestClient) CreateSampleJavaProcedureAndJarInLocation(t *testing.T, sta
 	definition := c.Procedure.SampleJavaDefinition(t, className, funcName, argName)
 	jarName := fmt.Sprintf("tf-%d-%s.jar", time.Now().Unix(), random.AlphaN(5))
 	targetPath := fmt.Sprintf("%s/%s", stageLocation, jarName)
-	packages := []sdk.ProcedurePackageRequest{*sdk.NewProcedurePackageRequest("com.snowflake:snowpark:1.14.0")}
+	packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:1.14.0"}}
 
-	request := sdk.NewCreateForJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
+	request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 		WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 		WithTargetPath(targetPath).
 		WithProcedureDefinitionWrapped(definition)
 
-	err := c.context.client.Procedures.CreateForJava(ctx, request)
+	err := c.context.client.Procedures.CreateJava(ctx, request)
 	require.NoError(t, err)
 	t.Cleanup(c.Procedure.DropProcedureFunc(t, id))
 	t.Cleanup(c.Stage.RemoveFromStageFunc(t, stageLocation, jarName))

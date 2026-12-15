@@ -1195,6 +1195,76 @@ func Test_AlterOperationFromObject_renameSwap(t *testing.T) {
 	requireSameOperations(t, want, got)
 }
 
+func Test_CreateAlterFromObject_identifierWithArguments(t *testing.T) {
+	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString, CreateSql: ssot.StringParameter(), SetSql: ssot.StringParameter()}
+	obj := ssot.Object{
+		Name:       "Widget",
+		IdType:     "SchemaObjectIdentifierWithArguments",
+		Attributes: []ssot.Attribute{comment},
+		Create:     ssot.CreateSpec{Clauses: []*ssot.Attribute{&comment}},
+		Alter: ssot.AlterSpec{Clauses: []ssot.AlterClause{
+			ssot.AlterRenameTo(),
+			ssot.AlterSet(&comment),
+		}},
+		Generators: []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkCreate(), ssot.SdkAlter(), ssot.SdkDrop())},
+	}
+
+	t.Run("create names a schema object identifier", func(t *testing.T) {
+		got := NewInterface("Widgets", "Widget", "SchemaObjectIdentifierWithArguments").CreateOperationFromObject(obj)
+		want := NewInterface("Widgets", "Widget", "SchemaObjectIdentifierWithArguments").CreateOperation(
+			"https://docs.snowflake.com/en/sql-reference/sql/create-widget",
+			NewQueryStruct("CreateWidget").
+				Create().
+				OrReplace().
+				SQL("WIDGET").
+				IfNotExists().
+				Identifier("name", "SchemaObjectIdentifier", IdentifierOptions().Required()).
+				OptionalTextAssignment("COMMENT", ParameterOptions().SingleQuotes()).
+				WithValidation(ValidIdentifier, "name").
+				WithValidation(ConflictingFields, "OrReplace", "IfNotExists"),
+		)
+		requireSameOperations(t, want, got)
+	})
+
+	t.Run("alter renames to a schema object identifier", func(t *testing.T) {
+		got := NewInterface("Widgets", "Widget", "SchemaObjectIdentifierWithArguments").AlterOperationFromObject(obj)
+		want := NewInterface("Widgets", "Widget", "SchemaObjectIdentifierWithArguments").AlterOperation(
+			"https://docs.snowflake.com/en/sql-reference/sql/alter-widget",
+			NewQueryStruct("AlterWidget").
+				Alter().
+				SQL("WIDGET").
+				IfExists().
+				Name().
+				OptionalIdentifier("RenameTo", "SchemaObjectIdentifier", IdentifierOptions().SQL("RENAME TO")).
+				OptionalQueryStructField(
+					"Set",
+					NewQueryStruct("WidgetSet").
+						OptionalTextAssignment("COMMENT", ParameterOptions().SingleQuotes()).
+						WithValidation(AtLeastOneValueSet, "Comment"),
+					KeywordOptions().SQL("SET"),
+				).
+				WithValidation(ValidIdentifier, "name").
+				WithValidation(ExactlyOneValueSet, "RenameTo", "Set").
+				WithValidation(ValidIdentifierIfSet, "RenameTo"),
+		)
+		requireSameOperations(t, want, got)
+	})
+
+	t.Run("drop keeps the identifier with arguments", func(t *testing.T) {
+		got := NewInterface("Widgets", "Widget", "SchemaObjectIdentifierWithArguments").DropOperationFromObject(obj)
+		want := NewInterface("Widgets", "Widget", "SchemaObjectIdentifierWithArguments").DropOperation(
+			"https://docs.snowflake.com/en/sql-reference/sql/drop-widget",
+			NewQueryStruct("DropWidget").
+				Drop().
+				SQL("WIDGET").
+				IfExists().
+				Name().
+				WithValidation(ValidIdentifier, "name"),
+		)
+		requireSameOperations(t, want, got)
+	})
+}
+
 func Test_CreateOperationFromObject_beforeObject(t *testing.T) {
 	transient := ssot.Attribute{Name: "is_transient", Type: ssot.AttrBool, CreateSql: ssot.BoolKeyword(ssot.Sql("TRANSIENT"))}
 	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString, CreateSql: ssot.StringParameter()}

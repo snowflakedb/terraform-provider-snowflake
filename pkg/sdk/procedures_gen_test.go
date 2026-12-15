@@ -6,6 +6,13 @@ import (
 	"testing"
 )
 
+func init() {
+	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[NullInputBehavior]{"NullInputBehavior", AllNullInputBehaviors, ToNullInputBehavior})
+	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[ReturnResultsBehavior]{"ReturnResultsBehavior", AllReturnResultsBehaviors, ToReturnResultsBehavior})
+	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[ExecuteAs]{"ExecuteAs", AllExecuteAsValues, ToExecuteAs})
+	allEnumConversionTests = append(allEnumConversionTests, typedEnumTestProvider[ProcedureArgumentMode]{"ProcedureArgumentMode", AllProcedureArgumentModes, ToProcedureArgumentMode})
+}
+
 var (
 	proceduresTestIdSchemaObjectIdentifier              = randomSchemaObjectIdentifier()
 	proceduresTestIdSchemaObjectIdentifierWithArguments = randomSchemaObjectIdentifierWithArguments(dataTypeVarchar, dataTypeNumber)
@@ -13,57 +20,44 @@ var (
 )
 
 const (
-	case_Procedures_validation_CreateForJava_RuntimeVersion_ValidateValueSet                                 testCaseName = "validation_CreateForJava_RuntimeVersion_ValidateValueSet"
-	case_Procedures_validation_CreateForJava_Packages_ValidateValueSet                                       testCaseName = "validation_CreateForJava_Packages_ValidateValueSet"
-	case_Procedures_validation_CreateForJava_Handler_ValidateValueSet                                        testCaseName = "validation_CreateForJava_Handler_ValidateValueSet"
-	case_Procedures_validation_CreateForJava_name_ValidIdentifier                                            testCaseName = "validation_CreateForJava_name_ValidIdentifier"
-	case_Procedures_validation_CreateForJava_Arguments_ArgDataType_ValidateValueSet                          testCaseName = "validation_CreateForJava_Arguments_ArgDataType_ValidateValueSet"
-	case_Procedures_validation_CreateForJava_opts_Returns_ExactlyOneValueSet_NoneSet                         testCaseName = "validation_CreateForJava_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_CreateForJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                  testCaseName = "validation_CreateForJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateForJava_Returns_ResultDataType_ResultDataType_ValidateValueSet          testCaseName = "validation_CreateForJava_Returns_ResultDataType_ResultDataType_ValidateValueSet"
-	case_Procedures_validation_CreateForJava_Returns_Table_Columns_ColumnDataType_ValidateValueSet           testCaseName = "validation_CreateForJava_Returns_Table_Columns_ColumnDataType_ValidateValueSet"
-	case_Procedures_validation_CreateForJava_ExternalAccessIntegrations_ValidIdentifier                      testCaseName = "validation_CreateForJava_ExternalAccessIntegrations_ValidIdentifier"
-	case_Procedures_sql_CreateForJava_basic                                                                  testCaseName = "sql_CreateForJava_basic"
-	case_Procedures_sql_CreateForJava_all                                                                    testCaseName = "sql_CreateForJava_all"
-	case_Procedures_validation_CreateForJavaScript_ProcedureDefinition_ValidateValueSet                      testCaseName = "validation_CreateForJavaScript_ProcedureDefinition_ValidateValueSet"
-	case_Procedures_validation_CreateForJavaScript_name_ValidIdentifier                                      testCaseName = "validation_CreateForJavaScript_name_ValidIdentifier"
-	case_Procedures_validation_CreateForJavaScript_ResultDataType_ValidateValueSet                           testCaseName = "validation_CreateForJavaScript_ResultDataType_ValidateValueSet"
-	case_Procedures_validation_CreateForJavaScript_Arguments_ArgDataType_ValidateValueSet                    testCaseName = "validation_CreateForJavaScript_Arguments_ArgDataType_ValidateValueSet"
-	case_Procedures_sql_CreateForJavaScript_basic                                                            testCaseName = "sql_CreateForJavaScript_basic"
-	case_Procedures_sql_CreateForJavaScript_all                                                              testCaseName = "sql_CreateForJavaScript_all"
-	case_Procedures_validation_CreateForPython_RuntimeVersion_ValidateValueSet                               testCaseName = "validation_CreateForPython_RuntimeVersion_ValidateValueSet"
-	case_Procedures_validation_CreateForPython_Packages_ValidateValueSet                                     testCaseName = "validation_CreateForPython_Packages_ValidateValueSet"
-	case_Procedures_validation_CreateForPython_Handler_ValidateValueSet                                      testCaseName = "validation_CreateForPython_Handler_ValidateValueSet"
-	case_Procedures_validation_CreateForPython_name_ValidIdentifier                                          testCaseName = "validation_CreateForPython_name_ValidIdentifier"
-	case_Procedures_validation_CreateForPython_Arguments_ArgDataType_ValidateValueSet                        testCaseName = "validation_CreateForPython_Arguments_ArgDataType_ValidateValueSet"
-	case_Procedures_validation_CreateForPython_opts_Returns_ExactlyOneValueSet_NoneSet                       testCaseName = "validation_CreateForPython_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_CreateForPython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                testCaseName = "validation_CreateForPython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateForPython_Returns_ResultDataType_ResultDataType_ValidateValueSet        testCaseName = "validation_CreateForPython_Returns_ResultDataType_ResultDataType_ValidateValueSet"
-	case_Procedures_validation_CreateForPython_Returns_Table_Columns_ColumnDataType_ValidateValueSet         testCaseName = "validation_CreateForPython_Returns_Table_Columns_ColumnDataType_ValidateValueSet"
-	case_Procedures_validation_CreateForPython_ExternalAccessIntegrations_ValidIdentifier                    testCaseName = "validation_CreateForPython_ExternalAccessIntegrations_ValidIdentifier"
-	case_Procedures_sql_CreateForPython_basic                                                                testCaseName = "sql_CreateForPython_basic"
-	case_Procedures_sql_CreateForPython_all                                                                  testCaseName = "sql_CreateForPython_all"
-	case_Procedures_validation_CreateForScala_RuntimeVersion_ValidateValueSet                                testCaseName = "validation_CreateForScala_RuntimeVersion_ValidateValueSet"
-	case_Procedures_validation_CreateForScala_Packages_ValidateValueSet                                      testCaseName = "validation_CreateForScala_Packages_ValidateValueSet"
-	case_Procedures_validation_CreateForScala_Handler_ValidateValueSet                                       testCaseName = "validation_CreateForScala_Handler_ValidateValueSet"
-	case_Procedures_validation_CreateForScala_name_ValidIdentifier                                           testCaseName = "validation_CreateForScala_name_ValidIdentifier"
-	case_Procedures_validation_CreateForScala_Arguments_ArgDataType_ValidateValueSet                         testCaseName = "validation_CreateForScala_Arguments_ArgDataType_ValidateValueSet"
-	case_Procedures_validation_CreateForScala_opts_Returns_ExactlyOneValueSet_NoneSet                        testCaseName = "validation_CreateForScala_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_CreateForScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                 testCaseName = "validation_CreateForScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateForScala_Returns_ResultDataType_ResultDataType_ValidateValueSet         testCaseName = "validation_CreateForScala_Returns_ResultDataType_ResultDataType_ValidateValueSet"
-	case_Procedures_validation_CreateForScala_Returns_Table_Columns_ColumnDataType_ValidateValueSet          testCaseName = "validation_CreateForScala_Returns_Table_Columns_ColumnDataType_ValidateValueSet"
-	case_Procedures_validation_CreateForScala_ExternalAccessIntegrations_ValidIdentifier                     testCaseName = "validation_CreateForScala_ExternalAccessIntegrations_ValidIdentifier"
-	case_Procedures_sql_CreateForScala_basic                                                                 testCaseName = "sql_CreateForScala_basic"
-	case_Procedures_sql_CreateForScala_all                                                                   testCaseName = "sql_CreateForScala_all"
-	case_Procedures_validation_CreateForSQL_ProcedureDefinition_ValidateValueSet                             testCaseName = "validation_CreateForSQL_ProcedureDefinition_ValidateValueSet"
-	case_Procedures_validation_CreateForSQL_name_ValidIdentifier                                             testCaseName = "validation_CreateForSQL_name_ValidIdentifier"
-	case_Procedures_validation_CreateForSQL_Arguments_ArgDataType_ValidateValueSet                           testCaseName = "validation_CreateForSQL_Arguments_ArgDataType_ValidateValueSet"
-	case_Procedures_validation_CreateForSQL_opts_Returns_ExactlyOneValueSet_NoneSet                          testCaseName = "validation_CreateForSQL_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Procedures_validation_CreateForSQL_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                   testCaseName = "validation_CreateForSQL_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateForSQL_Returns_ResultDataType_ResultDataType_ValidateValueSet           testCaseName = "validation_CreateForSQL_Returns_ResultDataType_ResultDataType_ValidateValueSet"
-	case_Procedures_validation_CreateForSQL_Returns_Table_Columns_ColumnDataType_ValidateValueSet            testCaseName = "validation_CreateForSQL_Returns_Table_Columns_ColumnDataType_ValidateValueSet"
-	case_Procedures_sql_CreateForSQL_basic                                                                   testCaseName = "sql_CreateForSQL_basic"
-	case_Procedures_sql_CreateForSQL_all                                                                     testCaseName = "sql_CreateForSQL_all"
+	case_Procedures_validation_CreateJava_Packages_ValidateValueSet                                          testCaseName = "validation_CreateJava_Packages_ValidateValueSet"
+	case_Procedures_validation_CreateJava_name_ValidIdentifier                                               testCaseName = "validation_CreateJava_name_ValidIdentifier"
+	case_Procedures_validation_CreateJava_opts_ConflictingFields                                             testCaseName = "validation_CreateJava_opts_ConflictingFields"
+	case_Procedures_validation_CreateJava_opts_Returns_ExactlyOneValueSet_NoneSet                            testCaseName = "validation_CreateJava_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_CreateJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                     testCaseName = "validation_CreateJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields                      testCaseName = "validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields"
+	case_Procedures_validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier                         testCaseName = "validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier"
+	case_Procedures_sql_CreateJava_basic                                                                     testCaseName = "sql_CreateJava_basic"
+	case_Procedures_sql_CreateJava_all                                                                       testCaseName = "sql_CreateJava_all"
+	case_Procedures_validation_CreateJavascript_name_ValidIdentifier                                         testCaseName = "validation_CreateJavascript_name_ValidIdentifier"
+	case_Procedures_validation_CreateJavascript_opts_ConflictingFields                                       testCaseName = "validation_CreateJavascript_opts_ConflictingFields"
+	case_Procedures_validation_CreateJavascript_opts_Returns_ConflictingFields                               testCaseName = "validation_CreateJavascript_opts_Returns_ConflictingFields"
+	case_Procedures_sql_CreateJavascript_basic                                                               testCaseName = "sql_CreateJavascript_basic"
+	case_Procedures_sql_CreateJavascript_all                                                                 testCaseName = "sql_CreateJavascript_all"
+	case_Procedures_validation_CreatePython_ArtifactRepository_ValidIdentifierIfSet                          testCaseName = "validation_CreatePython_ArtifactRepository_ValidIdentifierIfSet"
+	case_Procedures_validation_CreatePython_name_ValidIdentifier                                             testCaseName = "validation_CreatePython_name_ValidIdentifier"
+	case_Procedures_validation_CreatePython_opts_ConflictingFields                                           testCaseName = "validation_CreatePython_opts_ConflictingFields"
+	case_Procedures_validation_CreatePython_opts_Returns_ExactlyOneValueSet_NoneSet                          testCaseName = "validation_CreatePython_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_CreatePython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                   testCaseName = "validation_CreatePython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields                    testCaseName = "validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields"
+	case_Procedures_validation_CreatePython_ExternalAccessIntegrations_ValidIdentifier                       testCaseName = "validation_CreatePython_ExternalAccessIntegrations_ValidIdentifier"
+	case_Procedures_sql_CreatePython_basic                                                                   testCaseName = "sql_CreatePython_basic"
+	case_Procedures_sql_CreatePython_all                                                                     testCaseName = "sql_CreatePython_all"
+	case_Procedures_validation_CreateScala_Packages_ValidateValueSet                                         testCaseName = "validation_CreateScala_Packages_ValidateValueSet"
+	case_Procedures_validation_CreateScala_name_ValidIdentifier                                              testCaseName = "validation_CreateScala_name_ValidIdentifier"
+	case_Procedures_validation_CreateScala_opts_ConflictingFields                                            testCaseName = "validation_CreateScala_opts_ConflictingFields"
+	case_Procedures_validation_CreateScala_opts_Returns_ExactlyOneValueSet_NoneSet                           testCaseName = "validation_CreateScala_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_CreateScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                    testCaseName = "validation_CreateScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_validation_CreateScala_opts_Returns_ResultDataType_ConflictingFields                     testCaseName = "validation_CreateScala_opts_Returns_ResultDataType_ConflictingFields"
+	case_Procedures_validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier                        testCaseName = "validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier"
+	case_Procedures_sql_CreateScala_basic                                                                    testCaseName = "sql_CreateScala_basic"
+	case_Procedures_sql_CreateScala_all                                                                      testCaseName = "sql_CreateScala_all"
+	case_Procedures_validation_CreateSql_name_ValidIdentifier                                                testCaseName = "validation_CreateSql_name_ValidIdentifier"
+	case_Procedures_validation_CreateSql_opts_ConflictingFields                                              testCaseName = "validation_CreateSql_opts_ConflictingFields"
+	case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet                             testCaseName = "validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                      testCaseName = "validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Procedures_sql_CreateSql_basic                                                                      testCaseName = "sql_CreateSql_basic"
+	case_Procedures_sql_CreateSql_all                                                                        testCaseName = "sql_CreateSql_all"
 	case_Procedures_validation_Alter_name_ValidIdentifier                                                    testCaseName = "validation_Alter_name_ValidIdentifier"
 	case_Procedures_validation_Alter_RenameTo_ValidIdentifierIfSet                                           testCaseName = "validation_Alter_RenameTo_ValidIdentifierIfSet"
 	case_Procedures_validation_Alter_opts_ExactlyOneValueSet_NoneSet                                         testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
@@ -145,11 +139,11 @@ const (
 )
 
 type ProceduresTestsContext struct {
-	CreateForJava              *sdkTestCtx[*CreateForJavaProcedureOptions]
-	CreateForJavaScript        *sdkTestCtx[*CreateForJavaScriptProcedureOptions]
-	CreateForPython            *sdkTestCtx[*CreateForPythonProcedureOptions]
-	CreateForScala             *sdkTestCtx[*CreateForScalaProcedureOptions]
-	CreateForSQL               *sdkTestCtx[*CreateForSQLProcedureOptions]
+	CreateJava                 *sdkTestCtx[*CreateJavaProcedureOptions]
+	CreateJavascript           *sdkTestCtx[*CreateJavascriptProcedureOptions]
+	CreatePython               *sdkTestCtx[*CreatePythonProcedureOptions]
+	CreateScala                *sdkTestCtx[*CreateScalaProcedureOptions]
+	CreateSql                  *sdkTestCtx[*CreateSqlProcedureOptions]
 	Alter                      *sdkTestCtx[*AlterProcedureOptions]
 	Drop                       *sdkTestCtx[*DropProcedureOptions]
 	Show                       *sdkTestCtx[*ShowProcedureOptions]
@@ -163,411 +157,315 @@ type ProceduresTestsContext struct {
 }
 
 var proceduresTests = ProceduresTestsContext{
-	CreateForJava: newSdkTestCtx[*CreateForJavaProcedureOptions](
-		"Procedures", "CreateForJava",
+	CreateJava: newSdkTestCtx[*CreateJavaProcedureOptions](
+		"Procedures", "CreateJava",
 	).
-		withDefaultOpts(func() *CreateForJavaProcedureOptions {
-			return &CreateForJavaProcedureOptions{
+		withDefaultOpts(func() *CreateJavaProcedureOptions {
+			return &CreateJavaProcedureOptions{
 				name: proceduresTestIdSchemaObjectIdentifier,
 			}
 		}).
 		withValidationCases(
-			validationCase[*CreateForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJava_RuntimeVersion_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaProcedureOptions", "RuntimeVersion"),
-				DefaultModify: func(opts *CreateForJavaProcedureOptions) {
-					opts.RuntimeVersion = ""
-				},
-			},
-			validationCase[*CreateForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJava_Packages_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaProcedureOptions", "Packages"),
-				DefaultModify: func(opts *CreateForJavaProcedureOptions) {
+			validationCase[*CreateJavaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateJava_Packages_ValidateValueSet,
+				ExpectedErr: errNotSet("CreateJavaProcedureOptions", "Packages"),
+				DefaultModify: func(opts *CreateJavaProcedureOptions) {
 					opts.Packages = nil
 				},
 			},
-			validationCase[*CreateForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJava_Handler_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaProcedureOptions", "Handler"),
-				DefaultModify: func(opts *CreateForJavaProcedureOptions) {
-					opts.Handler = ""
-				},
-			},
-			validationCase[*CreateForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJava_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForJavaProcedureOptions", "name"),
-				DefaultModify: func(opts *CreateForJavaProcedureOptions) {
+			validationCase[*CreateJavaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateJava_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateJavaProcedureOptions", "name"),
+				DefaultModify: func(opts *CreateJavaProcedureOptions) {
 					opts.name = emptySchemaObjectIdentifier
 				},
 			},
-			validationCase[*CreateForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJava_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaProcedureOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateForJavaProcedureOptions) {
-					opts.Arguments = []ProcedureArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
+			validationCase[*CreateJavaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateJava_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateJavaProcedureOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateJavaProcedureOptions) {
+					opts.OrReplace = new(true)
+					opts.IfNotExists = new(true)
 				},
 			},
-			validationCase[*CreateForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJava_opts_Returns_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("CreateForJavaProcedureOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForJavaProcedureOptions) {
+			validationCase[*CreateJavaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateJava_opts_Returns_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("CreateJavaProcedureOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreateJavaProcedureOptions) {
 					opts.Returns.ResultDataType = nil
 					opts.Returns.Table = nil
 				},
 			},
-			validationCase[*CreateForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("CreateForJavaProcedureOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForJavaProcedureOptions) {
+			validationCase[*CreateJavaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("CreateJavaProcedureOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreateJavaProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
 					opts.Returns.Table = &ProcedureReturnsTable{}
 				},
 			},
-			validationCase[*CreateForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJava_Returns_ResultDataType_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaProcedureOptions.Returns.ResultDataType", "ResultDataType"),
-				DefaultModify: func(opts *CreateForJavaProcedureOptions) {
+			validationCase[*CreateJavaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields,
+				ExpectedErr: errOneOf("CreateJavaProcedureOptions.Returns.ResultDataType", "Null", "NotNull"),
+				DefaultModify: func(opts *CreateJavaProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
-					opts.Returns.ResultDataType.ResultDataType = nil
+					opts.Returns.ResultDataType.Null = new(true)
+					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
-			validationCase[*CreateForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJava_Returns_Table_Columns_ColumnDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaProcedureOptions.Returns.Table.Columns[0]", "ColumnDataType"),
-				DefaultModify: func(opts *CreateForJavaProcedureOptions) {
-					opts.Returns.Table = &ProcedureReturnsTable{}
-					opts.Returns.Table.Columns = []ProcedureColumn{{}}
-					opts.Returns.Table.Columns[0].ColumnDataType = nil
-				},
-			},
-			validationCase[*CreateForJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJava_ExternalAccessIntegrations_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForJavaProcedureOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
-				DefaultModify: func(opts *CreateForJavaProcedureOptions) {
+			validationCase[*CreateJavaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateJavaProcedureOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
+				DefaultModify: func(opts *CreateJavaProcedureOptions) {
 					opts.ExternalAccessIntegrations = []AccountObjectIdentifier{emptyAccountObjectIdentifier}
 				},
 			},
 		).
 		withSqlCases(
-			sqlCase[*CreateForJavaProcedureOptions]{
-				Name:           case_Procedures_sql_CreateForJava_basic,
+			sqlCase[*CreateJavaProcedureOptions]{
+				Name:           case_Procedures_sql_CreateJava_basic,
 				NoModifyNeeded: true,
 			},
-			sqlCase[*CreateForJavaProcedureOptions]{
-				Name: case_Procedures_sql_CreateForJava_all,
+			sqlCase[*CreateJavaProcedureOptions]{
+				Name: case_Procedures_sql_CreateJava_all,
 			},
 		),
-	CreateForJavaScript: newSdkTestCtx[*CreateForJavaScriptProcedureOptions](
-		"Procedures", "CreateForJavaScript",
+	CreateJavascript: newSdkTestCtx[*CreateJavascriptProcedureOptions](
+		"Procedures", "CreateJavascript",
 	).
-		withDefaultOpts(func() *CreateForJavaScriptProcedureOptions {
-			return &CreateForJavaScriptProcedureOptions{
+		withDefaultOpts(func() *CreateJavascriptProcedureOptions {
+			return &CreateJavascriptProcedureOptions{
 				name: proceduresTestIdSchemaObjectIdentifier,
 			}
 		}).
 		withValidationCases(
-			validationCase[*CreateForJavaScriptProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJavaScript_ProcedureDefinition_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaScriptProcedureOptions", "ProcedureDefinition"),
-				DefaultModify: func(opts *CreateForJavaScriptProcedureOptions) {
-					opts.ProcedureDefinition = ""
-				},
-			},
-			validationCase[*CreateForJavaScriptProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJavaScript_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForJavaScriptProcedureOptions", "name"),
-				DefaultModify: func(opts *CreateForJavaScriptProcedureOptions) {
+			validationCase[*CreateJavascriptProcedureOptions]{
+				Name:        case_Procedures_validation_CreateJavascript_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateJavascriptProcedureOptions", "name"),
+				DefaultModify: func(opts *CreateJavascriptProcedureOptions) {
 					opts.name = emptySchemaObjectIdentifier
 				},
 			},
-			validationCase[*CreateForJavaScriptProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJavaScript_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaScriptProcedureOptions", "ResultDataType"),
-				DefaultModify: func(opts *CreateForJavaScriptProcedureOptions) {
-					opts.ResultDataType = nil
+			validationCase[*CreateJavascriptProcedureOptions]{
+				Name:        case_Procedures_validation_CreateJavascript_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateJavascriptProcedureOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateJavascriptProcedureOptions) {
+					opts.OrReplace = new(true)
+					opts.IfNotExists = new(true)
 				},
 			},
-			validationCase[*CreateForJavaScriptProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForJavaScript_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaScriptProcedureOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateForJavaScriptProcedureOptions) {
-					opts.Arguments = []ProcedureArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
+			validationCase[*CreateJavascriptProcedureOptions]{
+				Name:        case_Procedures_validation_CreateJavascript_opts_Returns_ConflictingFields,
+				ExpectedErr: errOneOf("CreateJavascriptProcedureOptions.Returns", "Null", "NotNull"),
+				DefaultModify: func(opts *CreateJavascriptProcedureOptions) {
+					opts.Returns.Null = new(true)
+					opts.Returns.NotNull = new(true)
 				},
 			},
 		).
 		withSqlCases(
-			sqlCase[*CreateForJavaScriptProcedureOptions]{
-				Name:           case_Procedures_sql_CreateForJavaScript_basic,
+			sqlCase[*CreateJavascriptProcedureOptions]{
+				Name:           case_Procedures_sql_CreateJavascript_basic,
 				NoModifyNeeded: true,
 			},
-			sqlCase[*CreateForJavaScriptProcedureOptions]{
-				Name: case_Procedures_sql_CreateForJavaScript_all,
+			sqlCase[*CreateJavascriptProcedureOptions]{
+				Name: case_Procedures_sql_CreateJavascript_all,
 			},
 		),
-	CreateForPython: newSdkTestCtx[*CreateForPythonProcedureOptions](
-		"Procedures", "CreateForPython",
+	CreatePython: newSdkTestCtx[*CreatePythonProcedureOptions](
+		"Procedures", "CreatePython",
 	).
-		withDefaultOpts(func() *CreateForPythonProcedureOptions {
-			return &CreateForPythonProcedureOptions{
+		withDefaultOpts(func() *CreatePythonProcedureOptions {
+			return &CreatePythonProcedureOptions{
 				name: proceduresTestIdSchemaObjectIdentifier,
 			}
 		}).
 		withValidationCases(
-			validationCase[*CreateForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForPython_RuntimeVersion_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForPythonProcedureOptions", "RuntimeVersion"),
-				DefaultModify: func(opts *CreateForPythonProcedureOptions) {
-					opts.RuntimeVersion = ""
+			validationCase[*CreatePythonProcedureOptions]{
+				Name:        case_Procedures_validation_CreatePython_ArtifactRepository_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("CreatePythonProcedureOptions", "ArtifactRepository"),
+				DefaultModify: func(opts *CreatePythonProcedureOptions) {
+					opts.ArtifactRepository = new(emptySchemaObjectIdentifier)
 				},
 			},
-			validationCase[*CreateForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForPython_Packages_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForPythonProcedureOptions", "Packages"),
-				DefaultModify: func(opts *CreateForPythonProcedureOptions) {
-					opts.Packages = nil
-				},
-			},
-			validationCase[*CreateForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForPython_Handler_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForPythonProcedureOptions", "Handler"),
-				DefaultModify: func(opts *CreateForPythonProcedureOptions) {
-					opts.Handler = ""
-				},
-			},
-			validationCase[*CreateForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForPython_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForPythonProcedureOptions", "name"),
-				DefaultModify: func(opts *CreateForPythonProcedureOptions) {
+			validationCase[*CreatePythonProcedureOptions]{
+				Name:        case_Procedures_validation_CreatePython_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreatePythonProcedureOptions", "name"),
+				DefaultModify: func(opts *CreatePythonProcedureOptions) {
 					opts.name = emptySchemaObjectIdentifier
 				},
 			},
-			validationCase[*CreateForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForPython_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForPythonProcedureOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateForPythonProcedureOptions) {
-					opts.Arguments = []ProcedureArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
+			validationCase[*CreatePythonProcedureOptions]{
+				Name:        case_Procedures_validation_CreatePython_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreatePythonProcedureOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreatePythonProcedureOptions) {
+					opts.OrReplace = new(true)
+					opts.IfNotExists = new(true)
 				},
 			},
-			validationCase[*CreateForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForPython_opts_Returns_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("CreateForPythonProcedureOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForPythonProcedureOptions) {
+			validationCase[*CreatePythonProcedureOptions]{
+				Name:        case_Procedures_validation_CreatePython_opts_Returns_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("CreatePythonProcedureOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreatePythonProcedureOptions) {
 					opts.Returns.ResultDataType = nil
 					opts.Returns.Table = nil
 				},
 			},
-			validationCase[*CreateForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForPython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("CreateForPythonProcedureOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForPythonProcedureOptions) {
+			validationCase[*CreatePythonProcedureOptions]{
+				Name:        case_Procedures_validation_CreatePython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("CreatePythonProcedureOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreatePythonProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
 					opts.Returns.Table = &ProcedureReturnsTable{}
 				},
 			},
-			validationCase[*CreateForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForPython_Returns_ResultDataType_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForPythonProcedureOptions.Returns.ResultDataType", "ResultDataType"),
-				DefaultModify: func(opts *CreateForPythonProcedureOptions) {
+			validationCase[*CreatePythonProcedureOptions]{
+				Name:        case_Procedures_validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields,
+				ExpectedErr: errOneOf("CreatePythonProcedureOptions.Returns.ResultDataType", "Null", "NotNull"),
+				DefaultModify: func(opts *CreatePythonProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
-					opts.Returns.ResultDataType.ResultDataType = nil
+					opts.Returns.ResultDataType.Null = new(true)
+					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
-			validationCase[*CreateForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForPython_Returns_Table_Columns_ColumnDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForPythonProcedureOptions.Returns.Table.Columns[0]", "ColumnDataType"),
-				DefaultModify: func(opts *CreateForPythonProcedureOptions) {
-					opts.Returns.Table = &ProcedureReturnsTable{}
-					opts.Returns.Table.Columns = []ProcedureColumn{{}}
-					opts.Returns.Table.Columns[0].ColumnDataType = nil
-				},
-			},
-			validationCase[*CreateForPythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForPython_ExternalAccessIntegrations_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForPythonProcedureOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
-				DefaultModify: func(opts *CreateForPythonProcedureOptions) {
+			validationCase[*CreatePythonProcedureOptions]{
+				Name:        case_Procedures_validation_CreatePython_ExternalAccessIntegrations_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreatePythonProcedureOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
+				DefaultModify: func(opts *CreatePythonProcedureOptions) {
 					opts.ExternalAccessIntegrations = []AccountObjectIdentifier{emptyAccountObjectIdentifier}
 				},
 			},
 		).
 		withSqlCases(
-			sqlCase[*CreateForPythonProcedureOptions]{
-				Name:           case_Procedures_sql_CreateForPython_basic,
+			sqlCase[*CreatePythonProcedureOptions]{
+				Name:           case_Procedures_sql_CreatePython_basic,
 				NoModifyNeeded: true,
 			},
-			sqlCase[*CreateForPythonProcedureOptions]{
-				Name: case_Procedures_sql_CreateForPython_all,
+			sqlCase[*CreatePythonProcedureOptions]{
+				Name: case_Procedures_sql_CreatePython_all,
 			},
 		),
-	CreateForScala: newSdkTestCtx[*CreateForScalaProcedureOptions](
-		"Procedures", "CreateForScala",
+	CreateScala: newSdkTestCtx[*CreateScalaProcedureOptions](
+		"Procedures", "CreateScala",
 	).
-		withDefaultOpts(func() *CreateForScalaProcedureOptions {
-			return &CreateForScalaProcedureOptions{
+		withDefaultOpts(func() *CreateScalaProcedureOptions {
+			return &CreateScalaProcedureOptions{
 				name: proceduresTestIdSchemaObjectIdentifier,
 			}
 		}).
 		withValidationCases(
-			validationCase[*CreateForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForScala_RuntimeVersion_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForScalaProcedureOptions", "RuntimeVersion"),
-				DefaultModify: func(opts *CreateForScalaProcedureOptions) {
-					opts.RuntimeVersion = ""
-				},
-			},
-			validationCase[*CreateForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForScala_Packages_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForScalaProcedureOptions", "Packages"),
-				DefaultModify: func(opts *CreateForScalaProcedureOptions) {
+			validationCase[*CreateScalaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateScala_Packages_ValidateValueSet,
+				ExpectedErr: errNotSet("CreateScalaProcedureOptions", "Packages"),
+				DefaultModify: func(opts *CreateScalaProcedureOptions) {
 					opts.Packages = nil
 				},
 			},
-			validationCase[*CreateForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForScala_Handler_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForScalaProcedureOptions", "Handler"),
-				DefaultModify: func(opts *CreateForScalaProcedureOptions) {
-					opts.Handler = ""
-				},
-			},
-			validationCase[*CreateForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForScala_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForScalaProcedureOptions", "name"),
-				DefaultModify: func(opts *CreateForScalaProcedureOptions) {
+			validationCase[*CreateScalaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateScala_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateScalaProcedureOptions", "name"),
+				DefaultModify: func(opts *CreateScalaProcedureOptions) {
 					opts.name = emptySchemaObjectIdentifier
 				},
 			},
-			validationCase[*CreateForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForScala_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForScalaProcedureOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateForScalaProcedureOptions) {
-					opts.Arguments = []ProcedureArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
+			validationCase[*CreateScalaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateScala_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateScalaProcedureOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateScalaProcedureOptions) {
+					opts.OrReplace = new(true)
+					opts.IfNotExists = new(true)
 				},
 			},
-			validationCase[*CreateForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForScala_opts_Returns_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("CreateForScalaProcedureOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForScalaProcedureOptions) {
+			validationCase[*CreateScalaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateScala_opts_Returns_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("CreateScalaProcedureOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreateScalaProcedureOptions) {
 					opts.Returns.ResultDataType = nil
 					opts.Returns.Table = nil
 				},
 			},
-			validationCase[*CreateForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("CreateForScalaProcedureOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForScalaProcedureOptions) {
+			validationCase[*CreateScalaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("CreateScalaProcedureOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreateScalaProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
 					opts.Returns.Table = &ProcedureReturnsTable{}
 				},
 			},
-			validationCase[*CreateForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForScala_Returns_ResultDataType_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForScalaProcedureOptions.Returns.ResultDataType", "ResultDataType"),
-				DefaultModify: func(opts *CreateForScalaProcedureOptions) {
+			validationCase[*CreateScalaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateScala_opts_Returns_ResultDataType_ConflictingFields,
+				ExpectedErr: errOneOf("CreateScalaProcedureOptions.Returns.ResultDataType", "Null", "NotNull"),
+				DefaultModify: func(opts *CreateScalaProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
-					opts.Returns.ResultDataType.ResultDataType = nil
+					opts.Returns.ResultDataType.Null = new(true)
+					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
-			validationCase[*CreateForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForScala_Returns_Table_Columns_ColumnDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForScalaProcedureOptions.Returns.Table.Columns[0]", "ColumnDataType"),
-				DefaultModify: func(opts *CreateForScalaProcedureOptions) {
-					opts.Returns.Table = &ProcedureReturnsTable{}
-					opts.Returns.Table.Columns = []ProcedureColumn{{}}
-					opts.Returns.Table.Columns[0].ColumnDataType = nil
-				},
-			},
-			validationCase[*CreateForScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForScala_ExternalAccessIntegrations_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForScalaProcedureOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
-				DefaultModify: func(opts *CreateForScalaProcedureOptions) {
+			validationCase[*CreateScalaProcedureOptions]{
+				Name:        case_Procedures_validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateScalaProcedureOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
+				DefaultModify: func(opts *CreateScalaProcedureOptions) {
 					opts.ExternalAccessIntegrations = []AccountObjectIdentifier{emptyAccountObjectIdentifier}
 				},
 			},
 		).
 		withSqlCases(
-			sqlCase[*CreateForScalaProcedureOptions]{
-				Name:           case_Procedures_sql_CreateForScala_basic,
+			sqlCase[*CreateScalaProcedureOptions]{
+				Name:           case_Procedures_sql_CreateScala_basic,
 				NoModifyNeeded: true,
 			},
-			sqlCase[*CreateForScalaProcedureOptions]{
-				Name: case_Procedures_sql_CreateForScala_all,
+			sqlCase[*CreateScalaProcedureOptions]{
+				Name: case_Procedures_sql_CreateScala_all,
 			},
 		),
-	CreateForSQL: newSdkTestCtx[*CreateForSQLProcedureOptions](
-		"Procedures", "CreateForSQL",
+	CreateSql: newSdkTestCtx[*CreateSqlProcedureOptions](
+		"Procedures", "CreateSql",
 	).
-		withDefaultOpts(func() *CreateForSQLProcedureOptions {
-			return &CreateForSQLProcedureOptions{
+		withDefaultOpts(func() *CreateSqlProcedureOptions {
+			return &CreateSqlProcedureOptions{
 				name: proceduresTestIdSchemaObjectIdentifier,
 			}
 		}).
 		withValidationCases(
-			validationCase[*CreateForSQLProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForSQL_ProcedureDefinition_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForSQLProcedureOptions", "ProcedureDefinition"),
-				DefaultModify: func(opts *CreateForSQLProcedureOptions) {
-					opts.ProcedureDefinition = ""
-				},
-			},
-			validationCase[*CreateForSQLProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForSQL_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForSQLProcedureOptions", "name"),
-				DefaultModify: func(opts *CreateForSQLProcedureOptions) {
+			validationCase[*CreateSqlProcedureOptions]{
+				Name:        case_Procedures_validation_CreateSql_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateSqlProcedureOptions", "name"),
+				DefaultModify: func(opts *CreateSqlProcedureOptions) {
 					opts.name = emptySchemaObjectIdentifier
 				},
 			},
-			validationCase[*CreateForSQLProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForSQL_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForSQLProcedureOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateForSQLProcedureOptions) {
-					opts.Arguments = []ProcedureArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
+			validationCase[*CreateSqlProcedureOptions]{
+				Name:        case_Procedures_validation_CreateSql_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateSqlProcedureOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateSqlProcedureOptions) {
+					opts.OrReplace = new(true)
+					opts.IfNotExists = new(true)
 				},
 			},
-			validationCase[*CreateForSQLProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForSQL_opts_Returns_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("CreateForSQLProcedureOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForSQLProcedureOptions) {
+			validationCase[*CreateSqlProcedureOptions]{
+				Name:        case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("CreateSqlProcedureOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreateSqlProcedureOptions) {
 					opts.Returns.ResultDataType = nil
 					opts.Returns.Table = nil
 				},
 			},
-			validationCase[*CreateForSQLProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForSQL_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("CreateForSQLProcedureOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForSQLProcedureOptions) {
+			validationCase[*CreateSqlProcedureOptions]{
+				Name:        case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("CreateSqlProcedureOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreateSqlProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureSQLReturnsResultDataType{}
 					opts.Returns.Table = &ProcedureReturnsTable{}
 				},
 			},
-			validationCase[*CreateForSQLProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForSQL_Returns_ResultDataType_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForSQLProcedureOptions.Returns.ResultDataType", "ResultDataType"),
-				DefaultModify: func(opts *CreateForSQLProcedureOptions) {
-					opts.Returns.ResultDataType = &ProcedureSQLReturnsResultDataType{}
-					opts.Returns.ResultDataType.ResultDataType = nil
-				},
-			},
-			validationCase[*CreateForSQLProcedureOptions]{
-				Name:        case_Procedures_validation_CreateForSQL_Returns_Table_Columns_ColumnDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForSQLProcedureOptions.Returns.Table.Columns[0]", "ColumnDataType"),
-				DefaultModify: func(opts *CreateForSQLProcedureOptions) {
-					opts.Returns.Table = &ProcedureReturnsTable{}
-					opts.Returns.Table.Columns = []ProcedureColumn{{}}
-					opts.Returns.Table.Columns[0].ColumnDataType = nil
-				},
-			},
 		).
 		withSqlCases(
-			sqlCase[*CreateForSQLProcedureOptions]{
-				Name:           case_Procedures_sql_CreateForSQL_basic,
+			sqlCase[*CreateSqlProcedureOptions]{
+				Name:           case_Procedures_sql_CreateSql_basic,
 				NoModifyNeeded: true,
 			},
-			sqlCase[*CreateForSQLProcedureOptions]{
-				Name: case_Procedures_sql_CreateForSQL_all,
+			sqlCase[*CreateSqlProcedureOptions]{
+				Name: case_Procedures_sql_CreateSql_all,
 			},
 		),
 	Alter: newSdkTestCtx[*AlterProcedureOptions](
@@ -1195,29 +1093,29 @@ var proceduresTests = ProceduresTestsContext{
 		),
 }
 
-func TestProcedures_CreateForJava(t *testing.T) {
-	proceduresTests.CreateForJava.RunValidationCases(t)
-	proceduresTests.CreateForJava.RunSqlCases(t)
+func TestProcedures_CreateJava(t *testing.T) {
+	proceduresTests.CreateJava.RunValidationCases(t)
+	proceduresTests.CreateJava.RunSqlCases(t)
 }
 
-func TestProcedures_CreateForJavaScript(t *testing.T) {
-	proceduresTests.CreateForJavaScript.RunValidationCases(t)
-	proceduresTests.CreateForJavaScript.RunSqlCases(t)
+func TestProcedures_CreateJavascript(t *testing.T) {
+	proceduresTests.CreateJavascript.RunValidationCases(t)
+	proceduresTests.CreateJavascript.RunSqlCases(t)
 }
 
-func TestProcedures_CreateForPython(t *testing.T) {
-	proceduresTests.CreateForPython.RunValidationCases(t)
-	proceduresTests.CreateForPython.RunSqlCases(t)
+func TestProcedures_CreatePython(t *testing.T) {
+	proceduresTests.CreatePython.RunValidationCases(t)
+	proceduresTests.CreatePython.RunSqlCases(t)
 }
 
-func TestProcedures_CreateForScala(t *testing.T) {
-	proceduresTests.CreateForScala.RunValidationCases(t)
-	proceduresTests.CreateForScala.RunSqlCases(t)
+func TestProcedures_CreateScala(t *testing.T) {
+	proceduresTests.CreateScala.RunValidationCases(t)
+	proceduresTests.CreateScala.RunSqlCases(t)
 }
 
-func TestProcedures_CreateForSQL(t *testing.T) {
-	proceduresTests.CreateForSQL.RunValidationCases(t)
-	proceduresTests.CreateForSQL.RunSqlCases(t)
+func TestProcedures_CreateSql(t *testing.T) {
+	proceduresTests.CreateSql.RunValidationCases(t)
+	proceduresTests.CreateSql.RunSqlCases(t)
 }
 
 func TestProcedures_Alter(t *testing.T) {

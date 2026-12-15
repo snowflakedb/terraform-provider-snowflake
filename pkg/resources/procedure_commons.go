@@ -251,7 +251,7 @@ func procedureBaseSchema() map[string]schema.Schema {
 			ForceNew:         true,
 			ValidateDiagFunc: sdkValidation(sdk.ToNullInputBehavior),
 			DiffSuppressFunc: SuppressIfAny(NormalizeAndCompare(sdk.ToNullInputBehavior)), // IgnoreChangeToCurrentSnowflakeValueInShow("null_input_behavior")),
-			Description:      fmt.Sprintf("Specifies the behavior of the procedure when called with null inputs. Valid values are (case-insensitive): %s.", possibleValuesListed(sdk.AllAllowedNullInputBehaviors)),
+			Description:      fmt.Sprintf("Specifies the behavior of the procedure when called with null inputs. Valid values are (case-insensitive): %s.", possibleValuesListed(sdk.AllNullInputBehaviors)),
 		},
 		// "return_behavior" removed because it is deprecated in the docs: https://docs.snowflake.com/en/sql-reference/sql/create-procedure#id1
 		"runtime_version": {
@@ -359,7 +359,7 @@ func procedureBaseSchema() map[string]schema.Schema {
 			Optional:         true,
 			ValidateDiagFunc: sdkValidation(sdk.ToExecuteAs),
 			DiffSuppressFunc: SuppressIfAny(NormalizeAndCompare(sdk.ToExecuteAs), IgnoreChangeToCurrentSnowflakeValueInShow("execute_as")),
-			Description:      fmt.Sprintf("Specifies whether the stored procedure executes with the privileges of the owner (an “owner’s rights” stored procedure) or with the privileges of the caller (a “caller’s rights” stored procedure). If you execute the statement CREATE PROCEDURE … EXECUTE AS CALLER, then in the future the procedure will execute as a caller’s rights procedure. If you execute CREATE PROCEDURE … EXECUTE AS OWNER, then the procedure will execute as an owner’s rights procedure. For more information, see [Understanding caller’s rights and owner’s rights stored procedures](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights). Valid values are (case-insensitive): %s.", possibleValuesListed(sdk.AllAllowedExecuteAs)),
+			Description:      fmt.Sprintf("Specifies whether the stored procedure executes with the privileges of the owner (an “owner’s rights” stored procedure) or with the privileges of the caller (a “caller’s rights” stored procedure). If you execute the statement CREATE PROCEDURE … EXECUTE AS CALLER, then in the future the procedure will execute as a caller’s rights procedure. If you execute CREATE PROCEDURE … EXECUTE AS OWNER, then the procedure will execute as an owner’s rights procedure. For more information, see [Understanding caller’s rights and owner’s rights stored procedures](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights). Valid values are (case-insensitive): %s.", possibleValuesListed(sdk.AllExecuteAsValues)),
 		},
 		"procedure_definition": {
 			Type:             schema.TypeString,
@@ -611,23 +611,31 @@ func parseProcedureArgumentsCommon(d *schema.ResourceData) ([]sdk.ProcedureArgum
 	return args, nil
 }
 
-func parseProcedureImportsCommon(d *schema.ResourceData) ([]sdk.ProcedureImportRequest, error) {
-	imports := make([]sdk.ProcedureImportRequest, 0)
+func procedureSqlArgumentRequest(argument sdk.ProcedureArgumentRequest) sdk.ProcedureSqlArgumentRequest {
+	request := sdk.NewProcedureSqlArgumentRequest(argument.ArgName, argument.ArgDataType)
+	if argument.DefaultValue != nil {
+		request.WithDefaultValue(*argument.DefaultValue)
+	}
+	return *request
+}
+
+func parseProcedureImportsCommon(d *schema.ResourceData) ([]sdk.StringListItemWrapper, error) {
+	imports := make([]sdk.StringListItemWrapper, 0)
 	if v, ok := d.GetOk("imports"); ok {
 		for _, imp := range v.(*schema.Set).List() {
 			stageLocation := imp.(map[string]any)["stage_location"].(string)
 			pathOnStage := imp.(map[string]any)["path_on_stage"].(string)
-			imports = append(imports, *sdk.NewProcedureImportRequest(fmt.Sprintf("@%s/%s", stageLocation, pathOnStage)))
+			imports = append(imports, sdk.StringListItemWrapper{Value: fmt.Sprintf("@%s/%s", stageLocation, pathOnStage)})
 		}
 	}
 	return imports, nil
 }
 
-func parseProceduresPackagesCommon(d *schema.ResourceData) ([]sdk.ProcedurePackageRequest, error) {
-	packages := make([]sdk.ProcedurePackageRequest, 0)
+func parseProceduresPackagesCommon(d *schema.ResourceData) ([]sdk.StringListItemWrapper, error) {
+	packages := make([]sdk.StringListItemWrapper, 0)
 	if v, ok := d.GetOk("packages"); ok {
 		for _, pkg := range v.(*schema.Set).List() {
-			packages = append(packages, *sdk.NewProcedurePackageRequest(pkg.(string)))
+			packages = append(packages, sdk.StringListItemWrapper{Value: pkg.(string)})
 		}
 	}
 	return packages, nil
@@ -685,7 +693,7 @@ func parseProcedureSqlReturns(d *schema.ResourceData) (*sdk.ProcedureSQLReturnsR
 	return returns, nil
 }
 
-func setProcedureImportsInBuilder[T any](d *schema.ResourceData, setImports func([]sdk.ProcedureImportRequest) T) error {
+func setProcedureImportsInBuilder[T any](d *schema.ResourceData, setImports func([]sdk.StringListItemWrapper) T) error {
 	imports, err := parseProcedureImportsCommon(d)
 	if err != nil {
 		return err

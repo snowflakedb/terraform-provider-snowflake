@@ -41,3 +41,9 @@ func Test_Object_IsResource(t *testing.T) {
 	require.False(t, Object{Name: "Widget"}.IsResource(), "no attributes")
 	require.False(t, Object{Name: "Widget", Attributes: attrs, BaseVariant: &BaseVariant{NotResource: true}}.IsResource(), "only a variant base")
 }
+
+func Test_Object_NameIdType(t *testing.T) {
+	require.Equal(t, "SchemaObjectIdentifier", Object{IdType: "SchemaObjectIdentifierWithArguments"}.NameIdType())
+	require.Equal(t, "SchemaObjectIdentifier", Object{IdType: "SchemaObjectIdentifier"}.NameIdType())
+	require.Equal(t, "AccountObjectIdentifier", Object{IdType: "AccountObjectIdentifier"}.NameIdType())
+}
