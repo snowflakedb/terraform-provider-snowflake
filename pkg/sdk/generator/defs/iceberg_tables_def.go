@@ -470,7 +470,10 @@ var icebergTablesDef = g.NewInterface(
 		Text("owner_role_type").
 		Text("catalog_sync_name").
 		JsonField("auto_refresh_status", "*IcebergTableAutoRefreshStatus").
-		JsonField("partition_specs", "[]IcebergTablePartitionSpec").
+		// partition_specs is parsed in additionalConvert, because SHOW returns a non-JSON placeholder instead
+		// of the specs when Snowflake cannot build them (e.g. a non-identity partition field named like a column).
+		JsonField("partition_specs", "[]IcebergTablePartitionSpec", g.WithManualConvert()).
+		PlainOnlyField("PartitionSpecsRaw", "string").
 		Number("current_partition_spec_id").
 		Number("iceberg_table_format_version"),
 	g.NewQueryStruct("ShowIcebergTables").

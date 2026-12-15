@@ -79,6 +79,7 @@ var ShowIcebergTableSchema = mergeSchema(map[string]*schema.Schema{
 	},
 	// auto_refresh_status: manual addition and mapping is needed
 	// partition_specs: manual addition and mapping is needed
+	// partition_specs_raw is skipped and won't be generated
 	"current_partition_spec_id": {
 		Type:     schema.TypeInt,
 		Computed: true,
@@ -127,6 +128,7 @@ func IcebergTableToSchema(icebergTable *sdk.IcebergTable) map[string]any {
 	icebergTableSchema["catalog_sync_name"] = icebergTable.CatalogSyncName
 	// auto_refresh_status: manual addition and mapping is needed
 	// partition_specs: manual addition and mapping is needed
+	// partition_specs_raw is skipped and won't be generated
 	icebergTableSchema["current_partition_spec_id"] = icebergTable.CurrentPartitionSpecId
 	icebergTableSchema["iceberg_table_format_version"] = icebergTable.IcebergTableFormatVersion
 	icebergTableToSchemaMapper{}.additionalToSchema(icebergTable, icebergTableSchema)

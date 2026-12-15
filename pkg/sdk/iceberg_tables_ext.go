@@ -1,6 +1,10 @@
 package sdk
 
-import "context"
+import (
+	"context"
+	"encoding/json"
+	"log"
+)
 
 func (r *CreateIcebergTableRequest) GetName() SchemaObjectIdentifier {
 	return r.name
@@ -12,6 +16,26 @@ func (v *icebergTables) ShowParameters(ctx context.Context, id SchemaObjectIdent
 			Table: id,
 		},
 	})
+}
+
+// additionalConvert handles fields declared with WithManualConvert() in iceberg_tables_def.go.
+//
+// partition_specs is a JSON document, but SHOW ICEBERG TABLES returns a non-JSON placeholder
+// ("Error fetching partition specs for this table") together with current_partition_spec_id = -1 when
+// Snowflake cannot build the specs, e.g. for an unmanaged table whose non-identity partition field
+// (DAY, MONTH, ...) is named like a table column. The table itself is still usable, so such a row must not
+// fail the whole SHOW (SNOW-4757913). In that case PartitionSpecs stays empty and the unparsed value is set in
+// PartitionSpecsRaw, which is empty otherwise.
+func (r icebergTableRow) additionalConvert(result *IcebergTable) error {
+	var partitionSpecs []IcebergTablePartitionSpec
+	if err := json.Unmarshal([]byte(r.PartitionSpecs), &partitionSpecs); err != nil {
+		log.Printf("[DEBUG] Could not parse partition specs of Iceberg table %s (current partition spec id: %d), keeping only the raw value %q: %v",
+			NewSchemaObjectIdentifier(r.DatabaseName, r.SchemaName, r.Name).FullyQualifiedName(), r.CurrentPartitionSpecId, r.PartitionSpecs, err)
+		result.PartitionSpecsRaw = r.PartitionSpecs
+		return nil
+	}
+	result.PartitionSpecs = partitionSpecs
+	return nil
 }
 
 // TypeString returns the best available textual representation of the column's data type:

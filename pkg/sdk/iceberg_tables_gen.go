@@ -407,6 +407,7 @@ type IcebergTable struct {
 	CatalogSyncName           string
 	AutoRefreshStatus         *IcebergTableAutoRefreshStatus
 	PartitionSpecs            []IcebergTablePartitionSpec
+	PartitionSpecsRaw         string
 	CurrentPartitionSpecId    int
 	IcebergTableFormatVersion int
 }

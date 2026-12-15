@@ -10,8 +10,10 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testdatatypes"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
@@ -135,6 +137,80 @@ func TestAcc_IcebergTables_Filtering(t *testing.T) {
 					assert.Check(resource.TestCheckResourceAttr(modelInDatabase.DatasourceReference(), "iceberg_tables.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(modelWithLimit.DatasourceReference(), "iceberg_tables.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(modelNoResults.DatasourceReference(), "iceberg_tables.#", "0")),
+				),
+			},
+		},
+	})
+}
+
+// SNOW-4757913: SHOW ICEBERG TABLES returns a non-JSON placeholder as partition_specs (and -1 as current_partition_spec_id) when Snowflake cannot build the
+// partition specs of a table, which used to fail the whole data source. Snowflake builds the specs from the current schema, so adding a column named like
+// the field of a non-identity partition (here, "CREATION_TIME_day" for DAY(CREATION_TIME)) makes it return the placeholder, without any external storage.
+func TestAcc_IcebergTables_PartitionSpecsUnavailable_migrateFromVersion_2_25_0(t *testing.T) {
+	prefix := testClient().Ids.Alpha()
+	clashingId := testClient().Ids.RandomSchemaObjectIdentifierWithPrefix(prefix)
+	healthyId := testClient().Ids.RandomSchemaObjectIdentifierWithPrefix(prefix)
+
+	createPartitionedTable := func(id sdk.SchemaObjectIdentifier) func() {
+		_, cleanup := testClient().IcebergTable.CreateWithRequest(
+			t, sdk.NewCreateIcebergTableRequest(id, sdk.IcebergTableColumnsAndConstraintsRequest{Columns: []sdk.IcebergTableColumnRequest{
+				{Name: "COUNTRY_CODE", ColumnType: testdatatypes.DataTypeVarcharIceberg},
+				{Name: "CREATION_TIME", ColumnType: testdatatypes.DataTypeTimestampNTZ_6},
+			}}).WithPartitionBy([]sdk.IcebergTablePartitionExpressionRequest{
+				{Identity: sdk.Pointer("COUNTRY_CODE")},
+				{Day: &sdk.IcebergTablePartitionDayRequest{Args: sdk.IcebergTablePartitionTimeArgsRequest{Column: "CREATION_TIME"}}},
+			}),
+		)
+		return cleanup
+	}
+	t.Cleanup(createPartitionedTable(clashingId))
+	t.Cleanup(createPartitionedTable(healthyId))
+
+	// The partition field of DAY(CREATION_TIME) is named CREATION_TIME_day, so Snowflake can no longer build the specs of the table.
+	testClient().IcebergTable.Alter(t, sdk.NewAlterIcebergTableRequest(clashingId).
+		WithAddColumnAction(*sdk.NewIcebergTableAddColumnActionRequest("CREATION_TIME_day", testdatatypes.DataTypeVarcharIceberg)))
+
+	allTablesModel := datasourcemodel.IcebergTables("all").
+		WithLike(prefix + "%").
+		WithInSchema(clashingId.SchemaId())
+	clashingTableModel := datasourcemodel.IcebergTables("clashing").
+		WithLike(clashingId.Name()).
+		WithInSchema(clashingId.SchemaId())
+	healthyTableModel := datasourcemodel.IcebergTables("healthy").
+		WithLike(healthyId.Name()).
+		WithInSchema(healthyId.SchemaId())
+
+	providerModel := providermodel.SnowflakeProvider().
+		WithPreviewFeaturesEnabled(string(previewfeatures.IcebergTablesDatasource))
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			// In v2.25.0 the data source fails for the whole schema, because of the one table with unavailable partition specs.
+			{
+				ExternalProviders: ExternalProviderWithExactVersion("2.25.0"),
+				Config:            accconfig.FromModels(t, providerModel, allTablesModel),
+				ExpectError:       regexp.MustCompile(`failed to unmarshal PartitionSpecs: invalid character 'E' looking for beginning of value`),
+			},
+			// The current version reads all the tables.
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, allTablesModel, clashingTableModel, healthyTableModel),
+				Check: assertThat(
+					t,
+					// A table with unavailable partition specs does not fail the read of the other tables.
+					assert.Check(resource.TestCheckResourceAttr(allTablesModel.DatasourceReference(), "iceberg_tables.#", "2")),
+					assert.Check(resource.TestCheckResourceAttr(clashingTableModel.DatasourceReference(), "iceberg_tables.#", "1")),
+					assert.Check(resource.TestCheckResourceAttr(clashingTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.name", clashingId.Name())),
+					assert.Check(resource.TestCheckResourceAttr(clashingTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.current_partition_spec_id", "-1")),
+					assert.Check(resource.TestCheckResourceAttr(clashingTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.partition_specs.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(healthyTableModel.DatasourceReference(), "iceberg_tables.#", "1")),
+					assert.Check(resource.TestCheckResourceAttr(healthyTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.name", healthyId.Name())),
+					assert.Check(resource.TestCheckResourceAttr(healthyTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.current_partition_spec_id", "0")),
+					assert.Check(resource.TestCheckResourceAttr(healthyTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.partition_specs.#", "1")),
+					assert.Check(resource.TestCheckResourceAttr(healthyTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.partition_specs.0.fields.#", "2")),
 				),
 			},
 		},

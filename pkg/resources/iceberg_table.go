@@ -291,14 +291,9 @@ func ReadIcebergTableFunc(withExternalChangesMarking bool) schema.ReadContextFun
 				return err
 			}
 
-			var partitionBy []map[string]any
-			if currentPartitionSpec, err := collections.FindFirst(table.PartitionSpecs, func(spec sdk.IcebergTablePartitionSpec) bool {
-				return spec.SpecId == table.CurrentPartitionSpecId
-			}); err == nil {
-				partitionBy, err = icebergTablePartitionSpecFieldsToSchema(currentPartitionSpec.Fields)
-				if err != nil {
-					return fmt.Errorf("could not parse partition spec fields for Iceberg table (%s): %w", id.FullyQualifiedName(), err)
-				}
+			partitionBy, shouldSetPartitionBy, err := icebergTablePartitionByFromShow(table)
+			if err != nil {
+				return fmt.Errorf("could not parse partition spec fields for Iceberg table (%s): %w", id.FullyQualifiedName(), err)
 			}
 
 			// TODO (next PRs):
@@ -308,10 +303,11 @@ func ReadIcebergTableFunc(withExternalChangesMarking bool) schema.ReadContextFun
 			// rather than the original DDL text, so external changes cannot be reliably detected. See
 			// https://docs.snowflake.com/en/user-guide/tables-clustering-keys#defining-a-clustering-key-for-a-table
 			// add these limitations to the documentation and report this to Snowflake
-			return errors.Join(
-				d.Set("column", handleIcebergTableColumns(details, policyRefs)),
-				d.Set("partition_by", partitionBy),
-			)
+			errs := []error{d.Set("column", handleIcebergTableColumns(details, policyRefs))}
+			if shouldSetPartitionBy {
+				errs = append(errs, d.Set("partition_by", partitionBy))
+			}
+			return errors.Join(errs...)
 		})
 	}
 }
@@ -558,6 +554,26 @@ func parseIcebergTablePartitionTime[T any](key string, build func(sdk.IcebergTab
 // icebergTablePartitionNumericTransformPattern matches the bucket[N] and truncate[N] transforms, capturing
 // the transform kind and its numeric argument.
 var icebergTablePartitionNumericTransformPattern = regexp.MustCompile(`^(bucket|truncate)\[(\d+)]$`)
+
+// icebergTablePartitionByFromShow returns the partition_by value read from SHOW ICEBERG TABLES and whether it should be set in the state.
+// When Snowflake could not build the partition specs (PartitionSpecsRaw is set, SNOW-4757913), partition_by cannot be read,
+// so it must be left untouched: partition_by is ForceNew, and setting it to empty would plan a replacement of the table.
+func icebergTablePartitionByFromShow(table *sdk.IcebergTable) ([]map[string]any, bool, error) {
+	if table.PartitionSpecsRaw != "" {
+		return nil, false, nil
+	}
+	currentPartitionSpec, err := collections.FindFirst(table.PartitionSpecs, func(spec sdk.IcebergTablePartitionSpec) bool {
+		return spec.SpecId == table.CurrentPartitionSpecId
+	})
+	if err != nil {
+		return nil, true, nil
+	}
+	partitionBy, err := icebergTablePartitionSpecFieldsToSchema(currentPartitionSpec.Fields)
+	if err != nil {
+		return nil, false, err
+	}
+	return partitionBy, true, nil
+}
 
 // icebergTablePartitionSpecFieldsToSchema converts the fields of a SHOW ICEBERG TABLES partition spec back
 // into the partition_by schema shape. Snowflake derives each field's name from its source column and

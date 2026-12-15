@@ -412,6 +412,28 @@ func (i *IcebergTableAssert) HasNoPartitionSpecs() *IcebergTableAssert {
 	return i
 }
 
+func (i *IcebergTableAssert) HasPartitionSpecsRaw(expected string) *IcebergTableAssert {
+	i.AddAssertion(func(t *testing.T, o *sdk.IcebergTable) error {
+		t.Helper()
+		if o.PartitionSpecsRaw != expected {
+			return fmt.Errorf("expected partition specs raw: %v; got: %v", expected, o.PartitionSpecsRaw)
+		}
+		return nil
+	})
+	return i
+}
+
+func (i *IcebergTableAssert) HasPartitionSpecsRawNotEmpty() *IcebergTableAssert {
+	i.AddAssertion(func(t *testing.T, o *sdk.IcebergTable) error {
+		t.Helper()
+		if o.PartitionSpecsRaw == "" {
+			return fmt.Errorf("expected partition specs raw to be non-empty")
+		}
+		return nil
+	})
+	return i
+}
+
 func (i *IcebergTableAssert) HasCurrentPartitionSpecId(expected int) *IcebergTableAssert {
 	i.AddAssertion(func(t *testing.T, o *sdk.IcebergTable) error {
 		t.Helper()

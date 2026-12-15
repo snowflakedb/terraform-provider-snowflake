@@ -483,8 +483,8 @@ func (r icebergTableRow) convert() (*IcebergTable, error) {
 			return nil, fmt.Errorf("failed to unmarshal AutoRefreshStatus: %w", err)
 		}
 	}
-	if err := json.Unmarshal([]byte(r.PartitionSpecs), &result.PartitionSpecs); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal PartitionSpecs: %w", err)
+	if err := r.additionalConvert(result); err != nil {
+		return nil, err
 	}
 	return result, nil
 }

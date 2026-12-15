@@ -1,5 +1,12 @@
 package sdk
 
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
 func init() {
 	externalVolumeId := NewAccountObjectIdentifier("vol1")
 	catalogId := NewAccountObjectIdentifier("cat1")
@@ -1179,4 +1186,78 @@ func init() {
 			func(opts *ShowIcebergTableOptions) { opts.In = &In{Account: new(true)} },
 			`SHOW ICEBERG TABLES IN ACCOUNT`,
 		)
+}
+
+func TestIcebergTableRow_convert_partitionSpecs(t *testing.T) {
+	const placeholder = "Error fetching partition specs for this table"
+
+	newRow := func(name, partitionSpecs string, currentPartitionSpecId int) icebergTableRow {
+		return icebergTableRow{
+			Name:                   name,
+			DatabaseName:           "DB",
+			SchemaName:             "SCHEMA",
+			IcebergTableType:       string(IcebergTableTypeUnmanaged),
+			CanWriteMetadata:       "N",
+			PartitionSpecs:         partitionSpecs,
+			CurrentPartitionSpecId: currentPartitionSpecId,
+		}
+	}
+
+	t.Run("valid partition specs are parsed", func(t *testing.T) {
+		raw := `[{"spec-id":0,"fields":[{"name":"COUNTRY_CODE","transform":"identity","source-id":1,"field-id":1000},{"name":"creation_time_day","transform":"day","source-id":2,"field-id":1001}]}]`
+
+		table, err := newRow("OK", raw, 0).convert()
+
+		require.NoError(t, err)
+		assert.Equal(t, []IcebergTablePartitionSpec{{
+			SpecId: 0,
+			Fields: []IcebergTablePartitionSpecField{
+				{Name: "COUNTRY_CODE", Transform: "identity", SourceId: 1, FieldId: 1000},
+				{Name: "creation_time_day", Transform: "day", SourceId: 2, FieldId: 1001},
+			},
+		}}, table.PartitionSpecs)
+		assert.Empty(t, table.PartitionSpecsRaw)
+		assert.Equal(t, 0, table.CurrentPartitionSpecId)
+	})
+
+	t.Run("placeholder is tolerated and returned unparsed", func(t *testing.T) {
+		table, err := newRow("BAD", placeholder, -1).convert()
+
+		require.NoError(t, err)
+		assert.Empty(t, table.PartitionSpecs)
+		assert.Equal(t, placeholder, table.PartitionSpecsRaw)
+		assert.Equal(t, -1, table.CurrentPartitionSpecId)
+		assert.Equal(t, "BAD", table.Name)
+	})
+
+	t.Run("empty value is tolerated", func(t *testing.T) {
+		table, err := newRow("EMPTY", "", -1).convert()
+
+		require.NoError(t, err)
+		assert.Empty(t, table.PartitionSpecs)
+		assert.Empty(t, table.PartitionSpecsRaw)
+	})
+
+	t.Run("valid partition specs without fields do not set the raw value", func(t *testing.T) {
+		table, err := newRow("NO_FIELDS", `[{"spec-id":0,"fields":[]}]`, 0).convert()
+
+		require.NoError(t, err)
+		assert.Len(t, table.PartitionSpecs, 1)
+		assert.Empty(t, table.PartitionSpecsRaw)
+	})
+
+	t.Run("one row with a placeholder does not fail the whole result", func(t *testing.T) {
+		rows := []icebergTableRow{
+			newRow("OK", `[{"spec-id":0,"fields":[]}]`, 0),
+			newRow("BAD", placeholder, -1),
+		}
+
+		tables, err := convertRows[icebergTableRow, IcebergTable](rows)
+
+		require.NoError(t, err)
+		require.Len(t, tables, 2)
+		assert.Len(t, tables[0].PartitionSpecs, 1)
+		assert.Empty(t, tables[1].PartitionSpecs)
+		assert.Equal(t, placeholder, tables[1].PartitionSpecsRaw)
+	})
 }

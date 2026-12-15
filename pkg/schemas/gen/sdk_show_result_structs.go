@@ -71,7 +71,7 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	// SkipFields: rely and comment are read for the table resources; show_keys_output does not expose them yet.
 	{ObjectStruct: sdk.HybridTableConstraint{}, SkipFields: []string{"rely", "comment"}, ManualFields: []string{"referenced_table", "delete_rule", "update_rule"}},
 	{ObjectStruct: sdk.HybridTableIndex{}},
-	{ObjectStruct: sdk.IcebergTable{}, ManualFields: []string{"auto_refresh_status", "partition_specs"}},
+	{ObjectStruct: sdk.IcebergTable{}, SkipFields: []string{"partition_specs_raw"}, ManualFields: []string{"auto_refresh_status", "partition_specs"}},
 	{ObjectStruct: sdk.ImageRepository{}},
 	{ObjectStruct: sdk.Listing{}},
 	{ObjectStruct: sdk.ManagedAccount{}},

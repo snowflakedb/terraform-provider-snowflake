@@ -131,6 +131,11 @@ func (i *IcebergTableShowOutputAssert) HasCatalogSyncName(expected string) *Iceb
 	return i
 }
 
+func (i *IcebergTableShowOutputAssert) HasPartitionSpecsRaw(expected string) *IcebergTableShowOutputAssert {
+	i.StringValueSet("partition_specs_raw", expected)
+	return i
+}
+
 func (i *IcebergTableShowOutputAssert) HasCurrentPartitionSpecId(expected int) *IcebergTableShowOutputAssert {
 	i.IntValueSet("current_partition_spec_id", expected)
 	return i
@@ -236,6 +241,11 @@ func (i *IcebergTableShowOutputAssert) HasNoCatalogSyncName() *IcebergTableShowO
 
 func (i *IcebergTableShowOutputAssert) HasNoPartitionSpecs() *IcebergTableShowOutputAssert {
 	i.ValueSet("partition_specs.#", "0")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasNoPartitionSpecsRaw() *IcebergTableShowOutputAssert {
+	i.ValueNotSet("partition_specs_raw")
 	return i
 }
 
