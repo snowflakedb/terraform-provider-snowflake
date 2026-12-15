@@ -1306,10 +1306,6 @@ func validateAttributeOptions(objectName string, attr Attribute, asElem bool) {
 	if attr.DiffSuppress != nil {
 		for _, suppress := range attr.DiffSuppress.Suppressors() {
 			switch suppress.Kind {
-			case SuppressStatement:
-				if attr.Type != AttrString || suppress.Key != "" {
-					panic(fmt.Sprintf("object %q: invalid statement suppression for attribute %q", objectName, attr.Name))
-				}
 			case SuppressNormalized:
 				if attr.Type != AttrString || suppress.Key == "" {
 					panic(fmt.Sprintf("object %q: invalid normalized suppression for attribute %q: a string attribute and a normalizer in the key are required", objectName, attr.Name))

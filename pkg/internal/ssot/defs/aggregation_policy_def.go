@@ -36,7 +36,7 @@ var AggregationPolicyAttrs = struct {
 		Type:         ssot.AttrString,
 		Required:     true,
 		Description:  "SQL expression that determines the restrictions of an aggregation policy. The expression must call AGGREGATION_CONSTRAINT or NO_AGGREGATION_CONSTRAINT.",
-		DiffSuppress: ssot.SuppressStatement,
+		DiffSuppress: ssot.SuppressNormalized.WithKey("normalizeStatement"),
 		CreateSql:    ssot.StringParameter(ssot.Sql("AS () RETURNS AGGREGATION_CONSTRAINT ->"), ssot.NoEquals(), ssot.NoQuotes(), ssot.Required(), ssot.FieldName("Body")),
 		SetSql:       ssot.StringParameter(ssot.Sql("BODY ->"), ssot.NoEquals(), ssot.NoQuotes(), ssot.FieldName("SetBody")),
 	},

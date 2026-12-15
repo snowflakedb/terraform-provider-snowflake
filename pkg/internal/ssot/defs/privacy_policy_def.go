@@ -32,7 +32,7 @@ var PrivacyPolicyAttrs = struct {
 		Type:         ssot.AttrString,
 		Required:     true,
 		Description:  "SQL expression that determines whether the privacy policy returns a privacy budget, and if it does, which one. The expression must call PRIVACY_BUDGET or NO_PRIVACY_POLICY.",
-		DiffSuppress: ssot.SuppressStatement,
+		DiffSuppress: ssot.SuppressNormalized.WithKey("normalizeStatement"),
 		CreateSql:    ssot.StringParameter(ssot.Sql("AS () RETURNS PRIVACY_BUDGET ->"), ssot.NoEquals(), ssot.NoQuotes(), ssot.Required(), ssot.FieldName("Body")),
 		SetSql:       ssot.StringParameter(ssot.Sql("BODY ->"), ssot.NoEquals(), ssot.NoQuotes(), ssot.FieldName("SetBody")),
 	},

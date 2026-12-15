@@ -68,11 +68,11 @@ func Test_applyResourceAttributeRules_sqlStatementNormalizes(t *testing.T) {
 		Type:         ssot.AttrString,
 		Required:     true,
 		Description:  "The SQL statement.",
-		DiffSuppress: ssot.SuppressStatement,
+		DiffSuppress: ssot.SuppressNormalized.WithKey("normalizeStatement"),
 	}, resourceAttributeRuleContext{})
 
 	require.Equal(t, SchemaTypeString, got.TfType)
-	require.Equal(t, "DiffSuppressStatement", got.DiffSuppressExpr)
+	require.Equal(t, "NormalizeAndCompare(normalizeStatement)", got.DiffSuppressExpr)
 	require.Equal(t, `diffSuppressStatementFieldDescription("The SQL statement.")`, got.DescriptionExpr)
 }
 
@@ -422,9 +422,9 @@ func Test_applyResourceAttributeRules_showSuppressOnPlainField(t *testing.T) {
 func Test_applyResourceAttributeRules_diffSuppressComposition(t *testing.T) {
 	got := resolveResourceAttribute(ssot.Attribute{
 		Name: "condition", Type: ssot.AttrString,
-		DiffSuppress: ssot.SuppressIfAny(ssot.SuppressStatement, ssot.SuppressDescribe.WithKey("definition")),
+		DiffSuppress: ssot.SuppressIfAny(ssot.SuppressNormalized.WithKey("normalizeStatement"), ssot.SuppressDescribe.WithKey("definition")),
 	}, resourceAttributeRuleContext{})
-	require.Equal(t, `SuppressIfAny(DiffSuppressStatement, IgnoreChangeToCurrentSnowflakeValueInDescribe("definition"))`, got.DiffSuppressExpr)
+	require.Equal(t, `SuppressIfAny(NormalizeAndCompare(normalizeStatement), IgnoreChangeToCurrentSnowflakeValueInDescribe("definition"))`, got.DiffSuppressExpr)
 	got = resolveResourceAttribute(ssot.Attribute{
 		Name: "mode", Type: ssot.AttrEnum, Enum: ssot.NewEnum("Mode", "Modes", "A"), ShowName: "output_mode",
 		DiffSuppress: ssot.SuppressIfAny(ssot.SuppressShow, ssot.SuppressDescribe),
@@ -445,8 +445,8 @@ func Test_applyResourceAttributeRules_composableSuppressors(t *testing.T) {
 		{name: "key override", suppressor: ssot.SuppressShow.WithKey("other"), expression: `IgnoreChangeToCurrentSnowflakeValueInShow("other")`},
 		{
 			name:       "nested composition",
-			suppressor: ssot.SuppressIfAny(ssot.SuppressStatement, ssot.SuppressIfAny(ssot.SuppressShow, nil, ssot.SuppressDescribe.WithKey("definition"))),
-			expression: `SuppressIfAny(DiffSuppressStatement, IgnoreChangeToCurrentSnowflakeValueInShow("output_mode"), IgnoreChangeToCurrentSnowflakeValueInDescribe("definition"))`,
+			suppressor: ssot.SuppressIfAny(ssot.SuppressNormalized.WithKey("normalizeStatement"), ssot.SuppressIfAny(ssot.SuppressShow, nil, ssot.SuppressDescribe.WithKey("definition"))),
+			expression: `SuppressIfAny(NormalizeAndCompare(normalizeStatement), IgnoreChangeToCurrentSnowflakeValueInShow("output_mode"), IgnoreChangeToCurrentSnowflakeValueInDescribe("definition"))`,
 		},
 		{
 			name:       "normalized with output suppression",

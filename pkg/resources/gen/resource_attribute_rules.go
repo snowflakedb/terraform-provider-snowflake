@@ -226,13 +226,11 @@ var resourceAttributeRules = []resourceAttributeRule{
 				}
 				var expression string
 				switch suppress.Kind {
-				case ssot.SuppressStatement:
-					expression = "DiffSuppressStatement"
-					if out.DescriptionExpr != "" {
-						out.DescriptionExpr = fmt.Sprintf("diffSuppressStatementFieldDescription(%s)", out.DescriptionExpr)
-					}
 				case ssot.SuppressNormalized:
 					expression = fmt.Sprintf("NormalizeAndCompare(%s)", suppress.Key)
+					if wrapper, ok := lossyNormalizerDescriptions[suppress.Key]; ok && out.DescriptionExpr != "" {
+						out.DescriptionExpr = fmt.Sprintf("%s(%s)", wrapper, out.DescriptionExpr)
+					}
 				case ssot.SuppressShow:
 					expression = fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInShow(%q)", key)
 				case ssot.SuppressDescribe:
@@ -246,6 +244,12 @@ var resourceAttributeRules = []resourceAttributeRule{
 			}
 		},
 	},
+}
+
+// lossyNormalizerDescriptions lists the normalizers that can hide a semantically significant change. The generated field
+// description is wrapped with the given helper, which documents the false positives.
+var lossyNormalizerDescriptions = map[string]string{
+	"normalizeStatement": "diffSuppressStatementFieldDescription",
 }
 
 func isCollection(in ssot.Attribute) bool {

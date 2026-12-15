@@ -45,7 +45,7 @@ var DataMovementRuleAttrs = struct {
 		Type:         ssot.AttrString,
 		Required:     true,
 		Description:  "SQL expression that returns an INTEGER, which is the maximum number of rows that the movement type can move. `NULL` means no limit, `0` blocks the movement, and a positive integer is the limit. The expression can use CASE and SYS_CONTEXT. Snowflake returns the expression as it was sent, so write it the way Snowflake should store it, for example `(1000)`.",
-		DiffSuppress: ssot.SuppressStatement,
+		DiffSuppress: ssot.SuppressNormalized.WithKey("normalizeStatement"),
 		CreateSql:    ssot.StringParameter(ssot.Sql("MAX_ROWS AS () RETURNS INTEGER ->"), ssot.NoEquals(), ssot.NoQuotes(), ssot.Required(), ssot.FieldName("MaxRows")),
 		SetSql:       ssot.StringParameter(ssot.Sql("MAX_ROWS AS () RETURNS INTEGER ->"), ssot.NoEquals(), ssot.NoQuotes(), ssot.FieldName("SetMaxRows")),
 	},

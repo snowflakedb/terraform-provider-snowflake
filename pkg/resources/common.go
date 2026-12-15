@@ -37,8 +37,11 @@ const (
 // If we can find a sql parser that can handle the snowflake dialect then we should switch to parsing
 // queries and either comparing ASTs or emitting a canonical serialization for comparison. I couldn't
 // find such a library.
-func DiffSuppressStatement(_, old, new string, _ *schema.ResourceData) bool {
-	return strings.EqualFold(normalizeQuery(old), normalizeQuery(new))
+var DiffSuppressStatement = NormalizeAndCompare(normalizeStatement)
+
+// normalizeStatement is the normalization behind DiffSuppressStatement: it ignores case and runs of whitespace.
+func normalizeStatement(statement string) (string, error) {
+	return strings.ToLower(normalizeQuery(statement)), nil
 }
 
 var space = regexp.MustCompile(`\s+`)

@@ -63,7 +63,7 @@ var AlertAttrs = struct {
 		Type:         ssot.AttrString,
 		Required:     true,
 		Description:  "The SQL statement that represents the condition for the alert. (SELECT, SHOW, CALL)",
-		DiffSuppress: ssot.SuppressStatement,
+		DiffSuppress: ssot.SuppressNormalized.WithKey("normalizeStatement"),
 		CreateSql: ssot.WrapString(
 			ssot.SQLBefore("ifExists", "IF (EXISTS ("),
 			ssot.SQLAfter("closeIfExists", "))"),
@@ -74,7 +74,7 @@ var AlertAttrs = struct {
 		Type:         ssot.AttrString,
 		Required:     true,
 		Description:  "The SQL statement that should be executed if the condition returns one or more rows.",
-		DiffSuppress: ssot.SuppressStatement,
+		DiffSuppress: ssot.SuppressNormalized.WithKey("normalizeStatement"),
 		CreateSql:    ssot.PlainParameter(ssot.Sql("THEN"), ssot.NoEquals(), ssot.Required(), ssot.FieldName("action")),
 	},
 	AlertSchedule: ssot.Attribute{

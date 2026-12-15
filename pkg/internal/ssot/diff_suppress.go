@@ -9,9 +9,8 @@ type DiffSuppress interface {
 type DiffSuppressKind string
 
 const (
-	SuppressStatement DiffSuppressKind = "statement"
-	SuppressShow      DiffSuppressKind = "show"
-	SuppressDescribe  DiffSuppressKind = "describe"
+	SuppressShow     DiffSuppressKind = "show"
+	SuppressDescribe DiffSuppressKind = "describe"
 	// SuppressNormalized suppresses a diff when both values are equal after the normalizer in the key (a Go function
 	// expression of type func(string) (T, error), for example "normalizeFoo") is applied. A value that fails to normalize is not suppressed.
 	SuppressNormalized DiffSuppressKind = "normalized"

@@ -21,7 +21,7 @@ var dataMovementRuleAttributesSchema = map[string]*tfschema.Schema{
 	"max_rows": {
 		Type:             tfschema.TypeString,
 		Required:         true,
-		DiffSuppressFunc: DiffSuppressStatement,
+		DiffSuppressFunc: NormalizeAndCompare(normalizeStatement),
 		Description:      diffSuppressStatementFieldDescription("SQL expression that returns an INTEGER, which is the maximum number of rows that the movement type can move. `NULL` means no limit, `0` blocks the movement, and a positive integer is the limit. The expression can use CASE and SYS_CONTEXT. Snowflake returns the expression as it was sent, so write it the way Snowflake should store it, for example `(1000)`."),
 	},
 	"comment": {

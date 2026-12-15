@@ -12,11 +12,11 @@ func Test_SuppressIfAny(t *testing.T) {
 	require.Equal(t, SuppressShow.Suppressors(), SuppressIfAny(SuppressShow).Suppressors())
 
 	combined := SuppressIfAny(
-		SuppressStatement,
+		SuppressNormalized.WithKey("normalizeStatement"),
 		SuppressIfAny(SuppressShow, nil, SuppressDescribe.WithKey("definition")),
 	)
 	require.Equal(t, []DiffSuppressor{
-		{Kind: SuppressStatement},
+		{Kind: SuppressNormalized, Key: "normalizeStatement"},
 		{Kind: SuppressShow},
 		{Kind: SuppressDescribe, Key: "definition"},
 	}, combined.Suppressors())
@@ -26,7 +26,8 @@ func Test_SuppressIfAny(t *testing.T) {
 	require.Len(t, extended.Suppressors(), 4)
 	returned := combined.Suppressors()
 	returned[0].Key = "changed"
-	require.Empty(t, combined.Suppressors()[0].Key)
+	require.Equal(t, "changed", returned[0].Key)
+	require.Equal(t, "normalizeStatement", combined.Suppressors()[0].Key)
 }
 
 func Test_DiffSuppressKind_WithKey(t *testing.T) {

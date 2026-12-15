@@ -929,7 +929,6 @@ func Test_ValidateObject_duplicateOutputKey(t *testing.T) {
 func Test_ValidateObject_diffSuppressStrategies(t *testing.T) {
 	for _, attr := range []Attribute{
 		{Name: "text", Type: AttrString, DiffSuppress: DiffSuppressKind("unknown")},
-		{Name: "text", Type: AttrString, DiffSuppress: SuppressStatement.WithKey("other")},
 		{Name: "text", Type: AttrString, DiffSuppress: SuppressNormalized},
 		{Name: "count", Type: AttrInt, DiffSuppress: SuppressNormalized.WithKey("normalize")},
 		{Name: "list", Type: AttrList, Elem: &Attribute{Type: AttrString, DiffSuppress: SuppressShow}},
@@ -940,17 +939,17 @@ func Test_ValidateObject_diffSuppressStrategies(t *testing.T) {
 
 func Test_ValidateObject_diffSuppressComposition(t *testing.T) {
 	for _, attr := range []Attribute{
-		{Name: "text", Type: AttrString, DiffSuppress: SuppressIfAny(SuppressStatement, SuppressDescribe.WithKey("definition"))},
+		{Name: "text", Type: AttrString, DiffSuppress: SuppressIfAny(SuppressNormalized.WithKey("normalizeStatement"), SuppressDescribe.WithKey("definition"))},
 		{Name: "text", Type: AttrString, DiffSuppress: SuppressIfAny()},
 		{Name: "text", Type: AttrString, DiffSuppress: SuppressIfAny(SuppressNormalized.WithKey("normalize"), SuppressDescribe)},
-		{Name: "list", Type: AttrList, Elem: &Attribute{Type: AttrString, DiffSuppress: SuppressStatement}},
+		{Name: "list", Type: AttrList, Elem: &Attribute{Type: AttrString, DiffSuppress: SuppressNormalized.WithKey("normalizeStatement")}},
 	} {
 		require.NotPanics(t, func() { ValidateObject(Object{Name: "Test", Attributes: []Attribute{attr}}) })
 	}
 	for _, attr := range []Attribute{
 		{Name: "text", Type: AttrString, DiffSuppress: SuppressIfAny(SuppressShow, DiffSuppressKind("unknown"))},
-		{Name: "count", Type: AttrInt, DiffSuppress: SuppressIfAny(SuppressShow, SuppressStatement)},
-		{Name: "list", Type: AttrList, Elem: &Attribute{Type: AttrString, DiffSuppress: SuppressIfAny(SuppressStatement, SuppressIfAny(SuppressDescribe))}},
+		{Name: "count", Type: AttrInt, DiffSuppress: SuppressIfAny(SuppressShow, SuppressNormalized.WithKey("normalizeStatement"))},
+		{Name: "list", Type: AttrList, Elem: &Attribute{Type: AttrString, DiffSuppress: SuppressIfAny(SuppressNormalized.WithKey("normalizeStatement"), SuppressIfAny(SuppressDescribe))}},
 	} {
 		require.Panics(t, func() { ValidateObject(Object{Name: "Test", Attributes: []Attribute{attr}}) })
 	}
@@ -960,13 +959,13 @@ func Test_ValidateObject_sqlStatement(t *testing.T) {
 	require.NotPanics(t, func() {
 		ValidateObject(Object{
 			Name:       "Alert",
-			Attributes: []Attribute{{Name: "condition", Type: AttrString, DiffSuppress: SuppressStatement}},
+			Attributes: []Attribute{{Name: "condition", Type: AttrString, DiffSuppress: SuppressNormalized.WithKey("normalizeStatement")}},
 		})
 	})
-	require.PanicsWithValue(t, `object "Alert": invalid statement suppression for attribute "interval"`, func() {
+	require.PanicsWithValue(t, `object "Alert": invalid normalized suppression for attribute "interval": a string attribute and a normalizer in the key are required`, func() {
 		ValidateObject(Object{
 			Name:       "Alert",
-			Attributes: []Attribute{{Name: "interval", Type: AttrInt, DiffSuppress: SuppressStatement}},
+			Attributes: []Attribute{{Name: "interval", Type: AttrInt, DiffSuppress: SuppressNormalized.WithKey("normalizeStatement")}},
 		})
 	})
 }

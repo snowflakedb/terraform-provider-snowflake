@@ -13,7 +13,7 @@ var privacyPolicyAttributesSchema = map[string]*tfschema.Schema{
 	"body": {
 		Type:             tfschema.TypeString,
 		Required:         true,
-		DiffSuppressFunc: DiffSuppressStatement,
+		DiffSuppressFunc: NormalizeAndCompare(normalizeStatement),
 		Description:      diffSuppressStatementFieldDescription("SQL expression that determines whether the privacy policy returns a privacy budget, and if it does, which one. The expression must call PRIVACY_BUDGET or NO_PRIVACY_POLICY."),
 	},
 	"comment": {
