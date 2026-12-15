@@ -441,11 +441,17 @@ func Test_applyResourceAttributeRules_composableSuppressors(t *testing.T) {
 		{name: "none"},
 		{name: "empty composition", suppressor: ssot.SuppressIfAny()},
 		{name: "describe", suppressor: ssot.SuppressDescribe, expression: `IgnoreChangeToCurrentSnowflakeValueInDescribe("output_mode")`},
+		{name: "normalized", suppressor: ssot.SuppressNormalized.WithKey("normalizeDefinition"), expression: `NormalizeAndCompare(normalizeDefinition)`},
 		{name: "key override", suppressor: ssot.SuppressShow.WithKey("other"), expression: `IgnoreChangeToCurrentSnowflakeValueInShow("other")`},
 		{
 			name:       "nested composition",
 			suppressor: ssot.SuppressIfAny(ssot.SuppressStatement, ssot.SuppressIfAny(ssot.SuppressShow, nil, ssot.SuppressDescribe.WithKey("definition"))),
 			expression: `SuppressIfAny(DiffSuppressStatement, IgnoreChangeToCurrentSnowflakeValueInShow("output_mode"), IgnoreChangeToCurrentSnowflakeValueInDescribe("definition"))`,
+		},
+		{
+			name:       "normalized with output suppression",
+			suppressor: ssot.SuppressIfAny(ssot.SuppressNormalized.WithKey("normalizeDefinition"), ssot.SuppressDescribe),
+			expression: `SuppressIfAny(NormalizeAndCompare(normalizeDefinition), IgnoreChangeToCurrentSnowflakeValueInDescribe("output_mode"))`,
 		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {

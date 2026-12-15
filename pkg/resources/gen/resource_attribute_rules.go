@@ -231,6 +231,8 @@ var resourceAttributeRules = []resourceAttributeRule{
 					if out.DescriptionExpr != "" {
 						out.DescriptionExpr = fmt.Sprintf("diffSuppressStatementFieldDescription(%s)", out.DescriptionExpr)
 					}
+				case ssot.SuppressNormalized:
+					expression = fmt.Sprintf("NormalizeAndCompare(%s)", suppress.Key)
 				case ssot.SuppressShow:
 					expression = fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInShow(%q)", key)
 				case ssot.SuppressDescribe:

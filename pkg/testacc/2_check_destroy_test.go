@@ -312,6 +312,9 @@ var showByIdFunctions = map[resources.Resource]runShowByIdFunc{
 	resources.FailoverGroupSecondary: func(ctx context.Context, client *sdk.Client, id sdk.ObjectIdentifier) error {
 		return runShowById(ctx, id, client.FailoverGroups.ShowByID)
 	},
+	resources.FeaturePolicy: func(ctx context.Context, client *sdk.Client, id sdk.ObjectIdentifier) error {
+		return runShowById(ctx, id, client.FeaturePolicies.ShowByID)
+	},
 	resources.FileFormat: func(ctx context.Context, client *sdk.Client, id sdk.ObjectIdentifier) error {
 		return runShowById(ctx, id, client.FileFormatsLegacy.ShowByID)
 	},

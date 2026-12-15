@@ -930,6 +930,8 @@ func Test_ValidateObject_diffSuppressStrategies(t *testing.T) {
 	for _, attr := range []Attribute{
 		{Name: "text", Type: AttrString, DiffSuppress: DiffSuppressKind("unknown")},
 		{Name: "text", Type: AttrString, DiffSuppress: SuppressStatement.WithKey("other")},
+		{Name: "text", Type: AttrString, DiffSuppress: SuppressNormalized},
+		{Name: "count", Type: AttrInt, DiffSuppress: SuppressNormalized.WithKey("normalize")},
 		{Name: "list", Type: AttrList, Elem: &Attribute{Type: AttrString, DiffSuppress: SuppressShow}},
 	} {
 		require.Panics(t, func() { ValidateObject(Object{Name: "Test", Attributes: []Attribute{attr}}) })
@@ -940,6 +942,7 @@ func Test_ValidateObject_diffSuppressComposition(t *testing.T) {
 	for _, attr := range []Attribute{
 		{Name: "text", Type: AttrString, DiffSuppress: SuppressIfAny(SuppressStatement, SuppressDescribe.WithKey("definition"))},
 		{Name: "text", Type: AttrString, DiffSuppress: SuppressIfAny()},
+		{Name: "text", Type: AttrString, DiffSuppress: SuppressIfAny(SuppressNormalized.WithKey("normalize"), SuppressDescribe)},
 		{Name: "list", Type: AttrList, Elem: &Attribute{Type: AttrString, DiffSuppress: SuppressStatement}},
 	} {
 		require.NotPanics(t, func() { ValidateObject(Object{Name: "Test", Attributes: []Attribute{attr}}) })

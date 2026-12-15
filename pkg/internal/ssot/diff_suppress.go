@@ -12,6 +12,9 @@ const (
 	SuppressStatement DiffSuppressKind = "statement"
 	SuppressShow      DiffSuppressKind = "show"
 	SuppressDescribe  DiffSuppressKind = "describe"
+	// SuppressNormalized suppresses a diff when both values are equal after the normalizer in the key (a Go function
+	// expression of type func(string) (T, error), for example "normalizeFoo") is applied. A value that fails to normalize is not suppressed.
+	SuppressNormalized DiffSuppressKind = "normalized"
 	// SuppressAlways ignores every diff. It stands alone: it replaces inferred normalization and is not composed.
 	SuppressAlways DiffSuppressKind = "always"
 )

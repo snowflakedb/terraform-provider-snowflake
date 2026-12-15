@@ -1310,6 +1310,10 @@ func validateAttributeOptions(objectName string, attr Attribute, asElem bool) {
 				if attr.Type != AttrString || suppress.Key != "" {
 					panic(fmt.Sprintf("object %q: invalid statement suppression for attribute %q", objectName, attr.Name))
 				}
+			case SuppressNormalized:
+				if attr.Type != AttrString || suppress.Key == "" {
+					panic(fmt.Sprintf("object %q: invalid normalized suppression for attribute %q: a string attribute and a normalizer in the key are required", objectName, attr.Name))
+				}
 			case SuppressShow, SuppressDescribe:
 				if asElem {
 					panic(fmt.Sprintf("object %q: output suppression on collection elem %q", objectName, attr.Name))

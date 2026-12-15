@@ -57,6 +57,7 @@ const (
 	ExternalVolume                                         resource = "snowflake_external_volume"
 	FailoverGroup                                          resource = "snowflake_failover_group"
 	FailoverGroupSecondary                                 resource = "snowflake_failover_group_secondary"
+	FeaturePolicy                                          resource = "snowflake_feature_policy"
 	FileFormat                                             resource = "snowflake_file_format"
 	FileFormatAvro                                         resource = "snowflake_file_format_avro"
 	FileFormatCsv                                          resource = "snowflake_file_format_csv"
