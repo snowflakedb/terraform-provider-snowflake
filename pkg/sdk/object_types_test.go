@@ -85,6 +85,7 @@ func Test_ToObjectType(t *testing.T) {
 		{input: "PROJECTION POLICY", want: ObjectTypeProjectionPolicy},
 		{input: "DATA MOVEMENT POLICY", want: ObjectTypeDataMovementPolicy},
 		{input: "MAINTENANCE POLICY", want: ObjectTypeMaintenancePolicy},
+		{input: "FEATURE POLICY", want: ObjectTypeFeaturePolicy},
 		{input: "DATA METRIC FUNCTION", want: ObjectTypeDataMetricFunction},
 		{input: "GIT REPOSITORY", want: ObjectTypeGitRepository},
 		{input: "MODEL", want: ObjectTypeModel},

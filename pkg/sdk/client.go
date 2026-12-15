@@ -52,6 +52,7 @@ type Client struct {
 	ExternalTables               ExternalTables
 	EventTables                  EventTables
 	FailoverGroups               FailoverGroups
+	FeaturePolicies              FeaturePolicies
 	FileFormats                  FileFormats
 	FileFormatsLegacy            FileFormatsLegacy
 	Functions                    Functions
@@ -214,6 +215,7 @@ func (c *Client) initialize() {
 	c.ExternalTables = &externalTables{client: c}
 	c.EventTables = &eventTables{client: c}
 	c.FailoverGroups = &failoverGroups{client: c}
+	c.FeaturePolicies = &featurePolicies{client: c}
 	c.FileFormats = &fileFormats{client: c}
 	c.FileFormatsLegacy = &fileFormatsLegacy{client: c}
 	c.Functions = &functions{client: c}

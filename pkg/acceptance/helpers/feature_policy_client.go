@@ -2,7 +2,6 @@ package helpers
 
 import (
 	"context"
-	"fmt"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -21,19 +20,46 @@ func NewFeaturePolicyClient(context *TestClientContext, idsGenerator *IdsGenerat
 	}
 }
 
-func (c *FeaturePolicyClient) client() *sdk.Client {
-	return c.context.client
+func (c *FeaturePolicyClient) client() sdk.FeaturePolicies {
+	return c.context.client.FeaturePolicies
 }
 
 func (c *FeaturePolicyClient) Create(t *testing.T) (sdk.SchemaObjectIdentifier, func()) {
 	t.Helper()
+	id := c.ids.RandomSchemaObjectIdentifier()
+	request := sdk.NewCreateFeaturePolicyRequest(id).
+		WithBlockedObjectTypesForCreation([]sdk.FeaturePolicyObjectTypeListItem{{Value: sdk.FeaturePolicyObjectTypeTasks}})
+	policy, cleanup := c.CreateWithRequest(t, request)
+	return policy.ID(), cleanup
+}
+
+func (c *FeaturePolicyClient) CreateWithRequest(t *testing.T, request *sdk.CreateFeaturePolicyRequest) (*sdk.FeaturePolicy, func()) {
+	t.Helper()
 	ctx := context.Background()
 
-	id := c.ids.RandomSchemaObjectIdentifier()
-	// TODO(SNOW-2158888): Replace with client method when available
-	_, err := c.client().ExecForTests(ctx, fmt.Sprintf(`CREATE FEATURE POLICY %s BLOCKED_OBJECT_TYPES_FOR_CREATION = ("TASKS")`, id.FullyQualifiedName()))
+	err := c.client().Create(ctx, request)
 	require.NoError(t, err)
-	return id, c.DropFunc(t, id)
+
+	id := request.GetName()
+	policy, err := c.client().ShowByID(ctx, id)
+	require.NoError(t, err)
+	return policy, c.DropFunc(t, id)
+}
+
+func (c *FeaturePolicyClient) Alter(t *testing.T, request *sdk.AlterFeaturePolicyRequest) {
+	t.Helper()
+	err := c.client().Alter(context.Background(), request)
+	require.NoError(t, err)
+}
+
+func (c *FeaturePolicyClient) Show(t *testing.T, id sdk.SchemaObjectIdentifier) (*sdk.FeaturePolicy, error) {
+	t.Helper()
+	return c.client().ShowByID(context.Background(), id)
+}
+
+func (c *FeaturePolicyClient) Describe(t *testing.T, id sdk.SchemaObjectIdentifier) (*sdk.FeaturePolicyDetails, error) {
+	t.Helper()
+	return c.client().DescribeDetails(context.Background(), id)
 }
 
 func (c *FeaturePolicyClient) DropFunc(t *testing.T, id sdk.SchemaObjectIdentifier) func() {
@@ -41,8 +67,7 @@ func (c *FeaturePolicyClient) DropFunc(t *testing.T, id sdk.SchemaObjectIdentifi
 	ctx := context.Background()
 
 	return func() {
-		// TODO(SNOW-2158888): Replace with client method when available
-		_, err := c.client().ExecForTests(ctx, fmt.Sprintf(`DROP FEATURE POLICY IF EXISTS %s`, id.FullyQualifiedName()))
+		err := c.client().Drop(ctx, sdk.NewDropFeaturePolicyRequest(id).WithIfExists(true))
 		require.NoError(t, err)
 	}
 }

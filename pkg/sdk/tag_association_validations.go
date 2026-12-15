@@ -32,6 +32,7 @@ var (
 		ObjectTypeClassification,
 		ObjectTypeExternalFunction,
 		ObjectTypeExternalTable,
+		ObjectTypeFeaturePolicy,
 		ObjectTypeFunction,
 		ObjectTypeImageRepository,
 		ObjectTypeGitRepository,
