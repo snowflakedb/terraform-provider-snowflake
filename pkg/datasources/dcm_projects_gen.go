@@ -12,6 +12,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -37,7 +38,7 @@ var dcmProjectsSchema = collections.MergeMaps(
 				Schema: collections.MergeMaps(
 					schemas.ShowOutputListSchema(sdk.ObjectTypeDcmProject, schemas.ShowDcmProjectSchema),
 					schemas.DescribeOutputListSchema(sdk.ObjectTypeDcmProject, schemas.DescribeDcmProjectDetailsSchema),
-					schemas.ParametersOutputListSchema(sdk.ObjectTypeDcmProject, schemas.ShowDcmProjectParametersSchema),
+					schemas.ParametersOutputListSchema(sdk.ObjectTypeDcmProject, parameterschemas.ShowDcmProjectParametersSchema),
 				),
 			},
 		},
@@ -86,7 +87,7 @@ func ReadDcmProjects(ctx context.Context, d *schema.ResourceData, meta any) diag
 			if err != nil {
 				return diag.FromErr(err)
 			}
-			parametersOutput = []map[string]any{schemas.DcmProjectParametersToSchema(parameters, providerCtx)}
+			parametersOutput = []map[string]any{parameterschemas.DcmProjectParametersToSchema(parameters, providerCtx)}
 		}
 
 		flattened[i] = map[string]any{

@@ -98,10 +98,11 @@ func Test_DataSourceModel_ParametersSchemaPackage(t *testing.T) {
 		require.Equal(t, "parameterschemas.ShowThingParametersSchema", model.ParametersSchemaExpr())
 		require.Equal(t, "parameterschemas", model.ParametersSchemaPackage())
 	})
-	t.Run("the union across levels is hand-written", func(t *testing.T) {
-		model := DataSourceModel{Name: "Thing", ParametersPackage: "parameterschemas", ParametersAcrossLevels: true}
-		require.Equal(t, "schemas.ShowAllThingParametersSchema()", model.ParametersSchemaExpr())
-		require.Equal(t, "schemas", model.ParametersSchemaPackage())
+	t.Run("the union across levels follows the package", func(t *testing.T) {
+		generated := DataSourceModel{Name: "Thing", ParametersPackage: "parameterschemas", ParametersAcrossLevels: true}
+		require.Equal(t, "parameterschemas.ShowAllThingParametersSchema()", generated.ParametersSchemaExpr())
+		handWritten := DataSourceModel{Name: "Thing", ParametersAcrossLevels: true}
+		require.Equal(t, "schemas.ShowAllThingParametersSchema()", handWritten.ParametersSchemaExpr())
 	})
 	t.Run("from the object", func(t *testing.T) {
 		input := DataSourceObject{Object: ssot.Object{

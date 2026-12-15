@@ -11,7 +11,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -137,7 +137,7 @@ func ReadWarehouseFunc(withExternalChangesMarking bool) tfschema.ReadContextFunc
 			return diag.FromErr(err)
 		}
 		errs := errors.Join(
-			d.Set(ParametersAttributeName, []map[string]any{schemas.WarehouseParametersToSchema(rawWarehouseParameters, meta.(*provider.Context))}),
+			d.Set(ParametersAttributeName, []map[string]any{parameterschemas.WarehouseParametersToSchema(rawWarehouseParameters, meta.(*provider.Context))}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			warehouseSetConfigFieldsExt(ctx, d, meta, warehouse),
 		)

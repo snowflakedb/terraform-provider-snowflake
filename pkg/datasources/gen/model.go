@@ -76,9 +76,9 @@ func (m DataSourceModel) ResultDescription() string {
 	return "Holds the aggregated output of all " + genhelpers.CamelToWords(m.Name) + " details queries."
 }
 
-// ParametersSchemaPackage is the package of the parameters schema and mapper. The union across levels is hand-written in schemas.
+// ParametersSchemaPackage is the package of the parameters schema and mapper, including the union across levels.
 func (m DataSourceModel) ParametersSchemaPackage() string {
-	if m.ParametersAcrossLevels || m.ParametersPackage == "" {
+	if m.ParametersPackage == "" {
 		return "schemas"
 	}
 	return m.ParametersPackage

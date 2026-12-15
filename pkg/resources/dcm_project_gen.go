@@ -13,6 +13,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
@@ -113,7 +114,7 @@ func ReadDcmProjectFunc(withExternalChangesMarking bool) tfschema.ReadContextFun
 		errs := errors.Join(
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.DcmProjectToSchema(dcmProject)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.DcmProjectDetailsToSchema(dcmProjectDetails)}),
-			d.Set(ParametersAttributeName, []map[string]any{schemas.DcmProjectParametersToSchema(rawDcmProjectParameters, meta.(*provider.Context))}),
+			d.Set(ParametersAttributeName, []map[string]any{parameterschemas.DcmProjectParametersToSchema(rawDcmProjectParameters, meta.(*provider.Context))}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			dcmProjectSetConfigFields(d, dcmProject),
 		)

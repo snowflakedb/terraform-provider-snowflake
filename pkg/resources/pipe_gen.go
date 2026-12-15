@@ -14,6 +14,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -122,7 +123,7 @@ func ReadPipeFunc(withExternalChangesMarking bool) tfschema.ReadContextFunc {
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.PipeToSchema(pipe)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.PipeDetailsToSchema(pipeDetails)}),
 			pipeSetDescribeOutputExt(d, id, pipeDetails, nil, withExternalChangesMarking),
-			d.Set(ParametersAttributeName, []map[string]any{schemas.PipeParametersToSchema(rawPipeParameters, meta.(*provider.Context))}),
+			d.Set(ParametersAttributeName, []map[string]any{parameterschemas.PipeParametersToSchema(rawPipeParameters, meta.(*provider.Context))}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			pipeSetComputedFields(d, pipe),
 			pipeSetConfigFields(d, pipe),

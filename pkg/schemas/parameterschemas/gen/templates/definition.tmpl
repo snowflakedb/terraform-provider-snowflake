@@ -21,3 +21,29 @@ func {{ .Name }}ParametersToSchema(parameters []*sdk.Parameter, providerCtx *pro
 	}
 	return {{ .Prefix }}ParametersValue
 }
+{{- if .AcrossVariants }}
+
+func ShowAll{{ .Name }}ParametersSchema() map[string]*schema.Schema {
+	return map[string]*schema.Schema{
+{{- range .AcrossVariants }}
+		{{ printf "%q" .FieldName }}: schemas.ParameterListSchema,
+{{- end }}
+	}
+}
+
+var all{{ .Name }}ParameterNames = []string{
+{{- range .AcrossVariants }}
+	{{ printf "%q" .SqlName }},
+{{- end }}
+}
+
+func All{{ .Name }}ParametersToSchema(parameters []*sdk.Parameter, providerCtx *provider.Context) map[string]any {
+	all{{ .Name }}ParametersValue := make(map[string]any)
+	for _, parameter := range parameters {
+		if slices.Contains(all{{ .Name }}ParameterNames, parameter.Key) {
+			all{{ .Name }}ParametersValue[strings.ToLower(parameter.Key)] = []map[string]any{schemas.ParameterToSchemaReducedOutput(parameter, providerCtx)}
+		}
+	}
+	return all{{ .Name }}ParametersValue
+}
+{{- end }}

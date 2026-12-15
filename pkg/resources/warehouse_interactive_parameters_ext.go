@@ -1,7 +1,7 @@
 package resources
 
 import (
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -17,7 +17,7 @@ var warehouseInteractiveParametersOutputSchemaExt = map[string]*schema.Schema{
 		Computed:    true,
 		Description: "Outputs the result of `SHOW PARAMETERS IN WAREHOUSE` for the given interactive warehouse.",
 		Elem: &schema.Resource{
-			Schema: schemas.ShowWarehouseParametersSchemaInteractive,
+			Schema: parameterschemas.ShowWarehouseInteractiveParametersSchema,
 		},
 	},
 }

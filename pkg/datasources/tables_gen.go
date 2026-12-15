@@ -12,6 +12,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -39,7 +40,7 @@ var tablesSchema = collections.MergeMaps(
 				Schema: collections.MergeMaps(
 					schemas.ShowOutputListSchema(sdk.ObjectTypeTable, schemas.ShowTableSchema),
 					schemas.DescribeOutputListSchema(sdk.ObjectTypeTable, schemas.DescribeTableColumnDetailsSchema, "The statement is DESCRIBE TABLE ... TYPE = COLUMNS. It is empty for a dropped table that `history` returns."),
-					schemas.ParametersOutputListSchema(sdk.ObjectTypeTable, schemas.ShowTableParametersSchema, "It is empty for a dropped table that `history` returns."),
+					schemas.ParametersOutputListSchema(sdk.ObjectTypeTable, parameterschemas.ShowTableParametersSchema, "It is empty for a dropped table that `history` returns."),
 				),
 			},
 		},
@@ -96,7 +97,7 @@ func ReadTables(ctx context.Context, d *schema.ResourceData, meta any) diag.Diag
 			if err != nil {
 				return diag.FromErr(err)
 			}
-			parametersOutput = []map[string]any{schemas.TableParametersToSchema(parameters, providerCtx)}
+			parametersOutput = []map[string]any{parameterschemas.TableParametersToSchema(parameters, providerCtx)}
 		}
 
 		flattened[i] = map[string]any{

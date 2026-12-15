@@ -310,7 +310,9 @@ overrides go in `pkg/datasources/<plural_snake>_ext.go`.
 `WithParametersSchema()` generates `pkg/schemas/parameterschemas/<snake>_gen.go` (`make generate-parameter-schemas`): the
 schema of the `parameters` block, `Show<Name>ParametersSchema`, and the mapper that fills it from SHOW PARAMETERS,
 `<Name>ParametersToSchema`, both for the parameters of the object's catalog level. The generated resource and data source
-call them from `parameterschemas`, and from `schemas` for an object that does not enable it. The generator is not part of
+call them from `parameterschemas`, and from `schemas` for an object that does not enable it. A base whose variants add
+parameters (`Warehouse`) also gets `ShowAll<Name>ParametersSchema()` and `All<Name>ParametersToSchema`, the union that its
+data source reports. The generator is not part of
 `WithAllGenerators()`. Enable it together with deleting the hand-written `pkg/schemas/<snake>_parameters.go`.
 
 ### Adding a new entity

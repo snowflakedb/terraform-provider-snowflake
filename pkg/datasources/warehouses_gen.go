@@ -10,6 +10,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -32,7 +33,7 @@ var warehousesSchema = collections.MergeMaps(
 				Schema: collections.MergeMaps(
 					schemas.ShowOutputListSchema(sdk.ObjectTypeWarehouse, schemas.ShowWarehouseSchema),
 					schemas.DescribeOutputListSchema(sdk.ObjectTypeWarehouse, schemas.DescribeWarehouseDetailsSchema),
-					schemas.ParametersOutputListSchema(sdk.ObjectTypeWarehouse, schemas.ShowAllWarehouseParametersSchema()),
+					schemas.ParametersOutputListSchema(sdk.ObjectTypeWarehouse, parameterschemas.ShowAllWarehouseParametersSchema()),
 				),
 			},
 		},
@@ -76,7 +77,7 @@ func ReadWarehouses(ctx context.Context, d *schema.ResourceData, meta any) diag.
 			if err != nil {
 				return diag.FromErr(err)
 			}
-			parametersOutput = []map[string]any{schemas.AllWarehouseParametersToSchema(parameters, providerCtx)}
+			parametersOutput = []map[string]any{parameterschemas.AllWarehouseParametersToSchema(parameters, providerCtx)}
 		}
 
 		flattened[i] = map[string]any{

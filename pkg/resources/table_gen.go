@@ -13,6 +13,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -136,7 +137,7 @@ func ReadTableFunc(withExternalChangesMarking bool) tfschema.ReadContextFunc {
 		errs := errors.Join(
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.TableToSchema(table)}),
 			tableSetDescribeOutputExt(d, id, tableDetails, nil, withExternalChangesMarking),
-			d.Set(ParametersAttributeName, []map[string]any{schemas.TableParametersToSchema(rawTableParameters, meta.(*provider.Context))}),
+			d.Set(ParametersAttributeName, []map[string]any{parameterschemas.TableParametersToSchema(rawTableParameters, meta.(*provider.Context))}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			tableSetConfigFieldsExt(ctx, d, meta, table),
 		)
