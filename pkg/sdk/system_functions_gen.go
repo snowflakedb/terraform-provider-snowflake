@@ -71,7 +71,7 @@ type PipeForceResumeOptions struct {
 
 type PipeForceResumeArguments struct {
 	Name    SchemaObjectIdentifier  `ddl:"identifier,single_quotes"`
-	Options []ForceResumePipeOption `ddl:"parameter,single_quotes,no_parentheses,no_equals"`
+	Options []ForceResumePipeOption `ddl:"parameter,single_quotes,no_parentheses,no_equals,quote_whole_value"`
 }
 
 // EnableBehaviorChangeBundleOptions is based on https://docs.snowflake.com/en/sql-reference/functions/system_enable_behavior_change_bundle.
@@ -167,7 +167,7 @@ type ClusteringError struct {
 
 type GetClusteringInformationArguments struct {
 	Name    SchemaObjectIdentifier        `ddl:"identifier,single_quotes"`
-	Columns []ClusteringInformationColumn `ddl:"parameter,single_quotes,parentheses,no_equals"`
+	Columns []ClusteringInformationColumn `ddl:"parameter,single_quotes,parentheses,no_equals,quote_whole_value"`
 }
 
 type ClusteringInformationColumn struct {

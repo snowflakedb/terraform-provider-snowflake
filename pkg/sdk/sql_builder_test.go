@@ -764,13 +764,81 @@ func TestBuilder_arrayLiterals(t *testing.T) {
 		assert.Equal(t, "a, b", sql)
 	})
 
-	t.Run("quotes on a parameter list still apply to the whole list", func(t *testing.T) {
+	t.Run("quotes on a parameter list apply to each element", func(t *testing.T) {
 		s := &struct {
-			values []string `ddl:"parameter,single_quotes" sql:"KEY"`
+			values []string `ddl:"parameter,parentheses,single_quotes" sql:"KEY"`
+		}{values: []string{"a", "b"}}
+		sql, err := structToSQL(s)
+		require.NoError(t, err)
+		assert.Equal(t, "KEY = ('a', 'b')", sql)
+	})
+
+	t.Run("parameter list elements are escaped", func(t *testing.T) {
+		s := &struct {
+			values []string `ddl:"parameter,parentheses,single_quotes" sql:"KEY"`
+		}{values: []string{"it's"}}
+		sql, err := structToSQL(s)
+		require.NoError(t, err)
+		assert.Equal(t, `KEY = ('it\'s')`, sql)
+	})
+
+	t.Run("empty parameter list with parentheses is omitted", func(t *testing.T) {
+		s := &struct {
+			values []string `ddl:"parameter,parentheses,single_quotes" sql:"KEY"`
+		}{}
+		sql, err := structToSQL(s)
+		require.NoError(t, err)
+		assert.Equal(t, "", sql)
+	})
+
+	t.Run("empty parameter list with must parentheses renders empty parentheses", func(t *testing.T) {
+		s := &struct {
+			values []string `ddl:"parameter,must_parentheses,single_quotes" sql:"KEY"`
+		}{}
+		sql, err := structToSQL(s)
+		require.NoError(t, err)
+		assert.Equal(t, "KEY = ()", sql)
+	})
+
+	t.Run("quotes on a keyword list apply to each element", func(t *testing.T) {
+		s := &struct {
+			values []string `ddl:"keyword,parentheses,single_quotes" sql:"KEY"`
+		}{values: []string{"a", "b"}}
+		sql, err := structToSQL(s)
+		require.NoError(t, err)
+		assert.Equal(t, "KEY ('a', 'b')", sql)
+	})
+
+	t.Run("quote_whole_value quotes the whole parameter list", func(t *testing.T) {
+		s := &struct {
+			values []string `ddl:"parameter,single_quotes,quote_whole_value" sql:"KEY"`
 		}{values: []string{"a", "b"}}
 		sql, err := structToSQL(s)
 		require.NoError(t, err)
 		assert.Equal(t, "KEY = 'a, b'", sql)
+	})
+
+	t.Run("quote_whole_value quotes a list of structs with parentheses", func(t *testing.T) {
+		type column struct {
+			Name string `ddl:"keyword,double_quotes"`
+		}
+		s := &struct {
+			columns []column `ddl:"parameter,single_quotes,parentheses,no_equals,quote_whole_value"`
+		}{columns: []column{{Name: "a"}, {Name: "b"}}}
+		sql, err := structToSQL(s)
+		require.NoError(t, err)
+		assert.Equal(t, `'(\"a\", \"b\")'`, sql)
+	})
+
+	t.Run("quotes on a list of structs without quote_whole_value are rejected", func(t *testing.T) {
+		type column struct {
+			Name string `ddl:"keyword,double_quotes"`
+		}
+		s := &struct {
+			columns []column `ddl:"parameter,single_quotes,parentheses,no_equals"`
+		}{columns: []column{{Name: "a"}}}
+		_, err := structToSQL(s)
+		require.ErrorContains(t, err, "field columns: quote modifier single_quotes cannot apply to struct elements")
 	})
 
 	t.Run("list of structs rendered as nested arrays", func(t *testing.T) {
@@ -948,6 +1016,17 @@ func TestBuilder_singleQuotedIdentifier(t *testing.T) {
 		sql, err := structToSQL(s)
 		require.NoError(t, err)
 		assert.Equal(t, "'\\\""+id1.Name()+"\\\"', '\\\""+id2.Name()+"\\\"'", sql)
+	})
+
+	t.Run("identifier in parameter list with single_quotes wraps each element", func(t *testing.T) {
+		id1 := randomAccountObjectIdentifier()
+		id2 := randomAccountObjectIdentifier()
+		s := &struct {
+			names []AccountObjectIdentifier `ddl:"parameter,must_parentheses,single_quotes" sql:"NAMES"`
+		}{names: []AccountObjectIdentifier{id1, id2}}
+		sql, err := structToSQL(s)
+		require.NoError(t, err)
+		assert.Equal(t, "NAMES = ('\\\""+id1.Name()+"\\\"', '\\\""+id2.Name()+"\\\"')", sql)
 	})
 }
 

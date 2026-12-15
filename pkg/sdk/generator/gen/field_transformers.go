@@ -98,12 +98,13 @@ func (v *KeywordTransformer) Transform(f *Field) *Field {
 }
 
 type ParameterTransformer struct {
-	required    bool
-	sqlPrefix   string
-	quotes      string
-	parentheses string
-	equals      string
-	reverse     string
+	required        bool
+	sqlPrefix       string
+	quotes          string
+	parentheses     string
+	equals          string
+	reverse         string
+	quoteWholeValue bool
 }
 
 func ParameterOptions() *ParameterTransformer {
@@ -140,8 +141,16 @@ func (v *ParameterTransformer) ArrowEquals() *ParameterTransformer {
 	return v
 }
 
+// SingleQuotes quotes the value. On a list, it quotes each element, not the whole list (see QuoteWholeValue).
 func (v *ParameterTransformer) SingleQuotes() *ParameterTransformer {
 	v.quotes = "single_quotes"
+	return v
+}
+
+// QuoteWholeValue makes the quotes of a list wrap the whole rendered list instead of each element,
+// e.g. 'A, B' for a list that Snowflake takes as a single string literal.
+func (v *ParameterTransformer) QuoteWholeValue() *ParameterTransformer {
+	v.quoteWholeValue = true
 	return v
 }
 
@@ -188,6 +197,9 @@ func (v *ParameterTransformer) Transform(f *Field) *Field {
 	addTagIfMissing(f.Tags, "ddl", v.parentheses)
 	addTagIfMissing(f.Tags, "ddl", v.equals)
 	addTagIfMissing(f.Tags, "ddl", v.reverse)
+	if v.quoteWholeValue {
+		addTagIfMissing(f.Tags, "ddl", "quote_whole_value")
+	}
 	return f
 }
 

@@ -76,7 +76,7 @@ var systemFunctionsDef = g.NewInterface(
 	"https://docs.snowflake.com/en/sql-reference/functions/system_pipe_force_resume",
 	systemFunctionCall("PipeForceResume", "SELECT SYSTEM$PIPE_FORCE_RESUME", "", g.NewQueryStruct("PipeForceResumeArguments").
 		Identifier("Name", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().SingleQuotes().Required()).
-		ListAssignmentWithFieldName("", "ForceResumePipeOption", g.ParameterOptions().NoEquals().SingleQuotes().NoParentheses(), "Options").
+		ListAssignmentWithFieldName("", "ForceResumePipeOption", g.ParameterOptions().NoEquals().SingleQuotes().QuoteWholeValue().NoParentheses(), "Options").
 		WithValidation(g.ValidIdentifier, "Name")),
 ).CustomOperation(
 	"EnableBehaviorChangeBundle",
@@ -132,7 +132,7 @@ var systemFunctionsDef = g.NewInterface(
 		g.NewQueryStruct("GetClusteringInformationArguments").
 			Identifier("Name", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().SingleQuotes().Required()).
 			ListQueryStructField("Columns", g.NewQueryStruct("ClusteringInformationColumn").
-				Text("Name", g.KeywordOptions().DoubleQuotes()), g.ParameterOptions().NoEquals().SingleQuotes().Parentheses()).
+				Text("Name", g.KeywordOptions().DoubleQuotes()), g.ParameterOptions().NoEquals().SingleQuotes().QuoteWholeValue().Parentheses()).
 			WithValidation(g.ValidIdentifier, "Name"),
 	),
 	g.PlainStruct("ClusteringError").

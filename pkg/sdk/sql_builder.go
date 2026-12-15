@@ -29,6 +29,7 @@ const (
 	instanceMethodClassifier  = "instance_method"
 	systemReferenceClassifier = "system_reference"
 	arrayElementsClassifier   = "array_elements"
+	quoteWholeValueClassifier = "quote_whole_value"
 )
 
 func hasDdlClassifier(ddlTagParts []string, classifier string) bool {
@@ -514,10 +515,12 @@ func (b sqlBuilder) parseFieldSlice(field reflect.StructField, value reflect.Val
 		value = value.Elem()
 	}
 	ddlTagParts := strings.Split(field.Tag.Get("ddl"), ",")
-	// for list fields, the quote modifier applies to each element; for parameter and keyword fields it applies to the whole rendered list
-	elementQuotes := NoQuotes
-	if ddlTagParts[0] == "list" {
-		elementQuotes = b.getModifier(field.Tag, "ddl", quoteModifierType, NoQuotes).(quoteModifier)
+	// the quote modifier applies to each element; quote_whole_value applies it to the whole rendered list instead,
+	// for a list that Snowflake takes as a single string literal
+	elementQuotes := b.getModifier(field.Tag, "ddl", quoteModifierType, NoQuotes).(quoteModifier)
+	valueQuotes := NoQuotes
+	if hasDdlClassifier(ddlTagParts, quoteWholeValueClassifier) {
+		elementQuotes, valueQuotes = NoQuotes, elementQuotes
 	}
 	listClauses := make([]sqlClause, 0)
 	// loop through the slice call parseStruct on each element (since the elements could be structs)
@@ -552,6 +555,9 @@ func (b sqlBuilder) parseFieldSlice(field reflect.StructField, value reflect.Val
 				}
 				structClauses = append(structClauses, structClause)
 			} else {
+				if elementQuotes != NoQuotes {
+					return nil, fmt.Errorf("field %s: quote modifier %s cannot apply to struct elements; quote the struct fields or add %s", field.Name, string(elementQuotes), quoteWholeValueClassifier)
+				}
 				structClauses, err = b.parseStruct(reflectedValue)
 				if err != nil {
 					return nil, err
@@ -593,6 +599,13 @@ func (b sqlBuilder) parseFieldSlice(field reflect.StructField, value reflect.Val
 	if err != nil {
 		return nil, err
 	}
+	if valueQuotes != NoQuotes {
+		rendered, err := sClause.String()
+		if err != nil {
+			return nil, err
+		}
+		sClause = sqlStaticClause(valueQuotes.Modify(rendered))
+	}
 	ddlTag := ddlTagParts[0]
 	sqlTag := field.Tag.Get("sql")
 	// depending on the ddl tag we may want to add a parameter clause or a keyword clause before rendered list clause
@@ -601,15 +614,11 @@ func (b sqlBuilder) parseFieldSlice(field reflect.StructField, value reflect.Val
 		return sqlParameterClause{
 			key:   sqlTag,
 			value: sClause,
-			qm:    b.getModifier(field.Tag, "ddl", quoteModifierType, NoQuotes).(quoteModifier),
 			em:    b.getModifier(field.Tag, "ddl", equalsModifierType, Equals).(equalsModifier),
 			rm:    b.getModifier(field.Tag, "ddl", reverseModifierType, NoReverse).(reverseModifier),
 		}, nil
 	case "keyword":
-		return b.renderStaticClause(sqlKeywordClause{
-			key: sqlTag,
-			qm:  b.getModifier(field.Tag, "ddl", quoteModifierType, NoQuotes).(quoteModifier),
-		}, sClause)
+		return b.renderStaticClause(sqlKeywordClause{key: sqlTag}, sClause)
 	}
 	return sClause, nil
 }
