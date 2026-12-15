@@ -1,6 +1,6 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/datasources/gen.DataSourceModel*/ -}}
 {{- if .Hooks.ParametersOutputSet.Generate -}}
-			parametersOutput = []map[string]any{ {{ .ParametersSchemaPackage }}.{{ .ParametersMapperName }}(parameters, providerCtx)}
+			parametersOutput = []map[string]any{parameterschemas.{{ .ParametersMapperName }}(parameters, providerCtx)}
 {{ else if .Hooks.ParametersOutputSet.Present -}}
 			parametersOutput = {{ .Prefix }}ParametersOutputSetExt(parameters)
 {{ end -}}

@@ -8,6 +8,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -83,7 +84,7 @@ var usersSchema = map[string]*schema.Schema{
 					Computed:    true,
 					Description: "Holds the output of SHOW PARAMETERS FOR USER.",
 					Elem: &schema.Resource{
-						Schema: schemas.ShowUserParametersSchema,
+						Schema: parameterschemas.ShowUserParametersSchema,
 					},
 				},
 			},
@@ -138,7 +139,7 @@ func ReadUsers(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagn
 			if err != nil {
 				return diag.FromErr(err)
 			}
-			userParameters = []map[string]any{schemas.UserParametersToSchema(parameters, providerCtx)}
+			userParameters = []map[string]any{parameterschemas.UserParametersToSchema(parameters, providerCtx)}
 		}
 
 		flattenedUsers[i] = map[string]any{

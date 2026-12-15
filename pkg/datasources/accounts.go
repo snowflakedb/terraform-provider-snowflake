@@ -6,6 +6,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
@@ -45,7 +46,7 @@ var accountsSchema = map[string]*schema.Schema{
 					Computed:    true,
 					Description: "Holds the output of SHOW PARAMETERS IN ACCOUNT for the connected account.",
 					Elem: &schema.Resource{
-						Schema: schemas.ShowAccountParametersSchema,
+						Schema: parameterschemas.ShowAccountParametersSchema,
 					},
 				},
 			},
@@ -92,7 +93,7 @@ func ReadAccounts(ctx context.Context, d *schema.ResourceData, meta any) diag.Di
 		if err != nil {
 			return diag.FromErr(err)
 		}
-		currentAccountParameters = []map[string]any{schemas.AccountParametersToSchema(parameters, providerCtx)}
+		currentAccountParameters = []map[string]any{parameterschemas.AccountParametersToSchema(parameters, providerCtx)}
 	}
 
 	flattenedAccounts := make([]map[string]any, len(accounts))

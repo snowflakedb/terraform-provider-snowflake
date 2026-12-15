@@ -187,7 +187,7 @@ func TestDescribe(t *testing.T) {
 func TestParameters(t *testing.T) {
 	model := modelOf(syntheticObject([]ssot.SdkOption{ssot.SdkShow(), ssot.SdkShowParameters()}))
 	require.Contains(t, renderTemplate(t, "showParametersInSdk", model), "parameters, err := client.Widgets.ShowParameters(ctx, item.ID())")
-	require.Contains(t, renderTemplate(t, "parametersOutputSet", model), "schemas.WidgetParametersToSchema(parameters, providerCtx)")
+	require.Contains(t, renderTemplate(t, "parametersOutputSet", model), "parameterschemas.WidgetParametersToSchema(parameters, providerCtx)")
 
 	custom := modelOf(syntheticObject([]ssot.SdkOption{ssot.SdkShow(), ssot.SdkShowParameters()},
 		ssot.WithDataSourceShowParametersInSdk(ssot.ExtCall()), ssot.WithDataSourceParametersOutputSet(ssot.ExtCall())))
@@ -199,8 +199,8 @@ func TestParameters(t *testing.T) {
 		t.Cleanup(func() { variantsOf = orig })
 		variantsOf = func(ssot.Object) []ssot.Object { return []ssot.Object{{Name: "WarehouseInteractive"}} }
 		across := modelOf(syntheticObject([]ssot.SdkOption{ssot.SdkShow(), ssot.SdkShowParameters()}))
-		require.Contains(t, renderTemplate(t, "parametersOutputSet", across), "schemas.AllWidgetParametersToSchema(parameters, providerCtx)")
-		require.Contains(t, renderTemplate(t, "parametersOutputSchema", across), "schemas.ParametersOutputListSchema(sdk.ObjectTypeWidget, schemas.ShowAllWidgetParametersSchema()),")
+		require.Contains(t, renderTemplate(t, "parametersOutputSet", across), "parameterschemas.AllWidgetParametersToSchema(parameters, providerCtx)")
+		require.Contains(t, renderTemplate(t, "parametersOutputSchema", across), "schemas.ParametersOutputListSchema(sdk.ObjectTypeWidget, parameterschemas.ShowAllWidgetParametersSchema()),")
 	})
 
 	t.Run("a variant level without new parameters keeps the base schema", func(t *testing.T) {
@@ -208,7 +208,7 @@ func TestParameters(t *testing.T) {
 		t.Cleanup(func() { variantsOf = orig })
 		variantsOf = func(ssot.Object) []ssot.Object { return []ssot.Object{{Name: "WidgetExtra"}} }
 		got := modelOf(syntheticObject([]ssot.SdkOption{ssot.SdkShow(), ssot.SdkShowParameters()}))
-		require.Contains(t, renderTemplate(t, "parametersOutputSet", got), "schemas.WidgetParametersToSchema(parameters, providerCtx)")
+		require.Contains(t, renderTemplate(t, "parametersOutputSet", got), "parameterschemas.WidgetParametersToSchema(parameters, providerCtx)")
 	})
 
 	t.Run("history skips parameters of a dropped row", func(t *testing.T) {

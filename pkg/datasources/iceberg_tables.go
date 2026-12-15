@@ -9,6 +9,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -58,7 +59,7 @@ var icebergTablesSchema = map[string]*schema.Schema{
 					Computed:    true,
 					Description: "Holds the output of SHOW PARAMETERS FOR ICEBERG TABLE.",
 					Elem: &schema.Resource{
-						Schema: schemas.ShowIcebergTableAllTypesParametersSchema,
+						Schema: parameterschemas.ShowIcebergTableAllTypesParametersSchema,
 					},
 				},
 			},
@@ -110,7 +111,7 @@ func ReadIcebergTables(ctx context.Context, d *schema.ResourceData, meta any) di
 			if err != nil {
 				return diag.FromErr(err)
 			}
-			tableParameters = []map[string]any{schemas.IcebergTableAllTypesParametersToSchema(parameters, providerCtx)}
+			tableParameters = []map[string]any{parameterschemas.IcebergTableAllTypesParametersToSchema(parameters, providerCtx)}
 		}
 
 		flattened[i] = map[string]any{

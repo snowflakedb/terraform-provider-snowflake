@@ -9,6 +9,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -48,7 +49,7 @@ var tasksSchema = map[string]*schema.Schema{
 					Computed:    true,
 					Description: "Holds the output of SHOW PARAMETERS FOR TASK.",
 					Elem: &schema.Resource{
-						Schema: schemas.ShowTaskParametersSchema,
+						Schema: parameterschemas.ShowTaskParametersSchema,
 					},
 				},
 			},
@@ -93,7 +94,7 @@ func ReadTasks(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagn
 			if err != nil {
 				return diag.FromErr(err)
 			}
-			taskParameters = []map[string]any{schemas.TaskParametersToSchema(parameters, providerCtx)}
+			taskParameters = []map[string]any{parameterschemas.TaskParametersToSchema(parameters, providerCtx)}
 		}
 
 		flattenedTasks[i] = map[string]any{

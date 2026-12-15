@@ -165,7 +165,7 @@ func TestParameterHooks_parametersOutputSetRetainsExtCall(t *testing.T) {
 	require.NoError(t, LifecycleTemplate.Execute(&rendered, model))
 
 	require.Contains(t, rendered.String(), "widgetParametersOutputSetExt(d, rawWidgetParameters, meta),")
-	require.NotContains(t, rendered.String(), "schemas.WidgetParametersToSchema")
+	require.NotContains(t, rendered.String(), "parameterschemas.WidgetParametersToSchema")
 }
 
 func TestParameterHookModel_fragments(t *testing.T) {
@@ -247,31 +247,13 @@ func TestParameterHookModel_fragments(t *testing.T) {
 	}
 }
 
-func TestParameterHooks_parametersOutputSchemaPackage(t *testing.T) {
-	render := func(pkg string) string {
-		model := ResourceModel{
-			Name:                    "Widget",
-			NamePlural:              "Widgets",
-			ParametersSchemaPackage: pkg,
-			Hooks:                   ssot.DefaultResourceExtHooks(ssot.WithParametersOutputSchema(ssot.Generated())),
-		}
-		var rendered bytes.Buffer
-		require.NoError(t, ParametersTemplate.Execute(&rendered, model))
-		return rendered.String()
+func TestParameterHooks_parametersOutputSchemaIsGeneratedParameterSchema(t *testing.T) {
+	model := ResourceModel{
+		Name:       "Widget",
+		NamePlural: "Widgets",
+		Hooks:      ssot.DefaultResourceExtHooks(ssot.WithParametersOutputSchema(ssot.Generated())),
 	}
-	require.Contains(t, render("schemas"), "Schema: schemas.ShowWidgetParametersSchema,")
-	require.Contains(t, render("parameterschemas"), "Schema: parameterschemas.ShowWidgetParametersSchema,")
-}
-
-func Test_ModelFromInputObject_parametersSchemaPackage(t *testing.T) {
-	model := func(opts ...ssot.GeneratorOption) ResourceModel {
-		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
-			Name:       "Widget",
-			NamePlural: "Widgets",
-			IdType:     "AccountObjectIdentifier",
-			Generators: opts,
-		}}, nil, nil)
-	}
-	require.Equal(t, "schemas", model().ParametersSchemaPackage)
-	require.Equal(t, "parameterschemas", model(ssot.WithParametersSchema()).ParametersSchemaPackage)
+	var rendered bytes.Buffer
+	require.NoError(t, ParametersTemplate.Execute(&rendered, model))
+	require.Contains(t, rendered.String(), "Schema: parameterschemas.ShowWidgetParametersSchema,")
 }

@@ -87,30 +87,7 @@ func Test_ModelFromInputObject_CustomDescribeMethod(t *testing.T) {
 	require.Equal(t, "THING", model.DescribeSql)
 }
 
-func Test_DataSourceModel_ParametersSchemaPackage(t *testing.T) {
-	t.Run("the hand-written schema by default", func(t *testing.T) {
-		model := DataSourceModel{Name: "Thing"}
-		require.Equal(t, "schemas.ShowThingParametersSchema", model.ParametersSchemaExpr())
-		require.Equal(t, "schemas", model.ParametersSchemaPackage())
-	})
-	t.Run("the generated schema", func(t *testing.T) {
-		model := DataSourceModel{Name: "Thing", ParametersPackage: "parameterschemas"}
-		require.Equal(t, "parameterschemas.ShowThingParametersSchema", model.ParametersSchemaExpr())
-		require.Equal(t, "parameterschemas", model.ParametersSchemaPackage())
-	})
-	t.Run("the union across levels follows the package", func(t *testing.T) {
-		generated := DataSourceModel{Name: "Thing", ParametersPackage: "parameterschemas", ParametersAcrossLevels: true}
-		require.Equal(t, "parameterschemas.ShowAllThingParametersSchema()", generated.ParametersSchemaExpr())
-		handWritten := DataSourceModel{Name: "Thing", ParametersAcrossLevels: true}
-		require.Equal(t, "schemas.ShowAllThingParametersSchema()", handWritten.ParametersSchemaExpr())
-	})
-	t.Run("from the object", func(t *testing.T) {
-		input := DataSourceObject{Object: ssot.Object{
-			Name:       "Thing",
-			NamePlural: "Things",
-			Show:       ssot.OutputSpec{Columns: []*ssot.Attribute{{Name: "name", Readonly: true}}},
-			Generators: []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkShow()), ssot.WithParametersSchema()},
-		}}
-		require.Equal(t, "parameterschemas", ModelFromInputObject(input, nil, nil).ParametersPackage)
-	})
+func Test_DataSourceModel_ParametersSchemaExpr(t *testing.T) {
+	require.Equal(t, "parameterschemas.ShowThingParametersSchema", DataSourceModel{Name: "Thing"}.ParametersSchemaExpr())
+	require.Equal(t, "parameterschemas.ShowAllThingParametersSchema()", DataSourceModel{Name: "Thing", ParametersAcrossLevels: true}.ParametersSchemaExpr())
 }

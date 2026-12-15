@@ -367,8 +367,3 @@ func Test_Object_DataSourceAssertName(t *testing.T) {
 		require.Empty(t, variant.DataSourceAssertName())
 	})
 }
-
-func Test_Object_ParametersSchemaPackage(t *testing.T) {
-	require.Equal(t, "schemas", dataSourceTestObject().ParametersSchemaPackage())
-	require.Equal(t, "parameterschemas", dataSourceTestObject(WithParametersSchema()).ParametersSchemaPackage())
-}

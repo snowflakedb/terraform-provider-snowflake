@@ -65,3 +65,20 @@ func Test_modelFromParameters_acrossVariants(t *testing.T) {
 		require.NotContains(t, out.String(), "ShowAllWidget")
 	})
 }
+
+func Test_mergeInputs(t *testing.T) {
+	legacy := []ParametersSchemaInput{{Name: "Gadget"}, {Name: "Widget"}}
+
+	t.Run("the legacy and the ssot objects", func(t *testing.T) {
+		merged := mergeInputs(legacy[:1], []ParametersSchemaInput{{Name: "Widget"}})
+		require.Equal(t, []string{"Gadget", "Widget"}, []string{merged[0].ObjectName(), merged[1].ObjectName()})
+	})
+	t.Run("an object that moved to ssot is removed from the legacy ones", func(t *testing.T) {
+		require.Panics(t, func() { mergeInputs(legacy, []ParametersSchemaInput{{Name: "Widget"}}) })
+	})
+}
+
+func Test_uniqueBySqlName(t *testing.T) {
+	a, b := ssot.ParameterDef{SqlName: "A"}, ssot.ParameterDef{SqlName: "B"}
+	require.Equal(t, []ssot.ParameterDef{a, b}, uniqueBySqlName([]ssot.ParameterDef{a, b, a, b}))
+}

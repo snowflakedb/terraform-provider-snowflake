@@ -76,20 +76,12 @@ func (m DataSourceModel) ResultDescription() string {
 	return "Holds the aggregated output of all " + genhelpers.CamelToWords(m.Name) + " details queries."
 }
 
-// ParametersSchemaPackage is the package of the parameters schema and mapper, including the union across levels.
-func (m DataSourceModel) ParametersSchemaPackage() string {
-	if m.ParametersPackage == "" {
-		return "schemas"
-	}
-	return m.ParametersPackage
-}
-
-// ParametersSchemaExpr is the schema of the parameters block. Across levels it is the hand-written union of all of them.
+// ParametersSchemaExpr is the schema of the parameters block. Across levels it is the union of all of them.
 func (m DataSourceModel) ParametersSchemaExpr() string {
 	if m.ParametersAcrossLevels {
-		return m.ParametersSchemaPackage() + ".ShowAll" + m.Name + "ParametersSchema()"
+		return "parameterschemas.ShowAll" + m.Name + "ParametersSchema()"
 	}
-	return m.ParametersSchemaPackage() + ".Show" + m.Name + "ParametersSchema"
+	return "parameterschemas.Show" + m.Name + "ParametersSchema"
 }
 
 func (m DataSourceModel) ParametersMapperName() string {
@@ -149,7 +141,6 @@ func ModelFromInputObject(input DataSourceObject, preamble *genhelpers.PreambleM
 		DescribeDetailsName:    input.DescribeDetailsName,
 		PreviewFeature:         input.PreviewFeature,
 		ParametersAcrossLevels: input.ParametersAcrossLevels(),
-		ParametersPackage:      input.ParametersSchemaPackage(),
 		Filters:                input.DataSourceFilters(),
 		Describe:               input.DataSourceDescribe(),
 		Hooks:                  input.EffectiveDataSourceHooks(),

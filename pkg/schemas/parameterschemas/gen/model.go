@@ -9,6 +9,16 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
 )
 
+// ParametersSchemaInput is the object a parameters schema is generated for: its name and the parameters of the schema, from
+// the ssot catalog. AcrossVariants are the parameters of the object and of all its variants.
+type ParametersSchemaInput struct {
+	Name           string
+	Parameters     []ssot.ParameterDef
+	AcrossVariants []ssot.ParameterDef
+}
+
+func (i ParametersSchemaInput) ObjectName() string { return i.Name }
+
 type ParametersSchemaModel struct {
 	Name       string
 	Parameters []ParameterModel
@@ -28,16 +38,33 @@ func (m ParametersSchemaModel) Prefix() string {
 	return genhelpers.FirstLetterLowercase(m.Name)
 }
 
-// GetAllObjects are the objects that opt in with WithParametersSchema() and have parameters at their level.
-func GetAllObjects() []ssot.Object {
-	return defs.SelectObjects(
+// GetAllObjects are the objects of the legacy definitions, which are not ssot-defined yet, and the ssot objects that opt in
+// with WithParametersSchema() and have parameters at their level.
+func GetAllObjects() []ParametersSchemaInput {
+	return mergeInputs(legacyInputs(), ssotInputs())
+}
+
+// mergeInputs fails when an object that moved to ssot is still in the legacy definitions.
+func mergeInputs(legacy, adapted []ParametersSchemaInput) []ParametersSchemaInput {
+	return ssot.MergeByName(legacy, adapted, ParametersSchemaInput.ObjectName, "parameters schema")
+}
+
+func ssotInputs() []ParametersSchemaInput {
+	objects := defs.SelectObjects(
 		func(g ssot.Generators) bool { return g.ParametersSchema.Enabled },
 		func(obj ssot.Object) bool { return len(defs.ParameterDefsForLevel(obj.ParameterLevel())) > 0 },
 	)
+	return collections.Map(objects, func(obj ssot.Object) ParametersSchemaInput {
+		return ParametersSchemaInput{
+			Name:           obj.Name,
+			Parameters:     defs.ParameterDefsForLevel(obj.ParameterLevel()),
+			AcrossVariants: defs.ShowParameters(obj, defs.VariantsOf(obj)),
+		}
+	})
 }
 
-func ModelFromObject(obj ssot.Object, preamble *genhelpers.PreambleModel, _ *log.Logger) ParametersSchemaModel {
-	model := modelFromParameters(obj.Name, defs.ParameterDefsForLevel(obj.ParameterLevel()), defs.ShowParameters(obj, defs.VariantsOf(obj)))
+func ModelFromInput(input ParametersSchemaInput, preamble *genhelpers.PreambleModel, _ *log.Logger) ParametersSchemaModel {
+	model := modelFromParameters(input.Name, input.Parameters, input.AcrossVariants)
 	model.PreambleModel = preamble
 	return model
 }

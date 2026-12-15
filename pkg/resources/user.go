@@ -14,6 +14,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -219,7 +220,7 @@ var userSchema = map[string]*schema.Schema{
 		Computed:    true,
 		Description: "Outputs the result of `SHOW PARAMETERS IN USER` for the given user.",
 		Elem: &schema.Resource{
-			Schema: schemas.ShowUserParametersSchema,
+			Schema: parameterschemas.ShowUserParametersSchema,
 		},
 	},
 	FullyQualifiedNameAttributeName: schemas.FullyQualifiedNameSchema,
@@ -619,7 +620,7 @@ func GetReadUserFunc(userType sdk.UserType, withExternalChangesMarking bool) sch
 
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.UserToSchema(u)}),
-			d.Set(ParametersAttributeName, []map[string]any{schemas.UserParametersToSchema(rawUserParameters, providerCtx)}),
+			d.Set(ParametersAttributeName, []map[string]any{parameterschemas.UserParametersToSchema(rawUserParameters, providerCtx)}),
 		)
 		if errs != nil {
 			return diag.FromErr(err)

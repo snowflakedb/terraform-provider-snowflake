@@ -7,6 +7,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -55,7 +56,7 @@ var openflowDeploymentsSchema = map[string]*schema.Schema{
 					Computed:    true,
 					Description: "Holds the output of SHOW PARAMETERS IN OPENFLOW DEPLOYMENT.",
 					Elem: &schema.Resource{
-						Schema: schemas.ShowOpenflowDeploymentParametersSchema,
+						Schema: parameterschemas.ShowOpenflowDeploymentParametersSchema,
 					},
 				},
 			},
@@ -102,7 +103,7 @@ func ReadOpenflowDeployments(ctx context.Context, d *schema.ResourceData, meta a
 			if err != nil {
 				return diag.FromErr(err)
 			}
-			deploymentParameters = []map[string]any{schemas.OpenflowDeploymentParametersToSchema(parameters, providerCtx)}
+			deploymentParameters = []map[string]any{parameterschemas.OpenflowDeploymentParametersToSchema(parameters, providerCtx)}
 		}
 
 		flattenedDeployments[i] = map[string]any{

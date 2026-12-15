@@ -8,6 +8,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -83,7 +84,7 @@ var databasesSchema = map[string]*schema.Schema{
 					Computed:    true,
 					Description: "Holds the output of SHOW PARAMETERS FOR DATABASE.",
 					Elem: &schema.Resource{
-						Schema: schemas.ShowDatabaseParametersSchema,
+						Schema: parameterschemas.ShowDatabaseParametersSchema,
 					},
 				},
 			},
@@ -154,7 +155,7 @@ func ReadDatabases(ctx context.Context, d *schema.ResourceData, meta any) diag.D
 			if err != nil {
 				return diag.FromErr(err)
 			}
-			databaseParameters = []map[string]any{schemas.DatabaseParametersToSchema(parameters, providerCtx)}
+			databaseParameters = []map[string]any{parameterschemas.DatabaseParametersToSchema(parameters, providerCtx)}
 		}
 
 		flattenedDatabases[i] = map[string]any{

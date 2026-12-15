@@ -8,6 +8,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -104,7 +105,7 @@ func importIcebergTable(ctx context.Context, d *schema.ResourceData, meta any) (
 }
 
 func readIcebergTable(ctx context.Context, d *schema.ResourceData, meta any, setExtra func(d *schema.ResourceData, table *sdk.IcebergTable, details []sdk.IcebergTableDetails) error) diag.Diagnostics {
-	return readIcebergTableWithParameterHandler(ctx, d, meta, handleIcebergTableExternalManagedParameterRead, schemas.IcebergTableExternallyManagedParametersToSchema, setExtra)
+	return readIcebergTableWithParameterHandler(ctx, d, meta, handleIcebergTableExternalManagedParameterRead, parameterschemas.IcebergTableExternallyManagedParametersToSchema, setExtra)
 }
 
 func readIcebergTableWithParameterHandler(ctx context.Context, d *schema.ResourceData, meta any, handleParameterRead func(d *schema.ResourceData, parameters []*sdk.Parameter, parameterDetails *sdk.IcebergTableParametersDetails) diag.Diagnostics, parametersToSchema func([]*sdk.Parameter, *provider.Context) map[string]any, setExtra func(d *schema.ResourceData, table *sdk.IcebergTable, details []sdk.IcebergTableDetails) error) diag.Diagnostics {

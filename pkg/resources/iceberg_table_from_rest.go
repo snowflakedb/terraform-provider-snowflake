@@ -10,7 +10,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
@@ -52,7 +52,7 @@ var icebergTableFromRestSchema = collections.MergeMaps(
 			Type:        schema.TypeList,
 			Computed:    true,
 			Description: "Outputs the result of `SHOW PARAMETERS IN ICEBERG TABLE` for the given Iceberg table.",
-			Elem:        &schema.Resource{Schema: schemas.ShowIcebergTableFromRestParametersSchema},
+			Elem:        &schema.Resource{Schema: parameterschemas.ShowIcebergTableFromRestParametersSchema},
 		},
 	},
 	icebergTableFromRestParametersSchema(),
@@ -145,7 +145,7 @@ func CreateIcebergTableFromRest(ctx context.Context, d *schema.ResourceData, met
 func ReadIcebergTableFromRestFunc(withExternalChangesMarking bool) schema.ReadContextFunc {
 	return func(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 		// path_layout is not exposed by SHOW or DESCRIBE, so it is not read back (external changes are not detected).
-		return readIcebergTableWithParameterHandler(ctx, d, meta, handleIcebergTableFromRestParameterRead, schemas.IcebergTableFromRestParametersToSchema, func(d *schema.ResourceData, table *sdk.IcebergTable, _ []sdk.IcebergTableDetails) error {
+		return readIcebergTableWithParameterHandler(ctx, d, meta, handleIcebergTableFromRestParameterRead, parameterschemas.IcebergTableFromRestParametersToSchema, func(d *schema.ResourceData, table *sdk.IcebergTable, _ []sdk.IcebergTableDetails) error {
 			var catalogTableName string
 			if table.CatalogTableName != nil {
 				catalogTableName = *table.CatalogTableName

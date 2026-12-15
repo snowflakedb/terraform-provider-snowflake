@@ -21,7 +21,7 @@ var (
 			Computed:    true,
 			Description: "Outputs the result of `SHOW PARAMETERS IN {{ ToUpper (CamelToWords .Name) }}` for the given {{ CamelToWords .Name }}.",
 			Elem: &tfschema.Resource{
-				Schema: {{ .ParametersSchemaPackage }}.Show{{ .Name }}ParametersSchema,
+				Schema: parameterschemas.Show{{ .Name }}ParametersSchema,
 			},
 		},
 	}

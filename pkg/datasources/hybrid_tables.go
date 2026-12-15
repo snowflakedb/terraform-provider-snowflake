@@ -10,6 +10,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -71,7 +72,7 @@ var hybridTablesSchema = map[string]*schema.Schema{
 					Computed:    true,
 					Description: "Holds the output of SHOW PARAMETERS FOR TABLE.",
 					Elem: &schema.Resource{
-						Schema: schemas.ShowHybridTableParametersSchema,
+						Schema: parameterschemas.ShowHybridTableParametersSchema,
 					},
 				},
 				resources.ShowKeysOutputAttributeName: {
@@ -141,7 +142,7 @@ func ReadHybridTables(ctx context.Context, d *schema.ResourceData, meta any) dia
 			if err != nil {
 				return diag.FromErr(err)
 			}
-			tableParameters = []map[string]any{schemas.HybridTableParametersToSchema(parameters, providerCtx)}
+			tableParameters = []map[string]any{parameterschemas.HybridTableParametersToSchema(parameters, providerCtx)}
 		}
 
 		var keysOutput []map[string]any

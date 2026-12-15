@@ -166,7 +166,7 @@ func TestItemSchema(t *testing.T) {
 		got := renderTemplate(t, "itemSchema", modelOf(syntheticObject(
 			[]ssot.SdkOption{ssot.SdkShow(), ssot.SdkDescribe(), ssot.SdkShowParameters()},
 		)))
-		require.Contains(t, got, `schemas.ParametersOutputListSchema(sdk.ObjectTypeWidget, schemas.ShowWidgetParametersSchema)`)
+		require.Contains(t, got, `schemas.ParametersOutputListSchema(sdk.ObjectTypeWidget, parameterschemas.ShowWidgetParametersSchema)`)
 	})
 	t.Run("no describe", func(t *testing.T) {
 		got := renderTemplate(t, "itemSchema", modelOf(syntheticObject([]ssot.SdkOption{ssot.SdkShow()})))
@@ -240,7 +240,7 @@ func TestAdditionalOutputDescriptions(t *testing.T) {
 		model := modelOf(object())
 		require.Contains(t, renderTemplate(t, "showOutputSchema", model), `schemas.ShowOutputListSchema(sdk.ObjectTypeWidget, schemas.ShowWidgetSchema),`)
 		require.Contains(t, renderTemplate(t, "describeOutputSchema", model), `schemas.DescribeOutputListSchema(sdk.ObjectTypeWidget, schemas.DescribeWidgetDetailsSchema),`)
-		require.Contains(t, renderTemplate(t, "parametersOutputSchema", model), `schemas.ParametersOutputListSchema(sdk.ObjectTypeWidget, schemas.ShowWidgetParametersSchema),`)
+		require.Contains(t, renderTemplate(t, "parametersOutputSchema", model), `schemas.ParametersOutputListSchema(sdk.ObjectTypeWidget, parameterschemas.ShowWidgetParametersSchema),`)
 	})
 	t.Run("appended to the matching block only", func(t *testing.T) {
 		model := modelOf(object(
@@ -250,7 +250,7 @@ func TestAdditionalOutputDescriptions(t *testing.T) {
 		))
 		require.Contains(t, renderTemplate(t, "showOutputSchema", model), "schemas.ShowOutputListSchema(sdk.ObjectTypeWidget, schemas.ShowWidgetSchema, \"The full list is read from `VIEW`.\"),")
 		require.Contains(t, renderTemplate(t, "describeOutputSchema", model), `schemas.DescribeOutputListSchema(sdk.ObjectTypeWidget, schemas.DescribeWidgetDetailsSchema, "Needs a privilege."),`)
-		require.Contains(t, renderTemplate(t, "parametersOutputSchema", model), `schemas.ParametersOutputListSchema(sdk.ObjectTypeWidget, schemas.ShowWidgetParametersSchema, "Read per object."),`)
+		require.Contains(t, renderTemplate(t, "parametersOutputSchema", model), `schemas.ParametersOutputListSchema(sdk.ObjectTypeWidget, parameterschemas.ShowWidgetParametersSchema, "Read per object."),`)
 		require.NotContains(t, renderTemplate(t, "describeOutputSchema", model), "VIEW")
 	})
 	t.Run("quotes are escaped", func(t *testing.T) {

@@ -14,6 +14,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/util"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -228,7 +229,7 @@ var taskSchema = map[string]*schema.Schema{
 		Computed:    true,
 		Description: "Outputs the result of `SHOW PARAMETERS IN TASK` for the given task.",
 		Elem: &schema.Resource{
-			Schema: schemas.ShowTaskParametersSchema,
+			Schema: parameterschemas.ShowTaskParametersSchema,
 		},
 	},
 }
@@ -792,7 +793,7 @@ func ReadTask(withExternalChangesMarking bool) schema.ReadContextFunc {
 			d.Set("after", collections.Map(task.TaskRelations.Predecessors, sdk.SchemaObjectIdentifier.FullyQualifiedName)),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.TaskToSchema(task)}),
-			d.Set(ParametersAttributeName, []map[string]any{schemas.TaskParametersToSchema(taskParameters, providerCtx)}),
+			d.Set(ParametersAttributeName, []map[string]any{parameterschemas.TaskParametersToSchema(taskParameters, providerCtx)}),
 		); errs != nil {
 			return diag.FromErr(errs)
 		}

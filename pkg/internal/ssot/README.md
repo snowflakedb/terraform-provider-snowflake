@@ -309,11 +309,14 @@ overrides go in `pkg/datasources/<plural_snake>_ext.go`.
 
 `WithParametersSchema()` generates `pkg/schemas/parameterschemas/<snake>_gen.go` (`make generate-parameter-schemas`): the
 schema of the `parameters` block, `Show<Name>ParametersSchema`, and the mapper that fills it from SHOW PARAMETERS,
-`<Name>ParametersToSchema`, both for the parameters of the object's catalog level. The generated resource and data source
-call them from `parameterschemas`, and from `schemas` for an object that does not enable it. A base whose variants add
-parameters (`Warehouse`) also gets `ShowAll<Name>ParametersSchema()` and `All<Name>ParametersToSchema`, the union that its
-data source reports. The generator is not part of
-`WithAllGenerators()`. Enable it together with deleting the hand-written `pkg/schemas/<snake>_parameters.go`.
+`<Name>ParametersToSchema`, both for the parameters of the object's catalog level. A base whose variants add parameters
+(`Warehouse`) also gets `ShowAll<Name>ParametersSchema()` and `All<Name>ParametersToSchema`, the union that its data source
+reports. Generated and hand-written resources and data sources call them from `parameterschemas`.
+
+An object that is not ssot-defined yet is listed in the legacy definitions,
+[legacy_defs.go](../../schemas/parameterschemas/gen/legacy_defs.go), with its parameters from the catalog. It gets the same
+generated schema. When the object moves to ssot and enables `WithParametersSchema()`, remove its legacy entry; the generator
+fails while both exist. The generator is not part of `WithAllGenerators()`.
 
 ### Adding a new entity
 
@@ -331,8 +334,8 @@ small, reviewable change. Do one step at a time:
 4. **SDK integration tests.** Cover each operation the SDK has, using the generated assertions.
 5. **Schemas.** `WithSchema(SchemaShow())`, then `SchemaDescribe()`. An object with parameters then enables
    `WithParametersSchema()`, because the generated resource and data source call `Show<Name>ParametersSchema` and
-   `<Name>ParametersToSchema`. The manual way, still used by objects that have not moved, is a hand-written
-   `pkg/schemas/<snake>_parameters.go` that defines the same two names; the generated code then reads them from `schemas`.
+   `<Name>ParametersToSchema` from `parameterschemas`. An object that is not ssot-defined yet is listed in the legacy
+   definitions of that generator instead.
 6. **Resource.** `WithResource()` and the hooks it needs.
 7. **Resource helpers.** `WithModel()`, `WithResourceAssert()`, `WithShowOutputAssert(...)`, and
    `WithResourceParametersAssert()` when the object has parameters.

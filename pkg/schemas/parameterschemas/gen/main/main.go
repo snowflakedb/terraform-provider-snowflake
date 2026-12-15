@@ -4,7 +4,6 @@ package main
 
 import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas/gen"
 )
 
@@ -23,7 +22,7 @@ func main() {
 			WithImport("github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk").
 			WithImport("github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"),
 		gen.GetAllObjects,
-		gen.ModelFromObject,
+		gen.ModelFromInput,
 		getFilename,
 		gen.AllTemplates,
 	).
@@ -32,6 +31,6 @@ func main() {
 		RunAndHandleOsReturn()
 }
 
-func getFilename(_ ssot.Object, model gen.ParametersSchemaModel) string {
+func getFilename(_ gen.ParametersSchemaInput, model gen.ParametersSchemaModel) string {
 	return genhelpers.ToSnakeCase(model.Name) + "_gen.go"
 }

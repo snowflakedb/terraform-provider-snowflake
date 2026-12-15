@@ -14,6 +14,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/util"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 
 	"github.com/hashicorp/go-cty/cty"
 
@@ -93,7 +94,7 @@ var databaseSchema = map[string]*schema.Schema{
 		Computed:    true,
 		Description: "Outputs the result of `SHOW PARAMETERS IN DATABASE` for the given object.",
 		Elem: &schema.Resource{
-			Schema: schemas.ShowDatabaseParametersSchema,
+			Schema: parameterschemas.ShowDatabaseParametersSchema,
 		},
 	},
 	FullyQualifiedNameAttributeName: schemas.FullyQualifiedNameSchema,
@@ -478,7 +479,7 @@ func ReadDatabase(ctx context.Context, d *schema.ResourceData, meta any) diag.Di
 		return diags
 	}
 
-	if err = d.Set(ParametersAttributeName, []map[string]any{schemas.DatabaseParametersToSchema(rawDatabaseParameters, meta.(*provider.Context))}); err != nil {
+	if err = d.Set(ParametersAttributeName, []map[string]any{parameterschemas.DatabaseParametersToSchema(rawDatabaseParameters, meta.(*provider.Context))}); err != nil {
 		return diag.FromErr(err)
 	}
 

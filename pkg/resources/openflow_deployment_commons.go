@@ -9,6 +9,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -74,7 +75,7 @@ func openflowDeploymentCommonSchema() map[string]*schema.Schema {
 			Type:        schema.TypeList,
 			Computed:    true,
 			Description: "Outputs the result of `SHOW PARAMETERS IN OPENFLOW DEPLOYMENT` for the given deployment.",
-			Elem:        &schema.Resource{Schema: schemas.ShowOpenflowDeploymentParametersSchema},
+			Elem:        &schema.Resource{Schema: parameterschemas.ShowOpenflowDeploymentParametersSchema},
 		},
 		DescribeOutputAttributeName: {
 			Type:        schema.TypeList,
@@ -196,7 +197,7 @@ func readOpenflowDeploymentFunc(
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.OpenflowDeploymentDetailsToSchema(deploymentDetails)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			d.Set("type", string(deployment.Type)),
-			d.Set(ParametersAttributeName, []map[string]any{schemas.OpenflowDeploymentParametersToSchema(rawParameters, meta.(*provider.Context))}),
+			d.Set(ParametersAttributeName, []map[string]any{parameterschemas.OpenflowDeploymentParametersToSchema(rawParameters, meta.(*provider.Context))}),
 			setTypeSpecificFields(d, deployment),
 		)
 		if errs != nil {
