@@ -1086,6 +1086,22 @@ func TestInt_TagsAssociations(t *testing.T) {
 			},
 		},
 		{
+			name:       "FeaturePolicy",
+			objectType: sdk.ObjectTypeFeaturePolicy,
+			setupObject: func() (IDProvider[sdk.SchemaObjectIdentifier], func()) {
+				id, cleanup := testClientHelper().FeaturePolicy.Create(t)
+				policy, err := client.FeaturePolicies.ShowByID(ctx, id)
+				require.NoError(t, err)
+				return policy, cleanup
+			},
+			setTags: func(id sdk.SchemaObjectIdentifier, tags []sdk.TagAssociation) error {
+				return client.FeaturePolicies.Alter(ctx, sdk.NewAlterFeaturePolicyRequest(id).WithSetTags(tags))
+			},
+			unsetTags: func(id sdk.SchemaObjectIdentifier, tags []sdk.ObjectIdentifier) error {
+				return client.FeaturePolicies.Alter(ctx, sdk.NewAlterFeaturePolicyRequest(id).WithUnsetTags(tags))
+			},
+		},
+		{
 			name:       "EventTable",
 			objectType: sdk.ObjectTypeEventTable,
 			setupObject: func() (IDProvider[sdk.SchemaObjectIdentifier], func()) {

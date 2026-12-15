@@ -137,6 +137,7 @@ func TestInt_SafeUnsetTagOnNonExistingSchemaObject(t *testing.T) {
 		{ObjectType: sdk.ObjectTypeMaskingPolicy},
 		{ObjectType: sdk.ObjectTypeProjectionPolicy},
 		{ObjectType: sdk.ObjectTypeJoinPolicy},
+		{ObjectType: sdk.ObjectTypeFeaturePolicy},
 		{ObjectType: sdk.ObjectTypeRowAccessPolicy},
 		{ObjectType: sdk.ObjectTypeImageRepository},
 		{ObjectType: sdk.ObjectTypeGitRepository},
