@@ -86,6 +86,7 @@ var PackagesPolicy = ssot.Object{
 	DescribeFailRead:    true,
 	IdType:              "SchemaObjectIdentifier",
 	SupportsRenameTo:    true,
+	PreviewFeature:      true,
 	ResourceDescription: "Resource used to manage packages policies. For more information, check [packages policy documentation](https://docs.snowflake.com/en/developer-guide/udf/python/packages-policy).",
 	// The generated describe_output computed-if skips sets, so a change of a package spec list is listed in the extension.
 	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{

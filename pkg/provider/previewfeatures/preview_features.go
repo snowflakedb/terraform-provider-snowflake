@@ -145,6 +145,8 @@ const (
 	OpenflowDeploymentsDatasource                           feature = "snowflake_openflow_deployments_datasource"
 	OpenflowRuntimeResource                                 feature = "snowflake_openflow_runtime_resource"
 	OpenflowRuntimesDatasource                              feature = "snowflake_openflow_runtimes_datasource"
+	PackagesPoliciesDatasource                              feature = "snowflake_packages_policies_datasource"
+	PackagesPolicyResource                                  feature = "snowflake_packages_policy_resource"
 	OrganizationListingResource                             feature = "snowflake_organization_listing_resource"
 	PasswordPoliciesDatasource                              feature = "snowflake_password_policies_datasource"
 	PasswordPolicyResource                                  feature = "snowflake_password_policy_resource"
@@ -286,6 +288,8 @@ var allPreviewFeatures = []feature{
 	NotificationIntegrationWebhookResource,
 	NotificationIntegrationsDatasource,
 	ObjectParameterResource,
+	PackagesPoliciesDatasource,
+	PackagesPolicyResource,
 	OrganizationListingResource,
 	PipeResource,
 	PipesDatasource,

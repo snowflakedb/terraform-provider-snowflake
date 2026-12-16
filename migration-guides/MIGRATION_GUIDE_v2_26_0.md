@@ -4,6 +4,17 @@ This document describes the changes between v2.25.x and v2.26.0. For the general
 
 ## v2.25.x ➞ v2.26.0
 
+### *(new feature)* Packages policy resource and data source
+
+We have added a preview resource for managing [packages policies](https://docs.snowflake.com/en/developer-guide/udf/python/packages-policy) and a preview data source for listing them.
+
+To use these features, add the corresponding value to `preview_features_enabled` in the provider configuration.
+
+- `snowflake_packages_policy_resource` for [`snowflake_packages_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/packages_policy).
+- `snowflake_packages_policies_datasource` for [`snowflake_packages_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/packages_policies).
+
+The resource supports the [import modes](../MIGRATION_GUIDE.md#new-feature-opt-in-experiment-permissive-import-mode). In the enforcing mode, an import writes the allowlist that Snowflake reports, including the default `*`. In the permissive mode, an allowlist that is not set stays empty, so the plan after an import shows no change for it. The blocklists are always read from Snowflake.
+
 ### *(new feature)* Organization listing resource
 
 We have added a new preview resource, [`snowflake_organization_listing`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/organization_listing), for managing [organization listings](https://docs.snowflake.com/en/sql-reference/sql/create-organization-listing) ([#4805](https://github.com/snowflakedb/terraform-provider-snowflake/issues/4805)). It has the same fields as `snowflake_listing`, except `comment`, which Snowflake does not allow to be changed on an organization listing. The manifest can be given inline or from a stage, and the listing can be attached to a share or an application package.

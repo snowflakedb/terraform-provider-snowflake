@@ -235,6 +235,7 @@ body:
         - resource:openflow_deployment_snowflake_managed
         - resource:openflow_runtime
         - resource:organization_listing
+        - resource:packages_policy
         - resource:password_policy
         - resource:pipe
         - resource:postgres_instance
@@ -359,6 +360,7 @@ body:
         - data_source:openflow_connectors
         - data_source:openflow_deployments
         - data_source:openflow_runtimes
+        - data_source:packages_policies
         - data_source:parameters
         - data_source:password_policies
         - data_source:pipes

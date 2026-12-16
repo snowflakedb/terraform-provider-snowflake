@@ -52,6 +52,7 @@
 - [snowflake_notification_integration_webhook](./docs/resources/notification_integration_webhook)
 - [snowflake_object_parameter](./docs/resources/object_parameter)
 - [snowflake_organization_listing](./docs/resources/organization_listing)
+- [snowflake_packages_policy](./docs/resources/packages_policy)
 - [snowflake_pipe](./docs/resources/pipe)
 - [snowflake_postgres_instance](./docs/resources/postgres_instance)
 - [snowflake_postgres_mirror](./docs/resources/postgres_mirror)

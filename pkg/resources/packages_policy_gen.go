@@ -9,7 +9,9 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -21,12 +23,12 @@ import (
 func PackagesPolicy() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      packagesPolicySchema,
-		Description: "Resource used to manage packages policies. For more information, check [packages policy documentation](https://docs.snowflake.com/en/developer-guide/udf/python/packages-policy).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage packages policies. For more information, check [packages policy documentation](https://docs.snowflake.com/en/developer-guide/udf/python/packages-policy).",
 
-		CreateContext: TrackingCreateWrapper(resources.PackagesPolicy, CreatePackagesPolicy),
-		ReadContext:   TrackingReadWrapper(resources.PackagesPolicy, ReadPackagesPolicyFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.PackagesPolicy, UpdatePackagesPolicy),
-		DeleteContext: TrackingDeleteWrapper(resources.PackagesPolicy, DeletePackagesPolicy),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.PackagesPolicyResource), TrackingCreateWrapper(resources.PackagesPolicy, CreatePackagesPolicy)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.PackagesPolicyResource), TrackingReadWrapper(resources.PackagesPolicy, ReadPackagesPolicyFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.PackagesPolicyResource), TrackingUpdateWrapper(resources.PackagesPolicy, UpdatePackagesPolicy)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.PackagesPolicyResource), TrackingDeleteWrapper(resources.PackagesPolicy, DeletePackagesPolicy)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.PackagesPolicy, ImportPackagesPolicy)},
 
 		CustomizeDiff: packagesPolicyCustomizeDiff,
