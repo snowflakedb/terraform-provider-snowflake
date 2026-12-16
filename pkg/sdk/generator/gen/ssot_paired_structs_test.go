@@ -299,7 +299,18 @@ func Test_ShowPairedStructs_setMapsLikeList(t *testing.T) {
 		ManualConvert: true,
 		Elem:          &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountIdentifier"},
 	}
+	specs := ssot.Attribute{
+		Name:         "allowlist",
+		Type:         ssot.AttrSet,
+		OptionalInDb: true,
+		CustomParser: "parseFakeSpecs",
+		Elem:         &ssot.Attribute{Type: ssot.AttrString},
+	}
 
+	require.Equal(t,
+		StructPair("fakesRow", "Fake").Field("allowlist", "sql.NullString", "[]string", WithCustomParser("parseFakeSpecs")),
+		ShowPairedStructs(showPairedObject("AccountObjectIdentifier", &specs)),
+	)
 	require.Equal(t, StructPair("fakesRow", "Fake").StringList("families"), ShowPairedStructs(showPairedObject("AccountObjectIdentifier", &families)))
 	require.Equal(t,
 		StructPair("fakesRow", "Fake").Field("allowed_accounts", "sql.NullString", "[]AccountIdentifier", WithCustomParser("ParseCommaSeparatedAccountIdentifierArray")),

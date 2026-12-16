@@ -79,6 +79,7 @@ type Client struct {
 	OpenflowDeployments          OpenflowDeployments
 	OpenflowRuntimes             OpenflowRuntimes
 	OrganizationAccounts         OrganizationAccounts
+	PackagesPolicies             PackagesPolicies
 	Parameters                   Parameters
 	PasswordPolicies             PasswordPolicies
 	Pipes                        Pipes
@@ -242,6 +243,7 @@ func (c *Client) initialize() {
 	c.OpenflowDeployments = &openflowDeployments{client: c}
 	c.OpenflowRuntimes = &openflowRuntimes{client: c}
 	c.OrganizationAccounts = &organizationAccounts{client: c}
+	c.PackagesPolicies = &packagesPolicies{client: c}
 	c.Parameters = &parameters{client: c}
 	c.PasswordPolicies = &passwordPolicies{client: c}
 	c.Pipes = &pipes{client: c}

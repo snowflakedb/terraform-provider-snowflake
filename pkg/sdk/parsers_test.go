@@ -125,6 +125,28 @@ func TestParseCommaSeparatedStringArray(t *testing.T) {
 	}
 }
 
+func TestParseCommaSeparatedStringArrayWithWrappingChar(t *testing.T) {
+	testCases := []struct {
+		Name       string
+		Value      string
+		TrimQuotes bool
+		Result     []string
+	}{
+		{Name: "empty string", Value: "", TrimQuotes: true, Result: []string{}},
+		{Name: "empty list", Value: "[]", TrimQuotes: true, Result: []string{}},
+		{Name: "wildcard", Value: "['*']", TrimQuotes: true, Result: []string{"*"}},
+		{Name: "multiple items", Value: "['NumPy','pandas==1.2.3','scikit-learn>=1.0']", TrimQuotes: true, Result: []string{"NumPy", "pandas==1.2.3", "scikit-learn>=1.0"}},
+		{Name: "item with a comma", Value: "['numpy>=1.0,<2.0','pandas']", TrimQuotes: true, Result: []string{"numpy>=1.0,<2.0", "pandas"}},
+		{Name: "item with a comma without trimming quotes", Value: "['numpy>=1.0,<2.0', 'pandas']", TrimQuotes: false, Result: []string{"'numpy>=1.0,<2.0'", "'pandas'"}},
+		{Name: "double quotes are not special", Value: `['a"b','c,d']`, TrimQuotes: true, Result: []string{`a"b`, "c,d"}},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.Name, func(t *testing.T) {
+			assert.Equal(t, tc.Result, ParseCommaSeparatedStringArrayWithWrappingChar(tc.Value, tc.TrimQuotes, '\''))
+		})
+	}
+}
+
 func TestParseOuterCommaSeparatedStringArray(t *testing.T) {
 	testCases := commaSeparatedStringArrayTestCases
 	testCases = append(testCases, []struct {

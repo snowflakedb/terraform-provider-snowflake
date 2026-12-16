@@ -14,11 +14,19 @@ import (
 // 2. Items are separated by commas. Commas enclosed in double quotes are treated as part of the item's value rather than separators (e.g. `"a,b"` is a single item)
 // 3. Items can have as many spaces in between, but after separation they will be trimmed and shouldn't be a part of any item's value
 func ParseCommaSeparatedStringArray(value string, trimQuotes bool) []string {
+	return ParseCommaSeparatedStringArrayWithWrappingChar(value, trimQuotes, '"')
+}
+
+// ParseCommaSeparatedStringArrayWithWrappingChar works like ParseCommaSeparatedStringArray, but commas enclosed in
+// wrappingChar (instead of double quotes) are treated as part of the item's value. It can be used for lists whose items
+// are wrapped in single quotes, e.g. `['numpy','pandas>=1.0,<2.0']` (with trimQuotes set to true, the result is
+// `numpy` and `pandas>=1.0,<2.0`).
+func ParseCommaSeparatedStringArrayWithWrappingChar(value string, trimQuotes bool, wrappingChar rune) []string {
 	value = stripOuterBrackets(value)
 	if value == "" {
 		return make([]string, 0)
 	}
-	listItems := splitCommaSeparated(value)
+	listItems := splitCommaSeparated(value, wrappingChar)
 	return applyFormatting(listItems, trimQuotes)
 }
 
@@ -187,17 +195,17 @@ func emptyIfNull(s string) string {
 	return s
 }
 
-// splitCommaSeparated splits a comma-separated string, treating commas enclosed in double
-// quotes as part of a value rather than separators. Snowflake identifiers may contain commas
+// splitCommaSeparated splits a comma-separated string, treating commas enclosed in wrappingChar
+// (e.g. double quotes) as part of a value rather than separators. Snowflake identifiers may contain commas
 // when quoted (e.g. `DB.SCHEMA."a,b"`), so a naive strings.Split(",") would break such values
 // apart. The returned parts are raw (not trimmed or parsed).
-func splitCommaSeparated(s string) []string {
+func splitCommaSeparated(s string, wrappingChar rune) []string {
 	var parts []string
 	var current strings.Builder
 	inQuotes := false
 	for _, r := range s {
 		switch {
-		case r == '"':
+		case r == wrappingChar:
 			inQuotes = !inQuotes
 			current.WriteRune(r)
 		case r == ',' && !inQuotes:

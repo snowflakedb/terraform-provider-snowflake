@@ -286,13 +286,15 @@ func appendPairedColumn(pairs *PairedStructs, obj ssot.Object, attr ssot.Attribu
 
 // customListElementKind is the element type of a CSV list or set parsed by CustomParser.
 // The column is optional in the database row and required in the plain struct.
-// The parser is func(string) ([]T, error). An identifier element uses IdentifierType.
+// The parser is func(string) ([]T, error). A string element is a plain string. An identifier element uses IdentifierType.
 // An enum element uses the enum's SDK type name.
 func customListElementKind(attr ssot.Attribute) (string, bool) {
 	if attr.CustomParser == "" || attr.OptionalInShow || !attr.OptionalInDb || attr.Elem == nil {
 		return "", false
 	}
 	switch attr.Elem.Type {
+	case ssot.AttrString:
+		return "string", true
 	case ssot.AttrIdentifier:
 		if attr.Elem.IdentifierType == "" {
 			return "", false
