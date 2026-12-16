@@ -163,7 +163,7 @@ func TestAcc_Services_CompleteUseCase(t *testing.T) {
 						HasIsUpgrading(false).
 						HasManagingObjectDomainEmpty().
 						HasManagingObjectNameEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModelWithoutOptionals.DatasourceReference(), "services.0.describe_output.#", "0")),
+					resourceshowoutputassert.ServicesDatasourceDescribeOutput(t, dataSourceModelWithoutOptionals.DatasourceReference()).IsAbsent(),
 					assert.Check(resource.TestCheckResourceAttrWith(dataSourceModelWithoutOptionals.DatasourceReference(), "services.0.show_output.0.current_instances", customassert.BetweenFunc(0, 1))),
 					assert.Check(resource.TestCheckResourceAttrWith(dataSourceModelWithoutOptionals.DatasourceReference(), "services.0.show_output.0.target_instances", customassert.BetweenFunc(0, 1))),
 				),

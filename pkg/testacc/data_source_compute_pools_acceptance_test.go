@@ -130,7 +130,7 @@ func TestAcc_ComputePools_CompleteUseCase(t *testing.T) {
 						HasIsExclusive(true).
 						HasApplication(application.ID()).
 						HasBackupInstanceFamilies(string(firstBackupFamily), string(secondBackupFamily)),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModelWithoutOptionals.DatasourceReference(), "compute_pools.0.describe_output.#", "0")),
+					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutput(t, dataSourceModelWithoutOptionals.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},
@@ -239,9 +239,9 @@ func TestAcc_ComputePools_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.ComputePoolsDatasourceShowOutputWithCount(t, computePoolsWithoutDescribeModel.DatasourceReference(), 2),
-					assert.Check(resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.0.describe_output.#", "0")),
+					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutput(t, computePoolsWithoutDescribeModel.DatasourceReference()).IsAbsent(),
 					resourceshowoutputassert.ComputePoolsDatasourceShowOutputOnIdx(t, computePoolsWithoutDescribeModel.DatasourceReference(), 1),
-					assert.Check(resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.1.describe_output.#", "0")),
+					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutputOnIdx(t, computePoolsWithoutDescribeModel.DatasourceReference(), 1).IsAbsent(),
 				),
 			},
 		},

@@ -78,7 +78,7 @@ func TestAcc_MaintenancePolicies_BasicUseCase(t *testing.T) {
 					t,
 					resourceshowoutputassert.MaintenancePoliciesDatasourceShowOutputWithCount(t, maintenancePoliciesModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(maintenancePoliciesModelWithoutDescribe.DatasourceReference(), "maintenance_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.MaintenancePoliciesDatasourceDescribeOutput(t, maintenancePoliciesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},

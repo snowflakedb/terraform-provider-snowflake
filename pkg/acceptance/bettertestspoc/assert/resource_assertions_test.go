@@ -128,3 +128,43 @@ func Test_DatasourceAssertWithCount(t *testing.T) {
 		require.NoError(t, NewDatasourceParametersAssertWithCount(name, "widgets", 0, 1).ToTerraformTestCheckFunc(t, nil)(describeState))
 	})
 }
+
+func Test_ResourceAssert_IsAbsent(t *testing.T) {
+	const name = "data.snowflake_widgets.test"
+	state := stateWithAttributes(name, map[string]string{
+		"widgets.#":                    "2",
+		"widgets.0.show_output.#":      "1",
+		"widgets.0.show_output.0.name": "a",
+		"widgets.0.describe_output.#":  "0",
+		"widgets.1.parameters.#":       "0",
+	})
+
+	t.Run("passes when the block is absent", func(t *testing.T) {
+		require.NoError(t, NewDatasourceDescribeOutputAssert(name, "widgets", 0).IsAbsent().ToTerraformTestCheckFunc(t, nil)(state))
+		require.NoError(t, NewDatasourceParametersAssert(name, "widgets", 1).IsAbsent().ToTerraformTestCheckFunc(t, nil)(state))
+	})
+
+	t.Run("fails when the block is present", func(t *testing.T) {
+		err := NewDatasourceShowOutputAssert(name, "widgets", 0).IsAbsent().ToTerraformTestCheckFunc(t, nil)(state)
+		require.ErrorContains(t, err, "widgets.0.show_output.#")
+		require.ErrorContains(t, err, `expected "0", got "1"`)
+	})
+
+	t.Run("drops the assertions on the block and keeps the count", func(t *testing.T) {
+		a := NewDatasourceShowOutputAssertWithCount(name, "widgets", 0, 2)
+		a.StringValueSet("name", "other")
+		require.NoError(t, a.IsAbsent().ToTerraformTestCheckFunc(t, nil)(stateWithAttributes(name, map[string]string{"widgets.#": "2", "widgets.0.show_output.#": "0"})))
+		err := a.ToTerraformTestCheckFunc(t, nil)(stateWithAttributes(name, map[string]string{"widgets.#": "3", "widgets.0.show_output.#": "0"}))
+		require.ErrorContains(t, err, "widgets.#")
+	})
+
+	t.Run("works for a resource block", func(t *testing.T) {
+		resourceState := stateWithAttributes("snowflake_widget.test", map[string]string{"describe_output.#": "0"})
+		require.NoError(t, NewResourceDescribeOutputAssert("snowflake_widget.test").IsAbsent().ToTerraformTestCheckFunc(t, nil)(resourceState))
+	})
+
+	t.Run("is not for an assertion without a block", func(t *testing.T) {
+		err := NewResourceAssert(name).IsAbsent().ToTerraformTestCheckFunc(t, nil)(state)
+		require.ErrorContains(t, err, "IsAbsent is only for the show output, describe output and parameters assertions")
+	})
+}

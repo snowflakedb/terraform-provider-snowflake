@@ -6,9 +6,9 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -58,7 +58,7 @@ func TestAcc_McpServers_BasicUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.McpServersDatasourceShowOutputWithCount(t, datasourceModelWithoutDescribe.DatasourceReference(), 1),
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "mcp_servers.0.describe_output.#", "0")),
+					resourceshowoutputassert.McpServersDatasourceDescribeOutput(t, datasourceModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},

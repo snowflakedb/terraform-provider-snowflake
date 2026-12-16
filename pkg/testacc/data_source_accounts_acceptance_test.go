@@ -5,7 +5,6 @@ package testacc
 import (
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceparametersassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
@@ -35,7 +34,7 @@ func TestAcc_Accounts_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, accountsWithAccountName),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(accountsWithAccountName.DatasourceReference(), "accounts.0.parameters.#", "0")),
+					resourceparametersassert.AccountsDatasourceParameters(t, accountsWithAccountName.DatasourceReference()).IsAbsent(),
 					resourceshowoutputassert.AccountsDatasourceShowOutputWithCount(t, accountsWithAccountName.DatasourceReference(), 1).
 						HasOrganizationName(currentAccount.OrganizationName()).
 						HasAccountName(currentAccount.AccountName()).
@@ -85,7 +84,7 @@ func TestAcc_Accounts_CompleteUseCase_Parameters(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.AccountsDatasourceShowOutputWithCount(t, accountsWithoutParameters.DatasourceReference(), 1),
-					assert.Check(resource.TestCheckResourceAttr(accountsWithoutParameters.DatasourceReference(), "accounts.0.parameters.#", "0")),
+					resourceparametersassert.AccountsDatasourceParameters(t, accountsWithoutParameters.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},

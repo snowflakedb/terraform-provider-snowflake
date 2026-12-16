@@ -7,7 +7,6 @@ import (
 
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
@@ -164,7 +163,7 @@ func TestAcc_StorageIntegrations_CompleteUseCase(t *testing.T) {
 						HasComment(comment).
 						HasStorageType("EXTERNAL_STAGE").
 						HasCategory("STORAGE"),
-					assert.Check(resource.TestCheckResourceAttr(awsNoDescribe.DatasourceReference(), "storage_integrations.0.describe_output.#", "0")),
+					resourceshowoutputassert.StorageIntegrationsDatasourceDescribeOutput(t, awsNoDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 			// AWS with describe

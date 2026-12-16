@@ -74,7 +74,7 @@ func TestAcc_CodeBundles_BasicUseCase(t *testing.T) {
 					t,
 					resourceshowoutputassert.CodeBundlesDatasourceShowOutputWithCount(t, codeBundlesModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(codeBundlesModelWithoutDescribe.DatasourceReference(), "code_bundles.0.describe_output.#", "0")),
+					resourceshowoutputassert.CodeBundlesDatasourceDescribeOutput(t, codeBundlesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},
@@ -163,9 +163,9 @@ func TestAcc_CodeBundles_Filtering(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.CodeBundlesDatasourceShowOutputWithCount(t, inDatabaseWithoutDescribe.DatasourceReference(), 3),
-					assert.Check(resource.TestCheckResourceAttr(inDatabaseWithoutDescribe.DatasourceReference(), "code_bundles.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(inDatabaseWithoutDescribe.DatasourceReference(), "code_bundles.1.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(inDatabaseWithoutDescribe.DatasourceReference(), "code_bundles.2.describe_output.#", "0")),
+					resourceshowoutputassert.CodeBundlesDatasourceDescribeOutput(t, inDatabaseWithoutDescribe.DatasourceReference()).IsAbsent(),
+					resourceshowoutputassert.CodeBundlesDatasourceDescribeOutputOnIdx(t, inDatabaseWithoutDescribe.DatasourceReference(), 1).IsAbsent(),
+					resourceshowoutputassert.CodeBundlesDatasourceDescribeOutputOnIdx(t, inDatabaseWithoutDescribe.DatasourceReference(), 2).IsAbsent(),
 				),
 			},
 			{

@@ -5,7 +5,6 @@ package testacc
 import (
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -135,7 +134,7 @@ func TestAcc_OpenflowConnectors_BasicUseCase_DifferentFiltering(t *testing.T) {
 					t,
 					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutputWithCount(t, dsWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()),
-					assert.Check(resource.TestCheckResourceAttr(dsWithoutDescribe.DatasourceReference(), "openflow_connectors.0.describe_output.#", "0")),
+					resourceshowoutputassert.OpenflowConnectorsDatasourceDescribeOutput(t, dsWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 			// 4. starts_with

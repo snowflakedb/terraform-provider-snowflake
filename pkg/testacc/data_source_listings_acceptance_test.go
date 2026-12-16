@@ -126,8 +126,7 @@ func TestAcc_Listings_CompleteUseCase(t *testing.T) {
 						HasTitle(title).
 						HasState(sdk.ListingStatePublished).
 						HasComment(comment),
-
-					assert.Check(resource.TestCheckResourceAttr(listingsModelWithoutAdditional.DatasourceReference(), "listings.0.describe_output.#", "0")),
+					resourceshowoutputassert.ListingsDatasourceDescribeOutput(t, listingsModelWithoutAdditional.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{

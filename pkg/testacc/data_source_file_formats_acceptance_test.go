@@ -5,9 +5,9 @@ package testacc
 import (
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
@@ -68,7 +68,7 @@ func TestAcc_FileFormats_BasicUseCase_DifferentFiltering(t *testing.T) {
 					t,
 					resourceshowoutputassert.FileFormatsDatasourceShowOutputWithCount(t, fileFormatsLikeFirst.DatasourceReference(), 1).
 						HasName(idOne.Name()),
-					assert.Check(resource.TestCheckResourceAttr(fileFormatsLikeFirst.DatasourceReference(), "file_formats.0.describe_output.#", "0")),
+					resourceshowoutputassert.FileFormatsDatasourceDescribeOutput(t, fileFormatsLikeFirst.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{
@@ -139,7 +139,7 @@ func TestAcc_FileFormats_CompleteUseCase(t *testing.T) {
 						HasComment(comment).
 						HasOwnerRoleType("ROLE").
 						HasFormatOptionsNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(fileFormatsWithoutDescribe.DatasourceReference(), "file_formats.0.describe_output.#", "0")),
+					resourceshowoutputassert.FileFormatsDatasourceDescribeOutput(t, fileFormatsWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 			// with describe

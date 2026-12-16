@@ -218,6 +218,26 @@ func withResultsCount(r *ResourceAssert, objectsPath string, idx int, count int)
 	return r
 }
 
+// IsAbsent replaces the assertions on the show output, describe output or parameters block with the single assertion that the block is
+// absent (`<block>.# = 0`). The assertions on the list of results, such as the one added by the WithCount constructors, are kept.
+func (r *ResourceAssert) IsAbsent() *ResourceAssert {
+	if !strings.HasSuffix(r.assertionPath, ".0.") {
+		r.misuse = append(r.misuse, fmt.Errorf("%s: IsAbsent is only for the show output, describe output and parameters assertions", r.name))
+		return r
+	}
+	collection := strings.TrimSuffix(r.assertionPath, ".0.") + ".#"
+	kept := make([]ResourceAssertion, 0, len(r.assertions))
+	for _, a := range r.assertions {
+		if a.fullPath == collection || strings.HasPrefix(a.fullPath, r.assertionPath) {
+			continue
+		}
+		kept = append(kept, a)
+	}
+	kept = append(kept, ValueSetFullPath(collection, "0"))
+	r.assertions = kept
+	return r
+}
+
 type resourceAssertionType string
 
 const (

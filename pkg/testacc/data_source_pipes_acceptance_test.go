@@ -6,10 +6,10 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceparametersassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
-	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
@@ -95,15 +95,15 @@ func TestAcc_Pipes_BasicUseCase(t *testing.T) {
 					t,
 					resourceshowoutputassert.PipesDatasourceShowOutputWithCount(t, pipesModelWithoutAdditional.DatasourceReference(), 1),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutAdditional.DatasourceReference(), "pipes.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutAdditional.DatasourceReference(), "pipes.0.parameters.#", "0")),
+					resourceshowoutputassert.PipesDatasourceDescribeOutput(t, pipesModelWithoutAdditional.DatasourceReference()).IsAbsent(),
+					resourceparametersassert.PipesDatasourceParameters(t, pipesModelWithoutAdditional.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, pipeModel, pipesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutDescribe.DatasourceReference(), "pipes.0.describe_output.#", "0")),
+					resourceshowoutputassert.PipesDatasourceDescribeOutput(t, pipesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 					resourceparametersassert.PipesDatasourceParametersWithCount(t, pipesModelWithoutDescribe.DatasourceReference(), 1),
 				),
 			},
@@ -112,7 +112,7 @@ func TestAcc_Pipes_BasicUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.PipesDatasourceDescribeOutputWithCount(t, pipesModelWithoutParameters.DatasourceReference(), 1),
-					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutParameters.DatasourceReference(), "pipes.0.parameters.#", "0")),
+					resourceparametersassert.PipesDatasourceParameters(t, pipesModelWithoutParameters.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},

@@ -158,9 +158,8 @@ func TestAcc_Databases_CompleteUseCase(t *testing.T) {
 						HasRetentionTimeNotEmpty().
 						HasResourceGroup("").
 						HasOwnerRoleTypeNotEmpty(),
-
-					assert.Check(resource.TestCheckResourceAttr(databasesModel.DatasourceReference(), "databases.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(databasesModel.DatasourceReference(), "databases.0.parameters.#", "0")),
+					resourceshowoutputassert.DatabasesDatasourceDescribeOutput(t, databasesModel.DatasourceReference()).IsAbsent(),
+					resourceparametersassert.DatabasesDatasourceParameters(t, databasesModel.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},

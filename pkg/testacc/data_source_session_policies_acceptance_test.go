@@ -7,9 +7,9 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
@@ -94,7 +94,7 @@ func TestAcc_SessionPolicies_BasicUseCase(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(sessionPoliciesModelWithoutDescribe.DatasourceReference(), "session_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.SessionPoliciesDatasourceDescribeOutput(t, sessionPoliciesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},

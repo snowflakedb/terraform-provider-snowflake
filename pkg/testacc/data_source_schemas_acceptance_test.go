@@ -195,16 +195,15 @@ func TestAcc_Schemas_CompleteUseCase(t *testing.T) {
 						HasOptions("TRANSIENT, MANAGED ACCESS").
 						HasRetentionTimeNotEmpty().
 						HasOwnerRoleTypeNotEmpty(),
-
-					assert.Check(resource.TestCheckResourceAttr(schemasModelWithoutAdditional.DatasourceReference(), "schemas.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(schemasModelWithoutAdditional.DatasourceReference(), "schemas.0.parameters.#", "0")),
+					resourceshowoutputassert.SchemasDatasourceDescribeOutput(t, schemasModelWithoutAdditional.DatasourceReference()).IsAbsent(),
+					resourceparametersassert.SchemasDatasourceParameters(t, schemasModelWithoutAdditional.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{
 				Config: config.FromModels(t, schemaModel, viewModel, schemasModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(schemasModelWithoutDescribe.DatasourceReference(), "schemas.0.describe_output.#", "0")),
+					resourceshowoutputassert.SchemasDatasourceDescribeOutput(t, schemasModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 					resourceparametersassert.SchemasDatasourceParameters(t, schemasModelWithoutDescribe.DatasourceReference()),
 				),
 			},
@@ -213,7 +212,7 @@ func TestAcc_Schemas_CompleteUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttrSet(schemasModelWithoutParameters.DatasourceReference(), "schemas.0.describe_output.#")),
-					assert.Check(resource.TestCheckResourceAttr(schemasModelWithoutParameters.DatasourceReference(), "schemas.0.parameters.#", "0")),
+					resourceparametersassert.SchemasDatasourceParameters(t, schemasModelWithoutParameters.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{

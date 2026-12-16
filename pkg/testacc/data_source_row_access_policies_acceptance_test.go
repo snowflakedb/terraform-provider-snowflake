@@ -180,7 +180,7 @@ func TestAcc_RowAccessPolicies_CompleteUseCase(t *testing.T) {
 					t,
 					commonShowOutputAsserts(t, datasourceModelWithoutDescribe.DatasourceReference()),
 					resourceshowoutputassert.RowAccessPoliciesDatasourceShowOutputWithCount(t, datasourceModelWithoutDescribe.DatasourceReference(), 1),
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "row_access_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.RowAccessPoliciesDatasourceDescribeOutput(t, datasourceModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{

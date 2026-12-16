@@ -124,7 +124,7 @@ func TestAcc_AuthenticationPolicies_CompleteUseCase(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModelWithoutOptionals.DatasourceReference(), "authentication_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceDescribeOutput(t, authenticationPoliciesModelWithoutOptionals.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},
@@ -240,8 +240,8 @@ func TestAcc_AuthenticationPolicies_BasicUseCase_DifferentFiltering(t *testing.T
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModelLikePrefixWithoutDescribe.DatasourceReference(), 2),
-					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefixWithoutDescribe.DatasourceReference(), "authentication_policies.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefixWithoutDescribe.DatasourceReference(), "authentication_policies.1.describe_output.#", "0")),
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceDescribeOutput(t, authenticationPoliciesModelLikePrefixWithoutDescribe.DatasourceReference()).IsAbsent(),
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceDescribeOutputOnIdx(t, authenticationPoliciesModelLikePrefixWithoutDescribe.DatasourceReference(), 1).IsAbsent(),
 				),
 			},
 			{

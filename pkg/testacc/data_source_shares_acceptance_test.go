@@ -164,7 +164,7 @@ func TestAcc_Shares_CompleteUseCase(t *testing.T) {
 					t,
 					resourceshowoutputassert.SharesDatasourceShowOutputWithCount(t, dsWithoutDescribe.DatasourceReference(), 1),
 					showOutput(dsWithoutDescribe.DatasourceReference()),
-					assert.Check(resource.TestCheckResourceAttr(dsWithoutDescribe.DatasourceReference(), "shares.0.describe_output.#", "0")),
+					resourceshowoutputassert.SharesDatasourceDescribeOutput(t, dsWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},
@@ -207,7 +207,8 @@ func TestAcc_Shares_InboundAndOutbound(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, outboundShare, dsBoth, dsOutbound, dsInbound),
-				Check: assertThat(t,
+				Check: assertThat(
+					t,
 					assert.Check(checkSharesKindsByName(dsBoth.DatasourceReference(), map[string]string{
 						outboundId.Name(): string(sdk.ShareKindOutbound),
 						inboundId.Name():  string(sdk.ShareKindInbound),
@@ -218,7 +219,7 @@ func TestAcc_Shares_InboundAndOutbound(t *testing.T) {
 						HasOwnerAccount(mainAccount.Name()).
 						HasComment(comment).
 						HasToTotal(0),
-					assert.Check(resource.TestCheckResourceAttr(dsOutbound.DatasourceReference(), "shares.0.describe_output.#", "0")),
+					resourceshowoutputassert.SharesDatasourceDescribeOutput(t, dsOutbound.DatasourceReference()).IsAbsent(),
 					resourceshowoutputassert.SharesDatasourceShowOutput(t, dsInbound.DatasourceReference()).
 						HasName(inboundId.Name()).
 						HasKind(sdk.ShareKindInbound).

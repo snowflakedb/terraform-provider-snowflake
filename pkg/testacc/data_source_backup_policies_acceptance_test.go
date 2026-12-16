@@ -80,7 +80,7 @@ func TestAcc_BackupPolicies_BasicUseCase(t *testing.T) {
 					t,
 					resourceshowoutputassert.BackupPoliciesDatasourceShowOutputWithCount(t, backupPoliciesModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(backupPoliciesModelWithoutDescribe.DatasourceReference(), "backup_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.BackupPoliciesDatasourceDescribeOutput(t, backupPoliciesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},
@@ -189,9 +189,9 @@ func TestAcc_BackupPolicies_Filtering(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.BackupPoliciesDatasourceShowOutputWithCount(t, likePrefixWithoutDescribe.DatasourceReference(), 3),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "backup_policies.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "backup_policies.1.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "backup_policies.2.describe_output.#", "0")),
+					resourceshowoutputassert.BackupPoliciesDatasourceDescribeOutput(t, likePrefixWithoutDescribe.DatasourceReference()).IsAbsent(),
+					resourceshowoutputassert.BackupPoliciesDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 1).IsAbsent(),
+					resourceshowoutputassert.BackupPoliciesDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 2).IsAbsent(),
 				),
 			},
 			{

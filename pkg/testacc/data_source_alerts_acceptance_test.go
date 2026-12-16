@@ -6,9 +6,9 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
@@ -81,7 +81,7 @@ func TestAcc_Alerts_BasicUseCase(t *testing.T) {
 					t,
 					resourceshowoutputassert.AlertsDatasourceShowOutputWithCount(t, alertsModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(alertsModelWithoutDescribe.DatasourceReference(), "alerts.0.describe_output.#", "0")),
+					resourceshowoutputassert.AlertsDatasourceDescribeOutput(t, alertsModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},

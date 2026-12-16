@@ -10,7 +10,6 @@ import (
 
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceparametersassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -167,7 +166,7 @@ func TestAcc_Tasks_CompleteUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					commonShowOutputAsserts,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutParameters.DatasourceReference(), "tasks.0.parameters.#", "0")),
+					resourceparametersassert.TasksDatasourceParameters(t, datasourceModelWithoutParameters.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{

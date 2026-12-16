@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
@@ -208,7 +208,7 @@ func TestAcc_PrivacyPolicies_CompleteUseCase(t *testing.T) {
 					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, privacyPoliciesModelWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasComment(comment),
-					assert.Check(resource.TestCheckResourceAttr(privacyPoliciesModelWithoutDescribe.DatasourceReference(), "privacy_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.PrivacyPoliciesDatasourceDescribeOutput(t, privacyPoliciesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},

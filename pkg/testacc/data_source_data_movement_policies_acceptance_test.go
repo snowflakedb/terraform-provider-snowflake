@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
@@ -86,7 +86,7 @@ func TestAcc_DataMovementPolicies_BasicUseCase(t *testing.T) {
 					t,
 					resourceshowoutputassert.DataMovementPoliciesDatasourceShowOutputWithCount(t, dataMovementPoliciesModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(dataMovementPoliciesModelWithoutDescribe.DatasourceReference(), "data_movement_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.DataMovementPoliciesDatasourceDescribeOutput(t, dataMovementPoliciesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},

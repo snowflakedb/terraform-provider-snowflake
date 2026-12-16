@@ -116,7 +116,7 @@ func TestAcc_OpenflowDeployments_BasicUseCase_DifferentFiltering(t *testing.T) {
 					t,
 					resourceshowoutputassert.OpenflowDeploymentsDatasourceShowOutputWithCount(t, dsWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()),
-					assert.Check(resource.TestCheckResourceAttr(dsWithoutDescribe.DatasourceReference(), "openflow_deployments.0.describe_output.#", "0")),
+					resourceshowoutputassert.OpenflowDeploymentsDatasourceDescribeOutput(t, dsWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 			// 4. with_parameters = false suppresses the SHOW PARAMETERS call, so the block must be empty

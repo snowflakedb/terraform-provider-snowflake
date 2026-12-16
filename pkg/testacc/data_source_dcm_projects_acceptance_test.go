@@ -82,7 +82,7 @@ func TestAcc_DcmProjects_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, projectModel, dcmProjectsModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModelWithoutDescribe.DatasourceReference(), "dcm_projects.0.describe_output.#", "0")),
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutput(t, dcmProjectsModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 					resourceparametersassert.DcmProjectsDatasourceParametersWithCount(t, dcmProjectsModelWithoutDescribe.DatasourceReference(), 1),
 				),
 			},
@@ -91,7 +91,7 @@ func TestAcc_DcmProjects_BasicUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutputWithCount(t, dcmProjectsModelWithoutParameters.DatasourceReference(), 1),
-					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModelWithoutParameters.DatasourceReference(), "dcm_projects.0.parameters.#", "0")),
+					resourceparametersassert.DcmProjectsDatasourceParameters(t, dcmProjectsModelWithoutParameters.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},
@@ -200,9 +200,9 @@ func TestAcc_DcmProjects_Filtering(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.DcmProjectsDatasourceShowOutputWithCount(t, likePrefixWithoutDescribe.DatasourceReference(), 3),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dcm_projects.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dcm_projects.1.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dcm_projects.2.describe_output.#", "0")),
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutput(t, likePrefixWithoutDescribe.DatasourceReference()).IsAbsent(),
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 1).IsAbsent(),
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 2).IsAbsent(),
 				),
 			},
 			{

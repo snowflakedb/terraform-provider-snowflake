@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceparametersassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
-	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testdatatypes"
@@ -75,15 +75,15 @@ func TestAcc_Tables_BasicUseCase(t *testing.T) {
 					t,
 					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, tablesModelWithoutAdditional.DatasourceReference(), 1),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutAdditional.DatasourceReference(), "tables.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutAdditional.DatasourceReference(), "tables.0.parameters.#", "0")),
+					resourceshowoutputassert.TablesDatasourceDescribeOutput(t, tablesModelWithoutAdditional.DatasourceReference()).IsAbsent(),
+					resourceparametersassert.TablesDatasourceParameters(t, tablesModelWithoutAdditional.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, tablesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutDescribe.DatasourceReference(), "tables.0.describe_output.#", "0")),
+					resourceshowoutputassert.TablesDatasourceDescribeOutput(t, tablesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 					resourceparametersassert.TablesDatasourceParametersWithCount(t, tablesModelWithoutDescribe.DatasourceReference(), 1),
 				),
 			},
@@ -92,7 +92,7 @@ func TestAcc_Tables_BasicUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.TablesDatasourceDescribeOutputWithCount(t, tablesModelWithoutParameters.DatasourceReference(), 1),
-					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutParameters.DatasourceReference(), "tables.0.parameters.#", "0")),
+					resourceparametersassert.TablesDatasourceParameters(t, tablesModelWithoutParameters.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},
@@ -242,8 +242,8 @@ func TestAcc_Tables_TerseAndHistory(t *testing.T) {
 					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, withHistory.DatasourceReference(), 1).
 						HasName(droppedTable.ID().Name()).
 						HasDroppedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(withHistory.DatasourceReference(), "tables.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(withHistory.DatasourceReference(), "tables.0.parameters.#", "0")),
+					resourceshowoutputassert.TablesDatasourceDescribeOutput(t, withHistory.DatasourceReference()).IsAbsent(),
+					resourceparametersassert.TablesDatasourceParameters(t, withHistory.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},

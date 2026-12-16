@@ -5,7 +5,6 @@ package testacc
 import (
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceparametersassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -75,7 +74,7 @@ func TestAcc_Experimental_Users_ParametersReducedOutput(t *testing.T) {
 				Config:                   config.FromModels(t, userModel, usersModelWithoutParameters, providerModelWithExperimentEnabled),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(usersModelWithoutParameters.DatasourceReference(), "users.0.parameters.#", "0")),
+					resourceparametersassert.UsersDatasourceParameters(t, usersModelWithoutParameters.DatasourceReference()).IsAbsent(),
 				),
 			},
 			// output with parameters

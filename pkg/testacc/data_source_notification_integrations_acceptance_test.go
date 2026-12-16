@@ -77,8 +77,8 @@ func TestAcc_NotificationIntegrations_BasicUseCase_DifferentFiltering(t *testing
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, likePrefix.DatasourceReference(), 2),
-					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "notification_integrations.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "notification_integrations.1.describe_output.#", "0")),
+					resourceshowoutputassert.NotificationIntegrationsDatasourceDescribeOutput(t, likePrefix.DatasourceReference()).IsAbsent(),
+					resourceshowoutputassert.NotificationIntegrationsDatasourceDescribeOutputOnIdx(t, likePrefix.DatasourceReference(), 1).IsAbsent(),
 				),
 			},
 			// like only (prefix pattern), with describe: every item holds its own show and describe output
@@ -204,7 +204,7 @@ func TestAcc_NotificationIntegrations_CompleteUseCase(t *testing.T) {
 						HasComment(comment).
 						HasDirection(sdk.NotificationIntegrationDirectionOutbound).
 						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(emailNoDescribe.DatasourceReference(), "notification_integrations.0.describe_output.#", "0")),
+					resourceshowoutputassert.NotificationIntegrationsDatasourceDescribeOutput(t, emailNoDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 			// webhook

@@ -6,7 +6,6 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -103,7 +102,7 @@ func TestAcc_PasswordPolicies_BasicUseCase(t *testing.T) {
 						HasComment(comment).
 						HasOwnerRoleType("ROLE").
 						HasOptions(""),
-					assert.Check(resource.TestCheckResourceAttr(passwordPoliciesModelWithoutDescribe.DatasourceReference(), "password_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.PasswordPoliciesDatasourceDescribeOutput(t, passwordPoliciesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},

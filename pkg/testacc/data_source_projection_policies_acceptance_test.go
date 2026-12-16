@@ -74,7 +74,7 @@ func TestAcc_ProjectionPolicies_BasicUseCase(t *testing.T) {
 					t,
 					resourceshowoutputassert.ProjectionPoliciesDatasourceShowOutputWithCount(t, projectionPoliciesModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(projectionPoliciesModelWithoutDescribe.DatasourceReference(), "projection_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.ProjectionPoliciesDatasourceDescribeOutput(t, projectionPoliciesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},
@@ -177,9 +177,9 @@ func TestAcc_ProjectionPolicies_Filtering(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.ProjectionPoliciesDatasourceShowOutputWithCount(t, likePrefixWithoutDescribe.DatasourceReference(), 3),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "projection_policies.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "projection_policies.1.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "projection_policies.2.describe_output.#", "0")),
+					resourceshowoutputassert.ProjectionPoliciesDatasourceDescribeOutput(t, likePrefixWithoutDescribe.DatasourceReference()).IsAbsent(),
+					resourceshowoutputassert.ProjectionPoliciesDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 1).IsAbsent(),
+					resourceshowoutputassert.ProjectionPoliciesDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 2).IsAbsent(),
 				),
 			},
 			{

@@ -115,7 +115,7 @@ func TestAcc_DbtProjects_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, projectModel, dbtProjectsModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dbtProjectsModelWithoutDescribe.DatasourceReference(), "dbt_projects.0.describe_output.#", "0")),
+					resourceshowoutputassert.DbtProjectsDatasourceDescribeOutput(t, dbtProjectsModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, dbtProjectsModelWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()),
 				),
@@ -238,9 +238,9 @@ func TestAcc_DbtProjects_Filtering(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, likePrefixWithoutDescribe.DatasourceReference(), 3),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dbt_projects.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dbt_projects.1.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dbt_projects.2.describe_output.#", "0")),
+					resourceshowoutputassert.DbtProjectsDatasourceDescribeOutput(t, likePrefixWithoutDescribe.DatasourceReference()).IsAbsent(),
+					resourceshowoutputassert.DbtProjectsDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 1).IsAbsent(),
+					resourceshowoutputassert.DbtProjectsDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 2).IsAbsent(),
 				),
 			},
 			{

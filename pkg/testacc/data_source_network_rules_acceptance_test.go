@@ -5,7 +5,6 @@ package testacc
 import (
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -141,7 +140,7 @@ func TestAcc_NetworkRules_CompleteUseCase(t *testing.T) {
 						HasMode(sdk.NetworkRuleModeIngress).
 						HasEntriesInValueList(2).
 						HasOwnerRoleType("ROLE"),
-					assert.Check(resource.TestCheckResourceAttr(withoutDescribe.DatasourceReference(), "network_rules.0.describe_output.#", "0")),
+					resourceshowoutputassert.NetworkRulesDatasourceDescribeOutput(t, withoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{

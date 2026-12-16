@@ -183,7 +183,7 @@ func TestAcc_Stages_CompleteUseCase(t *testing.T) {
 						HasComment(comment).
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(stagesNoDescribe.DatasourceReference(), "stages.0.describe_output.#", "0")),
+					resourceshowoutputassert.StagesDatasourceDescribeOutput(t, stagesNoDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 			// Internal stage with describe

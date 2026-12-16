@@ -6,9 +6,9 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
@@ -80,7 +80,7 @@ func TestAcc_BackupSets_BasicUseCase(t *testing.T) {
 					resourceshowoutputassert.BackupSetsDatasourceShowOutputWithCount(t, backupSetsModelWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasObjectKind("TABLE"),
-					assert.Check(resource.TestCheckResourceAttr(backupSetsModelWithoutDescribe.DatasourceReference(), "backup_sets.0.describe_output.#", "0")),
+					resourceshowoutputassert.BackupSetsDatasourceDescribeOutput(t, backupSetsModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},

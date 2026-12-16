@@ -73,8 +73,8 @@ func TestAcc_CatalogIntegrations_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutputWithCount(t, catalogIntegrationsModelLikePrefix.DatasourceReference(), 2),
-					assert.Check(resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefix.DatasourceReference(), "catalog_integrations.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefix.DatasourceReference(), "catalog_integrations.1.describe_output.#", "0")),
+					resourceshowoutputassert.CatalogIntegrationsDatasourceDescribeOutput(t, catalogIntegrationsModelLikePrefix.DatasourceReference()).IsAbsent(),
+					resourceshowoutputassert.CatalogIntegrationsDatasourceDescribeOutputOnIdx(t, catalogIntegrationsModelLikePrefix.DatasourceReference(), 1).IsAbsent(),
 				),
 			},
 			{
@@ -196,7 +196,7 @@ func TestAcc_CatalogIntegrations_CompleteUseCase(t *testing.T) {
 						HasCategory("CATALOG").
 						HasEnabled(false).
 						HasComment(""),
-					assert.Check(resource.TestCheckResourceAttr(glueNoDescribe.DatasourceReference(), "catalog_integrations.0.describe_output.#", "0")),
+					resourceshowoutputassert.CatalogIntegrationsDatasourceDescribeOutput(t, glueNoDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 			// AWS Glue with describe

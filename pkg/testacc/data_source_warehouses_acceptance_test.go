@@ -151,9 +151,8 @@ func TestAcc_Warehouses_CompleteUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					commonShowAssert(t, warehousesModelWithoutOptionals.DatasourceReference()),
-
-					assert.Check(resource.TestCheckResourceAttr(warehousesModelWithoutOptionals.DatasourceReference(), "warehouses.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(warehousesModelWithoutOptionals.DatasourceReference(), "warehouses.0.parameters.#", "0")),
+					resourceshowoutputassert.WarehousesDatasourceDescribeOutput(t, warehousesModelWithoutOptionals.DatasourceReference()).IsAbsent(),
+					resourceparametersassert.WarehousesDatasourceParameters(t, warehousesModelWithoutOptionals.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{
@@ -161,7 +160,7 @@ func TestAcc_Warehouses_CompleteUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					commonShowAssert(t, warehousesModelWithoutDescribe.DatasourceReference()),
-					assert.Check(resource.TestCheckResourceAttr(warehousesModelWithoutDescribe.DatasourceReference(), "warehouses.0.describe_output.#", "0")),
+					resourceshowoutputassert.WarehousesDatasourceDescribeOutput(t, warehousesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 					resourceparametersassert.WarehousesDatasourceParameters(t, warehousesModelWithoutDescribe.DatasourceReference()),
 				),
 			},
@@ -171,7 +170,7 @@ func TestAcc_Warehouses_CompleteUseCase(t *testing.T) {
 					t,
 					commonShowAssert(t, warehousesModelWithoutParameters.DatasourceReference()),
 					resourceshowoutputassert.WarehousesDatasourceDescribeOutput(t, warehousesModelWithoutParameters.DatasourceReference()),
-					assert.Check(resource.TestCheckResourceAttr(warehousesModelWithoutParameters.DatasourceReference(), "warehouses.0.parameters.#", "0")),
+					resourceparametersassert.WarehousesDatasourceParameters(t, warehousesModelWithoutParameters.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{
@@ -259,9 +258,8 @@ func TestAcc_Warehouses_CompleteUseCase_AdaptiveWarehouse(t *testing.T) {
 				Check: assertThat(
 					t,
 					commonShowAssert(t, warehousesModelWithoutOptionals.DatasourceReference()),
-
-					assert.Check(resource.TestCheckResourceAttr(warehousesModelWithoutOptionals.DatasourceReference(), "warehouses.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(warehousesModelWithoutOptionals.DatasourceReference(), "warehouses.0.parameters.#", "0")),
+					resourceshowoutputassert.WarehousesDatasourceDescribeOutput(t, warehousesModelWithoutOptionals.DatasourceReference()).IsAbsent(),
+					resourceparametersassert.WarehousesDatasourceParameters(t, warehousesModelWithoutOptionals.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{
@@ -367,9 +365,8 @@ func TestAcc_Warehouses_CompleteUseCase_InteractiveWarehouse(t *testing.T) {
 				Check: assertThat(
 					t,
 					commonShowAssert(t, warehousesModelWithoutOptionals.DatasourceReference()),
-
-					assert.Check(resource.TestCheckResourceAttr(warehousesModelWithoutOptionals.DatasourceReference(), "warehouses.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(warehousesModelWithoutOptionals.DatasourceReference(), "warehouses.0.parameters.#", "0")),
+					resourceshowoutputassert.WarehousesDatasourceDescribeOutput(t, warehousesModelWithoutOptionals.DatasourceReference()).IsAbsent(),
+					resourceparametersassert.WarehousesDatasourceParameters(t, warehousesModelWithoutOptionals.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{

@@ -74,7 +74,7 @@ func TestAcc_JoinPolicies_BasicUseCase(t *testing.T) {
 					t,
 					resourceshowoutputassert.JoinPoliciesDatasourceShowOutputWithCount(t, joinPoliciesModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(joinPoliciesModelWithoutDescribe.DatasourceReference(), "join_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.JoinPoliciesDatasourceDescribeOutput(t, joinPoliciesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},
@@ -183,9 +183,9 @@ func TestAcc_JoinPolicies_Filtering(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.JoinPoliciesDatasourceShowOutputWithCount(t, likePrefixWithoutDescribe.DatasourceReference(), 3),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "join_policies.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "join_policies.1.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "join_policies.2.describe_output.#", "0")),
+					resourceshowoutputassert.JoinPoliciesDatasourceDescribeOutput(t, likePrefixWithoutDescribe.DatasourceReference()).IsAbsent(),
+					resourceshowoutputassert.JoinPoliciesDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 1).IsAbsent(),
+					resourceshowoutputassert.JoinPoliciesDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 2).IsAbsent(),
 				),
 			},
 			{

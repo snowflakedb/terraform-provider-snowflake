@@ -74,7 +74,7 @@ func TestAcc_AggregationPolicies_BasicUseCase(t *testing.T) {
 					t,
 					resourceshowoutputassert.AggregationPoliciesDatasourceShowOutputWithCount(t, aggregationPoliciesModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(aggregationPoliciesModelWithoutDescribe.DatasourceReference(), "aggregation_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.AggregationPoliciesDatasourceDescribeOutput(t, aggregationPoliciesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},
@@ -177,9 +177,9 @@ func TestAcc_AggregationPolicies_Filtering(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.AggregationPoliciesDatasourceShowOutputWithCount(t, likePrefixWithoutDescribe.DatasourceReference(), 3),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "aggregation_policies.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "aggregation_policies.1.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "aggregation_policies.2.describe_output.#", "0")),
+					resourceshowoutputassert.AggregationPoliciesDatasourceDescribeOutput(t, likePrefixWithoutDescribe.DatasourceReference()).IsAbsent(),
+					resourceshowoutputassert.AggregationPoliciesDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 1).IsAbsent(),
+					resourceshowoutputassert.AggregationPoliciesDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 2).IsAbsent(),
 				),
 			},
 			{

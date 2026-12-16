@@ -114,7 +114,7 @@ func TestAcc_NetworkPolicies_CompleteUseCase(t *testing.T) {
 						HasEntriesInAllowedNetworkRules(2).
 						HasEntriesInBlockedNetworkRules(2).
 						HasComment(comment),
-					assert.Check(resource.TestCheckResourceAttr(withoutDescribe.DatasourceReference(), "network_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.NetworkPoliciesDatasourceDescribeOutput(t, withoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{

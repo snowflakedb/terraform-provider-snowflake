@@ -146,7 +146,7 @@ func TestAcc_HybridTables_CompleteUseCase(t *testing.T) {
 					t,
 					resourceshowoutputassert.HybridTablesDatasourceShowOutputWithCount(t, datasourceModelWithoutOptionals.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutOptionals.DatasourceReference(), "hybrid_tables.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutOptionals.DatasourceReference(), "hybrid_tables.0.parameters.#", "0")),
+					resourceparametersassert.HybridTablesDatasourceParameters(t, datasourceModelWithoutOptionals.DatasourceReference()).IsAbsent(),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutOptionals.DatasourceReference(), "hybrid_tables.0.show_keys_output.#", "0")),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutOptionals.DatasourceReference(), "hybrid_tables.0.show_indexes.#", "0")),
 				),

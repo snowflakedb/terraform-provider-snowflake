@@ -69,7 +69,7 @@ func TestAcc_IcebergTables_BasicUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, datasourceModelWithoutDescribe.DatasourceReference(), 1),
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "iceberg_tables.0.describe_output.#", "0")),
+					resourceshowoutputassert.IcebergTablesDatasourceDescribeOutput(t, datasourceModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 			{

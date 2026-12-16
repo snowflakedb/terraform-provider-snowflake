@@ -203,9 +203,8 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 						HasEmail("fake@email.com").
 						HasMustChangePassword(true).
 						HasMinsToBypassMfaNotEmpty(),
-
-					assert.Check(resource.TestCheckResourceAttr(usersModelPersonWithoutOptionals.DatasourceReference(), "users.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPersonWithoutOptionals.DatasourceReference(), "users.0.parameters.#", "0")),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelPersonWithoutOptionals.DatasourceReference()).IsAbsent(),
+					resourceparametersassert.UsersDatasourceParameters(t, usersModelPersonWithoutOptionals.DatasourceReference()).IsAbsent(),
 				),
 			},
 			// Person user WITH additional outputs

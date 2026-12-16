@@ -199,7 +199,7 @@ func TestAcc_Secrets_CompleteUseCase(t *testing.T) {
 						HasSchemaName(genericId.SchemaName()).
 						HasComment(comment).
 						HasSecretType(string(sdk.SecretTypeGenericString)),
-					assert.Check(resource.TestCheckResourceAttr(genericSecretNoDescribe.DatasourceReference(), "secrets.0.describe_output.#", "0")),
+					resourceshowoutputassert.SecretsDatasourceDescribeOutput(t, genericSecretNoDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 			// Generic string with describe
