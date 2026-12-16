@@ -287,6 +287,11 @@ func (a Attribute) ForDescribe() Attribute {
 	return a
 }
 
+// IsStringCollection reports a list or set whose element is a string. The SDK holds it as []string, with no item struct.
+func (a Attribute) IsStringCollection() bool {
+	return (a.Type == AttrList || a.Type == AttrSet) && a.Elem != nil && a.Elem.Type == AttrString
+}
+
 // IsEnumCollection reports a list or set whose element is an enum.
 func (a Attribute) IsEnumCollection() bool {
 	return (a.Type == AttrList || a.Type == AttrSet) && a.Elem != nil && a.Elem.Type == AttrEnum

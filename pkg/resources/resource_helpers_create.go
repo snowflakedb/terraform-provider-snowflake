@@ -281,6 +281,15 @@ func setMappedValueCreateBuilder[T any, RequestBuilder any](d *schema.ResourceDa
 	return nil
 }
 
+// stringSetCreateBuilder passes the strings of a schema.Set attribute to setValue when the attribute is set.
+// An absent or empty set leaves the request unchanged.
+func stringSetCreateBuilder[RequestBuilder any](d *schema.ResourceData, key string, setValue func([]string) RequestBuilder) error {
+	if v, ok := d.GetOk(key); ok {
+		setValue(expandStringList(v.(*schema.Set).List()))
+	}
+	return nil
+}
+
 // listObjects maps a list of nested objects. raw must be a []any whose elements are map[string]any.
 func listObjects[T any](raw any, mapper func(map[string]any) (T, error)) ([]T, error) {
 	list, ok := raw.([]any)

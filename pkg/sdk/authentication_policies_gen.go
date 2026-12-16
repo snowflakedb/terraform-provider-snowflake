@@ -84,9 +84,9 @@ type AuthenticationPolicyPatPolicy struct {
 
 type AuthenticationPolicyWorkloadIdentityPolicy struct {
 	AllowedProviders    []AllowedProviderOptionListItem `ddl:"parameter,parentheses" sql:"ALLOWED_PROVIDERS"`
-	AllowedAwsAccounts  []StringListItemWrapper         `ddl:"parameter,parentheses" sql:"ALLOWED_AWS_ACCOUNTS"`
-	AllowedAzureIssuers []StringListItemWrapper         `ddl:"parameter,parentheses" sql:"ALLOWED_AZURE_ISSUERS"`
-	AllowedOidcIssuers  []StringListItemWrapper         `ddl:"parameter,parentheses" sql:"ALLOWED_OIDC_ISSUERS"`
+	AllowedAwsAccounts  []string                        `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_AWS_ACCOUNTS"`
+	AllowedAzureIssuers []string                        `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_AZURE_ISSUERS"`
+	AllowedOidcIssuers  []string                        `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_OIDC_ISSUERS"`
 }
 
 // AlterAuthenticationPolicyOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-authentication-policy.

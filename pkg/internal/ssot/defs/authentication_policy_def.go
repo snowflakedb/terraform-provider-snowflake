@@ -147,21 +147,18 @@ var authenticationPolicyWorkloadIdentityPolicyChildren = []ssot.Attribute{
 		Type:        ssot.AttrSet,
 		Description: "Specifies the list of AWS account IDs allowed by the authentication policy during workload identity authentication of type `AWS`.",
 		Elem:        &ssot.Attribute{Type: ssot.AttrString},
-		CreateSql:   ssot.ListParameter("StringListItemWrapper"),
 	},
 	{
 		Name:        "allowed_azure_issuers",
 		Type:        ssot.AttrSet,
 		Description: "Specifies the list of Azure Entra ID issuers allowed by the authentication policy during workload identity authentication of type `AZURE`.",
 		Elem:        &ssot.Attribute{Type: ssot.AttrString},
-		CreateSql:   ssot.ListParameter("StringListItemWrapper"),
 	},
 	{
 		Name:        "allowed_oidc_issuers",
 		Type:        ssot.AttrSet,
 		Description: "Specifies the list of OIDC issuers allowed by the authentication policy during workload identity authentication of type `OIDC`.",
 		Elem:        &ssot.Attribute{Type: ssot.AttrString},
-		CreateSql:   ssot.ListParameter("StringListItemWrapper"),
 	},
 }
 

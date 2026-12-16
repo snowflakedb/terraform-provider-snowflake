@@ -71,8 +71,8 @@ func (c *NotificationIntegrationClient) Create(t *testing.T) (*sdk.NotificationI
 
 	id := c.ids.RandomAccountObjectIdentifier()
 	request := sdk.NewCreateEmailNotificationIntegrationRequest(id, true).
-		WithAllowedRecipients([]sdk.StringListItemWrapper{{Value: VerifiedEmail}}).
-		WithDefaultRecipients([]sdk.StringListItemWrapper{{Value: VerifiedEmail}}).
+		WithAllowedRecipients([]string{VerifiedEmail}).
+		WithDefaultRecipients([]string{VerifiedEmail}).
 		WithDefaultSubject("Snowflake Email Notification")
 
 	return c.createAndShow(t, id, c.client().CreateEmail(ctx, request))

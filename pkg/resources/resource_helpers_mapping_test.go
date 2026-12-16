@@ -121,3 +121,61 @@ func Test_setValueUpdate(t *testing.T) {
 		assert.Nil(t, unset)
 	})
 }
+
+func Test_stringSetCreateBuilder(t *testing.T) {
+	d := schema.TestResourceDataRaw(t, stringSetSchema(), map[string]any{
+		"items": []any{"b", "a"},
+	})
+
+	var got []string
+	require.NoError(t, stringSetCreateBuilder(d, "items", func(v []string) any {
+		got = v
+		return nil
+	}))
+	assert.ElementsMatch(t, []string{"a", "b"}, got)
+
+	absent := schema.TestResourceDataRaw(t, stringSetSchema(), map[string]any{})
+	called := false
+	require.NoError(t, stringSetCreateBuilder(absent, "items", func(v []string) any {
+		called = true
+		return nil
+	}))
+	assert.False(t, called)
+}
+
+func Test_stringSetUpdate(t *testing.T) {
+	t.Run("changed set is set", func(t *testing.T) {
+		d := resourceDataWithPlan(t, stringSetSchema(), map[string]string{"items.#": "1", fmt.Sprintf("items.%d", schema.HashString("a")): "a"}, map[string]any{"items": []any{"a", "b"}})
+		var got []string
+		var unset *bool
+		require.NoError(t, stringSetUpdate(d, "items", &got, &unset))
+		assert.ElementsMatch(t, []string{"a", "b"}, got)
+		assert.Nil(t, unset)
+	})
+
+	t.Run("cleared set is unset", func(t *testing.T) {
+		d := resourceDataWithPlan(t, stringSetSchema(), map[string]string{"items.#": "1", fmt.Sprintf("items.%d", schema.HashString("a")): "a"}, map[string]any{"items": []any{}})
+		var got []string
+		var unset *bool
+		require.NoError(t, stringSetUpdate(d, "items", &got, &unset))
+		assert.Empty(t, got)
+		require.NotNil(t, unset)
+		assert.True(t, *unset)
+	})
+
+	t.Run("fallback replaces unset", func(t *testing.T) {
+		d := resourceDataWithPlan(t, stringSetSchema(), map[string]string{"items.#": "1", fmt.Sprintf("items.%d", schema.HashString("a")): "a"}, map[string]any{"items": []any{}})
+		var got []string
+		require.NoError(t, stringSetUpdateFallback(d, "items", &got, []string{"ALL"}))
+		assert.Equal(t, []string{"ALL"}, got)
+	})
+
+	t.Run("unchanged set is left alone", func(t *testing.T) {
+		d := resourceDataWithPlan(t, stringSetSchema(), map[string]string{"items.#": "1", fmt.Sprintf("items.%d", schema.HashString("a")): "a"}, map[string]any{"items": []any{"a"}})
+		var got []string
+		var unset *bool
+		require.NoError(t, stringSetUpdate(d, "items", &got, &unset))
+		assert.Empty(t, got)
+		assert.Nil(t, unset)
+	})
+}

@@ -32,9 +32,9 @@ func init() {
 	}
 	workloadIdentityPolicy := &AuthenticationPolicyWorkloadIdentityPolicy{
 		AllowedProviders:    []AllowedProviderOptionListItem{{Value: AllowedProviderOptionAll}},
-		AllowedAwsAccounts:  []StringListItemWrapper{{Value: "1234567890"}},
-		AllowedAzureIssuers: []StringListItemWrapper{{Value: "https://login.microsoftonline.com/1234567890/v2.0"}},
-		AllowedOidcIssuers:  []StringListItemWrapper{{Value: "https://oidc.example.com"}},
+		AllowedAwsAccounts:  []string{"1234567890"},
+		AllowedAzureIssuers: []string{"https://login.microsoftonline.com/1234567890/v2.0"},
+		AllowedOidcIssuers:  []string{"https://oidc.example.com"},
 	}
 	clientTypes := []ClientTypesOptionListItem{
 		{Value: ClientTypesOptionDrivers},

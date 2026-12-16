@@ -150,14 +150,10 @@ func applyWorkloadIdentityPolicyUpdate(d *schema.ResourceData, prefix string, re
 		setValueUpdateFallback(d, prefix+"allowed_providers", &req.AllowedProviders, toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders, []sdk.AllowedProviderOptionListItem{{
 			Value: sdk.AllowedProviderOptionAll,
 		}}),
-		setValueUpdateFallback(d, prefix+"allowed_aws_accounts", &req.AllowedAwsAccounts, toAuthenticationPolicyWorkloadIdentityPolicyAllowedAwsAccounts, allStringListItems()),
-		setValueUpdateFallback(d, prefix+"allowed_azure_issuers", &req.AllowedAzureIssuers, toAuthenticationPolicyWorkloadIdentityPolicyAllowedAzureIssuers, allStringListItems()),
-		setValueUpdateFallback(d, prefix+"allowed_oidc_issuers", &req.AllowedOidcIssuers, toAuthenticationPolicyWorkloadIdentityPolicyAllowedOidcIssuers, allStringListItems()),
+		stringSetUpdateFallback(d, prefix+"allowed_aws_accounts", &req.AllowedAwsAccounts, []string{"ALL"}),
+		stringSetUpdateFallback(d, prefix+"allowed_azure_issuers", &req.AllowedAzureIssuers, []string{"ALL"}),
+		stringSetUpdateFallback(d, prefix+"allowed_oidc_issuers", &req.AllowedOidcIssuers, []string{"ALL"}),
 	)
-}
-
-func allStringListItems() []sdk.StringListItemWrapper {
-	return []sdk.StringListItemWrapper{{Value: "ALL"}}
 }
 
 func toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders(v any) (sdk.AllowedProviderOptionListItem, error) {
@@ -167,16 +163,6 @@ func toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders(v any) (sdk.Al
 	}
 	return sdk.AllowedProviderOptionListItem{Value: option}, nil
 }
-
-func stringListItem(v any) (sdk.StringListItemWrapper, error) {
-	return sdk.StringListItemWrapper{Value: v.(string)}, nil
-}
-
-var (
-	toAuthenticationPolicyWorkloadIdentityPolicyAllowedAwsAccounts  = stringListItem
-	toAuthenticationPolicyWorkloadIdentityPolicyAllowedAzureIssuers = stringListItem
-	toAuthenticationPolicyWorkloadIdentityPolicyAllowedOidcIssuers  = stringListItem
-)
 
 func toAuthenticationPolicyPatPolicyBlockedRolesList(v any) (sdk.StringListItemWrapper, error) {
 	return sdk.StringListItemWrapper{Value: sdk.NewAccountObjectIdentifier(v.(string)).FullyQualifiedName()}, nil

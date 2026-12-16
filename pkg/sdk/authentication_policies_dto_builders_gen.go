@@ -158,17 +158,17 @@ func (s *AuthenticationPolicyWorkloadIdentityPolicyRequest) WithAllowedProviders
 	return s
 }
 
-func (s *AuthenticationPolicyWorkloadIdentityPolicyRequest) WithAllowedAwsAccounts(allowedAwsAccounts []StringListItemWrapper) *AuthenticationPolicyWorkloadIdentityPolicyRequest {
+func (s *AuthenticationPolicyWorkloadIdentityPolicyRequest) WithAllowedAwsAccounts(allowedAwsAccounts []string) *AuthenticationPolicyWorkloadIdentityPolicyRequest {
 	s.AllowedAwsAccounts = allowedAwsAccounts
 	return s
 }
 
-func (s *AuthenticationPolicyWorkloadIdentityPolicyRequest) WithAllowedAzureIssuers(allowedAzureIssuers []StringListItemWrapper) *AuthenticationPolicyWorkloadIdentityPolicyRequest {
+func (s *AuthenticationPolicyWorkloadIdentityPolicyRequest) WithAllowedAzureIssuers(allowedAzureIssuers []string) *AuthenticationPolicyWorkloadIdentityPolicyRequest {
 	s.AllowedAzureIssuers = allowedAzureIssuers
 	return s
 }
 
-func (s *AuthenticationPolicyWorkloadIdentityPolicyRequest) WithAllowedOidcIssuers(allowedOidcIssuers []StringListItemWrapper) *AuthenticationPolicyWorkloadIdentityPolicyRequest {
+func (s *AuthenticationPolicyWorkloadIdentityPolicyRequest) WithAllowedOidcIssuers(allowedOidcIssuers []string) *AuthenticationPolicyWorkloadIdentityPolicyRequest {
 	s.AllowedOidcIssuers = allowedOidcIssuers
 	return s
 }

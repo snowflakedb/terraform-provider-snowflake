@@ -53,14 +53,14 @@ func TestAcc_AuthenticationPolicies_CompleteUseCase(t *testing.T) {
 				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
 					{Value: sdk.AllowedProviderOptionAll},
 				}).
-				WithAllowedAwsAccounts([]sdk.StringListItemWrapper{
-					{Value: "111122223333"},
+				WithAllowedAwsAccounts([]string{
+					"111122223333",
 				}).
-				WithAllowedAzureIssuers([]sdk.StringListItemWrapper{
-					{Value: "https://login.microsoftonline.com/tenantid/v2.0"},
+				WithAllowedAzureIssuers([]string{
+					"https://login.microsoftonline.com/tenantid/v2.0",
 				}).
-				WithAllowedOidcIssuers([]sdk.StringListItemWrapper{
-					{Value: "https://example.com"},
+				WithAllowedOidcIssuers([]string{
+					"https://example.com",
 				}),
 		).
 		WithComment(comment)

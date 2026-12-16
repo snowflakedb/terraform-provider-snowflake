@@ -138,6 +138,7 @@ equal to `Name`, and so on). `Test_DefinitionsOmitDefaultAttributeValues` fails 
 #### Lists and nested objects
 
 - **List or set of scalars:** `Type: AttrList` or `AttrSet`, with `Elem` set to the element attribute.
+- **Set of strings in a parameter clause** (`NAME = ('a', 'b')`): leave the clause and the mappings unset. The SDK field is a `[]string` with each item in single quotes, the create and update use `stringSetCreateBuilder` and `stringSetUpdate` (an empty set unsets), and no item struct such as `StringListItemWrapper` is needed. A clause with its own quotes or an item struct keeps them.
 - **Single nested block:** `Type: AttrObject` with `Children`. Terraform sees a list of at most one object.
 - **List or set of objects:** `Type: AttrList` or `AttrSet`, with `Elem: ssot.ObjectElem(children)`.
 - **Wrapped string:** A string whose SQL has fixed text around the value uses `ssot.WrapString(ssot.SQLBefore(field, sql), ssot.SQLAfter(field, sql))` (a keyword only in front stays `ssot.PlainParameter`).

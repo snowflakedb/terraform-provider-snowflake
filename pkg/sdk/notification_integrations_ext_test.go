@@ -37,8 +37,8 @@ func init() {
 			case_NotificationIntegrations_sql_CreateEmail_all,
 			func(opts *CreateEmailNotificationIntegrationOptions) {
 				opts.IfNotExists = new(true)
-				opts.AllowedRecipients = []StringListItemWrapper{{Value: email}, {Value: otherEmail}}
-				opts.DefaultRecipients = []StringListItemWrapper{{Value: email}}
+				opts.AllowedRecipients = []string{email, otherEmail}
+				opts.DefaultRecipients = []string{email}
 				opts.DefaultSubject = new("Snowflake Email Notification")
 				opts.Comment = new("some comment")
 			},
@@ -247,8 +247,8 @@ func init() {
 			func(opts *AlterEmailNotificationIntegrationOptions) {
 				opts.Set = &NotificationIntegrationEmailSet{
 					Enabled:           new(true),
-					AllowedRecipients: []StringListItemWrapper{{Value: email}, {Value: otherEmail}},
-					DefaultRecipients: []StringListItemWrapper{{Value: email}},
+					AllowedRecipients: []string{email, otherEmail},
+					DefaultRecipients: []string{email},
 					DefaultSubject:    new("Snowflake Email Notification"),
 					Comment:           new("some comment"),
 				}

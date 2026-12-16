@@ -370,7 +370,7 @@ func Test_CreateOperationFromObject_singleBlockWithEnumSetsAndAtLeastOne(t *test
 		Children: []ssot.Attribute{
 			{Name: "limit", Type: ssot.AttrInt},
 			{Name: "families", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrEnum, Enum: family}},
-			{Name: "names", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}, CreateSql: ssot.ListParameter("StringListItemWrapper")},
+			{Name: "names", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}},
 		},
 	}
 	obj := ssot.Object{
@@ -385,7 +385,7 @@ func Test_CreateOperationFromObject_singleBlockWithEnumSetsAndAtLeastOne(t *test
 	nested := NewQueryStruct("WidgetPolicy").
 		OptionalNumberAssignment("LIMIT", ParameterOptions()).
 		ListAssignment("FAMILIES", "WidgetFamilyListItem", ParameterOptions().Parentheses()).
-		ListAssignment("NAMES", "StringListItemWrapper", ParameterOptions().Parentheses()).
+		ListAssignment("NAMES", "string", ParameterOptions().SingleQuotes().Parentheses()).
 		WithValidation(AtLeastOneValueSet, "Limit", "Families", "Names")
 	item := NewQueryStruct("WidgetFamilyListItem").Enum("Value", family, KeywordOptions().SingleQuotes().Required())
 	got := NewInterface("Widgets", "Widget", "AccountObjectIdentifier").CreateOperationFromObject(obj)

@@ -51,8 +51,8 @@ type CreateEmailNotificationIntegrationOptions struct {
 	name                    AccountObjectIdentifier `ddl:"identifier"`
 	notificationType        bool                    `ddl:"static" sql:"TYPE = EMAIL"`
 	Enabled                 bool                    `ddl:"parameter" sql:"ENABLED"`
-	AllowedRecipients       []StringListItemWrapper `ddl:"parameter,parentheses" sql:"ALLOWED_RECIPIENTS"`
-	DefaultRecipients       []StringListItemWrapper `ddl:"parameter,parentheses" sql:"DEFAULT_RECIPIENTS"`
+	AllowedRecipients       []string                `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_RECIPIENTS"`
+	DefaultRecipients       []string                `ddl:"parameter,single_quotes,parentheses" sql:"DEFAULT_RECIPIENTS"`
 	DefaultSubject          *string                 `ddl:"parameter,single_quotes" sql:"DEFAULT_SUBJECT"`
 	Comment                 *string                 `ddl:"parameter,single_quotes" sql:"COMMENT"`
 }
@@ -212,11 +212,11 @@ type AlterEmailNotificationIntegrationOptions struct {
 }
 
 type NotificationIntegrationEmailSet struct {
-	Enabled           *bool                   `ddl:"parameter" sql:"ENABLED"`
-	AllowedRecipients []StringListItemWrapper `ddl:"parameter,parentheses" sql:"ALLOWED_RECIPIENTS"`
-	DefaultRecipients []StringListItemWrapper `ddl:"parameter,parentheses" sql:"DEFAULT_RECIPIENTS"`
-	DefaultSubject    *string                 `ddl:"parameter,single_quotes" sql:"DEFAULT_SUBJECT"`
-	Comment           *string                 `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	Enabled           *bool    `ddl:"parameter" sql:"ENABLED"`
+	AllowedRecipients []string `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_RECIPIENTS"`
+	DefaultRecipients []string `ddl:"parameter,single_quotes,parentheses" sql:"DEFAULT_RECIPIENTS"`
+	DefaultSubject    *string  `ddl:"parameter,single_quotes" sql:"DEFAULT_SUBJECT"`
+	Comment           *string  `ddl:"parameter,single_quotes" sql:"COMMENT"`
 }
 
 type NotificationIntegrationEmailUnset struct {

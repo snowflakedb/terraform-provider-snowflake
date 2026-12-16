@@ -1190,7 +1190,7 @@ func validateSqlClause(obj Object, attr Attribute, statement string, clause SqlC
 				panic(fmt.Sprintf("object %q: attribute %q %s enum parameter has no Enum", obj.Name, attr.Name, statement))
 			}
 		case AttrList, AttrSet:
-			if !attr.IsObjectList() && clause.ItemStruct == "" && (attr.Elem == nil || attr.Elem.Type != AttrIdentifier || attr.Elem.IdentifierType == "") {
+			if !attr.IsObjectList() && clause.ItemStruct == "" && !attr.IsStringCollection() && (attr.Elem == nil || attr.Elem.Type != AttrIdentifier || attr.Elem.IdentifierType == "") {
 				panic(fmt.Sprintf("object %q: attribute %q %s list parameter has no item struct", obj.Name, attr.Name, statement))
 			}
 		default:

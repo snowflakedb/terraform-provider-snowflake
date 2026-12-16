@@ -22,12 +22,12 @@ func (s *CreateEmailNotificationIntegrationRequest) WithIfNotExists(ifNotExists 
 	return s
 }
 
-func (s *CreateEmailNotificationIntegrationRequest) WithAllowedRecipients(allowedRecipients []StringListItemWrapper) *CreateEmailNotificationIntegrationRequest {
+func (s *CreateEmailNotificationIntegrationRequest) WithAllowedRecipients(allowedRecipients []string) *CreateEmailNotificationIntegrationRequest {
 	s.AllowedRecipients = allowedRecipients
 	return s
 }
 
-func (s *CreateEmailNotificationIntegrationRequest) WithDefaultRecipients(defaultRecipients []StringListItemWrapper) *CreateEmailNotificationIntegrationRequest {
+func (s *CreateEmailNotificationIntegrationRequest) WithDefaultRecipients(defaultRecipients []string) *CreateEmailNotificationIntegrationRequest {
 	s.DefaultRecipients = defaultRecipients
 	return s
 }
@@ -369,12 +369,12 @@ func (s *NotificationIntegrationEmailSetRequest) WithEnabled(enabled bool) *Noti
 	return s
 }
 
-func (s *NotificationIntegrationEmailSetRequest) WithAllowedRecipients(allowedRecipients []StringListItemWrapper) *NotificationIntegrationEmailSetRequest {
+func (s *NotificationIntegrationEmailSetRequest) WithAllowedRecipients(allowedRecipients []string) *NotificationIntegrationEmailSetRequest {
 	s.AllowedRecipients = allowedRecipients
 	return s
 }
 
-func (s *NotificationIntegrationEmailSetRequest) WithDefaultRecipients(defaultRecipients []StringListItemWrapper) *NotificationIntegrationEmailSetRequest {
+func (s *NotificationIntegrationEmailSetRequest) WithDefaultRecipients(defaultRecipients []string) *NotificationIntegrationEmailSetRequest {
 	s.DefaultRecipients = defaultRecipients
 	return s
 }

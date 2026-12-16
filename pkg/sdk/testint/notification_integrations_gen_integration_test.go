@@ -185,8 +185,8 @@ func TestInt_NotificationIntegrations(t *testing.T) {
 		c := defaultCloud(t)
 		id := createEmail(t, c, sdk.NewCreateEmailNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), false).
 			WithIfNotExists(true).
-			WithAllowedRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
-			WithDefaultRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
+			WithAllowedRecipients([]string{helpers.VerifiedEmail}).
+			WithDefaultRecipients([]string{helpers.VerifiedEmail}).
 			WithDefaultSubject("custom subject").
 			WithComment("some comment"))
 
@@ -202,7 +202,7 @@ func TestInt_NotificationIntegrations(t *testing.T) {
 	t.Run("create notification integration: email with empty allowed recipients", func(t *testing.T) {
 		c := defaultCloud(t)
 		id := createEmail(t, c, sdk.NewCreateEmailNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true).
-			WithAllowedRecipients([]sdk.StringListItemWrapper{}))
+			WithAllowedRecipients([]string{}))
 
 		c.assertThat(t, objectassert.NotificationIntegrationEmailDetails(t, id).HasNoAllowedRecipients())
 	})
@@ -225,8 +225,8 @@ func TestInt_NotificationIntegrations(t *testing.T) {
 		require.NoError(t, c.client.NotificationIntegrations.AlterEmail(ctx, sdk.NewAlterEmailNotificationIntegrationRequest(id).
 			WithSet(*sdk.NewNotificationIntegrationEmailSetRequest().
 				WithEnabled(false).
-				WithAllowedRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
-				WithDefaultRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
+				WithAllowedRecipients([]string{helpers.VerifiedEmail}).
+				WithDefaultRecipients([]string{helpers.VerifiedEmail}).
 				WithDefaultSubject("changed subject").
 				WithComment("changed comment"))))
 
@@ -1160,8 +1160,8 @@ func TestInt_NotificationIntegrations(t *testing.T) {
 	t.Run("describe notification integration: union details of an email", func(t *testing.T) {
 		c := defaultCloud(t)
 		id := createEmail(t, c, sdk.NewCreateEmailNotificationIntegrationRequest(c.helper.Ids.RandomAccountObjectIdentifier(), true).
-			WithAllowedRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
-			WithDefaultRecipients([]sdk.StringListItemWrapper{{Value: helpers.VerifiedEmail}}).
+			WithAllowedRecipients([]string{helpers.VerifiedEmail}).
+			WithDefaultRecipients([]string{helpers.VerifiedEmail}).
 			WithDefaultSubject("custom subject"))
 
 		c.assertThat(t, objectassert.NotificationIntegrationDetails(t, id).

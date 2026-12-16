@@ -38,6 +38,8 @@ const (
 	BoolAttributeCreateBuilder                    HelperMapping = "boolAttributeCreateBuilder"
 	BooleanStringAttributeCreateBuilder           HelperMapping = "booleanStringAttributeCreateBuilder"
 	AccountObjectIdentifierAttributeCreateBuilder HelperMapping = "accountObjectIdentifierAttributeCreateBuilder"
+	// StringSetCreateBuilder passes a set of strings as []string.
+	StringSetCreateBuilder HelperMapping = "stringSetCreateBuilder"
 )
 
 // ListValueCreateMapping is listValueCreate with the name of the per-element mapper function.
@@ -208,6 +210,24 @@ func (m SetUnsetFieldsMapping) UpdateCall(_ string, _ Attribute) UpdateCall {
 const (
 	AccountObjectIdentifierAttributeUpdate SetUnsetFieldsMapping = "accountObjectIdentifierAttributeUpdate"
 )
+
+// StringSetUpdateMapping is stringSetUpdate. A set of strings is held as []string, and an empty set unsets the attribute.
+// It updates a nested attribute as one value, so the generator does not skip it.
+type StringSetUpdateMapping struct{}
+
+func (StringSetUpdateMapping) UpdateCall(_ string, _ Attribute) UpdateCall {
+	return UpdateCall{
+		Helper: "stringSetUpdate",
+		Set:    true,
+		Unset:  true,
+		Fields: true,
+	}
+}
+
+func (StringSetUpdateMapping) updatesWholeValue() {}
+
+// StringSetUpdate is the mapping of a set of strings.
+var StringSetUpdate = StringSetUpdateMapping{}
 
 // SetOnlyFieldsMapping is an update helper called with the field of the SET request, &set.<Field>. It never unsets the
 // attribute. The value is the helper function name.
@@ -476,6 +496,8 @@ func (a Attribute) DeducedCreateCall(stem string) (CreateCall, bool) {
 		return AccountObjectIdentifierAttributeCreateBuilder.CreateCall(stem, a), true
 	case classified.Storage == AttrList && classified.Elem != "":
 		return ListValueCreate(CollectionMapperName(stem, a)).CreateCall(stem, a), true
+	case classified.Storage == AttrSet && a.IsStringCollection():
+		return StringSetCreateBuilder.CreateCall(stem, a), true
 	case classified.Storage == AttrSet:
 		return fieldMapperCall("setMappedValueCreateBuilder", a, CollectionMapperName(stem, a)), true
 	default:
@@ -511,6 +533,8 @@ func (a Attribute) DeducedUpdateCall(stem string, setOnly bool) (UpdateCall, boo
 		return AttributeMappedValueUpdate("sdk.To"+a.Enum.Name).UpdateCall(stem, a), true
 	case classified.SdkKind == "identifier" && a.IdentifierType == "AccountObjectIdentifier" && !setOnly:
 		return AccountObjectIdentifierAttributeUpdate.UpdateCall(stem, a), true
+	case classified.Storage == AttrSet && a.IsStringCollection() && !setOnly:
+		return StringSetUpdate.UpdateCall(stem, a), true
 	case classified.Storage == AttrList && setOnly && a.isMappedCollection():
 		return ListValueUpdateSetOnly(CollectionMapperName(stem, a)).UpdateCall(stem, a), true
 	case classified.Storage == AttrList && a.isMappedCollection():

@@ -347,6 +347,31 @@ func setValueUpdate[T any](d *schema.ResourceData, key string, setField *[]T, un
 	return nil
 }
 
+// stringSetUpdate sets the strings of a schema.Set attribute when it changes. An empty set unsets the attribute.
+func stringSetUpdate(d *schema.ResourceData, key string, setField *[]string, unsetField **bool) error {
+	if d.HasChange(key) {
+		if values := expandStringList(d.Get(key).(*schema.Set).List()); len(values) > 0 {
+			*setField = values
+		} else {
+			*unsetField = sdk.Bool(true)
+		}
+	}
+	return nil
+}
+
+// stringSetUpdateFallback reuses stringSetUpdate. Clearing a set assigns fallback
+// (for example ALL) instead of unsetting the attribute.
+func stringSetUpdateFallback(d *schema.ResourceData, key string, setField *[]string, fallback []string) error {
+	var unset *bool
+	if err := stringSetUpdate(d, key, setField, &unset); err != nil {
+		return err
+	}
+	if unset != nil {
+		*setField = fallback
+	}
+	return nil
+}
+
 // setValueUpdateFallback reuses setValueUpdate. Clearing a set assigns fallback
 // (for example ALL) instead of unsetting the attribute.
 func setValueUpdateFallback[T any](d *schema.ResourceData, key string, setField *[]T, mapper func(any) (T, error), fallback []T) error {

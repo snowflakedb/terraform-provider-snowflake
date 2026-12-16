@@ -249,6 +249,13 @@ func (v *QueryStruct) appendParameterClause(attr ssot.Attribute, clause ssot.Sql
 		if item == "" && attr.Elem != nil && attr.Elem.Type == ssot.AttrIdentifier {
 			item = attr.Elem.IdentifierType
 		}
+		if item == "" && attr.IsStringCollection() {
+			// A list of strings is a []string, with each item in single quotes unless the clause says otherwise.
+			item = "string"
+			if clause.Quotes == "" {
+				opts = opts.SingleQuotes()
+			}
+		}
 		if item == "" {
 			panic(fmt.Sprintf("attribute %q: list parameter has no item struct", attr.Name))
 		}

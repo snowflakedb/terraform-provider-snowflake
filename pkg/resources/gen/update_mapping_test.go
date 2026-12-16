@@ -53,6 +53,15 @@ func Test_attachUpdateMappings_nativeBoolIsSetOnly(t *testing.T) {
 	require.Equal(t, "set.WithChangeTracking", dst[0].UpdateCall.Target)
 }
 
+func Test_attachUpdateMappings_stringSetUsesStringSetUpdate(t *testing.T) {
+	src := []ssot.Attribute{{Name: "recipients", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}}}
+	dst := applyResourceAttributeRules("", src)
+	attachUpdateMappings(ssot.Object{Name: "Widget"}, pairAttributes(src, dst))
+	require.NotNil(t, dst[0].UpdateCall)
+	require.Equal(t, "stringSetUpdate", dst[0].UpdateCall.Helper)
+	require.Equal(t, "&set.Recipients, &unset.Recipients", dst[0].UpdateCall.Target)
+}
+
 func Test_attachUpdateMappings_skipsNested(t *testing.T) {
 	src := []ssot.Attribute{{
 		Name:          "client_policy",

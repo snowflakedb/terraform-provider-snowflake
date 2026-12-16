@@ -8,22 +8,16 @@ var NotificationIntegrationEmailAttrs = struct {
 	DefaultSubject    ssot.Attribute
 }{
 	AllowedRecipients: ssot.Attribute{
-		Name:          "allowed_recipients",
-		Type:          ssot.AttrSet,
-		Description:   "Specifies the email addresses that can receive emails from this integration. The addresses have to belong to verified users of the current account. At most 50 addresses. When it is not set, any verified email address in the account can receive notifications.",
-		Elem:          &ssot.Attribute{Type: ssot.AttrString},
-		CreateSql:     ssot.ListParameter("StringListItemWrapper"),
-		SetSql:        ssot.ListParameter("StringListItemWrapper"),
-		UpdateMapping: ssot.SetValueUpdate("toNotificationIntegrationEmailAllowedRecipients"),
+		Name:        "allowed_recipients",
+		Type:        ssot.AttrSet,
+		Description: "Specifies the email addresses that can receive emails from this integration. The addresses have to belong to verified users of the current account. At most 50 addresses. When it is not set, any verified email address in the account can receive notifications.",
+		Elem:        &ssot.Attribute{Type: ssot.AttrString},
 	},
 	DefaultRecipients: ssot.Attribute{
-		Name:          "default_recipients",
-		Type:          ssot.AttrSet,
-		Description:   "Specifies the default recipients of the messages sent through this integration. The addresses have to belong to verified users of the current account.",
-		Elem:          &ssot.Attribute{Type: ssot.AttrString},
-		CreateSql:     ssot.ListParameter("StringListItemWrapper"),
-		SetSql:        ssot.ListParameter("StringListItemWrapper"),
-		UpdateMapping: ssot.SetValueUpdate("toNotificationIntegrationEmailDefaultRecipients"),
+		Name:        "default_recipients",
+		Type:        ssot.AttrSet,
+		Description: "Specifies the default recipients of the messages sent through this integration. The addresses have to belong to verified users of the current account.",
+		Elem:        &ssot.Attribute{Type: ssot.AttrString},
 	},
 	DefaultSubject: ssot.Attribute{
 		Name:          "default_subject",

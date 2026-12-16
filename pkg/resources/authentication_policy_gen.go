@@ -228,9 +228,9 @@ func parseAuthenticationPolicyWorkloadIdentityPolicy(d *tfschema.ResourceData, p
 	request := sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest()
 	errs := errors.Join(
 		setMappedValueCreateBuilder(d, prefix+"allowed_providers", request.WithAllowedProviders, toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders),
-		setMappedValueCreateBuilder(d, prefix+"allowed_aws_accounts", request.WithAllowedAwsAccounts, toAuthenticationPolicyWorkloadIdentityPolicyAllowedAwsAccounts),
-		setMappedValueCreateBuilder(d, prefix+"allowed_azure_issuers", request.WithAllowedAzureIssuers, toAuthenticationPolicyWorkloadIdentityPolicyAllowedAzureIssuers),
-		setMappedValueCreateBuilder(d, prefix+"allowed_oidc_issuers", request.WithAllowedOidcIssuers, toAuthenticationPolicyWorkloadIdentityPolicyAllowedOidcIssuers),
+		stringSetCreateBuilder(d, prefix+"allowed_aws_accounts", request.WithAllowedAwsAccounts),
+		stringSetCreateBuilder(d, prefix+"allowed_azure_issuers", request.WithAllowedAzureIssuers),
+		stringSetCreateBuilder(d, prefix+"allowed_oidc_issuers", request.WithAllowedOidcIssuers),
 	)
 	return *request, errs
 }

@@ -11,11 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-var (
-	toNotificationIntegrationEmailAllowedRecipients = stringListItem
-	toNotificationIntegrationEmailDefaultRecipients = stringListItem
-)
-
 // Snowflake returns an empty list for a recipient property that is not set, so both sets are always written from DESCRIBE.
 // The type is fixed at creation, so it is only read, to detect a replacement made outside of Terraform. SHOW has it in the type column.
 var notificationIntegrationEmailRecreateWhenTypeChanged = RecreateWhenResourceStringFieldChangedExternally("type", "EMAIL")

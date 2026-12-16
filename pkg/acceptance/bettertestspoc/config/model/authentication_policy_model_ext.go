@@ -114,22 +114,22 @@ func (a *AuthenticationPolicyModel) WithWorkloadIdentityPolicy(workloadIdentityP
 	}
 	if workloadIdentityPolicy.AllowedAwsAccounts != nil {
 		m["allowed_aws_accounts"] = tfconfig.SetVariable(
-			collections.Map(workloadIdentityPolicy.AllowedAwsAccounts, func(allowedAwsAccount sdk.StringListItemWrapper) tfconfig.Variable {
-				return tfconfig.StringVariable(allowedAwsAccount.Value)
+			collections.Map(workloadIdentityPolicy.AllowedAwsAccounts, func(allowedAwsAccount string) tfconfig.Variable {
+				return tfconfig.StringVariable(allowedAwsAccount)
 			})...,
 		)
 	}
 	if workloadIdentityPolicy.AllowedAzureIssuers != nil {
 		m["allowed_azure_issuers"] = tfconfig.SetVariable(
-			collections.Map(workloadIdentityPolicy.AllowedAzureIssuers, func(allowedAzureIssuer sdk.StringListItemWrapper) tfconfig.Variable {
-				return tfconfig.StringVariable(allowedAzureIssuer.Value)
+			collections.Map(workloadIdentityPolicy.AllowedAzureIssuers, func(allowedAzureIssuer string) tfconfig.Variable {
+				return tfconfig.StringVariable(allowedAzureIssuer)
 			})...,
 		)
 	}
 	if workloadIdentityPolicy.AllowedOidcIssuers != nil {
 		m["allowed_oidc_issuers"] = tfconfig.SetVariable(
-			collections.Map(workloadIdentityPolicy.AllowedOidcIssuers, func(allowedOidcIssuer sdk.StringListItemWrapper) tfconfig.Variable {
-				return tfconfig.StringVariable(allowedOidcIssuer.Value)
+			collections.Map(workloadIdentityPolicy.AllowedOidcIssuers, func(allowedOidcIssuer string) tfconfig.Variable {
+				return tfconfig.StringVariable(allowedOidcIssuer)
 			})...,
 		)
 	}

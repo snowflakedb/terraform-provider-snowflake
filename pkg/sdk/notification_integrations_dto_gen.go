@@ -29,8 +29,8 @@ type CreateEmailNotificationIntegrationRequest struct {
 	IfNotExists       *bool
 	name              AccountObjectIdentifier // required
 	Enabled           bool                    // required
-	AllowedRecipients []StringListItemWrapper
-	DefaultRecipients []StringListItemWrapper
+	AllowedRecipients []string
+	DefaultRecipients []string
 	DefaultSubject    *string
 	Comment           *string
 }
@@ -146,8 +146,8 @@ type AlterEmailNotificationIntegrationRequest struct {
 
 type NotificationIntegrationEmailSetRequest struct {
 	Enabled           *bool
-	AllowedRecipients []StringListItemWrapper
-	DefaultRecipients []StringListItemWrapper
+	AllowedRecipients []string
+	DefaultRecipients []string
 	DefaultSubject    *string
 	Comment           *string
 }

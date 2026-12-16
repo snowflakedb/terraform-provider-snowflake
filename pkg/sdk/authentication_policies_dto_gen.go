@@ -55,9 +55,9 @@ type AuthenticationPolicyPatPolicyRequest struct {
 
 type AuthenticationPolicyWorkloadIdentityPolicyRequest struct {
 	AllowedProviders    []AllowedProviderOptionListItem
-	AllowedAwsAccounts  []StringListItemWrapper
-	AllowedAzureIssuers []StringListItemWrapper
-	AllowedOidcIssuers  []StringListItemWrapper
+	AllowedAwsAccounts  []string
+	AllowedAzureIssuers []string
+	AllowedOidcIssuers  []string
 }
 
 type AlterAuthenticationPolicyRequest struct {

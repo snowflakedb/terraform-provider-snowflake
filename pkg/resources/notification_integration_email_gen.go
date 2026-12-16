@@ -167,8 +167,8 @@ func notificationIntegrationEmailNewCreateRequest(d *tfschema.ResourceData, id s
 
 func notificationIntegrationEmailApplyCreateOptionals(d *tfschema.ResourceData, request *sdk.CreateEmailNotificationIntegrationRequest) error {
 	return errors.Join(
-		setMappedValueCreateBuilder(d, "allowed_recipients", request.WithAllowedRecipients, toNotificationIntegrationEmailAllowedRecipients),
-		setMappedValueCreateBuilder(d, "default_recipients", request.WithDefaultRecipients, toNotificationIntegrationEmailDefaultRecipients),
+		stringSetCreateBuilder(d, "allowed_recipients", request.WithAllowedRecipients),
+		stringSetCreateBuilder(d, "default_recipients", request.WithDefaultRecipients),
 		stringAttributeCreateBuilder(d, "default_subject", request.WithDefaultSubject),
 		stringAttributeCreateBuilder(d, "comment", request.WithComment),
 	)
@@ -184,8 +184,8 @@ func notificationIntegrationEmailApplySetUnset(d *tfschema.ResourceData) (*notif
 	set, unset := sdk.NewNotificationIntegrationEmailSetRequest(), sdk.NewNotificationIntegrationEmailUnsetRequest()
 	errs := errors.Join(
 		booleanAttributeUpdateSetOnlyBuilder(d, "enabled", set.WithEnabled),
-		setValueUpdate(d, "allowed_recipients", &set.AllowedRecipients, &unset.AllowedRecipients, toNotificationIntegrationEmailAllowedRecipients),
-		setValueUpdate(d, "default_recipients", &set.DefaultRecipients, &unset.DefaultRecipients, toNotificationIntegrationEmailDefaultRecipients),
+		stringSetUpdate(d, "allowed_recipients", &set.AllowedRecipients, &unset.AllowedRecipients),
+		stringSetUpdate(d, "default_recipients", &set.DefaultRecipients, &unset.DefaultRecipients),
 		stringAttributeUpdateBuilder(d, "default_subject", set.WithDefaultSubject, unset.WithDefaultSubject),
 		stringAttributeUpdateBuilder(d, "comment", set.WithComment, unset.WithComment),
 	)

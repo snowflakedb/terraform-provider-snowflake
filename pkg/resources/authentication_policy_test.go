@@ -62,7 +62,7 @@ func Test_parseAuthenticationPolicyNestedBlocks(t *testing.T) {
 		{Value: sdk.AllowedProviderOptionAws},
 		{Value: sdk.AllowedProviderOptionOidc},
 	}, workload.AllowedProviders)
-	assert.Equal(t, []sdk.StringListItemWrapper{{Value: "123"}}, workload.AllowedAwsAccounts)
+	assert.Equal(t, []string{"123"}, workload.AllowedAwsAccounts)
 	assert.Nil(t, workload.AllowedAzureIssuers)
 	assert.Nil(t, workload.AllowedOidcIssuers)
 }

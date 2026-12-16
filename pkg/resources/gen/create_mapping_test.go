@@ -240,6 +240,10 @@ func Test_attachCreateMappings_collectionsUseElementMappers(t *testing.T) {
 		Type: ssot.AttrList,
 		Elem: &ssot.Attribute{Type: ssot.AttrString},
 	}, {
+		Name: "emails",
+		Type: ssot.AttrSet,
+		Elem: &ssot.Attribute{Type: ssot.AttrString},
+	}, {
 		Name: "client_policy",
 		Type: ssot.AttrSet,
 		Elem: ssot.ObjectElem([]ssot.Attribute{{
@@ -261,6 +265,7 @@ func Test_attachCreateMappings_collectionsUseElementMappers(t *testing.T) {
 	return errors.Join(
 		setMappedValueCreateBuilder(d, "modes", request.WithModes, toWidgetModes),
 		listValueCreate(d, "labels", &request.Labels, toWidgetLabels),
+		stringSetCreateBuilder(d, "emails", request.WithEmails),
 		setMappedValueCreateBuilder(d, "client_policy", request.WithClientPolicy, toWidgetClientPolicy),
 		singleBlockAttributeCreate(d, "policy", request.WithPolicy, parseWidgetPolicy),
 	)
@@ -269,9 +274,9 @@ func Test_attachCreateMappings_collectionsUseElementMappers(t *testing.T) {
 	blocks := model.CreateBlockFuncs()
 	require.Len(t, blocks, 1)
 	require.Equal(t, []CreateOptionalCall{{
-		Helper: "setMappedValueCreateBuilder",
+		Helper: "stringSetCreateBuilder",
 		Key:    `prefix+"issuers"`,
-		Target: "request.WithIssuers, toWidgetPolicyIssuers",
+		Target: "request.WithIssuers",
 	}}, blocks[0].Calls)
 }
 

@@ -70,14 +70,6 @@ func EmailNotificationIntegration() *schema.Resource {
 	}
 }
 
-func toAllowedRecipients(emails []string) []sdk.StringListItemWrapper {
-	allowedRecipients := make([]sdk.StringListItemWrapper, len(emails))
-	for i, email := range emails {
-		allowedRecipients[i] = sdk.StringListItemWrapper{Value: email}
-	}
-	return allowedRecipients
-}
-
 // CreateEmailNotificationIntegration implements schema.CreateFunc.
 func CreateEmailNotificationIntegration(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*provider.Context).Client
@@ -93,7 +85,7 @@ func CreateEmailNotificationIntegration(ctx context.Context, d *schema.ResourceD
 	}
 
 	if v, ok := d.GetOk("allowed_recipients"); ok {
-		createRequest.WithAllowedRecipients(toAllowedRecipients(expandStringList(v.(*schema.Set).List())))
+		createRequest.WithAllowedRecipients(expandStringList(v.(*schema.Set).List()))
 	}
 
 	err := client.NotificationIntegrations.CreateEmail(ctx, createRequest)
@@ -202,7 +194,7 @@ func UpdateEmailNotificationIntegration(ctx context.Context, d *schema.ResourceD
 			unsetRequest.WithAllowedRecipients(true)
 		} else {
 			runSetStatement = true
-			setRequest.WithAllowedRecipients(toAllowedRecipients(expandStringList(v)))
+			setRequest.WithAllowedRecipients(expandStringList(v))
 		}
 	}
 

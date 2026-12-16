@@ -108,14 +108,14 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
 					{Value: sdk.AllowedProviderOptionAll},
 				}).
-				WithAllowedAwsAccounts([]sdk.StringListItemWrapper{
-					{Value: "111122223333"},
+				WithAllowedAwsAccounts([]string{
+					"111122223333",
 				}).
-				WithAllowedAzureIssuers([]sdk.StringListItemWrapper{
-					{Value: "https://login.microsoftonline.com/tenantid/v2.0"},
+				WithAllowedAzureIssuers([]string{
+					"https://login.microsoftonline.com/tenantid/v2.0",
 				}).
-				WithAllowedOidcIssuers([]sdk.StringListItemWrapper{
-					{Value: "https://example.com"},
+				WithAllowedOidcIssuers([]string{
+					"https://example.com",
 				}),
 		).
 		WithSecurityIntegrations("ALL").
@@ -139,14 +139,14 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
 					{Value: sdk.AllowedProviderOptionAzure},
 				}).
-				WithAllowedAwsAccounts([]sdk.StringListItemWrapper{
-					{Value: "444455556666"},
+				WithAllowedAwsAccounts([]string{
+					"444455556666",
 				}).
-				WithAllowedAzureIssuers([]sdk.StringListItemWrapper{
-					{Value: "https://login.microsoftonline.com/tenantid/v3.0"},
+				WithAllowedAzureIssuers([]string{
+					"https://login.microsoftonline.com/tenantid/v3.0",
 				}).
-				WithAllowedOidcIssuers([]sdk.StringListItemWrapper{
-					{Value: "https://example2.com"},
+				WithAllowedOidcIssuers([]string{
+					"https://example2.com",
 				}),
 		).
 		WithSecurityIntegrations(samlIntegration.ID().Name()).
@@ -319,9 +319,9 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 							).
 							WithWorkloadIdentityPolicy(*sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest().
 								WithAllowedProviders([]sdk.AllowedProviderOptionListItem{{Value: sdk.AllowedProviderOptionAws}}).
-								WithAllowedAwsAccounts([]sdk.StringListItemWrapper{{Value: "111122223333"}}).
-								WithAllowedAzureIssuers([]sdk.StringListItemWrapper{{Value: "https://login.microsoftonline.com/tenantid/v2.0"}}).
-								WithAllowedOidcIssuers([]sdk.StringListItemWrapper{{Value: "https://example.com"}}),
+								WithAllowedAwsAccounts([]string{"111122223333"}).
+								WithAllowedAzureIssuers([]string{"https://login.microsoftonline.com/tenantid/v2.0"}).
+								WithAllowedOidcIssuers([]string{"https://example.com"}),
 							).
 							WithClientPolicy([]sdk.AuthenticationPolicyClientPolicyRequest{{
 								ClientType: sdk.ClientPolicyDriverTypeGoDriver,
@@ -468,14 +468,14 @@ func TestAcc_AuthenticationPolicy_CompleteUseCase(t *testing.T) {
 				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
 					{Value: sdk.AllowedProviderOptionAll},
 				}).
-				WithAllowedAwsAccounts([]sdk.StringListItemWrapper{
-					{Value: "111122223333"},
+				WithAllowedAwsAccounts([]string{
+					"111122223333",
 				}).
-				WithAllowedAzureIssuers([]sdk.StringListItemWrapper{
-					{Value: "https://login.microsoftonline.com/tenantid/v2.0"},
+				WithAllowedAzureIssuers([]string{
+					"https://login.microsoftonline.com/tenantid/v2.0",
 				}).
-				WithAllowedOidcIssuers([]sdk.StringListItemWrapper{
-					{Value: "https://example.com"},
+				WithAllowedOidcIssuers([]string{
+					"https://example.com",
 				}),
 		).
 		WithComment(comment).
@@ -708,14 +708,14 @@ func TestAcc_AuthenticationPolicy_handlingLists(t *testing.T) {
 				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
 					{Value: sdk.AllowedProviderOptionAzure},
 				}).
-				WithAllowedAwsAccounts([]sdk.StringListItemWrapper{
-					{Value: "111111111111"}, {Value: "222222222222"},
+				WithAllowedAwsAccounts([]string{
+					"111111111111", "222222222222",
 				}).
-				WithAllowedAzureIssuers([]sdk.StringListItemWrapper{
-					{Value: "https://login.microsoftonline.com/one/v2.0"}, {Value: "https://login.microsoftonline.com/two/v2.0"},
+				WithAllowedAzureIssuers([]string{
+					"https://login.microsoftonline.com/one/v2.0", "https://login.microsoftonline.com/two/v2.0",
 				}).
-				WithAllowedOidcIssuers([]sdk.StringListItemWrapper{
-					{Value: "https://one.com"}, {Value: "https://two.com"},
+				WithAllowedOidcIssuers([]string{
+					"https://one.com", "https://two.com",
 				}),
 		)
 
@@ -742,14 +742,14 @@ func TestAcc_AuthenticationPolicy_handlingLists(t *testing.T) {
 				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
 					{Value: sdk.AllowedProviderOptionAzure},
 				}).
-				WithAllowedAwsAccounts([]sdk.StringListItemWrapper{
-					{Value: "222222222222"}, {Value: "111111111111"},
+				WithAllowedAwsAccounts([]string{
+					"222222222222", "111111111111",
 				}).
-				WithAllowedAzureIssuers([]sdk.StringListItemWrapper{
-					{Value: "https://login.microsoftonline.com/two/v2.0"}, {Value: "https://login.microsoftonline.com/one/v2.0"},
+				WithAllowedAzureIssuers([]string{
+					"https://login.microsoftonline.com/two/v2.0", "https://login.microsoftonline.com/one/v2.0",
 				}).
-				WithAllowedOidcIssuers([]sdk.StringListItemWrapper{
-					{Value: "https://two.com"}, {Value: "https://one.com"},
+				WithAllowedOidcIssuers([]string{
+					"https://two.com", "https://one.com",
 				}),
 		)
 
