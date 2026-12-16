@@ -323,3 +323,64 @@ func TestParameters_SetObjectParameterOnObjectWithGenericFallback(t *testing.T) 
 		require.ErrorContains(t, err, "integer value expected for SOME_FUTURE_PARAMETER parameter")
 	})
 }
+
+func TestToParameterName(t *testing.T) {
+	valid := map[string]string{
+		"data_retention_time_in_days": "DATA_RETENTION_TIME_IN_DAYS",
+		"S3_STAGE_VPCE_DNS_NAME":      "S3_STAGE_VPCE_DNS_NAME",
+		"TIMESTAMP_DAY_IS_ALWAYS_24H": "TIMESTAMP_DAY_IS_ALWAYS_24H",
+		"SOME_FUTURE_PARAMETER":       "SOME_FUTURE_PARAMETER",
+		"_UNDERSCORE":                 "_UNDERSCORE",
+	}
+	for input, want := range valid {
+		t.Run("valid "+input, func(t *testing.T) {
+			got, err := ToParameterName(input)
+			require.NoError(t, err)
+			require.Equal(t, want, got)
+		})
+	}
+
+	invalid := []string{"", " ", "A B", "1_STARTS_WITH_DIGIT", "A;B", "A--", "A/*", "A'B", `A"B`, "A=1", "A.B", "A\nB", "A, B = 1; DROP TABLE x"}
+	for _, input := range invalid {
+		t.Run("invalid "+input, func(t *testing.T) {
+			_, err := ToParameterName(input)
+			require.ErrorContains(t, err, "invalid parameter name")
+		})
+	}
+}
+
+func TestParameters_RawOptionsAllowlistValidation(t *testing.T) {
+	id := randomAccountObjectIdentifier()
+	injectedName := "A = 1; DROP DATABASE x; --"
+	injectedType := ObjectType("TABLE; DROP DATABASE x; --")
+
+	t.Run("account: unknown parameter is accepted", func(t *testing.T) {
+		require.NoError(t, (&SetAccountParameterRawParameterOptions{Parameter: "S3_STAGE_VPCE_DNS_NAME", Value: "'a'"}).validate())
+		require.NoError(t, (&UnsetAccountParameterRawParameterOptions{Parameter: "S3_STAGE_VPCE_DNS_NAME"}).validate())
+	})
+
+	t.Run("account: disallowed characters in the parameter", func(t *testing.T) {
+		require.ErrorContains(t, (&SetAccountParameterRawParameterOptions{Parameter: injectedName, Value: "1"}).validate(), "invalid parameter name")
+		require.ErrorContains(t, (&UnsetAccountParameterRawParameterOptions{Parameter: injectedName}).validate(), "invalid parameter name")
+	})
+
+	t.Run("object: unknown object type is accepted", func(t *testing.T) {
+		require.NoError(t, (&SetObjectParameterOnObjectRawParameterOptions{ObjectType: "NEW OBJECT TYPE", ObjectName: id, Parameter: "SOME_PARAMETER", Value: "1"}).validate())
+		require.NoError(t, (&UnsetObjectParameterOnObjectRawParameterOptions{ObjectType: "NEW OBJECT TYPE", ObjectName: id, Parameter: "SOME_PARAMETER"}).validate())
+	})
+
+	t.Run("object: disallowed characters in the object type", func(t *testing.T) {
+		require.ErrorContains(t, (&SetObjectParameterOnObjectRawParameterOptions{ObjectType: injectedType, ObjectName: id, Parameter: "SOME_PARAMETER", Value: "1"}).validate(), "invalid object type")
+		require.ErrorContains(t, (&UnsetObjectParameterOnObjectRawParameterOptions{ObjectType: injectedType, ObjectName: id, Parameter: "SOME_PARAMETER"}).validate(), "invalid object type")
+	})
+
+	t.Run("object: disallowed characters in the parameter", func(t *testing.T) {
+		require.ErrorContains(t, (&SetObjectParameterOnObjectRawParameterOptions{ObjectType: ObjectTypeTable, ObjectName: id, Parameter: injectedName, Value: "1"}).validate(), "invalid parameter name")
+		require.ErrorContains(t, (&UnsetObjectParameterOnObjectRawParameterOptions{ObjectType: ObjectTypeTable, ObjectName: id, Parameter: injectedName}).validate(), "invalid parameter name")
+	})
+
+	t.Run("show in generic object: unknown object type is accepted, disallowed characters are not", func(t *testing.T) {
+		require.NoError(t, (&ShowParametersOptions{In: &ParametersIn{Object: &ParametersInObject{ObjectType: "NEW OBJECT TYPE", Name: id}}}).validate())
+		require.ErrorContains(t, (&ShowParametersOptions{In: &ParametersIn{Object: &ParametersInObject{ObjectType: injectedType, Name: id}}}).validate(), "invalid object type")
+	})
+}

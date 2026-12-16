@@ -5,8 +5,52 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"regexp"
 	"strings"
 )
+
+// allowedParameterNameRegex matches the names of the parameters: letters, digits and underscores, not starting with a digit.
+// Parameter names are sent to Snowflake as unquoted keywords, so nothing else is allowed.
+var allowedParameterNameRegex = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
+
+// ToParameterName uppercases the name of a parameter and checks that it contains only allowed characters.
+// It should be used instead of the raw conversion whenever the input is not trusted, because the name is sent as an unquoted keyword.
+// It does not check whether Snowflake supports the parameter, so parameters that are unknown to the provider are accepted.
+func ToParameterName(s string) (string, error) {
+	s = strings.ToUpper(s)
+	if !allowedParameterNameRegex.MatchString(s) {
+		return "", fmt.Errorf("invalid parameter name: %s contains disallowed characters; it must follow this regex: %s", s, allowedParameterNameRegex.String())
+	}
+	return s, nil
+}
+
+func validateParameterName(s string) error {
+	_, err := ToParameterName(s)
+	return err
+}
+
+func validateParameterObjectType(objectType ObjectType) error {
+	if err := validateUserInput(string(objectType)); err != nil {
+		return fmt.Errorf("invalid object type: %w", err)
+	}
+	return nil
+}
+
+func (opts *SetAccountParameterRawParameterOptions) additionalValidations() error {
+	return validateParameterName(opts.Parameter)
+}
+
+func (opts *UnsetAccountParameterRawParameterOptions) additionalValidations() error {
+	return validateParameterName(opts.Parameter)
+}
+
+func (opts *SetObjectParameterOnObjectRawParameterOptions) additionalValidations() error {
+	return errors.Join(validateParameterObjectType(opts.ObjectType), validateParameterName(opts.Parameter))
+}
+
+func (opts *UnsetObjectParameterOnObjectRawParameterOptions) additionalValidations() error {
+	return errors.Join(validateParameterObjectType(opts.ObjectType), validateParameterName(opts.Parameter))
+}
 
 func catalogParameterResult(err error) (handled bool, alter bool, ret error) {
 	if err == nil {
@@ -361,6 +405,9 @@ type ParametersInObject struct {
 func (v *ParametersIn) validate() error {
 	if !anyValueSet(v.Session, v.Account, v.User, v.Warehouse, v.Database, v.Schema, v.Task, v.Table, v.Function, v.Procedure, v.OpenflowDeployment, v.Service, v.Pipe, v.Object) {
 		return errors.Join(errAtLeastOneOf("Session", "Account", "User", "Warehouse", "Database", "Schema", "Task", "Table", "Function", "Procedure", "OpenflowDeployment", "Service", "Pipe", "Object"))
+	}
+	if valueSet(v.Object) {
+		return validateParameterObjectType(v.Object.ObjectType)
 	}
 	return nil
 }

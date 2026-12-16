@@ -88,7 +88,8 @@ var parametersDef = g.NewInterface(
 			SQL("=").
 			Text("Value", g.KeywordOptions().NoQuotes().Required()).
 			WithValidation(g.ValidateValueSet, "Parameter").
-			WithValidation(g.ValidateValueSet, "Value"),
+			WithValidation(g.ValidateValueSet, "Value").
+			WithAdditionalValidations(),
 	).
 	CustomOperation(
 		"UnsetAccountParameterRaw",
@@ -97,7 +98,8 @@ var parametersDef = g.NewInterface(
 			SQL("ALTER ACCOUNT").
 			SQL("UNSET").
 			Text("Parameter", g.KeywordOptions().NoQuotes().Required()).
-			WithValidation(g.ValidateValueSet, "Parameter"),
+			WithValidation(g.ValidateValueSet, "Parameter").
+			WithAdditionalValidations(),
 	).
 	CustomOperation(
 		"SetObjectParameterOnObjectRaw",
@@ -113,7 +115,8 @@ var parametersDef = g.NewInterface(
 			WithValidation(g.ValidateValueSet, "ObjectType").
 			WithValidation(g.ValidIdentifier, "ObjectName").
 			WithValidation(g.ValidateValueSet, "Parameter").
-			WithValidation(g.ValidateValueSet, "Value"),
+			WithValidation(g.ValidateValueSet, "Value").
+			WithAdditionalValidations(),
 	).
 	CustomOperation(
 		"UnsetObjectParameterOnObjectRaw",
@@ -126,7 +129,8 @@ var parametersDef = g.NewInterface(
 			Text("Parameter", g.KeywordOptions().NoQuotes().Required()).
 			WithValidation(g.ValidateValueSet, "ObjectType").
 			WithValidation(g.ValidIdentifier, "ObjectName").
-			WithValidation(g.ValidateValueSet, "Parameter"),
+			WithValidation(g.ValidateValueSet, "Parameter").
+			WithAdditionalValidations(),
 	).
 	WithCustomInterfaceMethod(
 		"SetObjectParameterOnAccountViaCatalog",

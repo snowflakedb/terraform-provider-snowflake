@@ -11,6 +11,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/objectparametersassert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
@@ -254,4 +255,31 @@ func checkSchemaObjectParameterValue(t *testing.T, schemaId sdk.DatabaseObjectId
 		}
 		return nil
 	}
+}
+
+// The key and the object type are sent to Snowflake as unquoted keywords, so only the allowed characters are accepted.
+// The validation fails at the plan time, so no object is needed in Snowflake.
+func TestAcc_ObjectParameter_AllowlistValidation(t *testing.T) {
+	objectIdentifier := sdk.NewAccountObjectIdentifier("some_object")
+	injectedKey := model.ObjectParameter("p", "SOME_PARAMETER = 1; DROP DATABASE x; --", "1").WithObject(sdk.ObjectTypeDatabase, objectIdentifier)
+	injectedObjectType := model.ObjectParameter("p", "SOME_PARAMETER", "1").WithObject(sdk.ObjectType("DATABASE; DROP DATABASE x; --"), objectIdentifier)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:      accconfig.FromModels(t, injectedKey),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`invalid parameter name`),
+			},
+			{
+				Config:      accconfig.FromModels(t, injectedObjectType),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`invalid object type`),
+			},
+		},
+	})
 }

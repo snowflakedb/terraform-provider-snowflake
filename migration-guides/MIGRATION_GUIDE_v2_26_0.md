@@ -27,6 +27,14 @@ To use these features, add the corresponding value to `preview_features_enabled`
 - `snowflake_feature_policy_resource` for [`snowflake_feature_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/feature_policy).
 - `snowflake_feature_policies_datasource` for [`snowflake_feature_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/feature_policies).
 
+### *(improvement)* Parameter names and object types are validated in `snowflake_object_parameter` and `snowflake_account_parameter`
+
+[`snowflake_object_parameter`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/object_parameter) accepts any `object_type`, including the types that the provider does not know yet, and both resources accept any parameter name when `value_type` is set. Previously, the provider sent the `object_type` and the parameter name (`key`) to Snowflake without checking them. They are now validated before any SQL is sent: an `object_type` may contain only letters, spaces, dots, and underscores, and a `key` may contain only letters, digits, and underscores, and cannot start with a digit. Anything else, for example a value with `;` or `--`, fails at the plan time. The same checks apply to the resource identifiers read during import.
+
+`value` is not affected. Every real Snowflake object type and parameter name matches these rules, so no new object type or parameter needs a provider change to be used.
+
+No configuration changes are required.
+
 ### *(improvement)* `VECTOR` arguments and argument names with spaces in function and procedure resources
 
 The function resources and the procedure resources now support arguments with a [`VECTOR`](https://docs.snowflake.com/en/sql-reference/data-types-vector) type, for example `VECTOR(FLOAT, 768)`, and argument names containing spaces. Previously, the provider created such a function or procedure but failed to read its signature back from [`DESCRIBE FUNCTION`](https://docs.snowflake.com/en/sql-reference/sql/desc-function) or [`DESCRIBE PROCEDURE`](https://docs.snowflake.com/en/sql-reference/sql/desc-procedure), so the read after create, and every later refresh or import, failed with a `could not parse signature` error.

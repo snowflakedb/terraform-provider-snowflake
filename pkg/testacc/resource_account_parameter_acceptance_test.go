@@ -254,3 +254,23 @@ func TestAcc_AccountParameter_GenericWritePath_ValueTypeIsIgnoredForSupportedPar
 		},
 	})
 }
+
+// The key is sent to Snowflake as an unquoted keyword, so only the allowed characters are accepted.
+// The validation fails at the plan time, so nothing is changed in the account.
+func TestAcc_AccountParameter_AllowlistValidation(t *testing.T) {
+	injectedKey := model.AccountParameter("p", "SOME_PARAMETER = 1; DROP DATABASE x; --", "1").WithValueType("INTEGER")
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:      config.FromModels(t, injectedKey),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`invalid parameter name`),
+			},
+		},
+	})
+}

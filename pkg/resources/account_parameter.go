@@ -27,7 +27,8 @@ var accountParameterSchema = map[string]*schema.Schema{
 		Required:         true,
 		ForceNew:         true,
 		DiffSuppressFunc: ignoreCaseSuppressFunc,
-		Description:      fmt.Sprintf("Name of account parameter (case-insensitive). The provider supports the following parameters, and it parses and quotes their values itself: %s. Any other account parameter is sent to Snowflake as is, and requires `value_type`. Deprecated parameters are not supported in the provider.", possibleValuesListed(sdk.AsStringList(sdk.AllAccountParameters))),
+		ValidateDiagFunc: sdkValidation(sdk.ToParameterName),
+		Description:      fmt.Sprintf("Name of account parameter (case-insensitive). The provider supports the following parameters, and it parses and quotes their values itself: %s. Any other account parameter is sent to Snowflake as is, and requires `value_type`. Only letters, digits, and underscores are allowed in the name. Deprecated parameters are not supported in the provider.", possibleValuesListed(sdk.AsStringList(sdk.AllAccountParameters))),
 	},
 	"value_type": parameterValueTypeSchema("the `key` field description", experimentalfeatures.AccountParameterCatalogWritePath, suppressValueTypeForSupportedAccountParameter),
 	"value": {
@@ -66,7 +67,10 @@ func withExperimentHint(err error, experiment experimentalfeatures.ExperimentalF
 func CreateAccountParameter(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	providerCtx := meta.(*provider.Context)
 	client := providerCtx.Client
-	key := strings.ToUpper(d.Get("key").(string))
+	key, err := sdk.ToParameterName(d.Get("key").(string))
+	if err != nil {
+		return diag.FromErr(err)
+	}
 	value := d.Get("value").(string)
 
 	// Empty when value_type is not set.
@@ -104,7 +108,11 @@ func CreateAccountParameter(ctx context.Context, d *schema.ResourceData, meta an
 // ReadAccountParameter implements schema.ReadFunc.
 func ReadAccountParameter(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*provider.Context).Client
-	parameter, err := client.Parameters.ShowAccountParameter(ctx, sdk.AccountParameter(strings.ToUpper(d.Id())))
+	key, err := sdk.ToParameterName(d.Id())
+	if err != nil {
+		return diag.FromErr(err)
+	}
+	parameter, err := client.Parameters.ShowAccountParameter(ctx, sdk.AccountParameter(key))
 	if err != nil {
 		return diag.FromErr(fmt.Errorf("reading account parameter: %w", err))
 	}
@@ -127,7 +135,10 @@ func UpdateAccountParameter(ctx context.Context, d *schema.ResourceData, meta an
 func DeleteAccountParameter(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	providerCtx := meta.(*provider.Context)
 	client := providerCtx.Client
-	key := strings.ToUpper(d.Get("key").(string))
+	key, err := sdk.ToParameterName(d.Get("key").(string))
+	if err != nil {
+		return diag.FromErr(err)
+	}
 
 	if providerCtx.Experiments.IsEnabled(experimentalfeatures.AccountParameterCatalogWritePath) {
 		if err := client.Parameters.UnsetAccountParameterWithGenericFallback(ctx, key); err != nil {

@@ -22,9 +22,10 @@ const ReplicableWithFailoverGroups = "REPLICABLE_WITH_FAILOVER_GROUPS"
 
 var objectParameterSchema = map[string]*schema.Schema{
 	"key": {
-		Type:     schema.TypeString,
-		Required: true,
-		ForceNew: true,
+		Type:             schema.TypeString,
+		Required:         true,
+		ForceNew:         true,
+		ValidateDiagFunc: sdkValidation(sdk.ToParameterName),
 		Description: fmt.Sprintf("Name of object parameter. Valid values are those in [object parameters](https://docs.snowflake.com/en/sql-reference/parameters.html#object-parameters). "+
 			"With the `OBJECT_PARAMETER_PARSE_ON_SET` experiment (enabled by default), the provider supports the following parameters, and it parses and quotes their values itself: %s. "+
 			"Any other parameter, and any parameter on any other object type, is sent to Snowflake as is: with `value_type`, the value is rendered by it, and without it, the value is sent as written.",
@@ -43,10 +44,11 @@ var objectParameterSchema = map[string]*schema.Schema{
 		Description: "If true, the object parameter will be set on the account level.",
 	},
 	"object_type": {
-		Type:     schema.TypeString,
-		Optional: true,
-		ForceNew: true,
-		Description: fmt.Sprintf("Type of object to which the parameter applies. Valid values are those in [object types](https://docs.snowflake.com/en/sql-reference/parameters.html#object-types). If no value is provided, then the resource will default to setting the object parameter at account level. The provider supports the parameters of the following object types: %s (see `key`). Other object types are sent as is, with the value rendered by `value_type`.", possibleValuesListed(collections.Map(objectParameterSupportedParameters, func(supported objectParameterSupport,
+		Type:             schema.TypeString,
+		Optional:         true,
+		ForceNew:         true,
+		ValidateDiagFunc: sdkValidation(sdk.ToObjectType),
+		Description: fmt.Sprintf("Type of object to which the parameter applies. Valid values are those in [object types](https://docs.snowflake.com/en/sql-reference/parameters.html#object-types), including the ones that the provider does not know yet; only letters, spaces, dots and underscores are allowed. If no value is provided, then the resource will default to setting the object parameter at account level. The provider supports the parameters of the following object types: %s (see `key`). Other object types are sent as is, with the value rendered by `value_type`.", possibleValuesListed(collections.Map(objectParameterSupportedParameters, func(supported objectParameterSupport,
 		) string {
 			return string(supported.objectType)
 		}))),
@@ -174,9 +176,11 @@ func ReadObjectParameter(ctx context.Context, d *schema.ResourceData, meta any) 
 	if len(parts) != 3 {
 		return diag.FromErr(fmt.Errorf("unexpected format of ID (%v), expected key|object_type|object_identifier", id))
 	}
-	key := parts[0]
+	key, err := sdk.ToParameterName(parts[0])
+	if err != nil {
+		return diag.FromErr(err)
+	}
 	var p *sdk.Parameter
-	var err error
 	if parts[1] == "" {
 		p, err = client.Parameters.ShowAccountParameter(ctx, sdk.AccountParameter(key))
 	} else {
@@ -185,8 +189,13 @@ func ReadObjectParameter(ctx context.Context, d *schema.ResourceData, meta any) 
 		if err != nil {
 			return diag.FromErr(err)
 		}
+		var objectType sdk.ObjectType
+		objectType, err = sdk.ToObjectType(parts[1])
+		if err != nil {
+			return diag.FromErr(err)
+		}
 		p, err = client.Parameters.ShowObjectParameter(ctx, sdk.ObjectParameter(key), sdk.Object{
-			ObjectType: sdk.ObjectType(strings.ToUpper(parts[1])),
+			ObjectType: objectType,
 			Name:       objectIdentifier,
 		})
 	}
@@ -245,7 +254,11 @@ func parameterObjectFromConfig(d *schema.ResourceData) (sdk.Object, error) {
 	if err != nil {
 		return sdk.Object{}, err
 	}
-	return sdk.Object{ObjectType: sdk.ObjectType(strings.ToUpper(d.Get("object_type").(string))), Name: id}, nil
+	objectType, err := sdk.ToObjectType(d.Get("object_type").(string))
+	if err != nil {
+		return sdk.Object{}, err
+	}
+	return sdk.Object{ObjectType: objectType, Name: id}, nil
 }
 
 // setParameterOnAccount sets a parameter on the account level (on_account = true).

@@ -20,6 +20,7 @@ func (opts *SetAccountParameterRawParameterOptions) validate() error {
 	if !valueSet(opts.Value) {
 		errs = append(errs, errNotSet("SetAccountParameterRawParameterOptions", "Value"))
 	}
+	errs = append(errs, opts.additionalValidations())
 	return JoinErrors(errs...)
 }
 
@@ -31,6 +32,7 @@ func (opts *UnsetAccountParameterRawParameterOptions) validate() error {
 	if !valueSet(opts.Parameter) {
 		errs = append(errs, errNotSet("UnsetAccountParameterRawParameterOptions", "Parameter"))
 	}
+	errs = append(errs, opts.additionalValidations())
 	return JoinErrors(errs...)
 }
 
@@ -51,6 +53,7 @@ func (opts *SetObjectParameterOnObjectRawParameterOptions) validate() error {
 	if !valueSet(opts.Value) {
 		errs = append(errs, errNotSet("SetObjectParameterOnObjectRawParameterOptions", "Value"))
 	}
+	errs = append(errs, opts.additionalValidations())
 	return JoinErrors(errs...)
 }
 
@@ -68,5 +71,6 @@ func (opts *UnsetObjectParameterOnObjectRawParameterOptions) validate() error {
 	if !valueSet(opts.Parameter) {
 		errs = append(errs, errNotSet("UnsetObjectParameterOnObjectRawParameterOptions", "Parameter"))
 	}
+	errs = append(errs, opts.additionalValidations())
 	return JoinErrors(errs...)
 }
