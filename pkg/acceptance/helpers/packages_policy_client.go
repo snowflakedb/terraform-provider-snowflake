@@ -4,16 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/stretchr/testify/require"
 )
-
-func PackageSpecs(specs ...string) []sdk.StringListItemWrapper {
-	return collections.Map(specs, func(spec string) sdk.StringListItemWrapper {
-		return sdk.StringListItemWrapper{Value: spec}
-	})
-}
 
 type PackagesPolicyClient struct {
 	context *TestClientContext

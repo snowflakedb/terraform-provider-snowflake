@@ -23,16 +23,16 @@ type PackagesPolicies interface {
 
 // CreatePackagesPolicyOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-packages-policy.
 type CreatePackagesPolicyOptions struct {
-	create                      bool                    `ddl:"static" sql:"CREATE"`
-	OrReplace                   *bool                   `ddl:"keyword" sql:"OR REPLACE"`
-	packagesPolicy              bool                    `ddl:"static" sql:"PACKAGES POLICY"`
-	IfNotExists                 *bool                   `ddl:"keyword" sql:"IF NOT EXISTS"`
-	name                        SchemaObjectIdentifier  `ddl:"identifier"`
-	languagePython              bool                    `ddl:"static" sql:"LANGUAGE PYTHON"`
-	Allowlist                   []StringListItemWrapper `ddl:"parameter,parentheses" sql:"ALLOWLIST"`
-	Blocklist                   []StringListItemWrapper `ddl:"parameter,parentheses" sql:"BLOCKLIST"`
-	AdditionalCreationBlocklist []StringListItemWrapper `ddl:"parameter,parentheses" sql:"ADDITIONAL_CREATION_BLOCKLIST"`
-	Comment                     *string                 `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	create                      bool                   `ddl:"static" sql:"CREATE"`
+	OrReplace                   *bool                  `ddl:"keyword" sql:"OR REPLACE"`
+	packagesPolicy              bool                   `ddl:"static" sql:"PACKAGES POLICY"`
+	IfNotExists                 *bool                  `ddl:"keyword" sql:"IF NOT EXISTS"`
+	name                        SchemaObjectIdentifier `ddl:"identifier"`
+	languagePython              bool                   `ddl:"static" sql:"LANGUAGE PYTHON"`
+	Allowlist                   []string               `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWLIST"`
+	Blocklist                   []string               `ddl:"parameter,single_quotes,parentheses" sql:"BLOCKLIST"`
+	AdditionalCreationBlocklist []string               `ddl:"parameter,single_quotes,parentheses" sql:"ADDITIONAL_CREATION_BLOCKLIST"`
+	Comment                     *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
 }
 
 // AlterPackagesPolicyOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-packages-policy.
@@ -47,10 +47,10 @@ type AlterPackagesPolicyOptions struct {
 }
 
 type PackagesPolicySet struct {
-	Allowlist                   []StringListItemWrapper `ddl:"parameter,parentheses" sql:"ALLOWLIST"`
-	Blocklist                   []StringListItemWrapper `ddl:"parameter,parentheses" sql:"BLOCKLIST"`
-	AdditionalCreationBlocklist []StringListItemWrapper `ddl:"parameter,parentheses" sql:"ADDITIONAL_CREATION_BLOCKLIST"`
-	Comment                     *string                 `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	Allowlist                   []string `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWLIST"`
+	Blocklist                   []string `ddl:"parameter,single_quotes,parentheses" sql:"BLOCKLIST"`
+	AdditionalCreationBlocklist []string `ddl:"parameter,single_quotes,parentheses" sql:"ADDITIONAL_CREATION_BLOCKLIST"`
+	Comment                     *string  `ddl:"parameter,single_quotes" sql:"COMMENT"`
 }
 
 type PackagesPolicyUnset struct {

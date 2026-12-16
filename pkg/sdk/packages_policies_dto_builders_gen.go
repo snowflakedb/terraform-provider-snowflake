@@ -20,17 +20,17 @@ func (s *CreatePackagesPolicyRequest) WithIfNotExists(ifNotExists bool) *CreateP
 	return s
 }
 
-func (s *CreatePackagesPolicyRequest) WithAllowlist(allowlist []StringListItemWrapper) *CreatePackagesPolicyRequest {
+func (s *CreatePackagesPolicyRequest) WithAllowlist(allowlist []string) *CreatePackagesPolicyRequest {
 	s.Allowlist = allowlist
 	return s
 }
 
-func (s *CreatePackagesPolicyRequest) WithBlocklist(blocklist []StringListItemWrapper) *CreatePackagesPolicyRequest {
+func (s *CreatePackagesPolicyRequest) WithBlocklist(blocklist []string) *CreatePackagesPolicyRequest {
 	s.Blocklist = blocklist
 	return s
 }
 
-func (s *CreatePackagesPolicyRequest) WithAdditionalCreationBlocklist(additionalCreationBlocklist []StringListItemWrapper) *CreatePackagesPolicyRequest {
+func (s *CreatePackagesPolicyRequest) WithAdditionalCreationBlocklist(additionalCreationBlocklist []string) *CreatePackagesPolicyRequest {
 	s.AdditionalCreationBlocklist = additionalCreationBlocklist
 	return s
 }
@@ -73,17 +73,17 @@ func NewPackagesPolicySetRequest() *PackagesPolicySetRequest {
 	return &s
 }
 
-func (s *PackagesPolicySetRequest) WithAllowlist(allowlist []StringListItemWrapper) *PackagesPolicySetRequest {
+func (s *PackagesPolicySetRequest) WithAllowlist(allowlist []string) *PackagesPolicySetRequest {
 	s.Allowlist = allowlist
 	return s
 }
 
-func (s *PackagesPolicySetRequest) WithBlocklist(blocklist []StringListItemWrapper) *PackagesPolicySetRequest {
+func (s *PackagesPolicySetRequest) WithBlocklist(blocklist []string) *PackagesPolicySetRequest {
 	s.Blocklist = blocklist
 	return s
 }
 
-func (s *PackagesPolicySetRequest) WithAdditionalCreationBlocklist(additionalCreationBlocklist []StringListItemWrapper) *PackagesPolicySetRequest {
+func (s *PackagesPolicySetRequest) WithAdditionalCreationBlocklist(additionalCreationBlocklist []string) *PackagesPolicySetRequest {
 	s.AdditionalCreationBlocklist = additionalCreationBlocklist
 	return s
 }

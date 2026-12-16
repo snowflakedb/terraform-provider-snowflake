@@ -14,9 +14,9 @@ type CreatePackagesPolicyRequest struct {
 	OrReplace                   *bool
 	IfNotExists                 *bool
 	name                        SchemaObjectIdentifier // required
-	Allowlist                   []StringListItemWrapper
-	Blocklist                   []StringListItemWrapper
-	AdditionalCreationBlocklist []StringListItemWrapper
+	Allowlist                   []string
+	Blocklist                   []string
+	AdditionalCreationBlocklist []string
 	Comment                     *string
 }
 
@@ -29,9 +29,9 @@ type AlterPackagesPolicyRequest struct {
 }
 
 type PackagesPolicySetRequest struct {
-	Allowlist                   []StringListItemWrapper
-	Blocklist                   []StringListItemWrapper
-	AdditionalCreationBlocklist []StringListItemWrapper
+	Allowlist                   []string
+	Blocklist                   []string
+	AdditionalCreationBlocklist []string
 	Comment                     *string
 }
 

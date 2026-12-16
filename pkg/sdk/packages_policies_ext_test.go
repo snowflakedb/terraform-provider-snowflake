@@ -15,9 +15,9 @@ func init() {
 			case_PackagesPolicies_sql_Create_all,
 			func(opts *CreatePackagesPolicyOptions) {
 				opts.IfNotExists = new(true)
-				opts.Allowlist = []StringListItemWrapper{{Value: "numpy"}, {Value: "pandas==1.2.3"}}
-				opts.Blocklist = []StringListItemWrapper{{Value: "numpy==1.2.3"}}
-				opts.AdditionalCreationBlocklist = []StringListItemWrapper{{Value: "bad_package"}}
+				opts.Allowlist = []string{"numpy", "pandas==1.2.3"}
+				opts.Blocklist = []string{"numpy==1.2.3"}
+				opts.AdditionalCreationBlocklist = []string{"bad_package"}
 				opts.Comment = new(comment)
 			},
 			"CREATE PACKAGES POLICY IF NOT EXISTS %s LANGUAGE PYTHON ALLOWLIST = ('numpy', 'pandas==1.2.3') BLOCKLIST = ('numpy==1.2.3') ADDITIONAL_CREATION_BLOCKLIST = ('bad_package') COMMENT = '%s'",
@@ -41,9 +41,9 @@ func init() {
 			case_PackagesPolicies_sql_Alter_Set,
 			func(opts *AlterPackagesPolicyOptions) {
 				opts.Set = &PackagesPolicySet{
-					Allowlist:                   []StringListItemWrapper{{Value: "numpy"}},
-					Blocklist:                   []StringListItemWrapper{{Value: "pandas"}, {Value: "scipy"}},
-					AdditionalCreationBlocklist: []StringListItemWrapper{{Value: "bad_package"}},
+					Allowlist:                   []string{"numpy"},
+					Blocklist:                   []string{"pandas", "scipy"},
+					AdditionalCreationBlocklist: []string{"bad_package"},
 					Comment:                     new(comment),
 				}
 			},
