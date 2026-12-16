@@ -78,7 +78,7 @@ func TestAcc_Accounts_CompleteUseCase_Parameters(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(accountsWithParameters.DatasourceReference(), "accounts.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(accountsWithParameters.DatasourceReference(), "accounts.0.parameters.#", "1")),
+					resourceparametersassert.AccountsDatasourceParameters(t, accountsWithParameters.DatasourceReference()),
 					parametersAssert,
 				),
 			},

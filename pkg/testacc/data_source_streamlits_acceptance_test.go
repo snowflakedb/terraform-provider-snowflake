@@ -77,9 +77,11 @@ func TestAcc_Streamlits_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: config.FromModels(t, streamlitModel1, streamlitModel2, streamlitModel3, datasourceModelLikeExact),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "streamlits.#", "1"),
-					resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "streamlits.0.show_output.0.name", streamlitId1.Name()),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "streamlits.#", "1")),
+					resourceshowoutputassert.StreamlitsDatasourceShowOutput(t, datasourceModelLikeExact.DatasourceReference()).
+						HasName(streamlitId1.Name()),
 				),
 			},
 			{
@@ -245,53 +247,51 @@ func TestAcc_Streamlits(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: config.FromModels(t, streamlitModel, streamlitsModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.#", "1"),
-
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.show_output.#", "1"),
-					resource.TestCheckResourceAttrSet(streamlitsModel.DatasourceReference(), "streamlits.0.show_output.0.created_on"),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.show_output.0.name", id.Name()),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.show_output.0.database_name", databaseId.Name()),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.show_output.0.schema_name", schemaId.Name()),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.show_output.0.title", title),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.show_output.0.owner", testClient().Context.CurrentRole(t).Name()),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.show_output.0.comment", comment),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.show_output.0.query_warehouse", warehouse.ID().Name()),
-					resource.TestCheckResourceAttrSet(streamlitsModel.DatasourceReference(), "streamlits.0.show_output.0.url_id"),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.show_output.0.owner_role_type", "ROLE"),
-
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.name", id.Name()),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.title", title),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.root_location", rootLocation),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.main_file", mainFile),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.query_warehouse", warehouse.ID().Name()),
-					resource.TestCheckResourceAttrSet(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.url_id"),
-					resource.TestCheckResourceAttrSet(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.default_packages"),
-					resource.TestCheckResourceAttrSet(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.user_packages.#"),
-					resource.TestCheckResourceAttrSet(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.import_urls.#"),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.external_access_integrations.#", "1"),
-					resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.external_access_integrations.0", externalAccessIntegrationId.Name()),
-					resource.TestCheckResourceAttrSet(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.external_access_secrets"),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.#", "1")),
+					resourceshowoutputassert.StreamlitsDatasourceShowOutput(t, streamlitsModel.DatasourceReference()).
+						HasCreatedOnNotEmpty().
+						HasName(id.Name()).
+						HasDatabaseName(databaseId.Name()).
+						HasSchemaName(schemaId.Name()).
+						HasTitle(title).
+						HasOwner(testClient().Context.CurrentRole(t).Name()).
+						HasComment(comment).
+						HasQueryWarehouse(warehouse.ID().Name()).
+						HasUrlIdNotEmpty().
+						HasOwnerRoleType("ROLE"),
+					assert.Check(resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.name", id.Name())),
+					assert.Check(resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.title", title)),
+					assert.Check(resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.root_location", rootLocation)),
+					assert.Check(resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.main_file", mainFile)),
+					assert.Check(resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.query_warehouse", warehouse.ID().Name())),
+					assert.Check(resource.TestCheckResourceAttrSet(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.url_id")),
+					assert.Check(resource.TestCheckResourceAttrSet(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.default_packages")),
+					assert.Check(resource.TestCheckResourceAttrSet(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.user_packages.#")),
+					assert.Check(resource.TestCheckResourceAttrSet(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.import_urls.#")),
+					assert.Check(resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.external_access_integrations.#", "1")),
+					assert.Check(resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.external_access_integrations.0", externalAccessIntegrationId.Name())),
+					assert.Check(resource.TestCheckResourceAttrSet(streamlitsModel.DatasourceReference(), "streamlits.0.describe_output.0.external_access_secrets")),
 				),
 			},
 			{
 				Config: config.FromModels(t, streamlitModel, streamlitsModelWithoutDescribe),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.#", "1"),
-
-					resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.show_output.#", "1"),
-					resource.TestCheckResourceAttrSet(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.show_output.0.created_on"),
-					resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.show_output.0.name", id.Name()),
-					resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.show_output.0.database_name", databaseId.Name()),
-					resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.show_output.0.schema_name", schemaId.Name()),
-					resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.show_output.0.title", title),
-					resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.show_output.0.owner", snowflakeroles.Accountadmin.Name()),
-					resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.show_output.0.comment", comment),
-					resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.show_output.0.query_warehouse", warehouse.ID().Name()),
-					resource.TestCheckResourceAttrSet(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.show_output.0.url_id"),
-					resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.show_output.0.owner_role_type", "ROLE"),
-
-					resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.#", "1")),
+					resourceshowoutputassert.StreamlitsDatasourceShowOutput(t, streamlitsModelWithoutDescribe.DatasourceReference()).
+						HasCreatedOnNotEmpty().
+						HasName(id.Name()).
+						HasDatabaseName(databaseId.Name()).
+						HasSchemaName(schemaId.Name()).
+						HasTitle(title).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment(comment).
+						HasQueryWarehouse(warehouse.ID().Name()).
+						HasUrlIdNotEmpty().
+						HasOwnerRoleType("ROLE"),
+					assert.Check(resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.0.describe_output.#", "0")),
 				),
 			},
 		},

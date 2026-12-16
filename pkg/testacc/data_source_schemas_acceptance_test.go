@@ -87,23 +87,29 @@ func TestAcc_Schemas_BasicUseCase_DifferentFiltering(t *testing.T) {
 			},
 			{
 				Config: config.FromModels(t, schemaModel1, schemaModel2, schemaModel3, schemaModel4, schemasModelStartsWith),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(schemasModelStartsWith.DatasourceReference(), "schemas.#", "1"),
-					resource.TestCheckResourceAttr(schemasModelStartsWith.DatasourceReference(), "schemas.0.show_output.0.name", idOne.Name()),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(schemasModelStartsWith.DatasourceReference(), "schemas.#", "1")),
+					resourceshowoutputassert.SchemasDatasourceShowOutput(t, schemasModelStartsWith.DatasourceReference()).
+						HasName(idOne.Name()),
 				),
 			},
 			{
 				Config: config.FromModels(t, schemaModel1, schemaModel2, schemaModel3, schemaModel4, schemasModelLimit),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(schemasModelLimit.DatasourceReference(), "schemas.#", "1"),
-					resource.TestCheckResourceAttr(schemasModelLimit.DatasourceReference(), "schemas.0.show_output.0.name", idOne.Name()),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(schemasModelLimit.DatasourceReference(), "schemas.#", "1")),
+					resourceshowoutputassert.SchemasDatasourceShowOutput(t, schemasModelLimit.DatasourceReference()).
+						HasName(idOne.Name()),
 				),
 			},
 			{
 				Config: config.FromModels(t, schemaModel1, schemaModel2, schemaModel3, schemaModel4, schemasModelIn),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(schemasModelIn.DatasourceReference(), "schemas.#", "1"),
-					resource.TestCheckResourceAttr(schemasModelIn.DatasourceReference(), "schemas.0.show_output.0.name", idFour.Name()),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(schemasModelIn.DatasourceReference(), "schemas.#", "1")),
+					resourceshowoutputassert.SchemasDatasourceShowOutput(t, schemasModelIn.DatasourceReference()).
+						HasName(idFour.Name()),
 				),
 			},
 			{
@@ -200,7 +206,7 @@ func TestAcc_Schemas_CompleteUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(schemasModelWithoutDescribe.DatasourceReference(), "schemas.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(schemasModelWithoutDescribe.DatasourceReference(), "schemas.0.parameters.#", "1")),
+					resourceparametersassert.SchemasDatasourceParameters(t, schemasModelWithoutDescribe.DatasourceReference()),
 				),
 			},
 			{

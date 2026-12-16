@@ -64,9 +64,11 @@ func TestAcc_NetworkRules_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// like (exact)
 			{
 				Config: config.DatasourceFromModel(t, likeExact),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likeExact.DatasourceReference(), "network_rules.#", "1"),
-					resource.TestCheckResourceAttr(likeExact.DatasourceReference(), "network_rules.0.show_output.0.name", nr1.Name),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(likeExact.DatasourceReference(), "network_rules.#", "1")),
+					resourceshowoutputassert.NetworkRulesDatasourceShowOutput(t, likeExact.DatasourceReference()).
+						HasName(nr1.Name),
 				),
 			},
 			// starts_with

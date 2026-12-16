@@ -465,24 +465,23 @@ func TestAcc_Stages_MultipleTypes(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, internalStage, externalS3Stage, stagesModel),
-				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.#", "2"),
-
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.0.show_output.0.name", idOne.Name()),
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.0.show_output.0.database_name", idOne.DatabaseName()),
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.0.show_output.0.schema_name", idOne.SchemaName()),
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.0.show_output.0.type", string(sdk.StageTypeInternal)),
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.0.show_output.0.cloud", ""),
-
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.0.describe_output.#", "1"),
-
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.1.show_output.0.name", idTwo.Name()),
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.1.show_output.0.database_name", idTwo.DatabaseName()),
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.1.show_output.0.schema_name", idTwo.SchemaName()),
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.1.show_output.0.type", string(sdk.StageTypeExternal)),
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.1.show_output.0.cloud", string(sdk.StageCloudAws)),
-
-					resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.1.describe_output.#", "1"),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.#", "2")),
+					resourceshowoutputassert.StagesDatasourceShowOutput(t, stagesModel.DatasourceReference()).
+						HasName(idOne.Name()).
+						HasDatabaseName(idOne.DatabaseName()).
+						HasSchemaName(idOne.SchemaName()).
+						HasType(sdk.StageTypeInternal).
+						HasCloudEmpty(),
+					assert.Check(resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.0.describe_output.#", "1")),
+					resourceshowoutputassert.StagesDatasourceShowOutputOnIdx(t, stagesModel.DatasourceReference(), 1).
+						HasName(idTwo.Name()).
+						HasDatabaseName(idTwo.DatabaseName()).
+						HasSchemaName(idTwo.SchemaName()).
+						HasType(sdk.StageTypeExternal).
+						HasCloud(sdk.StageCloudAws),
+					assert.Check(resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.1.describe_output.#", "1")),
 				),
 			},
 		},

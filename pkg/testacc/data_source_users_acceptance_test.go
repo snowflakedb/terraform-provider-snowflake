@@ -224,41 +224,45 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 					resourceparametersassert.UsersDatasourceParameters(t, usersModelPerson.DatasourceReference()).
 						HasAllDefaults(),
 
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.name", personUserId.Name())),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.type", string(sdk.UserTypePerson))),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.comment", comment)),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.display_name", "Display Name")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.login_name", strings.ToUpper(fmt.Sprintf("%s_LOGIN", personUserId.Name())))),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.first_name", "Jan")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.middle_name", "Jakub")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.last_name", "Testowski")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.email", "fake@email.com")),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelPerson.DatasourceReference()).
+						HasName(personUserId.Name()).
+						HasType(string(sdk.UserTypePerson)).
+						HasComment(comment).
+						HasDisplayName("Display Name").
+						HasLoginName(strings.ToUpper(fmt.Sprintf("%s_LOGIN", personUserId.Name()))).
+						HasFirstName("Jan").
+						HasMiddleName("Jakub").
+						HasLastName("Testowski").
+						HasEmail("fake@email.com"),
 					assert.Check(resource.TestCheckNoResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.password")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.must_change_password", "true")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.disabled", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.snowflake_lock", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.snowflake_support", "false")),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelPerson.DatasourceReference()).
+						HasMustChangePassword(true).
+						HasDisabled(false).
+						HasSnowflakeLock(false).
+						HasSnowflakeSupport(false),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.days_to_expiry")),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.mins_to_unlock")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.default_warehouse", "some_warehouse")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.default_namespace", "some.namespace")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.default_role", "some_role")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.default_secondary_roles", `["ALL"]`)),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.ext_authn_duo", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.ext_authn_uid", "")),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelPerson.DatasourceReference()).
+						HasDefaultWarehouse("some_warehouse").
+						HasDefaultNamespace("some.namespace").
+						HasDefaultRole("some_role").
+						HasDefaultSecondaryRoles(`["ALL"]`).
+						HasExtAuthnDuo(false).
+						HasExtAuthnUid(""),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.mins_to_bypass_mfa")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.mins_to_bypass_network_policy", "0")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key", key1)),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key_fp", "SHA256:"+key1Fp)),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelPerson.DatasourceReference()).
+						HasMinsToBypassNetworkPolicy(0).
+						HasRsaPublicKey(key1).
+						HasRsaPublicKeyFp("SHA256:"+key1Fp),
 					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2", key2)),
 					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_fp", "SHA256:"+key2Fp)),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key_last_set_time")),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_last_set_time")),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.password_last_set_time")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.custom_landing_page_url", "")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.custom_landing_page_url_flush_next_ui_load", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.has_mfa", "false")),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelPerson.DatasourceReference()).
+						HasCustomLandingPageUrl("").
+						HasCustomLandingPageUrlFlushNextUiLoad(false).
+						HasHasMfa(false),
 				),
 			},
 			//  Service user WITH additional outputs
@@ -280,41 +284,44 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 					resourceparametersassert.UsersDatasourceParameters(t, usersModelService.DatasourceReference()).
 						HasAllDefaults(),
 
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.name", serviceUserId.Name())),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.type", string(sdk.UserTypeService))),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.comment", comment)),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.display_name", "Service Display Name")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.login_name", strings.ToUpper(fmt.Sprintf("%s_LOGIN", serviceUserId.Name())))),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.first_name", "")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.middle_name", "")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.last_name", "")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.email", "service@email.com")),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelService.DatasourceReference()).
+						HasName(serviceUserId.Name()).
+						HasType(string(sdk.UserTypeService)).
+						HasComment(comment).
+						HasDisplayName("Service Display Name").
+						HasLoginName(strings.ToUpper(fmt.Sprintf("%s_LOGIN", serviceUserId.Name()))).
+						HasFirstName("").
+						HasMiddleName("").
+						HasLastName("").
+						HasEmail("service@email.com"),
 					assert.Check(resource.TestCheckNoResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.password")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.must_change_password", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.disabled", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.snowflake_lock", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.snowflake_support", "false")),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelService.DatasourceReference()).
+						HasMustChangePassword(false).
+						HasDisabled(false).
+						HasSnowflakeLock(false).
+						HasSnowflakeSupport(false),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelService.DatasourceReference(), "users.0.describe_output.0.days_to_expiry")),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelService.DatasourceReference(), "users.0.describe_output.0.mins_to_unlock")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.default_warehouse", "some_warehouse")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.default_namespace", "some.namespace")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.default_role", "some_role")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.default_secondary_roles", `["ALL"]`)),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.ext_authn_duo", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.ext_authn_uid", "")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.mins_to_bypass_mfa", "0")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.mins_to_bypass_network_policy", "0")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key", key1)),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key_fp", "SHA256:"+key1Fp)),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelService.DatasourceReference()).
+						HasDefaultWarehouse("some_warehouse").
+						HasDefaultNamespace("some.namespace").
+						HasDefaultRole("some_role").
+						HasDefaultSecondaryRoles(`["ALL"]`).
+						HasExtAuthnDuo(false).
+						HasExtAuthnUid("").
+						HasMinsToBypassMfa(0).
+						HasMinsToBypassNetworkPolicy(0).
+						HasRsaPublicKey(key1).
+						HasRsaPublicKeyFp("SHA256:"+key1Fp),
 					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2", key2)),
 					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_fp", "SHA256:"+key2Fp)),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key_last_set_time")),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_last_set_time")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.password_last_set_time", "")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.custom_landing_page_url", "")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.custom_landing_page_url_flush_next_ui_load", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.has_mfa", "false")),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelService.DatasourceReference()).
+						HasPasswordLastSetTime("").
+						HasCustomLandingPageUrl("").
+						HasCustomLandingPageUrlFlushNextUiLoad(false).
+						HasHasMfa(false),
 				),
 			},
 			//  Legacy service user WITH additional outputs
@@ -336,41 +343,44 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 					resourceparametersassert.UsersDatasourceParameters(t, usersModelLegacyService.DatasourceReference()).
 						HasAllDefaults(),
 
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.name", legacyServiceUserId.Name())),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.type", string(sdk.UserTypeLegacyService))),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.comment", comment)),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.display_name", "Legacy Display Name")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.login_name", strings.ToUpper(fmt.Sprintf("%s_LOGIN", legacyServiceUserId.Name())))),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.first_name", "")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.middle_name", "")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.last_name", "")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.email", "legacy@email.com")),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelLegacyService.DatasourceReference()).
+						HasName(legacyServiceUserId.Name()).
+						HasType(string(sdk.UserTypeLegacyService)).
+						HasComment(comment).
+						HasDisplayName("Legacy Display Name").
+						HasLoginName(strings.ToUpper(fmt.Sprintf("%s_LOGIN", legacyServiceUserId.Name()))).
+						HasFirstName("").
+						HasMiddleName("").
+						HasLastName("").
+						HasEmail("legacy@email.com"),
 					assert.Check(resource.TestCheckNoResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.password")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.must_change_password", "true")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.disabled", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.snowflake_lock", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.snowflake_support", "false")),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelLegacyService.DatasourceReference()).
+						HasMustChangePassword(true).
+						HasDisabled(false).
+						HasSnowflakeLock(false).
+						HasSnowflakeSupport(false),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.days_to_expiry")),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.mins_to_unlock")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.default_warehouse", "some_warehouse")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.default_namespace", "some.namespace")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.default_role", "some_role")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.default_secondary_roles", `["ALL"]`)),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.ext_authn_duo", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.ext_authn_uid", "")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.mins_to_bypass_mfa", "0")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.mins_to_bypass_network_policy", "0")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key", key1)),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key_fp", "SHA256:"+key1Fp)),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelLegacyService.DatasourceReference()).
+						HasDefaultWarehouse("some_warehouse").
+						HasDefaultNamespace("some.namespace").
+						HasDefaultRole("some_role").
+						HasDefaultSecondaryRoles(`["ALL"]`).
+						HasExtAuthnDuo(false).
+						HasExtAuthnUid("").
+						HasMinsToBypassMfa(0).
+						HasMinsToBypassNetworkPolicy(0).
+						HasRsaPublicKey(key1).
+						HasRsaPublicKeyFp("SHA256:"+key1Fp),
 					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2", key2)),
 					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_fp", "SHA256:"+key2Fp)),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key_last_set_time")),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_last_set_time")),
 					assert.Check(resource.TestCheckResourceAttrSet(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.password_last_set_time")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.custom_landing_page_url", "")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.custom_landing_page_url_flush_next_ui_load", "false")),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.has_mfa", "false")),
+					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelLegacyService.DatasourceReference()).
+						HasCustomLandingPageUrl("").
+						HasCustomLandingPageUrlFlushNextUiLoad(false).
+						HasHasMfa(false),
 				),
 			},
 		},

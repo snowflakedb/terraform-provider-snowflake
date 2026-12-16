@@ -150,24 +150,25 @@ func TestAcc_ProjectionPolicies_Filtering(t *testing.T) {
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefix),
 				// With more than one result, every item holds its own show and describe output.
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "id", "projection_policies_read"),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "projection_policies.#", "3"),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "projection_policies.0.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "id", "projection_policies_read")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "projection_policies.#", "3")),
+					resourceshowoutputassert.ProjectionPoliciesDatasourceDescribeOutput(t, likePrefix.DatasourceReference()),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "projection_policies.0.show_output.0.name",
 						likePrefix.DatasourceReference(), "projection_policies.0.describe_output.0.name",
-					),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "projection_policies.1.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.ProjectionPoliciesDatasourceDescribeOutputOnIdx(t, likePrefix.DatasourceReference(), 1),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "projection_policies.1.show_output.0.name",
 						likePrefix.DatasourceReference(), "projection_policies.1.describe_output.0.name",
-					),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "projection_policies.2.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.ProjectionPoliciesDatasourceDescribeOutputOnIdx(t, likePrefix.DatasourceReference(), 2),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "projection_policies.2.show_output.0.name",
 						likePrefix.DatasourceReference(), "projection_policies.2.describe_output.0.name",
-					),
+					)),
 				),
 			},
 			{

@@ -78,9 +78,11 @@ func TestAcc_RowAccessPolicies_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// like (exact)
 			{
 				Config: config.FromModels(t, rowAccessPolicyModel1, rowAccessPolicyModel2, rowAccessPolicyModel3, datasourceModelLikeExact),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "row_access_policies.#", "1"),
-					resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "row_access_policies.0.show_output.0.name", rowAccessPolicyId1.Name()),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "row_access_policies.#", "1")),
+					resourceshowoutputassert.RowAccessPoliciesDatasourceShowOutput(t, datasourceModelLikeExact.DatasourceReference()).
+						HasName(rowAccessPolicyId1.Name()),
 				),
 			},
 			// like (prefix)

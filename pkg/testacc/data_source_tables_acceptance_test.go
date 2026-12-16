@@ -86,7 +86,7 @@ func TestAcc_Tables_BasicUseCase(t *testing.T) {
 					t,
 					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutDescribe.DatasourceReference(), "tables.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutDescribe.DatasourceReference(), "tables.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutDescribe.DatasourceReference(), "tables.0.parameters.#", "1")),
+					resourceparametersassert.TablesDatasourceParameters(t, tablesModelWithoutDescribe.DatasourceReference()),
 				),
 			},
 			{
@@ -94,7 +94,7 @@ func TestAcc_Tables_BasicUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutParameters.DatasourceReference(), "tables.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutParameters.DatasourceReference(), "tables.0.describe_output.#", "1")),
+					resourceshowoutputassert.TablesDatasourceDescribeOutput(t, tablesModelWithoutParameters.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutParameters.DatasourceReference(), "tables.0.parameters.#", "0")),
 				),
 			},
@@ -211,7 +211,7 @@ func TestAcc_Tables_TerseAndHistory(t *testing.T) {
 						HasOwner(""),
 					resourceshowoutputassert.TablesDatasourceDescribeOutput(t, terse.DatasourceReference()).
 						HasName("ID"),
-					assert.Check(resource.TestCheckResourceAttr(terse.DatasourceReference(), "tables.0.parameters.#", "1")),
+					resourceparametersassert.TablesDatasourceParameters(t, terse.DatasourceReference()),
 				),
 			},
 			{

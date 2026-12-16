@@ -39,7 +39,7 @@ func TestAcc_McpServers_BasicUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "mcp_servers.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "mcp_servers.0.describe_output.#", "1")),
+					resourceshowoutputassert.McpServersDatasourceDescribeOutput(t, datasourceModel.DatasourceReference()),
 					resourceshowoutputassert.McpServersDatasourceShowOutput(t, datasourceModel.DatasourceReference()).
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).

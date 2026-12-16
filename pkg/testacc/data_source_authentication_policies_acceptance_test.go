@@ -98,14 +98,14 @@ func TestAcc_AuthenticationPolicies_CompleteUseCase(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.name", id.Name())),
-					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.comment", comment)),
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceDescribeOutput(t, authenticationPoliciesModel.DatasourceReference()).
+						HasName(id.Name()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment(comment).
+						HasMfaEnrollment(sdk.MfaEnrollmentReadOptionRequired),
 					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.authentication_methods", "[PASSWORD]")),
 					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.client_types", "[SNOWFLAKE_UI]")),
 					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.security_integrations", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.mfa_enrollment", "REQUIRED")),
 
 					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.mfa_policy", "{ALLOWED_METHODS=[PASSKEY, DUO], ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION=ALL}")),
 					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.pat_policy", "{DEFAULT_EXPIRY_IN_DAYS=1, MAX_EXPIRY_IN_DAYS=30, NETWORK_POLICY_EVALUATION=NOT_ENFORCED, REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS=false, REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS=true, BLOCKED_ROLES_LIST=[ACCOUNTADMIN, SYSADMIN]}")),
@@ -209,19 +209,20 @@ func TestAcc_AuthenticationPolicies_BasicUseCase_DifferentFiltering(t *testing.T
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, authenticationPoliciesModelLikePrefix),
 				// With more than one result, every item holds its own show and describe output.
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefix.DatasourceReference(), "id", "authentication_policies_read"),
-					resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefix.DatasourceReference(), "authentication_policies.#", "2"),
-					resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefix.DatasourceReference(), "authentication_policies.0.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefix.DatasourceReference(), "id", "authentication_policies_read")),
+					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefix.DatasourceReference(), "authentication_policies.#", "2")),
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceDescribeOutput(t, authenticationPoliciesModelLikePrefix.DatasourceReference()),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						authenticationPoliciesModelLikePrefix.DatasourceReference(), "authentication_policies.0.show_output.0.name",
 						authenticationPoliciesModelLikePrefix.DatasourceReference(), "authentication_policies.0.describe_output.0.name",
-					),
-					resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefix.DatasourceReference(), "authentication_policies.1.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceDescribeOutputOnIdx(t, authenticationPoliciesModelLikePrefix.DatasourceReference(), 1),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						authenticationPoliciesModelLikePrefix.DatasourceReference(), "authentication_policies.1.show_output.0.name",
 						authenticationPoliciesModelLikePrefix.DatasourceReference(), "authentication_policies.1.describe_output.0.name",
-					),
+					)),
 				),
 			},
 			{

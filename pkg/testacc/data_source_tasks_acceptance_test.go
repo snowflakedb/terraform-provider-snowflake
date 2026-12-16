@@ -69,9 +69,11 @@ func TestAcc_Tasks_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, tasksLikeExact),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(tasksLikeExact.DatasourceReference(), "tasks.#", "1"),
-					resource.TestCheckResourceAttr(tasksLikeExact.DatasourceReference(), "tasks.0.show_output.0.name", rootTaskId.Name()),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(tasksLikeExact.DatasourceReference(), "tasks.#", "1")),
+					resourceshowoutputassert.TasksDatasourceShowOutput(t, tasksLikeExact.DatasourceReference()).
+						HasName(rootTaskId.Name()),
 				),
 			},
 			{
@@ -94,9 +96,11 @@ func TestAcc_Tasks_BasicUseCase_DifferentFiltering(t *testing.T) {
 			},
 			{
 				Config: accconfig.FromModels(t, tasksRootOnlyLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(tasksRootOnlyLikePrefix.DatasourceReference(), "tasks.#", "1"),
-					resource.TestCheckResourceAttr(tasksRootOnlyLikePrefix.DatasourceReference(), "tasks.0.show_output.0.name", rootTaskId.Name()),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(tasksRootOnlyLikePrefix.DatasourceReference(), "tasks.#", "1")),
+					resourceshowoutputassert.TasksDatasourceShowOutput(t, tasksRootOnlyLikePrefix.DatasourceReference()).
+						HasName(rootTaskId.Name()),
 				),
 			},
 		},

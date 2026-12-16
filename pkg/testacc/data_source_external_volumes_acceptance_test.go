@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -85,29 +86,30 @@ func TestAcc_ExternalVolumes_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// with more than one result, every item holds its own show and describe output
 			{
 				Config: accconfig.FromModels(t, externalVolumesModelLikePrefixWithDescribe),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "id", "external_volumes_read"),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.#", "2"),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "id", "external_volumes_read")),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.#", "2")),
+					resourceshowoutputassert.ExternalVolumesDatasourceDescribeOutput(t, externalVolumesModelLikePrefixWithDescribe.DatasourceReference()),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.show_output.0.comment",
 						externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.0.comment",
-					),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.ExternalVolumesDatasourceDescribeOutputOnIdx(t, externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), 1),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.show_output.0.comment",
 						externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.describe_output.0.comment",
-					),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.0.storage_locations.#", "1"),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.0.storage_locations.0.name", "my-s3-us-west-2"),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.0.storage_locations.0.storage_provider", string(sdk.S3StorageProviderS3)),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.0.storage_locations.0.storage_base_url", "s3://my-example-bucket/"),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.0.storage_locations.0.s3_storage_location.0.storage_aws_role_arn", "arn:aws:iam::123456789012:role/myrole"),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.describe_output.0.storage_locations.#", "1"),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.describe_output.0.storage_locations.0.name", "my-s3-us-west-2"),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.describe_output.0.storage_locations.0.storage_provider", string(sdk.S3StorageProviderS3)),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.describe_output.0.storage_locations.0.storage_base_url", "s3://my-example-bucket/"),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.describe_output.0.storage_locations.0.s3_storage_location.0.storage_aws_role_arn", "arn:aws:iam::123456789012:role/myrole"),
+					)),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.0.storage_locations.#", "1")),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.0.storage_locations.0.name", "my-s3-us-west-2")),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.0.storage_locations.0.storage_provider", string(sdk.S3StorageProviderS3))),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.0.storage_locations.0.storage_base_url", "s3://my-example-bucket/")),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.0.storage_locations.0.s3_storage_location.0.storage_aws_role_arn", "arn:aws:iam::123456789012:role/myrole")),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.describe_output.0.storage_locations.#", "1")),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.describe_output.0.storage_locations.0.name", "my-s3-us-west-2")),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.describe_output.0.storage_locations.0.storage_provider", string(sdk.S3StorageProviderS3))),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.describe_output.0.storage_locations.0.storage_base_url", "s3://my-example-bucket/")),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.1.describe_output.0.storage_locations.0.s3_storage_location.0.storage_aws_role_arn", "arn:aws:iam::123456789012:role/myrole")),
 				),
 			},
 			// like is case-insensitive

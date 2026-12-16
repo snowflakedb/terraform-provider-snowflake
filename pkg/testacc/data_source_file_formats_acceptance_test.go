@@ -64,10 +64,12 @@ func TestAcc_FileFormats_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, fileFormatModel1, fileFormatModel2, fileFormatModel3, fileFormatsLikeFirst),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(fileFormatsLikeFirst.DatasourceReference(), "file_formats.#", "1"),
-					resource.TestCheckResourceAttr(fileFormatsLikeFirst.DatasourceReference(), "file_formats.0.show_output.0.name", idOne.Name()),
-					resource.TestCheckResourceAttr(fileFormatsLikeFirst.DatasourceReference(), "file_formats.0.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(fileFormatsLikeFirst.DatasourceReference(), "file_formats.#", "1")),
+					resourceshowoutputassert.FileFormatsDatasourceShowOutput(t, fileFormatsLikeFirst.DatasourceReference()).
+						HasName(idOne.Name()),
+					assert.Check(resource.TestCheckResourceAttr(fileFormatsLikeFirst.DatasourceReference(), "file_formats.0.describe_output.#", "0")),
 				),
 			},
 			{

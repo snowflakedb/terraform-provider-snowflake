@@ -78,30 +78,33 @@ func TestAcc_ComputePools_CompleteUseCase(t *testing.T) {
 						HasIsExclusive(true).
 						HasApplication(application.ID()).
 						HasBackupInstanceFamilies(string(firstBackupFamily), string(secondBackupFamily)),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.name", id.Name())),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.state", string(sdk.ComputePoolStateSuspended))),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.min_nodes", "1")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.max_nodes", "2")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.instance_family", string(sdk.ComputePoolInstanceFamilyCpuX64S))),
+					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasName(id.Name()).
+						HasState(sdk.ComputePoolStateSuspended).
+						HasMinNodes(1).
+						HasMaxNodes(2).
+						HasInstanceFamily(sdk.ComputePoolInstanceFamilyCpuX64S),
 					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.backup_instance_families.#", "2")),
 					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.backup_instance_families.0", string(firstBackupFamily))),
 					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.backup_instance_families.1", string(secondBackupFamily))),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.num_services", "0")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.num_jobs", "0")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.auto_suspend_secs", "6767")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.auto_resume", "true")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.active_nodes", "0")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.idle_nodes", "0")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.target_nodes", "0")),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.created_on")),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.resumed_on")),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.updated_on")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.comment", comment)),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.is_exclusive", "true")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.application", application.ID().Name())),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.error_code", "")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.status_message", "")),
+					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasNumServices(0).
+						HasNumJobs(0).
+						HasAutoSuspendSecs(6767).
+						HasAutoResume(true).
+						HasActiveNodes(0).
+						HasIdleNodes(0).
+						HasTargetNodes(0).
+						HasCreatedOnNotEmpty().
+						HasResumedOnNotEmpty().
+						HasUpdatedOnNotEmpty().
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment(comment).
+						HasIsExclusive(true),
+					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasApplication(application.ID()).
+						HasErrorCode("").
+						HasStatusMessage(""),
 				),
 			},
 			{
@@ -213,31 +216,33 @@ func TestAcc_ComputePools_BasicUseCase_DifferentFiltering(t *testing.T) {
 			{
 				// With more than one result, every item holds its own show and describe output.
 				Config: accconfig.FromModels(t, cpModel1, cpModel2, cpModel3, computePoolsWithDescribeModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(computePoolsWithDescribeModel.DatasourceReference(), "id", "compute_pools_read"),
-					resource.TestCheckResourceAttr(computePoolsWithDescribeModel.DatasourceReference(), "compute_pools.#", "2"),
-					resource.TestCheckResourceAttr(computePoolsWithDescribeModel.DatasourceReference(), "compute_pools.0.show_output.#", "1"),
-					resource.TestCheckResourceAttr(computePoolsWithDescribeModel.DatasourceReference(), "compute_pools.0.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(computePoolsWithDescribeModel.DatasourceReference(), "id", "compute_pools_read")),
+					assert.Check(resource.TestCheckResourceAttr(computePoolsWithDescribeModel.DatasourceReference(), "compute_pools.#", "2")),
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutput(t, computePoolsWithDescribeModel.DatasourceReference()),
+					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutput(t, computePoolsWithDescribeModel.DatasourceReference()),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						computePoolsWithDescribeModel.DatasourceReference(), "compute_pools.0.show_output.0.name",
 						computePoolsWithDescribeModel.DatasourceReference(), "compute_pools.0.describe_output.0.name",
-					),
-					resource.TestCheckResourceAttr(computePoolsWithDescribeModel.DatasourceReference(), "compute_pools.1.show_output.#", "1"),
-					resource.TestCheckResourceAttr(computePoolsWithDescribeModel.DatasourceReference(), "compute_pools.1.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutputOnIdx(t, computePoolsWithDescribeModel.DatasourceReference(), 1),
+					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutputOnIdx(t, computePoolsWithDescribeModel.DatasourceReference(), 1),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						computePoolsWithDescribeModel.DatasourceReference(), "compute_pools.1.show_output.0.name",
 						computePoolsWithDescribeModel.DatasourceReference(), "compute_pools.1.describe_output.0.name",
-					),
+					)),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, cpModel1, cpModel2, cpModel3, computePoolsWithoutDescribeModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.#", "2"),
-					resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.0.show_output.#", "1"),
-					resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.0.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.1.show_output.#", "1"),
-					resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.1.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.#", "2")),
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutput(t, computePoolsWithoutDescribeModel.DatasourceReference()),
+					assert.Check(resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.0.describe_output.#", "0")),
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutputOnIdx(t, computePoolsWithoutDescribeModel.DatasourceReference(), 1),
+					assert.Check(resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.1.describe_output.#", "0")),
 				),
 			},
 		},

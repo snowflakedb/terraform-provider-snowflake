@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceparametersassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -84,7 +85,7 @@ func TestAcc_DcmProjects_BasicUseCase(t *testing.T) {
 					t,
 					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModelWithoutDescribe.DatasourceReference(), "dcm_projects.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModelWithoutDescribe.DatasourceReference(), "dcm_projects.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModelWithoutDescribe.DatasourceReference(), "dcm_projects.0.parameters.#", "1")),
+					resourceparametersassert.DcmProjectsDatasourceParameters(t, dcmProjectsModelWithoutDescribe.DatasourceReference()),
 				),
 			},
 			{
@@ -92,7 +93,7 @@ func TestAcc_DcmProjects_BasicUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModelWithoutParameters.DatasourceReference(), "dcm_projects.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModelWithoutParameters.DatasourceReference(), "dcm_projects.0.describe_output.#", "1")),
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutput(t, dcmProjectsModelWithoutParameters.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModelWithoutParameters.DatasourceReference(), "dcm_projects.0.parameters.#", "0")),
 				),
 			},
@@ -174,24 +175,25 @@ func TestAcc_DcmProjects_Filtering(t *testing.T) {
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefix),
 				// With more than one result, every item holds its own show and describe output.
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "id", "dcm_projects_read"),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "dcm_projects.#", "3"),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "dcm_projects.0.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "id", "dcm_projects_read")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "dcm_projects.#", "3")),
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutput(t, likePrefix.DatasourceReference()),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "dcm_projects.0.show_output.0.name",
 						likePrefix.DatasourceReference(), "dcm_projects.0.describe_output.0.name",
-					),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "dcm_projects.1.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutputOnIdx(t, likePrefix.DatasourceReference(), 1),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "dcm_projects.1.show_output.0.name",
 						likePrefix.DatasourceReference(), "dcm_projects.1.describe_output.0.name",
-					),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "dcm_projects.2.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutputOnIdx(t, likePrefix.DatasourceReference(), 2),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "dcm_projects.2.show_output.0.name",
 						likePrefix.DatasourceReference(), "dcm_projects.2.describe_output.0.name",
-					),
+					)),
 				),
 			},
 			{

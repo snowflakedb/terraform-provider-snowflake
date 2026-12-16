@@ -73,9 +73,11 @@ func TestAcc_Secrets_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// like (exact)
 			{
 				Config: config.FromModels(t, secretModel1, secretModel2, secretModel3, datasourceModelLikeExact),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "secrets.#", "1"),
-					resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "secrets.0.show_output.0.name", secretId1.Name()),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "secrets.#", "1")),
+					resourceshowoutputassert.SecretsDatasourceShowOutput(t, datasourceModelLikeExact.DatasourceReference()).
+						HasName(secretId1.Name()),
 				),
 			},
 			// like (prefix)

@@ -51,9 +51,11 @@ func TestAcc_NetworkPolicies_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// like (exact)
 			{
 				Config: config.FromModels(t, np1, np2, likeExact),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likeExact.DatasourceReference(), "network_policies.#", "1"),
-					resource.TestCheckResourceAttr(likeExact.DatasourceReference(), "network_policies.0.show_output.0.name", id1.Name()),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(likeExact.DatasourceReference(), "network_policies.#", "1")),
+					resourceshowoutputassert.NetworkPoliciesDatasourceShowOutput(t, likeExact.DatasourceReference()).
+						HasName(id1.Name()),
 				),
 			},
 		},

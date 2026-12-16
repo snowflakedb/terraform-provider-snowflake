@@ -212,24 +212,25 @@ func TestAcc_DbtProjects_Filtering(t *testing.T) {
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, model4, likePrefix),
 				// With more than one result, every item holds its own show and describe output.
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "id", "dbt_projects_read"),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "dbt_projects.#", "3"),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "dbt_projects.0.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "id", "dbt_projects_read")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "dbt_projects.#", "3")),
+					resourceshowoutputassert.DbtProjectsDatasourceDescribeOutput(t, likePrefix.DatasourceReference()),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "dbt_projects.0.show_output.0.name",
 						likePrefix.DatasourceReference(), "dbt_projects.0.describe_output.0.name",
-					),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "dbt_projects.1.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.DbtProjectsDatasourceDescribeOutputOnIdx(t, likePrefix.DatasourceReference(), 1),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "dbt_projects.1.show_output.0.name",
 						likePrefix.DatasourceReference(), "dbt_projects.1.describe_output.0.name",
-					),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "dbt_projects.2.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.DbtProjectsDatasourceDescribeOutputOnIdx(t, likePrefix.DatasourceReference(), 2),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "dbt_projects.2.show_output.0.name",
 						likePrefix.DatasourceReference(), "dbt_projects.2.describe_output.0.name",
-					),
+					)),
 				),
 			},
 			{

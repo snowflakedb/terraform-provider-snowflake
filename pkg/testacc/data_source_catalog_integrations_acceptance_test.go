@@ -78,19 +78,20 @@ func TestAcc_CatalogIntegrations_BasicUseCase_DifferentFiltering(t *testing.T) {
 			{
 				// With more than one result, every item holds its own show and describe output.
 				Config: accconfig.FromModels(t, model1, model2, model3, catalogIntegrationsModelLikePrefixWithDescribe),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "id", "catalog_integrations_read"),
-					resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "catalog_integrations.#", "2"),
-					resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "catalog_integrations.0.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "id", "catalog_integrations_read")),
+					assert.Check(resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "catalog_integrations.#", "2")),
+					resourceshowoutputassert.CatalogIntegrationsDatasourceDescribeOutput(t, catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference()),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "catalog_integrations.0.show_output.0.name",
 						catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "catalog_integrations.0.describe_output.0.id",
-					),
-					resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "catalog_integrations.1.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.CatalogIntegrationsDatasourceDescribeOutputOnIdx(t, catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), 1),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "catalog_integrations.1.show_output.0.name",
 						catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "catalog_integrations.1.describe_output.0.id",
-					),
+					)),
 				),
 			},
 			{

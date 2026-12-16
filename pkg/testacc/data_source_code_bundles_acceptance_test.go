@@ -133,24 +133,25 @@ func TestAcc_CodeBundles_Filtering(t *testing.T) {
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inDatabase),
 				// With more than one result, every item holds its own show and describe output.
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "id", "code_bundles_read"),
-					resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "code_bundles.#", "3"),
-					resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "code_bundles.0.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "id", "code_bundles_read")),
+					assert.Check(resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "code_bundles.#", "3")),
+					resourceshowoutputassert.CodeBundlesDatasourceDescribeOutput(t, inDatabase.DatasourceReference()),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						inDatabase.DatasourceReference(), "code_bundles.0.show_output.0.name",
 						inDatabase.DatasourceReference(), "code_bundles.0.describe_output.0.name",
-					),
-					resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "code_bundles.1.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.CodeBundlesDatasourceDescribeOutputOnIdx(t, inDatabase.DatasourceReference(), 1),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						inDatabase.DatasourceReference(), "code_bundles.1.show_output.0.name",
 						inDatabase.DatasourceReference(), "code_bundles.1.describe_output.0.name",
-					),
-					resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "code_bundles.2.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.CodeBundlesDatasourceDescribeOutputOnIdx(t, inDatabase.DatasourceReference(), 2),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						inDatabase.DatasourceReference(), "code_bundles.2.show_output.0.name",
 						inDatabase.DatasourceReference(), "code_bundles.2.describe_output.0.name",
-					),
+					)),
 				),
 			},
 			{

@@ -82,19 +82,20 @@ func TestAcc_NotificationIntegrations_BasicUseCase_DifferentFiltering(t *testing
 			// like only (prefix pattern), with describe: every item holds its own show and describe output
 			{
 				Config: config.FromModels(t, email, webhook, awsSns, likePrefixWithDescribe),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefixWithDescribe.DatasourceReference(), "id", "notification_integrations_read"),
-					resource.TestCheckResourceAttr(likePrefixWithDescribe.DatasourceReference(), "notification_integrations.#", "2"),
-					resource.TestCheckResourceAttr(likePrefixWithDescribe.DatasourceReference(), "notification_integrations.0.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithDescribe.DatasourceReference(), "id", "notification_integrations_read")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithDescribe.DatasourceReference(), "notification_integrations.#", "2")),
+					resourceshowoutputassert.NotificationIntegrationsDatasourceDescribeOutput(t, likePrefixWithDescribe.DatasourceReference()),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefixWithDescribe.DatasourceReference(), "notification_integrations.0.show_output.0.name",
 						likePrefixWithDescribe.DatasourceReference(), "notification_integrations.0.describe_output.0.id",
-					),
-					resource.TestCheckResourceAttr(likePrefixWithDescribe.DatasourceReference(), "notification_integrations.1.describe_output.#", "1"),
-					resource.TestCheckResourceAttrPair(
+					)),
+					resourceshowoutputassert.NotificationIntegrationsDatasourceDescribeOutputOnIdx(t, likePrefixWithDescribe.DatasourceReference(), 1),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefixWithDescribe.DatasourceReference(), "notification_integrations.1.show_output.0.name",
 						likePrefixWithDescribe.DatasourceReference(), "notification_integrations.1.describe_output.0.id",
-					),
+					)),
 				),
 			},
 			// LIKE is case-insensitive

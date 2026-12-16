@@ -106,7 +106,7 @@ func TestAcc_Pipes_BasicUseCase(t *testing.T) {
 					t,
 					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutDescribe.DatasourceReference(), "pipes.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutDescribe.DatasourceReference(), "pipes.0.describe_output.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutDescribe.DatasourceReference(), "pipes.0.parameters.#", "1")),
+					resourceparametersassert.PipesDatasourceParameters(t, pipesModelWithoutDescribe.DatasourceReference()),
 				),
 			},
 			{
@@ -114,7 +114,7 @@ func TestAcc_Pipes_BasicUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutParameters.DatasourceReference(), "pipes.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutParameters.DatasourceReference(), "pipes.0.describe_output.#", "1")),
+					resourceshowoutputassert.PipesDatasourceDescribeOutput(t, pipesModelWithoutParameters.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutParameters.DatasourceReference(), "pipes.0.parameters.#", "0")),
 				),
 			},
