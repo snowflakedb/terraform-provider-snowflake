@@ -842,13 +842,9 @@ func parseWorkloadIdentityConfig(v any) (sdk.UserObjectWorkloadIdentityPropertie
 
 	if oidcConfig, ok := config["oidc"].([]any); ok && len(oidcConfig) > 0 {
 		oidc := oidcConfig[0].(map[string]any)
-		var audiences []sdk.StringListItemWrapper
+		var audiences []string
 		if oidc["oidc_audience_list"] != nil {
-			audienceList := oidc["oidc_audience_list"].([]any)
-			audiences = make([]sdk.StringListItemWrapper, len(audienceList))
-			for i, v := range audienceList {
-				audiences[i] = sdk.StringListItemWrapper{Value: v.(string)}
-			}
+			audiences = expandStringList(oidc["oidc_audience_list"].([]any))
 		}
 		wif.OidcType = &sdk.UserObjectWorkloadIdentityOidcRequest{
 			Issuer:           sdk.String(oidc["issuer"].(string)),

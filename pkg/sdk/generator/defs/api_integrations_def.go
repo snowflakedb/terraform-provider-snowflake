@@ -219,7 +219,7 @@ var apiIntegrationOauth2GitAuthDef = g.NewQueryStruct("OAuth2GitUserAuthenticati
 	TextAssignment("OAUTH_CLIENT_SECRET", g.ParameterOptions().SingleQuotes().Required()).
 	OptionalNumberAssignment("OAUTH_ACCESS_TOKEN_VALIDITY", g.ParameterOptions().NoQuotes()).
 	OptionalNumberAssignment("OAUTH_REFRESH_TOKEN_VALIDITY", g.ParameterOptions().NoQuotes()).
-	ListAssignment("OAUTH_ALLOWED_SCOPES", "StringListItemWrapper", g.ParameterOptions().Parentheses()).
+	ListAssignment("OAUTH_ALLOWED_SCOPES", "string", g.ParameterOptions().SingleQuotes().Parentheses()).
 	OptionalTextAssignment("OAUTH_USERNAME", g.ParameterOptions().SingleQuotes())
 
 var apiIntegrationOauth2McpAuthDef = g.NewQueryStruct("OAuth2McpUserAuthentication").

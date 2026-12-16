@@ -84,8 +84,8 @@ var postgresMirrorsDef = g.NewInterface(
 				TextAssignment("postgres_instance", g.ParameterOptions().SingleQuotes().ArrowEquals()).
 				TextAssignment("postgres_database", g.ParameterOptions().SingleQuotes().ArrowEquals()).
 				TextAssignment("target_database", g.ParameterOptions().SingleQuotes().ArrowEquals()).
-				PredefinedQueryStructField("PostgresTables", "[]StringListItemWrapper", g.ParameterOptions().NoEquals().Parentheses().SQL("postgres_tables => ARRAY_CONSTRUCT")).
-				PredefinedQueryStructField("PostgresSchemas", "[]StringListItemWrapper", g.ParameterOptions().NoEquals().Parentheses().SQL("postgres_schemas => ARRAY_CONSTRUCT")).
+				PredefinedQueryStructField("PostgresTables", "[]string", g.ParameterOptions().NoEquals().SingleQuotes().Parentheses().SQL("postgres_tables => ARRAY_CONSTRUCT")).
+				PredefinedQueryStructField("PostgresSchemas", "[]string", g.ParameterOptions().NoEquals().SingleQuotes().Parentheses().SQL("postgres_schemas => ARRAY_CONSTRUCT")).
 				OptionalTextAssignment("refresh_interval", g.ParameterOptions().SingleQuotes().ArrowEquals()).
 				OptionalEnumAssignment("target_table_type", PostgresMirrorTargetTableTypeEnumDef, g.ParameterOptions().SingleQuotes().ArrowEquals()).
 				OptionalTextAssignment("warehouse", g.ParameterOptions().SingleQuotes().ArrowEquals()).
@@ -106,10 +106,10 @@ var postgresMirrorsDef = g.NewInterface(
 			g.NewQueryStruct("AlterPostgresMirrorArguments").
 				TextAssignment("mirror_name", g.ParameterOptions().SingleQuotes().ArrowEquals()).
 				OptionalTextAssignment("refresh_interval", g.ParameterOptions().SingleQuotes().ArrowEquals()).
-				PredefinedQueryStructField("AddTables", "[]StringListItemWrapper", g.ParameterOptions().NoEquals().Parentheses().SQL("add_tables => ARRAY_CONSTRUCT")).
-				PredefinedQueryStructField("RemoveTables", "[]StringListItemWrapper", g.ParameterOptions().NoEquals().Parentheses().SQL("remove_tables => ARRAY_CONSTRUCT")).
-				PredefinedQueryStructField("AddSchemas", "[]StringListItemWrapper", g.ParameterOptions().NoEquals().Parentheses().SQL("add_schemas => ARRAY_CONSTRUCT")).
-				PredefinedQueryStructField("RemoveSchemas", "[]StringListItemWrapper", g.ParameterOptions().NoEquals().Parentheses().SQL("remove_schemas => ARRAY_CONSTRUCT")).
+				PredefinedQueryStructField("AddTables", "[]string", g.ParameterOptions().NoEquals().SingleQuotes().Parentheses().SQL("add_tables => ARRAY_CONSTRUCT")).
+				PredefinedQueryStructField("RemoveTables", "[]string", g.ParameterOptions().NoEquals().SingleQuotes().Parentheses().SQL("remove_tables => ARRAY_CONSTRUCT")).
+				PredefinedQueryStructField("AddSchemas", "[]string", g.ParameterOptions().NoEquals().SingleQuotes().Parentheses().SQL("add_schemas => ARRAY_CONSTRUCT")).
+				PredefinedQueryStructField("RemoveSchemas", "[]string", g.ParameterOptions().NoEquals().SingleQuotes().Parentheses().SQL("remove_schemas => ARRAY_CONSTRUCT")).
 				OptionalTextAssignment("warehouse", g.ParameterOptions().SingleQuotes().ArrowEquals()).
 				// An omitted warehouse leaves the apply task's compute unchanged; only an explicit NULL switches it to serverless.
 				// The builder emits this keyword only for true. Generated valueSet would treat false as a change and as a

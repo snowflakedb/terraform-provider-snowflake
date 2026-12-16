@@ -92,8 +92,8 @@ func (a *AuthenticationPolicyModel) WithPatPolicy(patPolicy sdk.AuthenticationPo
 	}
 	if patPolicy.BlockedRolesList != nil {
 		m["blocked_roles_list"] = tfconfig.SetVariable(
-			collections.Map(patPolicy.BlockedRolesList, func(blockedRole sdk.StringListItemWrapper) tfconfig.Variable {
-				return tfconfig.StringVariable(sdk.NewAccountObjectIdentifierFromFullyQualifiedName(blockedRole.Value).Name())
+			collections.Map(patPolicy.BlockedRolesList, func(blockedRole string) tfconfig.Variable {
+				return tfconfig.StringVariable(sdk.NewAccountObjectIdentifierFromFullyQualifiedName(blockedRole).Name())
 			})...,
 		)
 	}

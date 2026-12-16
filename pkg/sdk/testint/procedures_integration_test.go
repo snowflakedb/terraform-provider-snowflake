@@ -66,7 +66,7 @@ func TestInt_Procedures(t *testing.T) {
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		handler := fmt.Sprintf("%s.%s", className, funcName)
 		definition := testClientHelper().Procedure.SampleJavaDefinition(t, className, funcName, argName)
-		packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:1.14.0"}}
+		packages := []string{"com.snowflake:snowpark:1.14.0"}
 
 		request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
@@ -150,9 +150,9 @@ func TestInt_Procedures(t *testing.T) {
 		definition := testClientHelper().Procedure.SampleJavaDefinition(t, className, funcName, argName)
 		jarName := fmt.Sprintf("tf-%d-%s.jar", time.Now().Unix(), random.AlphaN(5))
 		targetPath := fmt.Sprintf("@~/%s", jarName)
-		packages := []sdk.StringListItemWrapper{
-			{Value: "com.snowflake:snowpark:1.14.0"},
-			{Value: "com.snowflake:telemetry:0.1.0"},
+		packages := []string{
+			"com.snowflake:snowpark:1.14.0",
+			"com.snowflake:telemetry:0.1.0",
 		}
 
 		request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
@@ -161,7 +161,7 @@ func TestInt_Procedures(t *testing.T) {
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithComment("comment").
-			WithImports([]sdk.StringListItemWrapper{{Value: tmpJavaProcedure.JarLocation()}}).
+			WithImports([]string{tmpJavaProcedure.JarLocation()}).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
 			WithTargetPath(targetPath).
@@ -244,14 +244,14 @@ func TestInt_Procedures(t *testing.T) {
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		handler := tmpJavaProcedure.JavaHandler()
 		importPath := tmpJavaProcedure.JarLocation()
-		packages := []sdk.StringListItemWrapper{
-			{Value: "com.snowflake:snowpark:1.14.0"},
-			{Value: "com.snowflake:telemetry:0.1.0"},
+		packages := []string{
+			"com.snowflake:snowpark:1.14.0",
+			"com.snowflake:telemetry:0.1.0",
 		}
 
 		requestStaged := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-			WithImports([]sdk.StringListItemWrapper{{Value: importPath}})
+			WithImports([]string{importPath})
 
 		err := client.Procedures.CreateJava(ctx, requestStaged)
 		require.NoError(t, err)
@@ -328,9 +328,9 @@ func TestInt_Procedures(t *testing.T) {
 			WithNotNull(true)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		handler := tmpJavaProcedure.JavaHandler()
-		packages := []sdk.StringListItemWrapper{
-			{Value: "com.snowflake:snowpark:1.14.0"},
-			{Value: "com.snowflake:telemetry:0.1.0"},
+		packages := []string{
+			"com.snowflake:snowpark:1.14.0",
+			"com.snowflake:telemetry:0.1.0",
 		}
 
 		requestStaged := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
@@ -339,7 +339,7 @@ func TestInt_Procedures(t *testing.T) {
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithComment("comment").
-			WithImports([]sdk.StringListItemWrapper{{Value: tmpJavaProcedure.JarLocation()}}).
+			WithImports([]string{tmpJavaProcedure.JarLocation()}).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}})
 
@@ -424,13 +424,13 @@ func TestInt_Procedures(t *testing.T) {
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		handler := tmpJavaProcedureDifferentStage.JavaHandler()
 		importPath := tmpJavaProcedureDifferentStage.JarLocation()
-		packages := []sdk.StringListItemWrapper{
-			{Value: "com.snowflake:snowpark:1.14.0"},
+		packages := []string{
+			"com.snowflake:snowpark:1.14.0",
 		}
 
 		requestStaged := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-			WithImports([]sdk.StringListItemWrapper{{Value: importPath}})
+			WithImports([]string{importPath})
 
 		err := client.Procedures.CreateJava(ctx, requestStaged)
 		require.NoError(t, err)
@@ -464,7 +464,7 @@ func TestInt_Procedures(t *testing.T) {
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		handler := fmt.Sprintf("%s.%s", className, funcName)
 		definition := testClientHelper().Procedure.SampleJavaDefinition(t, className, funcName, argName)
-		packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:1.14.0"}}
+		packages := []string{"com.snowflake:snowpark:1.14.0"}
 
 		request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
@@ -646,8 +646,8 @@ func TestInt_Procedures(t *testing.T) {
 		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureArgumentRequest(argName, dataType)
-		packages := []sdk.StringListItemWrapper{
-			{Value: "snowflake-snowpark-python==1.14.0"},
+		packages := []string{
+			"snowflake-snowpark-python==1.14.0",
 		}
 		request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 			WithPackages(packages).
@@ -728,9 +728,9 @@ func TestInt_Procedures(t *testing.T) {
 			WithNotNull(true)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureArgumentRequest(argName, dataType)
-		packages := []sdk.StringListItemWrapper{
-			{Value: "snowflake-snowpark-python==1.14.0"},
-			{Value: "absl-py==0.12.0"},
+		packages := []string{
+			"snowflake-snowpark-python==1.14.0",
+			"absl-py==0.12.0",
 		}
 
 		request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
@@ -740,7 +740,7 @@ func TestInt_Procedures(t *testing.T) {
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithComment("comment").
-			WithImports([]sdk.StringListItemWrapper{{Value: tmpPythonFunction.PythonModuleLocation()}}).
+			WithImports([]string{tmpPythonFunction.PythonModuleLocation()}).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
 			WithExecuteAs(sdk.ExecuteAsCaller).
@@ -820,13 +820,13 @@ func TestInt_Procedures(t *testing.T) {
 		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureArgumentRequest(argName, dataType)
-		packages := []sdk.StringListItemWrapper{
-			{Value: "snowflake-snowpark-python==1.14.0"},
+		packages := []string{
+			"snowflake-snowpark-python==1.14.0",
 		}
 		request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, tmpPythonFunction.PythonHandler()).
 			WithPackages(packages).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-			WithImports([]sdk.StringListItemWrapper{{Value: tmpPythonFunction.PythonModuleLocation()}})
+			WithImports([]string{tmpPythonFunction.PythonModuleLocation()})
 
 		err := client.Procedures.CreatePython(ctx, request)
 		require.NoError(t, err)
@@ -902,9 +902,9 @@ func TestInt_Procedures(t *testing.T) {
 			WithNotNull(true)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureArgumentRequest(argName, dataType)
-		packages := []sdk.StringListItemWrapper{
-			{Value: "snowflake-snowpark-python==1.14.0"},
-			{Value: "absl-py==0.12.0"},
+		packages := []string{
+			"snowflake-snowpark-python==1.14.0",
+			"absl-py==0.12.0",
 		}
 
 		request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, tmpPythonFunction.PythonHandler()).
@@ -916,7 +916,7 @@ func TestInt_Procedures(t *testing.T) {
 			WithComment("comment").
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
-			WithImports([]sdk.StringListItemWrapper{{Value: tmpPythonFunction.PythonModuleLocation()}}).
+			WithImports([]string{tmpPythonFunction.PythonModuleLocation()}).
 			WithExecuteAs(sdk.ExecuteAsCaller)
 
 		err := client.Procedures.CreatePython(ctx, request)
@@ -998,7 +998,7 @@ func TestInt_Procedures(t *testing.T) {
 		definition := testClientHelper().Procedure.SampleScalaDefinition(t, className, funcName, argName)
 		argument := sdk.NewProcedureArgumentRequest(argName, dataType)
 		handler := fmt.Sprintf("%s.%s", className, funcName)
-		packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:1.14.0"}}
+		packages := []string{"com.snowflake:snowpark:1.14.0"}
 
 		request := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, handler).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
@@ -1083,9 +1083,9 @@ func TestInt_Procedures(t *testing.T) {
 		handler := fmt.Sprintf("%s.%s", className, funcName)
 		jarName := fmt.Sprintf("tf-%d-%s.jar", time.Now().Unix(), random.AlphaN(5))
 		targetPath := fmt.Sprintf("@~/%s", jarName)
-		packages := []sdk.StringListItemWrapper{
-			{Value: "com.snowflake:snowpark:1.14.0"},
-			{Value: "com.snowflake:telemetry:0.1.0"},
+		packages := []string{
+			"com.snowflake:snowpark:1.14.0",
+			"com.snowflake:telemetry:0.1.0",
 		}
 
 		request := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, handler).
@@ -1094,7 +1094,7 @@ func TestInt_Procedures(t *testing.T) {
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithComment("comment").
-			WithImports([]sdk.StringListItemWrapper{{Value: tmpJavaProcedure.JarLocation()}}).
+			WithImports([]string{tmpJavaProcedure.JarLocation()}).
 			WithTargetPath(targetPath).
 			WithExecuteAs(sdk.ExecuteAsCaller).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
@@ -1178,11 +1178,11 @@ func TestInt_Procedures(t *testing.T) {
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		handler := tmpJavaProcedure.JavaHandler()
 		importPath := tmpJavaProcedure.JarLocation()
-		packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:1.14.0"}}
+		packages := []string{"com.snowflake:snowpark:1.14.0"}
 
 		requestStaged := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, handler).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-			WithImports([]sdk.StringListItemWrapper{{Value: importPath}})
+			WithImports([]string{importPath})
 
 		err := client.Procedures.CreateScala(ctx, requestStaged)
 		require.NoError(t, err)
@@ -1260,9 +1260,9 @@ func TestInt_Procedures(t *testing.T) {
 		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType).
 			WithNotNull(true)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
-		packages := []sdk.StringListItemWrapper{
-			{Value: "com.snowflake:snowpark:1.14.0"},
-			{Value: "com.snowflake:telemetry:0.1.0"},
+		packages := []string{
+			"com.snowflake:snowpark:1.14.0",
+			"com.snowflake:telemetry:0.1.0",
 		}
 
 		requestStaged := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, handler).
@@ -1274,7 +1274,7 @@ func TestInt_Procedures(t *testing.T) {
 			WithExecuteAs(sdk.ExecuteAsCaller).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
-			WithImports([]sdk.StringListItemWrapper{{Value: tmpJavaProcedure.JarLocation()}})
+			WithImports([]string{tmpJavaProcedure.JarLocation()})
 
 		err := client.Procedures.CreateScala(ctx, requestStaged)
 		require.NoError(t, err)
@@ -1620,7 +1620,7 @@ func TestInt_Procedures(t *testing.T) {
 		returns := sdk.NewProcedureReturnsRequest().WithTable(*returnsTable)
 		arg1 := sdk.NewProcedureArgumentRequest("table_name", testdatatypes.DataTypeVarchar)
 		arg2 := sdk.NewProcedureArgumentRequest("role", testdatatypes.DataTypeVarchar)
-		packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:latest"}}
+		packages := []string{"com.snowflake:snowpark:latest"}
 		request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, "Filter.filterByRole").
 			WithOrReplace(true).
 			WithArguments([]sdk.ProcedureArgumentRequest{*arg1, *arg2}).
@@ -1708,7 +1708,7 @@ func TestInt_Procedures(t *testing.T) {
 		dt := sdk.NewProcedureReturnsResultDataTypeRequest(testdatatypes.DataTypeVarchar)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureArgumentRequest("input", testdatatypes.DataTypeVarchar)
-		packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:latest"}}
+		packages := []string{"com.snowflake:snowpark:latest"}
 		request := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, "FileReader.execute").
 			WithOrReplace(true).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
@@ -1747,7 +1747,7 @@ func TestInt_Procedures(t *testing.T) {
 		returns := sdk.NewProcedureReturnsRequest().WithTable(*returnsTable)
 		arg1 := sdk.NewProcedureArgumentRequest("table_name", testdatatypes.DataTypeVarchar)
 		arg2 := sdk.NewProcedureArgumentRequest("role", testdatatypes.DataTypeVarchar)
-		packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:latest"}}
+		packages := []string{"com.snowflake:snowpark:latest"}
 		request := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, "Filter.filterByRole").
 			WithOrReplace(true).
 			WithArguments([]sdk.ProcedureArgumentRequest{*arg1, *arg2}).
@@ -1779,9 +1779,9 @@ def joblib_multiprocessing(session, i):
 		dt := sdk.NewProcedureReturnsResultDataTypeRequest(testdatatypes.DataTypeString)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureArgumentRequest("i", testdatatypes.DataTypeInteger)
-		packages := []sdk.StringListItemWrapper{
-			{Value: "snowflake-snowpark-python"},
-			{Value: "joblib"},
+		packages := []string{
+			"snowflake-snowpark-python",
+			"joblib",
 		}
 		request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, "joblib_multiprocessing").
 			WithOrReplace(true).
@@ -1817,7 +1817,7 @@ def filter_by_role(session, table_name, role):
 		returns := sdk.NewProcedureReturnsRequest().WithTable(*returnsTable)
 		arg1 := sdk.NewProcedureArgumentRequest("table_name", testdatatypes.DataTypeVarchar)
 		arg2 := sdk.NewProcedureArgumentRequest("role", testdatatypes.DataTypeVarchar)
-		packages := []sdk.StringListItemWrapper{{Value: "snowflake-snowpark-python"}}
+		packages := []string{"snowflake-snowpark-python"}
 		request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, "filter_by_role").
 			WithOrReplace(true).
 			WithPackages(packages).
@@ -2499,7 +2499,7 @@ def filter_by_role(session, table_name, role):
 			dataTypeWithoutAttrs := dataType.ToLegacyDataTypeSql()
 			idWithArguments := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
 
-			packages := []sdk.StringListItemWrapper{{Value: "snowflake-snowpark-python==1.14.0"}}
+			packages := []string{"snowflake-snowpark-python==1.14.0"}
 			definition := fmt.Sprintf("def add(%[1]s): %[1]s", argName)
 
 			err = client.Procedures.CreatePython(

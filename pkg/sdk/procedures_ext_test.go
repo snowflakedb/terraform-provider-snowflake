@@ -14,7 +14,7 @@ func init() {
 				name:           proceduresTestIdSchemaObjectIdentifier,
 				Returns:        ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeVarchar_100}},
 				Handler:        "TestFunc.echoVarchar",
-				Packages:       []StringListItemWrapper{{Value: "com.snowflake:snowpark:1.2.0"}},
+				Packages:       []string{"com.snowflake:snowpark:1.2.0"},
 				RuntimeVersion: "1.8",
 			}
 		}).
@@ -42,7 +42,7 @@ func init() {
 						Columns: []ProcedureColumn{{ColumnName: "country_code", ColumnDataType: dataTypeVarchar_100}},
 					},
 				}
-				opts.Imports = []StringListItemWrapper{{Value: "test_jar.jar"}}
+				opts.Imports = []string{"test_jar.jar"}
 				opts.ExternalAccessIntegrations = []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")}
 				opts.Secrets = []SecretReference{{VariableName: "variable1", Name: secretId}, {VariableName: "variable2", Name: secretId2}}
 				opts.TargetPath = new("@~/testfunc.jar")
@@ -131,8 +131,8 @@ func init() {
 				opts.Arguments = []ProcedureArgument{{ArgName: "i", ArgDataType: dataTypeNumber_36_2, DefaultValue: new("1")}}
 				opts.Returns = ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeVariant, Null: new(true)}}
 				opts.ArtifactRepository = &artifactRepositoryId
-				opts.Packages = []StringListItemWrapper{{Value: "numpy"}, {Value: "pandas"}}
-				opts.Imports = []StringListItemWrapper{{Value: "numpy"}, {Value: "pandas"}}
+				opts.Packages = []string{"numpy", "pandas"}
+				opts.Imports = []string{"numpy", "pandas"}
 				opts.ExternalAccessIntegrations = []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")}
 				opts.Secrets = []SecretReference{{VariableName: "variable1", Name: secretId}, {VariableName: "variable2", Name: secretId2}}
 				opts.NullInputBehavior = new(NullInputBehaviorReturnsNullInput)
@@ -159,7 +159,7 @@ func init() {
 				name:           proceduresTestIdSchemaObjectIdentifier,
 				Returns:        ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeVarchar_100}},
 				Handler:        "Echo.echoVarchar",
-				Packages:       []StringListItemWrapper{{Value: "com.snowflake:snowpark:1.2.0"}},
+				Packages:       []string{"com.snowflake:snowpark:1.2.0"},
 				RuntimeVersion: "2.0",
 			}
 		}).
@@ -180,7 +180,7 @@ func init() {
 				opts.Secure = new(true)
 				opts.Arguments = []ProcedureArgument{{ArgName: "x", ArgDataType: dataTypeVarchar_100, DefaultValue: new("'test'")}}
 				opts.Returns = ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeVarchar_100, NotNull: new(true)}}
-				opts.Imports = []StringListItemWrapper{{Value: "@udf_libs/echohandler.jar"}}
+				opts.Imports = []string{"@udf_libs/echohandler.jar"}
 				opts.ExternalAccessIntegrations = []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")}
 				opts.Secrets = []SecretReference{{VariableName: "variable1", Name: secretId}}
 				opts.TargetPath = new("@~/testfunc.jar")

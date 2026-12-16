@@ -238,11 +238,6 @@ func (c *UserClient) SetOidcWorkloadIdentity(t *testing.T, userId sdk.AccountObj
 	t.Helper()
 	ctx := context.Background()
 
-	audiences := make([]sdk.StringListItemWrapper, len(audienceList))
-	for i, v := range audienceList {
-		audiences[i] = sdk.StringListItemWrapper{Value: v}
-	}
-
 	err := c.client().Alter(ctx, sdk.NewAlterUserRequest(userId).
 		WithSet(*sdk.NewUserSetRequest().
 			WithObjectProperties(*sdk.NewUserAlterObjectPropertiesRequest().
@@ -250,7 +245,7 @@ func (c *UserClient) SetOidcWorkloadIdentity(t *testing.T, userId sdk.AccountObj
 					WithOidcType(*sdk.NewUserObjectWorkloadIdentityOidcRequest().
 						WithIssuer(issuer).
 						WithSubject(subject).
-						WithOidcAudienceList(audiences))))))
+						WithOidcAudienceList(audienceList))))))
 	require.NoError(t, err)
 }
 

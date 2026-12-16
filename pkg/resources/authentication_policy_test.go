@@ -54,7 +54,7 @@ func Test_parseAuthenticationPolicyNestedBlocks(t *testing.T) {
 	assert.False(t, *pat.RequireRoleRestrictionForServiceUsers)
 	require.NotNil(t, pat.RequireRoleRestrictionForPersonUsers)
 	assert.True(t, *pat.RequireRoleRestrictionForPersonUsers)
-	assert.ElementsMatch(t, []sdk.StringListItemWrapper{{Value: `"ACCOUNTADMIN"`}, {Value: `"My Role"`}}, pat.BlockedRolesList)
+	assert.ElementsMatch(t, []string{`"ACCOUNTADMIN"`, `"My Role"`}, pat.BlockedRolesList)
 
 	workload, err := parseAuthenticationPolicyWorkloadIdentityPolicy(d, "workload_identity_policy.0.")
 	require.NoError(t, err)

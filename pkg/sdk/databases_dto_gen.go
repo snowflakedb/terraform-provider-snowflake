@@ -131,8 +131,8 @@ type CreateCatalogLinkedDatabaseRequest struct {
 
 type LinkedCatalogRequest struct {
 	Catalog                   AccountObjectIdentifier
-	AllowedNamespaces         []StringListItemWrapper
-	BlockedNamespaces         []StringListItemWrapper
+	AllowedNamespaces         []string
+	BlockedNamespaces         []string
 	AllowedWriteOperations    *CatalogLinkedDatabaseAllowedWriteOperations
 	NamespaceMode             *CatalogLinkedDatabaseNamespaceMode
 	NamespaceFlattenDelimiter *string
@@ -244,19 +244,19 @@ type AlterCatalogLinkedDatabaseRequest struct {
 }
 
 type AddToAllowedNamespacesRequest struct {
-	Namespaces []StringListItemWrapper // required
+	Namespaces []string // required
 }
 
 type RemoveFromAllowedNamespacesRequest struct {
-	Namespaces []StringListItemWrapper // required
+	Namespaces []string // required
 }
 
 type AddToBlockedNamespacesRequest struct {
-	Namespaces []StringListItemWrapper // required
+	Namespaces []string // required
 }
 
 type RemoveFromBlockedNamespacesRequest struct {
-	Namespaces []StringListItemWrapper // required
+	Namespaces []string // required
 }
 
 type CatalogLinkedDatabaseSetRequest struct {

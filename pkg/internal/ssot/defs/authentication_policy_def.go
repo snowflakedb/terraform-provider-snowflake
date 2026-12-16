@@ -122,7 +122,7 @@ var authenticationPolicyPatPolicyChildren = []ssot.Attribute{
 		Type:        ssot.AttrSet,
 		Description: "Specifies the roles that cannot be used as the role restriction for a programmatic access token.",
 		Elem:        &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier"},
-		CreateSql:   ssot.ListParameter("StringListItemWrapper", ssot.MustParentheses()),
+		CreateSql:   ssot.ListParameter("string", ssot.SingleQuotes(), ssot.MustParentheses()),
 	},
 	{
 		Name:        "network_policy_evaluation",

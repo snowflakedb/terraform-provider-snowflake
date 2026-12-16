@@ -634,12 +634,12 @@ func (s *LinkedCatalogRequest) WithCatalog(catalog AccountObjectIdentifier) *Lin
 	return s
 }
 
-func (s *LinkedCatalogRequest) WithAllowedNamespaces(allowedNamespaces []StringListItemWrapper) *LinkedCatalogRequest {
+func (s *LinkedCatalogRequest) WithAllowedNamespaces(allowedNamespaces []string) *LinkedCatalogRequest {
 	s.AllowedNamespaces = allowedNamespaces
 	return s
 }
 
-func (s *LinkedCatalogRequest) WithBlockedNamespaces(blockedNamespaces []StringListItemWrapper) *LinkedCatalogRequest {
+func (s *LinkedCatalogRequest) WithBlockedNamespaces(blockedNamespaces []string) *LinkedCatalogRequest {
 	s.BlockedNamespaces = blockedNamespaces
 	return s
 }
@@ -1176,7 +1176,7 @@ func (s *AlterCatalogLinkedDatabaseRequest) WithSet(set CatalogLinkedDatabaseSet
 }
 
 func NewAddToAllowedNamespacesRequest(
-	namespaces []StringListItemWrapper,
+	namespaces []string,
 ) *AddToAllowedNamespacesRequest {
 	s := AddToAllowedNamespacesRequest{}
 	s.Namespaces = namespaces
@@ -1184,7 +1184,7 @@ func NewAddToAllowedNamespacesRequest(
 }
 
 func NewRemoveFromAllowedNamespacesRequest(
-	namespaces []StringListItemWrapper,
+	namespaces []string,
 ) *RemoveFromAllowedNamespacesRequest {
 	s := RemoveFromAllowedNamespacesRequest{}
 	s.Namespaces = namespaces
@@ -1192,7 +1192,7 @@ func NewRemoveFromAllowedNamespacesRequest(
 }
 
 func NewAddToBlockedNamespacesRequest(
-	namespaces []StringListItemWrapper,
+	namespaces []string,
 ) *AddToBlockedNamespacesRequest {
 	s := AddToBlockedNamespacesRequest{}
 	s.Namespaces = namespaces
@@ -1200,7 +1200,7 @@ func NewAddToBlockedNamespacesRequest(
 }
 
 func NewRemoveFromBlockedNamespacesRequest(
-	namespaces []StringListItemWrapper,
+	namespaces []string,
 ) *RemoveFromBlockedNamespacesRequest {
 	s := RemoveFromBlockedNamespacesRequest{}
 	s.Namespaces = namespaces

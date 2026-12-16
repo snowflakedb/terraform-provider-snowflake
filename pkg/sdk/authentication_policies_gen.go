@@ -78,7 +78,7 @@ type AuthenticationPolicyPatPolicy struct {
 	MaxExpiryInDays                       *int                           `ddl:"parameter,no_quotes" sql:"MAX_EXPIRY_IN_DAYS"`
 	RequireRoleRestrictionForServiceUsers *bool                          `ddl:"parameter" sql:"REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS"`
 	RequireRoleRestrictionForPersonUsers  *bool                          `ddl:"parameter" sql:"REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS"`
-	BlockedRolesList                      []StringListItemWrapper        `ddl:"parameter,must_parentheses" sql:"BLOCKED_ROLES_LIST"`
+	BlockedRolesList                      []string                       `ddl:"parameter,single_quotes,must_parentheses" sql:"BLOCKED_ROLES_LIST"`
 	NetworkPolicyEvaluation               *NetworkPolicyEvaluationOption `ddl:"parameter,no_quotes" sql:"NETWORK_POLICY_EVALUATION"`
 }
 

@@ -363,8 +363,8 @@ func TestInt_Users(t *testing.T) {
 					WithOidcType(*sdk.NewUserObjectWorkloadIdentityOidcRequest().
 						WithIssuer("https://accounts.google.com").
 						WithSubject(subject).
-						WithOidcAudienceList([]sdk.StringListItemWrapper{
-							{Value: "https://accounts.google.com/o/oauth2/auth"},
+						WithOidcAudienceList([]string{
+							"https://accounts.google.com/o/oauth2/auth",
 						}))).
 				WithComment("some comment").
 				WithUserType(sdk.UserTypeService)))
@@ -473,8 +473,8 @@ func TestInt_Users(t *testing.T) {
 					WithOidcType(*sdk.NewUserObjectWorkloadIdentityOidcRequest().
 						WithIssuer("https://accounts.google.com").
 						WithSubject(subject).
-						WithOidcAudienceList([]sdk.StringListItemWrapper{
-							{Value: "https://accounts.google.com/o/oauth2/auth"},
+						WithOidcAudienceList([]string{
+							"https://accounts.google.com/o/oauth2/auth",
 						}))).
 				WithComment("some comment").
 				WithUserType(sdk.UserTypeLegacyService)))
@@ -1260,8 +1260,8 @@ func TestInt_Users(t *testing.T) {
 						WithOidcType(*sdk.NewUserObjectWorkloadIdentityOidcRequest().
 							WithIssuer("https://accounts.google.com").
 							WithSubject(subject).
-							WithOidcAudienceList([]sdk.StringListItemWrapper{
-								{Value: "https://accounts.google.com/o/oauth2/auth"},
+							WithOidcAudienceList([]string{
+								"https://accounts.google.com/o/oauth2/auth",
 							}))).
 					WithComment("some comment"))))
 		require.NoError(t, err)
@@ -1382,8 +1382,8 @@ func TestInt_Users(t *testing.T) {
 						WithOidcType(*sdk.NewUserObjectWorkloadIdentityOidcRequest().
 							WithIssuer("https://accounts.google.com").
 							WithSubject(subject).
-							WithOidcAudienceList([]sdk.StringListItemWrapper{
-								{Value: "https://accounts.google.com/o/oauth2/auth"},
+							WithOidcAudienceList([]string{
+								"https://accounts.google.com/o/oauth2/auth",
 							}))).
 					WithComment("some comment"))))
 		require.NoError(t, err)

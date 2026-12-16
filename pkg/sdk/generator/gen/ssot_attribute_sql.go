@@ -274,7 +274,7 @@ func (v *QueryStruct) appendParameterClause(attr ssot.Attribute, clause ssot.Sql
 		} else if required {
 			v = v.WithValidation(ValidateValueSet, name)
 		}
-		// ValidIdentifier works only on a list of identifiers, not on item structs like StringListItemWrapper.
+		// ValidIdentifier works only on a list of identifiers, not on a list of strings or on item structs.
 		if attr.Elem != nil && attr.Elem.Type == ssot.AttrIdentifier && item == attr.Elem.IdentifierType {
 			v = v.WithValidation(ValidIdentifier, name)
 		}

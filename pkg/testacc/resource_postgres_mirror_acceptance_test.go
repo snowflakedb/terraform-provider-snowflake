@@ -269,7 +269,7 @@ func TestAcc_PostgresMirror_BasicUseCase(t *testing.T) {
 				PreConfig: func() {
 					testClient().PostgresMirror.Alter(t, sdk.NewAlterPostgresMirrorRequest(*sdk.NewAlterPostgresMirrorArgumentsRequest(name).
 						WithRefreshInterval("5 minutes").
-						WithAddTables(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureTable2)).
+						WithAddTables([]string{helpers.PostgresMirrorFixtureTable2}).
 						WithUnsetWarehouse(true),
 					))
 				},
@@ -518,7 +518,7 @@ func TestAcc_PostgresMirror_RecreatedOutsideTerraform(t *testing.T) {
 					testClient().PostgresMirror.DropFunc(t, name)()
 					testClient().PostgresMirror.CreateWithRequest(t, sdk.NewCreatePostgresMirrorRequest(
 						*sdk.NewCreatePostgresMirrorArgumentsRequest(name, instance, helpers.PostgresMirrorFixtureDatabase, otherTargetDatabase.Name()).
-							WithPostgresTables(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureTable1)),
+							WithPostgresTables([]string{helpers.PostgresMirrorFixtureTable1}),
 					))
 				},
 				Config: config.FromModels(t, basic),

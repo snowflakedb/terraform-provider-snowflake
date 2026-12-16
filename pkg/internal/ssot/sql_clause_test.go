@@ -57,7 +57,7 @@ func Test_SqlClause_listParameter(t *testing.T) {
 }
 
 func Test_SqlClause_listParameterMustParentheses(t *testing.T) {
-	clause := ListParameter("StringListItemWrapper", MustParentheses())
+	clause := ListParameter("string", MustParentheses())
 
 	require.Equal(t, SqlParensMust, clause.Parentheses)
 	require.Equal(t, "parameter,must_parentheses", clause.Ddl())

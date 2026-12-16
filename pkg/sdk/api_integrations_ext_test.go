@@ -181,9 +181,9 @@ func init() {
 						OauthClientSecret:          oauthClientSecret,
 						OauthAccessTokenValidity:   new(3600),
 						OauthRefreshTokenValidity:  new(86400),
-						OauthAllowedScopes: []StringListItemWrapper{
-							{Value: "read_api"},
-							{Value: "https://app.vssps.visualstudio.com/vso.code_write"},
+						OauthAllowedScopes: []string{
+							"read_api",
+							"https://app.vssps.visualstudio.com/vso.code_write",
 						},
 						OauthUsername: new("user@example.com"),
 					},

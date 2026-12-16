@@ -73,11 +73,11 @@ type CatalogIntegrationIcebergRestRestConfig struct {
 }
 
 type CatalogIntegrationIcebergRestOauthRestAuthentication struct {
-	restAuthType       bool                    `ddl:"static" sql:"TYPE = OAUTH"`
-	OauthTokenUri      *string                 `ddl:"parameter,single_quotes" sql:"OAUTH_TOKEN_URI"`
-	OauthClientId      string                  `ddl:"parameter,single_quotes" sql:"OAUTH_CLIENT_ID"`
-	OauthClientSecret  string                  `ddl:"parameter,single_quotes" sql:"OAUTH_CLIENT_SECRET"`
-	OauthAllowedScopes []StringListItemWrapper `ddl:"parameter,parentheses" sql:"OAUTH_ALLOWED_SCOPES"`
+	restAuthType       bool     `ddl:"static" sql:"TYPE = OAUTH"`
+	OauthTokenUri      *string  `ddl:"parameter,single_quotes" sql:"OAUTH_TOKEN_URI"`
+	OauthClientId      string   `ddl:"parameter,single_quotes" sql:"OAUTH_CLIENT_ID"`
+	OauthClientSecret  string   `ddl:"parameter,single_quotes" sql:"OAUTH_CLIENT_SECRET"`
+	OauthAllowedScopes []string `ddl:"parameter,single_quotes,parentheses" sql:"OAUTH_ALLOWED_SCOPES"`
 }
 
 type CatalogIntegrationIcebergRestBearerRestAuthentication struct {
@@ -131,11 +131,11 @@ type CatalogIntegrationOpenCatalogRestConfig struct {
 }
 
 type CatalogIntegrationOpenCatalogRestAuthentication struct {
-	restAuthType       bool                    `ddl:"static" sql:"TYPE = OAUTH"`
-	OauthTokenUri      *string                 `ddl:"parameter,single_quotes" sql:"OAUTH_TOKEN_URI"`
-	OauthClientId      string                  `ddl:"parameter,single_quotes" sql:"OAUTH_CLIENT_ID"`
-	OauthClientSecret  string                  `ddl:"parameter,single_quotes" sql:"OAUTH_CLIENT_SECRET"`
-	OauthAllowedScopes []StringListItemWrapper `ddl:"parameter,parentheses" sql:"OAUTH_ALLOWED_SCOPES"`
+	restAuthType       bool     `ddl:"static" sql:"TYPE = OAUTH"`
+	OauthTokenUri      *string  `ddl:"parameter,single_quotes" sql:"OAUTH_TOKEN_URI"`
+	OauthClientId      string   `ddl:"parameter,single_quotes" sql:"OAUTH_CLIENT_ID"`
+	OauthClientSecret  string   `ddl:"parameter,single_quotes" sql:"OAUTH_CLIENT_SECRET"`
+	OauthAllowedScopes []string `ddl:"parameter,single_quotes,parentheses" sql:"OAUTH_ALLOWED_SCOPES"`
 }
 
 // AlterCatalogIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-catalog-integration.

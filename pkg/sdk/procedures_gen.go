@@ -52,8 +52,8 @@ type CreateJavaProcedureOptions struct {
 	language                   bool                      `ddl:"static" sql:"LANGUAGE JAVA"`
 	NullInputBehavior          *NullInputBehavior        `ddl:"keyword"`
 	RuntimeVersion             string                    `ddl:"parameter,single_quotes" sql:"RUNTIME_VERSION"`
-	Packages                   []StringListItemWrapper   `ddl:"parameter,parentheses" sql:"PACKAGES"`
-	Imports                    []StringListItemWrapper   `ddl:"parameter,parentheses" sql:"IMPORTS"`
+	Packages                   []string                  `ddl:"parameter,single_quotes,parentheses" sql:"PACKAGES"`
+	Imports                    []string                  `ddl:"parameter,single_quotes,parentheses" sql:"IMPORTS"`
 	Handler                    string                    `ddl:"parameter,single_quotes" sql:"HANDLER"`
 	ExternalAccessIntegrations []AccountObjectIdentifier `ddl:"parameter,parentheses" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
 	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`
@@ -128,8 +128,8 @@ type CreatePythonProcedureOptions struct {
 	NullInputBehavior          *NullInputBehavior        `ddl:"keyword"`
 	RuntimeVersion             string                    `ddl:"parameter,single_quotes" sql:"RUNTIME_VERSION"`
 	ArtifactRepository         *SchemaObjectIdentifier   `ddl:"identifier" sql:"ARTIFACT_REPOSITORY ="`
-	Packages                   []StringListItemWrapper   `ddl:"parameter,parentheses" sql:"PACKAGES"`
-	Imports                    []StringListItemWrapper   `ddl:"parameter,parentheses" sql:"IMPORTS"`
+	Packages                   []string                  `ddl:"parameter,single_quotes,parentheses" sql:"PACKAGES"`
+	Imports                    []string                  `ddl:"parameter,single_quotes,parentheses" sql:"IMPORTS"`
 	Handler                    string                    `ddl:"parameter,single_quotes" sql:"HANDLER"`
 	ExternalAccessIntegrations []AccountObjectIdentifier `ddl:"parameter,parentheses" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
 	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`
@@ -152,8 +152,8 @@ type CreateScalaProcedureOptions struct {
 	language                   bool                      `ddl:"static" sql:"LANGUAGE SCALA"`
 	NullInputBehavior          *NullInputBehavior        `ddl:"keyword"`
 	RuntimeVersion             string                    `ddl:"parameter,single_quotes" sql:"RUNTIME_VERSION"`
-	Packages                   []StringListItemWrapper   `ddl:"parameter,parentheses" sql:"PACKAGES"`
-	Imports                    []StringListItemWrapper   `ddl:"parameter,parentheses" sql:"IMPORTS"`
+	Packages                   []string                  `ddl:"parameter,single_quotes,parentheses" sql:"PACKAGES"`
+	Imports                    []string                  `ddl:"parameter,single_quotes,parentheses" sql:"IMPORTS"`
 	Handler                    string                    `ddl:"parameter,single_quotes" sql:"HANDLER"`
 	ExternalAccessIntegrations []AccountObjectIdentifier `ddl:"parameter,parentheses" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
 	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`

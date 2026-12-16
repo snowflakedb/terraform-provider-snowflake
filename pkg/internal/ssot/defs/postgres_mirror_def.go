@@ -73,19 +73,17 @@ var PostgresMirrorAttrs = struct {
 		Description:    "Specifies the Snowflake database the mirror creates and keeps up to date. The database must not exist yet, and Snowflake uppercases its name. The mirror protects the database, so do not manage it with `snowflake_database`.",
 	},
 	PostgresTables: ssot.Attribute{
-		Name:          "postgres_tables",
-		Type:          ssot.AttrSet,
-		Elem:          &ssot.Attribute{Type: ssot.AttrString},
-		CreateMapping: ssot.SetMappedValueCreate("toPostgresMirrorName"),
+		Name: "postgres_tables",
+		Type: ssot.AttrSet,
+		Elem: &ssot.Attribute{Type: ssot.AttrString},
 		Description: "Specifies the source tables to mirror, as schema-qualified names (`schema.table`) written the way `DESCRIBE_MIRROR` returns them: unquoted and lowercase, " +
 			"except for parts Postgres requires to be quoted, such as `public.\"MixedCase\"`. Other spellings of the same table show as a change on every plan. " +
 			"Tables are added and removed in place, without copying the other tables again.",
 	},
 	PostgresSchemas: ssot.Attribute{
-		Name:          "postgres_schemas",
-		Type:          ssot.AttrSet,
-		Elem:          &ssot.Attribute{Type: ssot.AttrString},
-		CreateMapping: ssot.SetMappedValueCreate("toPostgresMirrorName"),
+		Name: "postgres_schemas",
+		Type: ssot.AttrSet,
+		Elem: &ssot.Attribute{Type: ssot.AttrString},
 		Description: "Specifies the source schemas to mirror. Every current and future table in them is included. Schema names are literal and case-sensitive, written without Postgres quoting, such as `MixedCase` rather than `\"MixedCase\"`. " +
 			"Schemas are added and removed in place.",
 	},

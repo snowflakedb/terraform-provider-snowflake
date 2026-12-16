@@ -189,8 +189,8 @@ type CreateCatalogLinkedDatabaseOptions struct {
 
 type LinkedCatalog struct {
 	Catalog                   AccountObjectIdentifier                      `ddl:"identifier,single_quotes,equals" sql:"CATALOG"`
-	AllowedNamespaces         []StringListItemWrapper                      `ddl:"parameter,parentheses" sql:"ALLOWED_NAMESPACES"`
-	BlockedNamespaces         []StringListItemWrapper                      `ddl:"parameter,parentheses" sql:"BLOCKED_NAMESPACES"`
+	AllowedNamespaces         []string                                     `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_NAMESPACES"`
+	BlockedNamespaces         []string                                     `ddl:"parameter,single_quotes,parentheses" sql:"BLOCKED_NAMESPACES"`
 	AllowedWriteOperations    *CatalogLinkedDatabaseAllowedWriteOperations `ddl:"parameter" sql:"ALLOWED_WRITE_OPERATIONS"`
 	NamespaceMode             *CatalogLinkedDatabaseNamespaceMode          `ddl:"parameter" sql:"NAMESPACE_MODE"`
 	NamespaceFlattenDelimiter *string                                      `ddl:"parameter,single_quotes" sql:"NAMESPACE_FLATTEN_DELIMITER"`
@@ -315,27 +315,27 @@ type AlterCatalogLinkedDatabaseOptions struct {
 }
 
 type AddToAllowedNamespaces struct {
-	add                 bool                    `ddl:"static" sql:"ADD"`
-	Namespaces          []StringListItemWrapper `ddl:"list,must_parentheses"`
-	toAllowedNamespaces bool                    `ddl:"static" sql:"TO ALLOWED_NAMESPACES"`
+	add                 bool     `ddl:"static" sql:"ADD"`
+	Namespaces          []string `ddl:"list,must_parentheses,single_quotes"`
+	toAllowedNamespaces bool     `ddl:"static" sql:"TO ALLOWED_NAMESPACES"`
 }
 
 type RemoveFromAllowedNamespaces struct {
-	remove                bool                    `ddl:"static" sql:"REMOVE"`
-	Namespaces            []StringListItemWrapper `ddl:"list,must_parentheses"`
-	fromAllowedNamespaces bool                    `ddl:"static" sql:"FROM ALLOWED_NAMESPACES"`
+	remove                bool     `ddl:"static" sql:"REMOVE"`
+	Namespaces            []string `ddl:"list,must_parentheses,single_quotes"`
+	fromAllowedNamespaces bool     `ddl:"static" sql:"FROM ALLOWED_NAMESPACES"`
 }
 
 type AddToBlockedNamespaces struct {
-	add                 bool                    `ddl:"static" sql:"ADD"`
-	Namespaces          []StringListItemWrapper `ddl:"list,must_parentheses"`
-	toBlockedNamespaces bool                    `ddl:"static" sql:"TO BLOCKED_NAMESPACES"`
+	add                 bool     `ddl:"static" sql:"ADD"`
+	Namespaces          []string `ddl:"list,must_parentheses,single_quotes"`
+	toBlockedNamespaces bool     `ddl:"static" sql:"TO BLOCKED_NAMESPACES"`
 }
 
 type RemoveFromBlockedNamespaces struct {
-	remove                bool                    `ddl:"static" sql:"REMOVE"`
-	Namespaces            []StringListItemWrapper `ddl:"list,must_parentheses"`
-	fromBlockedNamespaces bool                    `ddl:"static" sql:"FROM BLOCKED_NAMESPACES"`
+	remove                bool     `ddl:"static" sql:"REMOVE"`
+	Namespaces            []string `ddl:"list,must_parentheses,single_quotes"`
+	fromBlockedNamespaces bool     `ddl:"static" sql:"FROM BLOCKED_NAMESPACES"`
 }
 
 type CatalogLinkedDatabaseSet struct {

@@ -240,10 +240,10 @@ type UserObjectWorkloadIdentityGcp struct {
 }
 
 type UserObjectWorkloadIdentityOidc struct {
-	wifType          string                  `ddl:"static" sql:"TYPE = OIDC"`
-	Issuer           *string                 `ddl:"parameter,single_quotes" sql:"ISSUER"`
-	Subject          *string                 `ddl:"parameter,single_quotes" sql:"SUBJECT"`
-	OidcAudienceList []StringListItemWrapper `ddl:"parameter,parentheses" sql:"OIDC_AUDIENCE_LIST"`
+	wifType          string   `ddl:"static" sql:"TYPE = OIDC"`
+	Issuer           *string  `ddl:"parameter,single_quotes" sql:"ISSUER"`
+	Subject          *string  `ddl:"parameter,single_quotes" sql:"SUBJECT"`
+	OidcAudienceList []string `ddl:"parameter,single_quotes,parentheses" sql:"OIDC_AUDIENCE_LIST"`
 }
 
 // AlterUserOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-user.

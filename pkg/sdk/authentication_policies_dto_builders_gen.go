@@ -138,7 +138,7 @@ func (s *AuthenticationPolicyPatPolicyRequest) WithRequireRoleRestrictionForPers
 	return s
 }
 
-func (s *AuthenticationPolicyPatPolicyRequest) WithBlockedRolesList(blockedRolesList []StringListItemWrapper) *AuthenticationPolicyPatPolicyRequest {
+func (s *AuthenticationPolicyPatPolicyRequest) WithBlockedRolesList(blockedRolesList []string) *AuthenticationPolicyPatPolicyRequest {
 	s.BlockedRolesList = blockedRolesList
 	return s
 }

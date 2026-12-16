@@ -24,12 +24,12 @@ func NewCreatePostgresMirrorArgumentsRequest(
 	return &s
 }
 
-func (s *CreatePostgresMirrorArgumentsRequest) WithPostgresTables(postgresTables []StringListItemWrapper) *CreatePostgresMirrorArgumentsRequest {
+func (s *CreatePostgresMirrorArgumentsRequest) WithPostgresTables(postgresTables []string) *CreatePostgresMirrorArgumentsRequest {
 	s.PostgresTables = postgresTables
 	return s
 }
 
-func (s *CreatePostgresMirrorArgumentsRequest) WithPostgresSchemas(postgresSchemas []StringListItemWrapper) *CreatePostgresMirrorArgumentsRequest {
+func (s *CreatePostgresMirrorArgumentsRequest) WithPostgresSchemas(postgresSchemas []string) *CreatePostgresMirrorArgumentsRequest {
 	s.PostgresSchemas = postgresSchemas
 	return s
 }
@@ -75,22 +75,22 @@ func (s *AlterPostgresMirrorArgumentsRequest) WithRefreshInterval(refreshInterva
 	return s
 }
 
-func (s *AlterPostgresMirrorArgumentsRequest) WithAddTables(addTables []StringListItemWrapper) *AlterPostgresMirrorArgumentsRequest {
+func (s *AlterPostgresMirrorArgumentsRequest) WithAddTables(addTables []string) *AlterPostgresMirrorArgumentsRequest {
 	s.AddTables = addTables
 	return s
 }
 
-func (s *AlterPostgresMirrorArgumentsRequest) WithRemoveTables(removeTables []StringListItemWrapper) *AlterPostgresMirrorArgumentsRequest {
+func (s *AlterPostgresMirrorArgumentsRequest) WithRemoveTables(removeTables []string) *AlterPostgresMirrorArgumentsRequest {
 	s.RemoveTables = removeTables
 	return s
 }
 
-func (s *AlterPostgresMirrorArgumentsRequest) WithAddSchemas(addSchemas []StringListItemWrapper) *AlterPostgresMirrorArgumentsRequest {
+func (s *AlterPostgresMirrorArgumentsRequest) WithAddSchemas(addSchemas []string) *AlterPostgresMirrorArgumentsRequest {
 	s.AddSchemas = addSchemas
 	return s
 }
 
-func (s *AlterPostgresMirrorArgumentsRequest) WithRemoveSchemas(removeSchemas []StringListItemWrapper) *AlterPostgresMirrorArgumentsRequest {
+func (s *AlterPostgresMirrorArgumentsRequest) WithRemoveSchemas(removeSchemas []string) *AlterPostgresMirrorArgumentsRequest {
 	s.RemoveSchemas = removeSchemas
 	return s
 }

@@ -50,9 +50,9 @@ type CatalogIntegrationIcebergRestRestConfigRequest struct {
 
 type CatalogIntegrationIcebergRestOauthRestAuthenticationRequest struct {
 	OauthTokenUri      *string
-	OauthClientId      string                  // required
-	OauthClientSecret  string                  // required
-	OauthAllowedScopes []StringListItemWrapper // required
+	OauthClientId      string   // required
+	OauthClientSecret  string   // required
+	OauthAllowedScopes []string // required
 }
 
 type CatalogIntegrationIcebergRestBearerRestAuthenticationRequest struct {
@@ -96,9 +96,9 @@ type CatalogIntegrationOpenCatalogRestConfigRequest struct {
 
 type CatalogIntegrationOpenCatalogRestAuthenticationRequest struct {
 	OauthTokenUri      *string
-	OauthClientId      string                  // required
-	OauthClientSecret  string                  // required
-	OauthAllowedScopes []StringListItemWrapper // required
+	OauthClientId      string   // required
+	OauthClientSecret  string   // required
+	OauthAllowedScopes []string // required
 }
 
 type AlterCatalogIntegrationRequest struct {

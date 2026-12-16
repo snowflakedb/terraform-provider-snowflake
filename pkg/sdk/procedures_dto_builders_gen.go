@@ -13,7 +13,7 @@ func NewCreateJavaProcedureRequest(
 	name SchemaObjectIdentifier,
 	returns ProcedureReturnsRequest,
 	runtimeVersion string,
-	packages []StringListItemWrapper,
+	packages []string,
 	handler string,
 ) *CreateJavaProcedureRequest {
 	s := CreateJavaProcedureRequest{}
@@ -55,7 +55,7 @@ func (s *CreateJavaProcedureRequest) WithNullInputBehavior(nullInputBehavior Nul
 	return s
 }
 
-func (s *CreateJavaProcedureRequest) WithImports(imports []StringListItemWrapper) *CreateJavaProcedureRequest {
+func (s *CreateJavaProcedureRequest) WithImports(imports []string) *CreateJavaProcedureRequest {
 	s.Imports = imports
 	return s
 }
@@ -277,12 +277,12 @@ func (s *CreatePythonProcedureRequest) WithArtifactRepository(artifactRepository
 	return s
 }
 
-func (s *CreatePythonProcedureRequest) WithPackages(packages []StringListItemWrapper) *CreatePythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithPackages(packages []string) *CreatePythonProcedureRequest {
 	s.Packages = packages
 	return s
 }
 
-func (s *CreatePythonProcedureRequest) WithImports(imports []StringListItemWrapper) *CreatePythonProcedureRequest {
+func (s *CreatePythonProcedureRequest) WithImports(imports []string) *CreatePythonProcedureRequest {
 	s.Imports = imports
 	return s
 }
@@ -316,7 +316,7 @@ func NewCreateScalaProcedureRequest(
 	name SchemaObjectIdentifier,
 	returns ProcedureReturnsRequest,
 	runtimeVersion string,
-	packages []StringListItemWrapper,
+	packages []string,
 	handler string,
 ) *CreateScalaProcedureRequest {
 	s := CreateScalaProcedureRequest{}
@@ -358,7 +358,7 @@ func (s *CreateScalaProcedureRequest) WithNullInputBehavior(nullInputBehavior Nu
 	return s
 }
 
-func (s *CreateScalaProcedureRequest) WithImports(imports []StringListItemWrapper) *CreateScalaProcedureRequest {
+func (s *CreateScalaProcedureRequest) WithImports(imports []string) *CreateScalaProcedureRequest {
 	s.Imports = imports
 	return s
 }

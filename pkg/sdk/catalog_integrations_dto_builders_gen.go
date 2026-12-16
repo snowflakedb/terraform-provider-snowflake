@@ -129,7 +129,7 @@ func (s *CatalogIntegrationIcebergRestRestConfigRequest) WithAccessDelegationMod
 func NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(
 	oauthClientId string,
 	oauthClientSecret string,
-	oauthAllowedScopes []StringListItemWrapper,
+	oauthAllowedScopes []string,
 ) *CatalogIntegrationIcebergRestOauthRestAuthenticationRequest {
 	s := CatalogIntegrationIcebergRestOauthRestAuthenticationRequest{}
 	s.OauthClientId = oauthClientId
@@ -263,7 +263,7 @@ func (s *CatalogIntegrationOpenCatalogRestConfigRequest) WithAccessDelegationMod
 func NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(
 	oauthClientId string,
 	oauthClientSecret string,
-	oauthAllowedScopes []StringListItemWrapper,
+	oauthAllowedScopes []string,
 ) *CatalogIntegrationOpenCatalogRestAuthenticationRequest {
 	s := CatalogIntegrationOpenCatalogRestAuthenticationRequest{}
 	s.OauthClientId = oauthClientId

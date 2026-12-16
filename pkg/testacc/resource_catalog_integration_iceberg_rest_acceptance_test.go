@@ -65,10 +65,10 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseOAuth(t *testing.T) {
 	refreshIntervalSeconds := random.IntRange(30, 86400)
 	externalRefreshIntervalSeconds := random.IntRange(30, 86400)
 
-	basicRestAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}})
-	completeRestAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}}).
+	basicRestAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope})
+	completeRestAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}).
 		WithOauthTokenUri(oAuthTokenUri)
-	changedRestAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(newOAuthClientId, newOAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}, {Value: additionalOAuthAllowedScope}}).
+	changedRestAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(newOAuthClientId, newOAuthClientSecret, []string{oAuthAllowedScope, additionalOAuthAllowedScope}).
 		WithOauthTokenUri(oAuthTokenUri)
 
 	basicRestConfig := *sdk.NewCatalogIntegrationIcebergRestRestConfigRequest(catalogUri).
@@ -105,7 +105,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseOAuth(t *testing.T) {
 		WithRefreshIntervalSeconds(refreshIntervalSeconds).
 		WithCatalogNamespace(newCatalogNamespace)
 
-	withChangedOAuthClientSecret := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, changedRestConfig, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, newOAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}}), oauthClientSecretVariableName).
+	withChangedOAuthClientSecret := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, changedRestConfig, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, newOAuthClientSecret, []string{oAuthAllowedScope}), oauthClientSecretVariableName).
 		WithComment(comment).
 		WithRefreshIntervalSeconds(refreshIntervalSeconds).
 		WithCatalogNamespace(newCatalogNamespace)
@@ -769,7 +769,7 @@ func TestAcc_CatalogIntegrationIcebergRest_ImportOAuth(t *testing.T) {
 	comment := random.Comment()
 	refreshIntervalSeconds := random.IntRange(30, 86400)
 
-	completeRestAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}}).
+	completeRestAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}).
 		WithOauthTokenUri(oAuthTokenUri)
 
 	completeRestConfig := *sdk.NewCatalogIntegrationIcebergRestRestConfigRequest(catalogUri).
@@ -1004,7 +1004,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseBearer(t *testing.T) {
 
 	basic := model.CatalogIntegrationIcebergRestBearer("t", id.Name(), false, basicRestCfg, bearerTokenVariableName)
 	updated := model.CatalogIntegrationIcebergRestBearer("t", id.Name(), false, basicRestCfg, bearerTokenVariableName)
-	withOAuth := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, basicRestCfg, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}}), oauthClientSecretVariableName)
+	withOAuth := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, basicRestCfg, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}), oauthClientSecretVariableName)
 
 	ref := basic.ResourceReference()
 
@@ -1437,7 +1437,7 @@ func TestAcc_CatalogIntegrationIcebergRest_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 	refreshIntervalSeconds := random.IntRange(30, 86400)
 
-	completeRestAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}}).
+	completeRestAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}).
 		WithOauthTokenUri(oAuthTokenUri)
 
 	completeRestConfig := *sdk.NewCatalogIntegrationIcebergRestRestConfigRequest(catalogUri).
@@ -1585,7 +1585,7 @@ func TestAcc_CatalogIntegrationIcebergRest_Validations(t *testing.T) {
 	catalogName := "my_catalog_name"
 	restConfig := *sdk.NewCatalogIntegrationIcebergRestRestConfigRequest(catalogUri).
 		WithCatalogName(catalogName)
-	restAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("my_client_id", "my_client_secret", []sdk.StringListItemWrapper{{Value: "PRINCIPAL_ROLE:ALL"}})
+	restAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("my_client_id", "my_client_secret", []string{"PRINCIPAL_ROLE:ALL"})
 
 	oauthClientSecretVariableName := "oauth_client_secret"
 	bearerTokenVariableName := "bearer_token"
@@ -1613,14 +1613,14 @@ func TestAcc_CatalogIntegrationIcebergRest_Validations(t *testing.T) {
 		WithCatalogName(catalogName).
 		WithAccessDelegationMode("invalid"), restAuth, oauthClientSecretVariableName)
 
-	emptyOAuthTokenUri := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("my_client_id", "my_client_secret", []sdk.StringListItemWrapper{{Value: "PRINCIPAL_ROLE:ALL"}}).
+	emptyOAuthTokenUri := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("my_client_id", "my_client_secret", []string{"PRINCIPAL_ROLE:ALL"}).
 		WithOauthTokenUri(""), oauthClientSecretVariableName)
 
-	emptyOAuthClientId := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("", "my_client_secret", []sdk.StringListItemWrapper{{Value: "PRINCIPAL_ROLE:ALL"}}), oauthClientSecretVariableName)
+	emptyOAuthClientId := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("", "my_client_secret", []string{"PRINCIPAL_ROLE:ALL"}), oauthClientSecretVariableName)
 
-	emptyOAuthClientSecret := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("my_client_id", "", []sdk.StringListItemWrapper{{Value: "PRINCIPAL_ROLE:ALL"}}), oauthClientSecretVariableName)
+	emptyOAuthClientSecret := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("my_client_id", "", []string{"PRINCIPAL_ROLE:ALL"}), oauthClientSecretVariableName)
 
-	emptyOAuthScopes := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("my_client_id", "my_client_secret", []sdk.StringListItemWrapper{}), oauthClientSecretVariableName)
+	emptyOAuthScopes := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("my_client_id", "my_client_secret", []string{}), oauthClientSecretVariableName)
 
 	emptyBearerToken := model.CatalogIntegrationIcebergRestBearer("t", id.Name(), false, restConfig, bearerTokenVariableName)
 
@@ -1769,7 +1769,7 @@ func TestAcc_CatalogIntegrationIcebergRest_Validations(t *testing.T) {
 func TestAcc_CatalogIntegrationIcebergRest_BasicUseCase_ImportValidation(t *testing.T) {
 	restConfig := *sdk.NewCatalogIntegrationIcebergRestRestConfigRequest("https://api.tabular.io/ws").
 		WithCatalogName("my_catalog_name")
-	restAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("my_client_id", "my_client_secret", []sdk.StringListItemWrapper{{Value: "PRINCIPAL_ROLE:ALL"}})
+	restAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("my_client_id", "my_client_secret", []string{"PRINCIPAL_ROLE:ALL"})
 	oauthClientSecretVariableName := "oauth_client_secret"
 	oauthClientSecretVariableModel, oauthClientSecretConfigVariables := config.SecretStringVariableModelWithConfigVariables(oauthClientSecretVariableName, "my_client_secret")
 

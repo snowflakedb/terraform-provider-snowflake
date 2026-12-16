@@ -143,7 +143,7 @@ type UserObjectWorkloadIdentityGcpRequest struct {
 type UserObjectWorkloadIdentityOidcRequest struct {
 	Issuer           *string
 	Subject          *string
-	OidcAudienceList []StringListItemWrapper
+	OidcAudienceList []string
 }
 
 type AlterUserRequest struct {

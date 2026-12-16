@@ -34,7 +34,7 @@ func (c *CatalogIntegrationIcebergRestModel) WithRestConfig(restConfig []sdk.Cat
 func (c *CatalogIntegrationIcebergRestModel) WithOauthRestAuthentication(oauth sdk.CatalogIntegrationIcebergRestOauthRestAuthenticationRequest, oauthClientSecretVariableName string) *CatalogIntegrationIcebergRestModel {
 	scopeVars := make([]tfconfig.Variable, len(oauth.OauthAllowedScopes))
 	for i, s := range oauth.OauthAllowedScopes {
-		scopeVars[i] = tfconfig.StringVariable(s.Value)
+		scopeVars[i] = tfconfig.StringVariable(s)
 	}
 	m := map[string]tfconfig.Variable{
 		"oauth_client_id":      tfconfig.StringVariable(oauth.OauthClientId),

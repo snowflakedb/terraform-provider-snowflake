@@ -141,8 +141,8 @@ func init() {
 						OidcType: &UserObjectWorkloadIdentityOidc{
 							Issuer:  new("https://accounts.google.com"),
 							Subject: new("system:serviceaccount:service_account_namespace:service_account_name"),
-							OidcAudienceList: []StringListItemWrapper{
-								{Value: "https://accounts.google.com/o/oauth2/auth"},
+							OidcAudienceList: []string{
+								"https://accounts.google.com/o/oauth2/auth",
 							},
 						},
 					},
@@ -423,8 +423,8 @@ func init() {
 						OidcType: &UserObjectWorkloadIdentityOidc{
 							Issuer:  new("https://accounts.google.com"),
 							Subject: new("system:serviceaccount:service_account_namespace:service_account_name"),
-							OidcAudienceList: []StringListItemWrapper{
-								{Value: "https://accounts.google.com/o/oauth2/auth"},
+							OidcAudienceList: []string{
+								"https://accounts.google.com/o/oauth2/auth",
 							},
 						},
 					},

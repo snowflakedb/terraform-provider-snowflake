@@ -70,9 +70,9 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 		WithMaxExpiryInDays(30).
 		WithRequireRoleRestrictionForServiceUsers(false).
 		WithRequireRoleRestrictionForPersonUsers(true).
-		WithBlockedRolesList([]sdk.StringListItemWrapper{
-			{Value: "ACCOUNTADMIN"},
-			{Value: quotedRole.ID().FullyQualifiedName()},
+		WithBlockedRolesList([]string{
+			"ACCOUNTADMIN",
+			quotedRole.ID().FullyQualifiedName(),
 		}).
 		WithNetworkPolicyEvaluation(sdk.NetworkPolicyEvaluationOptionNotEnforced)
 	differentPatPolicy := *sdk.NewAuthenticationPolicyPatPolicyRequest().
@@ -80,8 +80,8 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 		WithMaxExpiryInDays(40).
 		WithRequireRoleRestrictionForServiceUsers(true).
 		WithRequireRoleRestrictionForPersonUsers(false).
-		WithBlockedRolesList([]sdk.StringListItemWrapper{
-			{Value: "SECURITYADMIN"},
+		WithBlockedRolesList([]string{
+			"SECURITYADMIN",
 		}).
 		WithNetworkPolicyEvaluation(sdk.NetworkPolicyEvaluationOptionEnforcedNotRequired)
 
@@ -311,9 +311,9 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 								WithMaxExpiryInDays(50).
 								WithRequireRoleRestrictionForServiceUsers(false).
 								WithRequireRoleRestrictionForPersonUsers(true).
-								WithBlockedRolesList([]sdk.StringListItemWrapper{
-									{Value: "ACCOUNTADMIN"},
-									{Value: "SYSADMIN"},
+								WithBlockedRolesList([]string{
+									"ACCOUNTADMIN",
+									"SYSADMIN",
 								}).
 								WithNetworkPolicyEvaluation(sdk.NetworkPolicyEvaluationOptionNotEnforced),
 							).
@@ -443,9 +443,9 @@ func TestAcc_AuthenticationPolicy_CompleteUseCase(t *testing.T) {
 		WithMaxExpiryInDays(30).
 		WithRequireRoleRestrictionForServiceUsers(false).
 		WithRequireRoleRestrictionForPersonUsers(true).
-		WithBlockedRolesList([]sdk.StringListItemWrapper{
-			{Value: "ACCOUNTADMIN"},
-			{Value: "SYSADMIN"},
+		WithBlockedRolesList([]string{
+			"ACCOUNTADMIN",
+			"SYSADMIN",
 		}).
 		WithNetworkPolicyEvaluation(sdk.NetworkPolicyEvaluationOptionNotEnforced)
 
@@ -681,16 +681,16 @@ func TestAcc_AuthenticationPolicy_enumSetCustomDiff(t *testing.T) {
 func TestAcc_AuthenticationPolicy_handlingLists(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	basicPatPolicy := *sdk.NewAuthenticationPolicyPatPolicyRequest().
-		WithBlockedRolesList([]sdk.StringListItemWrapper{
-			{Value: "ACCOUNTADMIN"},
-			{Value: "SYSADMIN"},
+		WithBlockedRolesList([]string{
+			"ACCOUNTADMIN",
+			"SYSADMIN",
 		})
 	emptyPatPolicy := *sdk.NewAuthenticationPolicyPatPolicyRequest().
-		WithBlockedRolesList([]sdk.StringListItemWrapper{})
+		WithBlockedRolesList([]string{})
 	swappedPatPolicy := *sdk.NewAuthenticationPolicyPatPolicyRequest().
-		WithBlockedRolesList([]sdk.StringListItemWrapper{
-			{Value: "SYSADMIN"},
-			{Value: "ACCOUNTADMIN"},
+		WithBlockedRolesList([]string{
+			"SYSADMIN",
+			"ACCOUNTADMIN",
 		})
 
 	modelWithBasicLists := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).

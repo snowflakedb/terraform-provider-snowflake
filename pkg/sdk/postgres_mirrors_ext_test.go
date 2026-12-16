@@ -19,13 +19,13 @@ func init() {
 					PostgresInstance: "my-instance",
 					PostgresDatabase: "postgres",
 					TargetDatabase:   "ORDERS_DB",
-					PostgresTables:   []StringListItemWrapper{{Value: "public.orders"}},
+					PostgresTables:   []string{"public.orders"},
 				},
 			}
 		}).
 		withAdditionalValidationCase(
 			"validation_Create_arguments_PostgresTables_emptyList",
-			func(opts *CreatePostgresMirrorOptions) { opts.arguments.PostgresTables = []StringListItemWrapper{} },
+			func(opts *CreatePostgresMirrorOptions) { opts.arguments.PostgresTables = []string{} },
 			errAtLeastOneOf("CreatePostgresMirrorOptions.arguments", "PostgresTables", "PostgresSchemas"),
 		).
 		withExpectedSql(
@@ -35,8 +35,8 @@ func init() {
 		withModifyAndExpectedSqlf(
 			case_PostgresMirrors_sql_Create_all,
 			func(opts *CreatePostgresMirrorOptions) {
-				opts.arguments.PostgresTables = []StringListItemWrapper{{Value: "public.orders"}, {Value: "public.items"}}
-				opts.arguments.PostgresSchemas = []StringListItemWrapper{{Value: "sales"}}
+				opts.arguments.PostgresTables = []string{"public.orders", "public.items"}
+				opts.arguments.PostgresSchemas = []string{"sales"}
 				opts.arguments.RefreshInterval = new("1 minute")
 				opts.arguments.TargetTableType = new(PostgresMirrorTargetTableTypeIceberg)
 				opts.arguments.Warehouse = new("MY_WH")
@@ -55,7 +55,7 @@ func init() {
 			"sql_Create_schemasOnly",
 			func(opts *CreatePostgresMirrorOptions) {
 				opts.arguments.PostgresTables = nil
-				opts.arguments.PostgresSchemas = []StringListItemWrapper{{Value: "sales"}, {Value: "inventory"}}
+				opts.arguments.PostgresSchemas = []string{"sales", "inventory"}
 			},
 			`CALL SNOWFLAKE.POSTGRES.CREATE_MIRROR (mirror_name => 'orders_mirror', postgres_instance => 'my-instance', postgres_database => 'postgres', target_database => 'ORDERS_DB', postgres_schemas => ARRAY_CONSTRUCT ('sales', 'inventory'))`,
 		).
@@ -63,7 +63,7 @@ func init() {
 			"sql_Create_quotesInValues",
 			func(opts *CreatePostgresMirrorOptions) {
 				opts.arguments.PostgresInstance = "my'instance"
-				opts.arguments.PostgresTables = []StringListItemWrapper{{Value: `public."MixedCase"`}, {Value: "public.o'reilly"}}
+				opts.arguments.PostgresTables = []string{`public."MixedCase"`, "public.o'reilly"}
 			},
 			`CALL SNOWFLAKE.POSTGRES.CREATE_MIRROR (mirror_name => 'orders_mirror', postgres_instance => 'my\'instance', postgres_database => 'postgres', target_database => 'ORDERS_DB', postgres_tables => ARRAY_CONSTRUCT ('public.\"MixedCase\"', 'public.o\'reilly'))`,
 		)
@@ -117,10 +117,10 @@ func init() {
 			case_PostgresMirrors_sql_Alter_all,
 			func(opts *AlterPostgresMirrorOptions) {
 				opts.arguments.RefreshInterval = new("1 minute")
-				opts.arguments.AddTables = []StringListItemWrapper{{Value: "public.t3"}}
-				opts.arguments.RemoveTables = []StringListItemWrapper{{Value: "public.t1"}}
-				opts.arguments.AddSchemas = []StringListItemWrapper{{Value: "sales"}}
-				opts.arguments.RemoveSchemas = []StringListItemWrapper{{Value: "inventory"}}
+				opts.arguments.AddTables = []string{"public.t3"}
+				opts.arguments.RemoveTables = []string{"public.t1"}
+				opts.arguments.AddSchemas = []string{"sales"}
+				opts.arguments.RemoveSchemas = []string{"inventory"}
 				opts.arguments.Warehouse = new("MY_WH")
 			},
 			`CALL SNOWFLAKE.POSTGRES.ALTER_MIRROR (mirror_name => 'orders_mirror', refresh_interval => '1 minute', add_tables => ARRAY_CONSTRUCT ('public.t3'), remove_tables => ARRAY_CONSTRUCT ('public.t1'), add_schemas => ARRAY_CONSTRUCT ('sales'), remove_schemas => ARRAY_CONSTRUCT ('inventory'), warehouse => 'MY_WH')`,
@@ -168,8 +168,8 @@ func init() {
 			"sql_Alter_addAndRemoveTables",
 			func(opts *AlterPostgresMirrorOptions) {
 				opts.arguments.RefreshInterval = nil
-				opts.arguments.AddTables = []StringListItemWrapper{{Value: "public.t3"}, {Value: `public."MixedCase"`}}
-				opts.arguments.RemoveTables = []StringListItemWrapper{{Value: "public.t1"}}
+				opts.arguments.AddTables = []string{"public.t3", `public."MixedCase"`}
+				opts.arguments.RemoveTables = []string{"public.t1"}
 			},
 			`CALL SNOWFLAKE.POSTGRES.ALTER_MIRROR (mirror_name => 'orders_mirror', add_tables => ARRAY_CONSTRUCT ('public.t3', 'public.\"MixedCase\"'), remove_tables => ARRAY_CONSTRUCT ('public.t1'))`,
 		)

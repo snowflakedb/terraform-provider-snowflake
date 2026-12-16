@@ -128,9 +128,9 @@ func TestAcc_CatalogIntegrations_CompleteUseCase(t *testing.T) {
 	catalogName := "TEST_CATALOG"
 	oAuthAllowedScope := "PRINCIPAL_ROLE:PRINCIPAL"
 	basicRestAuth := []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}}),
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}),
 	}
-	basicIcebergRestAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}})
+	basicIcebergRestAuth := *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope})
 	basicRestConfig := []sdk.CatalogIntegrationOpenCatalogRestConfigRequest{
 		*sdk.NewCatalogIntegrationOpenCatalogRestConfigRequest(catalogUri, catalogName),
 	}

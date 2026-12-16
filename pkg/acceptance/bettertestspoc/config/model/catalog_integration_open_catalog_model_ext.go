@@ -38,7 +38,7 @@ func (c *CatalogIntegrationOpenCatalogModel) withRestAuthentication(restAuthenti
 	ra := restAuthentication[0]
 	scopeVars := make([]tfconfig.Variable, len(ra.OauthAllowedScopes))
 	for i, s := range ra.OauthAllowedScopes {
-		scopeVars[i] = tfconfig.StringVariable(s.Value)
+		scopeVars[i] = tfconfig.StringVariable(s)
 	}
 	var oauthClientSecret tfconfig.Variable
 	if oauthClientSecretVariableName != "" {

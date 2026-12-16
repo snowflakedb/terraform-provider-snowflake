@@ -622,23 +622,23 @@ func procedureSqlArgumentRequest(argument sdk.ProcedureArgumentRequest) sdk.Proc
 	return *request
 }
 
-func parseProcedureImportsCommon(d *schema.ResourceData) ([]sdk.StringListItemWrapper, error) {
-	imports := make([]sdk.StringListItemWrapper, 0)
+func parseProcedureImportsCommon(d *schema.ResourceData) ([]string, error) {
+	imports := make([]string, 0)
 	if v, ok := d.GetOk("imports"); ok {
 		for _, imp := range v.(*schema.Set).List() {
 			stageLocation := imp.(map[string]any)["stage_location"].(string)
 			pathOnStage := imp.(map[string]any)["path_on_stage"].(string)
-			imports = append(imports, sdk.StringListItemWrapper{Value: fmt.Sprintf("@%s/%s", stageLocation, pathOnStage)})
+			imports = append(imports, fmt.Sprintf("@%s/%s", stageLocation, pathOnStage))
 		}
 	}
 	return imports, nil
 }
 
-func parseProceduresPackagesCommon(d *schema.ResourceData) ([]sdk.StringListItemWrapper, error) {
-	packages := make([]sdk.StringListItemWrapper, 0)
+func parseProceduresPackagesCommon(d *schema.ResourceData) ([]string, error) {
+	packages := make([]string, 0)
 	if v, ok := d.GetOk("packages"); ok {
 		for _, pkg := range v.(*schema.Set).List() {
-			packages = append(packages, sdk.StringListItemWrapper{Value: pkg.(string)})
+			packages = append(packages, pkg.(string))
 		}
 	}
 	return packages, nil
@@ -676,7 +676,7 @@ func parseProcedureReturnsCommon(d *schema.ResourceData) (*sdk.ProcedureReturnsR
 	return returns, nil
 }
 
-func setProcedureImportsInBuilder[T any](d *schema.ResourceData, setImports func([]sdk.StringListItemWrapper) T) error {
+func setProcedureImportsInBuilder[T any](d *schema.ResourceData, setImports func([]string) T) error {
 	imports, err := parseProcedureImportsCommon(d)
 	if err != nil {
 		return err

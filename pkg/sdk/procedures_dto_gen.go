@@ -25,9 +25,9 @@ type CreateJavaProcedureRequest struct {
 	CopyGrants                 *bool
 	Returns                    ProcedureReturnsRequest // required
 	NullInputBehavior          *NullInputBehavior
-	RuntimeVersion             string                  // required
-	Packages                   []StringListItemWrapper // required
-	Imports                    []StringListItemWrapper
+	RuntimeVersion             string   // required
+	Packages                   []string // required
+	Imports                    []string
 	Handler                    string // required
 	ExternalAccessIntegrations []AccountObjectIdentifier
 	Secrets                    []SecretReference
@@ -94,8 +94,8 @@ type CreatePythonProcedureRequest struct {
 	NullInputBehavior          *NullInputBehavior
 	RuntimeVersion             string // required
 	ArtifactRepository         *SchemaObjectIdentifier
-	Packages                   []StringListItemWrapper
-	Imports                    []StringListItemWrapper
+	Packages                   []string
+	Imports                    []string
 	Handler                    string // required
 	ExternalAccessIntegrations []AccountObjectIdentifier
 	Secrets                    []SecretReference
@@ -113,9 +113,9 @@ type CreateScalaProcedureRequest struct {
 	CopyGrants                 *bool
 	Returns                    ProcedureReturnsRequest // required
 	NullInputBehavior          *NullInputBehavior
-	RuntimeVersion             string                  // required
-	Packages                   []StringListItemWrapper // required
-	Imports                    []StringListItemWrapper
+	RuntimeVersion             string   // required
+	Packages                   []string // required
+	Imports                    []string
 	Handler                    string // required
 	ExternalAccessIntegrations []AccountObjectIdentifier
 	Secrets                    []SecretReference

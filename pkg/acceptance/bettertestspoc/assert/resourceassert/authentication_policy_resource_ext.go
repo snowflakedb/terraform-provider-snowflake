@@ -58,8 +58,8 @@ func (s *AuthenticationPolicyResourceAssert) HasPatPolicy(expected sdk.Authentic
 	s.ValueSet("pat_policy.0.max_expiry_in_days", maxExpiryInDays)
 	s.ValueSet("pat_policy.0.require_role_restriction_for_service_users", requireRoleRestrictionForServiceUsers)
 	s.ValueSet("pat_policy.0.require_role_restriction_for_person_users", requireRoleRestrictionForPersonUsers)
-	s.SetContainsExactlyStringValues("pat_policy.0.blocked_roles_list", collections.Map(expected.BlockedRolesList, func(v sdk.StringListItemWrapper) string {
-		return sdk.NewAccountObjectIdentifierFromFullyQualifiedName(v.Value).Name()
+	s.SetContainsExactlyStringValues("pat_policy.0.blocked_roles_list", collections.Map(expected.BlockedRolesList, func(v string) string {
+		return sdk.NewAccountObjectIdentifierFromFullyQualifiedName(v).Name()
 	})...)
 	s.ValueSet("pat_policy.0.network_policy_evaluation", networkPolicyEvaluation)
 	return s

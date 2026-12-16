@@ -41,7 +41,7 @@ func TestInt_PostgresMirrors(t *testing.T) {
 	t.Run("create: tables", func(t *testing.T) {
 		arguments, targetDatabase := newCreateArguments()
 		request := sdk.NewCreatePostgresMirrorRequest(*arguments.
-			WithPostgresTables(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureTable1, helpers.PostgresMirrorFixtureMixedCaseTable)))
+			WithPostgresTables([]string{helpers.PostgresMirrorFixtureTable1, helpers.PostgresMirrorFixtureMixedCaseTable}))
 
 		details := testClientHelper().PostgresMirror.CreateWithRequest(t, request)
 
@@ -72,8 +72,8 @@ func TestInt_PostgresMirrors(t *testing.T) {
 
 		arguments, targetDatabase := newCreateArguments()
 		request := sdk.NewCreatePostgresMirrorRequest(*arguments.
-			WithPostgresTables(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureTable2)).
-			WithPostgresSchemas(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureSchemaA)).
+			WithPostgresTables([]string{helpers.PostgresMirrorFixtureTable2}).
+			WithPostgresSchemas([]string{helpers.PostgresMirrorFixtureSchemaA}).
 			WithRefreshInterval("1 minute").
 			WithTargetTableType(sdk.PostgresMirrorTargetTableTypeIceberg).
 			WithWarehouse(warehouse.ID().Name()))
@@ -95,7 +95,7 @@ func TestInt_PostgresMirrors(t *testing.T) {
 	t.Run("create: mirror name is case-insensitive", func(t *testing.T) {
 		name := testClientHelper().Ids.RandomPostgresMirrorName()
 		request := sdk.NewCreatePostgresMirrorRequest(*sdk.NewCreatePostgresMirrorArgumentsRequest(strings.ToUpper(name), instance, helpers.PostgresMirrorFixtureDatabase, testClientHelper().Ids.RandomAccountObjectIdentifier().Name()).
-			WithPostgresTables(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureTable1)))
+			WithPostgresTables([]string{helpers.PostgresMirrorFixtureTable1}))
 
 		err := client.PostgresMirrors.Create(ctx, request)
 		require.NoError(t, err)
@@ -111,7 +111,7 @@ func TestInt_PostgresMirrors(t *testing.T) {
 		t.Cleanup(databaseCleanup)
 
 		request := sdk.NewCreatePostgresMirrorRequest(*sdk.NewCreatePostgresMirrorArgumentsRequest(testClientHelper().Ids.RandomPostgresMirrorName(), instance, helpers.PostgresMirrorFixtureDatabase, database.ID().Name()).
-			WithPostgresTables(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureTable1)))
+			WithPostgresTables([]string{helpers.PostgresMirrorFixtureTable1}))
 		t.Cleanup(testClientHelper().PostgresMirror.DropFunc(t, request.GetName()))
 
 		// CREATE_MIRROR only sees databases the SNOWFLAKE application has privileges on, so it misses a database owned
@@ -124,9 +124,9 @@ func TestInt_PostgresMirrors(t *testing.T) {
 		details := testClientHelper().PostgresMirror.CreateWithTables(t, instance, helpers.PostgresMirrorFixtureTable1, helpers.PostgresMirrorFixtureTable2)
 
 		testClientHelper().PostgresMirror.Alter(t, sdk.NewAlterPostgresMirrorRequest(*sdk.NewAlterPostgresMirrorArgumentsRequest(details.Name).
-			WithAddTables(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureTable3)).
-			WithRemoveTables(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureTable1)).
-			WithAddSchemas(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureSchemaB)).
+			WithAddTables([]string{helpers.PostgresMirrorFixtureTable3}).
+			WithRemoveTables([]string{helpers.PostgresMirrorFixtureTable1}).
+			WithAddSchemas([]string{helpers.PostgresMirrorFixtureSchemaB}).
 			WithRefreshInterval("30 seconds"),
 		))
 		updated := describe(t, details.Name)
@@ -138,7 +138,7 @@ func TestInt_PostgresMirrors(t *testing.T) {
 		assert.True(t, updated.IsMembershipKnown())
 
 		testClientHelper().PostgresMirror.Alter(t, sdk.NewAlterPostgresMirrorRequest(*sdk.NewAlterPostgresMirrorArgumentsRequest(details.Name).
-			WithRemoveSchemas(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureSchemaB)),
+			WithRemoveSchemas([]string{helpers.PostgresMirrorFixtureSchemaB}),
 		))
 		assertThatObject(t, objectassert.PostgresMirrorDetailsFromObject(t, describe(t, details.Name)).
 			HasRefreshInterval("30 seconds").
@@ -191,7 +191,7 @@ func TestInt_PostgresMirrors(t *testing.T) {
 
 		arguments, _ := newCreateArguments()
 		request := sdk.NewCreatePostgresMirrorRequest(*arguments.
-			WithPostgresTables(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureTable1)).
+			WithPostgresTables([]string{helpers.PostgresMirrorFixtureTable1}).
 			WithExternalVolume(externalVolumeId.FullyQualifiedName()))
 		t.Cleanup(testClientHelper().PostgresMirror.DropFunc(t, request.GetName()))
 
@@ -206,7 +206,7 @@ func TestInt_PostgresMirrors(t *testing.T) {
 
 	t.Run("drop: keep the target database", func(t *testing.T) {
 		arguments, targetDatabase := newCreateArguments()
-		request := sdk.NewCreatePostgresMirrorRequest(*arguments.WithPostgresTables(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureTable1)))
+		request := sdk.NewCreatePostgresMirrorRequest(*arguments.WithPostgresTables([]string{helpers.PostgresMirrorFixtureTable1}))
 		details := testClientHelper().PostgresMirror.CreateWithRequest(t, request)
 
 		err := client.PostgresMirrors.Drop(ctx, sdk.NewDropPostgresMirrorRequest(*sdk.NewDropPostgresMirrorArgumentsRequest(details.Name).WithDropTargetDatabase(false)))
@@ -220,7 +220,7 @@ func TestInt_PostgresMirrors(t *testing.T) {
 
 		// A kept target database is marked as previously mirrored and can never be a target again.
 		recreateRequest := sdk.NewCreatePostgresMirrorRequest(*sdk.NewCreatePostgresMirrorArgumentsRequest(testClientHelper().Ids.RandomPostgresMirrorName(), instance, helpers.PostgresMirrorFixtureDatabase, targetDatabase.Name()).
-			WithPostgresTables(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureTable1)))
+			WithPostgresTables([]string{helpers.PostgresMirrorFixtureTable1}))
 		t.Cleanup(testClientHelper().PostgresMirror.DropFunc(t, recreateRequest.GetName()))
 		err = client.PostgresMirrors.Create(ctx, recreateRequest)
 		require.ErrorContains(t, err, "[ALREADY_EXISTS]")
@@ -228,7 +228,7 @@ func TestInt_PostgresMirrors(t *testing.T) {
 
 	t.Run("drop: target database is dropped by default and its name can be reused", func(t *testing.T) {
 		arguments, targetDatabase := newCreateArguments()
-		request := sdk.NewCreatePostgresMirrorRequest(*arguments.WithPostgresTables(helpers.PostgresMirrorNames(helpers.PostgresMirrorFixtureTable1)))
+		request := sdk.NewCreatePostgresMirrorRequest(*arguments.WithPostgresTables([]string{helpers.PostgresMirrorFixtureTable1}))
 		details := testClientHelper().PostgresMirror.CreateWithRequest(t, request)
 
 		err := client.PostgresMirrors.Drop(ctx, sdk.NewDropPostgresMirrorRequest(*sdk.NewDropPostgresMirrorArgumentsRequest(details.Name)))

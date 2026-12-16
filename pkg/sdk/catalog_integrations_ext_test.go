@@ -106,7 +106,7 @@ func init() {
 				RestAuthentication: CatalogIntegrationOpenCatalogRestAuthentication{
 					OauthClientId:      oAuthClientId,
 					OauthClientSecret:  oAuthClientSecret,
-					OauthAllowedScopes: []StringListItemWrapper{{Value: oAuthAllowedScope}},
+					OauthAllowedScopes: []string{oAuthAllowedScope},
 				},
 				Enabled: true,
 			}
@@ -213,7 +213,7 @@ func init() {
 				opts.OAuthRestAuthentication = &CatalogIntegrationIcebergRestOauthRestAuthentication{
 					OauthClientId:      oAuthClientId,
 					OauthClientSecret:  oAuthClientSecret,
-					OauthAllowedScopes: []StringListItemWrapper{{Value: oAuthAllowedScope}},
+					OauthAllowedScopes: []string{oAuthAllowedScope},
 				}
 				opts.Enabled = false
 				opts.RefreshIntervalSeconds = new(60)

@@ -252,8 +252,8 @@ func init() {
 			func(opts *CreateCatalogLinkedDatabaseOptions) {
 				opts.LinkedCatalog = LinkedCatalog{
 					Catalog:                   catalogId,
-					AllowedNamespaces:         []StringListItemWrapper{{Value: "ns1"}, {Value: "ns2"}},
-					BlockedNamespaces:         []StringListItemWrapper{{Value: "ns3"}},
+					AllowedNamespaces:         []string{"ns1", "ns2"},
+					BlockedNamespaces:         []string{"ns3"},
 					AllowedWriteOperations:    new(CatalogLinkedDatabaseAllowedWriteOperationsAll),
 					NamespaceMode:             new(CatalogLinkedDatabaseNamespaceModeFlattenNestedNamespace),
 					NamespaceFlattenDelimiter: new("-"),
@@ -413,7 +413,7 @@ func init() {
 			func(opts *AlterCatalogLinkedDatabaseOptions) {
 				opts.IfExists = new(true)
 				opts.AddToAllowedNamespaces = &AddToAllowedNamespaces{
-					Namespaces: []StringListItemWrapper{{Value: "ns1"}, {Value: "ns2"}},
+					Namespaces: []string{"ns1", "ns2"},
 				}
 			},
 			`ALTER DATABASE IF EXISTS %s UPDATE LINKED_CATALOG ADD ('ns1', 'ns2') TO ALLOWED_NAMESPACES`,
@@ -423,7 +423,7 @@ func init() {
 			case_Databases_sql_AlterCatalogLinked_RemoveFromAllowedNamespaces,
 			func(opts *AlterCatalogLinkedDatabaseOptions) {
 				opts.RemoveFromAllowedNamespaces = &RemoveFromAllowedNamespaces{
-					Namespaces: []StringListItemWrapper{{Value: "ns1"}},
+					Namespaces: []string{"ns1"},
 				}
 			},
 			`ALTER DATABASE %s UPDATE LINKED_CATALOG REMOVE ('ns1') FROM ALLOWED_NAMESPACES`,
@@ -439,7 +439,7 @@ func init() {
 			case_Databases_sql_AlterCatalogLinked_AddToBlockedNamespaces,
 			func(opts *AlterCatalogLinkedDatabaseOptions) {
 				opts.AddToBlockedNamespaces = &AddToBlockedNamespaces{
-					Namespaces: []StringListItemWrapper{{Value: "ns3"}},
+					Namespaces: []string{"ns3"},
 				}
 			},
 			`ALTER DATABASE %s UPDATE LINKED_CATALOG ADD ('ns3') TO BLOCKED_NAMESPACES`,
@@ -449,7 +449,7 @@ func init() {
 			case_Databases_sql_AlterCatalogLinked_RemoveFromBlockedNamespaces,
 			func(opts *AlterCatalogLinkedDatabaseOptions) {
 				opts.RemoveFromBlockedNamespaces = &RemoveFromBlockedNamespaces{
-					Namespaces: []StringListItemWrapper{{Value: "ns3"}},
+					Namespaces: []string{"ns3"},
 				}
 			},
 			`ALTER DATABASE %s UPDATE LINKED_CATALOG REMOVE ('ns3') FROM BLOCKED_NAMESPACES`,

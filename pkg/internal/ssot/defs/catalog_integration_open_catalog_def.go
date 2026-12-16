@@ -129,7 +129,6 @@ var CatalogIntegrationOpenCatalogAttrs = struct {
 				ForceNew:    true,
 				Description: "Specifies one or more scopes for the OAuth token.",
 				Elem:        &ssot.Attribute{Type: ssot.AttrString},
-				CreateSql:   ssot.ListParameter("StringListItemWrapper"),
 			},
 		},
 	},

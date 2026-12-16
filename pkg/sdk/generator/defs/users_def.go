@@ -118,7 +118,7 @@ func userObjectWorkloadIdentityOidcStruct() *g.QueryStruct {
 		PredefinedQueryStructField("wifType", "string", g.StaticOptions().SQL("TYPE = OIDC")).
 		OptionalTextAssignment("ISSUER", g.ParameterOptions().SingleQuotes()).
 		OptionalTextAssignment("SUBJECT", g.ParameterOptions().SingleQuotes()).
-		PredefinedQueryStructField("OidcAudienceList", "[]StringListItemWrapper", g.ParameterOptions().Parentheses().SQL("OIDC_AUDIENCE_LIST"))
+		PredefinedQueryStructField("OidcAudienceList", "[]string", g.ParameterOptions().SingleQuotes().Parentheses().SQL("OIDC_AUDIENCE_LIST"))
 }
 
 func userObjectWorkloadIdentityPropertiesStruct() *g.QueryStruct {

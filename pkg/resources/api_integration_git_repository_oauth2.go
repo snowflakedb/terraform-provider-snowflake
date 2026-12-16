@@ -154,9 +154,7 @@ func CreateApiIntegrationGitRepositoryOauth2(ctx context.Context, d *schema.Reso
 	)
 
 	if scopesRaw, ok := d.GetOk("oauth_allowed_scopes"); ok {
-		authReq.WithOauthAllowedScopes(collections.Map(expandStringList(scopesRaw.([]any)), func(scope string) sdk.StringListItemWrapper {
-			return sdk.StringListItemWrapper{Value: scope}
-		}))
+		authReq.WithOauthAllowedScopes(expandStringList(scopesRaw.([]any)))
 	}
 	if err = errors.Join(
 		intAttributeCreate(d, "oauth_access_token_validity", &authReq.OauthAccessTokenValidity),

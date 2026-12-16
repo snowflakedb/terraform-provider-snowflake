@@ -62,14 +62,14 @@ func TestAcc_CatalogIntegrationOpenCatalog_BasicUseCase(t *testing.T) {
 	externalRefreshIntervalSeconds := random.IntRange(30, 86400)
 
 	basicRestAuth := []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}}),
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}),
 	}
 	completeRestAuth := []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}}).
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}).
 			WithOauthTokenUri(oAuthTokenUri),
 	}
 	changedRestAuth := []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(newOAuthClientId, newOAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}, {Value: additionalOAuthAllowedScope}}).
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(newOAuthClientId, newOAuthClientSecret, []string{oAuthAllowedScope, additionalOAuthAllowedScope}).
 			WithOauthTokenUri(privateOAuthTokenUri),
 	}
 
@@ -109,7 +109,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_BasicUseCase(t *testing.T) {
 		WithCatalogNamespace(newCatalogNamespace)
 
 	withChangedOAuthClientSecret := model.CatalogIntegrationOpenCatalogVar("t", id.Name(), false, []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, newOAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}}),
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, newOAuthClientSecret, []string{oAuthAllowedScope}),
 	}, changedRestConfig, oauthClientSecretVariableName).
 		WithComment(comment).
 		WithRefreshIntervalSeconds(refreshIntervalSeconds).
@@ -645,7 +645,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_BasicUseCase(t *testing.T) {
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				PreConfig: func() {
-					createRequest := sdk.NewCreateOpenCatalogCatalogIntegrationRequest(id, changedRestConfig[0], *sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}}).
+					createRequest := sdk.NewCreateOpenCatalogCatalogIntegrationRequest(id, changedRestConfig[0], *sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}).
 						WithOauthTokenUri(privateOAuthTokenUri), false).
 						WithOrReplace(true)
 					testClient().CatalogIntegration.CreateOpenCatalogFunc(t, createRequest)
@@ -694,7 +694,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_Validations(t *testing.T) {
 		*sdk.NewCatalogIntegrationOpenCatalogRestConfigRequest(catalogUri, catalogName),
 	}
 	restAuth := []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest("my_client_id", "my_client_secret", []sdk.StringListItemWrapper{{Value: "PRINCIPAL_ROLE:ALL"}}),
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest("my_client_id", "my_client_secret", []string{"PRINCIPAL_ROLE:ALL"}),
 	}
 
 	refreshIntervalNonPositive := model.CatalogIntegrationOpenCatalog("t", id.Name(), false, restAuth, restConfig).
@@ -722,20 +722,20 @@ func TestAcc_CatalogIntegrationOpenCatalog_Validations(t *testing.T) {
 	})
 
 	emptyOAuthTokenUri := model.CatalogIntegrationOpenCatalog("t", id.Name(), false, []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest("my_client_id", "my_client_secret", []sdk.StringListItemWrapper{{Value: "PRINCIPAL_ROLE:ALL"}}).
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest("my_client_id", "my_client_secret", []string{"PRINCIPAL_ROLE:ALL"}).
 			WithOauthTokenUri(""),
 	}, restConfig)
 
 	emptyOAuthClientId := model.CatalogIntegrationOpenCatalog("t", id.Name(), false, []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest("", "my_client_secret", []sdk.StringListItemWrapper{{Value: "PRINCIPAL_ROLE:ALL"}}),
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest("", "my_client_secret", []string{"PRINCIPAL_ROLE:ALL"}),
 	}, restConfig)
 
 	emptyOAuthClientSecret := model.CatalogIntegrationOpenCatalog("t", id.Name(), false, []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest("my_client_id", "", []sdk.StringListItemWrapper{{Value: "PRINCIPAL_ROLE:ALL"}}),
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest("my_client_id", "", []string{"PRINCIPAL_ROLE:ALL"}),
 	}, restConfig)
 
 	emptyOAuthScopes := model.CatalogIntegrationOpenCatalog("t", id.Name(), false, []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest("my_client_id", "my_client_secret", []sdk.StringListItemWrapper{}),
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest("my_client_id", "my_client_secret", []string{}),
 	}, restConfig)
 
 	resource.Test(t, resource.TestCase{
@@ -804,7 +804,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_BasicUseCase_ImportValidation(t *test
 		*sdk.NewCatalogIntegrationOpenCatalogRestConfigRequest("https://testorg-testacc.snowflakecomputing.com/polaris/api/catalog", "my_catalog_name"),
 	}
 	restAuth := []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest("my_client_id", "my_client_secret", []sdk.StringListItemWrapper{{Value: "PRINCIPAL_ROLE:ALL"}}),
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest("my_client_id", "my_client_secret", []string{"PRINCIPAL_ROLE:ALL"}),
 	}
 
 	notificationIntegration, notificationIntegrationCleanup := testClient().NotificationIntegration.Create(t)
@@ -861,7 +861,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_CompleteUseCase(t *testing.T) {
 	refreshIntervalSeconds := random.IntRange(30, 86400)
 
 	completeRestAuth := []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}}).
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}).
 			WithOauthTokenUri(oAuthTokenUri),
 	}
 	completeRestConfig := []sdk.CatalogIntegrationOpenCatalogRestConfigRequest{
@@ -1011,7 +1011,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_Import(t *testing.T) {
 	refreshIntervalSeconds := random.IntRange(30, 86400)
 
 	completeRestAuth := []sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
-		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}}).
+		*sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}).
 			WithOauthTokenUri(oAuthTokenUri),
 	}
 

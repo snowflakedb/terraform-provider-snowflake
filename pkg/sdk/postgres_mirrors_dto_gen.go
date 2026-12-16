@@ -19,8 +19,8 @@ type CreatePostgresMirrorArgumentsRequest struct {
 	PostgresInstance string // required
 	PostgresDatabase string // required
 	TargetDatabase   string // required
-	PostgresTables   []StringListItemWrapper
-	PostgresSchemas  []StringListItemWrapper
+	PostgresTables   []string
+	PostgresSchemas  []string
 	RefreshInterval  *string
 	TargetTableType  *PostgresMirrorTargetTableType
 	Warehouse        *string
@@ -34,10 +34,10 @@ type AlterPostgresMirrorRequest struct {
 type AlterPostgresMirrorArgumentsRequest struct {
 	MirrorName      string // required
 	RefreshInterval *string
-	AddTables       []StringListItemWrapper
-	RemoveTables    []StringListItemWrapper
-	AddSchemas      []StringListItemWrapper
-	RemoveSchemas   []StringListItemWrapper
+	AddTables       []string
+	RemoveTables    []string
+	AddSchemas      []string
+	RemoveSchemas   []string
 	Warehouse       *string
 	UnsetWarehouse  *bool
 }

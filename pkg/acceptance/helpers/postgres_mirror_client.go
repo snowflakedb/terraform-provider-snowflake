@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/stretchr/testify/require"
 )
@@ -28,12 +27,6 @@ const (
 	PostgresMirrorFixtureSchemaA        = "tf_mirror_schema_a"
 	PostgresMirrorFixtureSchemaB        = "tf_mirror_schema_b"
 )
-
-func PostgresMirrorNames(names ...string) []sdk.StringListItemWrapper {
-	return collections.Map(names, func(name string) sdk.StringListItemWrapper {
-		return sdk.StringListItemWrapper{Value: name}
-	})
-}
 
 type PostgresMirrorClient struct {
 	context *TestClientContext
@@ -65,7 +58,7 @@ func (c *PostgresMirrorClient) CreateWithTables(t *testing.T, instance string, t
 		instance,
 		PostgresMirrorFixtureDatabase,
 		c.ids.RandomAccountObjectIdentifier().Name(),
-	).WithPostgresTables(PostgresMirrorNames(tables...)))
+	).WithPostgresTables(tables))
 	return c.CreateWithRequest(t, request)
 }
 

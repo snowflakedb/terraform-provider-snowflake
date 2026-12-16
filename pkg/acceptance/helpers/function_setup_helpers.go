@@ -97,7 +97,7 @@ func (c *TestClient) CreateSampleJavaProcedureAndJarInLocation(t *testing.T, sta
 	definition := c.Procedure.SampleJavaDefinition(t, className, funcName, argName)
 	jarName := fmt.Sprintf("tf-%d-%s.jar", time.Now().Unix(), random.AlphaN(5))
 	targetPath := fmt.Sprintf("%s/%s", stageLocation, jarName)
-	packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:1.14.0"}}
+	packages := []string{"com.snowflake:snowpark:1.14.0"}
 
 	request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 		WithArguments([]sdk.ProcedureArgumentRequest{*argument}).

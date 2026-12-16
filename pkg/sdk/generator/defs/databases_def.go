@@ -73,8 +73,8 @@ var (
 
 var linkedCatalogStruct = g.NewQueryStruct("LinkedCatalog").
 	Identifier("Catalog", g.KindOfT[sdkcommons.AccountObjectIdentifier](), g.IdentifierOptions().SQL("CATALOG").Equals().SingleQuotes()).
-	ListAssignment("ALLOWED_NAMESPACES", "StringListItemWrapper", g.ParameterOptions().Parentheses()).
-	ListAssignment("BLOCKED_NAMESPACES", "StringListItemWrapper", g.ParameterOptions().Parentheses()).
+	ListAssignment("ALLOWED_NAMESPACES", "string", g.ParameterOptions().SingleQuotes().Parentheses()).
+	ListAssignment("BLOCKED_NAMESPACES", "string", g.ParameterOptions().SingleQuotes().Parentheses()).
 	OptionalEnumAssignment("ALLOWED_WRITE_OPERATIONS", CatalogLinkedDatabaseAllowedWriteOperationsEnumDef, g.ParameterOptions()).
 	OptionalEnumAssignment("NAMESPACE_MODE", CatalogLinkedDatabaseNamespaceModeEnumDef, g.ParameterOptions()).
 	OptionalTextAssignment("NAMESPACE_FLATTEN_DELIMITER", g.ParameterOptions().SingleQuotes()).
@@ -84,7 +84,7 @@ var linkedCatalogStruct = g.NewQueryStruct("LinkedCatalog").
 func catalogLinkedDatabaseNamespacesStruct(structName, sqlPrefix, sqlSuffix string) *g.QueryStruct {
 	return g.NewQueryStruct(structName).
 		SQL(sqlPrefix).
-		List("Namespaces", "StringListItemWrapper", g.ListOptions().MustParentheses().Required()).
+		List("Namespaces", "string", g.ListOptions().SingleQuotes().MustParentheses().Required()).
 		SQL(sqlSuffix)
 }
 

@@ -141,7 +141,7 @@ func applyPatPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.Authen
 		attributeMappedValueUpdateSetOnlyFallback(d, prefix+"network_policy_evaluation", &req.NetworkPolicyEvaluation, sdk.ToNetworkPolicyEvaluationOption, sdk.NetworkPolicyEvaluationOptionEnforcedRequired),
 		booleanStringAttributeUnsetFallbackUpdate(d, prefix+"require_role_restriction_for_service_users", &req.RequireRoleRestrictionForServiceUsers, true),
 		booleanStringAttributeUnsetFallbackUpdate(d, prefix+"require_role_restriction_for_person_users", &req.RequireRoleRestrictionForPersonUsers, false),
-		setValueUpdateFallback(d, prefix+"blocked_roles_list", &req.BlockedRolesList, toAuthenticationPolicyPatPolicyBlockedRolesList, []sdk.StringListItemWrapper{}),
+		setValueUpdateFallback(d, prefix+"blocked_roles_list", &req.BlockedRolesList, toAuthenticationPolicyPatPolicyBlockedRolesList, []string{}),
 	)
 }
 
@@ -164,8 +164,8 @@ func toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders(v any) (sdk.Al
 	return sdk.AllowedProviderOptionListItem{Value: option}, nil
 }
 
-func toAuthenticationPolicyPatPolicyBlockedRolesList(v any) (sdk.StringListItemWrapper, error) {
-	return sdk.StringListItemWrapper{Value: sdk.NewAccountObjectIdentifier(v.(string)).FullyQualifiedName()}, nil
+func toAuthenticationPolicyPatPolicyBlockedRolesList(v any) (string, error) {
+	return sdk.NewAccountObjectIdentifier(v.(string)).FullyQualifiedName(), nil
 }
 
 func ToSecurityIntegrationsRequest(value any) (sdk.AuthenticationPolicySecurityIntegrationsOptionRequest, error) {

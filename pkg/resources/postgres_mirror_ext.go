@@ -150,10 +150,6 @@ func postgresMirrorNewCreateRequestExt(d *schema.ResourceData, id sdk.AccountObj
 	return arguments, nil
 }
 
-func toPostgresMirrorName(value any) (sdk.StringListItemWrapper, error) {
-	return sdk.StringListItemWrapper{Value: value.(string)}, nil
-}
-
 func postgresMirrorCreateInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier, arguments *sdk.CreatePostgresMirrorArgumentsRequest) diag.Diagnostics {
 	if err := meta.(*provider.Context).Client.PostgresMirrors.Create(ctx, sdk.NewCreatePostgresMirrorRequest(*arguments)); err != nil {
 		return diag.FromErr(fmt.Errorf("error creating Postgres mirror %s: %w", id.Name(), err))
@@ -239,20 +235,20 @@ func postgresMirrorApplySetUnsetExt(d *schema.ResourceData) (*postgresMirrorAlte
 	if d.HasChange("postgres_tables") {
 		oldTables, newTables := d.GetChange("postgres_tables")
 		if toAdd := expandStringList(newTables.(*schema.Set).Difference(oldTables.(*schema.Set)).List()); len(toAdd) > 0 {
-			reqs.set.WithAddTables(postgresMirrorNames(toAdd))
+			reqs.set.WithAddTables(toAdd)
 		}
 		if toRemove := expandStringList(oldTables.(*schema.Set).Difference(newTables.(*schema.Set)).List()); len(toRemove) > 0 {
-			reqs.set.WithRemoveTables(postgresMirrorNames(toRemove))
+			reqs.set.WithRemoveTables(toRemove)
 		}
 	}
 
 	if d.HasChange("postgres_schemas") {
 		oldSchemas, newSchemas := d.GetChange("postgres_schemas")
 		if toAdd := expandStringList(newSchemas.(*schema.Set).Difference(oldSchemas.(*schema.Set)).List()); len(toAdd) > 0 {
-			reqs.set.WithAddSchemas(postgresMirrorNames(toAdd))
+			reqs.set.WithAddSchemas(toAdd)
 		}
 		if toRemove := expandStringList(oldSchemas.(*schema.Set).Difference(newSchemas.(*schema.Set)).List()); len(toRemove) > 0 {
-			reqs.set.WithRemoveSchemas(postgresMirrorNames(toRemove))
+			reqs.set.WithRemoveSchemas(toRemove)
 		}
 	}
 
@@ -320,10 +316,6 @@ func DeletePostgresMirror(ctx context.Context, d *schema.ResourceData, meta any)
 // =============================================================================
 // Helpers
 // =============================================================================
-
-func postgresMirrorNames(names []string) []sdk.StringListItemWrapper {
-	return collections.Map(names, func(name string) sdk.StringListItemWrapper { return sdk.StringListItemWrapper{Value: name} })
-}
 
 // DESCRIBE_MIRROR returns schema names through quote_ident, but CREATE_MIRROR and ALTER_MIRROR take them as literal
 // names, so the quoting is removed before the names are stored and later sent back.

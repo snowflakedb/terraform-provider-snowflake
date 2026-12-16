@@ -42,9 +42,9 @@ func TestAcc_AuthenticationPolicies_CompleteUseCase(t *testing.T) {
 				WithMaxExpiryInDays(30).
 				WithRequireRoleRestrictionForServiceUsers(false).
 				WithRequireRoleRestrictionForPersonUsers(true).
-				WithBlockedRolesList([]sdk.StringListItemWrapper{
-					{Value: "ACCOUNTADMIN"},
-					{Value: "SYSADMIN"},
+				WithBlockedRolesList([]string{
+					"ACCOUNTADMIN",
+					"SYSADMIN",
 				}).
 				WithNetworkPolicyEvaluation(sdk.NetworkPolicyEvaluationOptionNotEnforced),
 		).

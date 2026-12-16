@@ -24,9 +24,9 @@ func init() {
 		MaxExpiryInDays:                       new(90),
 		RequireRoleRestrictionForServiceUsers: new(true),
 		RequireRoleRestrictionForPersonUsers:  new(true),
-		BlockedRolesList: []StringListItemWrapper{
-			{Value: `"ACCOUNTADMIN"`},
-			{Value: `"My Role"`},
+		BlockedRolesList: []string{
+			`"ACCOUNTADMIN"`,
+			`"My Role"`,
 		},
 		NetworkPolicyEvaluation: new(NetworkPolicyEvaluationOptionEnforcedRequired),
 	}
@@ -163,7 +163,7 @@ func init() {
 			"sql_Alter_Set_patPolicy_emptyBlockedRoles",
 			func(opts *AlterAuthenticationPolicyOptions) {
 				opts.Set = &AuthenticationPolicySet{
-					PatPolicy: &AuthenticationPolicyPatPolicy{BlockedRolesList: []StringListItemWrapper{}},
+					PatPolicy: &AuthenticationPolicyPatPolicy{BlockedRolesList: []string{}},
 				}
 			},
 			"ALTER AUTHENTICATION POLICY %s SET PAT_POLICY = (BLOCKED_ROLES_LIST = ())", id.FullyQualifiedName(),

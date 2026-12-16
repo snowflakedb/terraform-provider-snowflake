@@ -1110,8 +1110,8 @@ func TestInt_DatabasesCatalogLinked_WithAdditionalDependencies(t *testing.T) {
 		database, cleanup := testClientHelper().Database.CreateCatalogLinkedDatabaseWithRequest(t, sdk.NewCreateCatalogLinkedDatabaseRequest(id).
 			WithLinkedCatalog(*sdk.NewLinkedCatalogRequest().
 				WithCatalog(restCatalogId).
-				WithAllowedNamespaces([]sdk.StringListItemWrapper{{Value: "ns1"}, {Value: "ns2"}}).
-				WithBlockedNamespaces([]sdk.StringListItemWrapper{{Value: "ns3"}}).
+				WithAllowedNamespaces([]string{"ns1", "ns2"}).
+				WithBlockedNamespaces([]string{"ns3"}).
 				WithAllowedWriteOperations(sdk.CatalogLinkedDatabaseAllowedWriteOperationsAll).
 				WithNamespaceMode(sdk.CatalogLinkedDatabaseNamespaceModeFlattenNestedNamespace).
 				WithNamespaceFlattenDelimiter("_").
@@ -1161,11 +1161,11 @@ func TestInt_DatabasesCatalogLinked_WithAdditionalDependencies(t *testing.T) {
 
 		err := client.Databases.AlterCatalogLinked(ctx, sdk.NewAlterCatalogLinkedDatabaseRequest(database.ID()).
 			WithIfExists(true).
-			WithAddToAllowedNamespaces(*sdk.NewAddToAllowedNamespacesRequest([]sdk.StringListItemWrapper{{Value: "ns1"}, {Value: "ns2"}})))
+			WithAddToAllowedNamespaces(*sdk.NewAddToAllowedNamespacesRequest([]string{"ns1", "ns2"})))
 		require.NoError(t, err)
 
 		err = client.Databases.AlterCatalogLinked(ctx, sdk.NewAlterCatalogLinkedDatabaseRequest(database.ID()).
-			WithAddToBlockedNamespaces(*sdk.NewAddToBlockedNamespacesRequest([]sdk.StringListItemWrapper{{Value: "ns3"}, {Value: "ns4"}})))
+			WithAddToBlockedNamespaces(*sdk.NewAddToBlockedNamespacesRequest([]string{"ns3", "ns4"})))
 		require.NoError(t, err)
 
 		err = client.Databases.AlterCatalogLinked(ctx, sdk.NewAlterCatalogLinkedDatabaseRequest(database.ID()).
@@ -1181,11 +1181,11 @@ func TestInt_DatabasesCatalogLinked_WithAdditionalDependencies(t *testing.T) {
 			HasAllowedWriteOperations(sdk.CatalogLinkedDatabaseAllowedWriteOperationsNone))
 
 		err = client.Databases.AlterCatalogLinked(ctx, sdk.NewAlterCatalogLinkedDatabaseRequest(database.ID()).
-			WithRemoveFromAllowedNamespaces(*sdk.NewRemoveFromAllowedNamespacesRequest([]sdk.StringListItemWrapper{{Value: "ns2"}})))
+			WithRemoveFromAllowedNamespaces(*sdk.NewRemoveFromAllowedNamespacesRequest([]string{"ns2"})))
 		require.NoError(t, err)
 
 		err = client.Databases.AlterCatalogLinked(ctx, sdk.NewAlterCatalogLinkedDatabaseRequest(database.ID()).
-			WithRemoveFromBlockedNamespaces(*sdk.NewRemoveFromBlockedNamespacesRequest([]sdk.StringListItemWrapper{{Value: "ns4"}})))
+			WithRemoveFromBlockedNamespaces(*sdk.NewRemoveFromBlockedNamespacesRequest([]string{"ns4"})))
 		require.NoError(t, err)
 
 		assertThatObject(t, objectassert.CatalogLinkedDatabaseConfigFromObject(t, getConfig(t, database.ID())).

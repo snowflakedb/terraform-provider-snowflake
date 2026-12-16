@@ -29,8 +29,8 @@ type CreatePostgresMirrorArguments struct {
 	PostgresInstance string                         `ddl:"parameter,single_quotes,arrow_equals" sql:"postgres_instance"`
 	PostgresDatabase string                         `ddl:"parameter,single_quotes,arrow_equals" sql:"postgres_database"`
 	TargetDatabase   string                         `ddl:"parameter,single_quotes,arrow_equals" sql:"target_database"`
-	PostgresTables   []StringListItemWrapper        `ddl:"parameter,parentheses,no_equals" sql:"postgres_tables => ARRAY_CONSTRUCT"`
-	PostgresSchemas  []StringListItemWrapper        `ddl:"parameter,parentheses,no_equals" sql:"postgres_schemas => ARRAY_CONSTRUCT"`
+	PostgresTables   []string                       `ddl:"parameter,single_quotes,parentheses,no_equals" sql:"postgres_tables => ARRAY_CONSTRUCT"`
+	PostgresSchemas  []string                       `ddl:"parameter,single_quotes,parentheses,no_equals" sql:"postgres_schemas => ARRAY_CONSTRUCT"`
 	RefreshInterval  *string                        `ddl:"parameter,single_quotes,arrow_equals" sql:"refresh_interval"`
 	TargetTableType  *PostgresMirrorTargetTableType `ddl:"parameter,single_quotes,arrow_equals" sql:"target_table_type"`
 	Warehouse        *string                        `ddl:"parameter,single_quotes,arrow_equals" sql:"warehouse"`
@@ -44,14 +44,14 @@ type AlterPostgresMirrorOptions struct {
 }
 
 type AlterPostgresMirrorArguments struct {
-	MirrorName      string                  `ddl:"parameter,single_quotes,arrow_equals" sql:"mirror_name"`
-	RefreshInterval *string                 `ddl:"parameter,single_quotes,arrow_equals" sql:"refresh_interval"`
-	AddTables       []StringListItemWrapper `ddl:"parameter,parentheses,no_equals" sql:"add_tables => ARRAY_CONSTRUCT"`
-	RemoveTables    []StringListItemWrapper `ddl:"parameter,parentheses,no_equals" sql:"remove_tables => ARRAY_CONSTRUCT"`
-	AddSchemas      []StringListItemWrapper `ddl:"parameter,parentheses,no_equals" sql:"add_schemas => ARRAY_CONSTRUCT"`
-	RemoveSchemas   []StringListItemWrapper `ddl:"parameter,parentheses,no_equals" sql:"remove_schemas => ARRAY_CONSTRUCT"`
-	Warehouse       *string                 `ddl:"parameter,single_quotes,arrow_equals" sql:"warehouse"`
-	UnsetWarehouse  *bool                   `ddl:"keyword" sql:"warehouse => NULL"`
+	MirrorName      string   `ddl:"parameter,single_quotes,arrow_equals" sql:"mirror_name"`
+	RefreshInterval *string  `ddl:"parameter,single_quotes,arrow_equals" sql:"refresh_interval"`
+	AddTables       []string `ddl:"parameter,single_quotes,parentheses,no_equals" sql:"add_tables => ARRAY_CONSTRUCT"`
+	RemoveTables    []string `ddl:"parameter,single_quotes,parentheses,no_equals" sql:"remove_tables => ARRAY_CONSTRUCT"`
+	AddSchemas      []string `ddl:"parameter,single_quotes,parentheses,no_equals" sql:"add_schemas => ARRAY_CONSTRUCT"`
+	RemoveSchemas   []string `ddl:"parameter,single_quotes,parentheses,no_equals" sql:"remove_schemas => ARRAY_CONSTRUCT"`
+	Warehouse       *string  `ddl:"parameter,single_quotes,arrow_equals" sql:"warehouse"`
+	UnsetWarehouse  *bool    `ddl:"keyword" sql:"warehouse => NULL"`
 }
 
 // DropPostgresMirrorOptions is based on https://docs.snowflake.com/en/user-guide/snowflake-postgres/postgres-data-mirroring-reference.

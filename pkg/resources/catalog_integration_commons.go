@@ -3,7 +3,6 @@ package resources
 import (
 	"slices"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -101,7 +100,7 @@ func parseOpenCatalogRestAuthentication(d *schema.ResourceData, prefix string) (
 	req := sdk.NewCatalogIntegrationOpenCatalogRestAuthenticationRequest(
 		d.Get(prefix+"oauth_client_id").(string),
 		d.Get(prefix+"oauth_client_secret").(string),
-		parseOAuthAllowedScopes(d, prefix),
+		expandStringList(d.Get(prefix+"oauth_allowed_scopes").([]any)),
 	)
 	err := stringAttributeCreateBuilder(d, prefix+"oauth_token_uri", req.WithOauthTokenUri)
 	return *req, err
@@ -111,16 +110,10 @@ func parseIcebergRestOAuthRestAuthentication(d *schema.ResourceData, prefix stri
 	req := sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest(
 		d.Get(prefix+"oauth_client_id").(string),
 		d.Get(prefix+"oauth_client_secret").(string),
-		parseOAuthAllowedScopes(d, prefix),
+		expandStringList(d.Get(prefix+"oauth_allowed_scopes").([]any)),
 	)
 	err := stringAttributeCreateBuilder(d, prefix+"oauth_token_uri", req.WithOauthTokenUri)
 	return *req, err
-}
-
-func parseOAuthAllowedScopes(d *schema.ResourceData, prefix string) []sdk.StringListItemWrapper {
-	return collections.Map(expandStringList(d.Get(prefix+"oauth_allowed_scopes").([]any)), func(v string) sdk.StringListItemWrapper {
-		return sdk.StringListItemWrapper{Value: v}
-	})
 }
 
 func handleExternalChangesToOAuthRestAuthentication(d *schema.ResourceData, attrName, oAuthTokenUri, oAuthClientId string, oAuthAllowedScopes []string) error {

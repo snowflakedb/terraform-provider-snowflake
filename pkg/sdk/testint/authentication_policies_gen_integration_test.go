@@ -118,7 +118,7 @@ func TestInt_AuthenticationPolicies(t *testing.T) {
 					WithMaxExpiryInDays(30).
 					WithRequireRoleRestrictionForServiceUsers(false).
 					WithRequireRoleRestrictionForPersonUsers(true).
-					WithBlockedRolesList([]sdk.StringListItemWrapper{{Value: snowflakeroles.Accountadmin.FullyQualifiedName()}, {Value: quotedRole.ID().FullyQualifiedName()}}).
+					WithBlockedRolesList([]string{snowflakeroles.Accountadmin.FullyQualifiedName(), quotedRole.ID().FullyQualifiedName()}).
 					WithNetworkPolicyEvaluation(sdk.NetworkPolicyEvaluationOptionNotEnforced),
 			).
 			WithWorkloadIdentityPolicy(

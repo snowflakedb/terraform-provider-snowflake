@@ -74,7 +74,7 @@ func (c *ProcedureClient) CreateJava(t *testing.T) (*sdk.Procedure, func()) {
 	returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 	handler := fmt.Sprintf("%s.%s", className, funcName)
 	definition := c.SampleJavaDefinition(t, className, funcName, argName)
-	packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:1.14.0"}}
+	packages := []string{"com.snowflake:snowpark:1.14.0"}
 
 	request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 		WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
@@ -102,7 +102,7 @@ func (c *ProcedureClient) CreatePythonInSchema(t *testing.T, schemaId sdk.Databa
 	dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
 	returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 	argument := sdk.NewProcedureArgumentRequest(argName, dataType)
-	packages := []sdk.StringListItemWrapper{{Value: "snowflake-snowpark-python==1.14.0"}}
+	packages := []string{"snowflake-snowpark-python==1.14.0"}
 	request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 		WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 		WithPackages(packages).
@@ -125,11 +125,11 @@ func (c *ProcedureClient) CreateScalaStaged(t *testing.T, id sdk.SchemaObjectIde
 	argument := sdk.NewProcedureArgumentRequest(argName, dataType)
 	dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
 	returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
-	packages := []sdk.StringListItemWrapper{{Value: "com.snowflake:snowpark:1.14.0"}}
+	packages := []string{"com.snowflake:snowpark:1.14.0"}
 
 	request := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, handler).
 		WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-		WithImports([]sdk.StringListItemWrapper{{Value: importPath}})
+		WithImports([]string{importPath})
 
 	err := c.client().CreateScala(ctx, request)
 	require.NoError(t, err)

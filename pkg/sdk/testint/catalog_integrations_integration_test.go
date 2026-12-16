@@ -114,7 +114,7 @@ func TestInt_CatalogIntegrations(t *testing.T) {
 			sdk.CatalogIntegrationOpenCatalogRestAuthenticationRequest{
 				OauthClientId:      oAuthClientId,
 				OauthClientSecret:  oAuthClientSecret,
-				OauthAllowedScopes: []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}},
+				OauthAllowedScopes: []string{oAuthAllowedScope},
 			},
 			false,
 		)
@@ -134,7 +134,7 @@ func TestInt_CatalogIntegrations(t *testing.T) {
 		).WithOAuthRestAuthentication(sdk.CatalogIntegrationIcebergRestOauthRestAuthenticationRequest{
 			OauthClientId:      oAuthClientId,
 			OauthClientSecret:  oAuthClientSecret,
-			OauthAllowedScopes: []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}},
+			OauthAllowedScopes: []string{oAuthAllowedScope},
 		})
 	}
 
@@ -392,7 +392,7 @@ func TestInt_CatalogIntegrations(t *testing.T) {
 			OauthTokenUri:      sdk.String(privateOAuthTokenUri),
 			OauthClientId:      oAuthClientId,
 			OauthClientSecret:  oAuthClientSecret,
-			OauthAllowedScopes: []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}, {Value: additionalOAuthAllowedScope}},
+			OauthAllowedScopes: []string{oAuthAllowedScope, additionalOAuthAllowedScope},
 		}
 		request.
 			WithIfNotExists(true).
@@ -444,7 +444,7 @@ func TestInt_CatalogIntegrations(t *testing.T) {
 				OauthTokenUri:      new(oAuthTokenUri),
 				OauthClientId:      oAuthClientId,
 				OauthClientSecret:  oAuthClientSecret,
-				OauthAllowedScopes: []sdk.StringListItemWrapper{{Value: oAuthAllowedScope}, {Value: additionalOAuthAllowedScope}},
+				OauthAllowedScopes: []string{oAuthAllowedScope, additionalOAuthAllowedScope},
 			}).
 			WithRefreshIntervalSeconds(120).
 			WithComment("test comment")

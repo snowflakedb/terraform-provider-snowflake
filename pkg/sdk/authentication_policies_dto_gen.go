@@ -49,7 +49,7 @@ type AuthenticationPolicyPatPolicyRequest struct {
 	MaxExpiryInDays                       *int
 	RequireRoleRestrictionForServiceUsers *bool
 	RequireRoleRestrictionForPersonUsers  *bool
-	BlockedRolesList                      []StringListItemWrapper
+	BlockedRolesList                      []string
 	NetworkPolicyEvaluation               *NetworkPolicyEvaluationOption
 }
 

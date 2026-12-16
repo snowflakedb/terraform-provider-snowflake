@@ -738,7 +738,7 @@ func (s *UserObjectWorkloadIdentityOidcRequest) WithSubject(subject string) *Use
 	return s
 }
 
-func (s *UserObjectWorkloadIdentityOidcRequest) WithOidcAudienceList(oidcAudienceList []StringListItemWrapper) *UserObjectWorkloadIdentityOidcRequest {
+func (s *UserObjectWorkloadIdentityOidcRequest) WithOidcAudienceList(oidcAudienceList []string) *UserObjectWorkloadIdentityOidcRequest {
 	s.OidcAudienceList = oidcAudienceList
 	return s
 }
