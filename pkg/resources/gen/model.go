@@ -386,6 +386,7 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 		})
 		model.ComputedFieldSets = computedFieldSets(input.Object, columns)
 	}
+	model.applyReadFromShow(pairs)
 	model.applyDerivedOutputDiffSuppress(pairs)
 	model.ConfigFieldSets = configFieldSets(input.Object, model)
 	if model.comparesNoShowColumn() {
@@ -449,4 +450,11 @@ func findColumn(columns []ssot.Column, name string) (ssot.Column, bool) {
 		}
 	}
 	return ssot.Column{}, false
+}
+
+func (m ResourceModel) applyReadFromShow(pairs []attributePair) {
+	for _, pair := range pairs {
+		_, hasShowColumn := findColumn(m.ShowColumns, pair.def.Name)
+		pair.out.ReadFromShow = readFromShow(pair.def, hasShowColumn)
+	}
 }

@@ -20,13 +20,14 @@ var BackupPolicyAttrs = struct {
 }{
 	// The pages say Y or N. SHOW and DESCRIBE return true or false.
 	WithRetentionLock: ssot.Attribute{
-		Name:         "with_retention_lock",
-		ShowName:     "has_retention_lock",
-		Type:         ssot.AttrBool,
-		ForceNew:     true,
-		StoredAsText: true,
-		Description:  "Specifies a retention lock. Backups created under the policy cannot be deleted before they expire, including by a privileged user. The lock cannot be changed on an existing backup policy.",
-		CreateSql:    ssot.BoolKeyword(ssot.Sql("WITH RETENTION LOCK")),
+		Name:                "with_retention_lock",
+		HasSnowflakeDefault: true,
+		ShowName:            "has_retention_lock",
+		Type:                ssot.AttrBool,
+		ForceNew:            true,
+		StoredAsText:        true,
+		Description:         "Specifies a retention lock. Backups created under the policy cannot be deleted before they expire, including by a privileged user. The lock cannot be changed on an existing backup policy.",
+		CreateSql:           ssot.BoolKeyword(ssot.Sql("WITH RETENTION LOCK")),
 	},
 	// Schedule is a block in Terraform, as the schedule of the task resource, and one string in SQL, SHOW, and DESCRIBE.
 	// Snowflake needs an interval of at least 60 minutes, so there is no seconds field.
@@ -66,12 +67,13 @@ var BackupPolicyAttrs = struct {
 	},
 	// The maximum of 3653 applies only when SCHEDULE is omitted, so Max is unset.
 	ExpireAfterDays: ssot.Attribute{
-		Name:           "expire_after_days",
-		Type:           ssot.AttrInt,
-		Min:            new(1),
-		OptionalInShow: true,
-		OptionalInDb:   true,
-		Description:    "Specifies the number of days until a backup expires. The minimum is 1. The maximum is 3653 when SCHEDULE is omitted.",
+		Name:                "expire_after_days",
+		HasSnowflakeDefault: true,
+		Type:                ssot.AttrInt,
+		Min:                 new(1),
+		OptionalInShow:      true,
+		OptionalInDb:        true,
+		Description:         "Specifies the number of days until a backup expires. The minimum is 1. The maximum is 3653 when SCHEDULE is omitted.",
 	},
 	Comment: ssot.Attribute{
 		Name:           "comment",

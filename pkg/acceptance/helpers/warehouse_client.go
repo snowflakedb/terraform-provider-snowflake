@@ -248,3 +248,21 @@ func (c *WarehouseClient) CreateInteractiveWithRequest(t *testing.T, request *sd
 
 	return warehouse, c.DropWarehouseFunc(t, id)
 }
+
+func (c *WarehouseClient) UpdateResourceMonitor(t *testing.T, id sdk.AccountObjectIdentifier, resourceMonitorId sdk.AccountObjectIdentifier) {
+	t.Helper()
+
+	ctx := context.Background()
+
+	err := c.client().Alter(ctx, sdk.NewAlterWarehouseRequest(id).WithSet(*sdk.NewWarehouseSetRequest().WithResourceMonitor(resourceMonitorId)))
+	require.NoError(t, err)
+}
+
+func (c *WarehouseClient) UnsetResourceMonitor(t *testing.T, id sdk.AccountObjectIdentifier) {
+	t.Helper()
+
+	ctx := context.Background()
+
+	err := c.client().Alter(ctx, sdk.NewAlterWarehouseRequest(id).WithUnset(*sdk.NewWarehouseUnsetRequest().WithResourceMonitor(true)))
+	require.NoError(t, err)
+}

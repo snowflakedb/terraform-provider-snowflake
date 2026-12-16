@@ -29,13 +29,13 @@ var CatalogIntegrationAwsGlueAttrs = struct {
 		Description: "Specifies whether the catalog integration is available for use for Iceberg tables. `true` allows users to create new Iceberg tables that reference this integration. Existing Iceberg tables that reference this integration function normally. `false` prevents users from creating new Iceberg tables that reference this integration. Existing Iceberg tables that reference this integration cannot access the catalog in the table definition.",
 	},
 	RefreshIntervalSeconds: ssot.Attribute{
-		Name:          "refresh_interval_seconds",
-		UpdateMapping: ssot.IntAttributeUnsetFallbackUpdateWithZeroDefault(30),
-		Type:          ssot.AttrInt,
-		Description:   "Specifies the number of seconds to wait between attempts to poll the external Iceberg catalog for metadata updates for automated refresh. For Delta-based tables, specifies the number of seconds to wait between attempts to poll your external cloud storage for new metadata.",
-		Min:           new(1),
-		ServerDefault: true,
-		CreateSql:     ssot.IntParameter(ssot.NoQuotes()),
+		Name:                "refresh_interval_seconds",
+		UpdateMapping:       ssot.IntAttributeUnsetFallbackUpdateWithZeroDefault(30),
+		Type:                ssot.AttrInt,
+		Description:         "Specifies the number of seconds to wait between attempts to poll the external Iceberg catalog for metadata updates for automated refresh. For Delta-based tables, specifies the number of seconds to wait between attempts to poll your external cloud storage for new metadata.",
+		Min:                 new(1),
+		HasSnowflakeDefault: true,
+		CreateSql:           ssot.IntParameter(ssot.NoQuotes()),
 	},
 	Comment: ssot.Attribute{
 		Name:          "comment",
@@ -63,11 +63,11 @@ var CatalogIntegrationAwsGlueAttrs = struct {
 	},
 	// GlueRegion and CatalogNamespace are written onto AwsGlueCatalogSourceParams, not request.With<Field>.
 	GlueRegion: ssot.Attribute{
-		Name:          "glue_region",
-		Type:          ssot.AttrString,
-		ForceNew:      true,
-		ServerDefault: true,
-		Description:   "Specifies the AWS region of your AWS Glue Data Catalog. You must specify a value for this attribute if your Snowflake account is not hosted on AWS. Otherwise, the default region is the Snowflake deployment region for the account.",
+		Name:                "glue_region",
+		Type:                ssot.AttrString,
+		ForceNew:            true,
+		HasSnowflakeDefault: true,
+		Description:         "Specifies the AWS region of your AWS Glue Data Catalog. You must specify a value for this attribute if your Snowflake account is not hosted on AWS. Otherwise, the default region is the Snowflake deployment region for the account.",
 	},
 	CatalogNamespace: ssot.Attribute{
 		Name:        "catalog_namespace",

@@ -2574,3 +2574,14 @@ func Test_ValidateObject_variantWithoutAlterCarriesSetClause(t *testing.T) {
 	plain.Variant = nil
 	require.PanicsWithValue(t, `object "ThingSecondary": attribute "comment" SET clause is not in the SET sequence`, func() { ValidateObject(plain) })
 }
+
+func Test_ValidateObject_hasSnowflakeDefaultIsForOptional(t *testing.T) {
+	optional := Attribute{Name: "size", Type: AttrString, HasSnowflakeDefault: true}
+	require.NotPanics(t, func() {
+		ValidateObject(Object{Name: "Pool", Attributes: []Attribute{optional}})
+	})
+	required := Attribute{Name: "size", Type: AttrString, Required: true, HasSnowflakeDefault: true}
+	require.PanicsWithValue(t, `object "Pool": attribute "size" is Required and sets HasSnowflakeDefault, which is only for an optional attribute`, func() {
+		ValidateObject(Object{Name: "Pool", Attributes: []Attribute{required}})
+	})
+}

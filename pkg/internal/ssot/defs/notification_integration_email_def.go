@@ -20,10 +20,10 @@ var NotificationIntegrationEmailAttrs = struct {
 		Elem:        &ssot.Attribute{Type: ssot.AttrString},
 	},
 	DefaultSubject: ssot.Attribute{
-		Name:          "default_subject",
-		Type:          ssot.AttrString,
-		Description:   "Specifies the default subject line of the messages sent through this integration.",
-		ServerDefault: true,
+		Name:                "default_subject",
+		Type:                ssot.AttrString,
+		Description:         "Specifies the default subject line of the messages sent through this integration.",
+		HasSnowflakeDefault: true,
 	},
 }
 

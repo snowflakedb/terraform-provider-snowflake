@@ -227,6 +227,9 @@ func validateAttribute(obj Object, a Attribute) {
 			panic(fmt.Sprintf("object %q: enum attribute %q has no Enum", obj.Name, name))
 		}
 	}
+	if a.Required && a.HasSnowflakeDefault {
+		panic(fmt.Sprintf("object %q: attribute %q is Required and sets HasSnowflakeDefault, which is only for an optional attribute", obj.Name, a.Name))
+	}
 	if a.DescribeString && a.DescribeEnum != nil {
 		panic(fmt.Sprintf("object %q: attribute %q sets DescribeString and DescribeEnum", obj.Name, a.Name))
 	}

@@ -207,10 +207,11 @@ var ExternalVolumeAttrs = struct {
 		OptionalInDb: true,
 	},
 	AllowWrites: ssot.Attribute{
-		Name:           "allow_writes",
-		Type:           ssot.AttrBool,
-		DescribeString: true,
-		Description:    "Specifies whether write operations are allowed for the external volume; must be set to TRUE for Iceberg tables that use Snowflake as the catalog.",
+		Name:                "allow_writes",
+		HasSnowflakeDefault: true,
+		Type:                ssot.AttrBool,
+		DescribeString:      true,
+		Description:         "Specifies whether write operations are allowed for the external volume; must be set to TRUE for Iceberg tables that use Snowflake as the catalog.",
 		// The object has no UNSET for it, so a removed value is set to the default, which is true.
 		UpdateMapping: ssot.BooleanStringAttributeUnsetFallbackUpdate(true),
 	},

@@ -10,11 +10,11 @@ import (
 
 func Test_ShowExternalChanges(t *testing.T) {
 	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
-	kind := ssot.Attribute{Name: "warehouse_type", Type: ssot.AttrEnum, ShowName: "type", Enum: ssot.NewEnum("WarehouseType", "WarehouseTypes", "STANDARD")}
-	size := ssot.Attribute{Name: "warehouse_size", Type: ssot.AttrEnum, ShowName: "size", OptionalInShow: true, Enum: ssot.NewEnum("WarehouseSize", "WarehouseSizes", "XSMALL")}
-	autoResume := ssot.Attribute{Name: "auto_resume", Type: ssot.AttrBool}
-	count := ssot.Attribute{Name: "max_cluster_count", Type: ssot.AttrInt, OptionalInShow: true, Min: new(0)}
-	monitor := ssot.Attribute{Name: "resource_monitor", Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier"}
+	kind := ssot.Attribute{Name: "warehouse_type", Type: ssot.AttrEnum, HasSnowflakeDefault: true, ShowName: "type", Enum: ssot.NewEnum("WarehouseType", "WarehouseTypes", "STANDARD")}
+	size := ssot.Attribute{Name: "warehouse_size", Type: ssot.AttrEnum, HasSnowflakeDefault: true, ShowName: "size", OptionalInShow: true, Enum: ssot.NewEnum("WarehouseSize", "WarehouseSizes", "XSMALL")}
+	autoResume := ssot.Attribute{Name: "auto_resume", Type: ssot.AttrBool, HasSnowflakeDefault: true}
+	count := ssot.Attribute{Name: "max_cluster_count", Type: ssot.AttrInt, HasSnowflakeDefault: true, OptionalInShow: true, Min: new(0)}
+	monitor := ssot.Attribute{Name: "resource_monitor", Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier", HasSnowflakeDefault: true}
 	created := ssot.Attribute{Name: "created_on", Type: ssot.AttrTime, Readonly: true}
 
 	model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
@@ -134,9 +134,9 @@ func Test_HandleExternalChanges_extCallUnchanged(t *testing.T) {
 
 func Test_ExternalChanges_panicsOnNestedDescribeColumn(t *testing.T) {
 	nested := ssot.Attribute{
-		Name:          "mfa_policy",
-		Type:          ssot.AttrList,
-		ServerDefault: true,
+		Name:                "mfa_policy",
+		Type:                ssot.AttrList,
+		HasSnowflakeDefault: true,
 		Children: []ssot.Attribute{
 			{Name: "allowed_methods", Type: ssot.AttrSet},
 		},
@@ -155,7 +155,7 @@ func Test_ExternalChanges_panicsOnNestedDescribeColumn(t *testing.T) {
 }
 
 func Test_HandleExternalChanges_derivedOmitted(t *testing.T) {
-	size := ssot.Attribute{Name: "size", Type: ssot.AttrString}
+	size := ssot.Attribute{Name: "size", Type: ssot.AttrString, HasSnowflakeDefault: true}
 	created := ssot.Attribute{Name: "created_on", Type: ssot.AttrTime, Readonly: true}
 	input := func(columns []*ssot.Attribute, hooks ...ssot.ResourceHookOption) ResourceObject {
 		return ResourceObject{Object: ssot.Object{

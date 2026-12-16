@@ -23,11 +23,11 @@ var NotificationIntegrationInboundAzureStorageQueueAttrs = struct {
 		Description: "Specifies the ID of the Azure Active Directory tenant that Snowflake uses to generate the consent URL for the Event Grid subscription.",
 	},
 	UsePrivatelinkEndpoint: ssot.Attribute{
-		Name:          "use_privatelink_endpoint",
-		Type:          ssot.AttrBool,
-		ForceNew:      true,
-		ServerDefault: true,
-		Description:   "Specifies whether to use private connectivity to the queue.",
+		Name:                "use_privatelink_endpoint",
+		Type:                ssot.AttrBool,
+		ForceNew:            true,
+		HasSnowflakeDefault: true,
+		Description:         "Specifies whether to use private connectivity to the queue.",
 	},
 }
 

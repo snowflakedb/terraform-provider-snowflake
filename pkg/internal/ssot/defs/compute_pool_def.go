@@ -101,15 +101,16 @@ var ComputePoolAttrs = struct {
 	StatusMessage          ssot.Attribute
 }{
 	ForApplication: ssot.Attribute{
-		Name:           "for_application",
-		Type:           ssot.AttrIdentifier,
-		IdentifierType: "AccountObjectIdentifier",
-		ForceNew:       true,
-		Description:    "Specifies the Snowflake Native App name.",
-		OptionalInShow: true,
-		OptionalInDb:   true,
-		ShowName:       "application",
-		CreateSql:      ssot.IdentifierKeyword("AccountObjectIdentifier", ssot.Sql("FOR APPLICATION")),
+		Name:                "for_application",
+		HasSnowflakeDefault: true,
+		Type:                ssot.AttrIdentifier,
+		IdentifierType:      "AccountObjectIdentifier",
+		ForceNew:            true,
+		Description:         "Specifies the Snowflake Native App name.",
+		OptionalInShow:      true,
+		OptionalInDb:        true,
+		ShowName:            "application",
+		CreateSql:           ssot.IdentifierKeyword("AccountObjectIdentifier", ssot.Sql("FOR APPLICATION")),
 	},
 	MinNodes: ssot.Attribute{
 		Name:        "min_nodes",
@@ -135,18 +136,20 @@ var ComputePoolAttrs = struct {
 		Enum:                  ComputePoolInstanceFamily,
 	},
 	BackupInstanceFamilies: ssot.Attribute{
-		Name:        "backup_instance_families",
-		Type:        ssot.AttrList,
-		Description: "Specifies an ordered list of instance families to fall back on when the primary `instance_family` is unavailable. The order determines the fallback priority.",
+		Name:                "backup_instance_families",
+		HasSnowflakeDefault: true,
+		Type:                ssot.AttrList,
+		Description:         "Specifies an ordered list of instance families to fall back on when the primary `instance_family` is unavailable. The order determines the fallback priority.",
 		Elem: &ssot.Attribute{
 			Type: ssot.AttrEnum,
 			Enum: ComputePoolInstanceFamily,
 		},
 	},
 	AutoResume: ssot.Attribute{
-		Name:        "auto_resume",
-		Type:        ssot.AttrBool,
-		Description: "Specifies whether to automatically resume a compute pool when a service or job is submitted to it.",
+		Name:                "auto_resume",
+		HasSnowflakeDefault: true,
+		Type:                ssot.AttrBool,
+		Description:         "Specifies whether to automatically resume a compute pool when a service or job is submitted to it.",
 	},
 	InitiallySuspended: ssot.Attribute{
 		Name:           "initially_suspended",
@@ -156,10 +159,11 @@ var ComputePoolAttrs = struct {
 		RawDescription: true,
 	},
 	AutoSuspendSecs: ssot.Attribute{
-		Name:        "auto_suspend_secs",
-		Type:        ssot.AttrInt,
-		Description: "Number of seconds of inactivity after which you want Snowflake to automatically suspend the compute pool.",
-		Min:         new(0),
+		Name:                "auto_suspend_secs",
+		HasSnowflakeDefault: true,
+		Type:                ssot.AttrInt,
+		Description:         "Number of seconds of inactivity after which you want Snowflake to automatically suspend the compute pool.",
+		Min:                 new(0),
 	},
 	Comment: ssot.Attribute{
 		Name:           "comment",

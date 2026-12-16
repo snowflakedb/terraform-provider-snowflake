@@ -3413,6 +3413,48 @@ func TestAcc_Warehouse_Generation_MigrateStandardWithoutGeneration_UpdatedExtern
 	})
 }
 
+// TestAcc_Warehouse_ResourceMonitor_ExternalChange checks that a resource monitor changed outside of Terraform is a drift.
+func TestAcc_Warehouse_ResourceMonitor_ExternalChange(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	resourceMonitor, resourceMonitorCleanup := testClient().ResourceMonitor.CreateResourceMonitor(t)
+	t.Cleanup(resourceMonitorCleanup)
+
+	warehouseModel := model.Warehouse("test", id.Name()).
+		WithResourceMonitor(resourceMonitor.ID().Name())
+	ref := warehouseModel.ResourceReference()
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Warehouse),
+		Steps: []resource.TestStep{
+			{
+				Config: config.FromModels(t, warehouseModel),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(ref, "resource_monitor", resourceMonitor.ID().Name()),
+				),
+			},
+			{
+				PreConfig: func() {
+					testClient().Warehouse.UnsetResourceMonitor(t, id)
+				},
+				Config: config.FromModels(t, warehouseModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						planchecks.ExpectDrift(ref, "resource_monitor", sdk.String(resourceMonitor.ID().Name()), sdk.String("")),
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(ref, "resource_monitor", resourceMonitor.ID().Name()),
+				),
+			},
+		},
+	})
+}
+
 func TestAcc_Warehouse_ScalingPolicy_CaseDrift(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 	warehouseModel := model.Warehouse("test", id.Name()).

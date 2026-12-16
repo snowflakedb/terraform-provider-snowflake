@@ -10,7 +10,7 @@ import (
 
 func configFieldsObject(hooks ...ssot.ResourceHookOption) ssot.Object {
 	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
-	autoResume := ssot.Attribute{Name: "auto_resume", Type: ssot.AttrBool}
+	autoResume := ssot.Attribute{Name: "auto_resume", Type: ssot.AttrBool, HasSnowflakeDefault: true}
 	minNodes := ssot.Attribute{Name: "min_nodes", Type: ssot.AttrInt, Required: true}
 	size := ssot.Attribute{Name: "warehouse_size", Type: ssot.AttrEnum, Required: true, Enum: ssot.NewEnum("WarehouseSize", "WarehouseSizes", "XSMALL")}
 	backup := ssot.Attribute{

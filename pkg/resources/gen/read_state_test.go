@@ -9,8 +9,8 @@ import (
 
 func readStateObject(hooks ...ssot.ResourceHookOption) ssot.Object {
 	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
-	autoResume := ssot.Attribute{Name: "auto_resume", Type: ssot.AttrBool}
-	autoSuspend := ssot.Attribute{Name: "auto_suspend", Type: ssot.AttrInt}
+	autoResume := ssot.Attribute{Name: "auto_resume", Type: ssot.AttrBool, HasSnowflakeDefault: true}
+	autoSuspend := ssot.Attribute{Name: "auto_suspend", Type: ssot.AttrInt, HasSnowflakeDefault: true}
 	initiallySuspended := ssot.Attribute{Name: "initially_suspended", Type: ssot.AttrBool, CreateOnly: true, NativeBool: true}
 	suspendOnCreate := ssot.Attribute{Name: "suspend_on_create", Type: ssot.AttrBool, CreateOnly: true}
 	methods := ssot.Attribute{
@@ -59,6 +59,7 @@ func readStateObject(hooks ...ssot.ResourceHookOption) ssot.Object {
 			minNodes,
 			nativeBool,
 		},
+		Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&comment, &autoResume, &autoSuspend}},
 		ResourceHooks: hooks,
 	}
 }
@@ -115,4 +116,19 @@ func Test_setStateToValuesFromConfig_template(t *testing.T) {
 		require.NotContains(t, renderTemplate(t, "setStateToValuesFromConfig", model), "setStateToValuesFromConfig(")
 		require.NotContains(t, renderLifecycle(t, model), "setStateToValuesFromConfig(")
 	})
+}
+
+func Test_readFromShow(t *testing.T) {
+	optional := ssot.Attribute{Name: "resource_monitor", Type: ssot.AttrString}
+	withDefault := ssot.Attribute{Name: "auto_suspend", Type: ssot.AttrInt, HasSnowflakeDefault: true}
+	required := ssot.Attribute{Name: "min_nodes", Type: ssot.AttrInt, Required: true}
+	fixed := ssot.Attribute{Name: "type", Type: ssot.AttrString, FixedValue: "EMAIL"}
+	collection := ssot.Attribute{Name: "tables", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}}
+
+	require.True(t, readFromShow(optional, true))
+	require.False(t, readFromShow(optional, false), "an attribute without a SHOW column is not read from SHOW")
+	require.False(t, readFromShow(withDefault, true), "Snowflake fills a default, so it is compared and copied from the config")
+	require.False(t, readFromShow(required, true))
+	require.False(t, readFromShow(fixed, true))
+	require.False(t, readFromShow(collection, true))
 }

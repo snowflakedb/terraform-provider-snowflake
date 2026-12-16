@@ -123,7 +123,8 @@ An `Attribute` is one field. The most common settings:
 | `SqlOnly` | The attribute is only in the SQL, not in the schema, resource, model, or assertions. |
 | `SkipCreate`, `SkipUpdate` | Leave the field out of the generated create or update. Ext code handles it. |
 | `CreateMapping`, `UpdateMapping` | Override the helper that the generator deduces to send the value on create or update. Leave unset unless the deduced one is wrong. |
-| `DiffSuppress`, `ServerDefault` | Explicit diff suppression on top of the inferred one. `ServerDefault` marks a describe-only field Snowflake fills when omitted, deriving diff suppression against `describe_output`. |
+| `DiffSuppress` | Explicit diff suppression on top of the inferred one. |
+| `HasSnowflakeDefault` | An optional attribute that Snowflake fills with a value when the configuration omits it. A describe-sourced attribute (a DESCRIBE column with no SHOW column) is drift-tracked and gets a diff suppression against `describe_output` only when it is set. A `Required` attribute cannot set it. |
 | `Readonly` | A SHOW or DESCRIBE column that is not writable. It must not be in `Attributes`. |
 | `ShowName`, `OutputSchemaKey` | `ShowName` sets the SHOW/DESCRIBE column name when it differs from `Name`. `OutputSchemaKey` overrides the `show_output`/`describe_output` key when it differs from the snake_case Go field name (e.g. `is_nullable` for `null?`). |
 | `ShowString`, `DescribeString`, `ShowEnum`, `DescribeEnum` | Override the SHOW or DESCRIBE column type/enum while keeping `Type` and `Enum` on the resource. |

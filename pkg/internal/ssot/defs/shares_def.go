@@ -33,9 +33,10 @@ var ShareAttrs = struct {
 	SharedOn          ssot.Attribute
 }{
 	SecureObjectsOnly: ssot.Attribute{
-		Name:     "secure_objects_only",
-		Type:     ssot.AttrBool,
-		ForceNew: true,
+		Name:                "secure_objects_only",
+		HasSnowflakeDefault: true,
+		Type:                ssot.AttrBool,
+		ForceNew:            true,
 		// The same attribute is the SHOW column. SHOW SHARES returns "true" or "false" as text, and an empty value for an inbound share.
 		StoredAsText:   true,
 		OptionalInShow: true,

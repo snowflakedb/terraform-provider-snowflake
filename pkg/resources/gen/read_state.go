@@ -1,5 +1,7 @@
 package gen
 
+import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
+
 // SetStateToValueFromConfigFields is the field list for setStateToValuesFromConfig.
 // Names follow Attributes order. The helper copies string, int, and sets of string or
 // int. A float attribute is stored as a string. An optional bool element is a
@@ -17,7 +19,7 @@ func (m ResourceModel) SetStateToValueFromConfigFields() []string {
 }
 
 func setStateField(attr ResourceAttribute) bool {
-	if attr.Required || readFromShow(attr.Name) || attr.DeprecatedExpr != "" || len(attr.Children) > 0 || attr.CreateOnly {
+	if attr.Required || attr.ReadFromShow || attr.DeprecatedExpr != "" || len(attr.Children) > 0 || attr.CreateOnly {
 		return false
 	}
 	switch attr.TfType {
@@ -33,10 +35,9 @@ func setStateField(attr ResourceAttribute) bool {
 	}
 }
 
-// readFromShow reports a string, int, or set attribute that Read always takes from SHOW instead of the config.
-// Only the comment: Snowflake returns it exactly as set, or empty when unset.
-// Other such attributes can come back with a default or in a different form, which would show a diff on every plan.
-// Required attributes and lists are always taken from SHOW anyway.
-func readFromShow(name string) bool {
-	return name == "comment"
+// readFromShow reports an optional attribute with a SHOW column that Read takes from SHOW on every read instead of the
+// config: Snowflake does not default it, so it returns the value as set, or empty when unset.
+func readFromShow(attr ssot.Attribute, hasShowColumn bool) bool {
+	return hasShowColumn && !attr.Required && !attr.IsFixed() && !attr.HasSnowflakeDefault &&
+		len(attr.Children) == 0 && attr.Type != ssot.AttrList && attr.Type != ssot.AttrSet && attr.Type != ssot.AttrObject
 }

@@ -37,7 +37,6 @@ func (m ResourceModel) ShowExternalChanges() ExternalChangeBuild {
 }
 
 // DescribeExternalChanges is the DESCRIBE mappings for a generated HandleExternalChangesInDescribe.
-// A column is included when it is describe-only and ServerDefault is set.
 // An object that keeps the ext call gets an empty build.
 func (m ResourceModel) DescribeExternalChanges() ExternalChangeBuild {
 	if !m.Hooks.HandleExternalChangesInDescribe.Generate {
@@ -66,13 +65,13 @@ func (m ResourceModel) externalChanges(columns []ssot.Column, receiver string) E
 }
 
 // applyDerivedOutputDiffSuppress adds the show or describe output suppressor for every
-// drift-tracked scalar. SHOW wins. A describe-only field needs ServerDefault.
+// drift-tracked scalar. SHOW wins.
 // An explicit SuppressShow or SuppressDescribe on the attribute is left as written.
 func (m ResourceModel) applyDerivedOutputDiffSuppress(pairs []attributePair) {
 	identity := m.identityNames()
 	for _, pair := range pairs {
 		attr, out := pair.def, pair.out
-		if !scalarDriftCandidate(attr, identity) {
+		if !scalarDriftCandidate(attr, out.ReadFromShow, identity) {
 			continue
 		}
 		if col, ok := findColumn(m.ShowColumns, attr.Name); ok {
@@ -84,7 +83,7 @@ func (m ResourceModel) applyDerivedOutputDiffSuppress(pairs []attributePair) {
 			continue
 		}
 		col, ok := findColumn(m.DescribeColumns, attr.Name)
-		if !ok || !attr.ServerDefault || hasSuppressKind(attr.DiffSuppress, ssot.SuppressDescribe) {
+		if !ok || !attr.HasSnowflakeDefault || hasSuppressKind(attr.DiffSuppress, ssot.SuppressDescribe) {
 			continue
 		}
 		expr := fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInDescribe(%q)", col.OutputKey())
@@ -101,8 +100,8 @@ func (m ResourceModel) identityNames() map[string]struct{} {
 	return names
 }
 
-func scalarDriftCandidate(attr ssot.Attribute, identity map[string]struct{}) bool {
-	if attr.Required || attr.IsFixed() || attr.CreateOnly || attr.Readonly || attr.SqlOnly || readFromShow(attr.Name) {
+func scalarDriftCandidate(attr ssot.Attribute, readFromShow bool, identity map[string]struct{}) bool {
+	if attr.Required || attr.IsFixed() || attr.CreateOnly || attr.Readonly || attr.SqlOnly || readFromShow {
 		return false
 	}
 	if _, skip := identity[attr.Name]; skip {
@@ -136,7 +135,6 @@ func (m ResourceModel) includeExternalChange(column ssot.Column, identity map[st
 }
 
 // comparesExternally reports a column that external changes compare with the config, whether or not it can be generated.
-// A DESCRIBE column is left to SHOW when SHOW has it too, and is compared only when Snowflake fills it in (ServerDefault).
 func (m ResourceModel) comparesExternally(column ssot.Column, identity map[string]struct{}, attrs map[string]ResourceAttribute) bool {
 	col := column.Attr
 	describe := column.Kind == ssot.DescribeOutput
@@ -147,10 +145,10 @@ func (m ResourceModel) comparesExternally(column ssot.Column, identity map[strin
 	if !ok || attr.Required || attr.Computed {
 		return false
 	}
-	if _, skip := identity[col.Name]; skip || readFromShow(col.Name) || col.CreateOnly {
+	if _, skip := identity[col.Name]; skip || attr.ReadFromShow || col.CreateOnly {
 		return false
 	}
-	return !describe || col.ServerDefault
+	return !describe || col.HasSnowflakeDefault
 }
 
 // comparesNoShowColumn reports that no SHOW column is compared with the config, so HandleExternalChanges has nothing to do.

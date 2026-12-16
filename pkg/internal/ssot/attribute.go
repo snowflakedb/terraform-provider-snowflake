@@ -64,11 +64,9 @@ type Attribute struct {
 	// higher bound (Min of 0 or 1 is rejected).
 	Min *int
 	Max *int
-	// ServerDefault marks a describe-only field that Snowflake fills in when the configuration omits it.
-	// The generator drift-tracks that field and suppresses a diff against describe_output.
-	// A SHOW column does not need this: every optional scalar SHOW column is drift-tracked.
-	// Leave it unset when the omitted value is empty, as catalog_namespace is.
-	ServerDefault bool
+	// HasSnowflakeDefault marks an optional attribute for which Snowflake reports a value when the configuration omits it.
+	// Leave it unset when the omitted value is empty, as catalog_namespace is. A Required attribute cannot set it.
+	HasSnowflakeDefault bool
 	// Validations are rules over the Children of an object: a single block, an Elem, or a SqlOnly nested struct. Each names
 	// Children that are fields of the SQL struct, not fixed texts, tags, or Required. See Validation and the README.
 	Validations []Validation
