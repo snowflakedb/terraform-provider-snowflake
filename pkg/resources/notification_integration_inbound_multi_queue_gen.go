@@ -103,7 +103,8 @@ func ReadNotificationIntegrationInboundMultiQueueFunc(withExternalChangesMarking
 			notificationIntegrationInboundMultiQueueDescribeOutputSetExt(d, notificationIntegrationInboundMultiQueueDetails),
 			d.Set("active", notificationIntegrationInboundMultiQueueDetails.Active),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			notificationIntegrationInboundMultiQueueSetConfigFieldsExt(ctx, d, meta, notificationIntegrationInboundMultiQueue),
+			notificationIntegrationInboundMultiQueueSetConfigFields(d, notificationIntegrationInboundMultiQueue),
+			notificationIntegrationInboundMultiQueueAfterSetConfigFieldsExt(ctx, d, meta, notificationIntegrationInboundMultiQueue),
 		)
 		if errs != nil {
 			return diag.FromErr(errs)
@@ -173,4 +174,11 @@ func DeleteNotificationIntegrationInboundMultiQueue(ctx context.Context, d *tfsc
 			return client.NotificationIntegrations.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func notificationIntegrationInboundMultiQueueSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
+	return errors.Join(
+		d.Set("enabled", obj.Enabled),
+		d.Set("comment", obj.Comment),
+	)
 }

@@ -1,6 +1,6 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/ -}}
 {{- $changes := .ShowExternalChanges -}}
-func {{ .Prefix }}HandleExternalChanges(d *tfschema.ResourceData, {{ .Prefix }} *sdk.{{ .ShowObjectName }}, withExternalChangesMarking bool) error {
+func {{ .Prefix }}HandleExternalChanges(d *tfschema.ResourceData, {{ .Prefix }} *sdk.{{ .ShowRowType }}, withExternalChangesMarking bool) error {
 	if !withExternalChangesMarking {
 		return nil
 	}

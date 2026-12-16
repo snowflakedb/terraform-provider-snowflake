@@ -56,11 +56,9 @@ func catalogIntegrationObjectStorageHandleExternalChangesInDescribeExt(_ context
 	return nil
 }
 
-func catalogIntegrationObjectStorageSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, catalogIntegration *sdk.CatalogIntegration) error {
+func catalogIntegrationObjectStorageAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, catalogIntegration *sdk.CatalogIntegration) error {
 	return errors.Join(
 		d.Set("name", catalogIntegration.Name),
-		d.Set("enabled", catalogIntegration.Enabled),
-		d.Set("comment", catalogIntegration.Comment),
 	)
 }
 

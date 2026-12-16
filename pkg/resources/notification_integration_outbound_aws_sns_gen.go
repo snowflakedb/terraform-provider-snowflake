@@ -105,7 +105,8 @@ func ReadNotificationIntegrationOutboundAwsSnsFunc(withExternalChangesMarking bo
 			d.Set("aws_sns_topic_arn", notificationIntegrationOutboundAwsSnsDetails.AwsSnsTopicArn),
 			d.Set("aws_sns_role_arn", notificationIntegrationOutboundAwsSnsDetails.AwsSnsRoleArn),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			notificationIntegrationOutboundAwsSnsSetConfigFieldsExt(ctx, d, meta, notificationIntegrationOutboundAwsSns),
+			notificationIntegrationOutboundAwsSnsSetConfigFields(d, notificationIntegrationOutboundAwsSns),
+			notificationIntegrationOutboundAwsSnsAfterSetConfigFieldsExt(ctx, d, meta, notificationIntegrationOutboundAwsSns),
 		)
 		if errs != nil {
 			return diag.FromErr(errs)
@@ -185,4 +186,11 @@ func DeleteNotificationIntegrationOutboundAwsSns(ctx context.Context, d *tfschem
 			return client.NotificationIntegrations.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func notificationIntegrationOutboundAwsSnsSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
+	return errors.Join(
+		d.Set("enabled", obj.Enabled),
+		d.Set("comment", obj.Comment),
+	)
 }

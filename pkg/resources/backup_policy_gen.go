@@ -103,7 +103,8 @@ func ReadBackupPolicyFunc(withExternalChangesMarking bool) tfschema.ReadContextF
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.BackupPolicyToSchema(backupPolicy)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.BackupPolicyDetailsToSchema(backupPolicyDetails)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			backupPolicySetConfigFieldsExt(ctx, d, meta, backupPolicy),
+			backupPolicySetConfigFields(d, backupPolicy),
+			backupPolicyAfterSetConfigFieldsExt(ctx, d, meta, backupPolicy),
 		)
 		if errs != nil {
 			return diag.FromErr(errs)
@@ -212,4 +213,10 @@ func DeleteBackupPolicy(ctx context.Context, d *tfschema.ResourceData, meta any)
 			return client.BackupPolicies.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func backupPolicySetConfigFields(d *tfschema.ResourceData, obj *sdk.BackupPolicy) error {
+	return errors.Join(
+		d.Set("comment", obj.Comment),
+	)
 }

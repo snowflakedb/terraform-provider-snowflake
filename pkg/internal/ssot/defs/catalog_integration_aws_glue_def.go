@@ -134,6 +134,8 @@ var CatalogIntegrationAwsGlue = ssot.Object{
 	},
 	ResourceDescription: "Resource used to manage AWS Glue catalog integration objects. For more information, check [catalog integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-glue).",
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetConfigFields(ssot.Generated()),
+		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),

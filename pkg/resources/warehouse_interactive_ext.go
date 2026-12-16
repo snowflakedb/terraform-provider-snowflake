@@ -91,7 +91,7 @@ func warehouseInteractiveOutputMappingsExt(w *sdk.WarehouseInteractive) []output
 	}
 }
 
-func warehouseInteractiveSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, w *sdk.WarehouseInteractive) error {
+func warehouseInteractiveAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, w *sdk.WarehouseInteractive) error {
 	// Snowflake reports interactive warehouses through the type column (type = INTERACTIVE).
 	effectiveType := string(sdk.WarehouseTypeStandard)
 	if w.Type == sdk.WarehouseTypeInteractive {
@@ -105,7 +105,6 @@ func warehouseInteractiveSetConfigFieldsExt(_ context.Context, d *schema.Resourc
 
 	return errors.Join(
 		d.Set("name", w.Name),
-		d.Set("comment", w.Comment),
 		d.Set("warehouse_type", effectiveType),
 		d.Set("resource_monitor", w.ResourceMonitor.Name()),
 		d.Set("tables", tables),

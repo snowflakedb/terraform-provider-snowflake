@@ -59,10 +59,7 @@ func shareSetDescribeOutputExt(d *schema.ResourceData, id sdk.AccountObjectIdent
 	return d.Set(DescribeOutputAttributeName, schemas.ShareDetailsListToSchema(details))
 }
 
-func shareSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, share *sdk.Share) error {
-	if err := d.Set("comment", share.Comment); err != nil {
-		return err
-	}
+func shareAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, share *sdk.Share) error {
 	return d.Set("accounts", collections.Map(share.To, sdk.AccountIdentifier.Name))
 }
 

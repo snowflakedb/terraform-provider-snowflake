@@ -108,7 +108,8 @@ func ReadNotificationIntegrationInboundAzureStorageQueueFunc(withExternalChanges
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.NotificationIntegrationInboundAzureStorageQueueDetailsToSchema(notificationIntegrationInboundAzureStorageQueueDetails)}),
 			d.Set("azure_storage_queue_primary_uri", notificationIntegrationInboundAzureStorageQueueDetails.AzureStorageQueuePrimaryUri),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			notificationIntegrationInboundAzureStorageQueueSetConfigFieldsExt(ctx, d, meta, notificationIntegrationInboundAzureStorageQueue),
+			notificationIntegrationInboundAzureStorageQueueSetConfigFields(d, notificationIntegrationInboundAzureStorageQueue),
+			notificationIntegrationInboundAzureStorageQueueAfterSetConfigFieldsExt(ctx, d, meta, notificationIntegrationInboundAzureStorageQueue),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -199,4 +200,11 @@ func DeleteNotificationIntegrationInboundAzureStorageQueue(ctx context.Context, 
 			return client.NotificationIntegrations.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func notificationIntegrationInboundAzureStorageQueueSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
+	return errors.Join(
+		d.Set("enabled", obj.Enabled),
+		d.Set("comment", obj.Comment),
+	)
 }

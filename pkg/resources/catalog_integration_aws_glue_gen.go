@@ -111,7 +111,8 @@ func ReadCatalogIntegrationAwsGlueFunc(withExternalChangesMarking bool) tfschema
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.CatalogIntegrationToSchema(catalogIntegrationAwsGlue)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.CatalogIntegrationAwsGlueDetailsToSchema(catalogIntegrationAwsGlueDetails)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			catalogIntegrationAwsGlueSetConfigFieldsExt(ctx, d, meta, catalogIntegrationAwsGlue),
+			catalogIntegrationAwsGlueSetConfigFields(d, catalogIntegrationAwsGlue),
+			catalogIntegrationAwsGlueAfterSetConfigFieldsExt(ctx, d, meta, catalogIntegrationAwsGlue),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -183,4 +184,11 @@ func DeleteCatalogIntegrationAwsGlue(ctx context.Context, d *tfschema.ResourceDa
 			return client.CatalogIntegrations.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func catalogIntegrationAwsGlueSetConfigFields(d *tfschema.ResourceData, obj *sdk.CatalogIntegration) error {
+	return errors.Join(
+		d.Set("enabled", obj.Enabled),
+		d.Set("comment", obj.Comment),
+	)
 }

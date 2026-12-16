@@ -109,7 +109,8 @@ func ReadCatalogIntegrationObjectStorageFunc(withExternalChangesMarking bool) tf
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.CatalogIntegrationToSchema(catalogIntegrationObjectStorage)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.CatalogIntegrationObjectStorageDetailsToSchema(catalogIntegrationObjectStorageDetails)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			catalogIntegrationObjectStorageSetConfigFieldsExt(ctx, d, meta, catalogIntegrationObjectStorage),
+			catalogIntegrationObjectStorageSetConfigFields(d, catalogIntegrationObjectStorage),
+			catalogIntegrationObjectStorageAfterSetConfigFieldsExt(ctx, d, meta, catalogIntegrationObjectStorage),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -180,4 +181,11 @@ func DeleteCatalogIntegrationObjectStorage(ctx context.Context, d *tfschema.Reso
 			return client.CatalogIntegrations.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func catalogIntegrationObjectStorageSetConfigFields(d *tfschema.ResourceData, obj *sdk.CatalogIntegration) error {
+	return errors.Join(
+		d.Set("enabled", obj.Enabled),
+		d.Set("comment", obj.Comment),
+	)
 }

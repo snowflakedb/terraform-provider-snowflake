@@ -119,7 +119,8 @@ func ReadAlertFunc(withExternalChangesMarking bool) tfschema.ReadContextFunc {
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.AlertToSchema(alert)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.AlertDetailsToSchema(alertDetails)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			alertSetConfigFieldsExt(ctx, d, meta, alert),
+			alertSetConfigFields(d, alert),
+			alertAfterSetConfigFieldsExt(ctx, d, meta, alert),
 		)
 		if errs != nil {
 			return diag.FromErr(errs)
@@ -188,4 +189,12 @@ func DeleteAlert(ctx context.Context, d *tfschema.ResourceData, meta any) diag.D
 			return client.Alerts.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func alertSetConfigFields(d *tfschema.ResourceData, obj *sdk.Alert) error {
+	return errors.Join(
+		d.Set("comment", obj.Comment),
+		d.Set("condition", obj.Condition),
+		d.Set("action", obj.Action),
+	)
 }

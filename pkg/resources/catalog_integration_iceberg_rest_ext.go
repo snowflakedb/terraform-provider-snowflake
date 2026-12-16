@@ -74,11 +74,9 @@ func catalogIntegrationIcebergRestHandleExternalChangesInDescribeExt(_ context.C
 	return nil
 }
 
-func catalogIntegrationIcebergRestSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, catalogIntegration *sdk.CatalogIntegration) error {
+func catalogIntegrationIcebergRestAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, catalogIntegration *sdk.CatalogIntegration) error {
 	return errors.Join(
 		d.Set("name", catalogIntegration.Name),
-		d.Set("enabled", catalogIntegration.Enabled),
-		d.Set("comment", catalogIntegration.Comment),
 	)
 }
 

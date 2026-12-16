@@ -32,7 +32,9 @@ type ResourceModel struct {
 	DescribeColumns                     []ssot.Column
 	SdkCreateRequestObjectName          string
 	VariantOf                           *ssot.Object
-	Attributes                          []ResourceAttribute
+	// ShowRowType is the SDK type of the SHOW row that the generated functions take, see ssot.Object.ShowRowName.
+	ShowRowType string
+	Attributes  []ResourceAttribute
 	// Identity is the name, database, and schema fields of the identifier, in New<IdType> argument order.
 	Identity []ssot.ClassifiedField
 	// ComputedAttributes are the SHOW-sourced computed-only schema fields.
@@ -251,8 +253,7 @@ func (m ResourceModel) HierarchyRenameName() bool {
 	return m.Hooks.HierarchyRename.Generate && m.SupportsRenameTo
 }
 
-// ShowObjectName is the SDK type of the SHOW row passed to SetConfigFields.
-// A variant's row is the parent type.
+// ShowObjectName is the name of the SDK object type. A variant's is the parent type.
 func (m ResourceModel) ShowObjectName() string {
 	if m.VariantOf != nil && m.VariantOf.Name != "" {
 		return m.VariantOf.Name
@@ -359,6 +360,7 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 		DescribeColumns:                     input.Object.OutputColumns(ssot.DescribeOutput),
 		SdkCreateRequestObjectName:          input.RequestObjectName(),
 		VariantOf:                           input.VariantBase(),
+		ShowRowType:                         input.ShowRowName(),
 		Attributes:                          attributes,
 		Identity:                            resourceIdentityFields(input.Object),
 		ShowSchemaOwner:                     input.SchemaShowOwnerName(),

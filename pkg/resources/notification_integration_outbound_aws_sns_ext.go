@@ -22,10 +22,8 @@ var (
 
 // direction and notification_provider are fixed at creation, so they are only read, to detect a replacement made outside of Terraform.
 // SHOW has the provider in its type (QUEUE - AWS_SNS), while DESCRIBE of another variant may not have it at all.
-func notificationIntegrationOutboundAwsSnsSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
+func notificationIntegrationOutboundAwsSnsAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
-		d.Set("enabled", obj.Enabled),
-		d.Set("comment", obj.Comment),
 		d.Set("direction", string(obj.Direction)),
 		d.Set("notification_provider", strings.TrimPrefix(obj.Type, "QUEUE - ")),
 	)

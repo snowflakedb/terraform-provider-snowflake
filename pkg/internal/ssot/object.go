@@ -207,6 +207,46 @@ func (obj Object) ShowPlainName() string {
 	return obj.BaseVariant.ShowPlainName
 }
 
+// PlainShow is a plain SHOW struct that a variant base emits: its name and the object whose SHOW columns it has.
+type PlainShow struct {
+	Name   string
+	Object *Object
+}
+
+// PlainShows are the plain SHOW structs of a variant base: its own (ShowPlainName), then one per ShowVariants entry.
+func (obj Object) PlainShows() []PlainShow {
+	var plains []PlainShow
+	if name := obj.ShowPlainName(); name != "" {
+		plains = append(plains, PlainShow{Name: name, Object: &obj})
+	}
+	for _, variant := range obj.ShowVariants() {
+		plain := PlainShow{Object: variant}
+		if variant != nil {
+			plain.Name = variant.Name
+		}
+		plains = append(plains, plain)
+	}
+	return plains
+}
+
+// ShowRowName is the SDK type of the SHOW row that the resource reads: the plain SHOW struct of this object when it has
+// one, and the base's row otherwise.
+func (obj Object) ShowRowName() string {
+	if name := obj.ShowPlainName(); name != "" {
+		return name
+	}
+	base := obj.VariantBase()
+	if base == nil {
+		return obj.Name
+	}
+	for _, plain := range base.PlainShows() {
+		if plain.Name == obj.Name {
+			return obj.Name
+		}
+	}
+	return base.Name
+}
+
 // ShowVariants are the plain SHOW structs a variant base emits with DESCRIBE.
 func (obj Object) ShowVariants() []*Object {
 	if obj.BaseVariant == nil {

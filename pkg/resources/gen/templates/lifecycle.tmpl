@@ -72,6 +72,7 @@ func Read{{ .Name }}Func(withExternalChangesMarking bool) tfschema.ReadContextFu
 {{ template "fqnSet" . -}}
 {{ template "setComputedFields" . -}}
 {{ template "setConfigFields" . }}
+{{ template "afterSetConfigFields" . }}
 		)
 		if errs != nil {
 {{ if .ReadCollectsDiags -}}

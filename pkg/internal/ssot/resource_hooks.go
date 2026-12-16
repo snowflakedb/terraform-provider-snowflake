@@ -15,6 +15,7 @@ type ResourceHooks struct {
 	AfterCreate                     ResourceHook
 	ShowByIdSafelyInSdk             ResourceHook
 	AfterShowById                   ResourceHook
+	AfterSetConfigFields            ResourceHook
 	DescribeInSdk                   ResourceHook
 	HandleExternalChanges           ResourceHook
 	HandleExternalChangesInDescribe ResourceHook
@@ -81,6 +82,7 @@ func DefaultResourceExtHooks(opts ...ResourceHookOption) ResourceHooks {
 		AfterCreate:                     Omitted(),
 		ShowByIdSafelyInSdk:             ExtCall(),
 		AfterShowById:                   Omitted(),
+		AfterSetConfigFields:            Omitted(),
 		DescribeInSdk:                   ExtCall(),
 		HandleExternalChanges:           ExtCall(),
 		HandleExternalChangesInDescribe: Omitted(),
@@ -191,6 +193,10 @@ func WithShowByIdSafelyInSdk(h ResourceHook) ResourceHookOption {
 
 func WithAfterShowById(h ResourceHook) ResourceHookOption {
 	return func(hooks *ResourceHooks) { hooks.AfterShowById = h }
+}
+
+func WithAfterSetConfigFields(h ResourceHook) ResourceHookOption {
+	return func(hooks *ResourceHooks) { hooks.AfterSetConfigFields = h }
 }
 
 func WithDescribeInSdk(h ResourceHook) ResourceHookOption {

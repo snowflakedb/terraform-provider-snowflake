@@ -118,7 +118,8 @@ func ReadWarehouseInteractiveFunc(withExternalChangesMarking bool) tfschema.Read
 		errs := errors.Join(
 			d.Set(ParametersAttributeName, []map[string]any{parameterschemas.WarehouseInteractiveParametersToSchema(rawWarehouseInteractiveParameters, meta.(*provider.Context))}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			warehouseInteractiveSetConfigFieldsExt(ctx, d, meta, warehouseInteractive),
+			warehouseInteractiveSetConfigFields(d, warehouseInteractive),
+			warehouseInteractiveAfterSetConfigFieldsExt(ctx, d, meta, warehouseInteractive),
 		)
 		if errs != nil {
 			return diag.FromErr(errs)
@@ -200,4 +201,10 @@ func DeleteWarehouseInteractive(ctx context.Context, d *tfschema.ResourceData, m
 			return client.Warehouses.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func warehouseInteractiveSetConfigFields(d *tfschema.ResourceData, obj *sdk.WarehouseInteractive) error {
+	return errors.Join(
+		d.Set("comment", obj.Comment),
+	)
 }

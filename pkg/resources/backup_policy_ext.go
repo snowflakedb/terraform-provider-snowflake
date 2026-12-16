@@ -21,13 +21,12 @@ func backupPolicyNewCreateRequestExt(d *schema.ResourceData, id sdk.SchemaObject
 	return req, nil
 }
 
-func backupPolicySetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, backupPolicy *sdk.BackupPolicy) error {
+func backupPolicyAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, backupPolicy *sdk.BackupPolicy) error {
 	schedule, err := backupPolicyScheduleToState(backupPolicy.Schedule)
 	if err != nil {
 		return err
 	}
 	return errors.Join(
-		d.Set("comment", backupPolicy.Comment),
 		d.Set("schedule", schedule),
 	)
 }

@@ -133,6 +133,8 @@ var WarehouseInteractive = ssot.Object{
 	},
 	ResourceDescription: "Resource used to manage interactive warehouse objects. Interactive warehouses are optimized for low-latency, high-concurrency queries against a defined set of tables. For more information, check [interactive warehouse documentation](https://docs.snowflake.com/en/user-guide/warehouses-interactive).",
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetConfigFields(ssot.Generated()),
+		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithDescribeInSdk(ssot.Omitted()),

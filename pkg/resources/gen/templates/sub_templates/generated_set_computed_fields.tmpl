@@ -1,5 +1,5 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/ -}}
-func {{ .Prefix }}SetComputedFields(d *tfschema.ResourceData, obj *sdk.{{ .ShowObjectName }}) error {
+func {{ .Prefix }}SetComputedFields(d *tfschema.ResourceData, obj *sdk.{{ .ShowRowType }}) error {
 	return errors.Join(
 {{- range .ComputedFieldSets }}
 		d.Set({{ printf "%q" .Name }}, {{ .Expr }}),

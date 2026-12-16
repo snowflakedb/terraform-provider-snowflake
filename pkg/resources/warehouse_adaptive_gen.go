@@ -114,7 +114,8 @@ func ReadWarehouseAdaptiveFunc(withExternalChangesMarking bool) tfschema.ReadCon
 		errs := errors.Join(
 			d.Set(ParametersAttributeName, []map[string]any{parameterschemas.WarehouseAdaptiveParametersToSchema(rawWarehouseAdaptiveParameters, meta.(*provider.Context))}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			warehouseAdaptiveSetConfigFieldsExt(ctx, d, meta, warehouseAdaptive),
+			warehouseAdaptiveSetConfigFields(d, warehouseAdaptive),
+			warehouseAdaptiveAfterSetConfigFieldsExt(ctx, d, meta, warehouseAdaptive),
 		)
 		if errs != nil {
 			return diag.FromErr(errs)
@@ -180,4 +181,10 @@ func DeleteWarehouseAdaptive(ctx context.Context, d *tfschema.ResourceData, meta
 			return client.Warehouses.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func warehouseAdaptiveSetConfigFields(d *tfschema.ResourceData, obj *sdk.WarehouseAdaptive) error {
+	return errors.Join(
+		d.Set("comment", obj.Comment),
+	)
 }

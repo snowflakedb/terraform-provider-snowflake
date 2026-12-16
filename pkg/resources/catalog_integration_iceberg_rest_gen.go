@@ -120,7 +120,8 @@ func ReadCatalogIntegrationIcebergRestFunc(withExternalChangesMarking bool) tfsc
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.CatalogIntegrationToSchema(catalogIntegrationIcebergRest)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.CatalogIntegrationIcebergRestDetailsToSchema(catalogIntegrationIcebergRestDetails)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			catalogIntegrationIcebergRestSetConfigFieldsExt(ctx, d, meta, catalogIntegrationIcebergRest),
+			catalogIntegrationIcebergRestSetConfigFields(d, catalogIntegrationIcebergRest),
+			catalogIntegrationIcebergRestAfterSetConfigFieldsExt(ctx, d, meta, catalogIntegrationIcebergRest),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -193,4 +194,11 @@ func DeleteCatalogIntegrationIcebergRest(ctx context.Context, d *tfschema.Resour
 			return client.CatalogIntegrations.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func catalogIntegrationIcebergRestSetConfigFields(d *tfschema.ResourceData, obj *sdk.CatalogIntegration) error {
+	return errors.Join(
+		d.Set("enabled", obj.Enabled),
+		d.Set("comment", obj.Comment),
+	)
 }

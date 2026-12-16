@@ -115,7 +115,8 @@ func ReadNotificationIntegrationEmailFunc(withExternalChangesMarking bool) tfsch
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.NotificationIntegrationToSchema(notificationIntegrationEmail)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.NotificationIntegrationEmailDetailsToSchema(notificationIntegrationEmailDetails)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			notificationIntegrationEmailSetConfigFieldsExt(ctx, d, meta, notificationIntegrationEmail),
+			notificationIntegrationEmailSetConfigFields(d, notificationIntegrationEmail),
+			notificationIntegrationEmailAfterSetConfigFieldsExt(ctx, d, meta, notificationIntegrationEmail),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -214,4 +215,11 @@ func DeleteNotificationIntegrationEmail(ctx context.Context, d *tfschema.Resourc
 			return client.NotificationIntegrations.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func notificationIntegrationEmailSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
+	return errors.Join(
+		d.Set("enabled", obj.Enabled),
+		d.Set("comment", obj.Comment),
+	)
 }

@@ -42,6 +42,32 @@ func Test_Object_IsResource(t *testing.T) {
 	require.False(t, Object{Name: "Widget", Attributes: attrs, BaseVariant: &BaseVariant{NotResource: true}}.IsResource(), "only a variant base")
 }
 
+func Test_Object_ShowRowName(t *testing.T) {
+	own := Object{Name: "PoolFast"}
+	other := Object{Name: "PoolSlow"}
+	base := Object{Name: "Pool", BaseVariant: &BaseVariant{ShowVariants: []*Object{&own}}}
+	plainBase := Object{Name: "Pool", BaseVariant: &BaseVariant{ShowPlainName: "PoolRegular", ShowVariants: []*Object{&own}}}
+	own.Variant = &ObjectVariant{Of: &base}
+	other.Variant = &ObjectVariant{Of: &base}
+
+	require.Equal(t, "Pool", Object{Name: "Pool"}.ShowRowName())
+	require.Equal(t, "PoolRegular", plainBase.ShowRowName())
+	require.Equal(t, "PoolFast", own.ShowRowName())
+	require.Equal(t, "Pool", other.ShowRowName())
+}
+
+func Test_Object_PlainShows(t *testing.T) {
+	own := Object{Name: "PoolFast"}
+	base := Object{Name: "Pool", BaseVariant: &BaseVariant{ShowPlainName: "PoolRegular", ShowVariants: []*Object{&own}}}
+
+	plains := base.PlainShows()
+	require.Len(t, plains, 2)
+	require.Equal(t, "PoolRegular", plains[0].Name)
+	require.Equal(t, "Pool", plains[0].Object.Name)
+	require.Equal(t, "PoolFast", plains[1].Name)
+	require.Empty(t, Object{Name: "Pool"}.PlainShows())
+}
+
 func Test_Object_NameIdType(t *testing.T) {
 	require.Equal(t, "SchemaObjectIdentifier", Object{IdType: "SchemaObjectIdentifierWithArguments"}.NameIdType())
 	require.Equal(t, "SchemaObjectIdentifier", Object{IdType: "SchemaObjectIdentifier"}.NameIdType())

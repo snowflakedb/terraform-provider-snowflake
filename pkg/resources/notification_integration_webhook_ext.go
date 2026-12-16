@@ -56,10 +56,8 @@ func notificationIntegrationWebhookShowByIdInSdkExt(ctx context.Context, meta an
 }
 
 // The type is fixed at creation, so it is only read, to detect a replacement made outside of Terraform.
-func notificationIntegrationWebhookSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
+func notificationIntegrationWebhookAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
-		d.Set("enabled", obj.Enabled),
-		d.Set("comment", obj.Comment),
 		d.Set("type", obj.Type),
 	)
 }

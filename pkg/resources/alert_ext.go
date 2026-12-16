@@ -27,7 +27,7 @@ func alertNewCreateRequestExt(d *schema.ResourceData, id sdk.SchemaObjectIdentif
 	return req, nil
 }
 
-func alertSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, alert *sdk.Alert) error {
+func alertAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, alert *sdk.Alert) error {
 	alertSchedule, err := alertScheduleToState(alert.Schedule)
 	if err != nil {
 		return err
@@ -36,17 +36,10 @@ func alertSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, a
 	if alert.Warehouse != nil {
 		warehouse = alert.Warehouse.Name()
 	}
-	comment := ""
-	if alert.Comment != nil {
-		comment = *alert.Comment
-	}
 	return errors.Join(
 		d.Set("enabled", alert.State == sdk.AlertStateStarted),
 		d.Set("alert_schedule", alertSchedule),
 		d.Set("warehouse", warehouse),
-		d.Set("comment", comment),
-		d.Set("condition", alert.Condition),
-		d.Set("action", alert.Action),
 	)
 }
 

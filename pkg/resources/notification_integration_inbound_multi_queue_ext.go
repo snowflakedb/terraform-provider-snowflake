@@ -68,10 +68,8 @@ func notificationIntegrationInboundMultiQueueValidateQueues(_ context.Context, d
 // =============================================================================
 
 // direction is fixed at creation, so it is only read. The queues are read from DESCRIBE, so an integration replaced outside of Terraform is recreated.
-func notificationIntegrationInboundMultiQueueSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
+func notificationIntegrationInboundMultiQueueAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
-		d.Set("enabled", obj.Enabled),
-		d.Set("comment", obj.Comment),
 		d.Set("direction", string(obj.Direction)),
 	)
 }

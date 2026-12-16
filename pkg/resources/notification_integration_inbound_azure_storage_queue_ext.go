@@ -26,10 +26,8 @@ var notificationIntegrationInboundAzureStorageQueueRecreateWhenProviderChanged =
 
 // notification_provider is fixed at creation, so it is only read, to detect a replacement made outside of Terraform.
 // SHOW has the provider in its type (QUEUE - AZURE_STORAGE_QUEUE), while DESCRIBE of another variant may not have it at all.
-func notificationIntegrationInboundAzureStorageQueueSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
+func notificationIntegrationInboundAzureStorageQueueAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
-		d.Set("enabled", obj.Enabled),
-		d.Set("comment", obj.Comment),
 		d.Set("notification_provider", strings.TrimPrefix(obj.Type, "QUEUE - ")),
 	)
 }

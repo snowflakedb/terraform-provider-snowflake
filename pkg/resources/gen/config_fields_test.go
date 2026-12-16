@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
@@ -112,6 +113,15 @@ func Test_setConfigFields_template(t *testing.T) {
 		require.Contains(t, renderTemplate(t, "generatedSetConfigFields", model), "return nil")
 	})
 
+	t.Run("generated variant with its own SHOW struct", func(t *testing.T) {
+		model := lifecycleModel(func(obj *ssot.Object) {
+			base := &ssot.Object{Name: "Warehouse", BaseVariant: &ssot.BaseVariant{ShowVariants: []*ssot.Object{obj}}}
+			obj.Variant = &ssot.ObjectVariant{Of: base}
+			obj.ResourceHooks = []ssot.ResourceHookOption{ssot.WithSetConfigFields(ssot.Generated())}
+		})
+		require.Contains(t, renderTemplate(t, "generatedSetConfigFields", model), "obj *sdk.Pool)")
+	})
+
 	t.Run("generated empty", func(t *testing.T) {
 		model := lifecycleModel(withHooks(ssot.WithSetConfigFields(ssot.Generated())))
 		got := renderTemplate(t, "generatedSetConfigFields", model)
@@ -130,5 +140,23 @@ func Test_setConfigFields_template(t *testing.T) {
 		model := lifecycleModel(withHooks(ssot.WithSetConfigFields(ssot.Omitted())))
 		require.NotContains(t, renderTemplate(t, "setConfigFields", model), "SetConfigFields")
 		require.NotContains(t, renderLifecycle(t, model), "SetConfigFields")
+	})
+}
+
+func Test_afterSetConfigFields_template(t *testing.T) {
+	t.Run("ext call after the generated function", func(t *testing.T) {
+		model := lifecycleModel(withHooks(ssot.WithSetConfigFields(ssot.Generated()), ssot.WithAfterSetConfigFields(ssot.ExtCall())))
+		require.Equal(t, "poolAfterSetConfigFieldsExt(ctx, d, meta, pool),\n", renderTemplate(t, "afterSetConfigFields", model))
+
+		lifecycle := renderLifecycle(t, model)
+		require.Contains(t, lifecycle, "poolSetConfigFields(d, pool),")
+		require.Contains(t, lifecycle, "poolAfterSetConfigFieldsExt(ctx, d, meta, pool),")
+		require.Less(t, strings.Index(lifecycle, "poolSetConfigFields(d, pool),"), strings.Index(lifecycle, "poolAfterSetConfigFieldsExt("))
+	})
+
+	t.Run("omitted by default", func(t *testing.T) {
+		model := lifecycleModel(withHooks(ssot.WithSetConfigFields(ssot.Generated())))
+		require.Empty(t, renderTemplate(t, "afterSetConfigFields", model))
+		require.NotContains(t, renderLifecycle(t, model), "AfterSetConfigFields")
 	})
 }

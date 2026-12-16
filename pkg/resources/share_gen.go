@@ -122,7 +122,8 @@ func ReadShareFunc(withExternalChangesMarking bool) tfschema.ReadContextFunc {
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.ShareToSchema(share)}),
 			shareSetDescribeOutputExt(d, id, shareDetails, describeErr, withExternalChangesMarking),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			shareSetConfigFieldsExt(ctx, d, meta, share),
+			shareSetConfigFields(d, share),
+			shareAfterSetConfigFieldsExt(ctx, d, meta, share),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -217,4 +218,10 @@ func DeleteShare(ctx context.Context, d *tfschema.ResourceData, meta any) diag.D
 			return client.Shares.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func shareSetConfigFields(d *tfschema.ResourceData, obj *sdk.Share) error {
+	return errors.Join(
+		d.Set("comment", obj.Comment),
+	)
 }

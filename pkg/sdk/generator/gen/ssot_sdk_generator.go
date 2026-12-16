@@ -160,18 +160,13 @@ func describeParseConfig(obj ssot.Object, cfg ssot.SdkGenerator) DescribeParseCo
 }
 
 func plainShowHelpers(obj ssot.Object) []*Plain {
-	var out []*Plain
-	if obj.ShowPlainName() != "" {
-		if len(obj.Show.Columns) == 0 {
-			panic(fmt.Sprintf("object %q: BaseVariant.ShowPlainName %q has no SHOW columns", obj.Name, obj.ShowPlainName()))
+	plains := obj.PlainShows()
+	out := make([]*Plain, 0, len(plains))
+	for _, plain := range plains {
+		if plain.Object == nil || plain.Name == "" || len(plain.Object.Show.Columns) == 0 {
+			panic(fmt.Sprintf("object %q: plain SHOW struct %q needs a name and SHOW columns", obj.Name, plain.Name))
 		}
-		out = append(out, plainFromColumns(obj, obj.ShowPlainName(), obj.Show.Columns))
-	}
-	for _, variant := range obj.ShowVariants() {
-		if variant == nil || variant.Name == "" || len(variant.Show.Columns) == 0 {
-			panic(fmt.Sprintf("object %q: show variant needs a name and SHOW columns", obj.Name))
-		}
-		out = append(out, plainFromColumns(*variant, variant.Name, variant.Show.Columns))
+		out = append(out, plainFromColumns(*plain.Object, plain.Name, plain.Object.Show.Columns))
 	}
 	return out
 }

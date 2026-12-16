@@ -139,7 +139,8 @@ func ReadWarehouseFunc(withExternalChangesMarking bool) tfschema.ReadContextFunc
 		errs := errors.Join(
 			d.Set(ParametersAttributeName, []map[string]any{parameterschemas.WarehouseParametersToSchema(rawWarehouseParameters, meta.(*provider.Context))}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
-			warehouseSetConfigFieldsExt(ctx, d, meta, warehouse),
+			warehouseSetConfigFields(d, warehouse),
+			warehouseAfterSetConfigFieldsExt(ctx, d, meta, warehouse),
 		)
 		if errs != nil {
 			return diag.FromErr(errs)
@@ -245,4 +246,10 @@ func DeleteWarehouse(ctx context.Context, d *tfschema.ResourceData, meta any) di
 			return client.Warehouses.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func warehouseSetConfigFields(d *tfschema.ResourceData, obj *sdk.WarehouseRegular) error {
+	return errors.Join(
+		d.Set("comment", obj.Comment),
+	)
 }

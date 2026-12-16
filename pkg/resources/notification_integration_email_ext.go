@@ -47,10 +47,8 @@ func notificationIntegrationEmailShowByIdInSdkExt(ctx context.Context, meta any,
 }
 
 // The type is fixed at creation, so it is only read, to detect a replacement made outside of Terraform.
-func notificationIntegrationEmailSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
+func notificationIntegrationEmailAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
-		d.Set("enabled", obj.Enabled),
-		d.Set("comment", obj.Comment),
 		d.Set("type", obj.Type),
 	)
 }
