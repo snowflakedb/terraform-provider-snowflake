@@ -54,6 +54,12 @@ var allStructs = []SdkObjectDef{
 		ObjectStruct: sdk.RowAccessPolicy{},
 	},
 	{
+		IdType:               "sdk.SchemaObjectIdentifier",
+		ObjectStruct:         sdk.RowAccessPolicyDescription{},
+		IsDataSourceOutput:   true,
+		NoIdentifiableObject: true,
+	},
+	{
 		IdType:       "sdk.AccountObjectIdentifier",
 		ObjectStruct: sdk.User{},
 	},
@@ -75,6 +81,12 @@ var allStructs = []SdkObjectDef{
 	{
 		IdType:       "sdk.AccountObjectIdentifier",
 		ObjectStruct: sdk.NetworkPolicy{},
+	},
+	{
+		IdType:               "sdk.AccountObjectIdentifier",
+		ObjectStruct:         sdk.NetworkPolicyDetails{},
+		IsDataSourceOutput:   true,
+		NoIdentifiableObject: true,
 	},
 	{
 		IdType:       "sdk.SchemaObjectIdentifier",
@@ -118,6 +130,12 @@ var allStructs = []SdkObjectDef{
 	{
 		IdType:       "sdk.SchemaObjectIdentifier",
 		ObjectStruct: sdk.Secret{},
+	},
+	{
+		IdType:               "sdk.SchemaObjectIdentifier",
+		ObjectStruct:         sdk.SecretDetails{},
+		IsDataSourceOutput:   true,
+		NoIdentifiableObject: true,
 	},
 	{
 		IdType:       "sdk.SchemaObjectIdentifier",

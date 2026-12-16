@@ -31,6 +31,21 @@ func ImportedListingDescribeOutput(t *testing.T, id string) *ListingDescribeOutp
 	return &listingAssert
 }
 
+func ListingsDatasourceDescribeOutput(t *testing.T, name string) *ListingDescribeOutputAssert {
+	t.Helper()
+
+	return ListingsDatasourceDescribeOutputOnIdx(t, name, 0)
+}
+
+func ListingsDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *ListingDescribeOutputAssert {
+	t.Helper()
+
+	listingAssert := ListingDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssert(name, "listings", idx),
+	}
+	return &listingAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

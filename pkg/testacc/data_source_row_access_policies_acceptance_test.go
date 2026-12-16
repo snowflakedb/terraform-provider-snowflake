@@ -187,10 +187,10 @@ func TestAcc_RowAccessPolicies_CompleteUseCase(t *testing.T) {
 					commonShowOutputAsserts(t, datasourceModelWithDescribe.DatasourceReference()),
 
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithDescribe.DatasourceReference(), "row_access_policies.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithDescribe.DatasourceReference(), "row_access_policies.0.describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithDescribe.DatasourceReference(), "row_access_policies.0.describe_output.0.body", body)),
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithDescribe.DatasourceReference(), "row_access_policies.0.describe_output.0.name", id.Name())),
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithDescribe.DatasourceReference(), "row_access_policies.0.describe_output.0.return_type", "BOOLEAN")),
+					resourceshowoutputassert.RowAccessPoliciesDatasourceDescribeOutput(t, datasourceModelWithDescribe.DatasourceReference()).
+						HasBody(body).
+						HasName(id.Name()).
+						HasReturnType("BOOLEAN"),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithDescribe.DatasourceReference(), "row_access_policies.0.describe_output.0.signature.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithDescribe.DatasourceReference(), "row_access_policies.0.describe_output.0.signature.0.name", "a")),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithDescribe.DatasourceReference(), "row_access_policies.0.describe_output.0.signature.0.type", testdatatypes.DefaultVarcharAsString)),

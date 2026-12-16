@@ -209,7 +209,7 @@ func TestAcc_Stages_CompleteUseCase(t *testing.T) {
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasCreatedOnNotEmpty(),
 					assert.Check(resource.TestCheckResourceAttr(stagesWithDescribe.DatasourceReference(), "stages.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(stagesWithDescribe.DatasourceReference(), "stages.0.describe_output.#", "1")),
+					resourceshowoutputassert.StagesDatasourceDescribeOutput(t, stagesWithDescribe.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttr(stagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.enable", "false")),
 					assert.Check(resource.TestCheckResourceAttr(stagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.auto_refresh", "false")),
 					assert.Check(resource.TestCheckResourceAttr(stagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.last_refreshed_on", "")),
@@ -242,7 +242,7 @@ func TestAcc_Stages_CompleteUseCase(t *testing.T) {
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasCreatedOnNotEmpty(),
 					assert.Check(resource.TestCheckResourceAttr(azureStagesWithDescribe.DatasourceReference(), "stages.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(azureStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.#", "1")),
+					resourceshowoutputassert.StagesDatasourceDescribeOutput(t, azureStagesWithDescribe.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttr(azureStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.enable", "false")),
 					assert.Check(resource.TestCheckResourceAttr(azureStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.auto_refresh", "false")),
 					assert.Check(resource.TestCheckResourceAttr(azureStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.last_refreshed_on", "")),
@@ -275,7 +275,7 @@ func TestAcc_Stages_CompleteUseCase(t *testing.T) {
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasCreatedOnNotEmpty(),
 					assert.Check(resource.TestCheckResourceAttr(externalS3StagesWithDescribe.DatasourceReference(), "stages.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(externalS3StagesWithDescribe.DatasourceReference(), "stages.0.describe_output.#", "1")),
+					resourceshowoutputassert.StagesDatasourceDescribeOutput(t, externalS3StagesWithDescribe.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttr(externalS3StagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.enable", "false")),
 					assert.Check(resource.TestCheckResourceAttr(externalS3StagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.auto_refresh", "false")),
 					assert.Check(resource.TestCheckResourceAttr(externalS3StagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.last_refreshed_on", "")),
@@ -313,7 +313,7 @@ func TestAcc_Stages_CompleteUseCase(t *testing.T) {
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasCreatedOnNotEmpty(),
 					assert.Check(resource.TestCheckResourceAttr(externalGcsStagesWithDescribe.DatasourceReference(), "stages.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(externalGcsStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.#", "1")),
+					resourceshowoutputassert.StagesDatasourceDescribeOutput(t, externalGcsStagesWithDescribe.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttr(externalGcsStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.enable", "false")),
 					assert.Check(resource.TestCheckResourceAttr(externalGcsStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.auto_refresh", "false")),
 					assert.Check(resource.TestCheckResourceAttr(externalGcsStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.file_format.#", "1")),
@@ -346,7 +346,7 @@ func TestAcc_Stages_CompleteUseCase(t *testing.T) {
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasCreatedOnNotEmpty(),
 					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.#", "1")),
+					resourceshowoutputassert.StagesDatasourceDescribeOutput(t, externalS3CompatibleStagesWithDescribe.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.enable", "false")),
 					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.auto_refresh", "false")),
 					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.privatelink.0.use_privatelink_endpoint", "false")),
@@ -383,7 +383,7 @@ func TestAcc_Stages_CompleteUseCase(t *testing.T) {
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasCreatedOnNotEmpty(),
 					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.#", "1")),
+					resourceshowoutputassert.StagesDatasourceDescribeOutput(t, externalS3CompatibleStagesWithDescribe.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.enable", "false")),
 					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.auto_refresh", "false")),
 					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.last_refreshed_on", "")),
@@ -421,7 +421,7 @@ func TestAcc_Stages_CompleteUseCase(t *testing.T) {
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasCreatedOnNotEmpty(),
 					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.#", "1")),
+					resourceshowoutputassert.StagesDatasourceDescribeOutput(t, externalS3CompatibleStagesWithDescribe.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.enable", "false")),
 					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.auto_refresh", "false")),
 					assert.Check(resource.TestCheckResourceAttr(externalS3CompatibleStagesWithDescribe.DatasourceReference(), "stages.0.describe_output.0.directory_table.0.last_refreshed_on", "")),
@@ -474,14 +474,14 @@ func TestAcc_Stages_MultipleTypes(t *testing.T) {
 						HasSchemaName(idOne.SchemaName()).
 						HasType(sdk.StageTypeInternal).
 						HasCloudEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.0.describe_output.#", "1")),
+					resourceshowoutputassert.StagesDatasourceDescribeOutput(t, stagesModel.DatasourceReference()),
 					resourceshowoutputassert.StagesDatasourceShowOutputOnIdx(t, stagesModel.DatasourceReference(), 1).
 						HasName(idTwo.Name()).
 						HasDatabaseName(idTwo.DatabaseName()).
 						HasSchemaName(idTwo.SchemaName()).
 						HasType(sdk.StageTypeExternal).
 						HasCloud(sdk.StageCloudAws),
-					assert.Check(resource.TestCheckResourceAttr(stagesModel.DatasourceReference(), "stages.1.describe_output.#", "1")),
+					resourceshowoutputassert.StagesDatasourceDescribeOutputOnIdx(t, stagesModel.DatasourceReference(), 1),
 				),
 			},
 		},

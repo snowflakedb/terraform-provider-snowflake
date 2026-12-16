@@ -31,6 +31,21 @@ func ImportedStageDescribeOutput(t *testing.T, id string) *StageDescribeOutputAs
 	return &stageAssert
 }
 
+func StagesDatasourceDescribeOutput(t *testing.T, name string) *StageDescribeOutputAssert {
+	t.Helper()
+
+	return StagesDatasourceDescribeOutputOnIdx(t, name, 0)
+}
+
+func StagesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *StageDescribeOutputAssert {
+	t.Helper()
+
+	stageAssert := StageDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssert(name, "stages", idx),
+	}
+	return &stageAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

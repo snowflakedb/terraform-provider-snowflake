@@ -32,6 +32,21 @@ func ImportedServiceDescribeOutput(t *testing.T, id string) *ServiceDescribeOutp
 	return &serviceAssert
 }
 
+func ServicesDatasourceDescribeOutput(t *testing.T, name string) *ServiceDescribeOutputAssert {
+	t.Helper()
+
+	return ServicesDatasourceDescribeOutputOnIdx(t, name, 0)
+}
+
+func ServicesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *ServiceDescribeOutputAssert {
+	t.Helper()
+
+	serviceAssert := ServiceDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssert(name, "services", idx),
+	}
+	return &serviceAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

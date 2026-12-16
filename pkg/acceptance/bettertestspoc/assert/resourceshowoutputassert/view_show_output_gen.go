@@ -30,6 +30,21 @@ func ImportedViewShowOutput(t *testing.T, id string) *ViewShowOutputAssert {
 	return &viewAssert
 }
 
+func ViewsDatasourceShowOutput(t *testing.T, name string) *ViewShowOutputAssert {
+	t.Helper()
+
+	return ViewsDatasourceShowOutputOnIdx(t, name, 0)
+}
+
+func ViewsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *ViewShowOutputAssert {
+	t.Helper()
+
+	viewAssert := ViewShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssert(name, "views", idx),
+	}
+	return &viewAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

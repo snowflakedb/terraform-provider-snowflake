@@ -133,7 +133,7 @@ func TestAcc_NetworkPolicies_CompleteUseCase(t *testing.T) {
 						HasComment(comment),
 
 					assert.Check(resource.TestCheckResourceAttr(withDescribe.DatasourceReference(), "network_policies.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(withDescribe.DatasourceReference(), "network_policies.0.describe_output.#", "1")),
+					resourceshowoutputassert.NetworkPoliciesDatasourceDescribeOutput(t, withDescribe.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttrSet(withDescribe.DatasourceReference(), "network_policies.0.describe_output.0.allowed_ip_list")),
 					assert.Check(resource.TestCheckResourceAttrSet(withDescribe.DatasourceReference(), "network_policies.0.describe_output.0.blocked_ip_list")),
 					assert.Check(resource.TestCheckResourceAttrSet(withDescribe.DatasourceReference(), "network_policies.0.describe_output.0.allowed_network_rule_list")),

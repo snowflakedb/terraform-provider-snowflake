@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 
@@ -99,40 +101,44 @@ end;;
 			// defaults (with_describe = true) - assert every field
 			{
 				Config: accconfig.FromModels(t, viewModel, dataSourceModel),
-				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.#", "1"),
-
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.show_output.0.name", id.Name()),
-					resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "views.0.show_output.0.created_on"),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.show_output.0.kind", ""),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.show_output.0.reserved", ""),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.show_output.0.database_name", id.DatabaseName()),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.show_output.0.schema_name", id.SchemaName()),
-					resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "views.0.show_output.0.owner"),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.show_output.0.comment", comment),
-					resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "views.0.show_output.0.text"),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.show_output.0.is_secure", "true"),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.show_output.0.is_materialized", "false"),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.show_output.0.owner_role_type", "ROLE"),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.show_output.0.change_tracking", "ON"),
-
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.describe_output.#", "2"),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.describe_output.0.name", "ID"),
-					resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "views.0.describe_output.0.type"),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.describe_output.0.kind", "COLUMN"),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.describe_output.0.comment", "col comment"),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.describe_output.0.policy_name", ""),
-					resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.describe_output.1.name", "FOO"),
-					resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "views.0.describe_output.1.policy_name"),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.#", "1")),
+					resourceshowoutputassert.ViewsDatasourceShowOutput(t, dataSourceModel.DatasourceReference()).
+						HasName(id.Name()).
+						HasCreatedOnNotEmpty().
+						HasKind("").
+						HasReserved("").
+						HasDatabaseName(id.DatabaseName()).
+						HasSchemaName(id.SchemaName()),
+					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "views.0.show_output.0.owner")),
+					resourceshowoutputassert.ViewsDatasourceShowOutput(t, dataSourceModel.DatasourceReference()).
+						HasComment(comment),
+					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "views.0.show_output.0.text")),
+					resourceshowoutputassert.ViewsDatasourceShowOutput(t, dataSourceModel.DatasourceReference()).
+						HasIsSecure(true).
+						HasIsMaterialized(false).
+						HasOwnerRoleType("ROLE").
+						HasChangeTracking("ON"),
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.describe_output.#", "2")),
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.describe_output.0.name", "ID")),
+					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "views.0.describe_output.0.type")),
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.describe_output.0.kind", "COLUMN")),
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.describe_output.0.comment", "col comment")),
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.describe_output.0.policy_name", "")),
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.0.describe_output.1.name", "FOO")),
+					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "views.0.describe_output.1.policy_name")),
 				),
 			},
 			// with_describe = false - assert describe_output is empty
 			{
 				Config: accconfig.FromModels(t, viewModel, dataSourceModelWithoutDescribe),
-				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModelWithoutDescribe.DatasourceReference(), "views.#", "1"),
-					resource.TestCheckResourceAttr(dataSourceModelWithoutDescribe.DatasourceReference(), "views.0.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(dataSourceModelWithoutDescribe.DatasourceReference(), "views.0.show_output.0.name", id.Name()),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModelWithoutDescribe.DatasourceReference(), "views.#", "1")),
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModelWithoutDescribe.DatasourceReference(), "views.0.describe_output.#", "0")),
+					resourceshowoutputassert.ViewsDatasourceShowOutput(t, dataSourceModelWithoutDescribe.DatasourceReference()).
+						HasName(id.Name()),
 				),
 			},
 		},
@@ -212,9 +218,11 @@ func TestAcc_Views_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// in schema
 			{
 				Config: accconfig.FromModels(t, viewModel1, viewModel2, viewModel3, dsInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dsInSchema.DatasourceReference(), "views.#", "1"),
-					resource.TestCheckResourceAttr(dsInSchema.DatasourceReference(), "views.0.show_output.0.name", id3.Name()),
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(dsInSchema.DatasourceReference(), "views.#", "1")),
+					resourceshowoutputassert.ViewsDatasourceShowOutput(t, dsInSchema.DatasourceReference()).
+						HasName(id3.Name()),
 				),
 			},
 			// limit

@@ -203,12 +203,14 @@ func TestAcc_IcebergTables_PartitionSpecsUnavailable_migrateFromVersion_2_25_0(t
 					// A table with unavailable partition specs does not fail the read of the other tables.
 					assert.Check(resource.TestCheckResourceAttr(allTablesModel.DatasourceReference(), "iceberg_tables.#", "2")),
 					assert.Check(resource.TestCheckResourceAttr(clashingTableModel.DatasourceReference(), "iceberg_tables.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(clashingTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.name", clashingId.Name())),
-					assert.Check(resource.TestCheckResourceAttr(clashingTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.current_partition_spec_id", "-1")),
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutput(t, clashingTableModel.DatasourceReference()).
+						HasName(clashingId.Name()).
+						HasCurrentPartitionSpecId(-1),
 					assert.Check(resource.TestCheckResourceAttr(clashingTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.partition_specs.#", "0")),
 					assert.Check(resource.TestCheckResourceAttr(healthyTableModel.DatasourceReference(), "iceberg_tables.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(healthyTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.name", healthyId.Name())),
-					assert.Check(resource.TestCheckResourceAttr(healthyTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.current_partition_spec_id", "0")),
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutput(t, healthyTableModel.DatasourceReference()).
+						HasName(healthyId.Name()).
+						HasCurrentPartitionSpecId(0),
 					assert.Check(resource.TestCheckResourceAttr(healthyTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.partition_specs.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(healthyTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.partition_specs.0.fields.#", "2")),
 				),

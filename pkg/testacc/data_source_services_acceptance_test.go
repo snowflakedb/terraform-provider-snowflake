@@ -94,36 +94,42 @@ func TestAcc_Services_CompleteUseCase(t *testing.T) {
 						HasManagingObjectNameEmpty(),
 					assert.Check(resource.TestCheckResourceAttrWith(dataSourceModel.DatasourceReference(), "services.0.show_output.0.current_instances", customassert.BetweenFunc(0, 1))),
 					assert.Check(resource.TestCheckResourceAttrWith(dataSourceModel.DatasourceReference(), "services.0.show_output.0.target_instances", customassert.BetweenFunc(0, 1))),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.name", id.Name())),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.status", string(sdk.ServiceStatusPending))),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.database_name", id.DatabaseName())),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.schema_name", id.SchemaName())),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
+					resourceshowoutputassert.ServicesDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasName(id.Name()).
+						HasStatus(sdk.ServiceStatusPending).
+						HasDatabaseName(id.DatabaseName()).
+						HasSchemaName(id.SchemaName()).
+						HasOwner(snowflakeroles.Accountadmin.Name()),
 					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.compute_pool", computePool.ID().Name())),
 					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.spec")),
 					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.dns_name")),
 					assert.Check(resource.TestCheckResourceAttrWith(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.current_instances", customassert.BetweenFunc(0, 1))),
 					assert.Check(resource.TestCheckResourceAttrWith(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.target_instances", customassert.BetweenFunc(0, 1))),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.min_ready_instances", "1")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.min_instances", "1")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.max_instances", "2")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.auto_resume", "true")),
+					resourceshowoutputassert.ServicesDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasMinReadyInstances(1).
+						HasMinInstances(1).
+						HasMaxInstances(2).
+						HasAutoResume(true),
 					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.external_access_integrations.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.external_access_integrations.0", externalAccessIntegrationId.Name())),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.created_on")),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.updated_on")),
+					resourceshowoutputassert.ServicesDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasCreatedOnNotEmpty().
+						HasUpdatedOnNotEmpty(),
 					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.resumed_on", "")),
 					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.suspended_on", "")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.auto_suspend_secs", "6767")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.comment", comment)),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.owner_role_type", "ROLE")),
+					resourceshowoutputassert.ServicesDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasAutoSuspendSecs(6767).
+						HasComment(comment).
+						HasOwnerRoleType("ROLE"),
 					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.query_warehouse", testClient().Ids.WarehouseId().Name())),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.is_job", "false")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.is_async_job", "false")),
+					resourceshowoutputassert.ServicesDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasIsJob(false).
+						HasIsAsyncJob(false),
 					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.spec_digest")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.is_upgrading", "false")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.managing_object_domain", "")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.managing_object_name", "")),
+					resourceshowoutputassert.ServicesDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasIsUpgrading(false).
+						HasManagingObjectDomain("").
+						HasManagingObjectName(""),
 				),
 			},
 			{

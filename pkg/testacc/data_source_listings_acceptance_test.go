@@ -139,12 +139,12 @@ func TestAcc_Listings_CompleteUseCase(t *testing.T) {
 						HasState(sdk.ListingStatePublished).
 						HasComment(comment),
 
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.name", id.Name())),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.title", title)),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.description", "description")),
-					assert.Check(resource.TestCheckResourceAttrSet(listingsModel.DatasourceReference(), "listings.0.describe_output.0.created_on")),
-					assert.Check(resource.TestCheckResourceAttrSet(listingsModel.DatasourceReference(), "listings.0.describe_output.0.updated_on")),
+					resourceshowoutputassert.ListingsDatasourceDescribeOutput(t, listingsModel.DatasourceReference()).
+						HasName(id.Name()).
+						HasTitle(title).
+						HasDescription("description").
+						HasCreatedOnNotEmpty().
+						HasUpdatedOnNotEmpty(),
 					assert.Check(resource.TestCheckResourceAttrSet(listingsModel.DatasourceReference(), "listings.0.describe_output.0.owner")),
 					assert.Check(resource.TestCheckResourceAttrSet(listingsModel.DatasourceReference(), "listings.0.describe_output.0.owner_role_type")),
 					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.state", "PUBLISHED")),
@@ -152,45 +152,47 @@ func TestAcc_Listings_CompleteUseCase(t *testing.T) {
 					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.application_package", "")),
 					assert.Check(resource.TestCheckResourceAttrSet(listingsModel.DatasourceReference(), "listings.0.describe_output.0.manifest_yaml")),
 					assert.Check(resource.TestCheckResourceAttrSet(listingsModel.DatasourceReference(), "listings.0.describe_output.0.listing_terms")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.business_needs", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.usage_examples", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.data_attributes", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.categories", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.resources", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.profile", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.customized_contact_info", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.data_dictionary", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.data_preview", "")),
+					resourceshowoutputassert.ListingsDatasourceDescribeOutput(t, listingsModel.DatasourceReference()).
+						HasBusinessNeeds("").
+						HasUsageExamples("").
+						HasDataAttributes("").
+						HasCategories("").
+						HasResources("").
+						HasProfile("").
+						HasCustomizedContactInfo("").
+						HasDataDictionary("").
+						HasDataPreview(""),
 					assert.Check(resource.TestCheckResourceAttrSet(listingsModel.DatasourceReference(), "listings.0.describe_output.0.published_on")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.comment", comment)),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.revisions", "PUBLISHED")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.target_accounts", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.regions", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.refresh_schedule", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.refresh_type", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.review_state", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.rejection_reason", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.unpublished_by_admin_reasons", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.is_monetized", "false")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.is_application", "false")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.is_targeted", "true")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.is_limited_trial", "false")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.is_by_request", "false")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.limited_trial_plan", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.retried_on", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.scheduled_drop_time", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.distribution", "EXTERNAL")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.is_mountless_queryable", "false")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.organization_profile_name", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.uniform_listing_locator", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.approver_contact", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.support_contact", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.published_version_name", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.published_version_alias", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.is_share", "true")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.request_approval_type", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.monetization_display_order", "")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.legacy_uniform_listing_locators", "")),
+					resourceshowoutputassert.ListingsDatasourceDescribeOutput(t, listingsModel.DatasourceReference()).
+						HasComment(comment).
+						HasRevisions("PUBLISHED").
+						HasTargetAccounts("").
+						HasRegions("").
+						HasRefreshSchedule("").
+						HasRefreshType("").
+						HasReviewState("").
+						HasRejectionReason("").
+						HasUnpublishedByAdminReasons("").
+						HasIsMonetized(false).
+						HasIsApplication(false).
+						HasIsTargeted(true).
+						HasIsLimitedTrial(false).
+						HasIsByRequest(false).
+						HasLimitedTrialPlan("").
+						HasRetriedOn("").
+						HasScheduledDropTime("").
+						HasDistribution("EXTERNAL").
+						HasIsMountlessQueryable(false).
+						HasOrganizationProfileName("").
+						HasUniformListingLocator("").
+						HasApproverContact("").
+						HasSupportContact("").
+						HasPublishedVersionName("").
+						HasPublishedVersionAlias("").
+						HasIsShare(true).
+						HasRequestApprovalType("").
+						HasMonetizationDisplayOrder("").
+						HasLegacyUniformListingLocators(""),
 				),
 			},
 		},

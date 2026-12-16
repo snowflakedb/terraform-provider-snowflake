@@ -30,6 +30,21 @@ func ImportedDatabaseDescribeOutput(t *testing.T, id string) *DatabaseDescribeOu
 	return &databaseAssert
 }
 
+func DatabasesDatasourceDescribeOutput(t *testing.T, name string) *DatabaseDescribeOutputAssert {
+	t.Helper()
+
+	return DatabasesDatasourceDescribeOutputOnIdx(t, name, 0)
+}
+
+func DatabasesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *DatabaseDescribeOutputAssert {
+	t.Helper()
+
+	databaseAssert := DatabaseDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssert(name, "databases", idx),
+	}
+	return &databaseAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

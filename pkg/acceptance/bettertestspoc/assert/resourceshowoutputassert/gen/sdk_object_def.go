@@ -58,23 +58,34 @@ var dataSourceMappingNormalized = map[string]dataSourceDef{
 	normalized(sdk.Stream{}):                      {"Streams"},
 	normalized(sdk.Streamlit{}):                   {"Streamlits"},
 	normalized(sdk.Tag{}):                         {"Tags"},
+	normalized(sdk.View{}):                        {"Views"},
 	normalized(sdk.Task{}):                        {"Tasks"},
 	normalized(sdk.User{}):                        {"Users"},
 
 	// Describe output:
+	// TODO [next PRs]: the describe output of these data sources has no flat SDK struct to generate the describe assertions (and the
+	// data source constructors) from, so their describe_output checks stay raw: Database (rows), GitRepository, SecurityIntegration
+	// (property rows), Stream, Streamlit, and View (one row per column).
 	normalized(sdk.ApiIntegrationAllDetails{}):      {"ApiIntegrations"},
 	normalized(sdk.CortexAgentDetails{}):            {"CortexAgents"},
+	normalized(sdk.DatabaseDetails{}):               {"Databases"},
 	normalized(sdk.FileFormatAllDetails{}):          {"FileFormats"},
 	normalized(sdk.IcebergTableDetails{}):           {"IcebergTables"},
-	normalized(sdk.TableColumnDetails{}):            {"Tables"},
+	normalized(sdk.ListingDetails{}):                {"Listings"},
+	normalized(sdk.NetworkPolicyDetails{}):          {"NetworkPolicies"},
 	normalized(sdk.OpenflowConnectorDetails{}):      {"OpenflowConnectors"},
 	normalized(sdk.OpenflowDeploymentDetails{}):     {"OpenflowDeployments"},
 	normalized(sdk.OpenflowRuntimeDetails{}):        {"OpenflowRuntimes"},
 	normalized(sdk.PasswordPolicyDetails{}):         {"PasswordPolicies"},
 	normalized(sdk.QuotaDetails{}):                  {"Quotas"},
+	normalized(sdk.RowAccessPolicyDescription{}):    {"RowAccessPolicies"},
+	normalized(sdk.SecretDetails{}):                 {"Secrets"},
+	normalized(sdk.ServiceDetails{}):                {"Services"},
 	normalized(sdk.SessionPolicyDetails{}):          {"SessionPolicies"},
+	normalized(sdk.StageDetails{}):                  {"Stages"},
 	normalized(sdk.StorageIntegrationAllDetails{}):  {"StorageIntegrations"},
 	normalized(sdk.StorageLifecyclePolicyDetails{}): {"StorageLifecyclePolicies"},
+	normalized(sdk.TableColumnDetails{}):            {"Tables"},
 	normalized(sdk.UserDetails{}):                   {"Users"},
 }
 
