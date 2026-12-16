@@ -81,11 +81,16 @@ var packagesPolicyLanguagePython = ssot.Attribute{
 }
 
 var PackagesPolicy = ssot.Object{
-	Name:             "PackagesPolicy",
-	NamePlural:       "PackagesPolicies",
-	DescribeFailRead: true,
-	IdType:           "SchemaObjectIdentifier",
-	SupportsRenameTo: true,
+	Name:                "PackagesPolicy",
+	NamePlural:          "PackagesPolicies",
+	DescribeFailRead:    true,
+	IdType:              "SchemaObjectIdentifier",
+	SupportsRenameTo:    true,
+	ResourceDescription: "Resource used to manage packages policies. For more information, check [packages policy documentation](https://docs.snowflake.com/en/developer-guide/udf/python/packages-policy).",
+	// The generated describe_output computed-if skips sets, so a change of a package spec list is listed in the extension.
+	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
+		"packagesPolicyDescribeOutputComputedIfSpecsChanged",
+	},
 	Generators: []ssot.GeneratorOption{
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
@@ -108,6 +113,32 @@ var PackagesPolicy = ssot.Object{
 		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
 		ssot.WithObjectParametersAssert(),
 		ssot.WithResourceParametersAssert(),
+		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
+		ssot.WithResource(),
+		ssot.WithModel(),
+		ssot.WithResourceAssert(),
+		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
+	},
+	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithConstructor(ssot.Generated()),
+		ssot.WithParseIdFromConfig(ssot.Generated()),
+		ssot.WithParseId(ssot.Generated()),
+		ssot.WithNewCreateRequest(ssot.Generated()),
+		ssot.WithApplyCreateOptionals(ssot.Generated()),
+		ssot.WithCreateInSdk(ssot.Generated()),
+		ssot.WithShowByIdInSdk(ssot.ExtCall()),
+		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
+		ssot.WithDescribeInSdk(ssot.Generated()),
+		ssot.WithSetConfigFields(ssot.Generated()),
+		ssot.WithSetDescribeOutput(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
+		ssot.WithHierarchyRename(ssot.Generated()),
+		ssot.WithApplySetUnset(ssot.Generated()),
+		ssot.WithAlterSetInSdk(ssot.Generated()),
+		ssot.WithAlterUnsetInSdk(ssot.Generated()),
+		ssot.WithHandleExternalChanges(ssot.Omitted()),
+		ssot.WithHandleExternalChangesInDescribe(ssot.ExtCall()),
+		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{
 		PackagesPolicyAttrs.Allowlist,

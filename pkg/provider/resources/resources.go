@@ -118,6 +118,7 @@ const (
 	OpenflowDeploymentSnowflakeManaged                     resource = "snowflake_openflow_deployment_snowflake_managed"
 	OpenflowRuntime                                        resource = "snowflake_openflow_runtime"
 	OrganizationListing                                    resource = "snowflake_organization_listing"
+	PackagesPolicy                                         resource = "snowflake_packages_policy"
 	PasswordPolicy                                         resource = "snowflake_password_policy"
 	Pipe                                                   resource = "snowflake_pipe"
 	PostgresFork                                           resource = "snowflake_postgres_fork"
