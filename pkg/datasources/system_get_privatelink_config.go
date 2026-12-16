@@ -125,6 +125,12 @@ var systemGetPrivateLinkConfigSchema = map[string]*schema.Schema{
 		Computed:    true,
 		Description: "The URL containing the cloud region to access Snowsight and the Snowflake Marketplace using Private Connectivity to the Snowflake Service.",
 	},
+
+	"streaming_rowset_privatelink_url": {
+		Type:        schema.TypeString,
+		Computed:    true,
+		Description: "The URL used by Snowpipe Streaming to ingest data using private connectivity.",
+	},
 }
 
 func SystemGetPrivateLinkConfig() *schema.Resource {
@@ -179,6 +185,7 @@ func ReadSystemGetPrivateLinkConfig(ctx context.Context, d *schema.ResourceData,
 		d.Set("regionless_privatelink_ocsp_url", config.RegionlessOCSPURL),
 		d.Set("regionless_snowsight_url", config.RegionlessSnowsightURL),
 		d.Set("snowsight_url", config.SnowsightURL),
+		d.Set("streaming_rowset_privatelink_url", config.StreamingRowsetURL),
 	)
 	if errs != nil {
 		return diag.FromErr(errs)

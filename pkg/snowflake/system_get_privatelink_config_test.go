@@ -30,7 +30,8 @@ func TestSystemGetPrivateLinkGetStructuredConfigAws(t *testing.T) {
 			"snowsight-privatelink-url": "app.us-east-1.privatelink.snowflakecomputing.com",
 			"regionless-privatelink-account-url": "testorg-testaccount.privatelink.snowflakecomputing.com",
 			"regionless-privatelink-ocsp-url": "ocsp.testorg-testaccount.privatelink.snowflakecomputing.com",
-			"privatelink-dashed-urls-for-duo": "[testaccount.us-east-1.privatelink.snowflakecomputing.com, app-testaccount.us-east-1.privatelink.snowflakecomputing.com]"
+			"privatelink-dashed-urls-for-duo": "[testaccount.us-east-1.privatelink.snowflakecomputing.com, app-testaccount.us-east-1.privatelink.snowflakecomputing.com]",
+			"streaming-rowset-privatelink-url": "TESTACCOUNT.ingest.testdeployment.privatelink.snowflakecomputing.com"
 		}`,
 	}
 
@@ -46,6 +47,7 @@ func TestSystemGetPrivateLinkGetStructuredConfigAws(t *testing.T) {
 	r.Equal("app.us-east-1.privatelink.snowflakecomputing.com", c.SnowsightURL)
 	r.Equal("ocsp.testorg-testaccount.privatelink.snowflakecomputing.com", c.RegionlessOCSPURL)
 	r.Equal("[testaccount.us-east-1.privatelink.snowflakecomputing.com, app-testaccount.us-east-1.privatelink.snowflakecomputing.com]", c.DashedDuoURLs)
+	r.Equal("TESTACCOUNT.ingest.testdeployment.privatelink.snowflakecomputing.com", c.StreamingRowsetURL)
 	// AWS-specific fields
 	r.Equal("com.amazonaws.vpce.us-east-1.vpce-svc-00000000000000000", c.AwsVpceID)
 	r.Equal("arn:aws:iam::000000000000:root", c.AccountPrincipal)

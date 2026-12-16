@@ -33,6 +33,7 @@ type privateLinkConfigInternal struct {
 	RegionlessAccountURL      string `json:"regionless-privatelink-account-url,omitempty"`
 	RegionlessSnowsightURL    string `json:"regionless-snowsight-privatelink-url,omitempty"`
 	SnowsightURL              string `json:"snowsight-privatelink-url,omitempty"`
+	StreamingRowsetURL        string `json:"streaming-rowset-privatelink-url,omitempty"`
 }
 
 type PrivateLinkConfig struct {
@@ -54,6 +55,7 @@ type PrivateLinkConfig struct {
 	RegionlessOCSPURL         string
 	RegionlessSnowsightURL    string
 	SnowsightURL              string
+	StreamingRowsetURL        string
 }
 
 func ScanPrivateLinkConfig(row *sqlx.Row) (*RawPrivateLinkConfig, error) {
@@ -92,6 +94,7 @@ func (i *privateLinkConfigInternal) getPrivateLinkConfig() (*PrivateLinkConfig, 
 		i.RegionlessOCSPURL,
 		i.RegionlessSnowsightURL,
 		i.SnowsightURL,
+		i.StreamingRowsetURL,
 	}
 
 	return config, nil

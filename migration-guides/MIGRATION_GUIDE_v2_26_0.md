@@ -27,6 +27,12 @@ To use these features, add the corresponding value to `preview_features_enabled`
 - `snowflake_feature_policy_resource` for [`snowflake_feature_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/feature_policy).
 - `snowflake_feature_policies_datasource` for [`snowflake_feature_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/feature_policies).
 
+### *(new feature)* snowflake_system_get_privatelink_config: new `streaming_rowset_privatelink_url` attribute
+
+The [`snowflake_system_get_privatelink_config`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/system_get_privatelink_config) data source now exposes the `streaming_rowset_privatelink_url` attribute, returned by `SYSTEM$GET_PRIVATELINK_CONFIG()` as `streaming-rowset-privatelink-url` ([#5412](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5412)). It is the URL used by [Snowpipe Streaming over private connectivity](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-network-connectivity). It contains a deployment identifier that cannot be derived from the other attributes.
+
+No changes are required for existing configurations.
+
 ### *(improvement)* `VECTOR` arguments and argument names with spaces in function and procedure resources
 
 The function resources and the procedure resources now support arguments with a [`VECTOR`](https://docs.snowflake.com/en/sql-reference/data-types-vector) type, for example `VECTOR(FLOAT, 768)`, and argument names containing spaces. Previously, the provider created such a function or procedure but failed to read its signature back from [`DESCRIBE FUNCTION`](https://docs.snowflake.com/en/sql-reference/sql/desc-function) or [`DESCRIBE PROCEDURE`](https://docs.snowflake.com/en/sql-reference/sql/desc-procedure), so the read after create, and every later refresh or import, failed with a `could not parse signature` error.
