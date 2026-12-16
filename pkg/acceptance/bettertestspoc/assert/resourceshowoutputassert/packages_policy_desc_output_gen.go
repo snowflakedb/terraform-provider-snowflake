@@ -31,6 +31,36 @@ func ImportedPackagesPolicyDescribeOutput(t *testing.T, id string) *PackagesPoli
 	return &packagesPolicyAssert
 }
 
+func PackagesPoliciesDatasourceDescribeOutput(t *testing.T, name string) *PackagesPolicyDescribeOutputAssert {
+	t.Helper()
+
+	return PackagesPoliciesDatasourceDescribeOutputOnIdx(t, name, 0)
+}
+
+func PackagesPoliciesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *PackagesPolicyDescribeOutputAssert {
+	t.Helper()
+
+	packagesPolicyAssert := PackagesPolicyDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssert(name, "packages_policies", idx),
+	}
+	return &packagesPolicyAssert
+}
+
+func PackagesPoliciesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *PackagesPolicyDescribeOutputAssert {
+	t.Helper()
+
+	return PackagesPoliciesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func PackagesPoliciesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *PackagesPolicyDescribeOutputAssert {
+	t.Helper()
+
+	packagesPolicyAssert := PackagesPolicyDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "packages_policies", idx, count),
+	}
+	return &packagesPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

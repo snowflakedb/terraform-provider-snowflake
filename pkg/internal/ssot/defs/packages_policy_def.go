@@ -92,6 +92,9 @@ var PackagesPolicy = ssot.Object{
 		"packagesPolicyDescribeOutputComputedIfSpecsChanged",
 	},
 	Generators: []ssot.GeneratorOption{
+		// The data source keeps limit, although Snowflake applies LIMIT before LIKE and STARTS WITH, so a filtered data
+		// source with limit can return fewer matching policies than exist.
+		ssot.WithAllGenerators(),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkCreate(),
@@ -110,14 +113,6 @@ var PackagesPolicy = ssot.Object{
 				ssot.SdkDescribeDetailsFromIdentifier(),
 			),
 		),
-		ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
-		ssot.WithObjectParametersAssert(),
-		ssot.WithResourceParametersAssert(),
-		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
-		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithConstructor(ssot.Generated()),

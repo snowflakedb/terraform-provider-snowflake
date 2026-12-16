@@ -54,6 +54,7 @@ const (
 	OpenflowConnectors               datasource = "snowflake_openflow_connectors"
 	OpenflowDeployments              datasource = "snowflake_openflow_deployments"
 	OpenflowRuntimes                 datasource = "snowflake_openflow_runtimes"
+	PackagesPolicies                 datasource = "snowflake_packages_policies"
 	Parameters                       datasource = "snowflake_parameters"
 	PasswordPolicies                 datasource = "snowflake_password_policies"
 	Pipes                            datasource = "snowflake_pipes"
