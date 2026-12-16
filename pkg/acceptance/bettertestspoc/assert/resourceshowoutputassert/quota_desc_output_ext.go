@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -73,5 +74,31 @@ func (q *QuotaDescribeOutputAssert) hasScopeTags(path string, tags []QuotaDescri
 
 func (q *QuotaDescribeOutputAssert) HasConfigPerUserLimit(expected int) *QuotaDescribeOutputAssert {
 	q.IntValueSet("config.0.per_user_limit", expected)
+	return q
+}
+
+func (q *QuotaDescribeOutputAssert) HasConfigBlockEnforcementEnabled(expected bool) *QuotaDescribeOutputAssert {
+	q.BoolValueSet("config.0.block_enforcement_enabled", expected)
+	return q
+}
+
+func (q *QuotaDescribeOutputAssert) HasConfigPerUserBlockNotificationsEnabled(expected bool) *QuotaDescribeOutputAssert {
+	q.BoolValueSet("config.0.per_user_block_notifications_enabled", expected)
+	return q
+}
+
+// HasNotificationThresholds asserts the exact list of notification thresholds, in any order. Calling it without arguments asserts that
+// there are none.
+func (q *QuotaDescribeOutputAssert) HasNotificationThresholds(thresholds ...model.QuotaNotificationThresholdModel) *QuotaDescribeOutputAssert {
+	const path = "notification_thresholds"
+	q.CollectionLength(path, len(thresholds))
+	for _, threshold := range thresholds {
+		q.SetContainsElemNested(path, map[string]string{
+			"threshold":      strconv.Itoa(threshold.Threshold),
+			"spend_strategy": string(threshold.SpendStrategy),
+			"notify_user":    strconv.FormatBool(threshold.NotifyUser),
+			"cycle":          string(threshold.Cycle),
+		})
+	}
 	return q
 }

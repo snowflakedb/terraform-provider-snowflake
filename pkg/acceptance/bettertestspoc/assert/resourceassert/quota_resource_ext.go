@@ -41,3 +41,18 @@ func (q *QuotaResourceAssert) HasExcludedUserTags(tags ...model.QuotaTagValueMod
 func quotaTagValueAttributes(tag model.QuotaTagValueModel) map[string]string {
 	return map[string]string{"tag": tag.Tag.FullyQualifiedName(), "value": tag.Value}
 }
+
+// HasNotificationThresholds asserts the exact list of notification thresholds (the same models that configure them can be passed in).
+// Calling it without arguments asserts that there are none.
+func (q *QuotaResourceAssert) HasNotificationThresholds(thresholds ...model.QuotaNotificationThresholdModel) *QuotaResourceAssert {
+	q.AddAssertion(assert.ValueSet("notification_threshold.#", strconv.Itoa(len(thresholds))))
+	for _, threshold := range thresholds {
+		q.AddAssertion(assert.SetElemNested("notification_threshold", map[string]string{
+			"threshold":      strconv.Itoa(threshold.Threshold),
+			"spend_strategy": string(threshold.SpendStrategy),
+			"notify_user":    strconv.FormatBool(threshold.NotifyUser),
+			"cycle":          string(threshold.Cycle),
+		}))
+	}
+	return q
+}

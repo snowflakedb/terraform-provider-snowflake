@@ -11,6 +11,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -84,8 +85,7 @@ var quotaSchema = map[string]*schema.Schema{
 			Schema: map[string]*schema.Schema{
 				"operator": {
 					Type:             schema.TypeString,
-					Optional:         true,
-					Default:          string(sdk.QuotaUserTagsOperatorUnion),
+					Required:         true,
 					Description:      joinWithSpace("How the tags are combined.", enumValuesDescription(quotaUserTagsOperators)),
 					ValidateDiagFunc: sdkValidation(toQuotaUserTagsOperatorToCombineTags),
 					DiffSuppressFunc: NormalizeAndCompare(toQuotaUserTagsOperatorToCombineTags),
@@ -121,6 +121,80 @@ var quotaSchema = map[string]*schema.Schema{
 	"per_user_limit_monthly": quotaPerUserLimitSchema("monthly"),
 	"per_user_limit_weekly":  quotaPerUserLimitSchema("weekly"),
 	"per_user_limit_daily":   quotaPerUserLimitSchema("daily"),
+	"block_enforcement_enabled": {
+		Type:             schema.TypeString,
+		Optional:         true,
+		Default:          BooleanDefault,
+		ValidateDiagFunc: validateBooleanString,
+		DiffSuppressFunc: quotaIgnoreChangeToCurrentConfigValue("block_enforcement_enabled"),
+		Description: booleanStringFieldDescription(joinWithSpace(
+			"Blocks new requests of users who reached their limit. Snowflake's default is `false`.",
+			"It applies only to the AI domains; Snowflake accepts it for the WAREHOUSE domain too, but it has no effect there.",
+			"Snowflake applies a change of the scope (`shared_resources`, `user_tags`, `excluded_user_tags`, `included_users`, `excluded_users`) within minutes, so a quota that blocks users can briefly block users who should be out of scope.",
+		)),
+	},
+	"notify_blocked_users": {
+		Type:             schema.TypeString,
+		Optional:         true,
+		Default:          BooleanDefault,
+		ValidateDiagFunc: validateBooleanString,
+		DiffSuppressFunc: quotaIgnoreChangeToCurrentConfigValue("per_user_block_notifications_enabled"),
+		Description:      booleanStringFieldDescription("Sends an email to users when they are blocked. Used only when `block_enforcement_enabled` is true. Snowflake's default is `true`."),
+	},
+	"notification_threshold": {
+		Type:     schema.TypeSet,
+		Optional: true,
+		Set:      quotaNotificationThresholdHash,
+		Description: joinWithSpace(
+			"Thresholds (percentages of the limit) at which notifications are sent.",
+			"Snowflake keeps one threshold per threshold, spend strategy, and cycle, so two elements with the same threshold, spend strategy, and cycle (differing at most in `notify_user`) are rejected.",
+		),
+		Elem: &schema.Resource{
+			Schema: map[string]*schema.Schema{
+				"threshold": {
+					Type:        schema.TypeInt,
+					Required:    true,
+					Description: "Percentage of the limit.",
+				},
+				"spend_strategy": {
+					Type:             schema.TypeString,
+					Required:         true,
+					Description:      joinWithSpace("Whether the threshold applies to actual or projected spend.", enumValuesDescription(sdk.AllQuotaSpendStrategies)),
+					ValidateDiagFunc: sdkValidation(sdk.ToQuotaSpendStrategy),
+					DiffSuppressFunc: NormalizeAndCompare(sdk.ToQuotaSpendStrategy),
+				},
+				"notify_user": {
+					Type:        schema.TypeBool,
+					Required:    true,
+					Description: "Notifies the user who crossed the threshold.",
+				},
+				"cycle": {
+					Type:             schema.TypeString,
+					Required:         true,
+					Description:      joinWithSpace("Cycle the threshold applies to.", enumValuesDescription(sdk.AllQuotaCycles)),
+					ValidateDiagFunc: sdkValidation(sdk.ToQuotaCycle),
+					DiffSuppressFunc: NormalizeAndCompare(sdk.ToQuotaCycle),
+				},
+			},
+		},
+	},
+	"notification_integrations": {
+		Type:     schema.TypeSet,
+		Optional: true,
+		Elem: &schema.Schema{
+			Type:             schema.TypeString,
+			ValidateDiagFunc: IsValidIdentifier[sdk.AccountObjectIdentifier](),
+		},
+		DiffSuppressFunc: NormalizeAndCompareIdentifiersInSet("notification_integrations"),
+		Description:      relatedResourceDescription("Webhook or queue notification integrations used to send admin summaries; email integrations aren't accepted (use `admin_emails` for email recipients). USAGE on each integration must be granted to the SNOWFLAKE application.", resources.NotificationIntegration),
+	},
+	"admin_emails": {
+		Type:             schema.TypeSet,
+		Optional:         true,
+		Elem:             &schema.Schema{Type: schema.TypeString},
+		DiffSuppressFunc: IgnoreCaseInSet("admin_emails"),
+		Description:      "Email addresses that receive admin summary notifications. Each must be the verified email of a user in the account.",
+	},
 	ShowOutputAttributeName: {
 		Type:        schema.TypeList,
 		Computed:    true,
@@ -207,7 +281,10 @@ func Quota() *schema.Resource {
 				"per_user_limit_monthly",
 				"per_user_limit_weekly",
 				"per_user_limit_daily",
+				"block_enforcement_enabled",
+				"notify_blocked_users",
 			),
+			quotaNotificationThresholdsUnique,
 			// The sets and the block of tags hash and compare equivalent spellings as equal, but HasChange compares their raw
 			// values, so ComputedIfAnyAttributeChanged would mark describe_output as changed when only the spelling differs.
 			customdiff.ComputedIf(DescribeOutputAttributeName, quotaTagsOrSharedResourcesChanged),
@@ -249,10 +326,12 @@ func ImportQuota(ctx context.Context, d *schema.ResourceData, meta any) ([]*sche
 	if err != nil {
 		return nil, err
 	}
-	details, err := client.Quotas.DescribeScopeAndConfig(ctx, id)
+	details, err := client.Quotas.DescribeManagedFields(ctx, id)
 	if err != nil {
 		return nil, err
 	}
+
+	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
 
 	configuration := quotaConfigurationFromDetails(details)
 	if err := errors.Join(
@@ -264,6 +343,11 @@ func ImportQuota(ctx context.Context, d *schema.ResourceData, meta any) ([]*sche
 		d.Set("excluded_user_tags", configuration.excludedUserTags),
 		d.Set("included_users", configuration.includedUsers),
 		d.Set("excluded_users", configuration.excludedUsers),
+		importBooleanStringAttribute(d, "block_enforcement_enabled", importPermissiveMode, configuration.blockEnforcementEnabled),
+		importBooleanStringAttribute(d, "notify_blocked_users", importPermissiveMode, configuration.notifyBlockedUsers),
+		d.Set("admin_emails", configuration.adminEmails),
+		d.Set("notification_threshold", configuration.notificationThresholds),
+		d.Set("notification_integrations", configuration.notificationIntegrations),
 	); err != nil {
 		return nil, err
 	}
@@ -315,7 +399,7 @@ func readQuota(ctx context.Context, d *schema.ResourceData, meta any, withExtern
 		return diag.FromErr(err)
 	}
 
-	details, err := client.Quotas.DescribeScopeAndConfig(ctx, id)
+	details, err := client.Quotas.DescribeManagedFields(ctx, id)
 	if err != nil {
 		return diag.FromErr(err)
 	}
@@ -405,9 +489,44 @@ func UpdateQuota(ctx context.Context, d *schema.ResourceData, meta any) diag.Dia
 // applyQuotaConfiguration calls the instance methods for the attributes that changed, which on create are the configured ones.
 // The calls aren't transactional: if one fails on update, the state is marked partial.
 func applyQuotaConfiguration(ctx context.Context, d *schema.ResourceData, quotas sdk.Quotas, id sdk.SchemaObjectIdentifier) error {
+	blockEnforcementEnabled := quotaBooleanString(d.Get("block_enforcement_enabled").(string), quotaBlockEnforcementEnabledDefault)
+	notifyBlockedUsers := quotaBooleanString(d.Get("notify_blocked_users").(string), quotaNotifyBlockedUsersDefault)
+	// a new quota has the Snowflake defaults
+	previousBlockEnforcementEnabled, previousNotifyBlockedUsers := quotaBlockEnforcementEnabledDefault, quotaNotifyBlockedUsersDefault
+	if !d.IsNewResource() {
+		oldBlockEnforcementEnabled, _ := d.GetChange("block_enforcement_enabled")
+		oldNotifyBlockedUsers, _ := d.GetChange("notify_blocked_users")
+		previousBlockEnforcementEnabled = quotaBooleanString(oldBlockEnforcementEnabled.(string), quotaBlockEnforcementEnabledDefault)
+		previousNotifyBlockedUsers = quotaBooleanString(oldNotifyBlockedUsers.(string), quotaNotifyBlockedUsersDefault)
+	}
+	// the call is made only when the effective value changes, because default and the value Snowflake has by default are the same
+	blockEnforcementChanged := blockEnforcementEnabled != previousBlockEnforcementEnabled || notifyBlockedUsers != previousNotifyBlockedUsers
+
+	setBlockEnforcement := func() error {
+		// both arguments are always passed, because the one-argument form disables the notifications
+		args := sdk.NewQuotaSetBlockEnforcementEnabledArgsRequest(blockEnforcementEnabled).WithNotifyUsers(notifyBlockedUsers)
+		_, err := quotas.SetBlockEnforcementEnabled(ctx, sdk.NewSetBlockEnforcementEnabledQuotaRequest(id, *args))
+		return err
+	}
+
 	// set when removing the user tags clears the excluded tags and both user lists, which are then set again
 	scopeReset := false
+	// SET_BLOCK_ENFORCEMENT_ENABLED is placed before and after the other steps, and an apply runs at most one of the two: the first
+	// runs when the enforcement is turned off (or stays off while the notifications change), the last when it is turned on (or stays
+	// on while the notifications change).
+	//   - Turning the enforcement off happens first. If a later step fails, users are not left blocked by a quota that is only
+	//     partly updated.
+	//   - Turning the enforcement on happens last, after the scope, the limits, and the notifications are in place. Snowflake applies
+	//     a change of the scope within minutes, so a quota that is blocking against a half-applied configuration could block users
+	//     who should be out of scope, or with the wrong limit.
+	// The ordering doesn't help when the enforcement stays on while the scope changes; Snowflake allows it.
 	steps := []func() error{
+		func() error {
+			if blockEnforcementChanged && !blockEnforcementEnabled {
+				return setBlockEnforcement()
+			}
+			return nil
+		},
 		func() error { return updateQuotaSharedResources(ctx, d, quotas, id) },
 		func() (err error) {
 			scopeReset, err = updateQuotaUserTags(ctx, d, quotas, id)
@@ -428,6 +547,22 @@ func applyQuotaConfiguration(ctx context.Context, d *schema.ResourceData, quotas
 			})
 		},
 		func() error { return updateQuotaPerUserLimits(ctx, d, quotas, id) },
+		func() error { return updateQuotaNotificationThresholds(ctx, d, quotas, id) },
+		func() error { return updateQuotaNotificationIntegrations(ctx, d, quotas, id) },
+		func() error {
+			if !d.HasChange("admin_emails") {
+				return nil
+			}
+			args := sdk.NewQuotaSetAdminEmailsArgsRequestFromEmails(expandStringList(d.Get("admin_emails").(*schema.Set).List())...)
+			_, err := quotas.SetAdminEmails(ctx, sdk.NewSetAdminEmailsQuotaRequest(id, *args))
+			return err
+		},
+		func() error {
+			if blockEnforcementChanged && blockEnforcementEnabled {
+				return setBlockEnforcement()
+			}
+			return nil
+		},
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {
@@ -600,6 +735,78 @@ func updateQuotaPerUserLimits(ctx context.Context, d *schema.ResourceData, quota
 	return nil
 }
 
+func updateQuotaNotificationThresholds(ctx context.Context, d *schema.ResourceData, quotas sdk.Quotas, id sdk.SchemaObjectIdentifier) error {
+	if !d.HasChange("notification_threshold") {
+		return nil
+	}
+	removed, added := quotaSetChange(d, "notification_threshold")
+	return removeThenAdd(removed, added,
+		func(raw any) error {
+			threshold, err := quotaNotificationThresholdFromRaw(raw)
+			if err != nil {
+				return err
+			}
+			args := sdk.NewQuotaRemoveNotificationThresholdArgsRequest(threshold.Threshold, threshold.SpendStrategy).WithCycle(threshold.Cycle)
+			_, err = quotas.RemoveNotificationThreshold(ctx, sdk.NewRemoveNotificationThresholdQuotaRequest(id, *args))
+			return err
+		},
+		func(raw any) error {
+			threshold, err := quotaNotificationThresholdFromRaw(raw)
+			if err != nil {
+				return err
+			}
+			args := sdk.NewQuotaAddNotificationThresholdArgsRequest(threshold.Threshold, threshold.SpendStrategy, threshold.NotifyUser, threshold.Cycle)
+			_, err = quotas.AddNotificationThreshold(ctx, sdk.NewAddNotificationThresholdQuotaRequest(id, *args))
+			return err
+		},
+	)
+}
+
+func updateQuotaNotificationIntegrations(ctx context.Context, d *schema.ResourceData, quotas sdk.Quotas, id sdk.SchemaObjectIdentifier) error {
+	if !d.HasChange("notification_integrations") {
+		return nil
+	}
+	removed, added := quotaSetChange(d, "notification_integrations")
+	return removeThenAdd(removed, added,
+		func(raw any) error {
+			integrationId, err := sdk.ParseAccountObjectIdentifier(raw.(string))
+			if err != nil {
+				return err
+			}
+			args := sdk.NewQuotaRemoveNotificationIntegrationArgsRequest(integrationId)
+			_, err = quotas.RemoveNotificationIntegration(ctx, sdk.NewRemoveNotificationIntegrationQuotaRequest(id, *args))
+			return err
+		},
+		func(raw any) error {
+			integrationId, err := sdk.ParseAccountObjectIdentifier(raw.(string))
+			if err != nil {
+				return err
+			}
+			args := sdk.NewQuotaAddNotificationIntegrationArgsRequest(integrationId)
+			_, err = quotas.AddNotificationIntegration(ctx, sdk.NewAddNotificationIntegrationQuotaRequest(id, *args))
+			return err
+		},
+	)
+}
+
+func quotaNotificationThresholdFromRaw(raw any) (sdk.QuotaNotificationThreshold, error) {
+	threshold := raw.(map[string]any)
+	spendStrategy, err := sdk.ToQuotaSpendStrategy(threshold["spend_strategy"].(string))
+	if err != nil {
+		return sdk.QuotaNotificationThreshold{}, err
+	}
+	cycle, err := sdk.ToQuotaCycle(threshold["cycle"].(string))
+	if err != nil {
+		return sdk.QuotaNotificationThreshold{}, err
+	}
+	return sdk.QuotaNotificationThreshold{
+		Threshold:     threshold["threshold"].(int),
+		SpendStrategy: spendStrategy,
+		NotifyUser:    threshold["notify_user"].(bool),
+		Cycle:         cycle,
+	}, nil
+}
+
 func quotaTagValueFromRaw(raw any) (sdk.SchemaObjectIdentifier, string, error) {
 	tagValue := raw.(map[string]any)
 	tag, err := sdk.ParseSchemaObjectIdentifier(tagValue["tag"].(string))
@@ -615,6 +822,11 @@ type quotaConfiguration struct {
 	excludedUserTags           []map[string]any
 	includedUsers              []string
 	excludedUsers              []string
+	blockEnforcementEnabled    bool
+	notifyBlockedUsers         bool
+	adminEmails                []string
+	notificationThresholds     []map[string]any
+	notificationIntegrations   []string
 }
 
 func quotaConfigurationFromDetails(details *sdk.QuotaDetails) quotaConfiguration {
@@ -630,6 +842,11 @@ func quotaConfigurationFromDetails(details *sdk.QuotaDetails) quotaConfiguration
 		excludedUserTags:           quotaTagValuesToSchema(details.Scope.ExclusionTags()),
 		includedUsers:              quotaUserNames(details.Scope.IncludedUsers),
 		excludedUsers:              quotaUserNames(details.Scope.ExcludedUsers),
+		blockEnforcementEnabled:    details.Config.BlockEnforcementEnabled,
+		notifyBlockedUsers:         details.Config.PerUserBlockNotificationsEnabled,
+		adminEmails:                details.Config.AdminEmails,
+		notificationThresholds:     quotaNotificationThresholdsToSchema(details.NotificationThresholds),
+		notificationIntegrations:   quotaNotificationIntegrationNames(details.NotificationIntegrations),
 	}
 }
 
@@ -653,6 +870,17 @@ func quotaOutputMappings(d *schema.ResourceData, details *sdk.QuotaDetails, desc
 			normalizeFunc:  pick,
 		}
 	}
+	// listMapping compares only the given keys of the elements of a list in describe_output.
+	listMapping := func(name string, block string, keys []string, valueToSet any) outputMapping {
+		pick := func(output any) any { return quotaDescribeOutputListKeys(output, keys...) }
+		return outputMapping{
+			nameInOutput:   block,
+			nameInConfig:   name,
+			valueToCompare: pick(describeOutput[block]),
+			valueToSet:     valueToSet,
+			normalizeFunc:  pick,
+		}
+	}
 	// Snowflake returns only the name of a Cortex agent, so single agents can't be compared with the configured ones. They are left
 	// out of the comparison, and kept in the state when the shared resources are set.
 	sharedResources := append(slices.Clone(configuration.sharedResources), quotaCortexAgentsFromState(d)...)
@@ -665,6 +893,12 @@ func quotaOutputMappings(d *schema.ResourceData, details *sdk.QuotaDetails, desc
 		mapping("per_user_limit_monthly", "config", []string{"per_user_limit"}, quotaPerUserLimit(details.Config.PerUserLimit), nil),
 		mapping("per_user_limit_weekly", "config", []string{"per_user_limit_weekly"}, quotaPerUserLimit(details.Config.PerUserLimitWeekly), nil),
 		mapping("per_user_limit_daily", "config", []string{"per_user_limit_daily"}, quotaPerUserLimit(details.Config.PerUserLimitDaily), nil),
+		mapping("block_enforcement_enabled", "config", []string{"block_enforcement_enabled"}, booleanStringFromBool(configuration.blockEnforcementEnabled), nil),
+		mapping("notify_blocked_users", "config", []string{"per_user_block_notifications_enabled"}, booleanStringFromBool(configuration.notifyBlockedUsers), nil),
+		mapping("admin_emails", "config", []string{"admin_emails"}, configuration.adminEmails, nil),
+		// describe_output keeps timestamps that change without the quota being changed, so only the attributes that are configured are compared
+		listMapping("notification_threshold", "notification_thresholds", []string{"threshold", "spend_strategy", "notify_user", "cycle"}, configuration.notificationThresholds),
+		listMapping("notification_integrations", "notification_integrations", []string{"integration_name"}, configuration.notificationIntegrations),
 	}
 }
 
@@ -687,6 +921,27 @@ func quotaDescribeOutputValue(block any, keys ...string) any {
 		values[i] = element[key]
 	}
 	return values
+}
+
+// quotaDescribeOutputListKeys returns the given keys of every element of a list in describe_output.
+func quotaDescribeOutputListKeys(list any, keys ...string) any {
+	elements, ok := list.([]any)
+	if !ok {
+		return nil
+	}
+	result := make([]any, len(elements))
+	for i, raw := range elements {
+		element, ok := raw.(map[string]any)
+		if !ok {
+			return nil
+		}
+		projected := make(map[string]any, len(keys))
+		for _, key := range keys {
+			projected[key] = element[key]
+		}
+		result[i] = projected
+	}
+	return result
 }
 
 func quotaWithoutCortexAgents(sharedResources any) any {
@@ -823,6 +1078,27 @@ func quotaPerUserLimit(limit *int) int {
 	return *limit
 }
 
+func quotaNotificationThresholdsToSchema(thresholds []sdk.QuotaNotificationThreshold) []map[string]any {
+	result := make([]map[string]any, len(thresholds))
+	for i, threshold := range thresholds {
+		result[i] = map[string]any{
+			"threshold":      threshold.Threshold,
+			"spend_strategy": string(threshold.SpendStrategy),
+			"notify_user":    threshold.NotifyUser,
+			"cycle":          string(threshold.Cycle),
+		}
+	}
+	return result
+}
+
+func quotaNotificationIntegrationNames(integrations []sdk.QuotaNotificationIntegration) []string {
+	names := make([]string, len(integrations))
+	for i, integration := range integrations {
+		names[i] = integration.IntegrationName
+	}
+	return names
+}
+
 var quotaDomainsWithPlainInstances = []sdk.QuotaSharedResourceDomain{sdk.QuotaSharedResourceDomainAiFunction, sdk.QuotaSharedResourceDomainSnowflakeCoco}
 
 // quotaInstanceKey normalizes an instance of a shared resource domain, so that its equivalent spellings hash and compare the same.
@@ -870,4 +1146,62 @@ func quotaTagValueHash(v any) int {
 		tag = id.FullyQualifiedName()
 	}
 	return schema.HashString(tag + "=" + tagValue["value"].(string))
+}
+
+func quotaNotificationThresholdHash(v any) int {
+	threshold := v.(map[string]any)
+	return schema.HashString(fmt.Sprintf("%d/%s/%t/%s",
+		threshold["threshold"].(int),
+		strings.ToUpper(threshold["spend_strategy"].(string)),
+		threshold["notify_user"].(bool),
+		strings.ToUpper(threshold["cycle"].(string)),
+	))
+}
+
+// quotaNotificationThresholdsUnique rejects thresholds that Snowflake keeps as one: it identifies a threshold by the threshold, the
+// spend strategy, and the cycle, so two of them differing only in notify_user can't both exist.
+func quotaNotificationThresholdsUnique(_ context.Context, d *schema.ResourceDiff, _ any) error {
+	if !d.NewValueKnown("notification_threshold") {
+		return nil
+	}
+	seen := make(map[string]struct{})
+	for _, raw := range d.Get("notification_threshold").(*schema.Set).List() {
+		threshold := raw.(map[string]any)
+		key := fmt.Sprintf("%d/%s/%s", threshold["threshold"].(int), strings.ToUpper(threshold["spend_strategy"].(string)), strings.ToUpper(threshold["cycle"].(string)))
+		if _, ok := seen[key]; ok {
+			return fmt.Errorf("notification_threshold contains more than one element with the threshold %d, the spend strategy %s, and the cycle %s: Snowflake keeps one threshold per combination of them", threshold["threshold"].(int), threshold["spend_strategy"], threshold["cycle"])
+		}
+		seen[key] = struct{}{}
+	}
+	return nil
+}
+
+// Snowflake's defaults of the boolean string attributes. Snowflake can't unset them (SET_BLOCK_ENFORCEMENT_ENABLED has no unset form),
+// so default means setting these values.
+const (
+	quotaBlockEnforcementEnabledDefault = false
+	quotaNotifyBlockedUsersDefault      = true
+)
+
+// quotaBooleanString maps the boolean string to the value Snowflake gets.
+func quotaBooleanString(value string, defaultValue bool) bool {
+	parsed, err := booleanStringToBool(value)
+	if err != nil {
+		return defaultValue
+	}
+	return parsed
+}
+
+// quotaIgnoreChangeToCurrentConfigValue ignores a change of the boolean string to an explicit value that Snowflake currently reports in
+// the config of describe_output, which IgnoreChangeToCurrentSnowflakeValueInDescribe can't read because the config is a nested block.
+// A change to default is never ignored, so the plan after an enforcing import (which writes the Snowflake values) shows the attributes
+// that the configuration omits.
+func quotaIgnoreChangeToCurrentConfigValue(keyInConfig string) schema.SchemaDiffSuppressFunc {
+	return func(_, _, newValue string, d *schema.ResourceData) bool {
+		if d.Id() == "" || newValue == BooleanDefault {
+			return false
+		}
+		current, ok := d.Get(fmt.Sprintf("%s.0.config.0.%s", DescribeOutputAttributeName, keyInConfig)).(bool)
+		return ok && newValue == booleanStringFromBool(current)
+	}
 }

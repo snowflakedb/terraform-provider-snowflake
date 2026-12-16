@@ -177,8 +177,9 @@ func ParseQuotaScope(value string) (*QuotaScope, error) {
 	return scope, nil
 }
 
-// DescribeScopeAndConfig fills only the scope and the config of the quota, which is all that the quota resource manages.
-func (v *quotas) DescribeScopeAndConfig(ctx context.Context, id SchemaObjectIdentifier) (*QuotaDetails, error) {
+// DescribeManagedFields fills only what the quota resource manages: the scope, the config, and the notifications (thresholds and
+// integrations). DescribeDetails fills everything that the GET functions return.
+func (v *quotas) DescribeManagedFields(ctx context.Context, id SchemaObjectIdentifier) (*QuotaDetails, error) {
 	details := &QuotaDetails{Id: id}
 
 	scope, err := v.GetQuotaScope(ctx, NewGetQuotaScopeQuotaRequest(id))
@@ -197,19 +198,20 @@ func (v *quotas) DescribeScopeAndConfig(ctx context.Context, id SchemaObjectIden
 	}
 	details.Config = *config
 
-	return details, nil
-}
-
-func (v *quotas) DescribeDetails(ctx context.Context, id SchemaObjectIdentifier) (*QuotaDetails, error) {
-	details, err := v.DescribeScopeAndConfig(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-
 	if details.NotificationThresholds, err = v.GetNotificationThresholds(ctx, NewGetNotificationThresholdsQuotaRequest(id)); err != nil {
 		return nil, err
 	}
 	if details.NotificationIntegrations, err = v.GetNotificationIntegrations(ctx, NewGetNotificationIntegrationsQuotaRequest(id)); err != nil {
+		return nil, err
+	}
+
+	return details, nil
+}
+
+// DescribeDetails calls all the GET functions of a quota.
+func (v *quotas) DescribeDetails(ctx context.Context, id SchemaObjectIdentifier) (*QuotaDetails, error) {
+	details, err := v.DescribeManagedFields(ctx, id)
+	if err != nil {
 		return nil, err
 	}
 	if details.CustomActions, err = v.GetCustomActions(ctx, NewGetCustomActionsQuotaRequest(id)); err != nil {

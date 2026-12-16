@@ -236,7 +236,7 @@ func TestInt_Quotas(t *testing.T) {
 		)
 	})
 
-	t.Run("describe scope and config: only these are read", func(t *testing.T) {
+	t.Run("describe managed fields: only these are read", func(t *testing.T) {
 		id := createQuota(t)
 		testClientHelper().Quota.AddSharedResourceWholeDomain(t, id, sdk.QuotaSharedResourceDomainAiFunction)
 		testClientHelper().Quota.SetPerUserLimit(t, id, 1000, sdk.QuotaCycleMonthly)
@@ -244,21 +244,25 @@ func TestInt_Quotas(t *testing.T) {
 			*sdk.NewQuotaAddNotificationThresholdArgsRequest(80, sdk.QuotaSpendStrategyProjected, true, sdk.QuotaCycleMonthly)))
 		require.NoError(t, err)
 
-		details, err := client.Quotas.DescribeScopeAndConfig(ctx, id)
+		details, err := client.Quotas.DescribeManagedFields(ctx, id)
 		require.NoError(t, err)
 		assert.Equal(t, id, details.Id)
 		require.Len(t, details.Scope.SharedResources, 1)
 		assert.True(t, details.Scope.SharedResources[0].IsWholeDomain())
 		require.NotNil(t, details.Config.PerUserLimit)
 		assert.Equal(t, 1000, *details.Config.PerUserLimit)
-		assert.Empty(t, details.NotificationThresholds)
+		require.Len(t, details.NotificationThresholds, 1)
+		assert.Equal(t, 80, details.NotificationThresholds[0].Threshold)
+		assert.Equal(t, sdk.QuotaSpendStrategyProjected, details.NotificationThresholds[0].SpendStrategy)
+		assert.True(t, details.NotificationThresholds[0].NotifyUser)
+		assert.Equal(t, sdk.QuotaCycleMonthly, details.NotificationThresholds[0].Cycle)
 		assert.Empty(t, details.NotificationIntegrations)
 		assert.Empty(t, details.CustomActions)
 		assert.Nil(t, details.CycleStartAction)
 	})
 
-	t.Run("describe scope and config: non-existing", func(t *testing.T) {
-		_, err := client.Quotas.DescribeScopeAndConfig(ctx, NonExistingSchemaObjectIdentifier)
+	t.Run("describe managed fields: non-existing", func(t *testing.T) {
+		_, err := client.Quotas.DescribeManagedFields(ctx, NonExistingSchemaObjectIdentifier)
 		require.ErrorContains(t, err, "Unknown user-defined function")
 	})
 

@@ -185,6 +185,14 @@ func (c *QuotaClient) SetPerUserLimit(t *testing.T, id sdk.SchemaObjectIdentifie
 	require.NoError(t, err)
 }
 
+func (c *QuotaClient) SetBlockEnforcementEnabled(t *testing.T, id sdk.SchemaObjectIdentifier, enabled bool, notifyUsers bool) {
+	t.Helper()
+	ctx := context.Background()
+
+	_, err := c.client().SetBlockEnforcementEnabled(ctx, sdk.NewSetBlockEnforcementEnabledQuotaRequest(id, *sdk.NewQuotaSetBlockEnforcementEnabledArgsRequest(enabled).WithNotifyUsers(notifyUsers)))
+	require.NoError(t, err)
+}
+
 func (c *QuotaClient) UnsetPerUserLimit(t *testing.T, id sdk.SchemaObjectIdentifier, cycle sdk.QuotaCycle) {
 	t.Helper()
 	ctx := context.Background()

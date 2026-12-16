@@ -337,6 +337,9 @@ Implement the resource schema, read/create/update/delete, acceptance tests, and 
 
   - Detect external changes for derived outputs via SHOW/DESC triggers when possible. If a particular field cannot be detected externally (e.g., notebooks “from” location due to Snowflake limitations), document that limitation explicitly in the resource docs.
 
+- Import
+  - A new resource that has optional attributes with a Snowflake default (a value Snowflake reports when the configuration omits the attribute) must support the `IMPORT_PERMISSIVE_MODE` experiment (see the [experimental features](examples/additional/experimental_features.MD) description). A resource without such attributes imports the same way in both modes and doesn't declare support. Write the attributes that have a Snowflake default in `Import` with the helpers from [`pkg/resources/resource_helpers_import.go`](pkg/resources/resource_helpers_import.go), cover both modes in the acceptance tests (`BasicUseCase`, `BasicUseCase_Import`, `CompleteUseCase`), and add the resource to the experiment note.
+
 - Defaults and constraints surfaced in docs
   - Where Snowflake restricts identifier casing (e.g., only upper-case identifiers are valid for specific warehouse references), document it explicitly and add validators to prevent invalid inputs in plans.
 

@@ -401,5 +401,5 @@ var quotasDef = g.NewInterface(
 	g.InstanceMethodKindSingleValue,
 ).
 	WithCustomInterfaceMethod("DescribeDetails", "", []*g.MethodParameter{g.NewMethodParameter("id", g.KindOfT[sdkcommons.SchemaObjectIdentifier]())}, "*QuotaDetails", "error").
-	WithCustomInterfaceMethod("DescribeScopeAndConfig", "", []*g.MethodParameter{g.NewMethodParameter("id", g.KindOfT[sdkcommons.SchemaObjectIdentifier]())}, "*QuotaDetails", "error").
+	WithCustomInterfaceMethod("DescribeManagedFields", "", []*g.MethodParameter{g.NewMethodParameter("id", g.KindOfT[sdkcommons.SchemaObjectIdentifier]())}, "*QuotaDetails", "error").
 	WithEnums(QuotaSharedResourceDomainEnumDef, QuotaCycleEnumDef, QuotaSpendStrategyEnumDef, QuotaUserTagsOperatorEnumDef)

@@ -47,6 +47,18 @@ func (quotaDetailsToSchemaMapper) additionalSchema() map[string]*schema.Schema {
 			"admin_emails":                         quotaComputedStringList(),
 			"refresh_tier":                         quotaComputedValue(schema.TypeString),
 		}),
+		"notification_thresholds": quotaComputedNestedList(map[string]*schema.Schema{
+			"threshold":       quotaComputedValue(schema.TypeInt),
+			"spend_strategy":  quotaComputedValue(schema.TypeString),
+			"notify_user":     quotaComputedValue(schema.TypeBool),
+			"cycle":           quotaComputedValue(schema.TypeString),
+			"added_timestamp": quotaComputedValue(schema.TypeString),
+		}),
+		"notification_integrations": quotaComputedNestedList(map[string]*schema.Schema{
+			"integration_name":       quotaComputedValue(schema.TypeString),
+			"last_notification_time": quotaComputedValue(schema.TypeString),
+			"added_timestamp":        quotaComputedValue(schema.TypeString),
+		}),
 	}
 }
 
@@ -55,6 +67,38 @@ func (quotaDetailsToSchemaMapper) additionalSchema() map[string]*schema.Schema {
 func (quotaDetailsToSchemaMapper) additionalToSchema(src *sdk.QuotaDetails, dst map[string]any) {
 	dst["scope"] = []any{quotaScopeToSchema(src.Scope)}
 	dst["config"] = []any{quotaConfigToSchema(src.Config)}
+	dst["notification_thresholds"] = quotaNotificationThresholdsToDescribe(src.NotificationThresholds)
+	dst["notification_integrations"] = quotaNotificationIntegrationsToDescribe(src.NotificationIntegrations)
+}
+
+func quotaNotificationThresholdsToDescribe(thresholds []sdk.QuotaNotificationThreshold) []any {
+	result := make([]any, len(thresholds))
+	for i, threshold := range thresholds {
+		result[i] = map[string]any{
+			"threshold":       threshold.Threshold,
+			"spend_strategy":  string(threshold.SpendStrategy),
+			"notify_user":     threshold.NotifyUser,
+			"cycle":           string(threshold.Cycle),
+			"added_timestamp": threshold.AddedTimestamp.String(),
+		}
+	}
+	return result
+}
+
+func quotaNotificationIntegrationsToDescribe(integrations []sdk.QuotaNotificationIntegration) []any {
+	result := make([]any, len(integrations))
+	for i, integration := range integrations {
+		lastNotificationTime := ""
+		if integration.LastNotificationTime != nil {
+			lastNotificationTime = *integration.LastNotificationTime
+		}
+		result[i] = map[string]any{
+			"integration_name":       integration.IntegrationName,
+			"last_notification_time": lastNotificationTime,
+			"added_timestamp":        integration.AddedTimestamp.String(),
+		}
+	}
+	return result
 }
 
 func quotaScopeToSchema(scope sdk.QuotaScope) map[string]any {

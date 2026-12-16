@@ -13,15 +13,24 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
+	acchelpers "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	r "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 )
+
+// quotaDefaultedBooleanStrings are the attributes that hold default after a create when they are not configured, while the enforcing
+// import reads the value Snowflake has. The plan after the import is empty anyway, see TestAcc_Quota_BasicUseCase_Import; the
+// permissive import writes default, see TestAcc_Quota_BasicUseCase.
+var quotaDefaultedBooleanStrings = []string{"block_enforcement_enabled", "notify_blocked_users"}
 
 // quotaTestCase sets the provider factories on every step, as the steps of the permissive import mode use their own.
 func quotaTestCase(t *testing.T, steps ...resource.TestStep) resource.TestCase {
@@ -40,6 +49,16 @@ func quotaTestCase(t *testing.T, steps ...resource.TestStep) resource.TestCase {
 	}
 }
 
+// Quotas accept webhook and queue integrations (not email ones), and verified admin emails only; acchelpers.VerifiedEmail is verified
+// in the accounts the tests run in. The webhook is never called: admin summaries are sent only when users cross their limits.
+func createQuotaNotificationIntegration(t *testing.T) sdk.AccountObjectIdentifier {
+	t.Helper()
+	integration, integrationCleanup := testClient().NotificationIntegration.CreateWebhook(t, "https://hooks.slack.com/services/T00000000/B00000000/AAAAAAAAAAAAAAAAAAAAAAAA")
+	t.Cleanup(integrationCleanup)
+	t.Cleanup(testClient().Grant.GrantUsageOnIntegrationToSnowflakeApplication(t, integration.ID()))
+	return integration.ID()
+}
+
 func TestAcc_Quota_BasicUseCase(t *testing.T) {
 	user, userCleanup := testClient().User.CreateUser(t)
 	t.Cleanup(userCleanup)
@@ -50,6 +69,8 @@ func TestAcc_Quota_BasicUseCase(t *testing.T) {
 	tag, tagCleanup := testClient().Tag.CreateTag(t)
 	t.Cleanup(tagCleanup)
 
+	integrationId := createQuotaNotificationIntegration(t)
+
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	newId := testClient().Ids.RandomSchemaObjectIdentifier()
 	comment := random.Comment()
@@ -59,6 +80,10 @@ func TestAcc_Quota_BasicUseCase(t *testing.T) {
 
 	finance := model.QuotaTagValueModel{Tag: tag.ID(), Value: "finance"}
 	contractor := model.QuotaTagValueModel{Tag: tag.ID(), Value: "contractor"}
+	threshold := model.QuotaNotificationThresholdModel{Threshold: 80, SpendStrategy: sdk.QuotaSpendStrategyProjected, NotifyUser: true, Cycle: sdk.QuotaCycleMonthly}
+
+	providerModelImportPermissiveMode := providermodel.SnowflakeProvider().
+		WithExperimentalFeaturesEnabled(experimentalfeatures.ImportPermissiveMode)
 
 	basic := model.QuotaFromId("test", id)
 	configured := model.QuotaFromId("test", id).
@@ -70,7 +95,11 @@ func TestAcc_Quota_BasicUseCase(t *testing.T) {
 		WithExcludedUsers(excludedUser.ID().Name()).
 		WithPerUserLimitMonthly(1000).
 		WithPerUserLimitWeekly(300).
-		WithPerUserLimitDaily(50)
+		WithPerUserLimitDaily(50).
+		WithBlockEnforcementEnabled(r.BooleanTrue).
+		WithNotificationThresholds(threshold).
+		WithNotificationIntegrations(integrationId).
+		WithAdminEmails(acchelpers.VerifiedEmail)
 	renamed := model.QuotaFromId("test", newId)
 
 	ref := basic.ResourceReference()
@@ -98,7 +127,12 @@ func TestAcc_Quota_BasicUseCase(t *testing.T) {
 				HasCommentEmpty().
 				HasPerUserLimitMonthly(0).
 				HasPerUserLimitWeekly(0).
-				HasPerUserLimitDaily(0)
+				HasPerUserLimitDaily(0).
+				HasBlockEnforcementEnabled(r.BooleanDefault).
+				HasNotifyBlockedUsers(r.BooleanDefault).
+				HasNotificationThresholds().
+				HasNotificationIntegrationsEmpty().
+				HasAdminEmailsEmpty()
 		}
 		return []assert.TestCheckFuncProvider{
 			quotaAssert,
@@ -123,7 +157,12 @@ func TestAcc_Quota_BasicUseCase(t *testing.T) {
 			HasExcludedUsers(excludedUser.ID().Name()).
 			HasPerUserLimitMonthly(1000).
 			HasPerUserLimitWeekly(300).
-			HasPerUserLimitDaily(50),
+			HasPerUserLimitDaily(50).
+			HasBlockEnforcementEnabled(r.BooleanTrue).
+			HasNotifyBlockedUsers(r.BooleanDefault).
+			HasNotificationThresholds(threshold).
+			HasNotificationIntegrations(integrationId.Name()).
+			HasAdminEmails(acchelpers.VerifiedEmail),
 		resourceshowoutputassert.QuotaShowOutput(t, ref).
 			HasComment(comment),
 		resourceshowoutputassert.QuotaDescribeOutput(t, ref).
@@ -145,12 +184,13 @@ func TestAcc_Quota_BasicUseCase(t *testing.T) {
 			Config: accconfig.FromModels(t, basic),
 			Check:  assertThat(t, basicAssertions(id, true)...),
 		},
-		// import with required fields only
+		// import with required fields only, permissive mode: the attributes the configuration omits keep default, so the plan is empty
 		resource.TestStep{
-			Config:            accconfig.FromModels(t, basic),
-			ResourceName:      ref,
-			ImportState:       true,
-			ImportStateVerify: true,
+			ProtoV6ProviderFactories: importPermissiveModeProviderFactory,
+			Config:                   accconfig.FromModels(t, providerModelImportPermissiveMode, basic),
+			ResourceName:             ref,
+			ImportState:              true,
+			ImportStateKind:          resource.ImportBlockWithID,
 		},
 		// configure in place
 		resource.TestStep{
@@ -209,7 +249,9 @@ func TestAcc_Quota_BasicUseCase(t *testing.T) {
 	))
 }
 
-// A quota has no Snowflake defaults, so importing it without any configuration leaves nothing to reset.
+// Importing a quota in the enforcing mode writes the Snowflake values of block_enforcement_enabled and notify_blocked_users, so the plan
+// after the import shows the change to default for the attributes that the configuration omits. Applying it sends nothing to Snowflake,
+// because the values are the Snowflake defaults. The permissive mode doesn't show the change, see TestAcc_Quota_BasicUseCase.
 func TestAcc_Quota_BasicUseCase_Import(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	resourceId := helpers.EncodeResourceIdentifier(id)
@@ -229,12 +271,14 @@ func TestAcc_Quota_BasicUseCase_Import(t *testing.T) {
 			ImportStateId:      resourceId,
 			ImportStatePersist: true,
 		},
-		// the plan after the import is empty
+		// the plan after the import shows the attributes that the configuration omits
 		resource.TestStep{
 			Config: accconfig.FromModels(t, basic),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
-					plancheck.ExpectEmptyPlan(),
+					plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+					planchecks.ExpectChange(ref, "block_enforcement_enabled", tfjson.ActionUpdate, sdk.String(r.BooleanFalse), sdk.String(r.BooleanDefault)),
+					planchecks.ExpectChange(ref, "notify_blocked_users", tfjson.ActionUpdate, sdk.String(r.BooleanTrue), sdk.String(r.BooleanDefault)),
 				},
 				PostApplyPostRefresh: []plancheck.PlanCheck{
 					plancheck.ExpectEmptyPlan(),
@@ -254,7 +298,12 @@ func TestAcc_Quota_BasicUseCase_Import(t *testing.T) {
 					HasExcludedUsersEmpty().
 					HasNoPerUserLimitMonthly().
 					HasNoPerUserLimitWeekly().
-					HasNoPerUserLimitDaily(),
+					HasNoPerUserLimitDaily().
+					HasBlockEnforcementEnabled(r.BooleanDefault).
+					HasNotifyBlockedUsers(r.BooleanDefault),
+				resourceshowoutputassert.QuotaDescribeOutput(t, ref).
+					HasConfigBlockEnforcementEnabled(false).
+					HasConfigPerUserBlockNotificationsEnabled(true),
 			),
 		},
 	))
@@ -268,6 +317,8 @@ func TestAcc_Quota_CompleteUseCase(t *testing.T) {
 	tag, tagCleanup := testClient().Tag.CreateTag(t)
 	t.Cleanup(tagCleanup)
 
+	integrationId := createQuotaNotificationIntegration(t)
+
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	comment := random.Comment()
 
@@ -276,6 +327,15 @@ func TestAcc_Quota_CompleteUseCase(t *testing.T) {
 	finance := model.QuotaTagValueModel{Tag: tag.ID(), Value: "finance"}
 	analytics := model.QuotaTagValueModel{Tag: tag.ID(), Value: "Analytics"}
 	contractor := model.QuotaTagValueModel{Tag: tag.ID(), Value: "contractor"}
+
+	thresholds := []model.QuotaNotificationThresholdModel{
+		{Threshold: 80, SpendStrategy: sdk.QuotaSpendStrategyProjected, NotifyUser: true, Cycle: sdk.QuotaCycleMonthly},
+		{Threshold: 80, SpendStrategy: sdk.QuotaSpendStrategyProjected, NotifyUser: false, Cycle: sdk.QuotaCycleDaily},
+		{Threshold: 100, SpendStrategy: sdk.QuotaSpendStrategyActual, NotifyUser: false, Cycle: sdk.QuotaCycleWeekly},
+	}
+
+	providerModelImportPermissiveMode := providermodel.SnowflakeProvider().
+		WithExperimentalFeaturesEnabled(experimentalfeatures.ImportPermissiveMode)
 
 	complete := model.QuotaFromId("test", id).
 		WithComment(comment).
@@ -286,7 +346,12 @@ func TestAcc_Quota_CompleteUseCase(t *testing.T) {
 		WithExcludedUsers(excludedUser.ID().Name()).
 		WithPerUserLimitMonthly(1000).
 		WithPerUserLimitWeekly(300).
-		WithPerUserLimitDaily(60)
+		WithPerUserLimitDaily(60).
+		WithBlockEnforcementEnabled(r.BooleanTrue).
+		WithNotifyBlockedUsers(r.BooleanFalse).
+		WithNotificationThresholds(thresholds...).
+		WithNotificationIntegrations(integrationId).
+		WithAdminEmails(acchelpers.VerifiedEmail)
 
 	ref := complete.ResourceReference()
 
@@ -304,21 +369,37 @@ func TestAcc_Quota_CompleteUseCase(t *testing.T) {
 					HasExcludedUsers(excludedUser.ID().Name()).
 					HasPerUserLimitMonthly(1000).
 					HasPerUserLimitWeekly(300).
-					HasPerUserLimitDaily(60),
+					HasPerUserLimitDaily(60).
+					HasBlockEnforcementEnabled(r.BooleanTrue).
+					HasNotifyBlockedUsers(r.BooleanFalse).
+					HasNotificationThresholds(thresholds...).
+					HasNotificationIntegrations(integrationId.Name()).
+					HasAdminEmails(acchelpers.VerifiedEmail),
 				resourceshowoutputassert.QuotaShowOutput(t, ref).
 					HasName(id.Name()).
 					HasComment(comment),
 				resourceshowoutputassert.QuotaDescribeOutput(t, ref).
 					HasScopeUserTagsOperator(sdk.QuotaUserTagsOperatorIntersection).
-					HasScopeExcludedUserTags(resourceshowoutputassert.QuotaDescribeTag{Tag: tag.ID(), Values: []string{contractor.Value}}),
+					HasScopeExcludedUserTags(resourceshowoutputassert.QuotaDescribeTag{Tag: tag.ID(), Values: []string{contractor.Value}}).
+					HasConfigBlockEnforcementEnabled(true).
+					HasConfigPerUserBlockNotificationsEnabled(false).
+					HasNotificationThresholds(thresholds...),
 			),
 		},
-		// every attribute is read back
+		// enforcing mode: every attribute is read back
 		resource.TestStep{
 			Config:            accconfig.FromModels(t, complete),
 			ResourceName:      ref,
 			ImportState:       true,
 			ImportStateVerify: true,
+		},
+		// permissive mode: the attributes that are set to the values Snowflake has are not changed
+		resource.TestStep{
+			ProtoV6ProviderFactories: importPermissiveModeProviderFactory,
+			Config:                   accconfig.FromModels(t, providerModelImportPermissiveMode, complete),
+			ResourceName:             ref,
+			ImportState:              true,
+			ImportStateKind:          resource.ImportBlockWithID,
 		},
 	))
 }
@@ -369,7 +450,7 @@ func TestAcc_Quota_CortexAgent(t *testing.T) {
 			ResourceName:            ref,
 			ImportState:             true,
 			ImportStateVerify:       true,
-			ImportStateVerifyIgnore: []string{"shared_resources"},
+			ImportStateVerifyIgnore: append([]string{"shared_resources"}, quotaDefaultedBooleanStrings...),
 		},
 	))
 }
@@ -408,10 +489,11 @@ func TestAcc_Quota_UserTags(t *testing.T) {
 			),
 		},
 		resource.TestStep{
-			Config:            accconfig.FromModels(t, excludedTags),
-			ResourceName:      ref,
-			ImportState:       true,
-			ImportStateVerify: true,
+			Config:                  accconfig.FromModels(t, excludedTags),
+			ResourceName:            ref,
+			ImportState:             true,
+			ImportStateVerify:       true,
+			ImportStateVerifyIgnore: quotaDefaultedBooleanStrings,
 		},
 		// tags that select users and excluded tags are set independently, and the user lists stay
 		resource.TestStep{
@@ -483,10 +565,11 @@ func TestAcc_Quota_Domains(t *testing.T) {
 		})
 	}
 	steps = append(steps, resource.TestStep{
-		Config:            accconfig.FromModels(t, model.QuotaFromId("test", id).WithSharedResources(model.QuotaSharedResourceModel{Domain: sdk.QuotaSharedResourceDomainWarehouse, Instance: warehouse.ID().Name()})),
-		ResourceName:      ref,
-		ImportState:       true,
-		ImportStateVerify: true,
+		Config:                  accconfig.FromModels(t, model.QuotaFromId("test", id).WithSharedResources(model.QuotaSharedResourceModel{Domain: sdk.QuotaSharedResourceDomainWarehouse, Instance: warehouse.ID().Name()})),
+		ResourceName:            ref,
+		ImportState:             true,
+		ImportStateVerify:       true,
+		ImportStateVerifyIgnore: quotaDefaultedBooleanStrings,
 	})
 
 	resource.Test(t, quotaTestCase(t, steps...))
@@ -511,6 +594,25 @@ func TestAcc_Quota_Validations(t *testing.T) {
 			PlanOnly:    true,
 			ExpectError: regexp.MustCompile("invalid quota user tags operator"),
 		},
+		// Snowflake keeps one threshold per threshold, spend strategy, and cycle
+		resource.TestStep{
+			Config: accconfig.FromModels(t, model.QuotaFromId("test", id).WithNotificationThresholds(
+				model.QuotaNotificationThresholdModel{Threshold: 80, SpendStrategy: sdk.QuotaSpendStrategyProjected, NotifyUser: true, Cycle: sdk.QuotaCycleMonthly},
+				model.QuotaNotificationThresholdModel{Threshold: 80, SpendStrategy: sdk.QuotaSpendStrategyProjected, NotifyUser: false, Cycle: sdk.QuotaCycleMonthly},
+			)),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile("more than one element with the threshold 80"),
+		},
+		resource.TestStep{
+			Config:      accconfig.FromModels(t, model.QuotaFromId("test", id).WithBlockEnforcementEnabled("maybe")),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile("to be one of"),
+		},
+		resource.TestStep{
+			Config:      accconfig.FromModels(t, model.QuotaFromId("test", id).WithNotifyBlockedUsers("maybe")),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile("to be one of"),
+		},
 		resource.TestStep{
 			Config:      accconfig.FromModels(t, model.QuotaFromId("test", id).WithPerUserLimitMonthly(-1)),
 			PlanOnly:    true,
@@ -522,6 +624,72 @@ func TestAcc_Quota_Validations(t *testing.T) {
 				model.QuotaSharedResourceModel{Domain: sdk.QuotaSharedResourceDomainWarehouse, Instance: warehouse.ID().Name()},
 			)),
 			ExpectError: regexp.MustCompile("different credit types"),
+		},
+	))
+}
+
+// notify_blocked_users is a boolean string: when it is not set, the provider puts default in the state, which means the Snowflake
+// default (notifying). Snowflake can't unset it, so going back to default sets the default value. An explicit value that Snowflake
+// already has is not a change.
+func TestAcc_Quota_NotifyBlockedUsers(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+
+	// an empty value leaves the attribute out of the configuration
+	newModel := func(notify string) *model.QuotaModel {
+		m := model.QuotaFromId("test", id).
+			WithSharedResources(model.QuotaSharedResourceModel{Domain: sdk.QuotaSharedResourceDomainAiFunction}).
+			WithBlockEnforcementEnabled(r.BooleanTrue)
+		if notify != "" {
+			m.WithNotifyBlockedUsers(notify)
+		}
+		return m
+	}
+	notSet := ""
+	ref := newModel(r.BooleanTrue).ResourceReference()
+
+	assertions := func(state string, notified bool) resource.TestCheckFunc {
+		return assertThat(t,
+			resourceassert.QuotaResource(t, ref).
+				HasBlockEnforcementEnabled(r.BooleanTrue).
+				HasNotifyBlockedUsers(state),
+			resourceshowoutputassert.QuotaDescribeOutput(t, ref).
+				HasConfigPerUserBlockNotificationsEnabled(notified),
+		)
+	}
+	emptyPlanChecks := resource.ConfigPlanChecks{
+		PreApply:             []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+		PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+	}
+
+	resource.Test(t, quotaTestCase(t,
+		resource.TestStep{
+			Config: accconfig.FromModels(t, newModel(r.BooleanFalse)),
+			Check:  assertions(r.BooleanFalse, false),
+		},
+		// not setting it means notifying, so Snowflake is changed
+		resource.TestStep{
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate)},
+			},
+			Config: accconfig.FromModels(t, newModel(notSet)),
+			Check:  assertions(r.BooleanDefault, true),
+		},
+		// default and true are the same: no change
+		resource.TestStep{
+			ConfigPlanChecks: emptyPlanChecks,
+			Config:           accconfig.FromModels(t, newModel(r.BooleanTrue)),
+			Check:            assertions(r.BooleanDefault, true),
+		},
+		// an external change is detected
+		resource.TestStep{
+			PreConfig: func() {
+				testClient().Quota.SetBlockEnforcementEnabled(t, id, true, false)
+			},
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate)},
+			},
+			Config: accconfig.FromModels(t, newModel(notSet)),
+			Check:  assertions(r.BooleanDefault, true),
 		},
 	))
 }
