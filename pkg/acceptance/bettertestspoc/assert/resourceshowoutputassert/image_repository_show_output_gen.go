@@ -47,6 +47,21 @@ func ImageRepositoriesDatasourceShowOutputOnIdx(t *testing.T, name string, idx i
 	return &imageRepositoryAssert
 }
 
+func ImageRepositoriesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *ImageRepositoryShowOutputAssert {
+	t.Helper()
+
+	return ImageRepositoriesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func ImageRepositoriesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ImageRepositoryShowOutputAssert {
+	t.Helper()
+
+	imageRepositoryAssert := ImageRepositoryShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "image_repositories", idx, count),
+	}
+	return &imageRepositoryAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

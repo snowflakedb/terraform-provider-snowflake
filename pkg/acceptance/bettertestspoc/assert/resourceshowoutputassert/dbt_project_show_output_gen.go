@@ -46,6 +46,21 @@ func DbtProjectsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *D
 	return &dbtProjectAssert
 }
 
+func DbtProjectsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *DbtProjectShowOutputAssert {
+	t.Helper()
+
+	return DbtProjectsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func DbtProjectsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *DbtProjectShowOutputAssert {
+	t.Helper()
+
+	dbtProjectAssert := DbtProjectShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "dbt_projects", idx, count),
+	}
+	return &dbtProjectAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

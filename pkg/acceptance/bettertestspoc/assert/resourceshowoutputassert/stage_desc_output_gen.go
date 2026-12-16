@@ -46,6 +46,21 @@ func StagesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *St
 	return &stageAssert
 }
 
+func StagesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *StageDescribeOutputAssert {
+	t.Helper()
+
+	return StagesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func StagesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *StageDescribeOutputAssert {
+	t.Helper()
+
+	stageAssert := StageDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "stages", idx, count),
+	}
+	return &stageAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

@@ -103,8 +103,7 @@ end;;
 				Config: accconfig.FromModels(t, viewModel, dataSourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "views.#", "1")),
-					resourceshowoutputassert.ViewsDatasourceShowOutput(t, dataSourceModel.DatasourceReference()).
+					resourceshowoutputassert.ViewsDatasourceShowOutputWithCount(t, dataSourceModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasCreatedOnNotEmpty().
 						HasKind("").
@@ -135,9 +134,8 @@ end;;
 				Config: accconfig.FromModels(t, viewModel, dataSourceModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModelWithoutDescribe.DatasourceReference(), "views.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(dataSourceModelWithoutDescribe.DatasourceReference(), "views.0.describe_output.#", "0")),
-					resourceshowoutputassert.ViewsDatasourceShowOutput(t, dataSourceModelWithoutDescribe.DatasourceReference()).
+					resourceshowoutputassert.ViewsDatasourceShowOutputWithCount(t, dataSourceModelWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()),
 				),
 			},
@@ -190,29 +188,33 @@ func TestAcc_Views_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// like (exact match)
 			{
 				Config: accconfig.FromModels(t, viewModel1, viewModel2, viewModel3, dsLikeExact),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dsLikeExact.DatasourceReference(), "views.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ViewsDatasourceShowOutputWithCount(t, dsLikeExact.DatasourceReference(), 1),
 				),
 			},
 			// like (prefix pattern)
 			{
 				Config: accconfig.FromModels(t, viewModel1, viewModel2, viewModel3, dsLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dsLikePrefix.DatasourceReference(), "views.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ViewsDatasourceShowOutputWithCount(t, dsLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			// starts_with
 			{
 				Config: accconfig.FromModels(t, viewModel1, viewModel2, viewModel3, dsStartsWith),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dsStartsWith.DatasourceReference(), "views.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ViewsDatasourceShowOutputWithCount(t, dsStartsWith.DatasourceReference(), 2),
 				),
 			},
 			// in database
 			{
 				Config: accconfig.FromModels(t, viewModel1, viewModel2, viewModel3, dsInDatabase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dsInDatabase.DatasourceReference(), "views.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ViewsDatasourceShowOutputWithCount(t, dsInDatabase.DatasourceReference(), 2),
 				),
 			},
 			// in schema
@@ -220,16 +222,16 @@ func TestAcc_Views_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: accconfig.FromModels(t, viewModel1, viewModel2, viewModel3, dsInSchema),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsInSchema.DatasourceReference(), "views.#", "1")),
-					resourceshowoutputassert.ViewsDatasourceShowOutput(t, dsInSchema.DatasourceReference()).
+					resourceshowoutputassert.ViewsDatasourceShowOutputWithCount(t, dsInSchema.DatasourceReference(), 1).
 						HasName(id3.Name()),
 				),
 			},
 			// limit
 			{
 				Config: accconfig.FromModels(t, viewModel1, viewModel2, viewModel3, dsLimit),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dsLimit.DatasourceReference(), "views.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ViewsDatasourceShowOutputWithCount(t, dsLimit.DatasourceReference(), 1),
 				),
 			},
 		},

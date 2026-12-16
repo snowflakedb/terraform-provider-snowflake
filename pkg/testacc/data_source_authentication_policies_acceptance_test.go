@@ -85,9 +85,7 @@ func TestAcc_AuthenticationPolicies_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, completeModel, authenticationPoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.#", "1")),
-
-					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutput(t, authenticationPoliciesModel.DatasourceReference()).
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasCreatedOnNotEmpty().
 						HasDatabaseName(id.DatabaseName()).
@@ -106,7 +104,6 @@ func TestAcc_AuthenticationPolicies_CompleteUseCase(t *testing.T) {
 					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.authentication_methods", "[PASSWORD]")),
 					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.client_types", "[SNOWFLAKE_UI]")),
 					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.security_integrations", "[ALL]")),
-
 					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.mfa_policy", "{ALLOWED_METHODS=[PASSKEY, DUO], ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION=ALL}")),
 					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.pat_policy", "{DEFAULT_EXPIRY_IN_DAYS=1, MAX_EXPIRY_IN_DAYS=30, NETWORK_POLICY_EVALUATION=NOT_ENFORCED, REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS=false, REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS=true, BLOCKED_ROLES_LIST=[ACCOUNTADMIN, SYSADMIN]}")),
 					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModel.DatasourceReference(), "authentication_policies.0.describe_output.0.workload_identity_policy", "{ALLOWED_PROVIDERS=[ALL], ALLOWED_AWS_ACCOUNTS=[111122223333], ALLOWED_AWS_PARTITIONS=[ALL], ALLOWED_AZURE_ISSUERS=[https://login.microsoftonline.com/tenantid/v2.0], ALLOWED_OIDC_ISSUERS=[https://example.com]}")),
@@ -116,8 +113,7 @@ func TestAcc_AuthenticationPolicies_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, completeModel, authenticationPoliciesModelWithoutOptionals),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModelWithoutOptionals.DatasourceReference(), "authentication_policies.#", "1")),
-					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutput(t, authenticationPoliciesModelWithoutOptionals.DatasourceReference()).
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModelWithoutOptionals.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasCreatedOnNotEmpty().
 						HasDatabaseName(id.DatabaseName()).
@@ -202,8 +198,9 @@ func TestAcc_AuthenticationPolicies_BasicUseCase_DifferentFiltering(t *testing.T
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, authenticationPoliciesModelLikeFirstOne),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(authenticationPoliciesModelLikeFirstOne.DatasourceReference(), "authentication_policies.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModelLikeFirstOne.DatasourceReference(), 1),
 				),
 			},
 			{
@@ -212,8 +209,7 @@ func TestAcc_AuthenticationPolicies_BasicUseCase_DifferentFiltering(t *testing.T
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefix.DatasourceReference(), "id", "authentication_policies_read")),
-					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefix.DatasourceReference(), "authentication_policies.#", "2")),
-					resourceshowoutputassert.AuthenticationPoliciesDatasourceDescribeOutput(t, authenticationPoliciesModelLikePrefix.DatasourceReference()),
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceDescribeOutputWithCount(t, authenticationPoliciesModelLikePrefix.DatasourceReference(), 2),
 					assert.Check(resource.TestCheckResourceAttrPair(
 						authenticationPoliciesModelLikePrefix.DatasourceReference(), "authentication_policies.0.show_output.0.name",
 						authenticationPoliciesModelLikePrefix.DatasourceReference(), "authentication_policies.0.describe_output.0.name",
@@ -227,48 +223,69 @@ func TestAcc_AuthenticationPolicies_BasicUseCase_DifferentFiltering(t *testing.T
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, authenticationPoliciesModelOnUser),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(authenticationPoliciesModelOnUser.DatasourceReference(), "authentication_policies.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModelOnUser.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, authenticationPoliciesModelOnAccount),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(authenticationPoliciesModelOnAccount.DatasourceReference(), "authentication_policies.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModelOnAccount.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, authenticationPoliciesModelLikePrefixWithoutDescribe),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefixWithoutDescribe.DatasourceReference(), "authentication_policies.#", "2"),
-					resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefixWithoutDescribe.DatasourceReference(), "authentication_policies.0.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefixWithoutDescribe.DatasourceReference(), "authentication_policies.1.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModelLikePrefixWithoutDescribe.DatasourceReference(), 2),
+					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefixWithoutDescribe.DatasourceReference(), "authentication_policies.0.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(authenticationPoliciesModelLikePrefixWithoutDescribe.DatasourceReference(), "authentication_policies.1.describe_output.#", "0")),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, authenticationPoliciesModelStartsWith),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(authenticationPoliciesModelStartsWith.DatasourceReference(), "authentication_policies.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModelStartsWith.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, authenticationPoliciesModelLimit),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(authenticationPoliciesModelLimit.DatasourceReference(), "authentication_policies.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModelLimit.DatasourceReference(), 1),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, authenticationPoliciesModelLimitFrom),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(authenticationPoliciesModelLimitFrom.DatasourceReference(), "authentication_policies.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModelLimitFrom.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, authenticationPoliciesModelInSchema),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(authenticationPoliciesModelInSchema.DatasourceReference(), "authentication_policies.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModelInSchema.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, authenticationPoliciesModelInAccount),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(authenticationPoliciesModelInAccount.DatasourceReference(), "authentication_policies.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModelInAccount.DatasourceReference(), 2),
+				),
 			},
 			{
 				// LIKE is case-insensitive.
 				Config: accconfig.FromModels(t, model1, model2, model3, authenticationPoliciesModelLikeOtherCase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(authenticationPoliciesModelLikeOtherCase.DatasourceReference(), "authentication_policies.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AuthenticationPoliciesDatasourceShowOutputWithCount(t, authenticationPoliciesModelLikeOtherCase.DatasourceReference(), 2),
+				),
 			},
 		},
 	})

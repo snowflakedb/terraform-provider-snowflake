@@ -60,20 +60,23 @@ func TestAcc_Users_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: config.FromModels(t, userModel, user2Model, user3Model, usersModelLikeFirstOne),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(usersModelLikeFirstOne.DatasourceReference(), "users.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.UsersDatasourceShowOutputWithCount(t, usersModelLikeFirstOne.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: config.FromModels(t, userModel, user2Model, user3Model, usersModelStartsWithPrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(usersModelStartsWithPrefix.DatasourceReference(), "users.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.UsersDatasourceShowOutputWithCount(t, usersModelStartsWithPrefix.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: config.FromModels(t, userModel, user2Model, user3Model, usersModelLimitRowsAndFrom),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(usersModelLimitRowsAndFrom.DatasourceReference(), "users.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.UsersDatasourceShowOutputWithCount(t, usersModelLimitRowsAndFrom.DatasourceReference(), 1),
 				),
 			},
 		},

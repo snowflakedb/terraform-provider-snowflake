@@ -8,7 +8,6 @@ import (
 
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
@@ -70,8 +69,7 @@ func TestAcc_SemanticViews_Basic(t *testing.T) {
 				Config: accconfig.FromModels(t, semanticViewModel, dataSourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "semantic_views.#", "1")),
-					resourceshowoutputassert.SemanticViewsDatasourceShowOutput(t, dataSourceModel.DatasourceReference()).
+					resourceshowoutputassert.SemanticViewsDatasourceShowOutputWithCount(t, dataSourceModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()).
@@ -185,26 +183,30 @@ func TestAcc_SemanticViews_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, dataSourceModelLikeFirstOne),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModelLikeFirstOne.DatasourceReference(), "semantic_views.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SemanticViewsDatasourceShowOutputWithCount(t, dataSourceModelLikeFirstOne.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, dataSourceModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModelLikePrefix.DatasourceReference(), "semantic_views.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SemanticViewsDatasourceShowOutputWithCount(t, dataSourceModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, dataSourceModelWithIn),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModelWithIn.DatasourceReference(), "semantic_views.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SemanticViewsDatasourceShowOutputWithCount(t, dataSourceModelWithIn.DatasourceReference(), 3),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, dataSourceModelWithLimit),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModelWithLimit.DatasourceReference(), "semantic_views.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SemanticViewsDatasourceShowOutputWithCount(t, dataSourceModelWithLimit.DatasourceReference(), 2),
 				),
 			},
 		},

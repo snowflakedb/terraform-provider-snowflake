@@ -47,6 +47,21 @@ func FileFormatsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *F
 	return &fileFormatAssert
 }
 
+func FileFormatsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *FileFormatShowOutputAssert {
+	t.Helper()
+
+	return FileFormatsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func FileFormatsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *FileFormatShowOutputAssert {
+	t.Helper()
+
+	fileFormatAssert := FileFormatShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "file_formats", idx, count),
+	}
+	return &fileFormatAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

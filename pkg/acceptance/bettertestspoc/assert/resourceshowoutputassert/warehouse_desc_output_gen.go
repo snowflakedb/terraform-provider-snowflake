@@ -46,6 +46,21 @@ func WarehousesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int)
 	return &warehouseAssert
 }
 
+func WarehousesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *WarehouseDescribeOutputAssert {
+	t.Helper()
+
+	return WarehousesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func WarehousesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *WarehouseDescribeOutputAssert {
+	t.Helper()
+
+	warehouseAssert := WarehouseDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "warehouses", idx, count),
+	}
+	return &warehouseAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

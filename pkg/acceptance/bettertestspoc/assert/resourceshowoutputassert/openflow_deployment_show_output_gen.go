@@ -47,6 +47,21 @@ func OpenflowDeploymentsDatasourceShowOutputOnIdx(t *testing.T, name string, idx
 	return &openflowDeploymentAssert
 }
 
+func OpenflowDeploymentsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *OpenflowDeploymentShowOutputAssert {
+	t.Helper()
+
+	return OpenflowDeploymentsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func OpenflowDeploymentsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *OpenflowDeploymentShowOutputAssert {
+	t.Helper()
+
+	openflowDeploymentAssert := OpenflowDeploymentShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "openflow_deployments", idx, count),
+	}
+	return &openflowDeploymentAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

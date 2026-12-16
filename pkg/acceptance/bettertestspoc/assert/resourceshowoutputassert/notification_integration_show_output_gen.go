@@ -47,6 +47,21 @@ func NotificationIntegrationsDatasourceShowOutputOnIdx(t *testing.T, name string
 	return &notificationIntegrationAssert
 }
 
+func NotificationIntegrationsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *NotificationIntegrationShowOutputAssert {
+	t.Helper()
+
+	return NotificationIntegrationsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func NotificationIntegrationsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *NotificationIntegrationShowOutputAssert {
+	t.Helper()
+
+	notificationIntegrationAssert := NotificationIntegrationShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "notification_integrations", idx, count),
+	}
+	return &notificationIntegrationAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

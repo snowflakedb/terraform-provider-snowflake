@@ -64,5 +64,20 @@ func Imported{{ $name }}{{ $outputType }}Output(t *testing.T, id string) *{{ $as
     }
     return &{{ $assertVar }}
     }
+
+    func {{ .DataSourceName }}Datasource{{ $outputType }}OutputWithCount(t *testing.T, name string, count int) *{{ $assertName }} {
+    t.Helper()
+
+    return {{ .DataSourceName }}Datasource{{ $outputType }}OutputOnIdxWithCount(t, name, 0, count)
+    }
+
+    func {{ .DataSourceName }}Datasource{{ $outputType }}OutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *{{ $assertName }} {
+    t.Helper()
+
+    {{ $assertVar }} := {{ $assertName }}{
+    ResourceAssert: assert.NewDatasource{{ $outputType }}OutputAssertWithCount(name, "{{ SnakeCase .DataSourceName }}", idx, count),
+    }
+    return &{{ $assertVar }}
+    }
 {{ end }}
 {{- end }}

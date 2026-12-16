@@ -60,9 +60,8 @@ func TestAcc_BackupSets_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, backupSetModel, backupSetsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(backupSetsModel.DatasourceReference(), "backup_sets.#", "1")),
 					showOutputAssertions,
-					resourceshowoutputassert.BackupSetsDatasourceDescribeOutput(t, backupSetsModel.DatasourceReference()).
+					resourceshowoutputassert.BackupSetsDatasourceDescribeOutputWithCount(t, backupSetsModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()).
@@ -78,8 +77,7 @@ func TestAcc_BackupSets_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, backupSetModel, backupSetsModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(backupSetsModelWithoutDescribe.DatasourceReference(), "backup_sets.#", "1")),
-					resourceshowoutputassert.BackupSetsDatasourceShowOutput(t, backupSetsModelWithoutDescribe.DatasourceReference()).
+					resourceshowoutputassert.BackupSetsDatasourceShowOutputWithCount(t, backupSetsModelWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasObjectKind("TABLE"),
 					assert.Check(resource.TestCheckResourceAttr(backupSetsModelWithoutDescribe.DatasourceReference(), "backup_sets.0.describe_output.#", "0")),
@@ -148,27 +146,45 @@ func TestAcc_BackupSets_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, modelWithoutPrefix, likeFirst),
-				Check:  resource.TestCheckResourceAttr(likeFirst.DatasourceReference(), "backup_sets.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.BackupSetsDatasourceShowOutputWithCount(t, likeFirst.DatasourceReference(), 1),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, modelWithoutPrefix, likePrefix),
-				Check:  resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "backup_sets.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.BackupSetsDatasourceShowOutputWithCount(t, likePrefix.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, modelWithoutPrefix, inSchema),
-				Check:  resource.TestCheckResourceAttr(inSchema.DatasourceReference(), "backup_sets.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.BackupSetsDatasourceShowOutputWithCount(t, inSchema.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, modelWithoutPrefix, inDatabase),
-				Check:  resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "backup_sets.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.BackupSetsDatasourceShowOutputWithCount(t, inDatabase.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, modelWithoutPrefix, likePrefixInAccount),
-				Check:  resource.TestCheckResourceAttr(likePrefixInAccount.DatasourceReference(), "backup_sets.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.BackupSetsDatasourceShowOutputWithCount(t, likePrefixInAccount.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, modelWithoutPrefix, withLimit),
-				Check:  resource.TestCheckResourceAttr(withLimit.DatasourceReference(), "backup_sets.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.BackupSetsDatasourceShowOutputWithCount(t, withLimit.DatasourceReference(), 1),
+				),
 			},
 		},
 	})

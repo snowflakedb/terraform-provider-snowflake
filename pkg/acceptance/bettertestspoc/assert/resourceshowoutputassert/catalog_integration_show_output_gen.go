@@ -46,6 +46,21 @@ func CatalogIntegrationsDatasourceShowOutputOnIdx(t *testing.T, name string, idx
 	return &catalogIntegrationAssert
 }
 
+func CatalogIntegrationsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *CatalogIntegrationShowOutputAssert {
+	t.Helper()
+
+	return CatalogIntegrationsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func CatalogIntegrationsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *CatalogIntegrationShowOutputAssert {
+	t.Helper()
+
+	catalogIntegrationAssert := CatalogIntegrationShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "catalog_integrations", idx, count),
+	}
+	return &catalogIntegrationAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

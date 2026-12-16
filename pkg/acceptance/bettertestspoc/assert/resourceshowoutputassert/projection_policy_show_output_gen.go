@@ -46,6 +46,21 @@ func ProjectionPoliciesDatasourceShowOutputOnIdx(t *testing.T, name string, idx 
 	return &projectionPolicyAssert
 }
 
+func ProjectionPoliciesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *ProjectionPolicyShowOutputAssert {
+	t.Helper()
+
+	return ProjectionPoliciesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func ProjectionPoliciesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ProjectionPolicyShowOutputAssert {
+	t.Helper()
+
+	projectionPolicyAssert := ProjectionPolicyShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "projection_policies", idx, count),
+	}
+	return &projectionPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

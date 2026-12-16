@@ -3,6 +3,7 @@ package assert
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -38,6 +39,11 @@ type ResourceAssert struct {
 	assertions []ResourceAssertion
 
 	assertionPath string
+
+	// emptyResults is set for a data source asserted to have no results. It has no items, so adding an item assertion is a mistake.
+	emptyResults bool
+	// misuse holds the mistakes made while building the assertion. They are reported when the assertion runs.
+	misuse []error
 }
 
 // NewResourceAssert creates a ResourceAssert where the resource name should be used as a key for assertions.
@@ -174,6 +180,44 @@ func NewDatasourceParametersAssert(name string, objectsPath string, idx int) *Re
 	}
 }
 
+// NewDatasourceShowOutputAssertWithCount works as NewDatasourceShowOutputAssert and also asserts the number of results of the datasource.
+// A count of 0 asserts that there are no results and leaves no item to assert on.
+func NewDatasourceShowOutputAssertWithCount(name string, objectsPath string, idx int, count int) *ResourceAssert {
+	return withResultsCount(NewDatasourceShowOutputAssert(name, objectsPath, idx), objectsPath, idx, count)
+}
+
+// NewDatasourceDescribeOutputAssertWithCount works as NewDatasourceDescribeOutputAssert and also asserts the number of results of the datasource.
+// A count of 0 asserts that there are no results and leaves no item to assert on.
+func NewDatasourceDescribeOutputAssertWithCount(name string, objectsPath string, idx int, count int) *ResourceAssert {
+	return withResultsCount(NewDatasourceDescribeOutputAssert(name, objectsPath, idx), objectsPath, idx, count)
+}
+
+// NewDatasourceParametersAssertWithCount works as NewDatasourceParametersAssert and also asserts the number of results of the datasource.
+// A count of 0 asserts that there are no results and leaves no item to assert on.
+func NewDatasourceParametersAssertWithCount(name string, objectsPath string, idx int, count int) *ResourceAssert {
+	return withResultsCount(NewDatasourceParametersAssert(name, objectsPath, idx), objectsPath, idx, count)
+}
+
+func withResultsCount(r *ResourceAssert, objectsPath string, idx int, count int) *ResourceAssert {
+	countAssertion := ValueSetFullPath(objectsPath+".#", strconv.Itoa(count))
+	switch {
+	case count < 0:
+		r.misuse = append(r.misuse, fmt.Errorf("%s: the number of %s cannot be negative, got %d", r.name, objectsPath, count))
+	case count == 0:
+		if idx != 0 {
+			r.misuse = append(r.misuse, fmt.Errorf("%s: item %d cannot be asserted when no %s are expected", r.name, idx, objectsPath))
+		}
+		// There is no item, so the check that the item exists is dropped.
+		r.assertions = []ResourceAssertion{countAssertion}
+		r.emptyResults = true
+		return r
+	case idx >= count:
+		r.misuse = append(r.misuse, fmt.Errorf("%s: item %d cannot be asserted when %d %s are expected", r.name, idx, count, objectsPath))
+	}
+	r.assertions = append([]ResourceAssertion{countAssertion}, r.assertions...)
+	return r
+}
+
 type resourceAssertionType string
 
 const (
@@ -196,6 +240,9 @@ type ResourceAssertion struct {
 }
 
 func (r *ResourceAssert) AddAssertion(assertion ResourceAssertion) {
+	if r.emptyResults {
+		r.misuse = append(r.misuse, fmt.Errorf("%s: the data source is asserted to have no results, so there is no item to assert %q on", r.name, assertion.fieldName))
+	}
 	assertion.fullPath = r.assertionPath + assertion.fieldName
 	r.assertions = append(r.assertions, assertion)
 }
@@ -402,7 +449,7 @@ func (r *ResourceAssert) ParameterDescriptionPresent(parameterName string) {
 func (r *ResourceAssert) ToTerraformTestCheckFunc(t *testing.T, _ *helpers.TestClient) resource.TestCheckFunc {
 	t.Helper()
 	return func(s *terraform.State) error {
-		var result []error
+		result := slices.Clone(r.misuse)
 
 		for i, a := range r.assertions {
 			switch a.resourceAssertionType {

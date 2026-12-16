@@ -89,9 +89,8 @@ func TestAcc_DbtProjects_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, projectModel, dbtProjectsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dbtProjectsModel.DatasourceReference(), "dbt_projects.#", "1")),
 					showOutputAssertions,
-					resourceshowoutputassert.DbtProjectsDatasourceDescribeOutput(t, dbtProjectsModel.DatasourceReference()).
+					resourceshowoutputassert.DbtProjectsDatasourceDescribeOutputWithCount(t, dbtProjectsModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasComment(comment).
@@ -116,9 +115,8 @@ func TestAcc_DbtProjects_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, projectModel, dbtProjectsModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dbtProjectsModelWithoutDescribe.DatasourceReference(), "dbt_projects.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(dbtProjectsModelWithoutDescribe.DatasourceReference(), "dbt_projects.0.describe_output.#", "0")),
-					resourceshowoutputassert.DbtProjectsDatasourceShowOutput(t, dbtProjectsModelWithoutDescribe.DatasourceReference()).
+					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, dbtProjectsModelWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()),
 				),
 			},
@@ -207,7 +205,10 @@ func TestAcc_DbtProjects_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, model4, likeFirst),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeFirst.DatasourceReference(), "dbt_projects.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, likeFirst.DatasourceReference(), 1),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, model4, likePrefix),
@@ -215,8 +216,7 @@ func TestAcc_DbtProjects_Filtering(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "id", "dbt_projects_read")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "dbt_projects.#", "3")),
-					resourceshowoutputassert.DbtProjectsDatasourceDescribeOutput(t, likePrefix.DatasourceReference()),
+					resourceshowoutputassert.DbtProjectsDatasourceDescribeOutputWithCount(t, likePrefix.DatasourceReference(), 3),
 					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "dbt_projects.0.show_output.0.name",
 						likePrefix.DatasourceReference(), "dbt_projects.0.describe_output.0.name",
@@ -235,47 +235,65 @@ func TestAcc_DbtProjects_Filtering(t *testing.T) {
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, model4, likePrefixWithoutDescribe),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dbt_projects.#", "3"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dbt_projects.0.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dbt_projects.1.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dbt_projects.2.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, likePrefixWithoutDescribe.DatasourceReference(), 3),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dbt_projects.0.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dbt_projects.1.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dbt_projects.2.describe_output.#", "0")),
 				),
 			},
 			{
 				// LIKE is case-insensitive.
 				Config: accconfig.FromModels(t, model1, model2, model3, model4, likeOtherCase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeOtherCase.DatasourceReference(), "dbt_projects.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, likeOtherCase.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, model4, inAccount),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inAccount.DatasourceReference(), "dbt_projects.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, inAccount.DatasourceReference(), 3),
+				),
 			},
 			{
 				// Snowflake applies FROM in SHOW DBT PROJECTS: the result starts after firstName.
 				Config: accconfig.FromModels(t, model1, model2, model3, model4, withLimitFrom),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(withLimitFrom.DatasourceReference(), "dbt_projects.#", "1")),
-					resourceshowoutputassert.DbtProjectsDatasourceShowOutput(t, withLimitFrom.DatasourceReference()).
+					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, withLimitFrom.DatasourceReference(), 1).
 						HasName(secondName),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, model4, inSchema),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inSchema.DatasourceReference(), "dbt_projects.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, inSchema.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, model4, inSchemaOnly),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inSchemaOnly.DatasourceReference(), "dbt_projects.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, inSchemaOnly.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, model4, inDatabase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "dbt_projects.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, inDatabase.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, model4, withLimit),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(withLimit.DatasourceReference(), "dbt_projects.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, withLimit.DatasourceReference(), 1),
+				),
 			},
 		},
 	})
@@ -311,7 +329,10 @@ func TestAcc_DbtProjects_EmptyResult(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, dbtProjectsModel),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(dbtProjectsModel.DatasourceReference(), "dbt_projects.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DbtProjectsDatasourceShowOutputWithCount(t, dbtProjectsModel.DatasourceReference(), 0),
+				),
 			},
 		},
 	})

@@ -46,6 +46,21 @@ func AccountsDatasourceParametersOnIdx(t *testing.T, name string, idx int) *Acco
 	return &resourceParameterAssert
 }
 
+func AccountsDatasourceParametersWithCount(t *testing.T, name string, count int) *AccountResourceParametersAssert {
+	t.Helper()
+
+	return AccountsDatasourceParametersOnIdxWithCount(t, name, 0, count)
+}
+
+func AccountsDatasourceParametersOnIdxWithCount(t *testing.T, name string, idx int, count int) *AccountResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := AccountResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssertWithCount(name, "accounts", idx, count),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

@@ -74,8 +74,7 @@ func TestAcc_OpenflowDeployments_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, deploymentModel, dsLikeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsLikeExact.DatasourceReference(), "openflow_deployments.#", "1")),
-					resourceshowoutputassert.OpenflowDeploymentsDatasourceShowOutput(t, dsLikeExact.DatasourceReference()).
+					resourceshowoutputassert.OpenflowDeploymentsDatasourceShowOutputWithCount(t, dsLikeExact.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasType(sdk.OpenflowDeploymentTypeByoc).
 						// BYOC creation is complete at INACTIVE: the deployment only becomes ACTIVE once the
@@ -105,8 +104,9 @@ func TestAcc_OpenflowDeployments_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// 2. like matching nothing
 			{
 				Config: config.FromModels(t, deploymentModel, dsLikeMatchingNothing),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dsLikeMatchingNothing.DatasourceReference(), "openflow_deployments.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.OpenflowDeploymentsDatasourceShowOutputWithCount(t, dsLikeMatchingNothing.DatasourceReference(), 0),
 				),
 			},
 			// 3. with_describe = false suppresses the DESCRIBE call, so the block must be empty
@@ -114,8 +114,7 @@ func TestAcc_OpenflowDeployments_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, deploymentModel, dsWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsWithoutDescribe.DatasourceReference(), "openflow_deployments.#", "1")),
-					resourceshowoutputassert.OpenflowDeploymentsDatasourceShowOutput(t, dsWithoutDescribe.DatasourceReference()).
+					resourceshowoutputassert.OpenflowDeploymentsDatasourceShowOutputWithCount(t, dsWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()),
 					assert.Check(resource.TestCheckResourceAttr(dsWithoutDescribe.DatasourceReference(), "openflow_deployments.0.describe_output.#", "0")),
 				),
@@ -125,8 +124,7 @@ func TestAcc_OpenflowDeployments_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, deploymentModel, dsWithoutParameters),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsWithoutParameters.DatasourceReference(), "openflow_deployments.#", "1")),
-					resourceshowoutputassert.OpenflowDeploymentsDatasourceShowOutput(t, dsWithoutParameters.DatasourceReference()).
+					resourceshowoutputassert.OpenflowDeploymentsDatasourceShowOutputWithCount(t, dsWithoutParameters.DatasourceReference(), 1).
 						HasName(id.Name()),
 					assert.Check(resource.TestCheckResourceAttr(dsWithoutParameters.DatasourceReference(), "openflow_deployments.0.parameters.#", "0")),
 				),
@@ -136,8 +134,7 @@ func TestAcc_OpenflowDeployments_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, deploymentModel, dsStartsWith),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsStartsWith.DatasourceReference(), "openflow_deployments.#", "1")),
-					resourceshowoutputassert.OpenflowDeploymentsDatasourceShowOutput(t, dsStartsWith.DatasourceReference()).
+					resourceshowoutputassert.OpenflowDeploymentsDatasourceShowOutputWithCount(t, dsStartsWith.DatasourceReference(), 1).
 						HasName(id.Name()),
 				),
 			},
@@ -146,7 +143,7 @@ func TestAcc_OpenflowDeployments_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, deploymentModel, dsLimit),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsLimit.DatasourceReference(), "openflow_deployments.#", "1")),
+					resourceshowoutputassert.OpenflowDeploymentsDatasourceShowOutputWithCount(t, dsLimit.DatasourceReference(), 1),
 				),
 			},
 		},

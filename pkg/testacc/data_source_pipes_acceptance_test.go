@@ -75,9 +75,8 @@ func TestAcc_Pipes_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, pipeModel, pipesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(pipesModel.DatasourceReference(), "pipes.#", "1")),
 					showOutputAssertions,
-					resourceshowoutputassert.PipesDatasourceDescribeOutput(t, pipesModel.DatasourceReference()).
+					resourceshowoutputassert.PipesDatasourceDescribeOutputWithCount(t, pipesModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()).
@@ -94,7 +93,7 @@ func TestAcc_Pipes_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, pipeModel, pipesModelWithoutAdditional),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutAdditional.DatasourceReference(), "pipes.#", "1")),
+					resourceshowoutputassert.PipesDatasourceShowOutputWithCount(t, pipesModelWithoutAdditional.DatasourceReference(), 1),
 					showOutputAssertions,
 					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutAdditional.DatasourceReference(), "pipes.0.describe_output.#", "0")),
 					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutAdditional.DatasourceReference(), "pipes.0.parameters.#", "0")),
@@ -104,17 +103,15 @@ func TestAcc_Pipes_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, pipeModel, pipesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutDescribe.DatasourceReference(), "pipes.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutDescribe.DatasourceReference(), "pipes.0.describe_output.#", "0")),
-					resourceparametersassert.PipesDatasourceParameters(t, pipesModelWithoutDescribe.DatasourceReference()),
+					resourceparametersassert.PipesDatasourceParametersWithCount(t, pipesModelWithoutDescribe.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, pipeModel, pipesModelWithoutParameters),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutParameters.DatasourceReference(), "pipes.#", "1")),
-					resourceshowoutputassert.PipesDatasourceDescribeOutput(t, pipesModelWithoutParameters.DatasourceReference()),
+					resourceshowoutputassert.PipesDatasourceDescribeOutputWithCount(t, pipesModelWithoutParameters.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(pipesModelWithoutParameters.DatasourceReference(), "pipes.0.parameters.#", "0")),
 				),
 			},
@@ -162,19 +159,31 @@ func TestAcc_Pipes_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likeFirst),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeFirst.DatasourceReference(), "pipes.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PipesDatasourceShowOutputWithCount(t, likeFirst.DatasourceReference(), 1),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefixInSchema),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likePrefixInSchema.DatasourceReference(), "pipes.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PipesDatasourceShowOutputWithCount(t, likePrefixInSchema.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefixInDatabase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likePrefixInDatabase.DatasourceReference(), "pipes.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PipesDatasourceShowOutputWithCount(t, likePrefixInDatabase.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefixInAccount),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likePrefixInAccount.DatasourceReference(), "pipes.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PipesDatasourceShowOutputWithCount(t, likePrefixInAccount.DatasourceReference(), 3),
+				),
 			},
 		},
 	})
@@ -213,7 +222,10 @@ func TestAcc_Pipes_InApplication(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, inApplicationPackage),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inApplicationPackage.DatasourceReference(), "pipes.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PipesDatasourceShowOutputWithCount(t, inApplicationPackage.DatasourceReference(), 0),
+				),
 			},
 			{
 				Config:      accconfig.FromModels(t, inMissingApplication),
@@ -237,7 +249,10 @@ func TestAcc_Pipes_EmptyResult(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, pipesModel),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(pipesModel.DatasourceReference(), "pipes.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PipesDatasourceShowOutputWithCount(t, pipesModel.DatasourceReference(), 0),
+				),
 			},
 		},
 	})

@@ -46,6 +46,21 @@ func DcmProjectsDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int
 	return &dcmProjectAssert
 }
 
+func DcmProjectsDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *DcmProjectDescribeOutputAssert {
+	t.Helper()
+
+	return DcmProjectsDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func DcmProjectsDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *DcmProjectDescribeOutputAssert {
+	t.Helper()
+
+	dcmProjectAssert := DcmProjectDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "dcm_projects", idx, count),
+	}
+	return &dcmProjectAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

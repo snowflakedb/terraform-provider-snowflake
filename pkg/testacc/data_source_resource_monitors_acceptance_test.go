@@ -7,7 +7,6 @@ import (
 
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
@@ -42,8 +41,9 @@ func TestAcc_ResourceMonitors_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// like (prefix)
 			{
 				Config: accconfig.FromModels(t, resourceMonitorModel, resourceMonitorsModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(resourceMonitorsModelLikePrefix.DatasourceReference(), "resource_monitors.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ResourceMonitorsDatasourceShowOutputWithCount(t, resourceMonitorsModelLikePrefix.DatasourceReference(), 1),
 				),
 			},
 			// like (exact)
@@ -92,7 +92,7 @@ func TestAcc_ResourceMonitors_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, resourceMonitorModel1, datasourceModel),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.ResourceMonitorsDatasourceShowOutput(t, datasourceModel.DatasourceReference()).
+					resourceshowoutputassert.ResourceMonitorsDatasourceShowOutputWithCount(t, datasourceModel.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasCreditQuota(5).
@@ -106,7 +106,6 @@ func TestAcc_ResourceMonitors_CompleteUseCase(t *testing.T) {
 						HasSuspendImmediateAt(0).
 						HasOwnerNotEmpty().
 						HasComment(""),
-					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "resource_monitors.#", "1")),
 				),
 			},
 		},

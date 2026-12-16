@@ -46,6 +46,21 @@ func ExternalAccessIntegrationsDatasourceShowOutputOnIdx(t *testing.T, name stri
 	return &externalAccessIntegrationAssert
 }
 
+func ExternalAccessIntegrationsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *ExternalAccessIntegrationShowOutputAssert {
+	t.Helper()
+
+	return ExternalAccessIntegrationsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func ExternalAccessIntegrationsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ExternalAccessIntegrationShowOutputAssert {
+	t.Helper()
+
+	externalAccessIntegrationAssert := ExternalAccessIntegrationShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "external_access_integrations", idx, count),
+	}
+	return &externalAccessIntegrationAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

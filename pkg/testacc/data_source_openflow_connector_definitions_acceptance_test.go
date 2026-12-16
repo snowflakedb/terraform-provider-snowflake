@@ -5,7 +5,6 @@ package testacc
 import (
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -41,8 +40,7 @@ func TestAcc_OpenflowConnectorDefinitions_BasicUseCase_DifferentFiltering(t *tes
 				Config: config.FromModels(t, dsLikeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsLikeExact.DatasourceReference(), "openflow_connector_definitions.#", "1")),
-					resourceshowoutputassert.OpenflowConnectorDefinitionsDatasourceShowOutput(t, dsLikeExact.DatasourceReference()).
+					resourceshowoutputassert.OpenflowConnectorDefinitionsDatasourceShowOutputWithCount(t, dsLikeExact.DatasourceReference(), 1).
 						HasName(definition.Name).
 						HasProvider(definition.Provider).
 						HasVersion(definition.Version).
@@ -59,7 +57,7 @@ func TestAcc_OpenflowConnectorDefinitions_BasicUseCase_DifferentFiltering(t *tes
 				Config: config.FromModels(t, dsLikeMatchingNothing),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsLikeMatchingNothing.DatasourceReference(), "openflow_connector_definitions.#", "0")),
+					resourceshowoutputassert.OpenflowConnectorDefinitionsDatasourceShowOutputWithCount(t, dsLikeMatchingNothing.DatasourceReference(), 0),
 				),
 			},
 			// 3. like with a pattern rather than an exact name
@@ -67,8 +65,7 @@ func TestAcc_OpenflowConnectorDefinitions_BasicUseCase_DifferentFiltering(t *tes
 				Config: config.FromModels(t, dsLikePattern),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsLikePattern.DatasourceReference(), "openflow_connector_definitions.#", "1")),
-					resourceshowoutputassert.OpenflowConnectorDefinitionsDatasourceShowOutput(t, dsLikePattern.DatasourceReference()).
+					resourceshowoutputassert.OpenflowConnectorDefinitionsDatasourceShowOutputWithCount(t, dsLikePattern.DatasourceReference(), 1).
 						HasName(definition.Name),
 				),
 			},
@@ -77,7 +74,7 @@ func TestAcc_OpenflowConnectorDefinitions_BasicUseCase_DifferentFiltering(t *tes
 				Config: config.FromModels(t, dsLimit),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsLimit.DatasourceReference(), "openflow_connector_definitions.#", "1")),
+					resourceshowoutputassert.OpenflowConnectorDefinitionsDatasourceShowOutputWithCount(t, dsLimit.DatasourceReference(), 1),
 				),
 			},
 		},

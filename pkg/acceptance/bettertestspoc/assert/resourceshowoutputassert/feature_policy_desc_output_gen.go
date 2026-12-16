@@ -45,6 +45,21 @@ func FeaturePoliciesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx
 	return &featurePolicyAssert
 }
 
+func FeaturePoliciesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *FeaturePolicyDescribeOutputAssert {
+	t.Helper()
+
+	return FeaturePoliciesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func FeaturePoliciesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *FeaturePolicyDescribeOutputAssert {
+	t.Helper()
+
+	featurePolicyAssert := FeaturePolicyDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "feature_policies", idx, count),
+	}
+	return &featurePolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

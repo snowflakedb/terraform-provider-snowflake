@@ -57,14 +57,14 @@ func TestAcc_StorageIntegrations_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: accconfig.FromModels(t, awsModel1, awsModel2, awsModel3, storageIntegrationsModelLikeFirst),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(storageIntegrationsModelLikeFirst.DatasourceReference(), "storage_integrations.#", "1")),
+					resourceshowoutputassert.StorageIntegrationsDatasourceShowOutputWithCount(t, storageIntegrationsModelLikeFirst.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, awsModel1, awsModel2, awsModel3, storageIntegrationsModelLikePrefix),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(storageIntegrationsModelLikePrefix.DatasourceReference(), "storage_integrations.#", "2")),
+					resourceshowoutputassert.StorageIntegrationsDatasourceShowOutputWithCount(t, storageIntegrationsModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 		},
@@ -158,13 +158,12 @@ func TestAcc_StorageIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, storageIntegrationAws, awsNoDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.StorageIntegrationsDatasourceShowOutput(t, awsNoDescribe.DatasourceReference()).
+					resourceshowoutputassert.StorageIntegrationsDatasourceShowOutputWithCount(t, awsNoDescribe.DatasourceReference(), 1).
 						HasName(awsIntegrationId.Name()).
 						HasEnabled(false).
 						HasComment(comment).
 						HasStorageType("EXTERNAL_STAGE").
 						HasCategory("STORAGE"),
-					assert.Check(resource.TestCheckResourceAttr(awsNoDescribe.DatasourceReference(), "storage_integrations.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(awsNoDescribe.DatasourceReference(), "storage_integrations.0.describe_output.#", "0")),
 				),
 			},
@@ -173,13 +172,12 @@ func TestAcc_StorageIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, storageIntegrationAws, awsWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.StorageIntegrationsDatasourceShowOutput(t, awsWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.StorageIntegrationsDatasourceShowOutputWithCount(t, awsWithDescribe.DatasourceReference(), 1).
 						HasName(awsIntegrationId.Name()).
 						HasEnabled(false).
 						HasComment(comment).
 						HasStorageType("EXTERNAL_STAGE").
 						HasCategory("STORAGE"),
-					assert.Check(resource.TestCheckResourceAttr(awsWithDescribe.DatasourceReference(), "storage_integrations.#", "1")),
 					resourceshowoutputassert.StorageIntegrationsDatasourceDescribeOutput(t, awsWithDescribe.DatasourceReference()).
 						HasId(awsIntegrationId).
 						HasEnabled(false).
@@ -199,13 +197,12 @@ func TestAcc_StorageIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, storageIntegrationAzure, azureWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.StorageIntegrationsDatasourceShowOutput(t, azureWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.StorageIntegrationsDatasourceShowOutputWithCount(t, azureWithDescribe.DatasourceReference(), 1).
 						HasName(azureIntegrationId.Name()).
 						HasEnabled(false).
 						HasComment(comment).
 						HasStorageType("EXTERNAL_STAGE").
 						HasCategory("STORAGE"),
-					assert.Check(resource.TestCheckResourceAttr(azureWithDescribe.DatasourceReference(), "storage_integrations.#", "1")),
 					resourceshowoutputassert.StorageIntegrationsDatasourceDescribeOutput(t, azureWithDescribe.DatasourceReference()).
 						HasId(azureIntegrationId).
 						HasEnabled(false).
@@ -224,13 +221,12 @@ func TestAcc_StorageIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, storageIntegrationGcs, gcsWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.StorageIntegrationsDatasourceShowOutput(t, gcsWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.StorageIntegrationsDatasourceShowOutputWithCount(t, gcsWithDescribe.DatasourceReference(), 1).
 						HasName(gcsIntegrationId.Name()).
 						HasEnabled(false).
 						HasComment(comment).
 						HasStorageType("EXTERNAL_STAGE").
 						HasCategory("STORAGE"),
-					assert.Check(resource.TestCheckResourceAttr(gcsWithDescribe.DatasourceReference(), "storage_integrations.#", "1")),
 					resourceshowoutputassert.StorageIntegrationsDatasourceDescribeOutput(t, gcsWithDescribe.DatasourceReference()).
 						HasId(gcsIntegrationId).
 						HasEnabled(false).
@@ -280,8 +276,7 @@ func TestAcc_StorageIntegrations_MultipleTypes(t *testing.T) {
 				Config: accconfig.FromModels(t, storageIntegrationAws, storageIntegrationAzure, storageIntegrationsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(storageIntegrationsModel.DatasourceReference(), "storage_integrations.#", "2")),
-					resourceshowoutputassert.StorageIntegrationsDatasourceShowOutputOnIdx(t, storageIntegrationsModel.DatasourceReference(), 0).
+					resourceshowoutputassert.StorageIntegrationsDatasourceShowOutputOnIdxWithCount(t, storageIntegrationsModel.DatasourceReference(), 0, 2).
 						HasEnabled(false).
 						HasStorageType("EXTERNAL_STAGE").
 						HasCategory("STORAGE"),

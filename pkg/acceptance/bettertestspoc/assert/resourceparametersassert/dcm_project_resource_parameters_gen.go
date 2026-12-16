@@ -46,6 +46,21 @@ func DcmProjectsDatasourceParametersOnIdx(t *testing.T, name string, idx int) *D
 	return &resourceParameterAssert
 }
 
+func DcmProjectsDatasourceParametersWithCount(t *testing.T, name string, count int) *DcmProjectResourceParametersAssert {
+	t.Helper()
+
+	return DcmProjectsDatasourceParametersOnIdxWithCount(t, name, 0, count)
+}
+
+func DcmProjectsDatasourceParametersOnIdxWithCount(t *testing.T, name string, idx int, count int) *DcmProjectResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := DcmProjectResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssertWithCount(name, "dcm_projects", idx, count),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

@@ -75,44 +75,48 @@ func TestAcc_Secrets_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, secretModel1, secretModel2, secretModel3, datasourceModelLikeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "secrets.#", "1")),
-					resourceshowoutputassert.SecretsDatasourceShowOutput(t, datasourceModelLikeExact.DatasourceReference()).
+					resourceshowoutputassert.SecretsDatasourceShowOutputWithCount(t, datasourceModelLikeExact.DatasourceReference(), 1).
 						HasName(secretId1.Name()),
 				),
 			},
 			// like (prefix)
 			{
 				Config: config.FromModels(t, secretModel1, secretModel2, secretModel3, datasourceModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikePrefix.DatasourceReference(), "secrets.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SecretsDatasourceShowOutputWithCount(t, datasourceModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			// in database
 			{
 				Config: config.FromModels(t, secretModel1, secretModel2, secretModel3, datasourceModelInDatabase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelInDatabase.DatasourceReference(), "secrets.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SecretsDatasourceShowOutputWithCount(t, datasourceModelInDatabase.DatasourceReference(), 3),
 				),
 			},
 			// in schema
 			{
 				Config: config.FromModels(t, secretModel1, secretModel2, secretModel3, datasourceModelInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelInSchema.DatasourceReference(), "secrets.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SecretsDatasourceShowOutputWithCount(t, datasourceModelInSchema.DatasourceReference(), 3),
 				),
 			},
 			// like + in database
 			{
 				Config: config.FromModels(t, secretModel1, secretModel2, secretModel3, datasourceModelLikeInDatabase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeInDatabase.DatasourceReference(), "secrets.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SecretsDatasourceShowOutputWithCount(t, datasourceModelLikeInDatabase.DatasourceReference(), 2),
 				),
 			},
 			// like + in schema
 			{
 				Config: config.FromModels(t, secretModel1, secretModel2, secretModel3, datasourceModelLikeInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeInSchema.DatasourceReference(), "secrets.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SecretsDatasourceShowOutputWithCount(t, datasourceModelLikeInSchema.DatasourceReference(), 2),
 				),
 			},
 		},
@@ -189,13 +193,12 @@ func TestAcc_Secrets_CompleteUseCase(t *testing.T) {
 				Config: config.FromModels(t, genericModel, genericSecretNoDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecretsDatasourceShowOutput(t, genericSecretNoDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecretsDatasourceShowOutputWithCount(t, genericSecretNoDescribe.DatasourceReference(), 1).
 						HasName(genericId.Name()).
 						HasDatabaseName(genericId.DatabaseName()).
 						HasSchemaName(genericId.SchemaName()).
 						HasComment(comment).
 						HasSecretType(string(sdk.SecretTypeGenericString)),
-					assert.Check(resource.TestCheckResourceAttr(genericSecretNoDescribe.DatasourceReference(), "secrets.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(genericSecretNoDescribe.DatasourceReference(), "secrets.0.describe_output.#", "0")),
 				),
 			},
@@ -204,13 +207,12 @@ func TestAcc_Secrets_CompleteUseCase(t *testing.T) {
 				Config: config.FromModels(t, genericModel, genericSecretWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecretsDatasourceShowOutput(t, genericSecretWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecretsDatasourceShowOutputWithCount(t, genericSecretWithDescribe.DatasourceReference(), 1).
 						HasName(genericId.Name()).
 						HasDatabaseName(genericId.DatabaseName()).
 						HasSchemaName(genericId.SchemaName()).
 						HasComment(comment).
 						HasSecretType(string(sdk.SecretTypeGenericString)),
-					assert.Check(resource.TestCheckResourceAttr(genericSecretWithDescribe.DatasourceReference(), "secrets.#", "1")),
 					resourceshowoutputassert.SecretsDatasourceDescribeOutput(t, genericSecretWithDescribe.DatasourceReference()).
 						HasName(genericId.Name()).
 						HasDatabaseName(genericId.DatabaseName()).
@@ -226,13 +228,12 @@ func TestAcc_Secrets_CompleteUseCase(t *testing.T) {
 				Config: config.FromModels(t, basicModel, basicSecretWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecretsDatasourceShowOutput(t, basicSecretWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecretsDatasourceShowOutputWithCount(t, basicSecretWithDescribe.DatasourceReference(), 1).
 						HasName(basicId.Name()).
 						HasDatabaseName(basicId.DatabaseName()).
 						HasSchemaName(basicId.SchemaName()).
 						HasComment("").
 						HasSecretType(string(sdk.SecretTypePassword)),
-					assert.Check(resource.TestCheckResourceAttr(basicSecretWithDescribe.DatasourceReference(), "secrets.#", "1")),
 					resourceshowoutputassert.SecretsDatasourceDescribeOutput(t, basicSecretWithDescribe.DatasourceReference()).
 						HasSecretType(string(sdk.SecretTypePassword)).
 						HasUsername("user1"),
@@ -243,13 +244,12 @@ func TestAcc_Secrets_CompleteUseCase(t *testing.T) {
 				Config: config.FromModels(t, clientCredsModel, clientCredsSecretWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecretsDatasourceShowOutput(t, clientCredsSecretWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecretsDatasourceShowOutputWithCount(t, clientCredsSecretWithDescribe.DatasourceReference(), 1).
 						HasName(clientCredsId.Name()).
 						HasDatabaseName(clientCredsId.DatabaseName()).
 						HasSchemaName(clientCredsId.SchemaName()).
 						HasComment("").
 						HasSecretType(string(sdk.SecretTypeOAuth2)),
-					assert.Check(resource.TestCheckResourceAttr(clientCredsSecretWithDescribe.DatasourceReference(), "secrets.#", "1")),
 					resourceshowoutputassert.SecretsDatasourceDescribeOutput(t, clientCredsSecretWithDescribe.DatasourceReference()).
 						HasSecretType(string(sdk.SecretTypeOAuth2)),
 					assert.Check(resource.TestCheckResourceAttr(clientCredsSecretWithDescribe.DatasourceReference(), "secrets.0.describe_output.0.oauth_scopes.#", "2")),
@@ -262,13 +262,12 @@ func TestAcc_Secrets_CompleteUseCase(t *testing.T) {
 				Config: config.FromModels(t, authCodeModel, authCodeSecretWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecretsDatasourceShowOutput(t, authCodeSecretWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecretsDatasourceShowOutputWithCount(t, authCodeSecretWithDescribe.DatasourceReference(), 1).
 						HasName(authCodeId.Name()).
 						HasDatabaseName(authCodeId.DatabaseName()).
 						HasSchemaName(authCodeId.SchemaName()).
 						HasComment(comment).
 						HasSecretType(string(sdk.SecretTypeOAuth2)),
-					assert.Check(resource.TestCheckResourceAttr(authCodeSecretWithDescribe.DatasourceReference(), "secrets.#", "1")),
 					resourceshowoutputassert.SecretsDatasourceDescribeOutput(t, authCodeSecretWithDescribe.DatasourceReference()).
 						HasSecretType(string(sdk.SecretTypeOAuth2)),
 					assert.Check(resource.TestCheckResourceAttr(authCodeSecretWithDescribe.DatasourceReference(), "secrets.0.describe_output.0.oauth_scopes.#", "0")),

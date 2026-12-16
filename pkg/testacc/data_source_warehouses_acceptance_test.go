@@ -53,14 +53,16 @@ func TestAcc_Warehouses_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: config.FromModels(t, warehouseModel1, warehouseModel2, warehouseModel3, warehousesModelLikeFirstOne),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(warehousesModelLikeFirstOne.DatasourceReference(), "warehouses.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.WarehousesDatasourceShowOutputWithCount(t, warehousesModelLikeFirstOne.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: config.FromModels(t, warehouseModel1, warehouseModel2, warehouseModel3, warehousesModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(warehousesModelLikePrefix.DatasourceReference(), "warehouses.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.WarehousesDatasourceShowOutputWithCount(t, warehousesModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 		},

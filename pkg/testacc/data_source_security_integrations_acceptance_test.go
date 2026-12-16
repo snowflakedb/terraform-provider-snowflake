@@ -54,14 +54,16 @@ func TestAcc_SecurityIntegrations_BasicUseCase_DifferentFiltering(t *testing.T) 
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, scimModel1, scimModel2, scimModel3, securityIntegrationsModelLikeFirst),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(securityIntegrationsModelLikeFirst.DatasourceReference(), "security_integrations.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutputWithCount(t, securityIntegrationsModelLikeFirst.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, scimModel1, scimModel2, scimModel3, securityIntegrationsModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(securityIntegrationsModelLikePrefix.DatasourceReference(), "security_integrations.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutputWithCount(t, securityIntegrationsModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 		},
@@ -208,14 +210,13 @@ func TestAcc_SecurityIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, scimModel, scimNoDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutput(t, scimNoDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutputWithCount(t, scimNoDescribe.DatasourceReference(), 1).
 						HasName(scimIntegrationId.Name()).
 						HasIntegrationType("SCIM - GENERIC").
 						HasCategory("SECURITY").
 						HasEnabled(false).
 						HasComment(comment).
 						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(scimNoDescribe.DatasourceReference(), "security_integrations.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(scimNoDescribe.DatasourceReference(), "security_integrations.0.describe_output.#", "0")),
 				),
 			},
@@ -224,14 +225,13 @@ func TestAcc_SecurityIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, scimModel, scimWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutput(t, scimWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutputWithCount(t, scimWithDescribe.DatasourceReference(), 1).
 						HasName(scimIntegrationId.Name()).
 						HasIntegrationType("SCIM - GENERIC").
 						HasCategory("SECURITY").
 						HasEnabled(false).
 						HasComment(comment).
 						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(scimWithDescribe.DatasourceReference(), "security_integrations.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(scimWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(scimWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.enabled.0.value", "false")),
 					assert.Check(resource.TestCheckResourceAttr(scimWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.run_as_role.0.value", "GENERIC_SCIM_PROVISIONER")),
@@ -244,14 +244,13 @@ func TestAcc_SecurityIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, oauthPartnerModel, oauthPartnerWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutput(t, oauthPartnerWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutputWithCount(t, oauthPartnerWithDescribe.DatasourceReference(), 1).
 						HasName(oauthPartnerIntegrationId.Name()).
 						HasIntegrationType("OAUTH - TABLEAU_SERVER").
 						HasCategory("SECURITY").
 						HasEnabled(true).
 						HasComment(comment).
 						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(oauthPartnerWithDescribe.DatasourceReference(), "security_integrations.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(oauthPartnerWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(oauthPartnerWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.oauth_client_type.0.value", string(sdk.OauthSecurityIntegrationClientTypeOptionPublic))),
 					assert.Check(resource.TestCheckResourceAttr(oauthPartnerWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.enabled.0.value", "true")),
@@ -272,14 +271,13 @@ func TestAcc_SecurityIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, oauthCustomModel, oauthCustomWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutput(t, oauthCustomWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutputWithCount(t, oauthCustomWithDescribe.DatasourceReference(), 1).
 						HasName(oauthCustomIntegrationId.Name()).
 						HasIntegrationType("OAUTH - CUSTOM").
 						HasCategory("SECURITY").
 						HasEnabled(true).
 						HasComment(comment).
 						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(oauthCustomWithDescribe.DatasourceReference(), "security_integrations.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(oauthCustomWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(oauthCustomWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.oauth_client_type.0.value", string(sdk.OauthSecurityIntegrationClientTypeOptionConfidential))),
 					assert.Check(resource.TestCheckResourceAttr(oauthCustomWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.enabled.0.value", "true")),
@@ -299,14 +297,13 @@ func TestAcc_SecurityIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, externalOauthModel, externalOauthWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutput(t, externalOauthWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutputWithCount(t, externalOauthWithDescribe.DatasourceReference(), 1).
 						HasName(externalOauthIntegrationId.Name()).
 						HasIntegrationType("EXTERNAL_OAUTH - CUSTOM").
 						HasCategory("SECURITY").
 						HasEnabled(true).
 						HasComment(comment).
 						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(externalOauthWithDescribe.DatasourceReference(), "security_integrations.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(externalOauthWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(externalOauthWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.enabled.0.value", "true")),
 					assert.Check(resource.TestCheckResourceAttr(externalOauthWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.external_oauth_issuer.0.value", externalOauthIssuer)),
@@ -326,14 +323,13 @@ func TestAcc_SecurityIntegrations_CompleteUseCase(t *testing.T) {
 				ConfigVariables: saml2ConfigVariables,
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutput(t, saml2WithDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutputWithCount(t, saml2WithDescribe.DatasourceReference(), 1).
 						HasName(saml2IntegrationId.Name()).
 						HasIntegrationType("SAML2").
 						HasCategory("SECURITY").
 						HasEnabled(true).
 						HasComment(comment).
 						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(saml2WithDescribe.DatasourceReference(), "security_integrations.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(saml2WithDescribe.DatasourceReference(), "security_integrations.0.describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(saml2WithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.saml2_issuer.0.value", saml2Issuer)),
 					assert.Check(resource.TestCheckResourceAttr(saml2WithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.saml2_sso_url.0.value", saml2ValidUrl)),
@@ -346,14 +342,13 @@ func TestAcc_SecurityIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, apiAuthAuthCodeModel, apiAuthAuthCodeWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutput(t, apiAuthAuthCodeWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutputWithCount(t, apiAuthAuthCodeWithDescribe.DatasourceReference(), 1).
 						HasName(apiAuthAuthCodeIntegrationId.Name()).
 						HasIntegrationType("API_AUTHENTICATION").
 						HasCategory("SECURITY").
 						HasEnabled(true).
 						HasComment(comment).
 						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(apiAuthAuthCodeWithDescribe.DatasourceReference(), "security_integrations.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(apiAuthAuthCodeWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(apiAuthAuthCodeWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.enabled.0.value", "true")),
 					assert.Check(resource.TestCheckResourceAttr(apiAuthAuthCodeWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.oauth_access_token_validity.0.value", "42")),
@@ -372,14 +367,13 @@ func TestAcc_SecurityIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, apiAuthClientCredsModel, apiAuthClientCredentialsWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutput(t, apiAuthClientCredentialsWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutputWithCount(t, apiAuthClientCredentialsWithDescribe.DatasourceReference(), 1).
 						HasName(apiAuthClientCredentialsIntegrationId.Name()).
 						HasIntegrationType("API_AUTHENTICATION").
 						HasCategory("SECURITY").
 						HasEnabled(true).
 						HasComment(comment).
 						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(apiAuthClientCredentialsWithDescribe.DatasourceReference(), "security_integrations.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(apiAuthClientCredentialsWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(apiAuthClientCredentialsWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.enabled.0.value", "true")),
 					assert.Check(resource.TestCheckResourceAttr(apiAuthClientCredentialsWithDescribe.DatasourceReference(), "security_integrations.0.describe_output.0.oauth_access_token_validity.0.value", "42")),
@@ -425,8 +419,7 @@ func TestAcc_SecurityIntegrations_MultipleTypes(t *testing.T) {
 				ConfigVariables: configVariables,
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(securityIntegrationsModel.DatasourceReference(), "security_integrations.#", "2")),
-					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutput(t, securityIntegrationsModel.DatasourceReference()).
+					resourceshowoutputassert.SecurityIntegrationsDatasourceShowOutputWithCount(t, securityIntegrationsModel.DatasourceReference(), 2).
 						HasName(idTwo.Name()).
 						HasIntegrationType("SCIM - GENERIC").
 						HasCategory(sdk.SecurityIntegrationCategory).

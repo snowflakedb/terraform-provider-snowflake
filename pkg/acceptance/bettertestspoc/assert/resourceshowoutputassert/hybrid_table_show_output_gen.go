@@ -46,6 +46,21 @@ func HybridTablesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *
 	return &hybridTableAssert
 }
 
+func HybridTablesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *HybridTableShowOutputAssert {
+	t.Helper()
+
+	return HybridTablesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func HybridTablesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *HybridTableShowOutputAssert {
+	t.Helper()
+
+	hybridTableAssert := HybridTableShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "hybrid_tables", idx, count),
+	}
+	return &hybridTableAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

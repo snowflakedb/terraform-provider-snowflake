@@ -45,6 +45,21 @@ func ViewsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *ViewSho
 	return &viewAssert
 }
 
+func ViewsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *ViewShowOutputAssert {
+	t.Helper()
+
+	return ViewsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func ViewsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ViewShowOutputAssert {
+	t.Helper()
+
+	viewAssert := ViewShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "views", idx, count),
+	}
+	return &viewAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

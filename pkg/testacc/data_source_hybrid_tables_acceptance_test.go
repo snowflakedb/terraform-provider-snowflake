@@ -85,8 +85,7 @@ func TestAcc_HybridTables_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, objectModel, datasourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "hybrid_tables.#", "1")),
-					resourceparametersassert.HybridTablesDatasourceParameters(t, datasourceModel.DatasourceReference()).
+					resourceparametersassert.HybridTablesDatasourceParametersWithCount(t, datasourceModel.DatasourceReference(), 1).
 						HasDataRetentionTimeInDays(1).
 						HasDataRetentionTimeInDaysLevel(sdk.ParameterTypeDatabase).
 						HasMaxDataExtensionTimeInDays(1).
@@ -145,7 +144,7 @@ func TestAcc_HybridTables_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, objectModel, datasourceModelWithoutOptionals),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutOptionals.DatasourceReference(), "hybrid_tables.#", "1")),
+					resourceshowoutputassert.HybridTablesDatasourceShowOutputWithCount(t, datasourceModelWithoutOptionals.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutOptionals.DatasourceReference(), "hybrid_tables.0.describe_output.#", "0")),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutOptionals.DatasourceReference(), "hybrid_tables.0.parameters.#", "0")),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutOptionals.DatasourceReference(), "hybrid_tables.0.show_keys_output.#", "0")),
@@ -218,32 +217,37 @@ func TestAcc_HybridTables_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, hybridTablesModelLikeFirst),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(hybridTablesModelLikeFirst.DatasourceReference(), "hybrid_tables.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.HybridTablesDatasourceShowOutputWithCount(t, hybridTablesModelLikeFirst.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, hybridTablesModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(hybridTablesModelLikePrefix.DatasourceReference(), "hybrid_tables.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.HybridTablesDatasourceShowOutputWithCount(t, hybridTablesModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, hybridTablesModelStartsWith),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(hybridTablesModelStartsWith.DatasourceReference(), "hybrid_tables.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.HybridTablesDatasourceShowOutputWithCount(t, hybridTablesModelStartsWith.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, hybridTablesModelLimit),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(hybridTablesModelLimit.DatasourceReference(), "hybrid_tables.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.HybridTablesDatasourceShowOutputWithCount(t, hybridTablesModelLimit.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, hybridTablesModelInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(hybridTablesModelInSchema.DatasourceReference(), "hybrid_tables.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.HybridTablesDatasourceShowOutputWithCount(t, hybridTablesModelInSchema.DatasourceReference(), 2),
 				),
 			},
 		},

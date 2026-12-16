@@ -60,9 +60,8 @@ func TestAcc_AggregationPolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, policyModel, aggregationPoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(aggregationPoliciesModel.DatasourceReference(), "aggregation_policies.#", "1")),
 					showOutputAssertions,
-					resourceshowoutputassert.AggregationPoliciesDatasourceDescribeOutput(t, aggregationPoliciesModel.DatasourceReference()).
+					resourceshowoutputassert.AggregationPoliciesDatasourceDescribeOutputWithCount(t, aggregationPoliciesModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasSignature("()").
 						HasReturnType("AGGREGATION_CONSTRAINT").
@@ -73,7 +72,7 @@ func TestAcc_AggregationPolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, policyModel, aggregationPoliciesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(aggregationPoliciesModelWithoutDescribe.DatasourceReference(), "aggregation_policies.#", "1")),
+					resourceshowoutputassert.AggregationPoliciesDatasourceShowOutputWithCount(t, aggregationPoliciesModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
 					assert.Check(resource.TestCheckResourceAttr(aggregationPoliciesModelWithoutDescribe.DatasourceReference(), "aggregation_policies.0.describe_output.#", "0")),
 				),
@@ -145,7 +144,10 @@ func TestAcc_AggregationPolicies_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likeFirst),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeFirst.DatasourceReference(), "aggregation_policies.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AggregationPoliciesDatasourceShowOutputWithCount(t, likeFirst.DatasourceReference(), 1),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefix),
@@ -153,8 +155,7 @@ func TestAcc_AggregationPolicies_Filtering(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "id", "aggregation_policies_read")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "aggregation_policies.#", "3")),
-					resourceshowoutputassert.AggregationPoliciesDatasourceDescribeOutput(t, likePrefix.DatasourceReference()),
+					resourceshowoutputassert.AggregationPoliciesDatasourceDescribeOutputWithCount(t, likePrefix.DatasourceReference(), 3),
 					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "aggregation_policies.0.show_output.0.name",
 						likePrefix.DatasourceReference(), "aggregation_policies.0.describe_output.0.name",
@@ -173,37 +174,56 @@ func TestAcc_AggregationPolicies_Filtering(t *testing.T) {
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefixWithoutDescribe),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "aggregation_policies.#", "3"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "aggregation_policies.0.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "aggregation_policies.1.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "aggregation_policies.2.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AggregationPoliciesDatasourceShowOutputWithCount(t, likePrefixWithoutDescribe.DatasourceReference(), 3),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "aggregation_policies.0.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "aggregation_policies.1.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "aggregation_policies.2.describe_output.#", "0")),
 				),
 			},
 			{
 				// LIKE is case-insensitive.
 				Config: accconfig.FromModels(t, model1, model2, model3, likeOtherCase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeOtherCase.DatasourceReference(), "aggregation_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AggregationPoliciesDatasourceShowOutputWithCount(t, likeOtherCase.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inAccount),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inAccount.DatasourceReference(), "aggregation_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AggregationPoliciesDatasourceShowOutputWithCount(t, inAccount.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, withLimitFrom),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(withLimitFrom.DatasourceReference(), "aggregation_policies.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AggregationPoliciesDatasourceShowOutputWithCount(t, withLimitFrom.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inSchema),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inSchema.DatasourceReference(), "aggregation_policies.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AggregationPoliciesDatasourceShowOutputWithCount(t, inSchema.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inDatabase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "aggregation_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AggregationPoliciesDatasourceShowOutputWithCount(t, inDatabase.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, withLimit),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(withLimit.DatasourceReference(), "aggregation_policies.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AggregationPoliciesDatasourceShowOutputWithCount(t, withLimit.DatasourceReference(), 1),
+				),
 			},
 		},
 	})
@@ -239,7 +259,10 @@ func TestAcc_AggregationPolicies_EmptyResult(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, aggregationPoliciesModel),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(aggregationPoliciesModel.DatasourceReference(), "aggregation_policies.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AggregationPoliciesDatasourceShowOutputWithCount(t, aggregationPoliciesModel.DatasourceReference(), 0),
+				),
 			},
 		},
 	})

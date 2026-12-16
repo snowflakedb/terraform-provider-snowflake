@@ -46,6 +46,21 @@ func TablesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *Ta
 	return &tableColumnAssert
 }
 
+func TablesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *TableColumnDescribeOutputAssert {
+	t.Helper()
+
+	return TablesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func TablesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *TableColumnDescribeOutputAssert {
+	t.Helper()
+
+	tableColumnAssert := TableColumnDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "tables", idx, count),
+	}
+	return &tableColumnAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

@@ -8,7 +8,6 @@ import (
 
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -73,39 +72,43 @@ func TestAcc_Tags_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, tagModel1, tagModel2, tagModel3, datasourceModelLikeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "tags.#", "1")),
-					resourceshowoutputassert.TagsDatasourceShowOutput(t, datasourceModelLikeExact.DatasourceReference()).
+					resourceshowoutputassert.TagsDatasourceShowOutputWithCount(t, datasourceModelLikeExact.DatasourceReference(), 1).
 						HasName(tagId1.Name()),
 				),
 			},
 			{
 				Config: config.FromModels(t, tagModel1, tagModel2, tagModel3, datasourceModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikePrefix.DatasourceReference(), "tags.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TagsDatasourceShowOutputWithCount(t, datasourceModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: config.FromModels(t, tagModel1, tagModel2, tagModel3, datasourceModelInDatabase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelInDatabase.DatasourceReference(), "tags.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TagsDatasourceShowOutputWithCount(t, datasourceModelInDatabase.DatasourceReference(), 3),
 				),
 			},
 			{
 				Config: config.FromModels(t, tagModel1, tagModel2, tagModel3, datasourceModelInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelInSchema.DatasourceReference(), "tags.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TagsDatasourceShowOutputWithCount(t, datasourceModelInSchema.DatasourceReference(), 3),
 				),
 			},
 			{
 				Config: config.FromModels(t, tagModel1, tagModel2, tagModel3, datasourceModelLikeAndInDatabase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeAndInDatabase.DatasourceReference(), "tags.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TagsDatasourceShowOutputWithCount(t, datasourceModelLikeAndInDatabase.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: config.FromModels(t, tagModel1, tagModel2, tagModel3, datasourceModelLikeAndInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeAndInSchema.DatasourceReference(), "tags.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TagsDatasourceShowOutputWithCount(t, datasourceModelLikeAndInSchema.DatasourceReference(), 2),
 				),
 			},
 		},

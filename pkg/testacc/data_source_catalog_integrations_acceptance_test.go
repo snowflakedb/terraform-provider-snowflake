@@ -63,16 +63,18 @@ func TestAcc_CatalogIntegrations_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, catalogIntegrationsModelLikeFirst),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(catalogIntegrationsModelLikeFirst.DatasourceReference(), "catalog_integrations.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutputWithCount(t, catalogIntegrationsModelLikeFirst.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, catalogIntegrationsModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefix.DatasourceReference(), "catalog_integrations.#", "2"),
-					resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefix.DatasourceReference(), "catalog_integrations.0.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefix.DatasourceReference(), "catalog_integrations.1.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutputWithCount(t, catalogIntegrationsModelLikePrefix.DatasourceReference(), 2),
+					assert.Check(resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefix.DatasourceReference(), "catalog_integrations.0.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefix.DatasourceReference(), "catalog_integrations.1.describe_output.#", "0")),
 				),
 			},
 			{
@@ -81,8 +83,7 @@ func TestAcc_CatalogIntegrations_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "id", "catalog_integrations_read")),
-					assert.Check(resource.TestCheckResourceAttr(catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "catalog_integrations.#", "2")),
-					resourceshowoutputassert.CatalogIntegrationsDatasourceDescribeOutput(t, catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference()),
+					resourceshowoutputassert.CatalogIntegrationsDatasourceDescribeOutputWithCount(t, catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), 2),
 					assert.Check(resource.TestCheckResourceAttrPair(
 						catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "catalog_integrations.0.show_output.0.name",
 						catalogIntegrationsModelLikePrefixWithDescribe.DatasourceReference(), "catalog_integrations.0.describe_output.0.id",
@@ -97,8 +98,9 @@ func TestAcc_CatalogIntegrations_BasicUseCase_DifferentFiltering(t *testing.T) {
 			{
 				// LIKE is case-insensitive.
 				Config: accconfig.FromModels(t, model1, model2, model3, catalogIntegrationsModelLikeOtherCase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(catalogIntegrationsModelLikeOtherCase.DatasourceReference(), "catalog_integrations.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutputWithCount(t, catalogIntegrationsModelLikeOtherCase.DatasourceReference(), 2),
 				),
 			},
 		},
@@ -188,8 +190,7 @@ func TestAcc_CatalogIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, catalogIntegrationAwsGlue, glueNoDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(glueNoDescribe.DatasourceReference(), "catalog_integrations.#", "1")),
-					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutput(t, glueNoDescribe.DatasourceReference()).
+					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutputWithCount(t, glueNoDescribe.DatasourceReference(), 1).
 						HasName(glueId.Name()).
 						HasType("CATALOG").
 						HasCategory("CATALOG").
@@ -203,8 +204,7 @@ func TestAcc_CatalogIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, catalogIntegrationAwsGlue, glueWithDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(glueWithDescribe.DatasourceReference(), "catalog_integrations.#", "1")),
-					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutput(t, glueWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutputWithCount(t, glueWithDescribe.DatasourceReference(), 1).
 						HasName(glueId.Name()).
 						HasType("CATALOG").
 						HasCategory("CATALOG").
@@ -229,8 +229,7 @@ func TestAcc_CatalogIntegrations_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, catalogIntegrationObjectStorage, objectStorageWithDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(objectStorageWithDescribe.DatasourceReference(), "catalog_integrations.#", "1")),
-					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutput(t, objectStorageWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutputWithCount(t, objectStorageWithDescribe.DatasourceReference(), 1).
 						HasName(objectStorageId.Name()).
 						HasType("CATALOG").
 						HasCategory("CATALOG").
@@ -251,8 +250,7 @@ func TestAcc_CatalogIntegrations_CompleteUseCase(t *testing.T) {
 				ConfigVariables: oauthClientSecretConfigVariables,
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(openCatalogWithDescribe.DatasourceReference(), "catalog_integrations.#", "1")),
-					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutput(t, openCatalogWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutputWithCount(t, openCatalogWithDescribe.DatasourceReference(), 1).
 						HasName(openCatalogId.Name()).
 						HasType("CATALOG").
 						HasCategory("CATALOG").
@@ -281,8 +279,7 @@ func TestAcc_CatalogIntegrations_CompleteUseCase(t *testing.T) {
 				ConfigVariables: oauthClientSecretConfigVariables,
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(icebergBearerWithDescribe.DatasourceReference(), "catalog_integrations.#", "1")),
-					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutput(t, icebergBearerWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.CatalogIntegrationsDatasourceShowOutputWithCount(t, icebergBearerWithDescribe.DatasourceReference(), 1).
 						HasName(icebergId.Name()).
 						HasType("CATALOG").
 						HasCategory("CATALOG").

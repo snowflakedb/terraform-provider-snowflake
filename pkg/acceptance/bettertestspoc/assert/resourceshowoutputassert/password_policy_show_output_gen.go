@@ -46,6 +46,21 @@ func PasswordPoliciesDatasourceShowOutputOnIdx(t *testing.T, name string, idx in
 	return &passwordPolicyAssert
 }
 
+func PasswordPoliciesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *PasswordPolicyShowOutputAssert {
+	t.Helper()
+
+	return PasswordPoliciesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func PasswordPoliciesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *PasswordPolicyShowOutputAssert {
+	t.Helper()
+
+	passwordPolicyAssert := PasswordPolicyShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "password_policies", idx, count),
+	}
+	return &passwordPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

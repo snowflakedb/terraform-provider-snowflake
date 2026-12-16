@@ -47,6 +47,21 @@ func GitRepositoriesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int
 	return &gitRepositoryAssert
 }
 
+func GitRepositoriesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *GitRepositoryShowOutputAssert {
+	t.Helper()
+
+	return GitRepositoriesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func GitRepositoriesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *GitRepositoryShowOutputAssert {
+	t.Helper()
+
+	gitRepositoryAssert := GitRepositoryShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "git_repositories", idx, count),
+	}
+	return &gitRepositoryAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

@@ -35,9 +35,8 @@ func TestAcc_Accounts_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, accountsWithAccountName),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(accountsWithAccountName.DatasourceReference(), "accounts.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(accountsWithAccountName.DatasourceReference(), "accounts.0.parameters.#", "0")),
-					resourceshowoutputassert.AccountsDatasourceShowOutput(t, accountsWithAccountName.DatasourceReference()).
+					resourceshowoutputassert.AccountsDatasourceShowOutputWithCount(t, accountsWithAccountName.DatasourceReference(), 1).
 						HasOrganizationName(currentAccount.OrganizationName()).
 						HasAccountName(currentAccount.AccountName()).
 						HasAccountLocator(testClient().GetAccountLocator()),
@@ -47,7 +46,7 @@ func TestAcc_Accounts_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, accountsWithNoMatch),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(accountsWithNoMatch.DatasourceReference(), "accounts.#", "0")),
+					resourceshowoutputassert.AccountsDatasourceShowOutputWithCount(t, accountsWithNoMatch.DatasourceReference(), 0),
 				),
 			},
 		},
@@ -77,8 +76,7 @@ func TestAcc_Accounts_CompleteUseCase_Parameters(t *testing.T) {
 				Config: config.FromModels(t, accountsWithParameters),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(accountsWithParameters.DatasourceReference(), "accounts.#", "1")),
-					resourceparametersassert.AccountsDatasourceParameters(t, accountsWithParameters.DatasourceReference()),
+					resourceparametersassert.AccountsDatasourceParametersWithCount(t, accountsWithParameters.DatasourceReference(), 1),
 					parametersAssert,
 				),
 			},
@@ -86,7 +84,7 @@ func TestAcc_Accounts_CompleteUseCase_Parameters(t *testing.T) {
 				Config: config.FromModels(t, accountsWithoutParameters),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(accountsWithoutParameters.DatasourceReference(), "accounts.#", "1")),
+					resourceshowoutputassert.AccountsDatasourceShowOutputWithCount(t, accountsWithoutParameters.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(accountsWithoutParameters.DatasourceReference(), "accounts.0.parameters.#", "0")),
 				),
 			},

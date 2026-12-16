@@ -44,8 +44,9 @@ func TestAcc_NetworkPolicies_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// like (prefix)
 			{
 				Config: config.FromModels(t, np1, np2, likePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "network_policies.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NetworkPoliciesDatasourceShowOutputWithCount(t, likePrefix.DatasourceReference(), 2),
 				),
 			},
 			// like (exact)
@@ -53,8 +54,7 @@ func TestAcc_NetworkPolicies_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, np1, np2, likeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(likeExact.DatasourceReference(), "network_policies.#", "1")),
-					resourceshowoutputassert.NetworkPoliciesDatasourceShowOutput(t, likeExact.DatasourceReference()).
+					resourceshowoutputassert.NetworkPoliciesDatasourceShowOutputWithCount(t, likeExact.DatasourceReference(), 1).
 						HasName(id1.Name()),
 				),
 			},
@@ -106,7 +106,7 @@ func TestAcc_NetworkPolicies_CompleteUseCase(t *testing.T) {
 				Config: config.FromModels(t, networkPolicyModel, withoutDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.NetworkPoliciesDatasourceShowOutput(t, withoutDescribe.DatasourceReference()).
+					resourceshowoutputassert.NetworkPoliciesDatasourceShowOutputWithCount(t, withoutDescribe.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasEntriesInAllowedIpList(2).
@@ -114,8 +114,6 @@ func TestAcc_NetworkPolicies_CompleteUseCase(t *testing.T) {
 						HasEntriesInAllowedNetworkRules(2).
 						HasEntriesInBlockedNetworkRules(2).
 						HasComment(comment),
-
-					assert.Check(resource.TestCheckResourceAttr(withoutDescribe.DatasourceReference(), "network_policies.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(withoutDescribe.DatasourceReference(), "network_policies.0.describe_output.#", "0")),
 				),
 			},
@@ -123,7 +121,7 @@ func TestAcc_NetworkPolicies_CompleteUseCase(t *testing.T) {
 				Config: config.FromModels(t, networkPolicyModel, withDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.NetworkPoliciesDatasourceShowOutput(t, withDescribe.DatasourceReference()).
+					resourceshowoutputassert.NetworkPoliciesDatasourceShowOutputWithCount(t, withDescribe.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasEntriesInAllowedIpList(2).
@@ -131,8 +129,6 @@ func TestAcc_NetworkPolicies_CompleteUseCase(t *testing.T) {
 						HasEntriesInAllowedNetworkRules(2).
 						HasEntriesInBlockedNetworkRules(2).
 						HasComment(comment),
-
-					assert.Check(resource.TestCheckResourceAttr(withDescribe.DatasourceReference(), "network_policies.#", "1")),
 					resourceshowoutputassert.NetworkPoliciesDatasourceDescribeOutput(t, withDescribe.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttrSet(withDescribe.DatasourceReference(), "network_policies.0.describe_output.0.allowed_ip_list")),
 					assert.Check(resource.TestCheckResourceAttrSet(withDescribe.DatasourceReference(), "network_policies.0.describe_output.0.blocked_ip_list")),

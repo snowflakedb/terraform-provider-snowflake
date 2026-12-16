@@ -46,6 +46,21 @@ func MaskingPoliciesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int
 	return &maskingPolicyAssert
 }
 
+func MaskingPoliciesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *MaskingPolicyShowOutputAssert {
+	t.Helper()
+
+	return MaskingPoliciesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func MaskingPoliciesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *MaskingPolicyShowOutputAssert {
+	t.Helper()
+
+	maskingPolicyAssert := MaskingPolicyShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "masking_policies", idx, count),
+	}
+	return &maskingPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

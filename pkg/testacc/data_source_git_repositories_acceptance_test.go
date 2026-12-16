@@ -58,8 +58,7 @@ func TestAcc_GitRepositories_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, gitRepositoryModel, dataSourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "git_repositories.#", "1")),
-					resourceshowoutputassert.GitRepositoriesDatasourceShowOutput(t, dataSourceModel.DatasourceReference()).
+					resourceshowoutputassert.GitRepositoriesDatasourceShowOutputWithCount(t, dataSourceModel.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
@@ -85,8 +84,7 @@ func TestAcc_GitRepositories_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, gitRepositoryModel, dataSourceWithoutOptionals),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dataSourceWithoutOptionals.DatasourceReference(), "git_repositories.#", "1")),
-					resourceshowoutputassert.GitRepositoriesDatasourceShowOutput(t, dataSourceWithoutOptionals.DatasourceReference()).
+					resourceshowoutputassert.GitRepositoriesDatasourceShowOutputWithCount(t, dataSourceWithoutOptionals.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
@@ -142,20 +140,23 @@ func TestAcc_GitRepositories_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, gitRepositoryModel1, gitRepositoryModel2, gitRepositoryModel3, gitRepositoriesWithLikeModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(gitRepositoriesWithLikeModel.DatasourceReference(), "git_repositories.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.GitRepositoriesDatasourceShowOutputWithCount(t, gitRepositoriesWithLikeModel.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, gitRepositoryModel1, gitRepositoryModel2, gitRepositoryModel3, gitRepositoriesWithInModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(gitRepositoriesWithInModel.DatasourceReference(), "git_repositories.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.GitRepositoriesDatasourceShowOutputWithCount(t, gitRepositoriesWithInModel.DatasourceReference(), 3),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, gitRepositoryModel1, gitRepositoryModel2, gitRepositoryModel3, gitRepositoriesWithLimitModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(gitRepositoriesWithLimitModel.DatasourceReference(), "git_repositories.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.GitRepositoriesDatasourceShowOutputWithCount(t, gitRepositoriesWithLimitModel.DatasourceReference(), 2),
 				),
 			},
 		},

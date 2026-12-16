@@ -47,6 +47,21 @@ func ServicesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *
 	return &serviceAssert
 }
 
+func ServicesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *ServiceDescribeOutputAssert {
+	t.Helper()
+
+	return ServicesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func ServicesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ServiceDescribeOutputAssert {
+	t.Helper()
+
+	serviceAssert := ServiceDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "services", idx, count),
+	}
+	return &serviceAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

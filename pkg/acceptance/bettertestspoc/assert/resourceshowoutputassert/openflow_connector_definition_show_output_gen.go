@@ -45,6 +45,21 @@ func OpenflowConnectorDefinitionsDatasourceShowOutputOnIdx(t *testing.T, name st
 	return &openflowConnectorDefinitionAssert
 }
 
+func OpenflowConnectorDefinitionsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *OpenflowConnectorDefinitionShowOutputAssert {
+	t.Helper()
+
+	return OpenflowConnectorDefinitionsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func OpenflowConnectorDefinitionsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *OpenflowConnectorDefinitionShowOutputAssert {
+	t.Helper()
+
+	openflowConnectorDefinitionAssert := OpenflowConnectorDefinitionShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "openflow_connector_definitions", idx, count),
+	}
+	return &openflowConnectorDefinitionAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

@@ -38,8 +38,7 @@ func TestAcc_McpServers_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, datasourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "mcp_servers.#", "1")),
-					resourceshowoutputassert.McpServersDatasourceDescribeOutput(t, datasourceModel.DatasourceReference()),
+					resourceshowoutputassert.McpServersDatasourceDescribeOutputWithCount(t, datasourceModel.DatasourceReference(), 1),
 					resourceshowoutputassert.McpServersDatasourceShowOutput(t, datasourceModel.DatasourceReference()).
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
@@ -58,7 +57,7 @@ func TestAcc_McpServers_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, datasourceModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "mcp_servers.#", "1")),
+					resourceshowoutputassert.McpServersDatasourceShowOutputWithCount(t, datasourceModelWithoutDescribe.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "mcp_servers.0.describe_output.#", "0")),
 				),
 			},
@@ -102,11 +101,11 @@ func TestAcc_McpServers_Filtering(t *testing.T) {
 				Config: accconfig.FromModels(t, modelByPrefix, modelById1, modelBySchema, modelInDatabase, modelNoResults),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(modelByPrefix.DatasourceReference(), "mcp_servers.#", "2")),
-					assert.Check(resource.TestCheckResourceAttr(modelById1.DatasourceReference(), "mcp_servers.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(modelBySchema.DatasourceReference(), "mcp_servers.#", "2")),
-					assert.Check(resource.TestCheckResourceAttr(modelInDatabase.DatasourceReference(), "mcp_servers.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(modelNoResults.DatasourceReference(), "mcp_servers.#", "0")),
+					resourceshowoutputassert.McpServersDatasourceShowOutputWithCount(t, modelByPrefix.DatasourceReference(), 2),
+					resourceshowoutputassert.McpServersDatasourceShowOutputWithCount(t, modelById1.DatasourceReference(), 1),
+					resourceshowoutputassert.McpServersDatasourceShowOutputWithCount(t, modelBySchema.DatasourceReference(), 2),
+					resourceshowoutputassert.McpServersDatasourceShowOutputWithCount(t, modelInDatabase.DatasourceReference(), 1),
+					resourceshowoutputassert.McpServersDatasourceShowOutputWithCount(t, modelNoResults.DatasourceReference(), 0),
 				),
 			},
 		},

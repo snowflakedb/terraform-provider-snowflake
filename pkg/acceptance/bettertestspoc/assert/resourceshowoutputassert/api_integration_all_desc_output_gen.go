@@ -46,6 +46,21 @@ func ApiIntegrationsDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx
 	return &apiIntegrationAllAssert
 }
 
+func ApiIntegrationsDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *ApiIntegrationAllDescribeOutputAssert {
+	t.Helper()
+
+	return ApiIntegrationsDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func ApiIntegrationsDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ApiIntegrationAllDescribeOutputAssert {
+	t.Helper()
+
+	apiIntegrationAllAssert := ApiIntegrationAllDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "api_integrations", idx, count),
+	}
+	return &apiIntegrationAllAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

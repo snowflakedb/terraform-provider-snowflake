@@ -7,7 +7,6 @@ import (
 
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
@@ -65,9 +64,7 @@ func TestAcc_UserProgrammaticAccessTokens_BasicUseCase_DifferentFiltering(t *tes
 				Config: accconfig.FromModels(t, modelComplete1, datasourceModelWithOneToken),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithOneToken.DatasourceReference(), "user_programmatic_access_tokens.#", "1")),
-
-					resourceshowoutputassert.UserProgrammaticAccessTokensDatasourceShowOutput(t, datasourceModelWithOneToken.DatasourceReference()).
+					resourceshowoutputassert.UserProgrammaticAccessTokensDatasourceShowOutputWithCount(t, datasourceModelWithOneToken.DatasourceReference(), 1).
 						HasName(id1.Name()).
 						HasUserName(user.ID()).
 						HasRoleRestriction(snowflakeroles.Public).
@@ -84,14 +81,14 @@ func TestAcc_UserProgrammaticAccessTokens_BasicUseCase_DifferentFiltering(t *tes
 				Config: accconfig.FromModels(t, modelComplete1, modelComplete2, datasourceModelWithTwoTokens),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithTwoTokens.DatasourceReference(), "user_programmatic_access_tokens.#", "2")),
+					resourceshowoutputassert.UserProgrammaticAccessTokensDatasourceShowOutputWithCount(t, datasourceModelWithTwoTokens.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, modelWithDifferentUser, datasourceModelWithDifferentUser),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithDifferentUser.DatasourceReference(), "user_programmatic_access_tokens.#", "1")),
+					resourceshowoutputassert.UserProgrammaticAccessTokensDatasourceShowOutputWithCount(t, datasourceModelWithDifferentUser.DatasourceReference(), 1),
 				),
 			},
 		},

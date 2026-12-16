@@ -5,7 +5,6 @@ package testacc
 import (
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -42,8 +41,9 @@ func TestAcc_AccountRoles_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// like (prefix)
 			{
 				Config: config.FromModels(t, accountRole1, accountRole2, datasourceModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikePrefix.DatasourceReference(), "account_roles.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AccountRolesDatasourceShowOutputWithCount(t, datasourceModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			// like (exact)
@@ -51,8 +51,7 @@ func TestAcc_AccountRoles_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, accountRole1, accountRole2, datasourceModelLikeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "account_roles.#", "1")),
-					resourceshowoutputassert.AccountRolesDatasourceShowOutput(t, datasourceModelLikeExact.DatasourceReference()).
+					resourceshowoutputassert.AccountRolesDatasourceShowOutputWithCount(t, datasourceModelLikeExact.DatasourceReference(), 1).
 						HasName(id1.Name()),
 				),
 			},

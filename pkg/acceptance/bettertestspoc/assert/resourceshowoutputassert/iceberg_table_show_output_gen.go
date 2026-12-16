@@ -47,6 +47,21 @@ func IcebergTablesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) 
 	return &icebergTableAssert
 }
 
+func IcebergTablesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *IcebergTableShowOutputAssert {
+	t.Helper()
+
+	return IcebergTablesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func IcebergTablesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *IcebergTableShowOutputAssert {
+	t.Helper()
+
+	icebergTableAssert := IcebergTableShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "iceberg_tables", idx, count),
+	}
+	return &icebergTableAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

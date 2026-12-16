@@ -55,9 +55,7 @@ func TestAcc_ComputePools_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, computePoolModel, dataSourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.#", "1")),
-
-					resourceshowoutputassert.ComputePoolsDatasourceShowOutput(t, dataSourceModel.DatasourceReference()).
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutputWithCount(t, dataSourceModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasState(sdk.ComputePoolStateSuspended).
 						HasMinNodes(1).
@@ -111,9 +109,7 @@ func TestAcc_ComputePools_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, computePoolModel, dataSourceModelWithoutOptionals),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModelWithoutOptionals.DatasourceReference(), "compute_pools.#", "1")),
-
-					resourceshowoutputassert.ComputePoolsDatasourceShowOutput(t, dataSourceModelWithoutOptionals.DatasourceReference()).
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutputWithCount(t, dataSourceModelWithoutOptionals.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasState(sdk.ComputePoolStateSuspended).
 						HasMinNodes(1).
@@ -183,34 +179,39 @@ func TestAcc_ComputePools_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, cpModel1, cpModel2, cpModel3, computePoolsWithLikeModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(computePoolsWithLikeModel.DatasourceReference(), "compute_pools.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutputWithCount(t, computePoolsWithLikeModel.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, cpModel1, cpModel2, cpModel3, computePoolsWithStartsWithModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(computePoolsWithStartsWithModel.DatasourceReference(), "compute_pools.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutputWithCount(t, computePoolsWithStartsWithModel.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, cpModel1, cpModel2, cpModel3, computePoolsWithLimitModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(computePoolsWithLimitModel.DatasourceReference(), "compute_pools.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutputWithCount(t, computePoolsWithLimitModel.DatasourceReference(), 1),
 				),
 			},
 			{
 				// LIKE is case-insensitive and supports wildcards.
 				Config: accconfig.FromModels(t, cpModel1, cpModel2, cpModel3, computePoolsWithLowerCaseLikeModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(computePoolsWithLowerCaseLikeModel.DatasourceReference(), "compute_pools.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutputWithCount(t, computePoolsWithLowerCaseLikeModel.DatasourceReference(), 2),
 				),
 			},
 			{
 				// The limit without from.
 				Config: accconfig.FromModels(t, cpModel1, cpModel2, cpModel3, computePoolsWithRowsOnlyLimitModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(computePoolsWithRowsOnlyLimitModel.DatasourceReference(), "compute_pools.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutputWithCount(t, computePoolsWithRowsOnlyLimitModel.DatasourceReference(), 1),
 				),
 			},
 			{
@@ -219,8 +220,7 @@ func TestAcc_ComputePools_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(computePoolsWithDescribeModel.DatasourceReference(), "id", "compute_pools_read")),
-					assert.Check(resource.TestCheckResourceAttr(computePoolsWithDescribeModel.DatasourceReference(), "compute_pools.#", "2")),
-					resourceshowoutputassert.ComputePoolsDatasourceShowOutput(t, computePoolsWithDescribeModel.DatasourceReference()),
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutputWithCount(t, computePoolsWithDescribeModel.DatasourceReference(), 2),
 					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutput(t, computePoolsWithDescribeModel.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttrPair(
 						computePoolsWithDescribeModel.DatasourceReference(), "compute_pools.0.show_output.0.name",
@@ -238,8 +238,7 @@ func TestAcc_ComputePools_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: accconfig.FromModels(t, cpModel1, cpModel2, cpModel3, computePoolsWithoutDescribeModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.#", "2")),
-					resourceshowoutputassert.ComputePoolsDatasourceShowOutput(t, computePoolsWithoutDescribeModel.DatasourceReference()),
+					resourceshowoutputassert.ComputePoolsDatasourceShowOutputWithCount(t, computePoolsWithoutDescribeModel.DatasourceReference(), 2),
 					assert.Check(resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.0.describe_output.#", "0")),
 					resourceshowoutputassert.ComputePoolsDatasourceShowOutputOnIdx(t, computePoolsWithoutDescribeModel.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(computePoolsWithoutDescribeModel.DatasourceReference(), "compute_pools.1.describe_output.#", "0")),

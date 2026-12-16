@@ -57,9 +57,8 @@ func TestAcc_CodeBundles_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, bundleModel, codeBundlesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(codeBundlesModel.DatasourceReference(), "code_bundles.#", "1")),
 					showOutputAssertions,
-					resourceshowoutputassert.CodeBundlesDatasourceDescribeOutput(t, codeBundlesModel.DatasourceReference()).
+					resourceshowoutputassert.CodeBundlesDatasourceDescribeOutputWithCount(t, codeBundlesModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasComment(comment).
 						HasDefaultVersion("LAST").
@@ -73,7 +72,7 @@ func TestAcc_CodeBundles_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, bundleModel, codeBundlesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(codeBundlesModelWithoutDescribe.DatasourceReference(), "code_bundles.#", "1")),
+					resourceshowoutputassert.CodeBundlesDatasourceShowOutputWithCount(t, codeBundlesModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
 					assert.Check(resource.TestCheckResourceAttr(codeBundlesModelWithoutDescribe.DatasourceReference(), "code_bundles.0.describe_output.#", "0")),
 				),
@@ -124,11 +123,17 @@ func TestAcc_CodeBundles_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inFirstSchema),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inFirstSchema.DatasourceReference(), "code_bundles.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.CodeBundlesDatasourceShowOutputWithCount(t, inFirstSchema.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inSecondSchema),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inSecondSchema.DatasourceReference(), "code_bundles.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.CodeBundlesDatasourceShowOutputWithCount(t, inSecondSchema.DatasourceReference(), 1),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inDatabase),
@@ -136,8 +141,7 @@ func TestAcc_CodeBundles_Filtering(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "id", "code_bundles_read")),
-					assert.Check(resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "code_bundles.#", "3")),
-					resourceshowoutputassert.CodeBundlesDatasourceDescribeOutput(t, inDatabase.DatasourceReference()),
+					resourceshowoutputassert.CodeBundlesDatasourceDescribeOutputWithCount(t, inDatabase.DatasourceReference(), 3),
 					assert.Check(resource.TestCheckResourceAttrPair(
 						inDatabase.DatasourceReference(), "code_bundles.0.show_output.0.name",
 						inDatabase.DatasourceReference(), "code_bundles.0.describe_output.0.name",
@@ -156,11 +160,12 @@ func TestAcc_CodeBundles_Filtering(t *testing.T) {
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inDatabaseWithoutDescribe),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(inDatabaseWithoutDescribe.DatasourceReference(), "code_bundles.#", "3"),
-					resource.TestCheckResourceAttr(inDatabaseWithoutDescribe.DatasourceReference(), "code_bundles.0.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(inDatabaseWithoutDescribe.DatasourceReference(), "code_bundles.1.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(inDatabaseWithoutDescribe.DatasourceReference(), "code_bundles.2.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.CodeBundlesDatasourceShowOutputWithCount(t, inDatabaseWithoutDescribe.DatasourceReference(), 3),
+					assert.Check(resource.TestCheckResourceAttr(inDatabaseWithoutDescribe.DatasourceReference(), "code_bundles.0.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(inDatabaseWithoutDescribe.DatasourceReference(), "code_bundles.1.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(inDatabaseWithoutDescribe.DatasourceReference(), "code_bundles.2.describe_output.#", "0")),
 				),
 			},
 			{
@@ -214,7 +219,10 @@ func TestAcc_CodeBundles_EmptyResult(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, codeBundlesModel),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(codeBundlesModel.DatasourceReference(), "code_bundles.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.CodeBundlesDatasourceShowOutputWithCount(t, codeBundlesModel.DatasourceReference(), 0),
+				),
 			},
 		},
 	})

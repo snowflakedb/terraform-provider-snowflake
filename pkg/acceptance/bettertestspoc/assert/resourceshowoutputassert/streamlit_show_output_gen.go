@@ -45,6 +45,21 @@ func StreamlitsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *St
 	return &streamlitAssert
 }
 
+func StreamlitsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *StreamlitShowOutputAssert {
+	t.Helper()
+
+	return StreamlitsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func StreamlitsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *StreamlitShowOutputAssert {
+	t.Helper()
+
+	streamlitAssert := StreamlitShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "streamlits", idx, count),
+	}
+	return &streamlitAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

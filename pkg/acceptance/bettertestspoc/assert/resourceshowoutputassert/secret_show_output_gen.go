@@ -46,6 +46,21 @@ func SecretsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *Secre
 	return &secretAssert
 }
 
+func SecretsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *SecretShowOutputAssert {
+	t.Helper()
+
+	return SecretsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func SecretsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *SecretShowOutputAssert {
+	t.Helper()
+
+	secretAssert := SecretShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "secrets", idx, count),
+	}
+	return &secretAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

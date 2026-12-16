@@ -47,6 +47,21 @@ func ResourceMonitorsDatasourceShowOutputOnIdx(t *testing.T, name string, idx in
 	return &resourceMonitorAssert
 }
 
+func ResourceMonitorsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *ResourceMonitorShowOutputAssert {
+	t.Helper()
+
+	return ResourceMonitorsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func ResourceMonitorsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ResourceMonitorShowOutputAssert {
+	t.Helper()
+
+	resourceMonitorAssert := ResourceMonitorShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "resource_monitors", idx, count),
+	}
+	return &resourceMonitorAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

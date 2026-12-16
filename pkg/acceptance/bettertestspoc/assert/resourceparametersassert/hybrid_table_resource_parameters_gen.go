@@ -46,6 +46,21 @@ func HybridTablesDatasourceParametersOnIdx(t *testing.T, name string, idx int) *
 	return &resourceParameterAssert
 }
 
+func HybridTablesDatasourceParametersWithCount(t *testing.T, name string, count int) *HybridTableResourceParametersAssert {
+	t.Helper()
+
+	return HybridTablesDatasourceParametersOnIdxWithCount(t, name, 0, count)
+}
+
+func HybridTablesDatasourceParametersOnIdxWithCount(t *testing.T, name string, idx int, count int) *HybridTableResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := HybridTableResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssertWithCount(name, "hybrid_tables", idx, count),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

@@ -46,6 +46,21 @@ func TasksDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *TaskSho
 	return &taskAssert
 }
 
+func TasksDatasourceShowOutputWithCount(t *testing.T, name string, count int) *TaskShowOutputAssert {
+	t.Helper()
+
+	return TasksDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func TasksDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *TaskShowOutputAssert {
+	t.Helper()
+
+	taskAssert := TaskShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "tasks", idx, count),
+	}
+	return &taskAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

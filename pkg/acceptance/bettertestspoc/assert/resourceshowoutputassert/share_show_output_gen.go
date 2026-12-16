@@ -47,6 +47,21 @@ func SharesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *ShareS
 	return &shareAssert
 }
 
+func SharesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *ShareShowOutputAssert {
+	t.Helper()
+
+	return SharesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func SharesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ShareShowOutputAssert {
+	t.Helper()
+
+	shareAssert := ShareShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "shares", idx, count),
+	}
+	return &shareAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

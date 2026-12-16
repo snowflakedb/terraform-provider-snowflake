@@ -43,8 +43,7 @@ func TestAcc_ExternalAccessIntegrations_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, resourceModel, datasourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "external_access_integrations.#", "1")),
-					resourceshowoutputassert.ExternalAccessIntegrationsDatasourceShowOutput(t, datasourceModel.DatasourceReference()).
+					resourceshowoutputassert.ExternalAccessIntegrationsDatasourceShowOutputWithCount(t, datasourceModel.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasEnabled(true),
@@ -59,7 +58,7 @@ func TestAcc_ExternalAccessIntegrations_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, resourceModel, datasourceModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "external_access_integrations.#", "1")),
+					resourceshowoutputassert.ExternalAccessIntegrationsDatasourceShowOutputWithCount(t, datasourceModelWithoutDescribe.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "external_access_integrations.0.describe_output.#", "0")),
 				),
 			},
@@ -99,14 +98,16 @@ func TestAcc_ExternalAccessIntegrations_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, resourceModel1, resourceModel2, resourceModel3, datasourceModelLikeFirst),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeFirst.DatasourceReference(), "external_access_integrations.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ExternalAccessIntegrationsDatasourceShowOutputWithCount(t, datasourceModelLikeFirst.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, resourceModel1, resourceModel2, resourceModel3, datasourceModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikePrefix.DatasourceReference(), "external_access_integrations.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ExternalAccessIntegrationsDatasourceShowOutputWithCount(t, datasourceModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 		},

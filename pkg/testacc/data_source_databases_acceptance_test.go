@@ -55,8 +55,9 @@ func TestAcc_Databases_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, databaseModel1, databaseModel2, databaseModel3, databasesWithLikeModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(databasesWithLikeModel.DatasourceReference(), "databases.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DatabasesDatasourceShowOutputWithCount(t, databasesWithLikeModel.DatasourceReference(), 1),
 				),
 			},
 			// TODO(SNOW-4275684): Update this once the issue is fixed.
@@ -68,8 +69,9 @@ func TestAcc_Databases_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// },
 			{
 				Config: accconfig.FromModels(t, databaseModel1, databaseModel2, databaseModel3, databasesWithLimitModel),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(databasesWithLikeModel.DatasourceReference(), "databases.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DatabasesDatasourceShowOutputWithCount(t, databasesWithLikeModel.DatasourceReference(), 1),
 				),
 			},
 		},

@@ -46,6 +46,21 @@ func TasksDatasourceParametersOnIdx(t *testing.T, name string, idx int) *TaskRes
 	return &resourceParameterAssert
 }
 
+func TasksDatasourceParametersWithCount(t *testing.T, name string, count int) *TaskResourceParametersAssert {
+	t.Helper()
+
+	return TasksDatasourceParametersOnIdxWithCount(t, name, 0, count)
+}
+
+func TasksDatasourceParametersOnIdxWithCount(t *testing.T, name string, idx int, count int) *TaskResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := TaskResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssertWithCount(name, "tasks", idx, count),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

@@ -58,37 +58,41 @@ func TestAcc_Shares_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// like only (exact match)
 			{
 				Config: accconfig.FromModels(t, share1, share2, share3, dsLikeExact),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(dsLikeExact.DatasourceReference(), "shares.#", "1")),
-					resourceshowoutputassert.SharesDatasourceShowOutput(t, dsLikeExact.DatasourceReference()).HasName(id1.Name()),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SharesDatasourceShowOutputWithCount(t, dsLikeExact.DatasourceReference(), 1).HasName(id1.Name()),
 				),
 			},
 			// like only (prefix pattern)
 			{
 				Config: accconfig.FromModels(t, share1, share2, share3, dsLikePrefix),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(dsLikePrefix.DatasourceReference(), "shares.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SharesDatasourceShowOutputWithCount(t, dsLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			// starts_with only
 			{
 				Config: accconfig.FromModels(t, share1, share2, share3, dsStartsWith),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(dsStartsWith.DatasourceReference(), "shares.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SharesDatasourceShowOutputWithCount(t, dsStartsWith.DatasourceReference(), 2),
 				),
 			},
 			// like + limit
 			{
 				Config: accconfig.FromModels(t, share1, share2, share3, dsLimit),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(dsLimit.DatasourceReference(), "shares.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SharesDatasourceShowOutputWithCount(t, dsLimit.DatasourceReference(), 1),
 				),
 			},
 			// like that matches nothing
 			{
 				Config: accconfig.FromModels(t, share1, share2, share3, dsNoMatch),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(dsNoMatch.DatasourceReference(), "shares.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SharesDatasourceShowOutputWithCount(t, dsNoMatch.DatasourceReference(), 0),
 				),
 			},
 		},
@@ -140,8 +144,9 @@ func TestAcc_Shares_CompleteUseCase(t *testing.T) {
 			// with_describe = true (default)
 			{
 				Config: accconfig.FromModels(t, shareModel, grantModel, ds),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(ds.DatasourceReference(), "shares.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SharesDatasourceShowOutputWithCount(t, ds.DatasourceReference(), 1),
 					showOutput(ds.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttr(ds.DatasourceReference(), "shares.0.show_output.0.to.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(ds.DatasourceReference(), "shares.0.show_output.0.to.0", account.Name())),
@@ -155,8 +160,9 @@ func TestAcc_Shares_CompleteUseCase(t *testing.T) {
 			// with_describe = false
 			{
 				Config: accconfig.FromModels(t, shareModel, grantModel, dsWithoutDescribe),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(dsWithoutDescribe.DatasourceReference(), "shares.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SharesDatasourceShowOutputWithCount(t, dsWithoutDescribe.DatasourceReference(), 1),
 					showOutput(dsWithoutDescribe.DatasourceReference()),
 					assert.Check(resource.TestCheckResourceAttr(dsWithoutDescribe.DatasourceReference(), "shares.0.describe_output.#", "0")),
 				),

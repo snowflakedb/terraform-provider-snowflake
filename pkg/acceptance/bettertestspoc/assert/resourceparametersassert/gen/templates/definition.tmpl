@@ -39,4 +39,19 @@ func {{ .DataSourceName }}DatasourceParametersOnIdx(t *testing.T, name string, i
     }
     return &resourceParameterAssert
 }
+
+func {{ .DataSourceName }}DatasourceParametersWithCount(t *testing.T, name string, count int) *{{ $assertName }} {
+    t.Helper()
+
+    return {{ .DataSourceName }}DatasourceParametersOnIdxWithCount(t, name, 0, count)
+}
+
+func {{ .DataSourceName }}DatasourceParametersOnIdxWithCount(t *testing.T, name string, idx int, count int) *{{ $assertName }} {
+    t.Helper()
+
+    resourceParameterAssert := {{ $assertName }}{
+        ResourceAssert: assert.NewDatasourceParametersAssertWithCount(name, "{{ SnakeCase .DataSourceName }}", idx, count),
+    }
+    return &resourceParameterAssert
+}
 {{ end -}}

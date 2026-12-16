@@ -66,28 +66,30 @@ func TestAcc_FileFormats_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: accconfig.FromModels(t, fileFormatModel1, fileFormatModel2, fileFormatModel3, fileFormatsLikeFirst),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(fileFormatsLikeFirst.DatasourceReference(), "file_formats.#", "1")),
-					resourceshowoutputassert.FileFormatsDatasourceShowOutput(t, fileFormatsLikeFirst.DatasourceReference()).
+					resourceshowoutputassert.FileFormatsDatasourceShowOutputWithCount(t, fileFormatsLikeFirst.DatasourceReference(), 1).
 						HasName(idOne.Name()),
 					assert.Check(resource.TestCheckResourceAttr(fileFormatsLikeFirst.DatasourceReference(), "file_formats.0.describe_output.#", "0")),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, fileFormatModel1, fileFormatModel2, fileFormatModel3, fileFormatsLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(fileFormatsLikePrefix.DatasourceReference(), "file_formats.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.FileFormatsDatasourceShowOutputWithCount(t, fileFormatsLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, fileFormatModel1, fileFormatModel2, fileFormatModel3, fileFormatsInDatabase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(fileFormatsInDatabase.DatasourceReference(), "file_formats.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.FileFormatsDatasourceShowOutputWithCount(t, fileFormatsInDatabase.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, fileFormatModel1, fileFormatModel2, fileFormatModel3, fileFormatsNonExisting),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(fileFormatsNonExisting.DatasourceReference(), "file_formats.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.FileFormatsDatasourceShowOutputWithCount(t, fileFormatsNonExisting.DatasourceReference(), 0),
 				),
 			},
 		},
@@ -127,7 +129,7 @@ func TestAcc_FileFormats_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, csvModel, fileFormatsWithoutDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.FileFormatsDatasourceShowOutput(t, fileFormatsWithoutDescribe.DatasourceReference()).
+					resourceshowoutputassert.FileFormatsDatasourceShowOutputWithCount(t, fileFormatsWithoutDescribe.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
@@ -137,7 +139,6 @@ func TestAcc_FileFormats_CompleteUseCase(t *testing.T) {
 						HasComment(comment).
 						HasOwnerRoleType("ROLE").
 						HasFormatOptionsNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(fileFormatsWithoutDescribe.DatasourceReference(), "file_formats.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(fileFormatsWithoutDescribe.DatasourceReference(), "file_formats.0.describe_output.#", "0")),
 				),
 			},
@@ -146,7 +147,7 @@ func TestAcc_FileFormats_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, csvModel, fileFormatsWithDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.FileFormatsDatasourceShowOutput(t, fileFormatsWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.FileFormatsDatasourceShowOutputWithCount(t, fileFormatsWithDescribe.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasType(sdk.FileFormatTypeCsv).
 						HasComment(comment),
@@ -166,7 +167,6 @@ func TestAcc_FileFormats_CompleteUseCase(t *testing.T) {
 					resourceshowoutputassert.FileFormatsDatasourceDescribeOutput(t, fileFormatsWithDescribe.DatasourceReference()).
 						Xml().
 						HasPreserveSpace(false),
-					assert.Check(resource.TestCheckResourceAttr(fileFormatsWithDescribe.DatasourceReference(), "file_formats.#", "1")),
 				),
 			},
 		},
@@ -215,8 +215,7 @@ func TestAcc_FileFormats_AllTypes(t *testing.T) {
 				Config: accconfig.FromModels(t, csvModel, jsonModel, avroModel, orcModel, parquetModel, xmlModel, fileFormats),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(fileFormats.DatasourceReference(), "file_formats.#", "6")),
-					resourceshowoutputassert.FileFormatsDatasourceDescribeOutputOnIdx(t, fileFormats.DatasourceReference(), 0).
+					resourceshowoutputassert.FileFormatsDatasourceDescribeOutputOnIdxWithCount(t, fileFormats.DatasourceReference(), 0, 6).
 						HasId(csvId).
 						HasType(sdk.FileFormatTypeCsv).
 						// only the fields applicable to the given file format type are filled

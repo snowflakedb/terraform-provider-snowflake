@@ -46,6 +46,21 @@ func SecurityIntegrationsDatasourceShowOutputOnIdx(t *testing.T, name string, id
 	return &securityIntegrationAssert
 }
 
+func SecurityIntegrationsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *SecurityIntegrationShowOutputAssert {
+	t.Helper()
+
+	return SecurityIntegrationsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func SecurityIntegrationsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *SecurityIntegrationShowOutputAssert {
+	t.Helper()
+
+	securityIntegrationAssert := SecurityIntegrationShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "security_integrations", idx, count),
+	}
+	return &securityIntegrationAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

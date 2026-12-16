@@ -78,8 +78,7 @@ func TestAcc_OpenflowConnectors_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, connectorModel, dsLikeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsLikeExact.DatasourceReference(), "openflow_connectors.#", "1")),
-					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutput(t, dsLikeExact.DatasourceReference()).
+					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutputWithCount(t, dsLikeExact.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasStatus(sdk.OpenflowConnectorStatusStopped).
 						HasRuntime(runtimeId.Name()).
@@ -126,7 +125,7 @@ func TestAcc_OpenflowConnectors_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, connectorModel, dsLikeMatchingNothing),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsLikeMatchingNothing.DatasourceReference(), "openflow_connectors.#", "0")),
+					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutputWithCount(t, dsLikeMatchingNothing.DatasourceReference(), 0),
 				),
 			},
 			// 3. with_describe = false suppresses the DESCRIBE call, so the block must be empty
@@ -134,8 +133,7 @@ func TestAcc_OpenflowConnectors_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, connectorModel, dsWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsWithoutDescribe.DatasourceReference(), "openflow_connectors.#", "1")),
-					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutput(t, dsWithoutDescribe.DatasourceReference()).
+					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutputWithCount(t, dsWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()),
 					assert.Check(resource.TestCheckResourceAttr(dsWithoutDescribe.DatasourceReference(), "openflow_connectors.0.describe_output.#", "0")),
 				),
@@ -145,8 +143,7 @@ func TestAcc_OpenflowConnectors_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, connectorModel, dsStartsWith),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsStartsWith.DatasourceReference(), "openflow_connectors.#", "1")),
-					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutput(t, dsStartsWith.DatasourceReference()).
+					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutputWithCount(t, dsStartsWith.DatasourceReference(), 1).
 						HasName(id.Name()),
 				),
 			},
@@ -155,8 +152,7 @@ func TestAcc_OpenflowConnectors_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, connectorModel, dsInSchema),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsInSchema.DatasourceReference(), "openflow_connectors.#", "1")),
-					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutput(t, dsInSchema.DatasourceReference()).
+					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutputWithCount(t, dsInSchema.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasSchemaName(id.SchemaName()),
 				),
@@ -166,8 +162,7 @@ func TestAcc_OpenflowConnectors_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, connectorModel, dsInDatabase),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsInDatabase.DatasourceReference(), "openflow_connectors.#", "1")),
-					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutput(t, dsInDatabase.DatasourceReference()).
+					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutputWithCount(t, dsInDatabase.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()),
 				),
@@ -177,8 +172,7 @@ func TestAcc_OpenflowConnectors_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, connectorModel, dsInAccount),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsInAccount.DatasourceReference(), "openflow_connectors.#", "1")),
-					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutput(t, dsInAccount.DatasourceReference()).
+					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutputWithCount(t, dsInAccount.DatasourceReference(), 1).
 						HasName(id.Name()),
 				),
 			},
@@ -187,7 +181,7 @@ func TestAcc_OpenflowConnectors_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, connectorModel, dsLimit),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsLimit.DatasourceReference(), "openflow_connectors.#", "1")),
+					resourceshowoutputassert.OpenflowConnectorsDatasourceShowOutputWithCount(t, dsLimit.DatasourceReference(), 1),
 				),
 			},
 		},

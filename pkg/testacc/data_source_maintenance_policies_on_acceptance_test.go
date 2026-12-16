@@ -5,7 +5,6 @@ package testacc
 import (
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -41,8 +40,7 @@ func TestAcc_MaintenancePolicies_OnAccount(t *testing.T) {
 				Config: accconfig.FromModels(t, maintenancePoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(maintenancePoliciesModel.DatasourceReference(), "maintenance_policies.#", "1")),
-					resourceshowoutputassert.MaintenancePoliciesDatasourceShowOutput(t, maintenancePoliciesModel.DatasourceReference()).
+					resourceshowoutputassert.MaintenancePoliciesDatasourceShowOutputWithCount(t, maintenancePoliciesModel.DatasourceReference(), 1).
 						HasName(policy.Name).
 						HasDatabaseName(policy.DatabaseName).
 						HasSchemaName(policy.SchemaName).
@@ -85,8 +83,7 @@ func TestAcc_MaintenancePolicies_OnApplication(t *testing.T) {
 				Config: accconfig.FromModels(t, maintenancePoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(maintenancePoliciesModel.DatasourceReference(), "maintenance_policies.#", "1")),
-					resourceshowoutputassert.MaintenancePoliciesDatasourceShowOutput(t, maintenancePoliciesModel.DatasourceReference()).
+					resourceshowoutputassert.MaintenancePoliciesDatasourceShowOutputWithCount(t, maintenancePoliciesModel.DatasourceReference(), 1).
 						HasName(policy.Name).
 						HasOptions("").
 						HasSetOn("APPLICATION"),
@@ -119,8 +116,7 @@ func TestAcc_MaintenancePolicies_InApplicationPackage(t *testing.T) {
 				Config: accconfig.FromModels(t, maintenancePoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(maintenancePoliciesModel.DatasourceReference(), "maintenance_policies.#", "1")),
-					resourceshowoutputassert.MaintenancePoliciesDatasourceShowOutput(t, maintenancePoliciesModel.DatasourceReference()).
+					resourceshowoutputassert.MaintenancePoliciesDatasourceShowOutputWithCount(t, maintenancePoliciesModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()),

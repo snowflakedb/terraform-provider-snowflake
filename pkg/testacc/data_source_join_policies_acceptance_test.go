@@ -60,9 +60,8 @@ func TestAcc_JoinPolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, policyModel, joinPoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(joinPoliciesModel.DatasourceReference(), "join_policies.#", "1")),
 					showOutputAssertions,
-					resourceshowoutputassert.JoinPoliciesDatasourceDescribeOutput(t, joinPoliciesModel.DatasourceReference()).
+					resourceshowoutputassert.JoinPoliciesDatasourceDescribeOutputWithCount(t, joinPoliciesModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasSignature("()").
 						HasReturnType("JOIN_CONSTRAINT").
@@ -73,7 +72,7 @@ func TestAcc_JoinPolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, policyModel, joinPoliciesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(joinPoliciesModelWithoutDescribe.DatasourceReference(), "join_policies.#", "1")),
+					resourceshowoutputassert.JoinPoliciesDatasourceShowOutputWithCount(t, joinPoliciesModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
 					assert.Check(resource.TestCheckResourceAttr(joinPoliciesModelWithoutDescribe.DatasourceReference(), "join_policies.0.describe_output.#", "0")),
 				),
@@ -151,7 +150,10 @@ func TestAcc_JoinPolicies_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likeFirst),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeFirst.DatasourceReference(), "join_policies.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.JoinPoliciesDatasourceShowOutputWithCount(t, likeFirst.DatasourceReference(), 1),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefix),
@@ -159,8 +161,7 @@ func TestAcc_JoinPolicies_Filtering(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "id", "join_policies_read")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "join_policies.#", "3")),
-					resourceshowoutputassert.JoinPoliciesDatasourceDescribeOutput(t, likePrefix.DatasourceReference()),
+					resourceshowoutputassert.JoinPoliciesDatasourceDescribeOutputWithCount(t, likePrefix.DatasourceReference(), 3),
 					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "join_policies.0.show_output.0.name",
 						likePrefix.DatasourceReference(), "join_policies.0.describe_output.0.name",
@@ -179,21 +180,28 @@ func TestAcc_JoinPolicies_Filtering(t *testing.T) {
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefixWithoutDescribe),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "join_policies.#", "3"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "join_policies.0.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "join_policies.1.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "join_policies.2.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.JoinPoliciesDatasourceShowOutputWithCount(t, likePrefixWithoutDescribe.DatasourceReference(), 3),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "join_policies.0.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "join_policies.1.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "join_policies.2.describe_output.#", "0")),
 				),
 			},
 			{
 				// LIKE is case-insensitive.
 				Config: accconfig.FromModels(t, model1, model2, model3, likeOtherCase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeOtherCase.DatasourceReference(), "join_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.JoinPoliciesDatasourceShowOutputWithCount(t, likeOtherCase.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inAccount),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inAccount.DatasourceReference(), "join_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.JoinPoliciesDatasourceShowOutputWithCount(t, inAccount.DatasourceReference(), 3),
+				),
 			},
 			{
 				// Snowflake ignores FROM in SHOW JOIN POLICIES, so the result starts at the first name, not at secondName.
@@ -201,22 +209,30 @@ func TestAcc_JoinPolicies_Filtering(t *testing.T) {
 				Config: accconfig.FromModels(t, model1, model2, model3, withLimitFrom),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(withLimitFrom.DatasourceReference(), "join_policies.#", "1")),
-					resourceshowoutputassert.JoinPoliciesDatasourceShowOutput(t, withLimitFrom.DatasourceReference()).
+					resourceshowoutputassert.JoinPoliciesDatasourceShowOutputWithCount(t, withLimitFrom.DatasourceReference(), 1).
 						HasName(firstName),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inSchema),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inSchema.DatasourceReference(), "join_policies.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.JoinPoliciesDatasourceShowOutputWithCount(t, inSchema.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inDatabase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "join_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.JoinPoliciesDatasourceShowOutputWithCount(t, inDatabase.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, withLimit),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(withLimit.DatasourceReference(), "join_policies.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.JoinPoliciesDatasourceShowOutputWithCount(t, withLimit.DatasourceReference(), 1),
+				),
 			},
 		},
 	})
@@ -252,7 +268,10 @@ func TestAcc_JoinPolicies_EmptyResult(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, joinPoliciesModel),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(joinPoliciesModel.DatasourceReference(), "join_policies.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.JoinPoliciesDatasourceShowOutputWithCount(t, joinPoliciesModel.DatasourceReference(), 0),
+				),
 			},
 		},
 	})

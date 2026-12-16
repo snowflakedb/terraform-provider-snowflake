@@ -47,6 +47,21 @@ func UserProgrammaticAccessTokensDatasourceShowOutputOnIdx(t *testing.T, name st
 	return &programmaticAccessTokenAssert
 }
 
+func UserProgrammaticAccessTokensDatasourceShowOutputWithCount(t *testing.T, name string, count int) *ProgrammaticAccessTokenShowOutputAssert {
+	t.Helper()
+
+	return UserProgrammaticAccessTokensDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func UserProgrammaticAccessTokensDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ProgrammaticAccessTokenShowOutputAssert {
+	t.Helper()
+
+	programmaticAccessTokenAssert := ProgrammaticAccessTokenShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "user_programmatic_access_tokens", idx, count),
+	}
+	return &programmaticAccessTokenAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

@@ -57,8 +57,7 @@ func TestAcc_IcebergTables_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, datasourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "iceberg_tables.#", "1")),
-					resourceshowoutputassert.IcebergTablesDatasourceDescribeOutput(t, datasourceModel.DatasourceReference()),
+					resourceshowoutputassert.IcebergTablesDatasourceDescribeOutputWithCount(t, datasourceModel.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "iceberg_tables.0.parameters.#", "1")),
 					showOutputAssertions,
 					resourceshowoutputassert.IcebergTablesDatasourceDescribeOutput(t, datasourceModel.DatasourceReference()).
@@ -69,7 +68,7 @@ func TestAcc_IcebergTables_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, datasourceModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "iceberg_tables.#", "1")),
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, datasourceModelWithoutDescribe.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "iceberg_tables.0.describe_output.#", "0")),
 				),
 			},
@@ -77,7 +76,7 @@ func TestAcc_IcebergTables_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, datasourceModelWithoutParameters),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutParameters.DatasourceReference(), "iceberg_tables.#", "1")),
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, datasourceModelWithoutParameters.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutParameters.DatasourceReference(), "iceberg_tables.0.parameters.#", "0")),
 				),
 			},
@@ -131,12 +130,12 @@ func TestAcc_IcebergTables_Filtering(t *testing.T) {
 				Config: accconfig.FromModels(t, modelByPrefix, modelById1, modelBySchema, modelInDatabase, modelWithLimit, modelNoResults),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(modelByPrefix.DatasourceReference(), "iceberg_tables.#", "2")),
-					assert.Check(resource.TestCheckResourceAttr(modelById1.DatasourceReference(), "iceberg_tables.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(modelBySchema.DatasourceReference(), "iceberg_tables.#", "2")),
-					assert.Check(resource.TestCheckResourceAttr(modelInDatabase.DatasourceReference(), "iceberg_tables.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(modelWithLimit.DatasourceReference(), "iceberg_tables.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(modelNoResults.DatasourceReference(), "iceberg_tables.#", "0")),
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, modelByPrefix.DatasourceReference(), 2),
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, modelById1.DatasourceReference(), 1),
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, modelBySchema.DatasourceReference(), 2),
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, modelInDatabase.DatasourceReference(), 1),
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, modelWithLimit.DatasourceReference(), 1),
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, modelNoResults.DatasourceReference(), 0),
 				),
 			},
 		},
@@ -202,13 +201,11 @@ func TestAcc_IcebergTables_PartitionSpecsUnavailable_migrateFromVersion_2_25_0(t
 					t,
 					// A table with unavailable partition specs does not fail the read of the other tables.
 					assert.Check(resource.TestCheckResourceAttr(allTablesModel.DatasourceReference(), "iceberg_tables.#", "2")),
-					assert.Check(resource.TestCheckResourceAttr(clashingTableModel.DatasourceReference(), "iceberg_tables.#", "1")),
-					resourceshowoutputassert.IcebergTablesDatasourceShowOutput(t, clashingTableModel.DatasourceReference()).
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, clashingTableModel.DatasourceReference(), 1).
 						HasName(clashingId.Name()).
 						HasCurrentPartitionSpecId(-1),
 					assert.Check(resource.TestCheckResourceAttr(clashingTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.partition_specs.#", "0")),
-					assert.Check(resource.TestCheckResourceAttr(healthyTableModel.DatasourceReference(), "iceberg_tables.#", "1")),
-					resourceshowoutputassert.IcebergTablesDatasourceShowOutput(t, healthyTableModel.DatasourceReference()).
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, healthyTableModel.DatasourceReference(), 1).
 						HasName(healthyId.Name()).
 						HasCurrentPartitionSpecId(0),
 					assert.Check(resource.TestCheckResourceAttr(healthyTableModel.DatasourceReference(), "iceberg_tables.0.show_output.0.partition_specs.#", "1")),

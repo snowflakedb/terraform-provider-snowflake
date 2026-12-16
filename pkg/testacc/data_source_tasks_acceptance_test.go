@@ -71,35 +71,36 @@ func TestAcc_Tasks_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: accconfig.FromModels(t, tasksLikeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(tasksLikeExact.DatasourceReference(), "tasks.#", "1")),
-					resourceshowoutputassert.TasksDatasourceShowOutput(t, tasksLikeExact.DatasourceReference()).
+					resourceshowoutputassert.TasksDatasourceShowOutputWithCount(t, tasksLikeExact.DatasourceReference(), 1).
 						HasName(rootTaskId.Name()),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, tasksLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(tasksLikePrefix.DatasourceReference(), "tasks.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TasksDatasourceShowOutputWithCount(t, tasksLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, tasksStartsWithPrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(tasksStartsWithPrefix.DatasourceReference(), "tasks.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TasksDatasourceShowOutputWithCount(t, tasksStartsWithPrefix.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, tasksLimitRows),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(tasksLimitRows.DatasourceReference(), "tasks.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TasksDatasourceShowOutputWithCount(t, tasksLimitRows.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, tasksRootOnlyLikePrefix),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(tasksRootOnlyLikePrefix.DatasourceReference(), "tasks.#", "1")),
-					resourceshowoutputassert.TasksDatasourceShowOutput(t, tasksRootOnlyLikePrefix.DatasourceReference()).
+					resourceshowoutputassert.TasksDatasourceShowOutputWithCount(t, tasksRootOnlyLikePrefix.DatasourceReference(), 1).
 						HasName(rootTaskId.Name()),
 				),
 			},

@@ -47,6 +47,21 @@ func FailoverGroupsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int)
 	return &failoverGroupAssert
 }
 
+func FailoverGroupsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *FailoverGroupShowOutputAssert {
+	t.Helper()
+
+	return FailoverGroupsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func FailoverGroupsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *FailoverGroupShowOutputAssert {
+	t.Helper()
+
+	failoverGroupAssert := FailoverGroupShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "failover_groups", idx, count),
+	}
+	return &failoverGroupAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

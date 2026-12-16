@@ -52,8 +52,7 @@ func TestAcc_Streams_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, streamModel, streamsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(streamsModel.DatasourceReference(), "streams.#", "1")),
-					resourceshowoutputassert.StreamsDatasourceShowOutput(t, streamsModel.DatasourceReference()).
+					resourceshowoutputassert.StreamsDatasourceShowOutputWithCount(t, streamsModel.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
@@ -90,8 +89,7 @@ func TestAcc_Streams_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, streamModel, streamsModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(streamsModel.DatasourceReference(), "streams.#", "1")),
-					resourceshowoutputassert.StreamsDatasourceShowOutput(t, streamsModel.DatasourceReference()).
+					resourceshowoutputassert.StreamsDatasourceShowOutputWithCount(t, streamsModel.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
@@ -141,8 +139,7 @@ func TestAcc_Streams_CompleteUseCase_OnExternalTable(t *testing.T) {
 				Config: accconfig.FromModels(t, streamModel, streamsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(streamsModel.DatasourceReference(), "streams.#", "1")),
-					resourceshowoutputassert.StreamsDatasourceShowOutput(t, streamsModel.DatasourceReference()).
+					resourceshowoutputassert.StreamsDatasourceShowOutputWithCount(t, streamsModel.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
@@ -202,8 +199,7 @@ func TestAcc_Streams_CompleteUseCase_OnDirectoryTable(t *testing.T) {
 				Config: accconfig.FromModels(t, streamModel, streamsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(streamsModel.DatasourceReference(), "streams.#", "1")),
-					resourceshowoutputassert.StreamsDatasourceShowOutput(t, streamsModel.DatasourceReference()).
+					resourceshowoutputassert.StreamsDatasourceShowOutputWithCount(t, streamsModel.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
@@ -268,8 +264,7 @@ func TestAcc_Streams_CompleteUseCase_OnView(t *testing.T) {
 				Config: accconfig.FromModels(t, streamModel, streamsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(streamsModel.DatasourceReference(), "streams.#", "1")),
-					resourceshowoutputassert.StreamsDatasourceShowOutput(t, streamsModel.DatasourceReference()).
+					resourceshowoutputassert.StreamsDatasourceShowOutputWithCount(t, streamsModel.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
@@ -334,14 +329,16 @@ func TestAcc_Streams_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, streamsModelLikeFirstOne),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(streamsModelLikeFirstOne.DatasourceReference(), "streams.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.StreamsDatasourceShowOutputWithCount(t, streamsModelLikeFirstOne.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, streamsModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(streamsModelLikePrefix.DatasourceReference(), "streams.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.StreamsDatasourceShowOutputWithCount(t, streamsModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 		},

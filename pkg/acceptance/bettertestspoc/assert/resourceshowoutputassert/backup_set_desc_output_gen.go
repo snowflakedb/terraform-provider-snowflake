@@ -47,6 +47,21 @@ func BackupSetsDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int)
 	return &backupSetAssert
 }
 
+func BackupSetsDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *BackupSetDescribeOutputAssert {
+	t.Helper()
+
+	return BackupSetsDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func BackupSetsDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *BackupSetDescribeOutputAssert {
+	t.Helper()
+
+	backupSetAssert := BackupSetDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "backup_sets", idx, count),
+	}
+	return &backupSetAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

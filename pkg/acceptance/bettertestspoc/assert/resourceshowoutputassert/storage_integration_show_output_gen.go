@@ -46,6 +46,21 @@ func StorageIntegrationsDatasourceShowOutputOnIdx(t *testing.T, name string, idx
 	return &storageIntegrationAssert
 }
 
+func StorageIntegrationsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *StorageIntegrationShowOutputAssert {
+	t.Helper()
+
+	return StorageIntegrationsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func StorageIntegrationsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *StorageIntegrationShowOutputAssert {
+	t.Helper()
+
+	storageIntegrationAssert := StorageIntegrationShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "storage_integrations", idx, count),
+	}
+	return &storageIntegrationAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

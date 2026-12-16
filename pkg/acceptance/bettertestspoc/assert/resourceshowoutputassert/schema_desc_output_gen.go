@@ -46,6 +46,21 @@ func SchemasDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *S
 	return &schemaAssert
 }
 
+func SchemasDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *SchemaDescribeOutputAssert {
+	t.Helper()
+
+	return SchemasDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func SchemasDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *SchemaDescribeOutputAssert {
+	t.Helper()
+
+	schemaAssert := SchemaDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "schemas", idx, count),
+	}
+	return &schemaAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

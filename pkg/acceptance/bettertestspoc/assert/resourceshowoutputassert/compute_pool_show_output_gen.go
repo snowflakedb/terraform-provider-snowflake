@@ -47,6 +47,21 @@ func ComputePoolsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *
 	return &computePoolAssert
 }
 
+func ComputePoolsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *ComputePoolShowOutputAssert {
+	t.Helper()
+
+	return ComputePoolsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func ComputePoolsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ComputePoolShowOutputAssert {
+	t.Helper()
+
+	computePoolAssert := ComputePoolShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "compute_pools", idx, count),
+	}
+	return &computePoolAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

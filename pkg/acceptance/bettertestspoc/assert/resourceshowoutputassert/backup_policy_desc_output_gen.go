@@ -46,6 +46,21 @@ func BackupPoliciesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx 
 	return &backupPolicyAssert
 }
 
+func BackupPoliciesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *BackupPolicyDescribeOutputAssert {
+	t.Helper()
+
+	return BackupPoliciesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func BackupPoliciesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *BackupPolicyDescribeOutputAssert {
+	t.Helper()
+
+	backupPolicyAssert := BackupPolicyDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "backup_policies", idx, count),
+	}
+	return &backupPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

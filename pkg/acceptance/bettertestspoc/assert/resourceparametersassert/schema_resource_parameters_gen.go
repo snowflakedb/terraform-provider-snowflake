@@ -46,6 +46,21 @@ func SchemasDatasourceParametersOnIdx(t *testing.T, name string, idx int) *Schem
 	return &resourceParameterAssert
 }
 
+func SchemasDatasourceParametersWithCount(t *testing.T, name string, count int) *SchemaResourceParametersAssert {
+	t.Helper()
+
+	return SchemasDatasourceParametersOnIdxWithCount(t, name, 0, count)
+}
+
+func SchemasDatasourceParametersOnIdxWithCount(t *testing.T, name string, idx int, count int) *SchemaResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := SchemaResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssertWithCount(name, "schemas", idx, count),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

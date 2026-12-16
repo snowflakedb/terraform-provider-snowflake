@@ -45,6 +45,21 @@ func RowAccessPoliciesDatasourceDescribeOutputOnIdx(t *testing.T, name string, i
 	return &rowAccessPolicyDescriptionAssert
 }
 
+func RowAccessPoliciesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *RowAccessPolicyDescriptionDescribeOutputAssert {
+	t.Helper()
+
+	return RowAccessPoliciesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func RowAccessPoliciesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *RowAccessPolicyDescriptionDescribeOutputAssert {
+	t.Helper()
+
+	rowAccessPolicyDescriptionAssert := RowAccessPolicyDescriptionDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "row_access_policies", idx, count),
+	}
+	return &rowAccessPolicyDescriptionAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

@@ -46,6 +46,21 @@ func McpServersDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *Mc
 	return &mcpServerAssert
 }
 
+func McpServersDatasourceShowOutputWithCount(t *testing.T, name string, count int) *McpServerShowOutputAssert {
+	t.Helper()
+
+	return McpServersDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func McpServersDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *McpServerShowOutputAssert {
+	t.Helper()
+
+	mcpServerAssert := McpServerShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "mcp_servers", idx, count),
+	}
+	return &mcpServerAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

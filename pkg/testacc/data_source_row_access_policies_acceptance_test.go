@@ -80,44 +80,48 @@ func TestAcc_RowAccessPolicies_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, rowAccessPolicyModel1, rowAccessPolicyModel2, rowAccessPolicyModel3, datasourceModelLikeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "row_access_policies.#", "1")),
-					resourceshowoutputassert.RowAccessPoliciesDatasourceShowOutput(t, datasourceModelLikeExact.DatasourceReference()).
+					resourceshowoutputassert.RowAccessPoliciesDatasourceShowOutputWithCount(t, datasourceModelLikeExact.DatasourceReference(), 1).
 						HasName(rowAccessPolicyId1.Name()),
 				),
 			},
 			// like (prefix)
 			{
 				Config: config.FromModels(t, rowAccessPolicyModel1, rowAccessPolicyModel2, rowAccessPolicyModel3, datasourceModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikePrefix.DatasourceReference(), "row_access_policies.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.RowAccessPoliciesDatasourceShowOutputWithCount(t, datasourceModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			// in database
 			{
 				Config: config.FromModels(t, rowAccessPolicyModel1, rowAccessPolicyModel2, rowAccessPolicyModel3, datasourceModelInDatabase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelInDatabase.DatasourceReference(), "row_access_policies.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.RowAccessPoliciesDatasourceShowOutputWithCount(t, datasourceModelInDatabase.DatasourceReference(), 3),
 				),
 			},
 			// in schema
 			{
 				Config: config.FromModels(t, rowAccessPolicyModel1, rowAccessPolicyModel2, rowAccessPolicyModel3, datasourceModelInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelInSchema.DatasourceReference(), "row_access_policies.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.RowAccessPoliciesDatasourceShowOutputWithCount(t, datasourceModelInSchema.DatasourceReference(), 3),
 				),
 			},
 			// like + in database
 			{
 				Config: config.FromModels(t, rowAccessPolicyModel1, rowAccessPolicyModel2, rowAccessPolicyModel3, datasourceModelLikeInDatabase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeInDatabase.DatasourceReference(), "row_access_policies.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.RowAccessPoliciesDatasourceShowOutputWithCount(t, datasourceModelLikeInDatabase.DatasourceReference(), 2),
 				),
 			},
 			// like + in schema
 			{
 				Config: config.FromModels(t, rowAccessPolicyModel1, rowAccessPolicyModel2, rowAccessPolicyModel3, datasourceModelLikeInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeInSchema.DatasourceReference(), "row_access_policies.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.RowAccessPoliciesDatasourceShowOutputWithCount(t, datasourceModelLikeInSchema.DatasourceReference(), 2),
 				),
 			},
 		},
@@ -175,8 +179,7 @@ func TestAcc_RowAccessPolicies_CompleteUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					commonShowOutputAsserts(t, datasourceModelWithoutDescribe.DatasourceReference()),
-
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "row_access_policies.#", "1")),
+					resourceshowoutputassert.RowAccessPoliciesDatasourceShowOutputWithCount(t, datasourceModelWithoutDescribe.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "row_access_policies.0.describe_output.#", "0")),
 				),
 			},
@@ -185,9 +188,7 @@ func TestAcc_RowAccessPolicies_CompleteUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					commonShowOutputAsserts(t, datasourceModelWithDescribe.DatasourceReference()),
-
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithDescribe.DatasourceReference(), "row_access_policies.#", "1")),
-					resourceshowoutputassert.RowAccessPoliciesDatasourceDescribeOutput(t, datasourceModelWithDescribe.DatasourceReference()).
+					resourceshowoutputassert.RowAccessPoliciesDatasourceDescribeOutputWithCount(t, datasourceModelWithDescribe.DatasourceReference(), 1).
 						HasBody(body).
 						HasName(id.Name()).
 						HasReturnType("BOOLEAN"),

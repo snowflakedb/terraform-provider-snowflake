@@ -81,16 +81,16 @@ func TestAcc_Schemas_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: config.FromModels(t, schemaModel1, schemaModel2, schemaModel3, schemaModel4, schemasModelLike),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(schemasModelLike.DatasourceReference(), "schemas.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SchemasDatasourceShowOutputWithCount(t, schemasModelLike.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: config.FromModels(t, schemaModel1, schemaModel2, schemaModel3, schemaModel4, schemasModelStartsWith),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(schemasModelStartsWith.DatasourceReference(), "schemas.#", "1")),
-					resourceshowoutputassert.SchemasDatasourceShowOutput(t, schemasModelStartsWith.DatasourceReference()).
+					resourceshowoutputassert.SchemasDatasourceShowOutputWithCount(t, schemasModelStartsWith.DatasourceReference(), 1).
 						HasName(idOne.Name()),
 				),
 			},
@@ -98,8 +98,7 @@ func TestAcc_Schemas_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, schemaModel1, schemaModel2, schemaModel3, schemaModel4, schemasModelLimit),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(schemasModelLimit.DatasourceReference(), "schemas.#", "1")),
-					resourceshowoutputassert.SchemasDatasourceShowOutput(t, schemasModelLimit.DatasourceReference()).
+					resourceshowoutputassert.SchemasDatasourceShowOutputWithCount(t, schemasModelLimit.DatasourceReference(), 1).
 						HasName(idOne.Name()),
 				),
 			},
@@ -107,15 +106,15 @@ func TestAcc_Schemas_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, schemaModel1, schemaModel2, schemaModel3, schemaModel4, schemasModelIn),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(schemasModelIn.DatasourceReference(), "schemas.#", "1")),
-					resourceshowoutputassert.SchemasDatasourceShowOutput(t, schemasModelIn.DatasourceReference()).
+					resourceshowoutputassert.SchemasDatasourceShowOutputWithCount(t, schemasModelIn.DatasourceReference(), 1).
 						HasName(idFour.Name()),
 				),
 			},
 			{
 				Config: config.FromModels(t, schemaModel1, schemaModel2, schemaModel3, schemaModel4, schemasModelInAccount),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(schemasModelInAccount.DatasourceReference(), "schemas.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SchemasDatasourceShowOutputWithCount(t, schemasModelInAccount.DatasourceReference(), 2),
 				),
 			},
 		},

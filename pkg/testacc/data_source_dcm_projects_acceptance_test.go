@@ -65,9 +65,8 @@ func TestAcc_DcmProjects_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, projectModel, dcmProjectsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModel.DatasourceReference(), "dcm_projects.#", "1")),
 					showOutputAssertions,
-					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutput(t, dcmProjectsModel.DatasourceReference()).
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutputWithCount(t, dcmProjectsModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasComment(comment).
@@ -83,17 +82,15 @@ func TestAcc_DcmProjects_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, projectModel, dcmProjectsModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModelWithoutDescribe.DatasourceReference(), "dcm_projects.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModelWithoutDescribe.DatasourceReference(), "dcm_projects.0.describe_output.#", "0")),
-					resourceparametersassert.DcmProjectsDatasourceParameters(t, dcmProjectsModelWithoutDescribe.DatasourceReference()),
+					resourceparametersassert.DcmProjectsDatasourceParametersWithCount(t, dcmProjectsModelWithoutDescribe.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, projectModel, dcmProjectsModelWithoutParameters),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModelWithoutParameters.DatasourceReference(), "dcm_projects.#", "1")),
-					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutput(t, dcmProjectsModelWithoutParameters.DatasourceReference()),
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutputWithCount(t, dcmProjectsModelWithoutParameters.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModelWithoutParameters.DatasourceReference(), "dcm_projects.0.parameters.#", "0")),
 				),
 			},
@@ -170,7 +167,10 @@ func TestAcc_DcmProjects_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likeFirst),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeFirst.DatasourceReference(), "dcm_projects.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DcmProjectsDatasourceShowOutputWithCount(t, likeFirst.DatasourceReference(), 1),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefix),
@@ -178,8 +178,7 @@ func TestAcc_DcmProjects_Filtering(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "id", "dcm_projects_read")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "dcm_projects.#", "3")),
-					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutput(t, likePrefix.DatasourceReference()),
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutputWithCount(t, likePrefix.DatasourceReference(), 3),
 					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "dcm_projects.0.show_output.0.name",
 						likePrefix.DatasourceReference(), "dcm_projects.0.describe_output.0.name",
@@ -198,43 +197,58 @@ func TestAcc_DcmProjects_Filtering(t *testing.T) {
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefixWithoutDescribe),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dcm_projects.#", "3"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dcm_projects.0.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dcm_projects.1.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dcm_projects.2.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DcmProjectsDatasourceShowOutputWithCount(t, likePrefixWithoutDescribe.DatasourceReference(), 3),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dcm_projects.0.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dcm_projects.1.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "dcm_projects.2.describe_output.#", "0")),
 				),
 			},
 			{
 				// LIKE is case-insensitive.
 				Config: accconfig.FromModels(t, model1, model2, model3, likeOtherCase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeOtherCase.DatasourceReference(), "dcm_projects.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DcmProjectsDatasourceShowOutputWithCount(t, likeOtherCase.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inAccount),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inAccount.DatasourceReference(), "dcm_projects.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DcmProjectsDatasourceShowOutputWithCount(t, inAccount.DatasourceReference(), 3),
+				),
 			},
 			{
 				// FROM is applied: the result starts after the given name, so the first name is skipped.
 				Config: accconfig.FromModels(t, model1, model2, model3, withLimitFrom),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(withLimitFrom.DatasourceReference(), "dcm_projects.#", "1")),
-					resourceshowoutputassert.DcmProjectsDatasourceShowOutput(t, withLimitFrom.DatasourceReference()).
+					resourceshowoutputassert.DcmProjectsDatasourceShowOutputWithCount(t, withLimitFrom.DatasourceReference(), 1).
 						HasName(secondName),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inSchema),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inSchema.DatasourceReference(), "dcm_projects.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DcmProjectsDatasourceShowOutputWithCount(t, inSchema.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inDatabase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "dcm_projects.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DcmProjectsDatasourceShowOutputWithCount(t, inDatabase.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, withLimit),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(withLimit.DatasourceReference(), "dcm_projects.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DcmProjectsDatasourceShowOutputWithCount(t, withLimit.DatasourceReference(), 1),
+				),
 			},
 		},
 	})
@@ -270,7 +284,10 @@ func TestAcc_DcmProjects_EmptyResult(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, dcmProjectsModel),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(dcmProjectsModel.DatasourceReference(), "dcm_projects.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DcmProjectsDatasourceShowOutputWithCount(t, dcmProjectsModel.DatasourceReference(), 0),
+				),
 			},
 		},
 	})
@@ -304,8 +321,7 @@ func TestAcc_DcmProjects_Deployed(t *testing.T) {
 				Config: accconfig.FromModels(t, projectModel, dcmProjectsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModel.DatasourceReference(), "dcm_projects.#", "1")),
-					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutput(t, dcmProjectsModel.DatasourceReference()).
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutputWithCount(t, dcmProjectsModel.DatasourceReference(), 1).
 						HasLastExecutedDeploymentName("").
 						HasLastExecutedDeploymentAlias("").
 						HasLastExecutedDeploymentPath("").
@@ -320,10 +336,9 @@ func TestAcc_DcmProjects_Deployed(t *testing.T) {
 				Config: accconfig.FromModels(t, projectModel, dcmProjectsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModel.DatasourceReference(), "dcm_projects.#", "1")),
 					assert.Check(resource.TestCheckResourceAttrSet(dcmProjectsModel.DatasourceReference(), "dcm_projects.0.show_output.0.last_executed_deployment_time")),
 					assert.Check(resource.TestCheckResourceAttrSet(dcmProjectsModel.DatasourceReference(), "dcm_projects.0.describe_output.0.last_executed_deployment_time")),
-					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutput(t, dcmProjectsModel.DatasourceReference()).
+					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutputWithCount(t, dcmProjectsModel.DatasourceReference(), 1).
 						HasLastExecutedDeploymentName("DEPLOYMENT$1").
 						HasLastExecutedDeploymentAlias(alias).
 						HasLastExecutedSourcePath(from),

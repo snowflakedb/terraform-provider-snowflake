@@ -45,6 +45,21 @@ func PipesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *PipeSho
 	return &pipeAssert
 }
 
+func PipesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *PipeShowOutputAssert {
+	t.Helper()
+
+	return PipesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func PipesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *PipeShowOutputAssert {
+	t.Helper()
+
+	pipeAssert := PipeShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "pipes", idx, count),
+	}
+	return &pipeAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

@@ -46,6 +46,21 @@ func CodeBundlesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *C
 	return &codeBundleAssert
 }
 
+func CodeBundlesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *CodeBundleShowOutputAssert {
+	t.Helper()
+
+	return CodeBundlesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func CodeBundlesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *CodeBundleShowOutputAssert {
+	t.Helper()
+
+	codeBundleAssert := CodeBundleShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "code_bundles", idx, count),
+	}
+	return &codeBundleAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

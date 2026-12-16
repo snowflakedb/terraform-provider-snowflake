@@ -47,6 +47,21 @@ func StreamsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *Strea
 	return &streamAssert
 }
 
+func StreamsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *StreamShowOutputAssert {
+	t.Helper()
+
+	return StreamsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func StreamsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *StreamShowOutputAssert {
+	t.Helper()
+
+	streamAssert := StreamShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "streams", idx, count),
+	}
+	return &streamAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

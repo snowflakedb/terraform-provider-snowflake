@@ -79,39 +79,43 @@ func TestAcc_Streamlits_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, streamlitModel1, streamlitModel2, streamlitModel3, datasourceModelLikeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "streamlits.#", "1")),
-					resourceshowoutputassert.StreamlitsDatasourceShowOutput(t, datasourceModelLikeExact.DatasourceReference()).
+					resourceshowoutputassert.StreamlitsDatasourceShowOutputWithCount(t, datasourceModelLikeExact.DatasourceReference(), 1).
 						HasName(streamlitId1.Name()),
 				),
 			},
 			{
 				Config: config.FromModels(t, streamlitModel1, streamlitModel2, streamlitModel3, datasourceModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikePrefix.DatasourceReference(), "streamlits.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.StreamlitsDatasourceShowOutputWithCount(t, datasourceModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: config.FromModels(t, streamlitModel1, streamlitModel2, streamlitModel3, datasourceModelInDatabase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelInDatabase.DatasourceReference(), "streamlits.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.StreamlitsDatasourceShowOutputWithCount(t, datasourceModelInDatabase.DatasourceReference(), 3),
 				),
 			},
 			{
 				Config: config.FromModels(t, streamlitModel1, streamlitModel2, streamlitModel3, datasourceModelInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelInSchema.DatasourceReference(), "streamlits.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.StreamlitsDatasourceShowOutputWithCount(t, datasourceModelInSchema.DatasourceReference(), 3),
 				),
 			},
 			{
 				Config: config.FromModels(t, streamlitModel1, streamlitModel2, streamlitModel3, datasourceModelLikeAndInDatabase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeAndInDatabase.DatasourceReference(), "streamlits.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.StreamlitsDatasourceShowOutputWithCount(t, datasourceModelLikeAndInDatabase.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: config.FromModels(t, streamlitModel1, streamlitModel2, streamlitModel3, datasourceModelLikeAndInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeAndInSchema.DatasourceReference(), "streamlits.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.StreamlitsDatasourceShowOutputWithCount(t, datasourceModelLikeAndInSchema.DatasourceReference(), 2),
 				),
 			},
 		},
@@ -249,8 +253,7 @@ func TestAcc_Streamlits(t *testing.T) {
 				Config: config.FromModels(t, streamlitModel, streamlitsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(streamlitsModel.DatasourceReference(), "streamlits.#", "1")),
-					resourceshowoutputassert.StreamlitsDatasourceShowOutput(t, streamlitsModel.DatasourceReference()).
+					resourceshowoutputassert.StreamlitsDatasourceShowOutputWithCount(t, streamlitsModel.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasDatabaseName(databaseId.Name()).
@@ -279,8 +282,7 @@ func TestAcc_Streamlits(t *testing.T) {
 				Config: config.FromModels(t, streamlitModel, streamlitsModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(streamlitsModelWithoutDescribe.DatasourceReference(), "streamlits.#", "1")),
-					resourceshowoutputassert.StreamlitsDatasourceShowOutput(t, streamlitsModelWithoutDescribe.DatasourceReference()).
+					resourceshowoutputassert.StreamlitsDatasourceShowOutputWithCount(t, streamlitsModelWithoutDescribe.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasDatabaseName(databaseId.Name()).

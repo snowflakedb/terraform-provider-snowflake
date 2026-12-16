@@ -47,6 +47,21 @@ func AccountsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *Acco
 	return &accountAssert
 }
 
+func AccountsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *AccountShowOutputAssert {
+	t.Helper()
+
+	return AccountsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func AccountsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *AccountShowOutputAssert {
+	t.Helper()
+
+	accountAssert := AccountShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "accounts", idx, count),
+	}
+	return &accountAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

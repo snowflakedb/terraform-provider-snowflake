@@ -136,9 +136,7 @@ func TestAcc_Services_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, serviceModel, dataSourceModelWithoutOptionals),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModelWithoutOptionals.DatasourceReference(), "services.#", "1")),
-
-					resourceshowoutputassert.ServicesDatasourceShowOutput(t, dataSourceModelWithoutOptionals.DatasourceReference()).
+					resourceshowoutputassert.ServicesDatasourceShowOutputWithCount(t, dataSourceModelWithoutOptionals.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasStatus(sdk.ServiceStatusPending).
 						HasDatabaseName(id.DatabaseName()).
@@ -226,32 +224,37 @@ func TestAcc_Services_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, jobModel, dataSourceModelLikeFirstOne),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModelLikeFirstOne.DatasourceReference(), "services.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ServicesDatasourceShowOutputWithCount(t, dataSourceModelLikeFirstOne.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, jobModel, dataSourceModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModelLikePrefix.DatasourceReference(), "services.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ServicesDatasourceShowOutputWithCount(t, dataSourceModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, jobModel, dataSourceModelInComputePool),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModelInComputePool.DatasourceReference(), "services.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ServicesDatasourceShowOutputWithCount(t, dataSourceModelInComputePool.DatasourceReference(), 3),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, jobModel, dataSourceModelInComputePoolJobsOnly),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModelInComputePoolJobsOnly.DatasourceReference(), "services.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ServicesDatasourceShowOutputWithCount(t, dataSourceModelInComputePoolJobsOnly.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, jobModel, dataSourceModelInComputePoolExcludeJobs),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModelInComputePoolExcludeJobs.DatasourceReference(), "services.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ServicesDatasourceShowOutputWithCount(t, dataSourceModelInComputePoolExcludeJobs.DatasourceReference(), 2),
 				),
 			},
 		},

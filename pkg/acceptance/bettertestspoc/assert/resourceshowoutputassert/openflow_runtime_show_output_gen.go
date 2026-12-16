@@ -47,6 +47,21 @@ func OpenflowRuntimesDatasourceShowOutputOnIdx(t *testing.T, name string, idx in
 	return &openflowRuntimeAssert
 }
 
+func OpenflowRuntimesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *OpenflowRuntimeShowOutputAssert {
+	t.Helper()
+
+	return OpenflowRuntimesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func OpenflowRuntimesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *OpenflowRuntimeShowOutputAssert {
+	t.Helper()
+
+	openflowRuntimeAssert := OpenflowRuntimeShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "openflow_runtimes", idx, count),
+	}
+	return &openflowRuntimeAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

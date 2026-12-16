@@ -46,6 +46,21 @@ func PrivacyPoliciesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int
 	return &privacyPolicyAssert
 }
 
+func PrivacyPoliciesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *PrivacyPolicyShowOutputAssert {
+	t.Helper()
+
+	return PrivacyPoliciesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func PrivacyPoliciesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *PrivacyPolicyShowOutputAssert {
+	t.Helper()
+
+	privacyPolicyAssert := PrivacyPolicyShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "privacy_policies", idx, count),
+	}
+	return &privacyPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

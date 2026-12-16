@@ -70,17 +70,19 @@ func TestAcc_ExternalVolumes_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// like (exact)
 			{
 				Config: accconfig.FromModels(t, externalVolumesModelLikeFirst),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(externalVolumesModelLikeFirst.DatasourceReference(), "external_volumes.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ExternalVolumesDatasourceShowOutputWithCount(t, externalVolumesModelLikeFirst.DatasourceReference(), 1),
 				),
 			},
 			// like (prefix)
 			{
 				Config: accconfig.FromModels(t, externalVolumesModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefix.DatasourceReference(), "external_volumes.#", "2"),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefix.DatasourceReference(), "external_volumes.0.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(externalVolumesModelLikePrefix.DatasourceReference(), "external_volumes.1.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ExternalVolumesDatasourceShowOutputWithCount(t, externalVolumesModelLikePrefix.DatasourceReference(), 2),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefix.DatasourceReference(), "external_volumes.0.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefix.DatasourceReference(), "external_volumes.1.describe_output.#", "0")),
 				),
 			},
 			// with more than one result, every item holds its own show and describe output
@@ -89,8 +91,7 @@ func TestAcc_ExternalVolumes_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "id", "external_volumes_read")),
-					assert.Check(resource.TestCheckResourceAttr(externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.#", "2")),
-					resourceshowoutputassert.ExternalVolumesDatasourceDescribeOutput(t, externalVolumesModelLikePrefixWithDescribe.DatasourceReference()),
+					resourceshowoutputassert.ExternalVolumesDatasourceDescribeOutputWithCount(t, externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), 2),
 					assert.Check(resource.TestCheckResourceAttrPair(
 						externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.show_output.0.comment",
 						externalVolumesModelLikePrefixWithDescribe.DatasourceReference(), "external_volumes.0.describe_output.0.comment",
@@ -115,8 +116,9 @@ func TestAcc_ExternalVolumes_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// like is case-insensitive
 			{
 				Config: accconfig.FromModels(t, externalVolumesModelLikeOtherCase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(externalVolumesModelLikeOtherCase.DatasourceReference(), "external_volumes.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ExternalVolumesDatasourceShowOutputWithCount(t, externalVolumesModelLikeOtherCase.DatasourceReference(), 2),
 				),
 			},
 		},

@@ -68,24 +68,27 @@ func TestAcc_MaskingPolicies_BasicUseCase_DifferentFiltering(t *testing.T) {
 			{
 				Config:          accconfig.FromModels(t, variableModel, maskingPolicyModel1, maskingPolicyModel2, maskingPolicyModel3, datasourceModelLikePrefix),
 				ConfigVariables: commonVariables,
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikePrefix.DatasourceReference(), "masking_policies.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.MaskingPoliciesDatasourceShowOutputWithCount(t, datasourceModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			// in (schema)
 			{
 				Config:          accconfig.FromModels(t, variableModel, maskingPolicyModel1, maskingPolicyModel2, maskingPolicyModel3, datasourceModelInSchema),
 				ConfigVariables: commonVariables,
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelInSchema.DatasourceReference(), "masking_policies.#", "3"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.MaskingPoliciesDatasourceShowOutputWithCount(t, datasourceModelInSchema.DatasourceReference(), 3),
 				),
 			},
 			// limit rows from (scoped to schema)
 			{
 				Config:          accconfig.FromModels(t, variableModel, maskingPolicyModel1, maskingPolicyModel2, maskingPolicyModel3, datasourceModelLimitFrom),
 				ConfigVariables: commonVariables,
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLimitFrom.DatasourceReference(), "masking_policies.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.MaskingPoliciesDatasourceShowOutputWithCount(t, datasourceModelLimitFrom.DatasourceReference(), 1),
 				),
 			},
 		},

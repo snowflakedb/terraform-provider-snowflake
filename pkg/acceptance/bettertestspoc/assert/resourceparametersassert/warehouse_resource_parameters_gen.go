@@ -46,6 +46,21 @@ func WarehousesDatasourceParametersOnIdx(t *testing.T, name string, idx int) *Wa
 	return &resourceParameterAssert
 }
 
+func WarehousesDatasourceParametersWithCount(t *testing.T, name string, count int) *WarehouseResourceParametersAssert {
+	t.Helper()
+
+	return WarehousesDatasourceParametersOnIdxWithCount(t, name, 0, count)
+}
+
+func WarehousesDatasourceParametersOnIdxWithCount(t *testing.T, name string, idx int, count int) *WarehouseResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := WarehouseResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssertWithCount(name, "warehouses", idx, count),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

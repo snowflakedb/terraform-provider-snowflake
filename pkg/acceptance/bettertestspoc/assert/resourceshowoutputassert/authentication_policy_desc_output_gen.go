@@ -46,6 +46,21 @@ func AuthenticationPoliciesDatasourceDescribeOutputOnIdx(t *testing.T, name stri
 	return &authenticationPolicyAssert
 }
 
+func AuthenticationPoliciesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *AuthenticationPolicyDescribeOutputAssert {
+	t.Helper()
+
+	return AuthenticationPoliciesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func AuthenticationPoliciesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *AuthenticationPolicyDescribeOutputAssert {
+	t.Helper()
+
+	authenticationPolicyAssert := AuthenticationPolicyDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "authentication_policies", idx, count),
+	}
+	return &authenticationPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

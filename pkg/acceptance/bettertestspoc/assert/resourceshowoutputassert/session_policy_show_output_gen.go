@@ -45,6 +45,21 @@ func SessionPoliciesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int
 	return &sessionPolicyAssert
 }
 
+func SessionPoliciesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *SessionPolicyShowOutputAssert {
+	t.Helper()
+
+	return SessionPoliciesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func SessionPoliciesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *SessionPolicyShowOutputAssert {
+	t.Helper()
+
+	sessionPolicyAssert := SessionPolicyShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "session_policies", idx, count),
+	}
+	return &sessionPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

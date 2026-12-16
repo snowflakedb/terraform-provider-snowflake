@@ -46,6 +46,21 @@ func TablesDatasourceParametersOnIdx(t *testing.T, name string, idx int) *TableR
 	return &resourceParameterAssert
 }
 
+func TablesDatasourceParametersWithCount(t *testing.T, name string, count int) *TableResourceParametersAssert {
+	t.Helper()
+
+	return TablesDatasourceParametersOnIdxWithCount(t, name, 0, count)
+}
+
+func TablesDatasourceParametersOnIdxWithCount(t *testing.T, name string, idx int, count int) *TableResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := TableResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssertWithCount(name, "tables", idx, count),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

@@ -78,8 +78,7 @@ func TestAcc_OpenflowRuntimes_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, runtimeModel, dsLikeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsLikeExact.DatasourceReference(), "openflow_runtimes.#", "1")),
-					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutput(t, dsLikeExact.DatasourceReference()).
+					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutputWithCount(t, dsLikeExact.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasStatus(sdk.OpenflowRuntimeStatusActive).
 						HasDeployment(deploymentId.Name()).
@@ -113,7 +112,7 @@ func TestAcc_OpenflowRuntimes_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, runtimeModel, dsLikeMatchingNothing),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsLikeMatchingNothing.DatasourceReference(), "openflow_runtimes.#", "0")),
+					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutputWithCount(t, dsLikeMatchingNothing.DatasourceReference(), 0),
 				),
 			},
 			// 3. describe off - show_output is still populated, describe_output is empty
@@ -121,8 +120,7 @@ func TestAcc_OpenflowRuntimes_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, runtimeModel, dsWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsWithoutDescribe.DatasourceReference(), "openflow_runtimes.#", "1")),
-					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutput(t, dsWithoutDescribe.DatasourceReference()).
+					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutputWithCount(t, dsWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()),
 					assert.Check(resource.TestCheckResourceAttr(dsWithoutDescribe.DatasourceReference(), "openflow_runtimes.0.describe_output.#", "0")),
 				),
@@ -132,8 +130,7 @@ func TestAcc_OpenflowRuntimes_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, runtimeModel, dsStartsWith),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsStartsWith.DatasourceReference(), "openflow_runtimes.#", "1")),
-					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutput(t, dsStartsWith.DatasourceReference()).
+					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutputWithCount(t, dsStartsWith.DatasourceReference(), 1).
 						HasName(id.Name()),
 				),
 			},
@@ -142,8 +139,7 @@ func TestAcc_OpenflowRuntimes_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, runtimeModel, dsInSchema),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsInSchema.DatasourceReference(), "openflow_runtimes.#", "1")),
-					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutput(t, dsInSchema.DatasourceReference()).
+					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutputWithCount(t, dsInSchema.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasSchemaName(id.SchemaName()),
 				),
@@ -153,8 +149,7 @@ func TestAcc_OpenflowRuntimes_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, runtimeModel, dsInDatabase),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsInDatabase.DatasourceReference(), "openflow_runtimes.#", "1")),
-					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutput(t, dsInDatabase.DatasourceReference()).
+					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutputWithCount(t, dsInDatabase.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()),
 				),
@@ -164,8 +159,7 @@ func TestAcc_OpenflowRuntimes_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, runtimeModel, dsInAccount),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsInAccount.DatasourceReference(), "openflow_runtimes.#", "1")),
-					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutput(t, dsInAccount.DatasourceReference()).
+					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutputWithCount(t, dsInAccount.DatasourceReference(), 1).
 						HasName(id.Name()),
 				),
 			},
@@ -174,7 +168,7 @@ func TestAcc_OpenflowRuntimes_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, runtimeModel, dsLimit),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dsLimit.DatasourceReference(), "openflow_runtimes.#", "1")),
+					resourceshowoutputassert.OpenflowRuntimesDatasourceShowOutputWithCount(t, dsLimit.DatasourceReference(), 1),
 				),
 			},
 		},

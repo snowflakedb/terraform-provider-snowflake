@@ -8,7 +8,6 @@ import (
 
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
@@ -47,9 +46,7 @@ func TestAcc_ImageRepositories_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, imageRepositoryModel, dataSourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "image_repositories.#", "1")),
-
-					resourceshowoutputassert.ImageRepositoriesDatasourceShowOutput(t, dataSourceModel.DatasourceReference()).
+					resourceshowoutputassert.ImageRepositoriesDatasourceShowOutputWithCount(t, dataSourceModel.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
@@ -99,14 +96,16 @@ func TestAcc_ImageRepositories_BasicUseCase_DifferentFiltering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, dataSourceModelLikeFirstOne),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModelLikeFirstOne.DatasourceReference(), "image_repositories.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ImageRepositoriesDatasourceShowOutputWithCount(t, dataSourceModelLikeFirstOne.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, dataSourceModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(dataSourceModelLikePrefix.DatasourceReference(), "image_repositories.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ImageRepositoriesDatasourceShowOutputWithCount(t, dataSourceModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 		},

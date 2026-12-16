@@ -57,8 +57,9 @@ func TestAcc_NetworkRules_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// like (prefix)
 			{
 				Config: config.DatasourceFromModel(t, likePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "network_rules.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NetworkRulesDatasourceShowOutputWithCount(t, likePrefix.DatasourceReference(), 2),
 				),
 			},
 			// like (exact)
@@ -66,23 +67,24 @@ func TestAcc_NetworkRules_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.DatasourceFromModel(t, likeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(likeExact.DatasourceReference(), "network_rules.#", "1")),
-					resourceshowoutputassert.NetworkRulesDatasourceShowOutput(t, likeExact.DatasourceReference()).
+					resourceshowoutputassert.NetworkRulesDatasourceShowOutputWithCount(t, likeExact.DatasourceReference(), 1).
 						HasName(nr1.Name),
 				),
 			},
 			// starts_with
 			{
 				Config: config.DatasourceFromModel(t, startsWith),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(startsWith.DatasourceReference(), "network_rules.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NetworkRulesDatasourceShowOutputWithCount(t, startsWith.DatasourceReference(), 2),
 				),
 			},
 			// limit
 			{
 				Config: config.DatasourceFromModel(t, limitOne),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(limitOne.DatasourceReference(), "network_rules.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NetworkRulesDatasourceShowOutputWithCount(t, limitOne.DatasourceReference(), 1),
 				),
 			},
 			// in database
@@ -128,7 +130,7 @@ func TestAcc_NetworkRules_CompleteUseCase(t *testing.T) {
 				Config: config.DatasourceFromModel(t, withoutDescribe),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.NetworkRulesDatasourceShowOutput(t, withoutDescribe.DatasourceReference()).
+					resourceshowoutputassert.NetworkRulesDatasourceShowOutputWithCount(t, withoutDescribe.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(nr.Name).
 						HasDatabaseName(id.DatabaseName()).
@@ -139,8 +141,6 @@ func TestAcc_NetworkRules_CompleteUseCase(t *testing.T) {
 						HasMode(sdk.NetworkRuleModeIngress).
 						HasEntriesInValueList(2).
 						HasOwnerRoleType("ROLE"),
-
-					assert.Check(resource.TestCheckResourceAttr(withoutDescribe.DatasourceReference(), "network_rules.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(withoutDescribe.DatasourceReference(), "network_rules.0.describe_output.#", "0")),
 				),
 			},
@@ -148,8 +148,7 @@ func TestAcc_NetworkRules_CompleteUseCase(t *testing.T) {
 				Config: config.DatasourceFromModel(t, withDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(withDescribe.DatasourceReference(), "network_rules.#", "1")),
-					resourceshowoutputassert.NetworkRulesDatasourceShowOutput(t, withDescribe.DatasourceReference()).
+					resourceshowoutputassert.NetworkRulesDatasourceShowOutputWithCount(t, withDescribe.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(nr.Name).
 						HasDatabaseName(id.DatabaseName()).

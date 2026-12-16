@@ -45,6 +45,21 @@ func DatabaseRolesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) 
 	return &databaseRoleAssert
 }
 
+func DatabaseRolesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *DatabaseRoleShowOutputAssert {
+	t.Helper()
+
+	return DatabaseRolesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func DatabaseRolesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *DatabaseRoleShowOutputAssert {
+	t.Helper()
+
+	databaseRoleAssert := DatabaseRoleShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "database_roles", idx, count),
+	}
+	return &databaseRoleAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

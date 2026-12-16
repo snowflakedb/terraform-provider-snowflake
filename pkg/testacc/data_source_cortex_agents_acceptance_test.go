@@ -59,8 +59,7 @@ func TestAcc_CortexAgents_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, completeModel, cortexAgentsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(cortexAgentsModel.DatasourceReference(), "cortex_agents.#", "1")),
-					resourceshowoutputassert.CortexAgentsDatasourceShowOutput(t, cortexAgentsModel.DatasourceReference()).
+					resourceshowoutputassert.CortexAgentsDatasourceShowOutputWithCount(t, cortexAgentsModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasCreatedOnNotEmpty().
 						HasDatabaseName(id.DatabaseName()).
@@ -86,7 +85,7 @@ func TestAcc_CortexAgents_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, completeModel, cortexAgentsModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(cortexAgentsModelWithoutDescribe.DatasourceReference(), "cortex_agents.#", "1")),
+					resourceshowoutputassert.CortexAgentsDatasourceShowOutputWithCount(t, cortexAgentsModelWithoutDescribe.DatasourceReference(), 1),
 					resourceshowoutputassert.CortexAgentsDatasourceShowOutput(t, cortexAgentsModel.DatasourceReference()).
 						HasName(id.Name()).
 						HasCreatedOnNotEmpty().
@@ -150,32 +149,37 @@ func TestAcc_CortexAgents_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, cortexAgentsModelLikeFirst),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(cortexAgentsModelLikeFirst.DatasourceReference(), "cortex_agents.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.CortexAgentsDatasourceShowOutputWithCount(t, cortexAgentsModelLikeFirst.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, cortexAgentsModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(cortexAgentsModelLikePrefix.DatasourceReference(), "cortex_agents.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.CortexAgentsDatasourceShowOutputWithCount(t, cortexAgentsModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, cortexAgentsModelStartsWith),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(cortexAgentsModelStartsWith.DatasourceReference(), "cortex_agents.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.CortexAgentsDatasourceShowOutputWithCount(t, cortexAgentsModelStartsWith.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, cortexAgentsModelLimit),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(cortexAgentsModelLimit.DatasourceReference(), "cortex_agents.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.CortexAgentsDatasourceShowOutputWithCount(t, cortexAgentsModelLimit.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, cortexAgentsModelInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(cortexAgentsModelInSchema.DatasourceReference(), "cortex_agents.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.CortexAgentsDatasourceShowOutputWithCount(t, cortexAgentsModelInSchema.DatasourceReference(), 2),
 				),
 			},
 		},

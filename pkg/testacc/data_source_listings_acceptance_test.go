@@ -57,21 +57,22 @@ func TestAcc_Listings_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: config.FromModels(t, providerModel, listingModel1, listingModel2, listingModel3, listingsLike),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(listingsLike.DatasourceReference(), "listings.#", "1")),
-					resourceshowoutputassert.ListingsDatasourceShowOutput(t, listingsLike.DatasourceReference()).
+					resourceshowoutputassert.ListingsDatasourceShowOutputWithCount(t, listingsLike.DatasourceReference(), 1).
 						HasName(idOne.Name()),
 				),
 			},
 			{
 				Config: config.FromModels(t, providerModel, listingModel1, listingModel2, listingModel3, listingsStartsWith),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(listingsStartsWith.DatasourceReference(), "listings.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ListingsDatasourceShowOutputWithCount(t, listingsStartsWith.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: config.FromModels(t, providerModel, listingModel1, listingModel2, listingModel3, listingsLimit),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(listingsLimit.DatasourceReference(), "listings.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ListingsDatasourceShowOutputWithCount(t, listingsLimit.DatasourceReference(), 1),
 				),
 			},
 		},

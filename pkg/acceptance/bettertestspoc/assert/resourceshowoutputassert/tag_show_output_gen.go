@@ -47,6 +47,21 @@ func TagsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *TagShowO
 	return &tagAssert
 }
 
+func TagsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *TagShowOutputAssert {
+	t.Helper()
+
+	return TagsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func TagsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *TagShowOutputAssert {
+	t.Helper()
+
+	tagAssert := TagShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "tags", idx, count),
+	}
+	return &tagAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

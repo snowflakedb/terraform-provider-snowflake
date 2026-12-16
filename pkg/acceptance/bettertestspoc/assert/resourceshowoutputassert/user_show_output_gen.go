@@ -46,6 +46,21 @@ func UsersDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *UserSho
 	return &userAssert
 }
 
+func UsersDatasourceShowOutputWithCount(t *testing.T, name string, count int) *UserShowOutputAssert {
+	t.Helper()
+
+	return UsersDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func UsersDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *UserShowOutputAssert {
+	t.Helper()
+
+	userAssert := UserShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "users", idx, count),
+	}
+	return &userAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

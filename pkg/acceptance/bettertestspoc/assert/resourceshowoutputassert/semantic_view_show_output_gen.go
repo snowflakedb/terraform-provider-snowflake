@@ -46,6 +46,21 @@ func SemanticViewsDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) 
 	return &semanticViewAssert
 }
 
+func SemanticViewsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *SemanticViewShowOutputAssert {
+	t.Helper()
+
+	return SemanticViewsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func SemanticViewsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *SemanticViewShowOutputAssert {
+	t.Helper()
+
+	semanticViewAssert := SemanticViewShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "semantic_views", idx, count),
+	}
+	return &semanticViewAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

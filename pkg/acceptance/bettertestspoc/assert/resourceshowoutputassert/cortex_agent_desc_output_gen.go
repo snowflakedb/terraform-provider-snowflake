@@ -46,6 +46,21 @@ func CortexAgentsDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx in
 	return &cortexAgentAssert
 }
 
+func CortexAgentsDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *CortexAgentDescribeOutputAssert {
+	t.Helper()
+
+	return CortexAgentsDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func CortexAgentsDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *CortexAgentDescribeOutputAssert {
+	t.Helper()
+
+	cortexAgentAssert := CortexAgentDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "cortex_agents", idx, count),
+	}
+	return &cortexAgentAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

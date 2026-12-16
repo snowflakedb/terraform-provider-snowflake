@@ -62,9 +62,8 @@ func TestAcc_Alerts_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, alertModel, alertsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(alertsModel.DatasourceReference(), "alerts.#", "1")),
 					showOutputAssertions,
-					resourceshowoutputassert.AlertsDatasourceDescribeOutput(t, alertsModel.DatasourceReference()).
+					resourceshowoutputassert.AlertsDatasourceDescribeOutputWithCount(t, alertsModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()).
@@ -80,7 +79,7 @@ func TestAcc_Alerts_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, alertModel, alertsModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(alertsModelWithoutDescribe.DatasourceReference(), "alerts.#", "1")),
+					resourceshowoutputassert.AlertsDatasourceShowOutputWithCount(t, alertsModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
 					assert.Check(resource.TestCheckResourceAttr(alertsModelWithoutDescribe.DatasourceReference(), "alerts.0.describe_output.#", "0")),
 				),
@@ -138,27 +137,45 @@ func TestAcc_Alerts_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, modelWithoutPrefix, likeFirst),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeFirst.DatasourceReference(), "alerts.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AlertsDatasourceShowOutputWithCount(t, likeFirst.DatasourceReference(), 1),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, modelWithoutPrefix, likePrefix),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "alerts.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AlertsDatasourceShowOutputWithCount(t, likePrefix.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, modelWithoutPrefix, inSchema),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inSchema.DatasourceReference(), "alerts.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AlertsDatasourceShowOutputWithCount(t, inSchema.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, modelWithoutPrefix, inDatabase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "alerts.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AlertsDatasourceShowOutputWithCount(t, inDatabase.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, modelWithoutPrefix, likePrefixInAccount),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likePrefixInAccount.DatasourceReference(), "alerts.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AlertsDatasourceShowOutputWithCount(t, likePrefixInAccount.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, modelWithoutPrefix, withLimit),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(withLimit.DatasourceReference(), "alerts.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AlertsDatasourceShowOutputWithCount(t, withLimit.DatasourceReference(), 1),
+				),
 			},
 		},
 	})
@@ -197,7 +214,10 @@ func TestAcc_Alerts_InApplication(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, inApplicationPackage),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inApplicationPackage.DatasourceReference(), "alerts.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AlertsDatasourceShowOutputWithCount(t, inApplicationPackage.DatasourceReference(), 0),
+				),
 			},
 			{
 				Config:      accconfig.FromModels(t, inMissingApplication),
@@ -221,7 +241,10 @@ func TestAcc_Alerts_EmptyResult(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, alertsModel),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(alertsModel.DatasourceReference(), "alerts.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.AlertsDatasourceShowOutputWithCount(t, alertsModel.DatasourceReference(), 0),
+				),
 			},
 		},
 	})

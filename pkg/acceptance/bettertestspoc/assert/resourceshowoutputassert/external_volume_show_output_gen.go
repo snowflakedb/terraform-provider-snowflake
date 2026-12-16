@@ -45,6 +45,21 @@ func ExternalVolumesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int
 	return &externalVolumeAssert
 }
 
+func ExternalVolumesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *ExternalVolumeShowOutputAssert {
+	t.Helper()
+
+	return ExternalVolumesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func ExternalVolumesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ExternalVolumeShowOutputAssert {
+	t.Helper()
+
+	externalVolumeAssert := ExternalVolumeShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "external_volumes", idx, count),
+	}
+	return &externalVolumeAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

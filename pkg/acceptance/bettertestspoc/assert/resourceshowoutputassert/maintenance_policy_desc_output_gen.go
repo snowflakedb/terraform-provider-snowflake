@@ -45,6 +45,21 @@ func MaintenancePoliciesDatasourceDescribeOutputOnIdx(t *testing.T, name string,
 	return &maintenancePolicyAssert
 }
 
+func MaintenancePoliciesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *MaintenancePolicyDescribeOutputAssert {
+	t.Helper()
+
+	return MaintenancePoliciesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func MaintenancePoliciesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *MaintenancePolicyDescribeOutputAssert {
+	t.Helper()
+
+	maintenancePolicyAssert := MaintenancePolicyDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "maintenance_policies", idx, count),
+	}
+	return &maintenancePolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

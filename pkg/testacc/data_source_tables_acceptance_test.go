@@ -61,9 +61,8 @@ func TestAcc_Tables_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, tablesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(tablesModel.DatasourceReference(), "tables.#", "1")),
 					showOutputAssertions,
-					resourceshowoutputassert.TablesDatasourceDescribeOutput(t, tablesModel.DatasourceReference()).
+					resourceshowoutputassert.TablesDatasourceDescribeOutputWithCount(t, tablesModel.DatasourceReference(), 1).
 						HasName("ID").
 						HasType(testdatatypes.DataTypeNumber_38_0),
 					resourceparametersassert.TablesDatasourceParameters(t, tablesModel.DatasourceReference()).
@@ -74,7 +73,7 @@ func TestAcc_Tables_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, tablesModelWithoutAdditional),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutAdditional.DatasourceReference(), "tables.#", "1")),
+					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, tablesModelWithoutAdditional.DatasourceReference(), 1),
 					showOutputAssertions,
 					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutAdditional.DatasourceReference(), "tables.0.describe_output.#", "0")),
 					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutAdditional.DatasourceReference(), "tables.0.parameters.#", "0")),
@@ -84,17 +83,15 @@ func TestAcc_Tables_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, tablesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutDescribe.DatasourceReference(), "tables.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutDescribe.DatasourceReference(), "tables.0.describe_output.#", "0")),
-					resourceparametersassert.TablesDatasourceParameters(t, tablesModelWithoutDescribe.DatasourceReference()),
+					resourceparametersassert.TablesDatasourceParametersWithCount(t, tablesModelWithoutDescribe.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, tablesModelWithoutParameters),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutParameters.DatasourceReference(), "tables.#", "1")),
-					resourceshowoutputassert.TablesDatasourceDescribeOutput(t, tablesModelWithoutParameters.DatasourceReference()),
+					resourceshowoutputassert.TablesDatasourceDescribeOutputWithCount(t, tablesModelWithoutParameters.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(tablesModelWithoutParameters.DatasourceReference(), "tables.0.parameters.#", "0")),
 				),
 			},
@@ -145,27 +142,45 @@ func TestAcc_Tables_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, likeFirst),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeFirst.DatasourceReference(), "tables.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, likeFirst.DatasourceReference(), 1),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, likePrefixInSchema),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likePrefixInSchema.DatasourceReference(), "tables.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, likePrefixInSchema.DatasourceReference(), 2),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, likePrefixInDatabase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likePrefixInDatabase.DatasourceReference(), "tables.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, likePrefixInDatabase.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, likePrefixInAccount),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likePrefixInAccount.DatasourceReference(), "tables.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, likePrefixInAccount.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, startsWith),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(startsWith.DatasourceReference(), "tables.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, startsWith.DatasourceReference(), 3),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, withLimit),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(withLimit.DatasourceReference(), "tables.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, withLimit.DatasourceReference(), 1),
+				),
 			},
 		},
 	})
@@ -204,8 +219,7 @@ func TestAcc_Tables_TerseAndHistory(t *testing.T) {
 				Config: accconfig.FromModels(t, terse),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(terse.DatasourceReference(), "tables.#", "1")),
-					resourceshowoutputassert.TablesDatasourceShowOutput(t, terse.DatasourceReference()).
+					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, terse.DatasourceReference(), 1).
 						HasName(table.ID().Name()).
 						HasKind("TABLE").
 						HasOwner(""),
@@ -216,14 +230,16 @@ func TestAcc_Tables_TerseAndHistory(t *testing.T) {
 			},
 			{
 				Config: accconfig.FromModels(t, withoutHistory),
-				Check:  resource.TestCheckResourceAttr(withoutHistory.DatasourceReference(), "tables.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, withoutHistory.DatasourceReference(), 0),
+				),
 			},
 			{
 				Config: accconfig.FromModels(t, withHistory),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(withHistory.DatasourceReference(), "tables.#", "1")),
-					resourceshowoutputassert.TablesDatasourceShowOutput(t, withHistory.DatasourceReference()).
+					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, withHistory.DatasourceReference(), 1).
 						HasName(droppedTable.ID().Name()).
 						HasDroppedOnNotEmpty(),
 					assert.Check(resource.TestCheckResourceAttr(withHistory.DatasourceReference(), "tables.0.describe_output.#", "0")),
@@ -267,7 +283,10 @@ func TestAcc_Tables_InApplication(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, inApplicationPackage),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inApplicationPackage.DatasourceReference(), "tables.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, inApplicationPackage.DatasourceReference(), 0),
+				),
 			},
 			{
 				Config:      accconfig.FromModels(t, inMissingApplication),
@@ -291,7 +310,10 @@ func TestAcc_Tables_EmptyResult(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, tablesModel),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(tablesModel.DatasourceReference(), "tables.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.TablesDatasourceShowOutputWithCount(t, tablesModel.DatasourceReference(), 0),
+				),
 			},
 		},
 	})

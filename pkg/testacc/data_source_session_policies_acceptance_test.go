@@ -58,8 +58,7 @@ func TestAcc_SessionPolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, completeModel, sessionPoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(sessionPoliciesModel.DatasourceReference(), "session_policies.#", "1")),
-					resourceshowoutputassert.SessionPoliciesDatasourceShowOutput(t, sessionPoliciesModel.DatasourceReference()).
+					resourceshowoutputassert.SessionPoliciesDatasourceShowOutputWithCount(t, sessionPoliciesModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasCreatedOnNotEmpty().
 						HasDatabaseName(id.DatabaseName()).
@@ -84,8 +83,7 @@ func TestAcc_SessionPolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, completeModel, sessionPoliciesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(sessionPoliciesModelWithoutDescribe.DatasourceReference(), "session_policies.#", "1")),
-					resourceshowoutputassert.SessionPoliciesDatasourceShowOutput(t, sessionPoliciesModelWithoutDescribe.DatasourceReference()).
+					resourceshowoutputassert.SessionPoliciesDatasourceShowOutputWithCount(t, sessionPoliciesModelWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasCreatedOnNotEmpty().
 						HasDatabaseName(id.DatabaseName()).
@@ -168,44 +166,51 @@ func TestAcc_SessionPolicies_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, sessionPoliciesModelLikeFirst),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(sessionPoliciesModelLikeFirst.DatasourceReference(), "session_policies.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SessionPoliciesDatasourceShowOutputWithCount(t, sessionPoliciesModelLikeFirst.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, sessionPoliciesModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(sessionPoliciesModelLikePrefix.DatasourceReference(), "session_policies.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SessionPoliciesDatasourceShowOutputWithCount(t, sessionPoliciesModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, sessionPoliciesModelStartsWith),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(sessionPoliciesModelStartsWith.DatasourceReference(), "session_policies.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SessionPoliciesDatasourceShowOutputWithCount(t, sessionPoliciesModelStartsWith.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, sessionPoliciesModelLimit),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(sessionPoliciesModelLimit.DatasourceReference(), "session_policies.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SessionPoliciesDatasourceShowOutputWithCount(t, sessionPoliciesModelLimit.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, userSessionPolicyAttachment, sessionPoliciesModelOnUser),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(sessionPoliciesModelOnUser.DatasourceReference(), "session_policies.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SessionPoliciesDatasourceShowOutputWithCount(t, sessionPoliciesModelOnUser.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, sessionPoliciesModelOnAccount),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(sessionPoliciesModelOnAccount.DatasourceReference(), "session_policies.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SessionPoliciesDatasourceShowOutputWithCount(t, sessionPoliciesModelOnAccount.DatasourceReference(), 0),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, sessionPoliciesModelInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(sessionPoliciesModelInSchema.DatasourceReference(), "session_policies.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.SessionPoliciesDatasourceShowOutputWithCount(t, sessionPoliciesModelInSchema.DatasourceReference(), 2),
 				),
 			},
 		},

@@ -45,6 +45,21 @@ func JoinPoliciesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx in
 	return &joinPolicyAssert
 }
 
+func JoinPoliciesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *JoinPolicyDescribeOutputAssert {
+	t.Helper()
+
+	return JoinPoliciesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func JoinPoliciesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *JoinPolicyDescribeOutputAssert {
+	t.Helper()
+
+	joinPolicyAssert := JoinPolicyDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "join_policies", idx, count),
+	}
+	return &joinPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

@@ -46,6 +46,21 @@ func DatabasesDatasourceParametersOnIdx(t *testing.T, name string, idx int) *Dat
 	return &resourceParameterAssert
 }
 
+func DatabasesDatasourceParametersWithCount(t *testing.T, name string, count int) *DatabaseResourceParametersAssert {
+	t.Helper()
+
+	return DatabasesDatasourceParametersOnIdxWithCount(t, name, 0, count)
+}
+
+func DatabasesDatasourceParametersOnIdxWithCount(t *testing.T, name string, idx int, count int) *DatabaseResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := DatabaseResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssertWithCount(name, "databases", idx, count),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

@@ -46,6 +46,21 @@ func NetworkPoliciesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int
 	return &networkPolicyAssert
 }
 
+func NetworkPoliciesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *NetworkPolicyShowOutputAssert {
+	t.Helper()
+
+	return NetworkPoliciesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func NetworkPoliciesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *NetworkPolicyShowOutputAssert {
+	t.Helper()
+
+	networkPolicyAssert := NetworkPolicyShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "network_policies", idx, count),
+	}
+	return &networkPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

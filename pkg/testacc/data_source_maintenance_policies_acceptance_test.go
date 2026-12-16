@@ -61,9 +61,8 @@ func TestAcc_MaintenancePolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, policyModel, maintenancePoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(maintenancePoliciesModel.DatasourceReference(), "maintenance_policies.#", "1")),
 					showOutputAssertions,
-					resourceshowoutputassert.MaintenancePoliciesDatasourceDescribeOutput(t, maintenancePoliciesModel.DatasourceReference()).
+					resourceshowoutputassert.MaintenancePoliciesDatasourceDescribeOutputWithCount(t, maintenancePoliciesModel.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasOwner(snowflakeroles.Accountadmin.Name()).
@@ -77,7 +76,7 @@ func TestAcc_MaintenancePolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, policyModel, maintenancePoliciesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(maintenancePoliciesModelWithoutDescribe.DatasourceReference(), "maintenance_policies.#", "1")),
+					resourceshowoutputassert.MaintenancePoliciesDatasourceShowOutputWithCount(t, maintenancePoliciesModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
 					assert.Check(resource.TestCheckResourceAttr(maintenancePoliciesModelWithoutDescribe.DatasourceReference(), "maintenance_policies.0.describe_output.#", "0")),
 				),
@@ -257,7 +256,10 @@ func TestAcc_MaintenancePolicies_EmptyResult(t *testing.T) {
 			// Return no policies for a name that does not exist.
 			{
 				Config: accconfig.FromModels(t, maintenancePoliciesModel),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(maintenancePoliciesModel.DatasourceReference(), "maintenance_policies.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.MaintenancePoliciesDatasourceShowOutputWithCount(t, maintenancePoliciesModel.DatasourceReference(), 0),
+				),
 			},
 		},
 	})

@@ -59,8 +59,7 @@ func TestAcc_PasswordPolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, completeModel, passwordPoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(passwordPoliciesModel.DatasourceReference(), "password_policies.#", "1")),
-					resourceshowoutputassert.PasswordPoliciesDatasourceShowOutput(t, passwordPoliciesModel.DatasourceReference()).
+					resourceshowoutputassert.PasswordPoliciesDatasourceShowOutputWithCount(t, passwordPoliciesModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasCreatedOnNotEmpty().
 						HasDatabaseName(id.DatabaseName()).
@@ -93,7 +92,7 @@ func TestAcc_PasswordPolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, completeModel, passwordPoliciesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(passwordPoliciesModelWithoutDescribe.DatasourceReference(), "password_policies.#", "1")),
+					resourceshowoutputassert.PasswordPoliciesDatasourceShowOutputWithCount(t, passwordPoliciesModelWithoutDescribe.DatasourceReference(), 1),
 					resourceshowoutputassert.PasswordPoliciesDatasourceShowOutput(t, passwordPoliciesModel.DatasourceReference()).
 						HasName(id.Name()).
 						HasCreatedOnNotEmpty().
@@ -167,26 +166,30 @@ func TestAcc_PasswordPolicies_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, passwordPoliciesModelLikeFirst),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(passwordPoliciesModelLikeFirst.DatasourceReference(), "password_policies.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PasswordPoliciesDatasourceShowOutputWithCount(t, passwordPoliciesModelLikeFirst.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, passwordPoliciesModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(passwordPoliciesModelLikePrefix.DatasourceReference(), "password_policies.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PasswordPoliciesDatasourceShowOutputWithCount(t, passwordPoliciesModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, passwordPoliciesModelStartsWith),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(passwordPoliciesModelStartsWith.DatasourceReference(), "password_policies.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PasswordPoliciesDatasourceShowOutputWithCount(t, passwordPoliciesModelStartsWith.DatasourceReference(), 2),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, passwordPoliciesModelLimit),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(passwordPoliciesModelLimit.DatasourceReference(), "password_policies.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PasswordPoliciesDatasourceShowOutputWithCount(t, passwordPoliciesModelLimit.DatasourceReference(), 1),
 				),
 			},
 			{
@@ -194,8 +197,9 @@ func TestAcc_PasswordPolicies_Filtering(t *testing.T) {
 					testClient().User.Alter(t, sdk.NewAlterUserRequest(testUser.ID()).WithSet(*sdk.NewUserSetRequest().WithPasswordPolicy(id3)))
 				},
 				Config: accconfig.FromModels(t, model1, model2, model3, passwordPoliciesModelOnUser),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(passwordPoliciesModelOnUser.DatasourceReference(), "password_policies.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PasswordPoliciesDatasourceShowOutputWithCount(t, passwordPoliciesModelOnUser.DatasourceReference(), 1),
 				),
 				// Unset the password policy from the user.
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -208,14 +212,16 @@ func TestAcc_PasswordPolicies_Filtering(t *testing.T) {
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, passwordPoliciesModelOnAccount),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(passwordPoliciesModelOnAccount.DatasourceReference(), "password_policies.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PasswordPoliciesDatasourceShowOutputWithCount(t, passwordPoliciesModelOnAccount.DatasourceReference(), 0),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, passwordPoliciesModelInSchema),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(passwordPoliciesModelInSchema.DatasourceReference(), "password_policies.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PasswordPoliciesDatasourceShowOutputWithCount(t, passwordPoliciesModelInSchema.DatasourceReference(), 2),
 				),
 			},
 		},

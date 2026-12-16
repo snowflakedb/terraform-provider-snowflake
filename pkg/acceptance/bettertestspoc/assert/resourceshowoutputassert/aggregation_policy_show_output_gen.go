@@ -46,6 +46,21 @@ func AggregationPoliciesDatasourceShowOutputOnIdx(t *testing.T, name string, idx
 	return &aggregationPolicyAssert
 }
 
+func AggregationPoliciesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *AggregationPolicyShowOutputAssert {
+	t.Helper()
+
+	return AggregationPoliciesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func AggregationPoliciesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *AggregationPolicyShowOutputAssert {
+	t.Helper()
+
+	aggregationPolicyAssert := AggregationPolicyShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "aggregation_policies", idx, count),
+	}
+	return &aggregationPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

@@ -47,6 +47,21 @@ func AlertsDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *Al
 	return &alertAssert
 }
 
+func AlertsDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *AlertDescribeOutputAssert {
+	t.Helper()
+
+	return AlertsDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func AlertsDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *AlertDescribeOutputAssert {
+	t.Helper()
+
+	alertAssert := AlertDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "alerts", idx, count),
+	}
+	return &alertAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

@@ -5,7 +5,6 @@ package testacc
 import (
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
@@ -66,16 +65,16 @@ func TestAcc_DatabaseRoles_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: accconfig.FromModels(t, databaseRoleModel1, databaseRoleModel2, databaseRoleModel3, datasourceModelLikeExact),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelLikeExact.DatasourceReference(), "database_roles.#", "1")),
-					resourceshowoutputassert.DatabaseRolesDatasourceShowOutput(t, datasourceModelLikeExact.DatasourceReference()).
+					resourceshowoutputassert.DatabaseRolesDatasourceShowOutputWithCount(t, datasourceModelLikeExact.DatasourceReference(), 1).
 						HasName(databaseRoleId1.Name()),
 				),
 			},
 			// like (prefix)
 			{
 				Config: accconfig.FromModels(t, databaseRoleModel1, databaseRoleModel2, databaseRoleModel3, datasourceModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikePrefix.DatasourceReference(), "database_roles.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DatabaseRolesDatasourceShowOutputWithCount(t, datasourceModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 			// explicit in_database filtering for role3's database
@@ -83,23 +82,24 @@ func TestAcc_DatabaseRoles_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: accconfig.FromModels(t, databaseRoleModel1, databaseRoleModel2, databaseRoleModel3, datasourceModelInDatabase),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelInDatabase.DatasourceReference(), "database_roles.#", "1")),
-					resourceshowoutputassert.DatabaseRolesDatasourceShowOutput(t, datasourceModelInDatabase.DatasourceReference()).
+					resourceshowoutputassert.DatabaseRolesDatasourceShowOutputWithCount(t, datasourceModelInDatabase.DatasourceReference(), 1).
 						HasName(databaseRoleId3.Name()),
 				),
 			},
 			// limit rows only (no from)
 			{
 				Config: accconfig.FromModels(t, databaseRoleModel1, databaseRoleModel2, databaseRoleModel3, datasourceModelLimitRows),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLimitRows.DatasourceReference(), "database_roles.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DatabaseRolesDatasourceShowOutputWithCount(t, datasourceModelLimitRows.DatasourceReference(), 1),
 				),
 			},
 			// like + limit rows only
 			{
 				Config: accconfig.FromModels(t, databaseRoleModel1, databaseRoleModel2, databaseRoleModel3, datasourceModelLikePrefixWithLimit),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikePrefixWithLimit.DatasourceReference(), "database_roles.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DatabaseRolesDatasourceShowOutputWithCount(t, datasourceModelLikePrefixWithLimit.DatasourceReference(), 1),
 				),
 			},
 			// limit rows with from
@@ -107,8 +107,7 @@ func TestAcc_DatabaseRoles_BasicUseCase_DifferentFiltering(t *testing.T) {
 				Config: accconfig.FromModels(t, databaseRoleModel1, databaseRoleModel2, databaseRoleModel3, datasourceModelLimitRowsFrom),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelLimitRowsFrom.DatasourceReference(), "database_roles.#", "1")),
-					resourceshowoutputassert.DatabaseRolesDatasourceShowOutput(t, datasourceModelLimitRowsFrom.DatasourceReference()).
+					resourceshowoutputassert.DatabaseRolesDatasourceShowOutputWithCount(t, datasourceModelLimitRowsFrom.DatasourceReference(), 1).
 						HasName(databaseRoleId2.Name()),
 				),
 			},

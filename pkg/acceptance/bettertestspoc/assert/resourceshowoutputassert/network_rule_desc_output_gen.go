@@ -47,6 +47,21 @@ func NetworkRulesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx in
 	return &networkRuleAssert
 }
 
+func NetworkRulesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *NetworkRuleDescribeOutputAssert {
+	t.Helper()
+
+	return NetworkRulesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func NetworkRulesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *NetworkRuleDescribeOutputAssert {
+	t.Helper()
+
+	networkRuleAssert := NetworkRuleDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "network_rules", idx, count),
+	}
+	return &networkRuleAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

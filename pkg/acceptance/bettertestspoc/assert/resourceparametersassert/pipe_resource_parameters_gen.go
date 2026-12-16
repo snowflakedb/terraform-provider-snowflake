@@ -46,6 +46,21 @@ func PipesDatasourceParametersOnIdx(t *testing.T, name string, idx int) *PipeRes
 	return &resourceParameterAssert
 }
 
+func PipesDatasourceParametersWithCount(t *testing.T, name string, count int) *PipeResourceParametersAssert {
+	t.Helper()
+
+	return PipesDatasourceParametersOnIdxWithCount(t, name, 0, count)
+}
+
+func PipesDatasourceParametersOnIdxWithCount(t *testing.T, name string, idx int, count int) *PipeResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := PipeResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssertWithCount(name, "pipes", idx, count),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

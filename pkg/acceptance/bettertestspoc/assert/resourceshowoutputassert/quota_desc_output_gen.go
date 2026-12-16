@@ -46,6 +46,21 @@ func QuotasDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *Qu
 	return &quotaAssert
 }
 
+func QuotasDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *QuotaDescribeOutputAssert {
+	t.Helper()
+
+	return QuotasDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func QuotasDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *QuotaDescribeOutputAssert {
+	t.Helper()
+
+	quotaAssert := QuotaDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "quotas", idx, count),
+	}
+	return &quotaAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

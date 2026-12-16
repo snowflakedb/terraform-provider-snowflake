@@ -66,17 +66,19 @@ func TestAcc_NotificationIntegrations_BasicUseCase_DifferentFiltering(t *testing
 			// like only (exact match)
 			{
 				Config: config.FromModels(t, email, webhook, awsSns, likeFirst),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likeFirst.DatasourceReference(), "notification_integrations.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, likeFirst.DatasourceReference(), 1),
 				),
 			},
 			// like only (prefix pattern), without describe
 			{
 				Config: config.FromModels(t, email, webhook, awsSns, likePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "notification_integrations.#", "2"),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "notification_integrations.0.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "notification_integrations.1.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, likePrefix.DatasourceReference(), 2),
+					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "notification_integrations.0.describe_output.#", "0")),
+					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "notification_integrations.1.describe_output.#", "0")),
 				),
 			},
 			// like only (prefix pattern), with describe: every item holds its own show and describe output
@@ -85,8 +87,7 @@ func TestAcc_NotificationIntegrations_BasicUseCase_DifferentFiltering(t *testing
 				Check: assertThat(
 					t,
 					assert.Check(resource.TestCheckResourceAttr(likePrefixWithDescribe.DatasourceReference(), "id", "notification_integrations_read")),
-					assert.Check(resource.TestCheckResourceAttr(likePrefixWithDescribe.DatasourceReference(), "notification_integrations.#", "2")),
-					resourceshowoutputassert.NotificationIntegrationsDatasourceDescribeOutput(t, likePrefixWithDescribe.DatasourceReference()),
+					resourceshowoutputassert.NotificationIntegrationsDatasourceDescribeOutputWithCount(t, likePrefixWithDescribe.DatasourceReference(), 2),
 					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefixWithDescribe.DatasourceReference(), "notification_integrations.0.show_output.0.name",
 						likePrefixWithDescribe.DatasourceReference(), "notification_integrations.0.describe_output.0.id",
@@ -101,15 +102,17 @@ func TestAcc_NotificationIntegrations_BasicUseCase_DifferentFiltering(t *testing
 			// LIKE is case-insensitive
 			{
 				Config: config.FromModels(t, email, webhook, awsSns, likeOtherCase),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likeOtherCase.DatasourceReference(), "notification_integrations.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, likeOtherCase.DatasourceReference(), 2),
 				),
 			},
 			// like that matches nothing
 			{
 				Config: config.FromModels(t, email, webhook, awsSns, likeNoMatch),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likeNoMatch.DatasourceReference(), "notification_integrations.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, likeNoMatch.DatasourceReference(), 0),
 				),
 			},
 		},
@@ -177,9 +180,9 @@ func TestAcc_NotificationIntegrations_CompleteUseCase(t *testing.T) {
 			// email with describe (the default)
 			{
 				Config: config.FromModels(t, email, emailDescribe),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(emailDescribe.DatasourceReference(), "notification_integrations.#", "1")),
-					resourceshowoutputassert.NotificationIntegrationsDatasourceDescribeOutput(t, emailDescribe.DatasourceReference()).
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NotificationIntegrationsDatasourceDescribeOutputWithCount(t, emailDescribe.DatasourceReference(), 1).
 						HasId(emailId).
 						HasEnabled(false).
 						HasDirection(sdk.NotificationIntegrationDirectionOutbound).
@@ -191,9 +194,9 @@ func TestAcc_NotificationIntegrations_CompleteUseCase(t *testing.T) {
 			// email without describe (the toggled-off step)
 			{
 				Config: config.FromModels(t, email, emailNoDescribe),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(emailNoDescribe.DatasourceReference(), "notification_integrations.#", "1")),
-					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutput(t, emailNoDescribe.DatasourceReference()).
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, emailNoDescribe.DatasourceReference(), 1).
 						HasName(emailId.Name()).
 						HasType("EMAIL").
 						HasCategory("NOTIFICATION").
@@ -207,9 +210,9 @@ func TestAcc_NotificationIntegrations_CompleteUseCase(t *testing.T) {
 			// webhook
 			{
 				Config: config.FromModels(t, webhook, webhookDescribe),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(webhookDescribe.DatasourceReference(), "notification_integrations.#", "1")),
-					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutput(t, webhookDescribe.DatasourceReference()).
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, webhookDescribe.DatasourceReference(), 1).
 						HasName(webhookId.Name()).
 						HasType("WEBHOOK").
 						HasEnabled(true).
@@ -228,9 +231,9 @@ func TestAcc_NotificationIntegrations_CompleteUseCase(t *testing.T) {
 			// outbound AWS SNS
 			{
 				Config: config.FromModels(t, awsSns, awsSnsDescribe),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(awsSnsDescribe.DatasourceReference(), "notification_integrations.#", "1")),
-					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutput(t, awsSnsDescribe.DatasourceReference()).
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, awsSnsDescribe.DatasourceReference(), 1).
 						HasName(awsSnsId.Name()).
 						HasType("QUEUE - AWS_SNS").
 						HasEnabled(true).
@@ -245,9 +248,9 @@ func TestAcc_NotificationIntegrations_CompleteUseCase(t *testing.T) {
 			// inbound GCP Pub/Sub
 			{
 				Config: config.FromModels(t, gcp, gcpDescribe),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(gcpDescribe.DatasourceReference(), "notification_integrations.#", "1")),
-					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutput(t, gcpDescribe.DatasourceReference()).
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, gcpDescribe.DatasourceReference(), 1).
 						HasName(gcpId.Name()).
 						HasType("QUEUE - GCP_PUBSUB").
 						HasDirection(sdk.NotificationIntegrationDirectionInbound),
@@ -261,9 +264,9 @@ func TestAcc_NotificationIntegrations_CompleteUseCase(t *testing.T) {
 			// inbound Azure storage queue
 			{
 				Config: config.FromModels(t, azure, azureDescribe),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(azureDescribe.DatasourceReference(), "notification_integrations.#", "1")),
-					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutput(t, azureDescribe.DatasourceReference()).
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, azureDescribe.DatasourceReference(), 1).
 						HasName(azureId.Name()).
 						HasType("QUEUE - AZURE_STORAGE_QUEUE").
 						HasDirection(sdk.NotificationIntegrationDirectionInbound),
@@ -276,9 +279,9 @@ func TestAcc_NotificationIntegrations_CompleteUseCase(t *testing.T) {
 			// inbound multi-queue
 			{
 				Config: config.FromModels(t, multiQueue, multiQueueDescribe),
-				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(multiQueueDescribe.DatasourceReference(), "notification_integrations.#", "1")),
-					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutput(t, multiQueueDescribe.DatasourceReference()).
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, multiQueueDescribe.DatasourceReference(), 1).
 						HasName(multiQueueId.Name()).
 						HasType("MULTI_QUEUE").
 						HasDirection(sdk.NotificationIntegrationDirectionInbound),

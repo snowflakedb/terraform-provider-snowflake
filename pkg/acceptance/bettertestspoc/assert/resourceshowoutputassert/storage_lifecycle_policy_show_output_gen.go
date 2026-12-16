@@ -46,6 +46,21 @@ func StorageLifecyclePoliciesDatasourceShowOutputOnIdx(t *testing.T, name string
 	return &storageLifecyclePolicyAssert
 }
 
+func StorageLifecyclePoliciesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *StorageLifecyclePolicyShowOutputAssert {
+	t.Helper()
+
+	return StorageLifecyclePoliciesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func StorageLifecyclePoliciesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *StorageLifecyclePolicyShowOutputAssert {
+	t.Helper()
+
+	storageLifecyclePolicyAssert := StorageLifecyclePolicyShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "storage_lifecycle_policies", idx, count),
+	}
+	return &storageLifecyclePolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

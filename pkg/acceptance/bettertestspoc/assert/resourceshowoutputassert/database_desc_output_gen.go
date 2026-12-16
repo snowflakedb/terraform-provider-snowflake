@@ -45,6 +45,21 @@ func DatabasesDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) 
 	return &databaseAssert
 }
 
+func DatabasesDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *DatabaseDescribeOutputAssert {
+	t.Helper()
+
+	return DatabasesDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func DatabasesDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *DatabaseDescribeOutputAssert {
+	t.Helper()
+
+	databaseAssert := DatabaseDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "databases", idx, count),
+	}
+	return &databaseAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

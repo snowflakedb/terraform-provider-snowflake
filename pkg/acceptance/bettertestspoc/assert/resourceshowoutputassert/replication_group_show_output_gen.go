@@ -47,6 +47,21 @@ func ReplicationGroupsDatasourceShowOutputOnIdx(t *testing.T, name string, idx i
 	return &replicationGroupAssert
 }
 
+func ReplicationGroupsDatasourceShowOutputWithCount(t *testing.T, name string, count int) *ReplicationGroupShowOutputAssert {
+	t.Helper()
+
+	return ReplicationGroupsDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func ReplicationGroupsDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ReplicationGroupShowOutputAssert {
+	t.Helper()
+
+	replicationGroupAssert := ReplicationGroupShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "replication_groups", idx, count),
+	}
+	return &replicationGroupAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

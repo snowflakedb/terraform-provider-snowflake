@@ -88,45 +88,65 @@ func TestAcc_PrivacyPolicies_BasicUseCase_DifferentFiltering(t *testing.T) {
 			// Filter by an exact LIKE pattern in the database.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likeExact),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeExact.DatasourceReference(), "privacy_policies.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, likeExact.DatasourceReference(), 1),
+				),
 			},
 			// Filter by a LIKE prefix pattern in the database.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefix),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "privacy_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, likePrefix.DatasourceReference(), 3),
+				),
 			},
 			// Filter by a LIKE prefix pattern in the other case, as LIKE is case-insensitive.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likeOtherCase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeOtherCase.DatasourceReference(), "privacy_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, likeOtherCase.DatasourceReference(), 3),
+				),
 			},
 			// Filter by a LIKE prefix pattern in the account.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inAccount),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inAccount.DatasourceReference(), "privacy_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, inAccount.DatasourceReference(), 3),
+				),
 			},
 			// Filter by STARTS WITH in the database.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inDatabase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "privacy_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, inDatabase.DatasourceReference(), 3),
+				),
 			},
 			// Filter by STARTS WITH in one schema.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inSchema),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inSchema.DatasourceReference(), "privacy_policies.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, inSchema.DatasourceReference(), 2),
+				),
 			},
 			// Limit the result to one row.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, withLimit),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(withLimit.DatasourceReference(), "privacy_policies.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, withLimit.DatasourceReference(), 1),
+				),
 			},
 			// Snowflake ignores FROM in SHOW PRIVACY POLICIES, so the result starts at the first name, and this step fails once Snowflake applies FROM.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, withLimitFrom),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(withLimitFrom.DatasourceReference(), "privacy_policies.#", "1")),
-					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutput(t, withLimitFrom.DatasourceReference()).
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, withLimitFrom.DatasourceReference(), 1).
 						HasName(firstName),
 				),
 			},
@@ -163,8 +183,7 @@ func TestAcc_PrivacyPolicies_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, policyModel, privacyPoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(privacyPoliciesModel.DatasourceReference(), "privacy_policies.#", "1")),
-					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutput(t, privacyPoliciesModel.DatasourceReference()).
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, privacyPoliciesModel.DatasourceReference(), 1).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
@@ -186,8 +205,7 @@ func TestAcc_PrivacyPolicies_CompleteUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, policyModel, privacyPoliciesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(privacyPoliciesModelWithoutDescribe.DatasourceReference(), "privacy_policies.#", "1")),
-					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutput(t, privacyPoliciesModelWithoutDescribe.DatasourceReference()).
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, privacyPoliciesModelWithoutDescribe.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasComment(comment),
 					assert.Check(resource.TestCheckResourceAttr(privacyPoliciesModelWithoutDescribe.DatasourceReference(), "privacy_policies.0.describe_output.#", "0")),
@@ -229,7 +247,10 @@ func TestAcc_PrivacyPolicies_EmptyResult(t *testing.T) {
 			// Return an empty list when no policy matches.
 			{
 				Config: accconfig.FromModels(t, privacyPoliciesModel),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(privacyPoliciesModel.DatasourceReference(), "privacy_policies.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, privacyPoliciesModel.DatasourceReference(), 0),
+				),
 			},
 		},
 	})
@@ -258,8 +279,7 @@ func TestAcc_PrivacyPolicies_InApplicationPackage(t *testing.T) {
 				Config: accconfig.FromModels(t, privacyPoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(privacyPoliciesModel.DatasourceReference(), "privacy_policies.#", "1")),
-					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutput(t, privacyPoliciesModel.DatasourceReference()).
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, privacyPoliciesModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()),
@@ -289,7 +309,7 @@ func TestAcc_PrivacyPolicies_InApplication(t *testing.T) {
 				Config: accconfig.FromModels(t, privacyPoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(privacyPoliciesModel.DatasourceReference(), "privacy_policies.#", "0")),
+					resourceshowoutputassert.PrivacyPoliciesDatasourceShowOutputWithCount(t, privacyPoliciesModel.DatasourceReference(), 0),
 				),
 			},
 		},

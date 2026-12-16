@@ -47,6 +47,21 @@ func DataMovementRulesDatasourceShowOutputOnIdx(t *testing.T, name string, idx i
 	return &dataMovementRuleAssert
 }
 
+func DataMovementRulesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *DataMovementRuleShowOutputAssert {
+	t.Helper()
+
+	return DataMovementRulesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func DataMovementRulesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *DataMovementRuleShowOutputAssert {
+	t.Helper()
+
+	dataMovementRuleAssert := DataMovementRuleShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "data_movement_rules", idx, count),
+	}
+	return &dataMovementRuleAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

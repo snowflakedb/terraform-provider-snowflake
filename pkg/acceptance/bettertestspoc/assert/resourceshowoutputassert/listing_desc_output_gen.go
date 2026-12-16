@@ -46,6 +46,21 @@ func ListingsDatasourceDescribeOutputOnIdx(t *testing.T, name string, idx int) *
 	return &listingAssert
 }
 
+func ListingsDatasourceDescribeOutputWithCount(t *testing.T, name string, count int) *ListingDescribeOutputAssert {
+	t.Helper()
+
+	return ListingsDatasourceDescribeOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func ListingsDatasourceDescribeOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *ListingDescribeOutputAssert {
+	t.Helper()
+
+	listingAssert := ListingDescribeOutputAssert{
+		ResourceAssert: assert.NewDatasourceDescribeOutputAssertWithCount(name, "listings", idx, count),
+	}
+	return &listingAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

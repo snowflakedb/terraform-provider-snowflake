@@ -43,8 +43,7 @@ func TestAcc_ApiIntegrations_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, resourceModel, datasourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "api_integrations.#", "1")),
-					resourceshowoutputassert.ApiIntegrationsDatasourceShowOutput(t, datasourceModel.DatasourceReference()).
+					resourceshowoutputassert.ApiIntegrationsDatasourceShowOutputWithCount(t, datasourceModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasApiType("EXTERNAL_API").
 						HasEnabled(true),
@@ -61,7 +60,7 @@ func TestAcc_ApiIntegrations_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, resourceModel, datasourceModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "api_integrations.#", "1")),
+					resourceshowoutputassert.ApiIntegrationsDatasourceShowOutputWithCount(t, datasourceModelWithoutDescribe.DatasourceReference(), 1),
 					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutDescribe.DatasourceReference(), "api_integrations.0.describe_output.#", "0")),
 				),
 			},
@@ -90,8 +89,7 @@ func TestAcc_ApiIntegrations_AzureProviderType(t *testing.T) {
 				Config: accconfig.FromModels(t, datasourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "api_integrations.#", "1")),
-					resourceshowoutputassert.ApiIntegrationsDatasourceShowOutput(t, datasourceModel.DatasourceReference()).
+					resourceshowoutputassert.ApiIntegrationsDatasourceShowOutputWithCount(t, datasourceModel.DatasourceReference(), 1).
 						HasName(integration.Name).
 						HasApiType("EXTERNAL_API").
 						HasEnabled(true),
@@ -127,8 +125,7 @@ func TestAcc_ApiIntegrations_GoogleProviderType(t *testing.T) {
 				Config: accconfig.FromModels(t, datasourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "api_integrations.#", "1")),
-					resourceshowoutputassert.ApiIntegrationsDatasourceShowOutput(t, datasourceModel.DatasourceReference()).
+					resourceshowoutputassert.ApiIntegrationsDatasourceShowOutputWithCount(t, datasourceModel.DatasourceReference(), 1).
 						HasName(integration.Name).
 						HasApiType("EXTERNAL_API").
 						HasEnabled(true),
@@ -166,8 +163,7 @@ func TestAcc_ApiIntegrations_GitHttpsProviderType(t *testing.T) {
 				Config: accconfig.FromModels(t, datasourceModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "api_integrations.#", "1")),
-					resourceshowoutputassert.ApiIntegrationsDatasourceShowOutput(t, datasourceModel.DatasourceReference()).
+					resourceshowoutputassert.ApiIntegrationsDatasourceShowOutputWithCount(t, datasourceModel.DatasourceReference(), 1).
 						HasName(integration.Name).
 						HasApiType("EXTERNAL_API").
 						HasEnabled(true),
@@ -216,14 +212,16 @@ func TestAcc_ApiIntegrations_Filtering(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, datasourceModelLikeFirst),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikeFirst.DatasourceReference(), "api_integrations.#", "1"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ApiIntegrationsDatasourceShowOutputWithCount(t, datasourceModelLikeFirst.DatasourceReference(), 1),
 				),
 			},
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, datasourceModelLikePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(datasourceModelLikePrefix.DatasourceReference(), "api_integrations.#", "2"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.ApiIntegrationsDatasourceShowOutputWithCount(t, datasourceModelLikePrefix.DatasourceReference(), 2),
 				),
 			},
 		},

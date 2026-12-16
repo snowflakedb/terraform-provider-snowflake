@@ -71,7 +71,7 @@ func TestAcc_DataMovementPolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, policyModel, dataMovementPoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dataMovementPoliciesModel.DatasourceReference(), "data_movement_policies.#", "1")),
+					resourceshowoutputassert.DataMovementPoliciesDatasourceShowOutputWithCount(t, dataMovementPoliciesModel.DatasourceReference(), 1),
 					showOutputAssertions,
 					// DESCRIBE returns the rule names without database and schema.
 					resourceshowoutputassert.DataMovementPoliciesDatasourceDescribeOutput(t, dataMovementPoliciesModel.DatasourceReference()).
@@ -84,7 +84,7 @@ func TestAcc_DataMovementPolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, policyModel, dataMovementPoliciesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(dataMovementPoliciesModelWithoutDescribe.DatasourceReference(), "data_movement_policies.#", "1")),
+					resourceshowoutputassert.DataMovementPoliciesDatasourceShowOutputWithCount(t, dataMovementPoliciesModelWithoutDescribe.DatasourceReference(), 1),
 					showOutputAssertions,
 					assert.Check(resource.TestCheckResourceAttr(dataMovementPoliciesModelWithoutDescribe.DatasourceReference(), "data_movement_policies.0.describe_output.#", "0")),
 				),
@@ -240,7 +240,10 @@ func TestAcc_DataMovementPolicies_EmptyResult(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, dataMovementPoliciesModel),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(dataMovementPoliciesModel.DatasourceReference(), "data_movement_policies.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.DataMovementPoliciesDatasourceShowOutputWithCount(t, dataMovementPoliciesModel.DatasourceReference(), 0),
+				),
 			},
 		},
 	})
