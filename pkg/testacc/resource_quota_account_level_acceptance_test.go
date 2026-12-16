@@ -26,7 +26,8 @@ func TestAcc_Quota_SnowflakeCoworkInstance(t *testing.T) {
 	ref := quotaModel.ResourceReference()
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		// Creating a quota requires an active warehouse in the session.
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
