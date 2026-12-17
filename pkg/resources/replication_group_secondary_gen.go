@@ -9,7 +9,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
@@ -40,13 +39,14 @@ func ImportReplicationGroupSecondary(ctx context.Context, d *tfschema.ResourceDa
 		return nil, err
 	}
 
-	replicationGroupSecondary, err := meta.(*provider.Context).Client.ReplicationGroups.ShowByID(ctx, id)
+	_, err = meta.(*provider.Context).Client.ReplicationGroups.ShowByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 
-	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := replicationGroupSecondarySetFieldsNotSetByReadExt(d, id, replicationGroupSecondary, importPermissiveMode); err != nil {
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

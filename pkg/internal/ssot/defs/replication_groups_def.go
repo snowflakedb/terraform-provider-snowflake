@@ -435,6 +435,7 @@ var ReplicationGroup = ssot.Object{
 	},
 	ResourceDescription: "Resource used to manage replication groups in the source account. For more information, check [replication group documentation](https://docs.snowflake.com/en/sql-reference/sql/create-replication-group).",
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithNewCreateRequest(ssot.ExtCall()),
@@ -578,6 +579,7 @@ var ReplicationGroupSecondary = ssot.Object{
 	ResourceDescription: "Resource used to manage a replication group replica in the target account. For more information, check [replication group documentation](https://docs.snowflake.com/en/sql-reference/sql/create-replication-group).",
 	// SHOW is the base row. The schema is ShowReplicationGroupSchema. Create and alter use the variant methods.
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithNewCreateRequest(ssot.Generated()),

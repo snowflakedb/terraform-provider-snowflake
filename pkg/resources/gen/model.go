@@ -396,6 +396,7 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 	model.ShowExternalChanges()
 	model.DescribeExternalChanges()
 	model.IdentityStateSets()
+	model.ImportAttributeSets()
 	model.DescribeStateSets()
 	return model
 }
@@ -456,5 +457,6 @@ func (m ResourceModel) applyReadFromShow(pairs []attributePair) {
 	for _, pair := range pairs {
 		_, hasShowColumn := findColumn(m.ShowColumns, pair.def.Name)
 		pair.out.ReadFromShow = readFromShow(pair.def, hasShowColumn)
+		pair.out.HasSnowflakeDefault = pair.def.HasSnowflakeDefault
 	}
 }

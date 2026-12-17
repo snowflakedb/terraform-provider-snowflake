@@ -122,6 +122,7 @@ var BackupPolicy = ssot.Object{
 	// CREATE and SET need it in the same request as the other fields, and UNSET cannot clear schedule and expiration together.
 	// UNSET SCHEDULE, COMMENT is accepted (the SDK integration test runs it), so comment shares the main group with schedule.
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithNewCreateRequest(ssot.ExtCall()),

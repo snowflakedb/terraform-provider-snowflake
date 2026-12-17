@@ -365,6 +365,7 @@ var ExternalVolumeObject = ssot.Object{
 		},
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithApplyCreateOptionals(ssot.Generated()),

@@ -1,8 +1,6 @@
 package resources
 
 import (
-	"errors"
-
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
@@ -36,14 +34,6 @@ func computePoolOutputMappingsExt(computePool *sdk.ComputePool) []outputMapping 
 		{"auto_resume", "auto_resume", computePool.AutoResume, booleanStringFromBool(computePool.AutoResume), nil},
 		{"auto_suspend_secs", "auto_suspend_secs", computePool.AutoSuspendSecs, computePool.AutoSuspendSecs, nil},
 	}
-}
-
-func computePoolSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, computePool *sdk.ComputePool, importPermissiveMode bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		importBooleanStringAttribute(d, "auto_resume", importPermissiveMode, computePool.AutoResume),
-		importIntWithIntDefaultAttribute(d, "auto_suspend_secs", importPermissiveMode, computePool.AutoSuspendSecs),
-	)
 }
 
 // =============================================================================

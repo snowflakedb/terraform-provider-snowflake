@@ -151,6 +151,7 @@ var Alert = ssot.Object{
 	// The CREATE request takes the condition and action SQL clauses, not resource attributes, and the alert_schedule
 	// string. Set and unset of alert_schedule, MODIFY CONDITION, and MODIFY ACTION are ext code too.
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithNewCreateRequest(ssot.ExtCall()),

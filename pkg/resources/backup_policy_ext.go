@@ -31,15 +31,6 @@ func backupPolicyAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceDa
 	)
 }
 
-func backupPolicySetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, backupPolicy *sdk.BackupPolicy, importPermissiveMode bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
-		importBooleanStringAttribute(d, "with_retention_lock", importPermissiveMode, backupPolicy.HasRetentionLock),
-	)
-}
-
 // backupPolicyScheduleFromConfig turns the schedule block into the SCHEDULE value, or nil when the block is not set.
 // toBackupPolicySchedule turns the schedule block into the SDK schedule string for the generated ApplySetUnset.
 // The generated update calls it only while the block is present, so a missing schedule is a mistake.

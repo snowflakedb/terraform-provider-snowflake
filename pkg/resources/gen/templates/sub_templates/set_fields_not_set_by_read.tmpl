@@ -4,6 +4,9 @@
 {{- range .IdentityStateSets }}
 		{{ . }},
 {{- end }}
+{{- range .ImportAttributeSets }}
+		{{ . }},
+{{- end }}
 	); err != nil {
 		return nil, err
 	}

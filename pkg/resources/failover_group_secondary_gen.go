@@ -9,7 +9,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
@@ -40,13 +39,14 @@ func ImportFailoverGroupSecondary(ctx context.Context, d *tfschema.ResourceData,
 		return nil, err
 	}
 
-	failoverGroupSecondary, err := meta.(*provider.Context).Client.FailoverGroups.ShowByID(ctx, id)
+	_, err = meta.(*provider.Context).Client.FailoverGroups.ShowByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 
-	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := failoverGroupSecondarySetFieldsNotSetByReadExt(d, id, failoverGroupSecondary, importPermissiveMode); err != nil {
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

@@ -54,7 +54,11 @@ func ImportExternalVolume(ctx context.Context, d *tfschema.ResourceData, meta an
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := externalVolumeSetFieldsNotSetByReadExt(d, id, externalVolume, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		importBooleanStringAttribute(d, "allow_writes", importPermissiveMode, externalVolume.AllowWrites),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

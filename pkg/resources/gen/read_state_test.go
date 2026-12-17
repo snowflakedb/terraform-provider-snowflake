@@ -132,3 +132,67 @@ func Test_readFromShow(t *testing.T) {
 	require.False(t, readFromShow(fixed, true))
 	require.False(t, readFromShow(collection, true))
 }
+
+func Test_ImportAttributeSets(t *testing.T) {
+	autoResume := ssot.Attribute{Name: "auto_resume", Type: ssot.AttrBool, HasSnowflakeDefault: true}
+	nativeBool := ssot.Attribute{Name: "change_tracking", Type: ssot.AttrBool, NativeBool: true, HasSnowflakeDefault: true}
+	suspend := ssot.Attribute{Name: "auto_suspend", Type: ssot.AttrInt, Min: new(0), OptionalInShow: true, HasSnowflakeDefault: true}
+	count := ssot.Attribute{Name: "max_cluster_count", Type: ssot.AttrInt, HasSnowflakeDefault: true}
+	size := ssot.Attribute{Name: "warehouse_size", Type: ssot.AttrString, OptionalInShow: true, HasSnowflakeDefault: true}
+	kind := ssot.Attribute{Name: "warehouse_type", Type: ssot.AttrEnum, Enum: ssot.NewEnum("WarehouseType", "WarehouseTypes", "STANDARD"), HasSnowflakeDefault: true}
+	monitor := ssot.Attribute{Name: "resource_monitor", Type: ssot.AttrString}
+	noColumn := ssot.Attribute{Name: "initially_suspended", Type: ssot.AttrString, HasSnowflakeDefault: true}
+	attributes := []ssot.Attribute{autoResume, nativeBool, suspend, count, size, kind, monitor, noColumn}
+	show := []*ssot.Attribute{&autoResume, &nativeBool, &suspend, &count, &size, &kind, &monitor}
+	object := func(hook ssot.ResourceHook) ResourceModel {
+		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:          "Pool",
+			IdType:        "AccountObjectIdentifier",
+			Attributes:    attributes,
+			Show:          ssot.OutputSpec{Columns: show},
+			ResourceHooks: []ssot.ResourceHookOption{ssot.WithSetFieldsNotSetByRead(hook)},
+		}}, nil, nil)
+	}
+
+	generated := object(ssot.Generated())
+	require.Equal(t, []string{
+		`importBooleanStringAttribute(d, "auto_resume", importPermissiveMode, pool.AutoResume)`,
+		`importBooleanAttribute(d, "change_tracking", importPermissiveMode, pool.ChangeTracking)`,
+		`importOptionalIntWithIntDefaultAttribute(d, "auto_suspend", importPermissiveMode, pool.AutoSuspend)`,
+		`importIntAttribute(d, "max_cluster_count", importPermissiveMode, pool.MaxClusterCount)`,
+		`importOptionalStringAttribute(d, "warehouse_size", importPermissiveMode, pool.WarehouseSize)`,
+		`importStringAttribute(d, "warehouse_type", importPermissiveMode, pool.WarehouseType)`,
+	}, generated.ImportAttributeSets())
+	require.False(t, generated.ImportShowRowIgnored())
+	require.True(t, generated.ImportNeedsPermissiveMode())
+	require.Contains(t, renderLifecycle(t, generated), "importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)")
+
+	require.Empty(t, object(ssot.ExtCall()).ImportAttributeSets())
+	require.True(t, object(ssot.ExtCall()).ImportNeedsPermissiveMode())
+
+	t.Run("a generated import without attributes keeps only the id", func(t *testing.T) {
+		model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:          "Pool",
+			IdType:        "AccountObjectIdentifier",
+			Attributes:    []ssot.Attribute{monitor},
+			Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&monitor}},
+			ResourceHooks: []ssot.ResourceHookOption{ssot.WithSetFieldsNotSetByRead(ssot.Generated())},
+		}}, nil, nil)
+		require.True(t, model.ImportShowRowIgnored())
+		require.False(t, model.ImportNeedsPermissiveMode())
+		require.NotContains(t, renderLifecycle(t, model), "importPermissiveMode")
+	})
+
+	t.Run("an attribute that is not simple panics", func(t *testing.T) {
+		tables := ssot.Attribute{Name: "tables", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}, HasSnowflakeDefault: true}
+		require.Panics(t, func() {
+			ModelFromInputObject(ResourceObject{Object: ssot.Object{
+				Name:          "Pool",
+				IdType:        "AccountObjectIdentifier",
+				Attributes:    []ssot.Attribute{tables},
+				Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&tables}},
+				ResourceHooks: []ssot.ResourceHookOption{ssot.WithSetFieldsNotSetByRead(ssot.Generated())},
+			}}, nil, nil)
+		})
+	})
+}

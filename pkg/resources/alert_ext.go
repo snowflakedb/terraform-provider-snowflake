@@ -38,15 +38,6 @@ func alertAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ a
 	)
 }
 
-// alertSetFieldsNotSetByReadExt sets the identifier fields on import. Read sets the other fields from SHOW.
-func alertSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, _ *sdk.Alert, _ bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
-	)
-}
-
 // alertScheduleFromConfig turns the alert_schedule block into the SCHEDULE value, or nil when the block is not set.
 func alertScheduleFromConfig(v any) *string {
 	blocks, ok := v.([]any)

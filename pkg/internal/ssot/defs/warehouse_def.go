@@ -351,6 +351,7 @@ var Warehouse = ssot.Object{
 		),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
 		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithApplySetUnset(ssot.Generated()),

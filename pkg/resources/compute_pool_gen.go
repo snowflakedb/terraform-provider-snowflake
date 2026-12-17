@@ -45,7 +45,12 @@ func ImportComputePool(ctx context.Context, d *tfschema.ResourceData, meta any) 
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := computePoolSetFieldsNotSetByReadExt(d, id, computePool, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		importBooleanStringAttribute(d, "auto_resume", importPermissiveMode, computePool.AutoResume),
+		importIntWithIntDefaultAttribute(d, "auto_suspend_secs", importPermissiveMode, computePool.AutoSuspendSecs),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

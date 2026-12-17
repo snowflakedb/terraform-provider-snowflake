@@ -374,10 +374,6 @@ func failoverGroupSetConfigFieldsExt(ctx context.Context, d *schema.ResourceData
 	)
 }
 
-func failoverGroupSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, _ *sdk.FailoverGroup, _ bool) error {
-	return d.Set("name", id.Name())
-}
-
 func toFailoverGroupObjectType(value any) (sdk.FailoverGroupObjectType, error) {
 	return sdk.ToFailoverGroupObjectType(value.(string))
 }

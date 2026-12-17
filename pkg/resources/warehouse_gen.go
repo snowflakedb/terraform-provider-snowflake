@@ -61,7 +61,21 @@ func ImportWarehouse(ctx context.Context, d *tfschema.ResourceData, meta any) ([
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := warehouseSetFieldsNotSetByReadExt(d, id, warehouse, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		importStringAttribute(d, "warehouse_type", importPermissiveMode, warehouse.Type),
+		importOptionalStringAttribute(d, "warehouse_size", importPermissiveMode, warehouse.Size),
+		importOptionalIntAttribute(d, "max_cluster_count", importPermissiveMode, warehouse.MaxClusterCount),
+		importOptionalIntAttribute(d, "min_cluster_count", importPermissiveMode, warehouse.MinClusterCount),
+		importOptionalStringAttribute(d, "scaling_policy", importPermissiveMode, warehouse.ScalingPolicy),
+		importOptionalIntWithIntDefaultAttribute(d, "auto_suspend", importPermissiveMode, warehouse.AutoSuspend),
+		importBooleanStringAttribute(d, "auto_resume", importPermissiveMode, warehouse.AutoResume),
+		importOptionalBooleanStringAttribute(d, "enable_query_acceleration", importPermissiveMode, warehouse.EnableQueryAcceleration),
+		importOptionalIntWithIntDefaultAttribute(d, "query_acceleration_max_scale_factor", importPermissiveMode, warehouse.QueryAccelerationMaxScaleFactor),
+		importOptionalStringAttribute(d, "resource_constraint", importPermissiveMode, warehouse.ResourceConstraint),
+		importOptionalStringAttribute(d, "generation", importPermissiveMode, warehouse.Generation),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

@@ -169,31 +169,3 @@ func Test_toBackupPolicySchedule(t *testing.T) {
 	_, err = toBackupPolicySchedule(nil)
 	require.ErrorContains(t, err, "one of hours, minutes, or using_cron field should be set")
 }
-
-func Test_backupPolicySetFieldsNotSetByReadExt(t *testing.T) {
-	id := sdk.NewSchemaObjectIdentifier("db", "sch", "bp")
-	stateOf := func(t *testing.T, backupPolicy *sdk.BackupPolicy, importPermissiveMode bool) map[string]string {
-		t.Helper()
-		d := (&schema.Resource{Schema: backupPolicySchema}).Data(nil)
-		d.SetId("id")
-		require.NoError(t, backupPolicySetFieldsNotSetByReadExt(d, id, backupPolicy, importPermissiveMode))
-		return d.State().Attributes
-	}
-
-	t.Run("the identifier fields come from the id", func(t *testing.T) {
-		attributes := stateOf(t, &sdk.BackupPolicy{Schedule: sdk.String("2 HOUR")}, false)
-		require.Equal(t, "db", attributes["database"])
-		require.Equal(t, "sch", attributes["schema"])
-		require.Equal(t, "bp", attributes["name"])
-	})
-
-	t.Run("enforcing mode writes the retention lock", func(t *testing.T) {
-		attributes := stateOf(t, &sdk.BackupPolicy{HasRetentionLock: true}, false)
-		require.Equal(t, "true", attributes["with_retention_lock"])
-	})
-
-	t.Run("permissive mode writes the unset value", func(t *testing.T) {
-		attributes := stateOf(t, &sdk.BackupPolicy{HasRetentionLock: true}, true)
-		require.Equal(t, BooleanDefault, attributes["with_retention_lock"])
-	})
-}

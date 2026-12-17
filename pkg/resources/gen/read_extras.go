@@ -25,6 +25,72 @@ func (m ResourceModel) IdentityStateSets() []string {
 	}
 }
 
+// ImportAttributeSets are the calls of a generated SetFieldsNotSetByRead that write the attributes with a Snowflake default
+// from the SHOW row. Read does not write them: it copies them from the configuration. Only simple attributes are supported.
+func (m ResourceModel) ImportAttributeSets() []string {
+	if !m.Hooks.SetFieldsNotSetByRead.Generate {
+		return nil
+	}
+	identity := m.identityNames()
+	var sets []string
+	for _, attr := range m.Attributes {
+		if !attr.HasSnowflakeDefault || attr.Required || attr.Computed || attr.CreateOnly {
+			continue
+		}
+		if _, skip := identity[attr.Name]; skip {
+			continue
+		}
+		col, ok := findColumn(m.ShowColumns, attr.Name)
+		if !ok {
+			continue
+		}
+		sets = append(sets, m.importCall(attr, col))
+	}
+	return sets
+}
+
+// ImportShowRowIgnored is true when the generated SetFieldsNotSetByRead uses only the id, so the SHOW row is not kept.
+func (m ResourceModel) ImportShowRowIgnored() bool {
+	return m.Hooks.SetFieldsNotSetByRead.Generate && len(m.ImportAttributeSets()) == 0
+}
+
+// ImportNeedsPermissiveMode is true when the import reads the experiment: the ext call, or an attribute written from SHOW.
+func (m ResourceModel) ImportNeedsPermissiveMode() bool {
+	return (m.Hooks.SetFieldsNotSetByRead.Present && !m.Hooks.SetFieldsNotSetByRead.Generate) || len(m.ImportAttributeSets()) > 0
+}
+
+func (m ResourceModel) importCall(attr ResourceAttribute, col ssot.Column) string {
+	optional := col.Attr.OptionalInShow
+	var helper string
+	switch {
+	case col.Attr.Type == ssot.AttrString || col.Attr.Type == ssot.AttrEnum:
+		helper = "importStringAttribute"
+		if optional {
+			helper = "importOptionalStringAttribute"
+		}
+	case col.Attr.Type == ssot.AttrBool && attr.Classified.IsBoolString():
+		helper = "importBooleanStringAttribute"
+		if optional {
+			helper = "importOptionalBooleanStringAttribute"
+		}
+	case col.Attr.Type == ssot.AttrBool && !optional:
+		helper = "importBooleanAttribute"
+	case col.Attr.Type == ssot.AttrInt && attr.Classified.IntDefault:
+		helper = "importIntWithIntDefaultAttribute"
+		if optional {
+			helper = "importOptionalIntWithIntDefaultAttribute"
+		}
+	case col.Attr.Type == ssot.AttrInt:
+		helper = "importIntAttribute"
+		if optional {
+			helper = "importOptionalIntAttribute"
+		}
+	default:
+		panic(fmt.Sprintf("object %q: a generated SetFieldsNotSetByRead supports only simple attributes, not %q (%s)", m.Name, attr.Name, col.Attr.Type))
+	}
+	return fmt.Sprintf("%s(d, %q, importPermissiveMode, %s.%s)", helper, attr.Name, m.Prefix(), col.GoName())
+}
+
 // DescribeStateSets are the d.Set calls of a generated SetDescribeOutput: the required attributes that SHOW does not
 // return and DESCRIBE does, copied into state on every read. A required attribute is not drift-tracked by the generated
 // external changes, so this is how Read keeps it in sync with Snowflake. Only plain string columns are supported.

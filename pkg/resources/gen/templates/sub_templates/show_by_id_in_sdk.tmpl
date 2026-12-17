@@ -1,8 +1,8 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/ -}}
-{{- /* A generated SetFieldsNotSetByRead uses only the id, so the SHOW row is not kept and err already exists. */ -}}
+{{- /* A generated SetFieldsNotSetByRead that writes no attribute uses only the id, so the SHOW row is not kept and err already exists. */ -}}
 {{- $assign := ":=" -}}
 {{- $row := .Prefix -}}
-{{- if .Hooks.SetFieldsNotSetByRead.Generate }}{{ $row = "_" }}{{ $assign = "=" }}{{ end -}}
+{{- if .ImportShowRowIgnored }}{{ $row = "_" }}{{ $assign = "=" }}{{ end -}}
 {{- if .Hooks.ShowByIdInSdk.Generate -}}
 	{{ $row }}, err {{ $assign }} meta.(*provider.Context).Client.{{ .NamePlural }}.ShowByID(ctx, id)
 {{ else if .Hooks.ShowByIdInSdk.Present -}}

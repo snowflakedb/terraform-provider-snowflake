@@ -523,6 +523,7 @@ var FailoverGroup = ssot.Object{
 	},
 	ResourceDescription: "Resource used to manage failover groups in the source account. To manage a failover group in a target account, use `snowflake_failover_group_secondary`. For more information, check [failover group documentation](https://docs.snowflake.com/en/sql-reference/sql/create-failover-group).",
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithNewCreateRequest(ssot.ExtCall()),
@@ -685,6 +686,7 @@ var FailoverGroupSecondary = ssot.Object{
 	},
 	ResourceDescription: "Resource used to manage a failover group replica in the target account. For more information, check [failover group documentation](https://docs.snowflake.com/en/sql-reference/sql/create-failover-group).",
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithNewCreateRequest(ssot.Generated()),

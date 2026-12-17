@@ -51,10 +51,6 @@ func replicationGroupSetConfigFieldsExt(ctx context.Context, d *schema.ResourceD
 	return errors.Join(errs...)
 }
 
-func replicationGroupSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, _ *sdk.ReplicationGroup, _ bool) error {
-	return d.Set("name", id.Name())
-}
-
 func toReplicationGroupObjectTypes(value any) (sdk.ReplicationGroupObjectType, error) {
 	return sdk.ToReplicationGroupObjectType(value.(string))
 }

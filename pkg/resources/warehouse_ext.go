@@ -141,23 +141,6 @@ func warehouseAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData,
 	)
 }
 
-func warehouseSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, warehouse *sdk.WarehouseRegular, importPermissiveMode bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		importStringAttribute(d, "warehouse_type", importPermissiveMode, warehouse.Type),
-		importOptionalStringAttribute(d, "warehouse_size", importPermissiveMode, warehouse.Size),
-		importOptionalIntAttribute(d, "max_cluster_count", importPermissiveMode, warehouse.MaxClusterCount),
-		importOptionalIntAttribute(d, "min_cluster_count", importPermissiveMode, warehouse.MinClusterCount),
-		importOptionalStringAttribute(d, "scaling_policy", importPermissiveMode, warehouse.ScalingPolicy),
-		importOptionalIntWithIntDefaultAttribute(d, "auto_suspend", importPermissiveMode, warehouse.AutoSuspend),
-		importBooleanStringAttribute(d, "auto_resume", importPermissiveMode, warehouse.AutoResume),
-		importOptionalBooleanStringAttribute(d, "enable_query_acceleration", importPermissiveMode, warehouse.EnableQueryAcceleration),
-		importOptionalIntWithIntDefaultAttribute(d, "query_acceleration_max_scale_factor", importPermissiveMode, warehouse.QueryAccelerationMaxScaleFactor),
-		importOptionalStringAttribute(d, "resource_constraint", importPermissiveMode, warehouse.ResourceConstraint),
-		importOptionalStringAttribute(d, "generation", importPermissiveMode, warehouse.Generation),
-	)
-}
-
 // warehouseSizeUpdate sets the size, which is never unset, and waits for the resize to complete, for now always.
 // In the future, we may parametrize it. The size cannot be unset, so the UNSET request is never used.
 func warehouseSizeUpdate(d *schema.ResourceData, set *sdk.WarehouseSetRequest, _ *sdk.WarehouseUnsetRequest) error {

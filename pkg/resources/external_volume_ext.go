@@ -54,13 +54,6 @@ func externalVolumeHandleExternalChangesExt(d *schema.ResourceData, externalVolu
 	)
 }
 
-func externalVolumeSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, externalVolume *sdk.ExternalVolume, importPermissiveMode bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		importBooleanStringAttribute(d, "allow_writes", importPermissiveMode, externalVolume.AllowWrites),
-	)
-}
-
 func externalVolumeSetDescribeOutputExt(d *schema.ResourceData, _ sdk.AccountObjectIdentifier, details *sdk.ExternalVolumeDetails, describeErr error, withExternalChangesMarking bool) error {
 	if describeErr != nil {
 		return describeErr
