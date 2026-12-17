@@ -17,7 +17,6 @@ type NotificationIntegrationEmailModel struct {
 	DefaultRecipients tfconfig.Variable `json:"default_recipients,omitempty"`
 	DefaultSubject    tfconfig.Variable `json:"default_subject,omitempty"`
 	Enabled           tfconfig.Variable `json:"enabled,omitempty"`
-	Type_             tfconfig.Variable `json:"type,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -109,11 +108,6 @@ func (n *NotificationIntegrationEmailModel) WithEnabled(enabled bool) *Notificat
 	return n
 }
 
-func (n *NotificationIntegrationEmailModel) WithType(type_ string) *NotificationIntegrationEmailModel {
-	n.Type_ = tfconfig.StringVariable(type_)
-	return n
-}
-
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////
@@ -145,10 +139,5 @@ func (n *NotificationIntegrationEmailModel) WithDefaultSubjectValue(value tfconf
 
 func (n *NotificationIntegrationEmailModel) WithEnabledValue(value tfconfig.Variable) *NotificationIntegrationEmailModel {
 	n.Enabled = value
-	return n
-}
-
-func (n *NotificationIntegrationEmailModel) WithTypeValue(value tfconfig.Variable) *NotificationIntegrationEmailModel {
-	n.Type_ = value
 	return n
 }

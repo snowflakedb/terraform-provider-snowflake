@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -39,13 +40,20 @@ func ImportCatalogIntegrationObjectStorage(ctx context.Context, d *tfschema.Reso
 		return nil, err
 	}
 
-	catalogIntegrationObjectStorage, err := catalogIntegrationObjectStorageShowByIdInSdkExt(ctx, meta, id)
+	catalogIntegrationObjectStorageDetails, err := meta.(*provider.Context).Client.CatalogIntegrations.DescribeObjectStorageDetails(ctx, id)
 	if err != nil {
 		return nil, err
 	}
+	if string(catalogIntegrationObjectStorageDetails.CatalogSource) != "OBJECT_STORE" {
+		return nil, fmt.Errorf("invalid catalog_source, expected OBJECT_STORE, got %s", string(catalogIntegrationObjectStorageDetails.CatalogSource))
+	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := catalogIntegrationObjectStorageSetFieldsNotSetByReadExt(d, id, catalogIntegrationObjectStorage, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		importIntAttribute(d, "refresh_interval_seconds", importPermissiveMode, catalogIntegrationObjectStorageDetails.RefreshIntervalSeconds),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

@@ -64,13 +64,6 @@ func catalogIntegrationAwsGlueAfterSetConfigFieldsExt(_ context.Context, d *sche
 	)
 }
 
-func catalogIntegrationAwsGlueSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.AccountObjectIdentifier, details *sdk.CatalogIntegrationAwsGlueDetails, importPermissiveMode bool) error {
-	return errors.Join(
-		importIntAttribute(d, "refresh_interval_seconds", importPermissiveMode, details.RefreshIntervalSeconds),
-		importStringAttribute(d, "glue_region", importPermissiveMode, details.GlueRegion),
-	)
-}
-
 // =============================================================================
 // SDK incision points
 // =============================================================================
@@ -107,19 +100,6 @@ func catalogIntegrationAwsGlueDescribeInSdkExt(ctx context.Context, meta any, id
 	details, err := client.CatalogIntegrations.DescribeAwsGlueDetails(ctx, id)
 	if err != nil {
 		return nil, fmt.Errorf("could not describe AWS Glue catalog integration (%s), err = %w", helpers.EncodeResourceIdentifier(id), err)
-	}
-	return details, nil
-}
-
-// Describe plus the Glue catalog-source guard. Import does not call ShowByID.
-func catalogIntegrationAwsGlueShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.CatalogIntegrationAwsGlueDetails, error) {
-	client := meta.(*provider.Context).Client
-	details, err := client.CatalogIntegrations.DescribeAwsGlueDetails(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	if details.CatalogSource != sdk.CatalogIntegrationCatalogSourceTypeGlue {
-		return nil, fmt.Errorf("invalid catalog source type, expected %s, got %s", sdk.CatalogIntegrationCatalogSourceTypeGlue, details.CatalogSource)
 	}
 	return details, nil
 }

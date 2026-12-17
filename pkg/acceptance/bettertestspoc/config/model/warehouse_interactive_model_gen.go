@@ -27,7 +27,6 @@ type WarehouseInteractiveModel struct {
 	StatementTimeoutInSeconds       tfconfig.Variable `json:"statement_timeout_in_seconds,omitempty"`
 	Tables                          tfconfig.Variable `json:"tables,omitempty"`
 	WarehouseSize                   tfconfig.Variable `json:"warehouse_size,omitempty"`
-	WarehouseType                   tfconfig.Variable `json:"warehouse_type,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -178,11 +177,6 @@ func (w *WarehouseInteractiveModel) WithWarehouseSizeSdk(warehouseSize sdk.Wareh
 	return w
 }
 
-func (w *WarehouseInteractiveModel) WithWarehouseType(warehouseType string) *WarehouseInteractiveModel {
-	w.WarehouseType = tfconfig.StringVariable(warehouseType)
-	return w
-}
-
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////
@@ -254,10 +248,5 @@ func (w *WarehouseInteractiveModel) WithTablesValue(value tfconfig.Variable) *Wa
 
 func (w *WarehouseInteractiveModel) WithWarehouseSizeValue(value tfconfig.Variable) *WarehouseInteractiveModel {
 	w.WarehouseSize = value
-	return w
-}
-
-func (w *WarehouseInteractiveModel) WithWarehouseTypeValue(value tfconfig.Variable) *WarehouseInteractiveModel {
-	w.WarehouseType = value
 	return w
 }

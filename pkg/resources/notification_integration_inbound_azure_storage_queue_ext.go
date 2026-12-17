@@ -42,19 +42,12 @@ func notificationIntegrationInboundAzureStorageQueueHandleExternalChangesInDescr
 	return diag.FromErr(d.Set("azure_tenant_id", tenantId))
 }
 
-func notificationIntegrationInboundAzureStorageQueueSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, details *sdk.NotificationIntegrationInboundAzureStorageQueueDetails, importPermissiveMode bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		importBooleanStringAttribute(d, "use_privatelink_endpoint", importPermissiveMode, details.UsePrivatelinkEndpoint),
-	)
-}
-
 // =============================================================================
 // SDK incision points
 // =============================================================================
 
-// Describe plus the type guard, so that an integration of another variant cannot be imported. Import does not call ShowByID.
-func notificationIntegrationInboundAzureStorageQueueShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationInboundAzureStorageQueueDetails, error) {
+// The type guard, so that an integration of another variant cannot be imported.
+func notificationIntegrationInboundAzureStorageQueueShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegration, error) {
 	integration, err := meta.(*provider.Context).Client.NotificationIntegrations.ShowByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -62,5 +55,5 @@ func notificationIntegrationInboundAzureStorageQueueShowByIdInSdkExt(ctx context
 	if integration.Type != "QUEUE - AZURE_STORAGE_QUEUE" {
 		return nil, fmt.Errorf("invalid notification integration type, expected QUEUE - AZURE_STORAGE_QUEUE, got %s", integration.Type)
 	}
-	return meta.(*provider.Context).Client.NotificationIntegrations.DescribeInboundAzureStorageQueueDetails(ctx, id)
+	return integration, nil
 }

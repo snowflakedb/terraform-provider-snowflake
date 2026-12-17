@@ -94,7 +94,6 @@ func ReadNotificationIntegrationOutboundAwsSnsFunc(withExternalChangesMarking bo
 		}
 
 		if err = setStateToValuesFromConfig(d, notificationIntegrationOutboundAwsSnsSchema, []string{
-			"notification_provider",
 			"direction",
 		}); err != nil {
 			return diag.FromErr(err)

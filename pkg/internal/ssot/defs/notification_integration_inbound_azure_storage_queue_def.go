@@ -72,7 +72,7 @@ var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
 		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithSetDescribeOutput(ssot.Generated()),
 		ssot.WithSetStateToValuesFromConfig(ssot.Omitted()),
-		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),

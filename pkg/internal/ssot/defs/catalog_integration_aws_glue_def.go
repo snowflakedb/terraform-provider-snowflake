@@ -85,7 +85,7 @@ var CatalogIntegrationAwsGlueAttrs = struct {
 		Type:        ssot.AttrEnum,
 		Description: "Specifies the type of catalog source. This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens.",
 		Enum:        CatalogIntegrationCatalogSourceType,
-		Readonly:    true,
+		FixedValue:  "GLUE",
 	},
 	TableFormat:       ssot.Attribute{Name: "table_format", Type: ssot.AttrEnum, Enum: CatalogIntegrationTableFormat, Readonly: true},
 	GlueAwsIamUserArn: ssot.Attribute{Name: "glue_aws_iam_user_arn", Type: ssot.AttrString, Readonly: true},
@@ -110,10 +110,6 @@ var CatalogIntegrationAwsGlue = ssot.Object{
 	DescribeFailRead:       true,
 	IdType:                 "AccountObjectIdentifier",
 	AttributesModification: true,
-	// catalog_source is describe-only. The schema ext adds it; assertions read it from here.
-	ComputedAttributes: []ssot.Attribute{
-		CatalogIntegrationAwsGlueAttrs.CatalogSource,
-	},
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
 			ssot.WithSchema(
@@ -142,6 +138,8 @@ var CatalogIntegrationAwsGlue = ssot.Object{
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),
+		ssot.WithShowByIdInSdk(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{
 		CatalogIntegrationAwsGlueAttrs.Enabled,
@@ -151,6 +149,7 @@ var CatalogIntegrationAwsGlue = ssot.Object{
 		CatalogIntegrationAwsGlueAttrs.GlueCatalogId,
 		CatalogIntegrationAwsGlueAttrs.GlueRegion,
 		CatalogIntegrationAwsGlueAttrs.CatalogNamespace,
+		CatalogIntegrationAwsGlueAttrs.CatalogSource,
 	},
 	Create: ssot.CreateSpec{
 		Doc: "https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-glue",

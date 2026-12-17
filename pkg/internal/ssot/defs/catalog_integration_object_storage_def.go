@@ -56,7 +56,7 @@ var CatalogIntegrationObjectStorageAttrs = struct {
 		Type:        ssot.AttrEnum,
 		Description: "Specifies the type of catalog source. This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens.",
 		Enum:        CatalogIntegrationCatalogSourceType,
-		Readonly:    true,
+		FixedValue:  "OBJECT_STORE",
 	},
 }
 
@@ -75,13 +75,8 @@ var CatalogIntegrationObjectStorage = ssot.Object{
 		ObjectAssertShowRowFromBase: true,
 		ShowOutputShowRowFromBase:   true,
 	},
-	DescribeFailRead:       true,
-	IdType:                 "AccountObjectIdentifier",
-	AttributesModification: true,
-	// catalog_source is describe-only. The schema ext adds it; assertions read it from here.
-	ComputedAttributes: []ssot.Attribute{
-		CatalogIntegrationObjectStorageAttrs.CatalogSource,
-	},
+	DescribeFailRead: true,
+	IdType:           "AccountObjectIdentifier",
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
 			ssot.WithSchema(
@@ -110,12 +105,15 @@ var CatalogIntegrationObjectStorage = ssot.Object{
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),
+		ssot.WithShowByIdInSdk(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{
 		CatalogIntegrationObjectStorageAttrs.Enabled,
 		CatalogIntegrationObjectStorageAttrs.RefreshIntervalSeconds,
 		CatalogIntegrationObjectStorageAttrs.Comment,
 		CatalogIntegrationObjectStorageAttrs.TableFormat,
+		CatalogIntegrationObjectStorageAttrs.CatalogSource,
 	},
 	Create: ssot.CreateSpec{
 		Doc: "https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-object-storage",

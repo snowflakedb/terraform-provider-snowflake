@@ -16,7 +16,9 @@ import (
 func ModelFromSsotObject(obj ssot.Object) ResourceConfigBuilderModel {
 	g := ssot.ObjectGenerators(obj.Generators...)
 	attrs := identityModelAttributes(obj)
-	attrs = append(attrs, collections.Map(obj.ResourceAttributes(), func(attr ssot.Attribute) ResourceConfigBuilderAttributeModel {
+	// A fixed attribute is computed, so the configuration cannot set it.
+	settable := collections.Filter(obj.ResourceAttributes(), func(attr ssot.Attribute) bool { return !attr.IsFixed() })
+	attrs = append(attrs, collections.Map(settable, func(attr ssot.Attribute) ResourceConfigBuilderAttributeModel {
 		field := modelAttributeFromField(ssot.ClassifyAttribute(obj, attr), g.Model.RequestTypeOverrides[attr.Name])
 		if modelMultiline(g.Model.Multiline, attr.Name) {
 			if attr.Type != ssot.AttrString {

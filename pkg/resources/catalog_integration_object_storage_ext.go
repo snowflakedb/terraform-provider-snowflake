@@ -62,10 +62,6 @@ func catalogIntegrationObjectStorageAfterSetConfigFieldsExt(_ context.Context, d
 	)
 }
 
-func catalogIntegrationObjectStorageSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.AccountObjectIdentifier, details *sdk.CatalogIntegrationObjectStorageDetails, importPermissiveMode bool) error {
-	return importIntAttribute(d, "refresh_interval_seconds", importPermissiveMode, details.RefreshIntervalSeconds)
-}
-
 // =============================================================================
 // SDK incision points
 // =============================================================================
@@ -95,19 +91,6 @@ func catalogIntegrationObjectStorageShowByIdSafelyInSdkExt(ctx context.Context, 
 		return nil, diag.FromErr(err)
 	}
 	return s, nil
-}
-
-// Describe plus the object-store catalog-source guard. Import does not call ShowByID.
-func catalogIntegrationObjectStorageShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.CatalogIntegrationObjectStorageDetails, error) {
-	client := meta.(*provider.Context).Client
-	details, err := client.CatalogIntegrations.DescribeObjectStorageDetails(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	if details.CatalogSource != sdk.CatalogIntegrationCatalogSourceTypeObjectStore {
-		return nil, fmt.Errorf("invalid catalog source type, expected %s, got %s", sdk.CatalogIntegrationCatalogSourceTypeObjectStore, details.CatalogSource)
-	}
-	return details, nil
 }
 
 func catalogIntegrationObjectStorageDescribeInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.CatalogIntegrationObjectStorageDetails, error) {

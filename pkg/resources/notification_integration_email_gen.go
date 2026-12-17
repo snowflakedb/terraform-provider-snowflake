@@ -42,13 +42,22 @@ func ImportNotificationIntegrationEmail(ctx context.Context, d *tfschema.Resourc
 		return nil, err
 	}
 
-	notificationIntegrationEmail, err := notificationIntegrationEmailShowByIdInSdkExt(ctx, meta, id)
+	_, err = notificationIntegrationEmailShowByIdInSdkExt(ctx, meta, id)
+	if err != nil {
+		return nil, err
+	}
+
+	notificationIntegrationEmailDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeEmailDetails(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := notificationIntegrationEmailSetFieldsNotSetByReadExt(d, id, notificationIntegrationEmail, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		importStringAttribute(d, "default_subject", importPermissiveMode, notificationIntegrationEmailDetails.DefaultSubject),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

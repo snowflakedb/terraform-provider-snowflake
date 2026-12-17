@@ -53,6 +53,11 @@ var catalogIntegrationAwsGlueAttributesSchema = catalogIntegrationAwsGlueAttribu
 		ForceNew:    true,
 		Description: "Specifies the default AWS Glue Data Catalog namespace for all Iceberg tables that you associate with the catalog integration.",
 	},
+	"catalog_source": {
+		Type:        tfschema.TypeString,
+		Computed:    true,
+		Description: "Specifies the type of catalog source. This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens. " + enumValuesDescription(sdk.AllCatalogIntegrationCatalogSourceTypes),
+	},
 })
 
 var catalogIntegrationAwsGlueSchema = collections.MergeMaps(

@@ -511,7 +511,7 @@ func TestAcc_CatalogIntegrationObjectStorage_ImportValidation(t *testing.T) {
 				ResourceName:  catalogIntegrationObjectStorage2.ResourceReference(),
 				ImportState:   true,
 				ImportStateId: catalogIntegrationAwsGlue.Name(),
-				ExpectError:   regexp.MustCompile(fmt.Sprintf(`invalid catalog source type, expected %s, got %s`, sdk.CatalogIntegrationCatalogSourceTypeObjectStore, sdk.CatalogIntegrationCatalogSourceTypeGlue)),
+				ExpectError:   regexp.MustCompile(fmt.Sprintf(`invalid catalog_source, expected %s, got %s`, sdk.CatalogIntegrationCatalogSourceTypeObjectStore, sdk.CatalogIntegrationCatalogSourceTypeGlue)),
 			},
 		},
 	})

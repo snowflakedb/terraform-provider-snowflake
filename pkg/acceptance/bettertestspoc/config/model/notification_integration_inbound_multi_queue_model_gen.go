@@ -12,12 +12,11 @@ import (
 )
 
 type NotificationIntegrationInboundMultiQueueModel struct {
-	Name      tfconfig.Variable `json:"name,omitempty"`
-	Active    tfconfig.Variable `json:"active,omitempty"`
-	Comment   tfconfig.Variable `json:"comment,omitempty"`
-	Direction tfconfig.Variable `json:"direction,omitempty"`
-	Enabled   tfconfig.Variable `json:"enabled,omitempty"`
-	Queues    tfconfig.Variable `json:"queues,omitempty"`
+	Name    tfconfig.Variable `json:"name,omitempty"`
+	Active  tfconfig.Variable `json:"active,omitempty"`
+	Comment tfconfig.Variable `json:"comment,omitempty"`
+	Enabled tfconfig.Variable `json:"enabled,omitempty"`
+	Queues  tfconfig.Variable `json:"queues,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -108,16 +107,6 @@ func (n *NotificationIntegrationInboundMultiQueueModel) WithComment(comment stri
 	return n
 }
 
-func (n *NotificationIntegrationInboundMultiQueueModel) WithDirection(direction string) *NotificationIntegrationInboundMultiQueueModel {
-	n.Direction = tfconfig.StringVariable(direction)
-	return n
-}
-
-func (n *NotificationIntegrationInboundMultiQueueModel) WithDirectionSdk(direction sdk.NotificationIntegrationDirection) *NotificationIntegrationInboundMultiQueueModel {
-	n.Direction = tfconfig.StringVariable(string(direction))
-	return n
-}
-
 func (n *NotificationIntegrationInboundMultiQueueModel) WithEnabled(enabled bool) *NotificationIntegrationInboundMultiQueueModel {
 	n.Enabled = tfconfig.BoolVariable(enabled)
 	return n
@@ -141,11 +130,6 @@ func (n *NotificationIntegrationInboundMultiQueueModel) WithActiveValue(value tf
 
 func (n *NotificationIntegrationInboundMultiQueueModel) WithCommentValue(value tfconfig.Variable) *NotificationIntegrationInboundMultiQueueModel {
 	n.Comment = value
-	return n
-}
-
-func (n *NotificationIntegrationInboundMultiQueueModel) WithDirectionValue(value tfconfig.Variable) *NotificationIntegrationInboundMultiQueueModel {
-	n.Direction = value
 	return n
 }
 

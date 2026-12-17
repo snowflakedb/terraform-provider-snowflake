@@ -7,7 +7,6 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -16,9 +15,7 @@ type NotificationIntegrationOutboundAzureEventGridModel struct {
 	AzureEventGridTopicEndpoint tfconfig.Variable `json:"azure_event_grid_topic_endpoint,omitempty"`
 	AzureTenantId               tfconfig.Variable `json:"azure_tenant_id,omitempty"`
 	Comment                     tfconfig.Variable `json:"comment,omitempty"`
-	Direction                   tfconfig.Variable `json:"direction,omitempty"`
 	Enabled                     tfconfig.Variable `json:"enabled,omitempty"`
-	NotificationProvider        tfconfig.Variable `json:"notification_provider,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -114,28 +111,8 @@ func (n *NotificationIntegrationOutboundAzureEventGridModel) WithComment(comment
 	return n
 }
 
-func (n *NotificationIntegrationOutboundAzureEventGridModel) WithDirection(direction string) *NotificationIntegrationOutboundAzureEventGridModel {
-	n.Direction = tfconfig.StringVariable(direction)
-	return n
-}
-
-func (n *NotificationIntegrationOutboundAzureEventGridModel) WithDirectionSdk(direction sdk.NotificationIntegrationDirection) *NotificationIntegrationOutboundAzureEventGridModel {
-	n.Direction = tfconfig.StringVariable(string(direction))
-	return n
-}
-
 func (n *NotificationIntegrationOutboundAzureEventGridModel) WithEnabled(enabled bool) *NotificationIntegrationOutboundAzureEventGridModel {
 	n.Enabled = tfconfig.BoolVariable(enabled)
-	return n
-}
-
-func (n *NotificationIntegrationOutboundAzureEventGridModel) WithNotificationProvider(notificationProvider string) *NotificationIntegrationOutboundAzureEventGridModel {
-	n.NotificationProvider = tfconfig.StringVariable(notificationProvider)
-	return n
-}
-
-func (n *NotificationIntegrationOutboundAzureEventGridModel) WithNotificationProviderSdk(notificationProvider sdk.NotificationIntegrationNotificationProvider) *NotificationIntegrationOutboundAzureEventGridModel {
-	n.NotificationProvider = tfconfig.StringVariable(string(notificationProvider))
 	return n
 }
 
@@ -163,17 +140,7 @@ func (n *NotificationIntegrationOutboundAzureEventGridModel) WithCommentValue(va
 	return n
 }
 
-func (n *NotificationIntegrationOutboundAzureEventGridModel) WithDirectionValue(value tfconfig.Variable) *NotificationIntegrationOutboundAzureEventGridModel {
-	n.Direction = value
-	return n
-}
-
 func (n *NotificationIntegrationOutboundAzureEventGridModel) WithEnabledValue(value tfconfig.Variable) *NotificationIntegrationOutboundAzureEventGridModel {
 	n.Enabled = value
-	return n
-}
-
-func (n *NotificationIntegrationOutboundAzureEventGridModel) WithNotificationProviderValue(value tfconfig.Variable) *NotificationIntegrationOutboundAzureEventGridModel {
-	n.NotificationProvider = value
 	return n
 }

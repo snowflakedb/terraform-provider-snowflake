@@ -78,7 +78,7 @@ var NotificationIntegrationEmail = ssot.Object{
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
 		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
-		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),

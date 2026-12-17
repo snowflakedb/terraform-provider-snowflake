@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 )
 
-var catalogIntegrationObjectStorageAttributesSchema = catalogIntegrationObjectStorageAttributesModificationExt(map[string]*tfschema.Schema{
+var catalogIntegrationObjectStorageAttributesSchema = map[string]*tfschema.Schema{
 	"enabled": {
 		Type:        tfschema.TypeBool,
 		Required:    true,
@@ -36,7 +36,12 @@ var catalogIntegrationObjectStorageAttributesSchema = catalogIntegrationObjectSt
 		DiffSuppressFunc: SuppressIfAny(NormalizeAndCompare(sdk.ToCatalogIntegrationTableFormat)),
 		Description:      "Specifies the table format. " + enumValuesDescription(sdk.AllCatalogIntegrationTableFormats),
 	},
-})
+	"catalog_source": {
+		Type:        tfschema.TypeString,
+		Computed:    true,
+		Description: "Specifies the type of catalog source. This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens. " + enumValuesDescription(sdk.AllCatalogIntegrationCatalogSourceTypes),
+	},
+}
 
 var catalogIntegrationObjectStorageSchema = collections.MergeMaps(
 	map[string]*tfschema.Schema{

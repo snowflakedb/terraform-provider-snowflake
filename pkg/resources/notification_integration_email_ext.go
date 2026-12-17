@@ -22,19 +22,12 @@ func notificationIntegrationEmailHandleExternalChangesInDescribeExt(_ context.Co
 	))
 }
 
-func notificationIntegrationEmailSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, details *sdk.NotificationIntegrationEmailDetails, importPermissiveMode bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		importStringAttribute(d, "default_subject", importPermissiveMode, details.DefaultSubject),
-	)
-}
-
 // =============================================================================
 // SDK incision points
 // =============================================================================
 
-// Describe plus the type guard, so that an integration of another variant cannot be imported. Import does not call ShowByID.
-func notificationIntegrationEmailShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationEmailDetails, error) {
+// The type guard, so that an integration of another variant cannot be imported.
+func notificationIntegrationEmailShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegration, error) {
 	client := meta.(*provider.Context).Client
 	integration, err := client.NotificationIntegrations.ShowByID(ctx, id)
 	if err != nil {
@@ -43,7 +36,7 @@ func notificationIntegrationEmailShowByIdInSdkExt(ctx context.Context, meta any,
 	if integration.Type != "EMAIL" {
 		return nil, fmt.Errorf("invalid notification integration type, expected EMAIL, got %s", integration.Type)
 	}
-	return meta.(*provider.Context).Client.NotificationIntegrations.DescribeEmailDetails(ctx, id)
+	return integration, nil
 }
 
 // The type is fixed at creation, so it is only read, to detect a replacement made outside of Terraform.

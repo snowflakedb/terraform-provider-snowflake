@@ -196,3 +196,100 @@ func Test_ImportAttributeSets(t *testing.T) {
 		})
 	})
 }
+
+func Test_ImportAttributeSets_describe(t *testing.T) {
+	subject := ssot.Attribute{Name: "default_subject", Type: ssot.AttrString, HasSnowflakeDefault: true}
+	privatelink := ssot.Attribute{Name: "use_privatelink_endpoint", Type: ssot.AttrBool, HasSnowflakeDefault: true}
+	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
+	shown := ssot.Attribute{Name: "enabled", Type: ssot.AttrBool, HasSnowflakeDefault: true}
+	object := func(show []*ssot.Attribute, hooks ...ssot.ResourceHookOption) ResourceModel {
+		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:          "Pool",
+			NamePlural:    "Pools",
+			IdType:        "AccountObjectIdentifier",
+			Attributes:    []ssot.Attribute{subject, privatelink, comment, shown},
+			Show:          ssot.OutputSpec{Columns: show},
+			Describe:      ssot.OutputSpec{Columns: []*ssot.Attribute{&subject, &privatelink, &shown}},
+			ResourceHooks: append([]ssot.ResourceHookOption{ssot.WithSetFieldsNotSetByRead(ssot.Generated())}, hooks...),
+		}}, nil, nil)
+	}
+
+	t.Run("an attribute that SHOW does not have is written from the details", func(t *testing.T) {
+		model := object([]*ssot.Attribute{&comment})
+		require.Equal(t, []string{
+			`importStringAttribute(d, "default_subject", importPermissiveMode, poolDetails.DefaultSubject)`,
+			`importBooleanStringAttribute(d, "use_privatelink_endpoint", importPermissiveMode, poolDetails.UsePrivatelinkEndpoint)`,
+			`importBooleanStringAttribute(d, "enabled", importPermissiveMode, poolDetails.Enabled)`,
+		}, model.ImportAttributeSets())
+		require.True(t, model.ImportNeedsDescribe())
+		require.True(t, model.ImportShowRowIgnored())
+		lifecycle := renderLifecycle(t, model)
+		require.Contains(t, lifecycle, "poolDetails, err := meta.(*provider.Context).Client.Pools.Describe(ctx, id)")
+	})
+
+	t.Run("SHOW wins when it has the column", func(t *testing.T) {
+		model := object([]*ssot.Attribute{&comment, &shown})
+		require.Contains(t, model.ImportAttributeSets(), `importBooleanStringAttribute(d, "enabled", importPermissiveMode, pool.Enabled)`)
+		require.False(t, model.ImportShowRowIgnored())
+	})
+
+	t.Run("no describe step when only SHOW attributes are written", func(t *testing.T) {
+		model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:          "Pool",
+			NamePlural:    "Pools",
+			IdType:        "AccountObjectIdentifier",
+			Attributes:    []ssot.Attribute{shown},
+			Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&shown}},
+			ResourceHooks: []ssot.ResourceHookOption{ssot.WithSetFieldsNotSetByRead(ssot.Generated())},
+		}}, nil, nil)
+		require.False(t, model.ImportNeedsDescribe())
+		require.NotContains(t, renderLifecycle(t, model), "Details, err :=")
+	})
+}
+
+func Test_ImportGuards(t *testing.T) {
+	source := ssot.Attribute{Name: "source", Type: ssot.AttrString, FixedValue: "GLUE"}
+	kind := ssot.Attribute{Name: "kind", Type: ssot.AttrEnum, Enum: ssot.NewEnum("PoolKind", "PoolKinds", "A", "B"), FixedValue: "A"}
+	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
+	object := func(show []*ssot.Attribute, describe []*ssot.Attribute, hooks ...ssot.ResourceHookOption) ResourceModel {
+		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:          "Pool",
+			NamePlural:    "Pools",
+			IdType:        "AccountObjectIdentifier",
+			Attributes:    []ssot.Attribute{source, kind, comment},
+			Show:          ssot.OutputSpec{Columns: show},
+			Describe:      ssot.OutputSpec{Columns: describe},
+			ResourceHooks: hooks,
+		}}, nil, nil)
+	}
+
+	t.Run("a fixed attribute reported by DESCRIBE is compared with its value", func(t *testing.T) {
+		model := object([]*ssot.Attribute{&comment}, []*ssot.Attribute{&source, &kind}, ssot.WithShowByIdInSdk(ssot.Generated()))
+		require.Equal(t, []ImportGuard{
+			{Attribute: "source", Value: "GLUE", Actual: "poolDetails.Source"},
+			{Attribute: "kind", Value: "A", Actual: "string(poolDetails.Kind)"},
+		}, model.ImportGuards())
+		require.True(t, model.ImportNeedsDescribe())
+		lifecycle := renderLifecycle(t, model)
+		require.Contains(t, lifecycle, `if poolDetails.Source != "GLUE" {`)
+		require.Contains(t, lifecycle, `fmt.Errorf("invalid source, expected GLUE, got %s", poolDetails.Source)`)
+		require.Contains(t, lifecycle, `if string(poolDetails.Kind) != "A" {`)
+	})
+
+	t.Run("a fixed attribute reported by SHOW has no generated guard", func(t *testing.T) {
+		model := object([]*ssot.Attribute{&source}, nil, ssot.WithShowByIdInSdk(ssot.Generated()))
+		require.Empty(t, model.ImportGuards())
+		require.False(t, model.ImportNeedsDescribe())
+	})
+
+	t.Run("no guard when SHOW by id is an ext", func(t *testing.T) {
+		model := object(nil, []*ssot.Attribute{&source})
+		require.Empty(t, model.ImportGuards())
+	})
+
+	t.Run("a fixed attribute reported only by DESCRIBE is not copied from the config", func(t *testing.T) {
+		model := object([]*ssot.Attribute{&comment}, []*ssot.Attribute{&source}, ssot.WithShowByIdInSdk(ssot.Generated()))
+		require.NotContains(t, model.SetStateToValueFromConfigFields(), "source")
+		require.Contains(t, model.SetStateToValueFromConfigFields(), "kind")
+	})
+}

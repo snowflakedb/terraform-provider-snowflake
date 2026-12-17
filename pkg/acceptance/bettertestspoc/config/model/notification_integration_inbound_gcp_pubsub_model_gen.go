@@ -7,17 +7,14 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
 type NotificationIntegrationInboundGcpPubsubModel struct {
 	Name                      tfconfig.Variable `json:"name,omitempty"`
 	Comment                   tfconfig.Variable `json:"comment,omitempty"`
-	Direction                 tfconfig.Variable `json:"direction,omitempty"`
 	Enabled                   tfconfig.Variable `json:"enabled,omitempty"`
 	GcpPubsubSubscriptionName tfconfig.Variable `json:"gcp_pubsub_subscription_name,omitempty"`
-	NotificationProvider      tfconfig.Variable `json:"notification_provider,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -99,16 +96,6 @@ func (n *NotificationIntegrationInboundGcpPubsubModel) WithComment(comment strin
 	return n
 }
 
-func (n *NotificationIntegrationInboundGcpPubsubModel) WithDirection(direction string) *NotificationIntegrationInboundGcpPubsubModel {
-	n.Direction = tfconfig.StringVariable(direction)
-	return n
-}
-
-func (n *NotificationIntegrationInboundGcpPubsubModel) WithDirectionSdk(direction sdk.NotificationIntegrationDirection) *NotificationIntegrationInboundGcpPubsubModel {
-	n.Direction = tfconfig.StringVariable(string(direction))
-	return n
-}
-
 func (n *NotificationIntegrationInboundGcpPubsubModel) WithEnabled(enabled bool) *NotificationIntegrationInboundGcpPubsubModel {
 	n.Enabled = tfconfig.BoolVariable(enabled)
 	return n
@@ -116,16 +103,6 @@ func (n *NotificationIntegrationInboundGcpPubsubModel) WithEnabled(enabled bool)
 
 func (n *NotificationIntegrationInboundGcpPubsubModel) WithGcpPubsubSubscriptionName(gcpPubsubSubscriptionName string) *NotificationIntegrationInboundGcpPubsubModel {
 	n.GcpPubsubSubscriptionName = tfconfig.StringVariable(gcpPubsubSubscriptionName)
-	return n
-}
-
-func (n *NotificationIntegrationInboundGcpPubsubModel) WithNotificationProvider(notificationProvider string) *NotificationIntegrationInboundGcpPubsubModel {
-	n.NotificationProvider = tfconfig.StringVariable(notificationProvider)
-	return n
-}
-
-func (n *NotificationIntegrationInboundGcpPubsubModel) WithNotificationProviderSdk(notificationProvider sdk.NotificationIntegrationNotificationProvider) *NotificationIntegrationInboundGcpPubsubModel {
-	n.NotificationProvider = tfconfig.StringVariable(string(notificationProvider))
 	return n
 }
 
@@ -143,11 +120,6 @@ func (n *NotificationIntegrationInboundGcpPubsubModel) WithCommentValue(value tf
 	return n
 }
 
-func (n *NotificationIntegrationInboundGcpPubsubModel) WithDirectionValue(value tfconfig.Variable) *NotificationIntegrationInboundGcpPubsubModel {
-	n.Direction = value
-	return n
-}
-
 func (n *NotificationIntegrationInboundGcpPubsubModel) WithEnabledValue(value tfconfig.Variable) *NotificationIntegrationInboundGcpPubsubModel {
 	n.Enabled = value
 	return n
@@ -155,10 +127,5 @@ func (n *NotificationIntegrationInboundGcpPubsubModel) WithEnabledValue(value tf
 
 func (n *NotificationIntegrationInboundGcpPubsubModel) WithGcpPubsubSubscriptionNameValue(value tfconfig.Variable) *NotificationIntegrationInboundGcpPubsubModel {
 	n.GcpPubsubSubscriptionName = value
-	return n
-}
-
-func (n *NotificationIntegrationInboundGcpPubsubModel) WithNotificationProviderValue(value tfconfig.Variable) *NotificationIntegrationInboundGcpPubsubModel {
-	n.NotificationProvider = value
 	return n
 }

@@ -8,7 +8,6 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -18,7 +17,6 @@ type NotificationIntegrationInboundAzureStorageQueueModel struct {
 	AzureTenantId               tfconfig.Variable `json:"azure_tenant_id,omitempty"`
 	Comment                     tfconfig.Variable `json:"comment,omitempty"`
 	Enabled                     tfconfig.Variable `json:"enabled,omitempty"`
-	NotificationProvider        tfconfig.Variable `json:"notification_provider,omitempty"`
 	UsePrivatelinkEndpoint      tfconfig.Variable `json:"use_privatelink_endpoint,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
@@ -120,16 +118,6 @@ func (n *NotificationIntegrationInboundAzureStorageQueueModel) WithEnabled(enabl
 	return n
 }
 
-func (n *NotificationIntegrationInboundAzureStorageQueueModel) WithNotificationProvider(notificationProvider string) *NotificationIntegrationInboundAzureStorageQueueModel {
-	n.NotificationProvider = tfconfig.StringVariable(notificationProvider)
-	return n
-}
-
-func (n *NotificationIntegrationInboundAzureStorageQueueModel) WithNotificationProviderSdk(notificationProvider sdk.NotificationIntegrationNotificationProvider) *NotificationIntegrationInboundAzureStorageQueueModel {
-	n.NotificationProvider = tfconfig.StringVariable(string(notificationProvider))
-	return n
-}
-
 func (n *NotificationIntegrationInboundAzureStorageQueueModel) WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint string) *NotificationIntegrationInboundAzureStorageQueueModel {
 	n.UsePrivatelinkEndpoint = tfconfig.StringVariable(usePrivatelinkEndpoint)
 	return n
@@ -166,11 +154,6 @@ func (n *NotificationIntegrationInboundAzureStorageQueueModel) WithCommentValue(
 
 func (n *NotificationIntegrationInboundAzureStorageQueueModel) WithEnabledValue(value tfconfig.Variable) *NotificationIntegrationInboundAzureStorageQueueModel {
 	n.Enabled = value
-	return n
-}
-
-func (n *NotificationIntegrationInboundAzureStorageQueueModel) WithNotificationProviderValue(value tfconfig.Variable) *NotificationIntegrationInboundAzureStorageQueueModel {
-	n.NotificationProvider = value
 	return n
 }
 

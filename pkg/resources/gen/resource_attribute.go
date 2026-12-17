@@ -21,6 +21,8 @@ type ResourceAttribute struct {
 	Classified ssot.ClassifiedField
 	// HasSnowflakeDefault is copied from the definition: Snowflake reports a value when the configuration omits it.
 	HasSnowflakeDefault bool
+	// FixedValue is copied from the definition: the constant the resource always creates, so an import of another value is rejected.
+	FixedValue string
 	// ReadFromShow is an attribute that Read takes from SHOW instead of the config, see readFromShow.
 	ReadFromShow bool
 	// CreateOnly is a top-level field applied only on create. Its changes are ignored afterwards.

@@ -94,7 +94,6 @@ func ReadNotificationIntegrationOutboundGcpPubsubFunc(withExternalChangesMarking
 		}
 
 		if err = setStateToValuesFromConfig(d, notificationIntegrationOutboundGcpPubsubSchema, []string{
-			"notification_provider",
 			"direction",
 		}); err != nil {
 			return diag.FromErr(err)

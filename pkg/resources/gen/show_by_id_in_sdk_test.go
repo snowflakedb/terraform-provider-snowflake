@@ -28,11 +28,19 @@ func Test_ShowByIdInSdk_hookModes(t *testing.T) {
 	t.Run("generated", func(t *testing.T) {
 		model := lifecycleModel(withHooks(ssot.WithShowByIdInSdk(ssot.Generated())))
 		require.Equal(t, `pool, err := meta.(*provider.Context).Client.Pools.ShowByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
 `, renderTemplate(t, "showByIdInSdk", model))
 	})
 	t.Run("ext call", func(t *testing.T) {
 		model := lifecycleModel()
 		require.Equal(t, `pool, err := poolShowByIdInSdkExt(ctx, meta, id)
+	if err != nil {
+		return nil, err
+	}
+
 `, renderTemplate(t, "showByIdInSdk", model))
 	})
 	t.Run("omitted", func(t *testing.T) {

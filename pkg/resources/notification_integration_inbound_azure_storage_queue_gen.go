@@ -42,13 +42,22 @@ func ImportNotificationIntegrationInboundAzureStorageQueue(ctx context.Context, 
 		return nil, err
 	}
 
-	notificationIntegrationInboundAzureStorageQueue, err := notificationIntegrationInboundAzureStorageQueueShowByIdInSdkExt(ctx, meta, id)
+	_, err = notificationIntegrationInboundAzureStorageQueueShowByIdInSdkExt(ctx, meta, id)
+	if err != nil {
+		return nil, err
+	}
+
+	notificationIntegrationInboundAzureStorageQueueDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeInboundAzureStorageQueueDetails(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := notificationIntegrationInboundAzureStorageQueueSetFieldsNotSetByReadExt(d, id, notificationIntegrationInboundAzureStorageQueue, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		importBooleanStringAttribute(d, "use_privatelink_endpoint", importPermissiveMode, notificationIntegrationInboundAzureStorageQueueDetails.UsePrivatelinkEndpoint),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

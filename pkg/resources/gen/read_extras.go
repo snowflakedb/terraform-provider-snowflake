@@ -26,13 +26,27 @@ func (m ResourceModel) IdentityStateSets() []string {
 }
 
 // ImportAttributeSets are the calls of a generated SetFieldsNotSetByRead that write the attributes with a Snowflake default
-// from the SHOW row. Read does not write them: it copies them from the configuration. Only simple attributes are supported.
+// from the SHOW row, or from the DESCRIBE details when SHOW has no such column. Read does not write them: it copies them
+// from the configuration. Only simple attributes are supported.
 func (m ResourceModel) ImportAttributeSets() []string {
 	if !m.Hooks.SetFieldsNotSetByRead.Generate {
 		return nil
 	}
-	identity := m.identityNames()
 	var sets []string
+	for _, attr := range m.importedAttributes() {
+		if col, ok := findColumn(m.ShowColumns, attr.Name); ok {
+			sets = append(sets, m.importCall(attr, col, m.Prefix()))
+		} else if col, ok := findColumn(m.DescribeColumns, attr.Name); ok {
+			sets = append(sets, m.importCall(attr, col, m.Prefix()+"Details"))
+		}
+	}
+	return sets
+}
+
+// importedAttributes are the attributes with a Snowflake default that have a SHOW or a DESCRIBE column.
+func (m ResourceModel) importedAttributes() []ResourceAttribute {
+	identity := m.identityNames()
+	var attributes []ResourceAttribute
 	for _, attr := range m.Attributes {
 		if !attr.HasSnowflakeDefault || attr.Required || attr.Computed || attr.CreateOnly {
 			continue
@@ -40,26 +54,86 @@ func (m ResourceModel) ImportAttributeSets() []string {
 		if _, skip := identity[attr.Name]; skip {
 			continue
 		}
-		col, ok := findColumn(m.ShowColumns, attr.Name)
+		_, inShow := findColumn(m.ShowColumns, attr.Name)
+		_, inDescribe := findColumn(m.DescribeColumns, attr.Name)
+		if inShow || inDescribe {
+			attributes = append(attributes, attr)
+		}
+	}
+	return attributes
+}
+
+func (m ResourceModel) importsFrom(inShow bool) bool {
+	if !m.Hooks.SetFieldsNotSetByRead.Generate {
+		return false
+	}
+	for _, attr := range m.importedAttributes() {
+		if _, ok := findColumn(m.ShowColumns, attr.Name); ok == inShow {
+			return true
+		}
+	}
+	return false
+}
+
+// ImportShowRowIgnored is true when the generated SetFieldsNotSetByRead writes nothing from the SHOW row.
+func (m ResourceModel) ImportShowRowIgnored() bool {
+	return m.Hooks.SetFieldsNotSetByRead.Generate && !m.importsFrom(true)
+}
+
+// ImportNeedsDescribe is true when the generated import reads the DESCRIBE details: it writes an attribute from them or guards the variant with them.
+func (m ResourceModel) ImportNeedsDescribe() bool {
+	return m.importsFrom(false) || len(m.ImportGuards()) > 0
+}
+
+// ImportSkipsShow is true when the generated import needs only the DESCRIBE details, so SHOW would only repeat the existence check.
+func (m ResourceModel) ImportSkipsShow() bool {
+	return m.Hooks.ShowByIdInSdk.Generate && m.ImportShowRowIgnored() && m.ImportNeedsDescribe()
+}
+
+// ImportGuard rejects an import of an object of another variant.
+type ImportGuard struct {
+	Attribute string
+	Value     string
+	// Actual is the Go expression of the value that DESCRIBE reports.
+	Actual string
+}
+
+// ImportGuards are the checks of the generated import that a fixed attribute reported by DESCRIBE has the value that the
+// resource always creates. SHOW has no such guard yet: the ShowByIdInSdk ext keeps its own.
+func (m ResourceModel) ImportGuards() []ImportGuard {
+	if !m.Hooks.ShowByIdInSdk.Generate {
+		return nil
+	}
+	var guards []ImportGuard
+	for _, attr := range m.Attributes {
+		if attr.FixedValue == "" {
+			continue
+		}
+		if _, inShow := findColumn(m.ShowColumns, attr.Name); inShow {
+			continue
+		}
+		col, ok := findColumn(m.DescribeColumns, attr.Name)
 		if !ok {
 			continue
 		}
-		sets = append(sets, m.importCall(attr, col))
+		if col.Attr.Type != ssot.AttrString && col.Attr.Type != ssot.AttrEnum {
+			panic(fmt.Sprintf("object %q: the import guard of %q supports only a string or an enum column, not %s", m.Name, attr.Name, col.Attr.Type))
+		}
+		actual := fmt.Sprintf("%sDetails.%s", m.Prefix(), col.GoName())
+		if col.Attr.Type == ssot.AttrEnum {
+			actual = fmt.Sprintf("string(%s)", actual)
+		}
+		guards = append(guards, ImportGuard{Attribute: attr.Name, Value: attr.FixedValue, Actual: actual})
 	}
-	return sets
+	return guards
 }
 
-// ImportShowRowIgnored is true when the generated SetFieldsNotSetByRead uses only the id, so the SHOW row is not kept.
-func (m ResourceModel) ImportShowRowIgnored() bool {
-	return m.Hooks.SetFieldsNotSetByRead.Generate && len(m.ImportAttributeSets()) == 0
-}
-
-// ImportNeedsPermissiveMode is true when the import reads the experiment: the ext call, or an attribute written from SHOW.
+// ImportNeedsPermissiveMode is true when the import reads the experiment: the ext call, or an attribute written from SHOW or DESCRIBE.
 func (m ResourceModel) ImportNeedsPermissiveMode() bool {
 	return (m.Hooks.SetFieldsNotSetByRead.Present && !m.Hooks.SetFieldsNotSetByRead.Generate) || len(m.ImportAttributeSets()) > 0
 }
 
-func (m ResourceModel) importCall(attr ResourceAttribute, col ssot.Column) string {
+func (m ResourceModel) importCall(attr ResourceAttribute, col ssot.Column, row string) string {
 	optional := col.Attr.OptionalInShow
 	var helper string
 	switch {
@@ -88,7 +162,7 @@ func (m ResourceModel) importCall(attr ResourceAttribute, col ssot.Column) strin
 	default:
 		panic(fmt.Sprintf("object %q: a generated SetFieldsNotSetByRead supports only simple attributes, not %q (%s)", m.Name, attr.Name, col.Attr.Type))
 	}
-	return fmt.Sprintf("%s(d, %q, importPermissiveMode, %s.%s)", helper, attr.Name, m.Prefix(), col.GoName())
+	return fmt.Sprintf("%s(d, %q, importPermissiveMode, %s.%s)", helper, attr.Name, row, col.GoName())
 }
 
 // DescribeStateSets are the d.Set calls of a generated SetDescribeOutput: the required attributes that SHOW does not

@@ -7,18 +7,15 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
 type NotificationIntegrationOutboundAwsSnsModel struct {
-	Name                 tfconfig.Variable `json:"name,omitempty"`
-	AwsSnsRoleArn        tfconfig.Variable `json:"aws_sns_role_arn,omitempty"`
-	AwsSnsTopicArn       tfconfig.Variable `json:"aws_sns_topic_arn,omitempty"`
-	Comment              tfconfig.Variable `json:"comment,omitempty"`
-	Direction            tfconfig.Variable `json:"direction,omitempty"`
-	Enabled              tfconfig.Variable `json:"enabled,omitempty"`
-	NotificationProvider tfconfig.Variable `json:"notification_provider,omitempty"`
+	Name           tfconfig.Variable `json:"name,omitempty"`
+	AwsSnsRoleArn  tfconfig.Variable `json:"aws_sns_role_arn,omitempty"`
+	AwsSnsTopicArn tfconfig.Variable `json:"aws_sns_topic_arn,omitempty"`
+	Comment        tfconfig.Variable `json:"comment,omitempty"`
+	Enabled        tfconfig.Variable `json:"enabled,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -114,28 +111,8 @@ func (n *NotificationIntegrationOutboundAwsSnsModel) WithComment(comment string)
 	return n
 }
 
-func (n *NotificationIntegrationOutboundAwsSnsModel) WithDirection(direction string) *NotificationIntegrationOutboundAwsSnsModel {
-	n.Direction = tfconfig.StringVariable(direction)
-	return n
-}
-
-func (n *NotificationIntegrationOutboundAwsSnsModel) WithDirectionSdk(direction sdk.NotificationIntegrationDirection) *NotificationIntegrationOutboundAwsSnsModel {
-	n.Direction = tfconfig.StringVariable(string(direction))
-	return n
-}
-
 func (n *NotificationIntegrationOutboundAwsSnsModel) WithEnabled(enabled bool) *NotificationIntegrationOutboundAwsSnsModel {
 	n.Enabled = tfconfig.BoolVariable(enabled)
-	return n
-}
-
-func (n *NotificationIntegrationOutboundAwsSnsModel) WithNotificationProvider(notificationProvider string) *NotificationIntegrationOutboundAwsSnsModel {
-	n.NotificationProvider = tfconfig.StringVariable(notificationProvider)
-	return n
-}
-
-func (n *NotificationIntegrationOutboundAwsSnsModel) WithNotificationProviderSdk(notificationProvider sdk.NotificationIntegrationNotificationProvider) *NotificationIntegrationOutboundAwsSnsModel {
-	n.NotificationProvider = tfconfig.StringVariable(string(notificationProvider))
 	return n
 }
 
@@ -163,17 +140,7 @@ func (n *NotificationIntegrationOutboundAwsSnsModel) WithCommentValue(value tfco
 	return n
 }
 
-func (n *NotificationIntegrationOutboundAwsSnsModel) WithDirectionValue(value tfconfig.Variable) *NotificationIntegrationOutboundAwsSnsModel {
-	n.Direction = value
-	return n
-}
-
 func (n *NotificationIntegrationOutboundAwsSnsModel) WithEnabledValue(value tfconfig.Variable) *NotificationIntegrationOutboundAwsSnsModel {
 	n.Enabled = value
-	return n
-}
-
-func (n *NotificationIntegrationOutboundAwsSnsModel) WithNotificationProviderValue(value tfconfig.Variable) *NotificationIntegrationOutboundAwsSnsModel {
-	n.NotificationProvider = value
 	return n
 }

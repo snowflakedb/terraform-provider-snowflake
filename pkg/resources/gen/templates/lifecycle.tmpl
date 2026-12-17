@@ -14,9 +14,7 @@ func Import{{ .Name }}(ctx context.Context, d *tfschema.ResourceData, meta any) 
 	}
 
 {{ template "showByIdInSdk" . -}}
-	if err != nil {
-		return nil, err
-	}
+{{ template "describeInSdkInImport" . -}}
 {{ if .ImportNeedsPermissiveMode }}
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
 {{ end -}}

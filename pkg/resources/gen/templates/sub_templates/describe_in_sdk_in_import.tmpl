@@ -1,0 +1,12 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/ -}}
+{{- if .ImportNeedsDescribe }}
+	{{ .Prefix }}Details, err := meta.(*provider.Context).Client.{{ .NamePlural }}.{{ .SdkMethods.Describe }}(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+{{- range .ImportGuards }}
+	if {{ .Actual }} != {{ printf "%q" .Value }} {
+		return nil, fmt.Errorf("invalid {{ .Attribute }}, expected {{ .Value }}, got %s", {{ .Actual }})
+	}
+{{- end }}
+{{ end -}}

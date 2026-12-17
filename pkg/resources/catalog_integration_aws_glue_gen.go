@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -39,13 +40,21 @@ func ImportCatalogIntegrationAwsGlue(ctx context.Context, d *tfschema.ResourceDa
 		return nil, err
 	}
 
-	catalogIntegrationAwsGlue, err := catalogIntegrationAwsGlueShowByIdInSdkExt(ctx, meta, id)
+	catalogIntegrationAwsGlueDetails, err := meta.(*provider.Context).Client.CatalogIntegrations.DescribeAwsGlueDetails(ctx, id)
 	if err != nil {
 		return nil, err
 	}
+	if string(catalogIntegrationAwsGlueDetails.CatalogSource) != "GLUE" {
+		return nil, fmt.Errorf("invalid catalog_source, expected GLUE, got %s", string(catalogIntegrationAwsGlueDetails.CatalogSource))
+	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := catalogIntegrationAwsGlueSetFieldsNotSetByReadExt(d, id, catalogIntegrationAwsGlue, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		importIntAttribute(d, "refresh_interval_seconds", importPermissiveMode, catalogIntegrationAwsGlueDetails.RefreshIntervalSeconds),
+		importStringAttribute(d, "glue_region", importPermissiveMode, catalogIntegrationAwsGlueDetails.GlueRegion),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil
