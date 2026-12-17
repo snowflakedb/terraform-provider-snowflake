@@ -3,8 +3,6 @@
 package main
 
 import (
-	resourcemodelgen "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model/gen"
-
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel/gen"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 )
@@ -20,6 +18,7 @@ func main() {
 			WithImport("encoding/json").
 			WithImport("github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources").
 			WithImport("github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config").
+			WithImport("github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk").
 			WithNamedImport("tfconfig", "github.com/hashicorp/terraform-plugin-testing/config"),
 		gen.DatasourceModelBuilderModels,
 		gen.WithPreamble,
@@ -29,6 +28,6 @@ func main() {
 		RunAndHandleOsReturn()
 }
 
-func getFilename(_ resourcemodelgen.ResourceConfigBuilderModel, model resourcemodelgen.ResourceConfigBuilderModel) string {
+func getFilename(_ gen.DatasourceModel, model gen.DatasourceModel) string {
 	return genhelpers.ToSnakeCase(model.Name) + "_model" + "_gen.go"
 }

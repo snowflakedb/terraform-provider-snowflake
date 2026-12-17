@@ -89,16 +89,6 @@ func (p *ProcedureDescribeOutputAssert) HasIdNotEmpty() *ProcedureDescribeOutput
 	return p
 }
 
-func (p *ProcedureDescribeOutputAssert) HasSignatureNotEmpty() *ProcedureDescribeOutputAssert {
-	p.ValuePresent("signature")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasReturnsNotEmpty() *ProcedureDescribeOutputAssert {
-	p.ValuePresent("returns")
-	return p
-}
-
 func (p *ProcedureDescribeOutputAssert) HasLanguageNotEmpty() *ProcedureDescribeOutputAssert {
 	p.ValuePresent("language")
 	return p
@@ -109,28 +99,13 @@ func (p *ProcedureDescribeOutputAssert) HasNullHandlingNotEmpty() *ProcedureDesc
 	return p
 }
 
-func (p *ProcedureDescribeOutputAssert) HasBodyNotEmpty() *ProcedureDescribeOutputAssert {
-	p.ValuePresent("body")
-	return p
-}
-
 func (p *ProcedureDescribeOutputAssert) HasVolatilityNotEmpty() *ProcedureDescribeOutputAssert {
 	p.ValuePresent("volatility")
 	return p
 }
 
-func (p *ProcedureDescribeOutputAssert) HasExternalAccessIntegrationsNotEmpty() *ProcedureDescribeOutputAssert {
-	p.ValuePresent("external_access_integrations")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasSecretsNotEmpty() *ProcedureDescribeOutputAssert {
-	p.ValuePresent("secrets")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasImportsNotEmpty() *ProcedureDescribeOutputAssert {
-	p.ValuePresent("imports")
+func (p *ProcedureDescribeOutputAssert) HasBodyNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("body")
 	return p
 }
 
@@ -144,33 +119,13 @@ func (p *ProcedureDescribeOutputAssert) HasRuntimeVersionNotEmpty() *ProcedureDe
 	return p
 }
 
-func (p *ProcedureDescribeOutputAssert) HasPackagesNotEmpty() *ProcedureDescribeOutputAssert {
-	p.ValuePresent("packages")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasTargetPathNotEmpty() *ProcedureDescribeOutputAssert {
-	p.ValuePresent("target_path")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasInstalledPackagesNotEmpty() *ProcedureDescribeOutputAssert {
-	p.ValuePresent("installed_packages")
+func (p *ProcedureDescribeOutputAssert) HasArtifactRepositoryNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("artifact_repository")
 	return p
 }
 
 func (p *ProcedureDescribeOutputAssert) HasExecuteAsNotEmpty() *ProcedureDescribeOutputAssert {
 	p.ValuePresent("execute_as")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasReturnNotNullNotEmpty() *ProcedureDescribeOutputAssert {
-	p.ValuePresent("return_not_null")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasSnowparkVersionNotEmpty() *ProcedureDescribeOutputAssert {
-	p.ValuePresent("snowpark_version")
 	return p
 }
 

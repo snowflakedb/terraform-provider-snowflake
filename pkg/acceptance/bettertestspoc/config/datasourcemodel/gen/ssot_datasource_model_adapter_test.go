@@ -19,7 +19,7 @@ func widgetObject(sdkOptions ...ssot.SdkOption) ssot.Object {
 	}
 }
 
-func attributeNames(model resourcemodelgen.ResourceConfigBuilderModel) []string {
+func attributeNames(model DatasourceModel) []string {
 	names := make([]string, len(model.Attributes))
 	for i, attribute := range model.Attributes {
 		names[i] = attribute.JsonName
@@ -57,8 +57,11 @@ func Test_ModelFromSsotObject_theSwitchesFollowTheSdk(t *testing.T) {
 }
 
 func Test_mergeModels(t *testing.T) {
-	legacy := []resourcemodelgen.ResourceConfigBuilderModel{{Name: "Gadgets"}, {Name: "Widgets"}}
-	adapted := []resourcemodelgen.ResourceConfigBuilderModel{{Name: "Widgets"}}
+	named := func(name string) DatasourceModel {
+		return DatasourceModel{ResourceConfigBuilderModel: resourcemodelgen.ResourceConfigBuilderModel{Name: name}}
+	}
+	legacy := []DatasourceModel{named("Gadgets"), named("Widgets")}
+	adapted := []DatasourceModel{named("Widgets")}
 
 	require.Len(t, mergeModels(legacy[:1], adapted), 2)
 	require.Panics(t, func() { mergeModels(legacy, adapted) }, "an object that moved to ssot is removed from the legacy ones")

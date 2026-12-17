@@ -109,3 +109,16 @@ func (c *ComputePoolsModel) WithWithDescribeValue(value tfconfig.Variable) *Comp
 	c.WithDescribe = value
 	return c
 }
+
+func (c *ComputePoolsModel) WithLimit(rows int) *ComputePoolsModel {
+	return c.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (c *ComputePoolsModel) WithRowsAndFrom(rows int, from string) *ComputePoolsModel {
+	return c.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
+}

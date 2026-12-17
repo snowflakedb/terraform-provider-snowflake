@@ -323,6 +323,8 @@ additional schema; `ValidateObject` rejects the rest. The data source generator 
 `DataSourceTopLevelAttributes()`: the filters from the SDK SHOW options, the switches `with_describe` and `with_parameters`
 from what the SDK offers (a DESCRIBE with columns, SHOW PARAMETERS) unless the `DescribeInSdk` or `ShowParametersInSdk` step
 is omitted, and the results list. `ValidateObject` rejects such a step without the SDK output behind it.
+The model builder also generates the setters of the block filters (`in`, `on`, `limit`) that the same SDK SHOW options
+offer; see `FilterHelpersFor` in `datasourcemodel/gen`. An object's `_model_ext.go` keeps only what is specific to it.
 A data source that is not ssot-defined yet stays in `allDatasourcesSchemaDefs` and is reflected from its schema; remove that
 entry when the object enables `WithDataSourceModel()` or `WithAllGenerators()`, because the generator fails while both exist.
 

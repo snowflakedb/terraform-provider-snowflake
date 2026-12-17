@@ -109,3 +109,16 @@ func (s *SharesModel) WithWithDescribeValue(value tfconfig.Variable) *SharesMode
 	s.WithDescribe = value
 	return s
 }
+
+func (s *SharesModel) WithLimit(rows int) *SharesModel {
+	return s.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (s *SharesModel) WithRowsAndFrom(rows int, from string) *SharesModel {
+	return s.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
+}

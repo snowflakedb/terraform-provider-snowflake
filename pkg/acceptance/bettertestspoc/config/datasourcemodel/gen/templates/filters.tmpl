@@ -1,0 +1,14 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel/gen.DatasourceModel*/ -}}
+
+{{- $modelName := .Name | printf "%sModel" -}}
+{{- $nameLowerCase := FirstLetterLowercase .Name -}}
+{{- $modelVar := FirstLetter $nameLowerCase }}
+{{ range .FilterHelpers }}
+func ({{ $modelVar }} *{{ $modelName }}) With{{ .Name }}({{ .Params }}) *{{ $modelName }} {
+    return {{ $modelVar }}.With{{ .Attribute }}Value(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+        {{- range .Fields }}
+        "{{ .Key }}": tfconfig.{{ .Variable }}({{ .Value }}),
+        {{- end }}
+    }))
+}
+{{ end }}

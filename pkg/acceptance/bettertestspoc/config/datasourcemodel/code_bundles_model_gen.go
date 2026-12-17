@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -86,4 +87,38 @@ func (c *CodeBundlesModel) WithInValue(value tfconfig.Variable) *CodeBundlesMode
 func (c *CodeBundlesModel) WithWithDescribeValue(value tfconfig.Variable) *CodeBundlesModel {
 	c.WithDescribe = value
 	return c
+}
+
+func (c *CodeBundlesModel) WithEmptyIn() *CodeBundlesModel {
+	return c.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (c *CodeBundlesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *CodeBundlesModel {
+	return c.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (c *CodeBundlesModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *CodeBundlesModel {
+	return c.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (c *CodeBundlesModel) WithInAccount() *CodeBundlesModel {
+	return c.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
+}
+
+func (c *CodeBundlesModel) WithInApplication(applicationId sdk.AccountObjectIdentifier) *CodeBundlesModel {
+	return c.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"application": tfconfig.StringVariable(applicationId.Name()),
+	}))
+}
+
+func (c *CodeBundlesModel) WithInApplicationPackage(applicationPackageId sdk.AccountObjectIdentifier) *CodeBundlesModel {
+	return c.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"application_package": tfconfig.StringVariable(applicationPackageId.Name()),
+	}))
 }

@@ -365,6 +365,11 @@ func (a *AccountShowOutputAssert) HasOrganizationUrlExpirationOnNotEmpty() *Acco
 	return a
 }
 
+func (a *AccountShowOutputAssert) HasContractNumberNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("contract_number")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

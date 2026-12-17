@@ -174,16 +174,6 @@ func (p *ProcedureShowOutputAssert) HasIsSecureNotEmpty() *ProcedureShowOutputAs
 	return p
 }
 
-func (p *ProcedureShowOutputAssert) HasSecretsNotEmpty() *ProcedureShowOutputAssert {
-	p.ValuePresent("secrets")
-	return p
-}
-
-func (p *ProcedureShowOutputAssert) HasExternalAccessIntegrationsNotEmpty() *ProcedureShowOutputAssert {
-	p.ValuePresent("external_access_integrations")
-	return p
-}
-
 func (p *ProcedureShowOutputAssert) HasReturnTypeRawNotEmpty() *ProcedureShowOutputAssert {
 	p.ValuePresent("return_type_raw")
 	return p

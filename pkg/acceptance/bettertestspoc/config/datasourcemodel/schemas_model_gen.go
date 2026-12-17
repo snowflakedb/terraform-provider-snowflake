@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -127,4 +128,45 @@ func (s *SchemasModel) WithWithDescribeValue(value tfconfig.Variable) *SchemasMo
 func (s *SchemasModel) WithWithParametersValue(value tfconfig.Variable) *SchemasModel {
 	s.WithParameters = value
 	return s
+}
+
+func (s *SchemasModel) WithEmptyIn() *SchemasModel {
+	return s.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (s *SchemasModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *SchemasModel {
+	return s.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (s *SchemasModel) WithInAccount() *SchemasModel {
+	return s.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
+}
+
+func (s *SchemasModel) WithInApplication(applicationId sdk.AccountObjectIdentifier) *SchemasModel {
+	return s.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"application": tfconfig.StringVariable(applicationId.Name()),
+	}))
+}
+
+func (s *SchemasModel) WithInApplicationPackage(applicationPackageId sdk.AccountObjectIdentifier) *SchemasModel {
+	return s.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"application_package": tfconfig.StringVariable(applicationPackageId.Name()),
+	}))
+}
+
+func (s *SchemasModel) WithLimit(rows int) *SchemasModel {
+	return s.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (s *SchemasModel) WithRowsAndFrom(rows int, from string) *SchemasModel {
+	return s.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

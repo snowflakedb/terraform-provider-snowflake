@@ -174,16 +174,6 @@ func (f *FunctionShowOutputAssert) HasMaxNumArgumentsNotEmpty() *FunctionShowOut
 	return f
 }
 
-func (f *FunctionShowOutputAssert) HasArgumentsRawNotEmpty() *FunctionShowOutputAssert {
-	f.ValuePresent("arguments_raw")
-	return f
-}
-
-func (f *FunctionShowOutputAssert) HasReturnTypeRawNotEmpty() *FunctionShowOutputAssert {
-	f.ValuePresent("return_type_raw")
-	return f
-}
-
 func (f *FunctionShowOutputAssert) HasDescriptionNotEmpty() *FunctionShowOutputAssert {
 	f.ValuePresent("description")
 	return f
@@ -209,16 +199,6 @@ func (f *FunctionShowOutputAssert) HasIsSecureNotEmpty() *FunctionShowOutputAsse
 	return f
 }
 
-func (f *FunctionShowOutputAssert) HasSecretsNotEmpty() *FunctionShowOutputAssert {
-	f.ValuePresent("secrets")
-	return f
-}
-
-func (f *FunctionShowOutputAssert) HasExternalAccessIntegrationsNotEmpty() *FunctionShowOutputAssert {
-	f.ValuePresent("external_access_integrations")
-	return f
-}
-
 func (f *FunctionShowOutputAssert) HasIsExternalFunctionNotEmpty() *FunctionShowOutputAssert {
 	f.ValuePresent("is_external_function")
 	return f
@@ -236,6 +216,16 @@ func (f *FunctionShowOutputAssert) HasIsMemoizableNotEmpty() *FunctionShowOutput
 
 func (f *FunctionShowOutputAssert) HasIsDataMetricNotEmpty() *FunctionShowOutputAssert {
 	f.ValuePresent("is_data_metric")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasIsAiFunctionNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("is_ai_function")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasReturnTypeRawNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("return_type_raw")
 	return f
 }
 

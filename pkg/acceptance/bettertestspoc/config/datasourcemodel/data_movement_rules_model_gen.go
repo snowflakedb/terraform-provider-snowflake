@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -105,4 +106,39 @@ func (d *DataMovementRulesModel) WithLimitValue(value tfconfig.Variable) *DataMo
 func (d *DataMovementRulesModel) WithWithDescribeValue(value tfconfig.Variable) *DataMovementRulesModel {
 	d.WithDescribe = value
 	return d
+}
+
+func (d *DataMovementRulesModel) WithEmptyIn() *DataMovementRulesModel {
+	return d.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (d *DataMovementRulesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *DataMovementRulesModel {
+	return d.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (d *DataMovementRulesModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *DataMovementRulesModel {
+	return d.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (d *DataMovementRulesModel) WithInAccount() *DataMovementRulesModel {
+	return d.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
+}
+
+func (d *DataMovementRulesModel) WithLimit(rows int) *DataMovementRulesModel {
+	return d.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (d *DataMovementRulesModel) WithRowsAndFrom(rows int, from string) *DataMovementRulesModel {
+	return d.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

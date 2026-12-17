@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -127,4 +128,39 @@ func (d *DcmProjectsModel) WithWithDescribeValue(value tfconfig.Variable) *DcmPr
 func (d *DcmProjectsModel) WithWithParametersValue(value tfconfig.Variable) *DcmProjectsModel {
 	d.WithParameters = value
 	return d
+}
+
+func (d *DcmProjectsModel) WithEmptyIn() *DcmProjectsModel {
+	return d.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (d *DcmProjectsModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *DcmProjectsModel {
+	return d.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (d *DcmProjectsModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *DcmProjectsModel {
+	return d.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (d *DcmProjectsModel) WithInAccount() *DcmProjectsModel {
+	return d.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
+}
+
+func (d *DcmProjectsModel) WithLimit(rows int) *DcmProjectsModel {
+	return d.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (d *DcmProjectsModel) WithRowsAndFrom(rows int, from string) *DcmProjectsModel {
+	return d.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

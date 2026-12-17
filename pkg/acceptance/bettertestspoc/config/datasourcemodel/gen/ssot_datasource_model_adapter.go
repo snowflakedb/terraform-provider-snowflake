@@ -13,13 +13,16 @@ import (
 )
 
 // ModelFromSsotObject builds the model of one data source from the top-level attributes that ssot derives for it, the same ones
-// that the data source generator reads, in alphabetical order like the reflected models.
-func ModelFromSsotObject(obj ssot.Object) resourcemodelgen.ResourceConfigBuilderModel {
+// that the data source generator reads, in alphabetical order like the reflected models, and the filter helpers from its filters.
+func ModelFromSsotObject(obj ssot.Object) DatasourceModel {
 	attributes := collections.Map(obj.DataSourceTopLevelAttributes(), attributeModel)
 	slices.SortFunc(attributes, func(a, b resourcemodelgen.ResourceConfigBuilderAttributeModel) int {
 		return strings.Compare(a.JsonName, b.JsonName)
 	})
-	return resourcemodelgen.ResourceConfigBuilderModel{Name: obj.NamePlural, Attributes: attributes}
+	return DatasourceModel{
+		ResourceConfigBuilderModel: resourcemodelgen.ResourceConfigBuilderModel{Name: obj.NamePlural, Attributes: attributes},
+		FilterHelpers:              FilterHelpersFor(obj.DataSourceFilters()),
+	}
 }
 
 func attributeModel(attribute ssot.DataSourceAttribute) resourcemodelgen.ResourceConfigBuilderAttributeModel {

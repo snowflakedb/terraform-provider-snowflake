@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -116,4 +117,51 @@ func (f *FeaturePoliciesModel) WithStartsWithValue(value tfconfig.Variable) *Fea
 func (f *FeaturePoliciesModel) WithWithDescribeValue(value tfconfig.Variable) *FeaturePoliciesModel {
 	f.WithDescribe = value
 	return f
+}
+
+func (f *FeaturePoliciesModel) WithEmptyIn() *FeaturePoliciesModel {
+	return f.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (f *FeaturePoliciesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *FeaturePoliciesModel {
+	return f.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (f *FeaturePoliciesModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *FeaturePoliciesModel {
+	return f.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (f *FeaturePoliciesModel) WithInAccount() *FeaturePoliciesModel {
+	return f.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
+}
+
+func (f *FeaturePoliciesModel) WithInApplication(applicationId sdk.AccountObjectIdentifier) *FeaturePoliciesModel {
+	return f.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"application": tfconfig.StringVariable(applicationId.Name()),
+	}))
+}
+
+func (f *FeaturePoliciesModel) WithInApplicationPackage(applicationPackageId sdk.AccountObjectIdentifier) *FeaturePoliciesModel {
+	return f.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"application_package": tfconfig.StringVariable(applicationPackageId.Name()),
+	}))
+}
+
+func (f *FeaturePoliciesModel) WithLimit(rows int) *FeaturePoliciesModel {
+	return f.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (f *FeaturePoliciesModel) WithRowsAndFrom(rows int, from string) *FeaturePoliciesModel {
+	return f.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

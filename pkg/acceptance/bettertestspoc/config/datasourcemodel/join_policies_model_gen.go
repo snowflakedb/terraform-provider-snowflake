@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -116,4 +117,39 @@ func (j *JoinPoliciesModel) WithStartsWithValue(value tfconfig.Variable) *JoinPo
 func (j *JoinPoliciesModel) WithWithDescribeValue(value tfconfig.Variable) *JoinPoliciesModel {
 	j.WithDescribe = value
 	return j
+}
+
+func (j *JoinPoliciesModel) WithEmptyIn() *JoinPoliciesModel {
+	return j.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (j *JoinPoliciesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *JoinPoliciesModel {
+	return j.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (j *JoinPoliciesModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *JoinPoliciesModel {
+	return j.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (j *JoinPoliciesModel) WithInAccount() *JoinPoliciesModel {
+	return j.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
+}
+
+func (j *JoinPoliciesModel) WithLimit(rows int) *JoinPoliciesModel {
+	return j.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (j *JoinPoliciesModel) WithRowsAndFrom(rows int, from string) *JoinPoliciesModel {
+	return j.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

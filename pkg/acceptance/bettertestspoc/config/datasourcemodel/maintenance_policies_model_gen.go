@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -124,4 +125,67 @@ func (m *MaintenancePoliciesModel) WithStartsWithValue(value tfconfig.Variable) 
 func (m *MaintenancePoliciesModel) WithWithDescribeValue(value tfconfig.Variable) *MaintenancePoliciesModel {
 	m.WithDescribe = value
 	return m
+}
+
+func (m *MaintenancePoliciesModel) WithEmptyIn() *MaintenancePoliciesModel {
+	return m.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (m *MaintenancePoliciesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *MaintenancePoliciesModel {
+	return m.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (m *MaintenancePoliciesModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *MaintenancePoliciesModel {
+	return m.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (m *MaintenancePoliciesModel) WithInAccount() *MaintenancePoliciesModel {
+	return m.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
+}
+
+func (m *MaintenancePoliciesModel) WithInApplication(applicationId sdk.AccountObjectIdentifier) *MaintenancePoliciesModel {
+	return m.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"application": tfconfig.StringVariable(applicationId.Name()),
+	}))
+}
+
+func (m *MaintenancePoliciesModel) WithInApplicationPackage(applicationPackageId sdk.AccountObjectIdentifier) *MaintenancePoliciesModel {
+	return m.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"application_package": tfconfig.StringVariable(applicationPackageId.Name()),
+	}))
+}
+
+func (m *MaintenancePoliciesModel) WithEmptyOn() *MaintenancePoliciesModel {
+	return m.WithOnValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (m *MaintenancePoliciesModel) WithOnAccount() *MaintenancePoliciesModel {
+	return m.WithOnValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
+}
+
+func (m *MaintenancePoliciesModel) WithOnApplication(applicationId sdk.AccountObjectIdentifier) *MaintenancePoliciesModel {
+	return m.WithOnValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"application": tfconfig.StringVariable(applicationId.Name()),
+	}))
+}
+
+func (m *MaintenancePoliciesModel) WithLimit(rows int) *MaintenancePoliciesModel {
+	return m.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (m *MaintenancePoliciesModel) WithRowsAndFrom(rows int, from string) *MaintenancePoliciesModel {
+	return m.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

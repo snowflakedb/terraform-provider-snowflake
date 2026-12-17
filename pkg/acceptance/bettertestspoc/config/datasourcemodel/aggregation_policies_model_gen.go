@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -116,4 +117,39 @@ func (a *AggregationPoliciesModel) WithStartsWithValue(value tfconfig.Variable) 
 func (a *AggregationPoliciesModel) WithWithDescribeValue(value tfconfig.Variable) *AggregationPoliciesModel {
 	a.WithDescribe = value
 	return a
+}
+
+func (a *AggregationPoliciesModel) WithEmptyIn() *AggregationPoliciesModel {
+	return a.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (a *AggregationPoliciesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *AggregationPoliciesModel {
+	return a.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (a *AggregationPoliciesModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *AggregationPoliciesModel {
+	return a.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (a *AggregationPoliciesModel) WithInAccount() *AggregationPoliciesModel {
+	return a.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
+}
+
+func (a *AggregationPoliciesModel) WithLimit(rows int) *AggregationPoliciesModel {
+	return a.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (a *AggregationPoliciesModel) WithRowsAndFrom(rows int, from string) *AggregationPoliciesModel {
+	return a.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

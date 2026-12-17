@@ -27,6 +27,13 @@ var (
 		genhelpers.SnakeCaseToCamel,
 	)).Parse(marshalJsonTemplateContent)
 
+	//go:embed templates/filters.tmpl
+	filtersTemplateContent string
+	FiltersTemplate, _     = template.New("filtersTemplate").Funcs(genhelpers.BuildTemplateFuncMap(
+		genhelpers.FirstLetterLowercase,
+		genhelpers.FirstLetter,
+	)).Parse(filtersTemplateContent)
+
 	// TODO [SNOW-1501905]: consider duplicating the builders template from resource (currently same template used for datasources and provider which limits the customization possibilities for just one block type)
-	AllTemplates = []*template.Template{genhelpers.PreambleTemplate, DefinitionTemplate, MarshalJsonTemplate, resourcemodel.BuildersTemplate}
+	AllTemplates = []*template.Template{genhelpers.PreambleTemplate, DefinitionTemplate, MarshalJsonTemplate, resourcemodel.BuildersTemplate, FiltersTemplate}
 )
