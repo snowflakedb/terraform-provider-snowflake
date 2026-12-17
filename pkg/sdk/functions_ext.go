@@ -52,6 +52,30 @@ func (v *Function) ID() SchemaObjectIdentifierWithArguments {
 	return NewSchemaObjectIdentifierWithArguments(v.CatalogName, v.SchemaName, v.Name, v.Arguments...)
 }
 
+// ArgumentsStrings returns the SQL of each parsed argument type, falling back to the raw SHOW value when parsing failed.
+func (v *Function) ArgumentsStrings() []string {
+	result := make([]string, len(v.ArgumentsRaw))
+	for i, raw := range v.ArgumentsRaw {
+		if i < len(v.Arguments) && v.Arguments[i] != nil {
+			result[i] = v.Arguments[i].ToSql()
+		} else {
+			result[i] = raw
+		}
+	}
+	return result
+}
+
+// ReturnTypeString returns the SQL of the parsed return type, falling back to the raw SHOW value when parsing failed.
+func (v *Function) ReturnTypeString() string {
+	if v.ReturnType != nil {
+		return v.ReturnType.ToSql()
+	}
+	return v.ReturnTypeRaw
+}
+
+// FunctionSecretDetails is a secret of a function as SHOW reports it.
+type FunctionSecretDetails = SecretReference
+
 // FunctionDetails contains aggregated describe results for the given function.
 type FunctionDetails struct {
 	Id                         SchemaObjectIdentifierWithArguments
@@ -267,7 +291,7 @@ func NewCreateJavascriptFunctionRequestDefinitionWrapped(
 	return &s
 }
 
-func (r functionRow) additionalConvert(result *Function) error {
+func (r functionsRow) additionalConvert(result *Function) error {
 	result.SchemaName = strings.Trim(r.SchemaName, `"`)
 	result.CatalogName = strings.Trim(r.CatalogName, `"`)
 	showArguments, err := parseFunctionOrProcedureShowArguments(r.Name, r.Arguments)
@@ -275,7 +299,7 @@ func (r functionRow) additionalConvert(result *Function) error {
 		return fmt.Errorf("failed to parse function arguments: %w", err)
 	}
 	result.Arguments = showArguments.Arguments
-	result.ArgumentsRawList = showArguments.ArgumentsRaw
+	result.ArgumentsRaw = showArguments.ArgumentsRaw
 	result.ReturnType = showArguments.ReturnType
 	result.ReturnTypeRaw = showArguments.ReturnTypeRaw
 	return nil

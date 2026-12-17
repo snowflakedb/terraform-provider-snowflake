@@ -3,12 +3,17 @@
 package schemas
 
 import (
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
+type functionToSchemaMapper struct{}
+
+var _ additionalSchemaMapper[sdk.Function] = functionToSchemaMapper{}
+
 // ShowFunctionSchema represents output of SHOW query for the single Function.
-var ShowFunctionSchema = map[string]*schema.Schema{
+var ShowFunctionSchema = mergeSchema(map[string]*schema.Schema{
 	"created_on": {
 		Type:     schema.TypeString,
 		Computed: true,
@@ -41,14 +46,7 @@ var ShowFunctionSchema = map[string]*schema.Schema{
 		Type:     schema.TypeInt,
 		Computed: true,
 	},
-	"arguments_raw": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
-	// arguments is skipped and won't be generated
-	// arguments_raw_list is skipped and won't be generated
-	// return_type is skipped and won't be generated
-	// return_type_raw is skipped and won't be generated
+	// arguments: manual addition and mapping is needed
 	"description": {
 		Type:     schema.TypeString,
 		Computed: true,
@@ -69,12 +67,10 @@ var ShowFunctionSchema = map[string]*schema.Schema{
 		Type:     schema.TypeBool,
 		Computed: true,
 	},
-	"secrets": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
+	// secrets: manual addition and mapping is needed
 	"external_access_integrations": {
-		Type:     schema.TypeString,
+		Type:     schema.TypeList,
+		Elem:     &schema.Schema{Type: schema.TypeString},
 		Computed: true,
 	},
 	"is_external_function": {
@@ -93,13 +89,20 @@ var ShowFunctionSchema = map[string]*schema.Schema{
 		Type:     schema.TypeBool,
 		Computed: true,
 	},
-}
+	"is_ai_function": {
+		Type:     schema.TypeBool,
+		Computed: true,
+	},
+	// arguments_raw is skipped and won't be generated
+	// return_type: manual addition and mapping is needed
+	// return_type_raw is skipped and won't be generated
+}, functionToSchemaMapper{}.additionalSchema())
 
 var _ = ShowFunctionSchema
 
 func FunctionToSchema(function *sdk.Function) map[string]any {
 	functionSchema := make(map[string]any)
-	functionSchema["created_on"] = function.CreatedOn
+	functionSchema["created_on"] = function.CreatedOn.String()
 	functionSchema["name"] = function.Name
 	functionSchema["schema_name"] = function.SchemaName
 	functionSchema["is_builtin"] = function.IsBuiltin
@@ -107,26 +110,23 @@ func FunctionToSchema(function *sdk.Function) map[string]any {
 	functionSchema["is_ansi"] = function.IsAnsi
 	functionSchema["min_num_arguments"] = function.MinNumArguments
 	functionSchema["max_num_arguments"] = function.MaxNumArguments
-	functionSchema["arguments_raw"] = function.ArgumentsRaw
-	// arguments is skipped and won't be generated
-	// arguments_raw_list is skipped and won't be generated
-	// return_type is skipped and won't be generated
-	// return_type_raw is skipped and won't be generated
+	// arguments: manual addition and mapping is needed
 	functionSchema["description"] = function.Description
 	functionSchema["catalog_name"] = function.CatalogName
 	functionSchema["is_table_function"] = function.IsTableFunction
 	functionSchema["valid_for_clustering"] = function.ValidForClustering
 	functionSchema["is_secure"] = function.IsSecure
-	if function.Secrets != nil {
-		functionSchema["secrets"] = (*function.Secrets)
-	}
-	if function.ExternalAccessIntegrations != nil {
-		functionSchema["external_access_integrations"] = (*function.ExternalAccessIntegrations)
-	}
+	// secrets: manual addition and mapping is needed
+	functionSchema["external_access_integrations"] = collections.Map(function.ExternalAccessIntegrations, sdk.AccountObjectIdentifier.Name)
 	functionSchema["is_external_function"] = function.IsExternalFunction
 	functionSchema["language"] = function.Language
 	functionSchema["is_memoizable"] = function.IsMemoizable
 	functionSchema["is_data_metric"] = function.IsDataMetric
+	functionSchema["is_ai_function"] = function.IsAiFunction
+	// arguments_raw is skipped and won't be generated
+	// return_type: manual addition and mapping is needed
+	// return_type_raw is skipped and won't be generated
+	functionToSchemaMapper{}.additionalToSchema(function, functionSchema)
 	return functionSchema
 }
 

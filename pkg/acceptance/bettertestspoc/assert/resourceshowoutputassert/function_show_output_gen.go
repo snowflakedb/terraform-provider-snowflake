@@ -4,6 +4,7 @@ package resourceshowoutputassert
 
 import (
 	"testing"
+	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 )
@@ -34,8 +35,8 @@ func ImportedFunctionShowOutput(t *testing.T, id string) *FunctionShowOutputAsse
 // Attribute value checks //
 ////////////////////////////
 
-func (f *FunctionShowOutputAssert) HasCreatedOn(expected string) *FunctionShowOutputAssert {
-	f.StringValueSet("created_on", expected)
+func (f *FunctionShowOutputAssert) HasCreatedOn(expected time.Time) *FunctionShowOutputAssert {
+	f.StringValueSet("created_on", expected.String())
 	return f
 }
 
@@ -74,16 +75,6 @@ func (f *FunctionShowOutputAssert) HasMaxNumArguments(expected int) *FunctionSho
 	return f
 }
 
-func (f *FunctionShowOutputAssert) HasArgumentsRaw(expected string) *FunctionShowOutputAssert {
-	f.StringValueSet("arguments_raw", expected)
-	return f
-}
-
-func (f *FunctionShowOutputAssert) HasReturnTypeRaw(expected string) *FunctionShowOutputAssert {
-	f.StringValueSet("return_type_raw", expected)
-	return f
-}
-
 func (f *FunctionShowOutputAssert) HasDescription(expected string) *FunctionShowOutputAssert {
 	f.StringValueSet("description", expected)
 	return f
@@ -109,16 +100,6 @@ func (f *FunctionShowOutputAssert) HasIsSecure(expected bool) *FunctionShowOutpu
 	return f
 }
 
-func (f *FunctionShowOutputAssert) HasSecrets(expected string) *FunctionShowOutputAssert {
-	f.StringValueSet("secrets", expected)
-	return f
-}
-
-func (f *FunctionShowOutputAssert) HasExternalAccessIntegrations(expected string) *FunctionShowOutputAssert {
-	f.StringValueSet("external_access_integrations", expected)
-	return f
-}
-
 func (f *FunctionShowOutputAssert) HasIsExternalFunction(expected bool) *FunctionShowOutputAssert {
 	f.BoolValueSet("is_external_function", expected)
 	return f
@@ -136,6 +117,16 @@ func (f *FunctionShowOutputAssert) HasIsMemoizable(expected bool) *FunctionShowO
 
 func (f *FunctionShowOutputAssert) HasIsDataMetric(expected bool) *FunctionShowOutputAssert {
 	f.BoolValueSet("is_data_metric", expected)
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasIsAiFunction(expected bool) *FunctionShowOutputAssert {
+	f.BoolValueSet("is_ai_function", expected)
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasReturnTypeRaw(expected string) *FunctionShowOutputAssert {
+	f.StringValueSet("return_type_raw", expected)
 	return f
 }
 
@@ -192,28 +183,8 @@ func (f *FunctionShowOutputAssert) HasNoMaxNumArguments() *FunctionShowOutputAss
 	return f
 }
 
-func (f *FunctionShowOutputAssert) HasNoArgumentsRaw() *FunctionShowOutputAssert {
-	f.ValueNotSet("arguments_raw")
-	return f
-}
-
 func (f *FunctionShowOutputAssert) HasNoArguments() *FunctionShowOutputAssert {
 	f.ValueSet("arguments.#", "0")
-	return f
-}
-
-func (f *FunctionShowOutputAssert) HasNoArgumentsRawList() *FunctionShowOutputAssert {
-	f.ValueSet("arguments_raw_list.#", "0")
-	return f
-}
-
-func (f *FunctionShowOutputAssert) HasNoReturnType() *FunctionShowOutputAssert {
-	f.ValueNotSet("return_type")
-	return f
-}
-
-func (f *FunctionShowOutputAssert) HasNoReturnTypeRaw() *FunctionShowOutputAssert {
-	f.ValueNotSet("return_type_raw")
 	return f
 }
 
@@ -243,12 +214,12 @@ func (f *FunctionShowOutputAssert) HasNoIsSecure() *FunctionShowOutputAssert {
 }
 
 func (f *FunctionShowOutputAssert) HasNoSecrets() *FunctionShowOutputAssert {
-	f.ValueNotSet("secrets")
+	f.ValueSet("secrets.#", "0")
 	return f
 }
 
 func (f *FunctionShowOutputAssert) HasNoExternalAccessIntegrations() *FunctionShowOutputAssert {
-	f.ValueNotSet("external_access_integrations")
+	f.ValueSet("external_access_integrations.#", "0")
 	return f
 }
 
@@ -269,5 +240,25 @@ func (f *FunctionShowOutputAssert) HasNoIsMemoizable() *FunctionShowOutputAssert
 
 func (f *FunctionShowOutputAssert) HasNoIsDataMetric() *FunctionShowOutputAssert {
 	f.ValueNotSet("is_data_metric")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasNoIsAiFunction() *FunctionShowOutputAssert {
+	f.ValueNotSet("is_ai_function")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasNoArgumentsRaw() *FunctionShowOutputAssert {
+	f.ValueSet("arguments_raw.#", "0")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasNoReturnType() *FunctionShowOutputAssert {
+	f.ValueNotSet("return_type")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasNoReturnTypeRaw() *FunctionShowOutputAssert {
+	f.ValueNotSet("return_type_raw")
 	return f
 }

@@ -49,7 +49,7 @@ func (procedureDetailsToSchemaMapper) additionalSchema() map[string]*schema.Sche
 				},
 			},
 		},
-		"secrets": procedureSecretsSchema(),
+		"secrets": functionAndProcedureSecretsSchema(),
 		"imports": {
 			Type:     schema.TypeList,
 			Computed: true,
@@ -78,7 +78,7 @@ func (procedureDetailsToSchemaMapper) additionalToSchema(src *sdk.ProcedureDetai
 			"not_null": src.Returns.NotNull,
 		}}
 	}
-	dst["secrets"] = procedureSecretsToSchema(src.Secrets)
+	dst["secrets"] = functionAndProcedureSecretsToSchema(src.Secrets)
 	imports := make([]map[string]any, len(src.Imports))
 	for i, imp := range src.Imports {
 		imports[i] = map[string]any{

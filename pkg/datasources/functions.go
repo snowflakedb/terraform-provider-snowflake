@@ -101,7 +101,7 @@ func ReadContextFunctions(ctx context.Context, d *schema.ResourceData, meta any)
 		m["database"] = databaseName
 		m["schema"] = schemaName
 		m["comment"] = item.Description
-		m["argument_types"] = item.ArgumentsRawList
+		m["argument_types"] = item.ArgumentsRaw
 		m["return_type"] = item.ReturnTypeRaw
 
 		entities = append(entities, m)

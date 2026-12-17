@@ -63,7 +63,8 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.FileFormat{}},
 	// SkipFields `options`: unused TypeInvalid (nested `FileFormatTypeOptionsLegacy`). Un-skip with native nested structs.
 	{ObjectStruct: sdk.FileFormatLegacy{}, SkipFields: []string{"options"}},
-	{ObjectStruct: sdk.Function{}, SkipFields: []string{"arguments", "arguments_raw_list", "return_type", "return_type_raw"}},
+	// ManualFields `arguments` and `return_type`: public mapping is ArgumentsStrings() and ReturnTypeString() (raw SHOW fallback when parse fails), not ToSql().
+	{ObjectStruct: sdk.Function{}, SkipFields: []string{"arguments_raw", "return_type_raw"}, ManualFields: []string{"arguments", "return_type", "secrets"}},
 	{ObjectStruct: sdk.GitRepository{}},
 	{ObjectStruct: sdk.Grant{}, SkipFields: []string{"grant_on", "grant_to"}},
 	{ObjectStruct: sdk.HybridTable{}},

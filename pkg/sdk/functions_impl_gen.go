@@ -5,6 +5,7 @@ package sdk
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
@@ -12,7 +13,7 @@ import (
 
 var (
 	_ Functions                      = (*functions)(nil)
-	_ convertibleRow[Function]       = new(functionRow)
+	_ convertibleRow[Function]       = new(functionsRow)
 	_ convertibleRow[FunctionDetail] = new(functionDetailRow)
 )
 
@@ -61,17 +62,17 @@ func (v *functions) DropSafely(ctx context.Context, id SchemaObjectIdentifierWit
 
 func (v *functions) Show(ctx context.Context, request *ShowFunctionRequest) ([]Function, error) {
 	opts := request.toOpts()
-	dbRows, err := validateAndQuery[functionRow](v.client, ctx, opts)
+	dbRows, err := validateAndQuery[functionsRow](v.client, ctx, opts)
 	if err != nil {
 		return nil, err
 	}
-	return convertRows[functionRow, Function](dbRows)
+	return convertRows[functionsRow, Function](dbRows)
 }
 
 func (v *functions) ShowByID(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*Function, error) {
 	request := NewShowFunctionRequest().
-		WithLike(Like{Pattern: String(id.Name())}).
-		WithIn(ExtendedIn{Schema: id.SchemaId()})
+		WithIn(ExtendedIn{Schema: id.SchemaId()}).
+		WithLike(Like{Pattern: String(id.Name())})
 	functions, err := v.Show(ctx, request)
 	if err != nil {
 		return nil, err
@@ -393,7 +394,7 @@ func (r *ShowFunctionRequest) toOpts() *ShowFunctionOptions {
 	return opts
 }
 
-func (r functionRow) convert() (*Function, error) {
+func (r functionsRow) convert() (*Function, error) {
 	result := &Function{
 		CreatedOn:          r.CreatedOn,
 		Name:               r.Name,
@@ -402,7 +403,6 @@ func (r functionRow) convert() (*Function, error) {
 		IsAnsi:             r.IsAnsi == "Y",
 		MinNumArguments:    r.MinNumArguments,
 		MaxNumArguments:    r.MaxNumArguments,
-		ArgumentsRaw:       r.Arguments,
 		Description:        r.Description,
 		IsTableFunction:    r.IsTableFunction == "Y",
 		ValidForClustering: r.ValidForClustering == "Y",
@@ -410,10 +410,23 @@ func (r functionRow) convert() (*Function, error) {
 		Language:           r.Language,
 	}
 	mapNullStringToRequiredBool(&result.IsSecure, r.IsSecure)
-	mapNullString(&result.Secrets, r.Secrets)
-	mapNullString(&result.ExternalAccessIntegrations, r.ExternalAccessIntegrations)
+	if r.Secrets.Valid {
+		if v, err := ParseProcedureSecretsDescribed(r.Secrets.String); err != nil {
+			return nil, fmt.Errorf("parsing function secret details: %w", err)
+		} else {
+			result.Secrets = v
+		}
+	}
+	if r.ExternalAccessIntegrations.Valid {
+		if v, err := ParseCommaSeparatedAccountObjectIdentifierArray(r.ExternalAccessIntegrations.String); err != nil {
+			return nil, fmt.Errorf("parsing account object identifier: %w", err)
+		} else {
+			result.ExternalAccessIntegrations = v
+		}
+	}
 	mapNullStringToRequiredBool(&result.IsMemoizable, r.IsMemoizable)
 	mapNullStringToRequiredBool(&result.IsDataMetric, r.IsDataMetric)
+	mapNullStringToRequiredBool(&result.IsAiFunction, r.IsAiFunction)
 	if err := r.additionalConvert(result); err != nil {
 		return nil, err
 	}

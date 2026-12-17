@@ -67,6 +67,7 @@ func functionReturns() ssot.Attribute {
 //   - ALTER FUNCTION unsets EXTERNAL_ACCESS_INTEGRATIONS, SECRETS, ENABLE_CONSOLE_OUTPUT, LOG_EVENT_LEVEL, and
 //     METRIC_LEVEL.
 //   - SHOW USER FUNCTIONS also returns the is_ai_function column.
+//   - SHOW USER FUNCTIONS returns schema_name and catalog_name in double quotes when the name needs them.
 //   - DESCRIBE FUNCTION of a SQL function has no null handling and volatility properties.
 var Function = ssot.Object{
 	Name:        "Function",
@@ -77,6 +78,16 @@ var Function = ssot.Object{
 		ssot.WithSdk(
 			ssot.SdkCreateForVariants(),
 			ssot.SdkAlter(ssot.SdkAlterSetList()),
+			ssot.SdkShow(
+				ssot.SdkShowDoc("https://docs.snowflake.com/en/sql-reference/sql/show-user-functions"),
+				ssot.SdkShowSql("USER FUNCTIONS"),
+				ssot.SdkShowOptionalLike(),
+				ssot.SdkShowOptionalExtendedIn(),
+				ssot.SdkShowByIDFiltering(ssot.SdkShowByIDLike, ssot.SdkShowByIDExtendedIn),
+				ssot.SdkShowPlainOnly(&functionAndProcedureShowAttrs.ArgumentsRaw, "[]string"),
+				ssot.SdkShowPlainOnly(&functionAndProcedureShowAttrs.ReturnType, "datatypes.DataType"),
+				ssot.SdkShowPlainOnly(&functionAndProcedureShowAttrs.ReturnTypeRaw, "string"),
+			),
 		),
 	},
 	Show: ssot.OutputSpec{

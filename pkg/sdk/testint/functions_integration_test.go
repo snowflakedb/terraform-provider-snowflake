@@ -104,17 +104,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultFunctionComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets("").
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets().
 				HasIsExternalFunction(false).
 				HasLanguage("JAVA").
 				HasIsMemoizable(false).
@@ -205,17 +204,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
 				HasIsExternalFunction(false).
 				HasLanguage("JAVA").
 				HasIsMemoizable(false).
@@ -289,17 +287,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultFunctionComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets("").
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets().
 				HasIsExternalFunction(false).
 				HasLanguage("JAVA").
 				HasIsMemoizable(false).
@@ -384,17 +381,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
 				HasIsExternalFunction(false).
 				HasLanguage("JAVA").
 				HasIsMemoizable(false).
@@ -502,7 +498,7 @@ func TestInt_Functions(t *testing.T) {
 
 		assertThatObject(
 			t, objectassert.FunctionFromObject(t, function).
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(DEFAULT %[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())),
+				HasArgumentsRaw(dataType.ToLegacyDataTypeSql()),
 		)
 
 		assertThatObject(
@@ -542,17 +538,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeFloat).
-				HasArgumentsRawList("FLOAT").
+				HasArgumentsRaw("FLOAT").
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultFunctionComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets("").
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets().
 				HasIsExternalFunction(false).
 				HasLanguage("JAVASCRIPT").
 				HasIsMemoizable(false).
@@ -626,17 +621,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeFloat).
-				HasArgumentsRawList("FLOAT").
+				HasArgumentsRaw("FLOAT").
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets("").
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets().
 				HasIsExternalFunction(false).
 				HasLanguage("JAVASCRIPT").
 				HasIsMemoizable(false).
@@ -707,17 +701,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeNumber).
-				HasArgumentsRawList("NUMBER").
+				HasArgumentsRaw("NUMBER").
 				HasReturnType(testdatatypes.DataTypeNumber).
 				HasReturnTypeRaw("NUMBER").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultFunctionComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets("").
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets().
 				HasIsExternalFunction(false).
 				HasLanguage("PYTHON").
 				HasIsMemoizable(false).
@@ -800,17 +793,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeNumber).
-				HasArgumentsRawList("NUMBER").
+				HasArgumentsRaw("NUMBER").
 				HasReturnType(testdatatypes.DataTypeNumber).
 				HasReturnTypeRaw("NUMBER").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
 				HasIsExternalFunction(false).
 				HasLanguage("PYTHON").
 				HasIsMemoizable(false).
@@ -882,17 +874,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultFunctionComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets("").
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets().
 				HasIsExternalFunction(false).
 				HasLanguage("PYTHON").
 				HasIsMemoizable(false).
@@ -974,17 +965,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
 				HasIsExternalFunction(false).
 				HasLanguage("PYTHON").
 				HasIsMemoizable(false).
@@ -1059,17 +1049,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultFunctionComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets("").
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets().
 				HasIsExternalFunction(false).
 				HasLanguage("SCALA").
 				HasIsMemoizable(false).
@@ -1157,17 +1146,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
 				HasIsExternalFunction(false).
 				HasLanguage("SCALA").
 				HasIsMemoizable(false).
@@ -1240,17 +1228,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultFunctionComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets("").
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets().
 				HasIsExternalFunction(false).
 				HasLanguage("SCALA").
 				HasIsMemoizable(false).
@@ -1332,18 +1319,17 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRawList("VARCHAR").
+				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
 				HasIsExternalFunction(false).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
 				HasLanguage("SCALA").
 				HasIsMemoizable(false).
 				HasIsDataMetric(false),
@@ -1414,17 +1400,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeFloat).
-				HasArgumentsRawList("FLOAT").
+				HasArgumentsRaw("FLOAT").
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultFunctionComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets("").
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets().
 				HasIsExternalFunction(false).
 				HasLanguage("SQL").
 				HasIsMemoizable(false).
@@ -1485,7 +1470,7 @@ func TestInt_Functions(t *testing.T) {
 
 		assertThatObject(
 			t, objectassert.FunctionFromObject(t, function).
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(DEFAULT %[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())),
+				HasArgumentsRaw(dataType.ToLegacyDataTypeSql()),
 		)
 
 		assertThatObject(
@@ -1529,17 +1514,16 @@ func TestInt_Functions(t *testing.T) {
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
 				HasArguments(testdatatypes.DataTypeFloat).
-				HasArgumentsRawList("FLOAT").
+				HasArgumentsRaw("FLOAT").
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s(%[2]s) RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription("comment").
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets("").
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets().
 				HasIsExternalFunction(false).
 				HasLanguage("SQL").
 				HasIsMemoizable(true).
@@ -1606,18 +1590,17 @@ func TestInt_Functions(t *testing.T) {
 				HasIsAnsi(false).
 				HasMinNumArguments(0).
 				HasMaxNumArguments(0).
-				HasArguments().
-				HasArgumentsRawList().
+				HasNoArguments().
+				HasNoArgumentsRaw().
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
-				HasArgumentsRaw(fmt.Sprintf(`%[1]s() RETURN %[2]s`, function.ID().Name(), dataType.ToLegacyDataTypeSql())).
 				HasDescription(sdk.DefaultFunctionComment).
 				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets("").
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets().
 				HasIsExternalFunction(false).
 				HasLanguage("SQL").
 				HasIsMemoizable(false).
@@ -1781,8 +1764,8 @@ func TestInt_Functions(t *testing.T) {
 			t, objectassert.Function(t, id).
 				HasName(id.Name()).
 				HasDescription(sdk.DefaultFunctionComment).
-				HasExactlyExternalAccessIntegrations().
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}),
+				HasNoExternalAccessIntegrations().
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
 		)
 
 		assertThatObject(
@@ -2121,8 +2104,7 @@ func TestInt_Functions(t *testing.T) {
 			require.NoError(t, err)
 			assertThatObject(t, objectassert.FunctionFromObject(t, function).
 				HasArguments(expectedShowDataType).
-				HasArgumentsRawList(tc.expectedShowValue).
-				HasArgumentsRaw(fmt.Sprintf("%[1]s(%[2]s) RETURN %[2]s", id.Name(), tc.expectedShowValue)),
+				HasArgumentsRaw(tc.expectedShowValue),
 			)
 
 			details, err := client.Functions.Describe(ctx, idWithArguments)
@@ -2172,7 +2154,7 @@ SELECT 2.2::float, 'abc');` // the ending parenthesis has to be there (otherwise
 				HasCreatedOnNotEmpty().
 				HasName(id.Name()).
 				HasSchemaName(id.SchemaName()).
-				HasArgumentsRawContains(strings.ReplaceAll(returnDataType.ToLegacyDataTypeSql(), "TABLE(", "TABLE (")),
+				HasReturnType(returnDataType),
 		)
 
 		assertThatObject(

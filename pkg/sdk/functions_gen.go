@@ -5,6 +5,7 @@ package sdk
 import (
 	"context"
 	"database/sql"
+	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 )
@@ -238,8 +239,8 @@ type ShowFunctionOptions struct {
 	In            *ExtendedIn `ddl:"keyword" sql:"IN"`
 }
 
-type functionRow struct {
-	CreatedOn                  string         `db:"created_on"`
+type functionsRow struct {
+	CreatedOn                  time.Time      `db:"created_on"`
 	Name                       string         `db:"name"`
 	SchemaName                 string         `db:"schema_name"`
 	IsBuiltin                  string         `db:"is_builtin"`
@@ -259,10 +260,11 @@ type functionRow struct {
 	Language                   string         `db:"language"`
 	IsMemoizable               sql.NullString `db:"is_memoizable"`
 	IsDataMetric               sql.NullString `db:"is_data_metric"`
+	IsAiFunction               sql.NullString `db:"is_ai_function"`
 }
 
 type Function struct {
-	CreatedOn                  string
+	CreatedOn                  time.Time
 	Name                       string
 	SchemaName                 string
 	IsBuiltin                  bool
@@ -270,22 +272,22 @@ type Function struct {
 	IsAnsi                     bool
 	MinNumArguments            int
 	MaxNumArguments            int
-	ArgumentsRaw               string
 	Arguments                  []datatypes.DataType
-	ArgumentsRawList           []string
-	ReturnType                 datatypes.DataType
-	ReturnTypeRaw              string
 	Description                string
 	CatalogName                string
 	IsTableFunction            bool
 	ValidForClustering         bool
 	IsSecure                   bool
-	Secrets                    *string
-	ExternalAccessIntegrations *string
+	Secrets                    []FunctionSecretDetails
+	ExternalAccessIntegrations []AccountObjectIdentifier
 	IsExternalFunction         bool
 	Language                   string
 	IsMemoizable               bool
 	IsDataMetric               bool
+	IsAiFunction               bool
+	ArgumentsRaw               []string
+	ReturnType                 datatypes.DataType
+	ReturnTypeRaw              string
 }
 
 func (v *Function) ObjectType() ObjectType {
