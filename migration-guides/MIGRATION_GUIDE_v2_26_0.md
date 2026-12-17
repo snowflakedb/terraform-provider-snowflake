@@ -102,6 +102,14 @@ Argument names containing commas or parentheses are still not supported.
 
 No configuration changes are required.
 
+### *(bug fix)* `snowflake_warehouse` treats an empty generation as gen1
+
+Standard [warehouses](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse) created before hardware generations were introduced report an empty `generation` in `SHOW WAREHOUSES`. They run on gen1 hardware, and Snowflake is replacing the empty value with `1`. Previously, after Snowflake made this change in your account, [`snowflake_warehouse`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/warehouse) read the new value as a change made outside Terraform. If `generation` was not in your configuration, the next plan proposed `UNSET GENERATION`.
+
+The provider now treats an empty generation and `1` as the same value, so this change is not reported as a change made outside Terraform. Changes between `1` and `2` are still detected.
+
+No configuration changes are required.
+
 ### *(bug fix)* `snowflake_grant_privileges_to_account_role` can be destroyed after its privileges are revoked outside Terraform
 
 Previously, when the privileges managed by [`snowflake_grant_privileges_to_account_role`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/grant_privileges_to_account_role) were revoked outside Terraform, the next refresh kept the resource in state with `privileges = []`. Destroying the resource then failed before any SQL was sent to Snowflake:

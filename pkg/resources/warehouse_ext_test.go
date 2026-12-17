@@ -104,6 +104,40 @@ func Test_warehouseApplySetUnset_removedTypeSetsStandard(t *testing.T) {
 	assert.Nil(t, requests.unset.WarehouseType)
 }
 
+func Test_warehouseHandleExternalChangesExt_generation(t *testing.T) {
+	const unchanged = "unchanged"
+	tests := []struct {
+		name                     string
+		generationInShowOutput   string
+		warehouseType            sdk.WarehouseType
+		generationInSnowflake    *sdk.WarehouseGeneration
+		expectedGenerationConfig string
+	}{
+		{name: "empty in state, gen1 in Snowflake", generationInShowOutput: "", warehouseType: sdk.WarehouseTypeStandard, generationInSnowflake: sdk.Pointer(sdk.WarehouseGenerationStandardGen1), expectedGenerationConfig: unchanged},
+		{name: "gen1 in state, empty in Snowflake", generationInShowOutput: "1", warehouseType: sdk.WarehouseTypeStandard, generationInSnowflake: nil, expectedGenerationConfig: unchanged},
+		{name: "gen1 in state, gen1 in Snowflake", generationInShowOutput: "1", warehouseType: sdk.WarehouseTypeStandard, generationInSnowflake: sdk.Pointer(sdk.WarehouseGenerationStandardGen1), expectedGenerationConfig: unchanged},
+		{name: "empty in state, empty in Snowflake", generationInShowOutput: "", warehouseType: sdk.WarehouseTypeSnowparkOptimized, generationInSnowflake: nil, expectedGenerationConfig: unchanged},
+		{name: "empty in state, gen2 in Snowflake", generationInShowOutput: "", warehouseType: sdk.WarehouseTypeStandard, generationInSnowflake: sdk.Pointer(sdk.WarehouseGenerationStandardGen2), expectedGenerationConfig: "2"},
+		{name: "gen1 in state, gen2 in Snowflake", generationInShowOutput: "1", warehouseType: sdk.WarehouseTypeStandard, generationInSnowflake: sdk.Pointer(sdk.WarehouseGenerationStandardGen2), expectedGenerationConfig: "2"},
+		{name: "gen2 in state, gen1 in Snowflake", generationInShowOutput: "2", warehouseType: sdk.WarehouseTypeStandard, generationInSnowflake: sdk.Pointer(sdk.WarehouseGenerationStandardGen1), expectedGenerationConfig: "1"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			state := &terraform.InstanceState{ID: "wh", Attributes: map[string]string{
+				"generation":               unchanged,
+				"show_output.#":            "1",
+				"show_output.0.generation": tt.generationInShowOutput,
+			}}
+			d, err := schema.InternalMap(warehouseSchema).Data(state, nil)
+			require.NoError(t, err)
+
+			warehouse := &sdk.WarehouseRegular{Type: tt.warehouseType, Generation: tt.generationInSnowflake}
+			require.NoError(t, warehouseHandleExternalChangesExt(d, warehouse, true))
+			assert.Equal(t, tt.expectedGenerationConfig, d.Get("generation"))
+		})
+	}
+}
+
 func Test_warehouseSuspendForAlterNeededExt(t *testing.T) {
 	testResource := &schema.Resource{
 		Schema: map[string]*schema.Schema{"warehouse_type": {Type: schema.TypeString, Optional: true}},

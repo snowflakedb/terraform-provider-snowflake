@@ -109,6 +109,7 @@ func warehouseHandleExternalChangesExt(d *schema.ResourceData, warehouse *sdk.Wa
 	if warehouse.Generation != nil {
 		generation = string(*warehouse.Generation)
 	}
+	normalizeGeneration := warehouseGenerationNormalizer(warehouse.Type)
 	if warehouse.ResourceConstraint != nil {
 		resourceConstraint = string(*warehouse.ResourceConstraint)
 	}
@@ -130,9 +131,21 @@ func warehouseHandleExternalChangesExt(d *schema.ResourceData, warehouse *sdk.Wa
 		outputMapping{"auto_resume", "auto_resume", autoResumeVal, autoResumeStr, nil},
 		outputMapping{"enable_query_acceleration", "enable_query_acceleration", enableQAVal, enableQAStr, nil},
 		outputMapping{"query_acceleration_max_scale_factor", "query_acceleration_max_scale_factor", queryAccelerationMaxScaleFactor, queryAccelerationMaxScaleFactor, nil},
-		outputMapping{"generation", "generation", generation, generation, nil},
+		outputMapping{"generation", "generation", normalizeGeneration(generation), generation, normalizeGeneration},
 		outputMapping{"resource_constraint", "resource_constraint", resourceConstraint, resourceConstraint, nil},
 	)
+}
+
+// warehouseGenerationNormalizer maps an empty generation of a standard warehouse to gen1. Show outputs saved before
+// Snowflake replaced NULL with gen1 for standard warehouses hold an empty generation, which must not be reported
+// as an external change. Other warehouse types still report NULL.
+func warehouseGenerationNormalizer(warehouseType sdk.WarehouseType) func(any) any {
+	return func(generation any) any {
+		if warehouseType == sdk.WarehouseTypeStandard && generation == "" {
+			return string(sdk.WarehouseGenerationStandardGen1)
+		}
+		return generation
+	}
 }
 
 func warehouseAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, warehouse *sdk.WarehouseRegular) error {
