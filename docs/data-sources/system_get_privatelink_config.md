@@ -94,3 +94,4 @@ resource "aws_route53_record" "snowflake_private_link_ocsp_url" {
 - `regionless_privatelink_ocsp_url` (String) The regionless OCSP URL to connect to Snowflake OCSP using private connectivity.
 - `regionless_snowsight_url` (String) The URL for your organization to access Snowsight using Private Connectivity to the Snowflake Service.
 - `snowsight_url` (String) The URL containing the cloud region to access Snowsight and the Snowflake Marketplace using Private Connectivity to the Snowflake Service.
+- `streaming_rowset_privatelink_url` (String) The URL used by Snowpipe Streaming to ingest data using private connectivity.

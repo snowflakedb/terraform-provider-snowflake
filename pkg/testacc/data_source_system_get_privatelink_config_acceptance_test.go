@@ -29,6 +29,7 @@ func TestAcc_SystemGetPrivateLinkConfig_aws(t *testing.T) {
 					resource.TestCheckResourceAttrSet("data.snowflake_system_get_privatelink_config.p", "snowsight_url"),
 					resource.TestCheckResourceAttrSet("data.snowflake_system_get_privatelink_config.p", "regionless_privatelink_ocsp_url"),
 					resource.TestCheckResourceAttrSet("data.snowflake_system_get_privatelink_config.p", "privatelink_dashed_urls_for_duo"),
+					resource.TestCheckResourceAttrSet("data.snowflake_system_get_privatelink_config.p", "streaming_rowset_privatelink_url"),
 					// AWS-specific fields — present on AWS
 					resource.TestCheckResourceAttrSet("data.snowflake_system_get_privatelink_config.p", "aws_vpce_id"),
 					resource.TestCheckResourceAttrSet("data.snowflake_system_get_privatelink_config.p", "privatelink_account_principal"),
