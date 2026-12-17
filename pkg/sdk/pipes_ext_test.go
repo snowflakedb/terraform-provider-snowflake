@@ -28,12 +28,12 @@ func init() {
 			func(opts *CreatePipeOptions) {
 				opts.IfNotExists = Bool(true)
 				opts.AutoIngest = Bool(true)
-				opts.ErrorIntegration = String("some_error_integration")
+				opts.ErrorIntegration = Pointer(NewAccountObjectIdentifier("some_error_integration"))
 				opts.AwsSnsTopicArn = String("some aws sns topic")
 				opts.Integration = String("some integration")
 				opts.Comment = String("some comment")
 			},
-			`CREATE PIPE IF NOT EXISTS %s AUTO_INGEST = true ERROR_INTEGRATION = some_error_integration AWS_SNS_TOPIC = 'some aws sns topic' INTEGRATION = 'some integration' COMMENT = 'some comment' AS <copy_statement>`,
+			`CREATE PIPE IF NOT EXISTS %s AUTO_INGEST = true ERROR_INTEGRATION = "some_error_integration" AWS_SNS_TOPIC = 'some aws sns topic' INTEGRATION = 'some integration' COMMENT = 'some comment' AS <copy_statement>`,
 			id.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
@@ -48,12 +48,12 @@ func init() {
 			func(opts *AlterPipeOptions) {
 				opts.IfExists = Bool(true)
 				opts.Set = &PipeSet{
-					ErrorIntegration:    String("new_error_integration"),
+					ErrorIntegration:    Pointer(NewAccountObjectIdentifier("new_error_integration")),
 					PipeExecutionPaused: Bool(true),
 					Comment:             String("new comment"),
 				}
 			},
-			`ALTER PIPE IF EXISTS %s SET ERROR_INTEGRATION = new_error_integration, PIPE_EXECUTION_PAUSED = true, COMMENT = 'new comment'`,
+			`ALTER PIPE IF EXISTS %s SET ERROR_INTEGRATION = "new_error_integration", PIPE_EXECUTION_PAUSED = true, COMMENT = 'new comment'`,
 			id.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(

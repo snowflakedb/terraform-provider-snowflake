@@ -9,30 +9,32 @@ import (
 var pipesTestIdSchemaObjectIdentifier = randomSchemaObjectIdentifier()
 
 const (
-	case_Pipes_validation_Create_name_ValidIdentifier                  testCaseName = "validation_Create_name_ValidIdentifier"
-	case_Pipes_validation_Create_opts_ConflictingFields                testCaseName = "validation_Create_opts_ConflictingFields"
-	case_Pipes_sql_Create_basic                                        testCaseName = "sql_Create_basic"
-	case_Pipes_sql_Create_all                                          testCaseName = "sql_Create_all"
-	case_Pipes_validation_Alter_name_ValidIdentifier                   testCaseName = "validation_Alter_name_ValidIdentifier"
-	case_Pipes_validation_Alter_opts_ExactlyOneValueSet_NoneSet        testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
-	case_Pipes_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet testCaseName = "validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet"
-	case_Pipes_validation_Alter_opts_Set_AtLeastOneValueSet            testCaseName = "validation_Alter_opts_Set_AtLeastOneValueSet"
-	case_Pipes_validation_Alter_opts_Unset_AtLeastOneValueSet          testCaseName = "validation_Alter_opts_Unset_AtLeastOneValueSet"
-	case_Pipes_validation_Alter_SetTags_ValidIdentifier                testCaseName = "validation_Alter_SetTags_ValidIdentifier"
-	case_Pipes_sql_Alter_Set                                           testCaseName = "sql_Alter_Set"
-	case_Pipes_sql_Alter_Unset                                         testCaseName = "sql_Alter_Unset"
-	case_Pipes_sql_Alter_SetTags                                       testCaseName = "sql_Alter_SetTags"
-	case_Pipes_sql_Alter_UnsetTags                                     testCaseName = "sql_Alter_UnsetTags"
-	case_Pipes_sql_Alter_Refresh                                       testCaseName = "sql_Alter_Refresh"
-	case_Pipes_validation_Drop_name_ValidIdentifier                    testCaseName = "validation_Drop_name_ValidIdentifier"
-	case_Pipes_sql_Drop_basic                                          testCaseName = "sql_Drop_basic"
-	case_Pipes_sql_Drop_all                                            testCaseName = "sql_Drop_all"
-	case_Pipes_sql_Show_basic                                          testCaseName = "sql_Show_basic"
-	case_Pipes_sql_Show_all                                            testCaseName = "sql_Show_all"
-	case_Pipes_sql_Show_Like                                           testCaseName = "sql_Show_Like"
-	case_Pipes_sql_Show_In                                             testCaseName = "sql_Show_In"
-	case_Pipes_validation_Describe_name_ValidIdentifier                testCaseName = "validation_Describe_name_ValidIdentifier"
-	case_Pipes_sql_Describe_basic                                      testCaseName = "sql_Describe_basic"
+	case_Pipes_validation_Create_ErrorIntegration_ValidIdentifierIfSet    testCaseName = "validation_Create_ErrorIntegration_ValidIdentifierIfSet"
+	case_Pipes_validation_Create_name_ValidIdentifier                     testCaseName = "validation_Create_name_ValidIdentifier"
+	case_Pipes_validation_Create_opts_ConflictingFields                   testCaseName = "validation_Create_opts_ConflictingFields"
+	case_Pipes_sql_Create_basic                                           testCaseName = "sql_Create_basic"
+	case_Pipes_sql_Create_all                                             testCaseName = "sql_Create_all"
+	case_Pipes_validation_Alter_name_ValidIdentifier                      testCaseName = "validation_Alter_name_ValidIdentifier"
+	case_Pipes_validation_Alter_opts_ExactlyOneValueSet_NoneSet           testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
+	case_Pipes_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet    testCaseName = "validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_Pipes_validation_Alter_Set_ErrorIntegration_ValidIdentifierIfSet testCaseName = "validation_Alter_Set_ErrorIntegration_ValidIdentifierIfSet"
+	case_Pipes_validation_Alter_opts_Set_AtLeastOneValueSet               testCaseName = "validation_Alter_opts_Set_AtLeastOneValueSet"
+	case_Pipes_validation_Alter_opts_Unset_AtLeastOneValueSet             testCaseName = "validation_Alter_opts_Unset_AtLeastOneValueSet"
+	case_Pipes_validation_Alter_SetTags_ValidIdentifier                   testCaseName = "validation_Alter_SetTags_ValidIdentifier"
+	case_Pipes_sql_Alter_Set                                              testCaseName = "sql_Alter_Set"
+	case_Pipes_sql_Alter_Unset                                            testCaseName = "sql_Alter_Unset"
+	case_Pipes_sql_Alter_SetTags                                          testCaseName = "sql_Alter_SetTags"
+	case_Pipes_sql_Alter_UnsetTags                                        testCaseName = "sql_Alter_UnsetTags"
+	case_Pipes_sql_Alter_Refresh                                          testCaseName = "sql_Alter_Refresh"
+	case_Pipes_validation_Drop_name_ValidIdentifier                       testCaseName = "validation_Drop_name_ValidIdentifier"
+	case_Pipes_sql_Drop_basic                                             testCaseName = "sql_Drop_basic"
+	case_Pipes_sql_Drop_all                                               testCaseName = "sql_Drop_all"
+	case_Pipes_sql_Show_basic                                             testCaseName = "sql_Show_basic"
+	case_Pipes_sql_Show_all                                               testCaseName = "sql_Show_all"
+	case_Pipes_sql_Show_Like                                              testCaseName = "sql_Show_Like"
+	case_Pipes_sql_Show_In                                                testCaseName = "sql_Show_In"
+	case_Pipes_validation_Describe_name_ValidIdentifier                   testCaseName = "validation_Describe_name_ValidIdentifier"
+	case_Pipes_sql_Describe_basic                                         testCaseName = "sql_Describe_basic"
 )
 
 type PipesTestsContext struct {
@@ -53,6 +55,13 @@ var pipesTests = PipesTestsContext{
 			}
 		}).
 		withValidationCases(
+			validationCase[*CreatePipeOptions]{
+				Name:        case_Pipes_validation_Create_ErrorIntegration_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("CreatePipeOptions", "ErrorIntegration"),
+				DefaultModify: func(opts *CreatePipeOptions) {
+					opts.ErrorIntegration = new(emptyAccountObjectIdentifier)
+				},
+			},
 			validationCase[*CreatePipeOptions]{
 				Name:        case_Pipes_validation_Create_name_ValidIdentifier,
 				ExpectedErr: errInvalidIdentifier("CreatePipeOptions", "name"),
@@ -111,6 +120,14 @@ var pipesTests = PipesTestsContext{
 				DefaultModify: func(opts *AlterPipeOptions) {
 					opts.Set = &PipeSet{}
 					opts.Unset = &PipeUnset{}
+				},
+			},
+			validationCase[*AlterPipeOptions]{
+				Name:        case_Pipes_validation_Alter_Set_ErrorIntegration_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("AlterPipeOptions.Set", "ErrorIntegration"),
+				DefaultModify: func(opts *AlterPipeOptions) {
+					opts.Set = &PipeSet{}
+					opts.Set.ErrorIntegration = new(emptyAccountObjectIdentifier)
 				},
 			},
 			validationCase[*AlterPipeOptions]{

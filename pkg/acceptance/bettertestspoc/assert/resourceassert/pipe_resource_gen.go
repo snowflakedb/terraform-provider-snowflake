@@ -73,6 +73,11 @@ func (p *PipeResourceAssert) HasErrorIntegration(expected string) *PipeResourceA
 	return p
 }
 
+func (p *PipeResourceAssert) HasErrorIntegrationSdk(expected sdk.AccountObjectIdentifier) *PipeResourceAssert {
+	p.StringValueSet("error_integration", expected.Name())
+	return p
+}
+
 func (p *PipeResourceAssert) HasFullyQualifiedName(expected string) *PipeResourceAssert {
 	p.StringValueSet("fully_qualified_name", expected)
 	return p

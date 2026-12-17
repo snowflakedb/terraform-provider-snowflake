@@ -138,6 +138,11 @@ func (p *PipeModel) WithErrorIntegration(errorIntegration string) *PipeModel {
 	return p
 }
 
+func (p *PipeModel) WithErrorIntegrationSdk(errorIntegration sdk.AccountObjectIdentifier) *PipeModel {
+	p.ErrorIntegration = tfconfig.StringVariable(errorIntegration.Name())
+	return p
+}
+
 func (p *PipeModel) WithIntegration(integration string) *PipeModel {
 	p.Integration = tfconfig.StringVariable(integration)
 	return p

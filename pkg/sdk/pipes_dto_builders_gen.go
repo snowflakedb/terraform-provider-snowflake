@@ -32,7 +32,7 @@ func (s *CreatePipeRequest) WithAutoIngest(autoIngest bool) *CreatePipeRequest {
 	return s
 }
 
-func (s *CreatePipeRequest) WithErrorIntegration(errorIntegration string) *CreatePipeRequest {
+func (s *CreatePipeRequest) WithErrorIntegration(errorIntegration AccountObjectIdentifier) *CreatePipeRequest {
 	s.ErrorIntegration = &errorIntegration
 	return s
 }
@@ -95,7 +95,7 @@ func NewPipeSetRequest() *PipeSetRequest {
 	return &s
 }
 
-func (s *PipeSetRequest) WithErrorIntegration(errorIntegration string) *PipeSetRequest {
+func (s *PipeSetRequest) WithErrorIntegration(errorIntegration AccountObjectIdentifier) *PipeSetRequest {
 	s.ErrorIntegration = &errorIntegration
 	return s
 }

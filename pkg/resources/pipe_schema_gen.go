@@ -42,7 +42,8 @@ var pipeAttributesSchema = pipeAttributesModificationExt(map[string]*tfschema.Sc
 	"error_integration": {
 		Type:             tfschema.TypeString,
 		Optional:         true,
-		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("error_integration"),
+		ValidateDiagFunc: IsValidIdentifier[sdk.AccountObjectIdentifier](),
+		DiffSuppressFunc: suppressIdentifierQuoting,
 		Description:      "Specifies the name of the notification integration used for error notifications.",
 	},
 	"owner": {

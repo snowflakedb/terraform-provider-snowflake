@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type PipeShowOutputAssert struct {
@@ -114,8 +115,8 @@ func (p *PipeShowOutputAssert) HasPattern(expected string) *PipeShowOutputAssert
 	return p
 }
 
-func (p *PipeShowOutputAssert) HasErrorIntegration(expected string) *PipeShowOutputAssert {
-	p.StringValueSet("error_integration", expected)
+func (p *PipeShowOutputAssert) HasErrorIntegration(expected sdk.AccountObjectIdentifier) *PipeShowOutputAssert {
+	p.StringValueSet("error_integration", expected.Name())
 	return p
 }
 

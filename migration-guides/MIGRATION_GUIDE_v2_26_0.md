@@ -4,6 +4,30 @@ This document describes the changes between v2.25.x and v2.26.0. For the general
 
 ## v2.25.x ➞ v2.26.0
 
+### *(breaking change)* `snowflake_pipe` `error_integration` is treated as an identifier
+
+Previously, [`snowflake_pipe`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/pipe) sent `error_integration` to Snowflake as it was written, without quotes, so Snowflake turned the name into upper case. Every other identifier in the provider is quoted and case-sensitive. The provider now handles `error_integration` the same way, so the value has to match the name of the [notification integration](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration) exactly. A name in double quotes is still the same name, and the quoting difference in the configuration is ignored. This resource is still in preview.
+
+Before:
+
+```terraform
+resource "snowflake_pipe" "example" {
+  # ...
+  error_integration = "my_integration" # matched the integration MY_INTEGRATION
+}
+```
+
+After:
+
+```terraform
+resource "snowflake_pipe" "example" {
+  # ...
+  error_integration = "MY_INTEGRATION"
+}
+```
+
+State is upgraded automatically. The next refresh reads the name that Snowflake reports. If your configuration still uses another case, the next plan shows a change to that name, and applying it fails because Snowflake finds no integration with that name. Change the value to the exact name of the integration.
+
 ### *(new feature)* Packages policy resource and data source
 
 We have added a preview resource for managing [packages policies](https://docs.snowflake.com/en/developer-guide/udf/python/packages-policy) and a preview data source for listing them.
@@ -42,7 +66,7 @@ To use these features, add the corresponding value to `preview_features_enabled`
 
 Previously, the provider copied the configured value of some optional attributes back into the state and compared it with the `show_output`, even when Snowflake reports no value for them when they are omitted. The provider now reads these attributes from Snowflake on every refresh, so the state always shows the current value. This applies to:
 
-- `integration` in [`snowflake_pipe`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/pipe);
+- `integration` and `error_integration` in [`snowflake_pipe`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/pipe);
 - `default_target` and `default_environment` in [`snowflake_dbt_project`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/dbt_project);
 - `expire_after_days` in [`snowflake_backup_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/backup_policy);
 - `for_application` in [`snowflake_compute_pool`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/compute_pool).

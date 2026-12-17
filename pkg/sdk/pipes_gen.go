@@ -28,17 +28,17 @@ type PipeParametersDetails struct {
 
 // CreatePipeOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-pipe.
 type CreatePipeOptions struct {
-	create           bool                   `ddl:"static" sql:"CREATE"`
-	OrReplace        *bool                  `ddl:"keyword" sql:"OR REPLACE"`
-	pipe             bool                   `ddl:"static" sql:"PIPE"`
-	IfNotExists      *bool                  `ddl:"keyword" sql:"IF NOT EXISTS"`
-	name             SchemaObjectIdentifier `ddl:"identifier"`
-	AutoIngest       *bool                  `ddl:"parameter" sql:"AUTO_INGEST"`
-	ErrorIntegration *string                `ddl:"parameter,no_quotes" sql:"ERROR_INTEGRATION"`
-	AwsSnsTopicArn   *string                `ddl:"parameter,single_quotes" sql:"AWS_SNS_TOPIC"`
-	Integration      *string                `ddl:"parameter,single_quotes" sql:"INTEGRATION"`
-	Comment          *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	copyStatement    string                 `ddl:"parameter,no_quotes,no_equals" sql:"AS"`
+	create           bool                     `ddl:"static" sql:"CREATE"`
+	OrReplace        *bool                    `ddl:"keyword" sql:"OR REPLACE"`
+	pipe             bool                     `ddl:"static" sql:"PIPE"`
+	IfNotExists      *bool                    `ddl:"keyword" sql:"IF NOT EXISTS"`
+	name             SchemaObjectIdentifier   `ddl:"identifier"`
+	AutoIngest       *bool                    `ddl:"parameter" sql:"AUTO_INGEST"`
+	ErrorIntegration *AccountObjectIdentifier `ddl:"identifier,equals" sql:"ERROR_INTEGRATION"`
+	AwsSnsTopicArn   *string                  `ddl:"parameter,single_quotes" sql:"AWS_SNS_TOPIC"`
+	Integration      *string                  `ddl:"parameter,single_quotes" sql:"INTEGRATION"`
+	Comment          *string                  `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	copyStatement    string                   `ddl:"parameter,no_quotes,no_equals" sql:"AS"`
 }
 
 // AlterPipeOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-pipe.
@@ -55,10 +55,10 @@ type AlterPipeOptions struct {
 }
 
 type PipeSet struct {
-	ErrorIntegration    *string   `ddl:"parameter,no_quotes" sql:"ERROR_INTEGRATION"`
-	LogEventLevel       *LogLevel `ddl:"parameter,single_quotes" sql:"LOG_EVENT_LEVEL"`
-	PipeExecutionPaused *bool     `ddl:"parameter" sql:"PIPE_EXECUTION_PAUSED"`
-	Comment             *string   `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	ErrorIntegration    *AccountObjectIdentifier `ddl:"identifier,equals" sql:"ERROR_INTEGRATION"`
+	LogEventLevel       *LogLevel                `ddl:"parameter,single_quotes" sql:"LOG_EVENT_LEVEL"`
+	PipeExecutionPaused *bool                    `ddl:"parameter" sql:"PIPE_EXECUTION_PAUSED"`
+	Comment             *string                  `ddl:"parameter,single_quotes" sql:"COMMENT"`
 }
 
 type PipeUnset struct {
@@ -117,7 +117,7 @@ type Pipe struct {
 	Comment             string
 	Integration         string
 	Pattern             string
-	ErrorIntegration    string
+	ErrorIntegration    *AccountObjectIdentifier
 	OwnerRoleType       string
 	InvalidReason       string
 	Kind                string
@@ -166,7 +166,7 @@ type PipeDetails struct {
 	Comment             string
 	Integration         string
 	Pattern             string
-	ErrorIntegration    string
+	ErrorIntegration    *AccountObjectIdentifier
 	OwnerRoleType       string
 	InvalidReason       string
 	Kind                string

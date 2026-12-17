@@ -17,6 +17,9 @@ func (opts *CreatePipeOptions) validate() error {
 		return ErrNilOptions
 	}
 	var errs []error
+	if opts.ErrorIntegration != nil && !ValidObjectIdentifier(opts.ErrorIntegration) {
+		errs = append(errs, errInvalidIdentifier("CreatePipeOptions", "ErrorIntegration"))
+	}
 	if !ValidObjectIdentifier(opts.name) {
 		errs = append(errs, errInvalidIdentifier("CreatePipeOptions", "name"))
 	}
@@ -39,6 +42,9 @@ func (opts *AlterPipeOptions) validate() error {
 		errs = append(errs, errExactlyOneOf("AlterPipeOptions", "Set", "Unset", "SetTags", "UnsetTags", "Refresh"))
 	}
 	if valueSet(opts.Set) {
+		if opts.Set.ErrorIntegration != nil && !ValidObjectIdentifier(opts.Set.ErrorIntegration) {
+			errs = append(errs, errInvalidIdentifier("AlterPipeOptions.Set", "ErrorIntegration"))
+		}
 		if !anyValueSet(opts.Set.LogEventLevel, opts.Set.PipeExecutionPaused, opts.Set.ErrorIntegration, opts.Set.Comment) {
 			errs = append(errs, errAtLeastOneOf("AlterPipeOptions.Set", "LogEventLevel", "PipeExecutionPaused", "ErrorIntegration", "Comment"))
 		}

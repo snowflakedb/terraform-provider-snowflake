@@ -38,7 +38,7 @@ func TestInt_Pipes(t *testing.T) {
 			HasComment(expectedComment).
 			HasIntegration("").
 			HasPattern("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasOwnerRoleType("ROLE").
 			HasInvalidReason("").
 			HasKind("STAGE"))
@@ -102,7 +102,7 @@ func TestInt_Pipes(t *testing.T) {
 		err := client.Pipes.Create(ctx, sdk.NewCreatePipeRequest(id, copyStatement).
 			WithAutoIngest(false).
 			WithComment("complete").
-			WithErrorIntegration(integration.Name))
+			WithErrorIntegration(integration.ID()))
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Pipe.DropPipeFunc(t, id))
 
@@ -110,13 +110,13 @@ func TestInt_Pipes(t *testing.T) {
 			HasName(id.Name()).
 			HasDefinition(copyStatement).
 			HasComment("complete").
-			HasErrorIntegration(integration.Name).
+			HasErrorIntegration(integration.ID()).
 			HasNotificationChannel(""))
 		assertThatObject(t, objectassert.PipeDetails(t, id).
 			HasName(id.Name()).
 			HasDefinition(copyStatement).
 			HasComment("complete").
-			HasErrorIntegration(integration.Name).
+			HasErrorIntegration(integration.ID()).
 			HasNotificationChannel(""))
 	})
 
@@ -336,7 +336,7 @@ func TestInt_Pipes(t *testing.T) {
 				HasNotificationChannel("").
 				HasIntegration("").
 				HasPattern("").
-				HasErrorIntegration("").
+				HasNoErrorIntegration().
 				HasOwnerRoleType("ROLE").
 				HasInvalidReason("").
 				HasKind("STAGE"))
@@ -425,20 +425,20 @@ func TestInt_Pipes(t *testing.T) {
 		err := client.Pipes.Alter(ctx, sdk.NewAlterPipeRequest(pipe.ID()).
 			WithIfExists(true).
 			WithSet(*sdk.NewPipeSetRequest().
-				WithErrorIntegration(integration1.Name).
+				WithErrorIntegration(integration1.ID()).
 				WithComment("changed")))
 		require.NoError(t, err)
 		assertThatObject(t, objectassert.Pipe(t, pipe.ID()).
-			HasErrorIntegration(integration1.Name).
+			HasErrorIntegration(integration1.ID()).
 			HasComment("changed"))
 		assertThatObject(t, objectassert.PipeDetails(t, pipe.ID()).
-			HasErrorIntegration(integration1.Name).
+			HasErrorIntegration(integration1.ID()).
 			HasComment("changed"))
 
 		// Snowflake rejects replacing an assigned error integration in one SET.
 		err = client.Pipes.Alter(ctx, sdk.NewAlterPipeRequest(pipe.ID()).
 			WithSet(*sdk.NewPipeSetRequest().
-				WithErrorIntegration(integration2.Name)))
+				WithErrorIntegration(integration2.ID())))
 		require.ErrorContains(t, err, "Cannot reset ERROR_INTEGRATION property")
 
 		err = client.Pipes.Alter(ctx, sdk.NewAlterPipeRequest(pipe.ID()).
@@ -446,7 +446,7 @@ func TestInt_Pipes(t *testing.T) {
 				WithErrorIntegration(true)))
 		require.NoError(t, err)
 		assertThatObject(t, objectassert.Pipe(t, pipe.ID()).
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasComment("changed"))
 
 		err = client.Pipes.Alter(ctx, sdk.NewAlterPipeRequest(pipe.ID()).
@@ -454,15 +454,15 @@ func TestInt_Pipes(t *testing.T) {
 				WithComment(true)))
 		require.NoError(t, err)
 		assertThatObject(t, objectassert.PipeDetails(t, pipe.ID()).
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasComment(""))
 
 		err = client.Pipes.Alter(ctx, sdk.NewAlterPipeRequest(pipe.ID()).
 			WithSet(*sdk.NewPipeSetRequest().
-				WithErrorIntegration(integration2.Name)))
+				WithErrorIntegration(integration2.ID())))
 		require.NoError(t, err)
 		assertThatObject(t, objectassert.Pipe(t, pipe.ID()).
-			HasErrorIntegration(integration2.Name))
+			HasErrorIntegration(integration2.ID()))
 	})
 
 	t.Run("alter: set and unset execution paused", func(t *testing.T) {

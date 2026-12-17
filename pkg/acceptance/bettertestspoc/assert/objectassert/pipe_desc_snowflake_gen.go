@@ -251,22 +251,25 @@ func (p *PipeDetailsAssert) HasPatternNotEmpty() *PipeDetailsAssert {
 	return p
 }
 
-func (p *PipeDetailsAssert) HasErrorIntegration(expected string) *PipeDetailsAssert {
+func (p *PipeDetailsAssert) HasErrorIntegration(expected sdk.AccountObjectIdentifier) *PipeDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.PipeDetails) error {
 		t.Helper()
-		if o.ErrorIntegration != expected {
-			return fmt.Errorf("expected error integration: %v; got: %v", expected, o.ErrorIntegration)
+		if o.ErrorIntegration == nil {
+			return fmt.Errorf("expected error integration to have value; got: nil")
+		}
+		if (*o.ErrorIntegration).FullyQualifiedName() != expected.FullyQualifiedName() {
+			return fmt.Errorf("expected error integration: %v; got: %v", expected.FullyQualifiedName(), (*o.ErrorIntegration).FullyQualifiedName())
 		}
 		return nil
 	})
 	return p
 }
 
-func (p *PipeDetailsAssert) HasErrorIntegrationNotEmpty() *PipeDetailsAssert {
+func (p *PipeDetailsAssert) HasNoErrorIntegration() *PipeDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.PipeDetails) error {
 		t.Helper()
-		if o.ErrorIntegration == "" {
-			return fmt.Errorf("expected error integration to be non-empty")
+		if o.ErrorIntegration != nil {
+			return fmt.Errorf("expected error integration to be nil; got: %v", *o.ErrorIntegration)
 		}
 		return nil
 	})

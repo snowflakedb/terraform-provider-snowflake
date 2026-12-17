@@ -60,7 +60,7 @@ func TestAcc_Pipes_BasicUseCase(t *testing.T) {
 		HasOwner(snowflakeroles.Accountadmin.Name()).
 		HasComment(comment).
 		HasIntegration("").
-		HasErrorIntegration("").
+		HasErrorIntegrationEmpty().
 		HasNotificationChannel("").
 		HasOwnerRoleType("ROLE").
 		HasKind("STAGE")

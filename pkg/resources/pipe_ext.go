@@ -13,21 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-// =============================================================================
-// Request / mapping / Read-Update helpers
-// =============================================================================
-
-// name, database, and schema come from the id. error_integration is not set by Read (it is diff-suppressed against show_output),
-// so import writes it: the Snowflake value in the enforcing mode, and the empty value in the permissive mode.
-func pipeSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, pipe *sdk.Pipe, importPermissiveMode bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
-		importStringAttribute(d, "error_integration", importPermissiveMode, pipe.ErrorIntegration),
-	)
-}
-
 // auto_ingest, aws_sns_topic_arn, and the deprecated owner and notification_channel fields are derived from the notification channel and the owner.
 func pipeSetDescribeOutputExt(d *schema.ResourceData, _ sdk.SchemaObjectIdentifier, details *sdk.PipeDetails, describeErr error, _ bool) error {
 	if describeErr != nil {
@@ -45,7 +30,7 @@ func pipeSetDescribeOutputExt(d *schema.ResourceData, _ sdk.SchemaObjectIdentifi
 }
 
 // Snowflake rejects setting another error integration while one is already assigned, so it is cleared first.
-// The current value is read from Snowflake, because error_integration is not refreshed into the state.
+// The current value is read from Snowflake.
 func pipeBeforeAlterExt(ctx context.Context, d *schema.ResourceData, meta any, id sdk.SchemaObjectIdentifier) diag.Diagnostics {
 	if !d.HasChange("error_integration") || d.Get("error_integration").(string) == "" {
 		return nil
@@ -55,7 +40,7 @@ func pipeBeforeAlterExt(ctx context.Context, d *schema.ResourceData, meta any, i
 	if err != nil {
 		return diag.FromErr(err)
 	}
-	if pipe.ErrorIntegration == "" {
+	if pipe.ErrorIntegration == nil {
 		return nil
 	}
 	if err := client.Pipes.Alter(ctx, sdk.NewAlterPipeRequest(id).WithUnset(*sdk.NewPipeUnsetRequest().WithErrorIntegration(true))); err != nil {

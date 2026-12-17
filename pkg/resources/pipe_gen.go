@@ -10,7 +10,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
@@ -53,13 +52,16 @@ func ImportPipe(ctx context.Context, d *tfschema.ResourceData, meta any) ([]*tfs
 		return nil, err
 	}
 
-	pipe, err := meta.(*provider.Context).Client.Pipes.ShowByID(ctx, id)
+	_, err = meta.(*provider.Context).Client.Pipes.ShowByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 
-	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := pipeSetFieldsNotSetByReadExt(d, id, pipe, importPermissiveMode); err != nil {
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		d.Set("database", id.DatabaseName()),
+		d.Set("schema", id.SchemaName()),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil
@@ -114,9 +116,6 @@ func ReadPipeFunc(withExternalChangesMarking bool) tfschema.ReadContextFunc {
 		}
 		if diags := pipeSetParametersFields(d, pipeParameters); diags != nil {
 			return diags
-		}
-		if err = pipeHandleExternalChanges(d, pipe, withExternalChangesMarking); err != nil {
-			return diag.FromErr(err)
 		}
 
 		errs := errors.Join(
@@ -191,7 +190,7 @@ func pipeApplyCreateOptionals(d *tfschema.ResourceData, request *sdk.CreatePipeR
 		boolAttributeCreateBuilder(d, "auto_ingest", request.WithAutoIngest),
 		stringAttributeCreateBuilder(d, "aws_sns_topic_arn", request.WithAwsSnsTopicArn),
 		stringAttributeCreateBuilder(d, "integration", request.WithIntegration),
-		stringAttributeCreateBuilder(d, "error_integration", request.WithErrorIntegration),
+		accountObjectIdentifierAttributeCreateBuilder(d, "error_integration", request.WithErrorIntegration),
 	)
 }
 
@@ -205,21 +204,12 @@ func pipeApplySetUnset(d *tfschema.ResourceData) (*pipeAlterRequests, error) {
 	set, unset := sdk.NewPipeSetRequest(), sdk.NewPipeUnsetRequest()
 	errs := errors.Join(
 		stringAttributeUpdateBuilder(d, "comment", set.WithComment, unset.WithComment),
-		stringAttributeUpdateBuilder(d, "error_integration", set.WithErrorIntegration, unset.WithErrorIntegration),
+		accountObjectIdentifierAttributeUpdate(d, "error_integration", &set.ErrorIntegration, &unset.ErrorIntegration),
 	)
 	if errs != nil {
 		return nil, errs
 	}
 	return &pipeAlterRequests{set: set, unset: unset}, nil
-}
-
-func pipeHandleExternalChanges(d *tfschema.ResourceData, pipe *sdk.Pipe, withExternalChangesMarking bool) error {
-	if !withExternalChangesMarking {
-		return nil
-	}
-	return handleExternalChangesToObjectInShow(d,
-		outputMapping{"error_integration", "error_integration", pipe.ErrorIntegration, pipe.ErrorIntegration, nil},
-	)
 }
 
 func DeletePipe(ctx context.Context, d *tfschema.ResourceData, meta any) diag.Diagnostics {
@@ -236,6 +226,7 @@ func pipeSetConfigFields(d *tfschema.ResourceData, obj *sdk.Pipe) error {
 		d.Set("comment", obj.Comment),
 		d.Set("copy_statement", obj.Definition),
 		d.Set("integration", obj.Integration),
+		setOptionalValueWithMapping(d, "error_integration", obj.ErrorIntegration, (*sdk.AccountObjectIdentifier).Name),
 	)
 }
 

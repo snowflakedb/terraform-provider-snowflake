@@ -15,7 +15,7 @@ type CreatePipeRequest struct {
 	IfNotExists      *bool
 	name             SchemaObjectIdentifier // required
 	AutoIngest       *bool
-	ErrorIntegration *string
+	ErrorIntegration *AccountObjectIdentifier
 	AwsSnsTopicArn   *string
 	Integration      *string
 	Comment          *string
@@ -33,7 +33,7 @@ type AlterPipeRequest struct {
 }
 
 type PipeSetRequest struct {
-	ErrorIntegration    *string
+	ErrorIntegration    *AccountObjectIdentifier
 	LogEventLevel       *LogLevel
 	PipeExecutionPaused *bool
 	Comment             *string

@@ -81,7 +81,9 @@ func PipeToSchema(pipe *sdk.Pipe) map[string]any {
 	pipeSchema["comment"] = pipe.Comment
 	pipeSchema["integration"] = pipe.Integration
 	pipeSchema["pattern"] = pipe.Pattern
-	pipeSchema["error_integration"] = pipe.ErrorIntegration
+	if pipe.ErrorIntegration != nil {
+		pipeSchema["error_integration"] = (*pipe.ErrorIntegration).Name()
+	}
 	pipeSchema["owner_role_type"] = pipe.OwnerRoleType
 	pipeSchema["invalid_reason"] = pipe.InvalidReason
 	pipeSchema["kind"] = pipe.Kind

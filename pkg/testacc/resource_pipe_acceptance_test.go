@@ -54,7 +54,7 @@ func TestAcc_Pipe_BasicUseCase(t *testing.T) {
 			HasCommentString("").
 			HasAutoIngest(false).
 			HasNotificationChannelEmpty().
-			HasNoErrorIntegration(),
+			HasErrorIntegrationEmpty(),
 		resourceshowoutputassert.PipeShowOutput(t, ref).
 			HasName(id.Name()).
 			HasDatabaseName(id.DatabaseName()).
@@ -62,7 +62,7 @@ func TestAcc_Pipe_BasicUseCase(t *testing.T) {
 			HasDefinition(statement).
 			HasOwner(currentRole).
 			HasComment("").
-			HasErrorIntegration("").
+			HasErrorIntegrationEmpty().
 			HasNotificationChannel("").
 			HasKind("STAGE"),
 		resourceshowoutputassert.PipeDescribeOutput(t, ref).
@@ -78,12 +78,12 @@ func TestAcc_Pipe_BasicUseCase(t *testing.T) {
 		newPipeObjectAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 		newPipeDetailsAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 	}
 
@@ -93,16 +93,16 @@ func TestAcc_Pipe_BasicUseCase(t *testing.T) {
 			HasCommentString("initial").
 			HasAutoIngest(false).
 			HasNotificationChannelEmpty().
-			HasNoErrorIntegration(),
+			HasErrorIntegrationEmpty(),
 		newPipeObjectAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("initial").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 		newPipeDetailsAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("initial").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 	}
 
@@ -112,16 +112,16 @@ func TestAcc_Pipe_BasicUseCase(t *testing.T) {
 			HasCommentString("updated").
 			HasAutoIngest(false).
 			HasNotificationChannelEmpty().
-			HasNoErrorIntegration(),
+			HasErrorIntegrationEmpty(),
 		newPipeObjectAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("updated").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 		newPipeDetailsAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("updated").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 	}
 
@@ -145,8 +145,6 @@ func TestAcc_Pipe_BasicUseCase(t *testing.T) {
 				ResourceName:      ref,
 				ImportState:       true,
 				ImportStateVerify: true,
-				// integration and error_integration are imported as empty strings when they are unset in Snowflake
-				ImportStateVerifyIgnore: []string{"integration", "error_integration"},
 			},
 			// Update - set comment
 			{
@@ -164,8 +162,6 @@ func TestAcc_Pipe_BasicUseCase(t *testing.T) {
 				ResourceName:      ref,
 				ImportState:       true,
 				ImportStateVerify: true,
-				// integration and error_integration are imported as empty strings when they are unset in Snowflake
-				ImportStateVerifyIgnore: []string{"integration", "error_integration"},
 			},
 			// Update - change comment
 			{
@@ -290,12 +286,12 @@ func TestAcc_Pipe_CompleteUseCase(t *testing.T) {
 		newPipeObjectAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("complete").
-			HasErrorIntegration(integration1.Name).
+			HasErrorIntegration(integration1.ID()).
 			HasNotificationChannel(""),
 		newPipeDetailsAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("complete").
-			HasErrorIntegration(integration1.Name).
+			HasErrorIntegration(integration1.ID()).
 			HasNotificationChannel(""),
 	}
 
@@ -309,12 +305,12 @@ func TestAcc_Pipe_CompleteUseCase(t *testing.T) {
 		newPipeObjectAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("updated").
-			HasErrorIntegration(integration1.Name).
+			HasErrorIntegration(integration1.ID()).
 			HasNotificationChannel(""),
 		newPipeDetailsAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("updated").
-			HasErrorIntegration(integration1.Name).
+			HasErrorIntegration(integration1.ID()).
 			HasNotificationChannel(""),
 	}
 
@@ -328,12 +324,12 @@ func TestAcc_Pipe_CompleteUseCase(t *testing.T) {
 		newPipeObjectAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("updated").
-			HasErrorIntegration(integration2.Name).
+			HasErrorIntegration(integration2.ID()).
 			HasNotificationChannel(""),
 		newPipeDetailsAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("updated").
-			HasErrorIntegration(integration2.Name).
+			HasErrorIntegration(integration2.ID()).
 			HasNotificationChannel(""),
 	}
 
@@ -348,12 +344,12 @@ func TestAcc_Pipe_CompleteUseCase(t *testing.T) {
 		newPipeObjectAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 		newPipeDetailsAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 	}
 
@@ -367,12 +363,12 @@ func TestAcc_Pipe_CompleteUseCase(t *testing.T) {
 		newPipeObjectAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("").
-			HasErrorIntegration(integration1.Name).
+			HasErrorIntegration(integration1.ID()).
 			HasNotificationChannel(""),
 		newPipeDetailsAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("").
-			HasErrorIntegration(integration1.Name).
+			HasErrorIntegration(integration1.ID()).
 			HasNotificationChannel(""),
 	}
 
@@ -396,8 +392,6 @@ func TestAcc_Pipe_CompleteUseCase(t *testing.T) {
 				ResourceName:      ref,
 				ImportState:       true,
 				ImportStateVerify: true,
-				// integration and error_integration are imported as empty strings when they are unset in Snowflake
-				ImportStateVerifyIgnore: []string{"integration", "error_integration"},
 			},
 			// Update - change comment
 			{
@@ -425,8 +419,6 @@ func TestAcc_Pipe_CompleteUseCase(t *testing.T) {
 				ResourceName:      ref,
 				ImportState:       true,
 				ImportStateVerify: true,
-				// integration and error_integration are imported as empty strings when they are unset in Snowflake
-				ImportStateVerifyIgnore: []string{"integration", "error_integration"},
 			},
 			// Update - unset comment and error integration
 			{
@@ -466,7 +458,7 @@ func TestAcc_Pipe_CompleteUseCase(t *testing.T) {
 						sdk.NewAlterPipeRequest(id).WithSet(
 							*sdk.NewPipeSetRequest().
 								WithComment("external").
-								WithErrorIntegration(integration2.Name),
+								WithErrorIntegration(integration2.ID()),
 						),
 					))
 				},
@@ -551,16 +543,16 @@ func TestAcc_Pipe_Replacement(t *testing.T) {
 			HasCommentString("").
 			HasAutoIngest(false).
 			HasNotificationChannelEmpty().
-			HasNoErrorIntegration(),
+			HasErrorIntegrationEmpty(),
 		newPipeObjectAssertions(t, renamedId).
 			HasDefinition(statement).
 			HasComment("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 		newPipeDetailsAssertions(t, renamedId).
 			HasDefinition(statement).
 			HasComment("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 	}
 
@@ -570,16 +562,16 @@ func TestAcc_Pipe_Replacement(t *testing.T) {
 			HasCommentString("").
 			HasAutoIngest(false).
 			HasNotificationChannelEmpty().
-			HasNoErrorIntegration(),
+			HasErrorIntegrationEmpty(),
 		newPipeObjectAssertions(t, renamedId).
 			HasDefinition(changedStatement).
 			HasComment("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 		newPipeDetailsAssertions(t, renamedId).
 			HasDefinition(changedStatement).
 			HasComment("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 	}
 
@@ -599,16 +591,16 @@ func TestAcc_Pipe_Replacement(t *testing.T) {
 			HasCommentString("").
 			HasAutoIngest(false).
 			HasNotificationChannelEmpty().
-			HasNoErrorIntegration(),
+			HasErrorIntegrationEmpty(),
 		newPipeObjectAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 		newPipeDetailsAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 	}
 
@@ -635,8 +627,6 @@ func TestAcc_Pipe_Replacement(t *testing.T) {
 				ResourceName:      ref,
 				ImportState:       true,
 				ImportStateVerify: true,
-				// integration and error_integration are imported as empty strings when they are unset in Snowflake
-				ImportStateVerifyIgnore: []string{"integration", "error_integration"},
 			},
 			// Replace - unset auto ingest
 			{
@@ -708,16 +698,16 @@ func TestAcc_Pipe_CopyStatementFormattingAndEmptyComment(t *testing.T) {
 			HasCommentString("").
 			HasAutoIngest(false).
 			HasNotificationChannelEmpty().
-			HasNoErrorIntegration(),
+			HasErrorIntegrationEmpty(),
 		newPipeObjectAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 		newPipeDetailsAssertions(t, id).
 			HasDefinition(statement).
 			HasComment("").
-			HasErrorIntegration("").
+			HasNoErrorIntegration().
 			HasNotificationChannel(""),
 	}
 
@@ -745,8 +735,6 @@ func TestAcc_Pipe_CopyStatementFormattingAndEmptyComment(t *testing.T) {
 				ResourceName:      ref,
 				ImportState:       true,
 				ImportStateVerify: true,
-				// integration and error_integration are imported as empty strings when they are unset in Snowflake
-				ImportStateVerifyIgnore: []string{"integration", "error_integration"},
 			},
 		},
 	})
@@ -836,8 +824,6 @@ func TestAcc_Pipe_Parameters(t *testing.T) {
 				ResourceName:      ref,
 				ImportState:       true,
 				ImportStateVerify: true,
-				// integration and error_integration are imported as empty strings when they are unset in Snowflake
-				ImportStateVerifyIgnore: []string{"integration", "error_integration"},
 			},
 			// Update - change parameters
 			{
@@ -960,7 +946,7 @@ func TestAcc_Pipe_ExternalRecreateWithDifferentErrorIntegration(t *testing.T) {
 	withIntegration2 := model.PipeWithId("test", id, statement).WithErrorIntegration(integration2.Name)
 	ref := withIntegration1.ResourceReference()
 
-	recreateWithErrorIntegration := func(errorIntegration string) func() {
+	recreateWithErrorIntegration := func(errorIntegration sdk.AccountObjectIdentifier) func() {
 		return func() {
 			require.NoError(t, atc.defaultTestEnv.client.Pipes.Drop(context.Background(), sdk.NewDropPipeRequest(id)))
 			require.NoError(t, atc.defaultTestEnv.client.Pipes.Create(
@@ -976,29 +962,68 @@ func TestAcc_Pipe_ExternalRecreateWithDifferentErrorIntegration(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: config.FromModels(t, withIntegration1),
-				Check:  assertThat(t, objectassert.Pipe(t, id).HasErrorIntegration(integration1.Name)),
+				Check:  assertThat(t, objectassert.Pipe(t, id).HasErrorIntegration(integration1.ID())),
 			},
 			// The pipe is recreated outside of Terraform with a different error integration: the configuration is restored in place.
 			{
-				PreConfig: recreateWithErrorIntegration(integration2.Name),
+				PreConfig: recreateWithErrorIntegration(integration2.ID()),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
 					},
 				},
 				Config: config.FromModels(t, withIntegration1),
-				Check:  assertThat(t, objectassert.Pipe(t, id).HasErrorIntegration(integration1.Name)),
+				Check:  assertThat(t, objectassert.Pipe(t, id).HasErrorIntegration(integration1.ID())),
 			},
 			// The pipe is recreated outside of Terraform again, and the configuration is adjusted to match: no changes.
 			{
-				PreConfig: recreateWithErrorIntegration(integration2.Name),
+				PreConfig: recreateWithErrorIntegration(integration2.ID()),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionNoop),
 					},
 				},
 				Config: config.FromModels(t, withIntegration2),
-				Check:  assertThat(t, objectassert.Pipe(t, id).HasErrorIntegration(integration2.Name)),
+				Check:  assertThat(t, objectassert.Pipe(t, id).HasErrorIntegration(integration2.ID())),
+			},
+		},
+	})
+}
+
+// error_integration is an identifier like the other ones: the state holds the name that Snowflake reports, and a configured name
+// in double quotes is the same name.
+func TestAcc_Pipe_ErrorIntegrationQuoting(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+
+	table, tableCleanup := testClient().Table.Create(t)
+	t.Cleanup(tableCleanup)
+	stage, stageCleanup := testClient().Stage.CreateStage(t)
+	t.Cleanup(stageCleanup)
+	statement := fmt.Sprintf("COPY INTO %s FROM @%s", table.ID().FullyQualifiedName(), stage.ID().FullyQualifiedName())
+
+	integration, integrationCleanup := testClient().NotificationIntegration.CreateWithAmazonPush(t)
+	t.Cleanup(integrationCleanup)
+
+	unquoted := model.PipeWithId("test", id, statement).WithErrorIntegration(integration.Name)
+	quoted := model.PipeWithId("test", id, statement).WithErrorIntegration(integration.ID().FullyQualifiedName())
+	ref := unquoted.ResourceReference()
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		CheckDestroy:             CheckDestroy(t, resources.Pipe),
+		Steps: []resource.TestStep{
+			{
+				Config: config.FromModels(t, unquoted),
+				Check: assertThat(t,
+					resourceassert.PipeResource(t, ref).HasErrorIntegrationString(integration.Name),
+					objectassert.Pipe(t, id).HasErrorIntegration(integration.ID()),
+				),
+			},
+			{
+				Config: config.FromModels(t, quoted),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(ref, plancheck.ResourceActionNoop)},
+				},
 			},
 		},
 	})
@@ -1042,6 +1067,7 @@ func TestAcc_Pipe_Streaming(t *testing.T) {
 						HasName(id.Name()).
 						HasDefinition(statement).
 						HasOwner(currentRole).
+						HasErrorIntegrationEmpty().
 						HasNotificationChannel("").
 						HasIntegration("").
 						HasKind("STREAMING"),
@@ -1057,8 +1083,6 @@ func TestAcc_Pipe_Streaming(t *testing.T) {
 				ResourceName:      ref,
 				ImportState:       true,
 				ImportStateVerify: true,
-				// integration and error_integration are imported as empty strings when they are unset in Snowflake
-				ImportStateVerifyIgnore: []string{"integration", "error_integration"},
 			},
 			{
 				ConfigPlanChecks: resource.ConfigPlanChecks{
