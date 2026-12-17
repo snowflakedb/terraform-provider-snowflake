@@ -85,6 +85,14 @@ func (s *CreateNotebookRequest) WithSecrets(secrets SecretsListRequest) *CreateN
 	return s
 }
 
+func NewSecretsListRequest(
+	secretsList []SecretReference,
+) *SecretsListRequest {
+	s := SecretsListRequest{}
+	s.SecretsList = secretsList
+	return &s
+}
+
 func NewAlterNotebookRequest(
 	name SchemaObjectIdentifier,
 ) *AlterNotebookRequest {

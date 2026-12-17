@@ -1735,7 +1735,7 @@ func TestInt_Functions(t *testing.T) {
 			*sdk.NewFunctionSetRequest().
 				WithEnableConsoleOutput(true).
 				WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
-				WithSecretsList(*sdk.NewSecretsListRequest([]sdk.SecretReference{{VariableName: "abc", Name: secretId}})).
+				WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
 				WithLogLevel(sdk.LogLevelWarn).
 				WithLogEventLevel(sdk.LogLevelWarn).
 				WithMetricLevel(sdk.MetricLevelAll).
@@ -1799,9 +1799,9 @@ func TestInt_Functions(t *testing.T) {
 				HasAllDefaultsExplicit(),
 		)
 
-		unsetSecretsRequest := sdk.NewAlterFunctionRequest(id).WithSet(
-			*sdk.NewFunctionSetRequest().
-				WithSecretsList(*sdk.NewSecretsListRequest([]sdk.SecretReference{})),
+		unsetSecretsRequest := sdk.NewAlterFunctionRequest(id).WithUnset(
+			*sdk.NewFunctionUnsetRequest().
+				WithSecrets(true),
 		)
 
 		err = client.Functions.Alter(ctx, unsetSecretsRequest)

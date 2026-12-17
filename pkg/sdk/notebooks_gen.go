@@ -41,6 +41,10 @@ type CreateNotebookOptions struct {
 	Secrets                     *SecretsList              `ddl:"parameter,parentheses" sql:"SECRETS"`
 }
 
+type SecretsList struct {
+	SecretsList []SecretReference `ddl:"list,must_parentheses"`
+}
+
 // AlterNotebookOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-notebook.
 type AlterNotebookOptions struct {
 	alter     bool                    `ddl:"static" sql:"ALTER"`

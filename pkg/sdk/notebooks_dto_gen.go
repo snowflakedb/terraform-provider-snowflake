@@ -29,6 +29,10 @@ type CreateNotebookRequest struct {
 	Secrets                     *SecretsListRequest
 }
 
+type SecretsListRequest struct {
+	SecretsList []SecretReference // required
+}
+
 type AlterNotebookRequest struct {
 	IfExists  *bool
 	name      SchemaObjectIdentifier // required

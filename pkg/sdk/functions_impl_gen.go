@@ -354,20 +354,19 @@ func (r *AlterFunctionRequest) toOpts() *AlterFunctionOptions {
 		opts.Set = &FunctionSet{
 			Comment:                    r.Set.Comment,
 			ExternalAccessIntegrations: r.Set.ExternalAccessIntegrations,
+			Secrets:                    r.Set.Secrets,
 			EnableConsoleOutput:        r.Set.EnableConsoleOutput,
 			LogEventLevel:              r.Set.LogEventLevel,
 			LogLevel:                   r.Set.LogLevel,
 			MetricLevel:                r.Set.MetricLevel,
 			TraceLevel:                 r.Set.TraceLevel,
 		}
-		if r.Set.SecretsList != nil {
-			opts.Set.SecretsList = r.Set.SecretsList.toOpts()
-		}
 	}
 	if r.Unset != nil {
 		opts.Unset = &FunctionUnset{
 			Comment:                    r.Unset.Comment,
 			ExternalAccessIntegrations: r.Unset.ExternalAccessIntegrations,
+			Secrets:                    r.Unset.Secrets,
 			EnableConsoleOutput:        r.Unset.EnableConsoleOutput,
 			LogEventLevel:              r.Unset.LogEventLevel,
 			LogLevel:                   r.Unset.LogLevel,
@@ -436,13 +435,6 @@ func (r functionDetailRow) convert() (*FunctionDetail, error) {
 		return nil, err
 	}
 	return result, nil
-}
-
-func (r *SecretsListRequest) toOpts() *SecretsList {
-	opts := &SecretsList{
-		SecretsList: r.SecretsList,
-	}
-	return opts
 }
 
 func ToFunctionParametersDetails(params []*Parameter) (*FunctionParametersDetails, error) {

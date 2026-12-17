@@ -76,6 +76,7 @@ var Function = ssot.Object{
 	Generators: []ssot.GeneratorOption{
 		ssot.WithSdk(
 			ssot.SdkCreateForVariants(),
+			ssot.SdkAlter(ssot.SdkAlterSetList()),
 		),
 	},
 	Show: ssot.OutputSpec{

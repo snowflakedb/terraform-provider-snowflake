@@ -192,8 +192,8 @@ type AlterFunctionOptions struct {
 	IfExists    *bool                               `ddl:"keyword" sql:"IF EXISTS"`
 	name        SchemaObjectIdentifierWithArguments `ddl:"identifier"`
 	RenameTo    *SchemaObjectIdentifier             `ddl:"identifier" sql:"RENAME TO"`
-	Set         *FunctionSet                        `ddl:"list" sql:"SET"`
-	Unset       *FunctionUnset                      `ddl:"list" sql:"UNSET"`
+	Set         *FunctionSet                        `ddl:"list,no_parentheses" sql:"SET"`
+	Unset       *FunctionUnset                      `ddl:"list,no_parentheses" sql:"UNSET"`
 	SetSecure   *bool                               `ddl:"keyword" sql:"SET SECURE"`
 	UnsetSecure *bool                               `ddl:"keyword" sql:"UNSET SECURE"`
 	SetTags     []TagAssociation                    `ddl:"keyword" sql:"SET TAG"`
@@ -203,7 +203,7 @@ type AlterFunctionOptions struct {
 type FunctionSet struct {
 	Comment                    *string                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
 	ExternalAccessIntegrations []AccountObjectIdentifier `ddl:"parameter,parentheses" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
-	SecretsList                *SecretsList              `ddl:"parameter,parentheses" sql:"SECRETS"`
+	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`
 	EnableConsoleOutput        *bool                     `ddl:"parameter" sql:"ENABLE_CONSOLE_OUTPUT"`
 	LogEventLevel              *LogLevel                 `ddl:"parameter,single_quotes" sql:"LOG_EVENT_LEVEL"`
 	LogLevel                   *LogLevel                 `ddl:"parameter,single_quotes" sql:"LOG_LEVEL"`
@@ -211,13 +211,10 @@ type FunctionSet struct {
 	TraceLevel                 *TraceLevel               `ddl:"parameter,single_quotes" sql:"TRACE_LEVEL"`
 }
 
-type SecretsList struct {
-	SecretsList []SecretReference `ddl:"list,must_parentheses"`
-}
-
 type FunctionUnset struct {
 	Comment                    *bool `ddl:"keyword" sql:"COMMENT"`
 	ExternalAccessIntegrations *bool `ddl:"keyword" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
+	Secrets                    *bool `ddl:"keyword" sql:"SECRETS"`
 	EnableConsoleOutput        *bool `ddl:"keyword" sql:"ENABLE_CONSOLE_OUTPUT"`
 	LogEventLevel              *bool `ddl:"keyword" sql:"LOG_EVENT_LEVEL"`
 	LogLevel                   *bool `ddl:"keyword" sql:"LOG_LEVEL"`

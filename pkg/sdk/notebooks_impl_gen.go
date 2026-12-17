@@ -91,7 +91,9 @@ func (r *CreateNotebookRequest) toOpts() *CreateNotebookOptions {
 		DefaultVersion:              r.DefaultVersion,
 	}
 	if r.Secrets != nil {
-		opts.Secrets = r.Secrets.toOpts()
+		opts.Secrets = &SecretsList{
+			SecretsList: r.Secrets.SecretsList,
+		}
 	}
 	return opts
 }
@@ -117,7 +119,9 @@ func (r *AlterNotebookRequest) toOpts() *AlterNotebookOptions {
 			RuntimeEnvironmentVersion:   r.Set.RuntimeEnvironmentVersion,
 		}
 		if r.Set.Secrets != nil {
-			opts.Set.Secrets = r.Set.Secrets.toOpts()
+			opts.Set.Secrets = &SecretsList{
+				SecretsList: r.Set.Secrets.SecretsList,
+			}
 		}
 	}
 	if r.Unset != nil {

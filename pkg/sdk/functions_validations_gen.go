@@ -166,15 +166,15 @@ func (opts *AlterFunctionOptions) validate() error {
 	if !ValidObjectIdentifier(opts.name) {
 		errs = append(errs, errInvalidIdentifier("AlterFunctionOptions", "name"))
 	}
-	if opts.RenameTo != nil && !ValidObjectIdentifier(opts.RenameTo) {
-		errs = append(errs, errInvalidIdentifier("AlterFunctionOptions", "RenameTo"))
-	}
 	if !exactlyOneValueSet(opts.RenameTo, opts.Set, opts.Unset, opts.SetSecure, opts.UnsetSecure, opts.SetTags, opts.UnsetTags) {
 		errs = append(errs, errExactlyOneOf("AlterFunctionOptions", "RenameTo", "Set", "Unset", "SetSecure", "UnsetSecure", "SetTags", "UnsetTags"))
 	}
+	if opts.RenameTo != nil && !ValidObjectIdentifier(opts.RenameTo) {
+		errs = append(errs, errInvalidIdentifier("AlterFunctionOptions", "RenameTo"))
+	}
 	if valueSet(opts.Set) {
-		if !anyValueSet(opts.Set.EnableConsoleOutput, opts.Set.LogEventLevel, opts.Set.LogLevel, opts.Set.MetricLevel, opts.Set.TraceLevel, opts.Set.Comment, opts.Set.ExternalAccessIntegrations, opts.Set.SecretsList) {
-			errs = append(errs, errAtLeastOneOf("AlterFunctionOptions.Set", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations", "SecretsList"))
+		if !anyValueSet(opts.Set.EnableConsoleOutput, opts.Set.LogEventLevel, opts.Set.LogLevel, opts.Set.MetricLevel, opts.Set.TraceLevel, opts.Set.Comment, opts.Set.ExternalAccessIntegrations, opts.Set.Secrets) {
+			errs = append(errs, errAtLeastOneOf("AlterFunctionOptions.Set", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations", "Secrets"))
 		}
 		if valueSet(opts.Set.ExternalAccessIntegrations) {
 			for externalAccessIntegrationIdx, externalAccessIntegration := range opts.Set.ExternalAccessIntegrations {
@@ -185,8 +185,8 @@ func (opts *AlterFunctionOptions) validate() error {
 		}
 	}
 	if valueSet(opts.Unset) {
-		if !anyValueSet(opts.Unset.EnableConsoleOutput, opts.Unset.LogEventLevel, opts.Unset.LogLevel, opts.Unset.MetricLevel, opts.Unset.TraceLevel, opts.Unset.Comment, opts.Unset.ExternalAccessIntegrations) {
-			errs = append(errs, errAtLeastOneOf("AlterFunctionOptions.Unset", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations"))
+		if !anyValueSet(opts.Unset.EnableConsoleOutput, opts.Unset.LogEventLevel, opts.Unset.LogLevel, opts.Unset.MetricLevel, opts.Unset.TraceLevel, opts.Unset.Comment, opts.Unset.ExternalAccessIntegrations, opts.Unset.Secrets) {
+			errs = append(errs, errAtLeastOneOf("AlterFunctionOptions.Unset", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations", "Secrets"))
 		}
 	}
 	if valueSet(opts.SetTags) {

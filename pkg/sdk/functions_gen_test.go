@@ -54,9 +54,9 @@ const (
 	case_Functions_sql_CreateSql_basic                                                        testCaseName = "sql_CreateSql_basic"
 	case_Functions_sql_CreateSql_all                                                          testCaseName = "sql_CreateSql_all"
 	case_Functions_validation_Alter_name_ValidIdentifier                                      testCaseName = "validation_Alter_name_ValidIdentifier"
-	case_Functions_validation_Alter_RenameTo_ValidIdentifierIfSet                             testCaseName = "validation_Alter_RenameTo_ValidIdentifierIfSet"
 	case_Functions_validation_Alter_opts_ExactlyOneValueSet_NoneSet                           testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
 	case_Functions_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet                    testCaseName = "validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_Functions_validation_Alter_RenameTo_ValidIdentifierIfSet                             testCaseName = "validation_Alter_RenameTo_ValidIdentifierIfSet"
 	case_Functions_validation_Alter_opts_Set_AtLeastOneValueSet                               testCaseName = "validation_Alter_opts_Set_AtLeastOneValueSet"
 	case_Functions_validation_Alter_Set_ExternalAccessIntegrations_ValidIdentifier            testCaseName = "validation_Alter_Set_ExternalAccessIntegrations_ValidIdentifier"
 	case_Functions_validation_Alter_opts_Unset_AtLeastOneValueSet                             testCaseName = "validation_Alter_opts_Unset_AtLeastOneValueSet"
@@ -415,13 +415,6 @@ var functionsTests = FunctionsTestsContext{
 				},
 			},
 			validationCase[*AlterFunctionOptions]{
-				Name:        case_Functions_validation_Alter_RenameTo_ValidIdentifierIfSet,
-				ExpectedErr: errInvalidIdentifier("AlterFunctionOptions", "RenameTo"),
-				DefaultModify: func(opts *AlterFunctionOptions) {
-					opts.RenameTo = new(emptySchemaObjectIdentifier)
-				},
-			},
-			validationCase[*AlterFunctionOptions]{
 				Name:        case_Functions_validation_Alter_opts_ExactlyOneValueSet_NoneSet,
 				ExpectedErr: errExactlyOneOf("AlterFunctionOptions", "RenameTo", "Set", "Unset", "SetSecure", "UnsetSecure", "SetTags", "UnsetTags"),
 				DefaultModify: func(opts *AlterFunctionOptions) {
@@ -443,8 +436,15 @@ var functionsTests = FunctionsTestsContext{
 				},
 			},
 			validationCase[*AlterFunctionOptions]{
+				Name:        case_Functions_validation_Alter_RenameTo_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("AlterFunctionOptions", "RenameTo"),
+				DefaultModify: func(opts *AlterFunctionOptions) {
+					opts.RenameTo = new(emptySchemaObjectIdentifier)
+				},
+			},
+			validationCase[*AlterFunctionOptions]{
 				Name:        case_Functions_validation_Alter_opts_Set_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterFunctionOptions.Set", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations", "SecretsList"),
+				ExpectedErr: errAtLeastOneOf("AlterFunctionOptions.Set", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations", "Secrets"),
 				DefaultModify: func(opts *AlterFunctionOptions) {
 					opts.Set = &FunctionSet{}
 					opts.Set.EnableConsoleOutput = nil
@@ -454,7 +454,7 @@ var functionsTests = FunctionsTestsContext{
 					opts.Set.TraceLevel = nil
 					opts.Set.Comment = nil
 					opts.Set.ExternalAccessIntegrations = nil
-					opts.Set.SecretsList = nil
+					opts.Set.Secrets = nil
 				},
 			},
 			validationCase[*AlterFunctionOptions]{
@@ -467,7 +467,7 @@ var functionsTests = FunctionsTestsContext{
 			},
 			validationCase[*AlterFunctionOptions]{
 				Name:        case_Functions_validation_Alter_opts_Unset_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterFunctionOptions.Unset", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations"),
+				ExpectedErr: errAtLeastOneOf("AlterFunctionOptions.Unset", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations", "Secrets"),
 				DefaultModify: func(opts *AlterFunctionOptions) {
 					opts.Unset = &FunctionUnset{}
 					opts.Unset.EnableConsoleOutput = nil
@@ -477,6 +477,7 @@ var functionsTests = FunctionsTestsContext{
 					opts.Unset.TraceLevel = nil
 					opts.Unset.Comment = nil
 					opts.Unset.ExternalAccessIntegrations = nil
+					opts.Unset.Secrets = nil
 				},
 			},
 			validationCase[*AlterFunctionOptions]{

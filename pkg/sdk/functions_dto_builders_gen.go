@@ -547,8 +547,8 @@ func (s *FunctionSetRequest) WithExternalAccessIntegrations(externalAccessIntegr
 	return s
 }
 
-func (s *FunctionSetRequest) WithSecretsList(secretsList SecretsListRequest) *FunctionSetRequest {
-	s.SecretsList = &secretsList
+func (s *FunctionSetRequest) WithSecrets(secrets []SecretReference) *FunctionSetRequest {
+	s.Secrets = secrets
 	return s
 }
 
@@ -594,14 +594,6 @@ func (s *FunctionSetRequest) SetParameterFromRaw(key string, value string) error
 	}
 }
 
-func NewSecretsListRequest(
-	secretsList []SecretReference,
-) *SecretsListRequest {
-	s := SecretsListRequest{}
-	s.SecretsList = secretsList
-	return &s
-}
-
 func NewFunctionUnsetRequest() *FunctionUnsetRequest {
 	s := FunctionUnsetRequest{}
 	return &s
@@ -614,6 +606,11 @@ func (s *FunctionUnsetRequest) WithComment(comment bool) *FunctionUnsetRequest {
 
 func (s *FunctionUnsetRequest) WithExternalAccessIntegrations(externalAccessIntegrations bool) *FunctionUnsetRequest {
 	s.ExternalAccessIntegrations = &externalAccessIntegrations
+	return s
+}
+
+func (s *FunctionUnsetRequest) WithSecrets(secrets bool) *FunctionUnsetRequest {
+	s.Secrets = &secrets
 	return s
 }
 
