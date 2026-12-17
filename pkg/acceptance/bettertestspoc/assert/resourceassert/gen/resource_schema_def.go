@@ -114,10 +114,6 @@ var allResourceSchemaDefs = []ResourceSchemaDef{
 		schema: resources.Database().Schema,
 	},
 	{
-		name:   "DatabaseRole",
-		schema: resources.DatabaseRole().Schema,
-	},
-	{
 		name:   "Execute",
 		schema: resources.Execute().Schema,
 	},

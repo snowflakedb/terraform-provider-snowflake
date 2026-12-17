@@ -46,5 +46,5 @@ func Test_All_objectsWithoutGeneratedConstructor(t *testing.T) {
 			names = append(names, obj.Name)
 		}
 	}
-	require.ElementsMatch(t, []string{"BackupSet", "OrganizationListing", "PostgresMirror", "Table"}, names)
+	require.ElementsMatch(t, []string{"BackupSet", "DatabaseRole", "OrganizationListing", "PostgresMirror", "Table"}, names)
 }

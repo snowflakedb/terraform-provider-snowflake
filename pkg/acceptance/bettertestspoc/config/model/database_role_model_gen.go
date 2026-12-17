@@ -11,10 +11,9 @@ import (
 )
 
 type DatabaseRoleModel struct {
-	Database           tfconfig.Variable `json:"database,omitempty"`
-	Name               tfconfig.Variable `json:"name,omitempty"`
-	Comment            tfconfig.Variable `json:"comment,omitempty"`
-	FullyQualifiedName tfconfig.Variable `json:"fully_qualified_name,omitempty"`
+	Database tfconfig.Variable `json:"database,omitempty"`
+	Name     tfconfig.Variable `json:"name,omitempty"`
+	Comment  tfconfig.Variable `json:"comment,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -97,11 +96,6 @@ func (d *DatabaseRoleModel) WithComment(comment string) *DatabaseRoleModel {
 	return d
 }
 
-func (d *DatabaseRoleModel) WithFullyQualifiedName(fullyQualifiedName string) *DatabaseRoleModel {
-	d.FullyQualifiedName = tfconfig.StringVariable(fullyQualifiedName)
-	return d
-}
-
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////
@@ -118,10 +112,5 @@ func (d *DatabaseRoleModel) WithNameValue(value tfconfig.Variable) *DatabaseRole
 
 func (d *DatabaseRoleModel) WithCommentValue(value tfconfig.Variable) *DatabaseRoleModel {
 	d.Comment = value
-	return d
-}
-
-func (d *DatabaseRoleModel) WithFullyQualifiedNameValue(value tfconfig.Variable) *DatabaseRoleModel {
-	d.FullyQualifiedName = value
 	return d
 }

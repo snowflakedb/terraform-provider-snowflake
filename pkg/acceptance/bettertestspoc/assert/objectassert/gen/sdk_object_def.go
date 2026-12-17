@@ -46,10 +46,6 @@ var allStructs = []SdkObjectDef{
 		ObjectStruct: sdk.Connection{},
 	},
 	{
-		IdType:       "sdk.DatabaseObjectIdentifier",
-		ObjectStruct: sdk.DatabaseRole{},
-	},
-	{
 		IdType:       "sdk.SchemaObjectIdentifier",
 		ObjectStruct: sdk.RowAccessPolicy{},
 	},

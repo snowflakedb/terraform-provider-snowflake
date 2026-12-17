@@ -53,7 +53,6 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.Application{}},
 	{ObjectStruct: sdk.Connection{}},
 	{ObjectStruct: sdk.CortexAgent{}, ManualFields: []string{"profile"}},
-	{ObjectStruct: sdk.DatabaseRole{}},
 	{ObjectStruct: sdk.Database{}},
 	{ObjectStruct: sdk.DynamicTable{}},
 	{ObjectStruct: sdk.EventTable{}},
