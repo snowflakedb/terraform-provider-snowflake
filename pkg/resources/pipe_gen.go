@@ -218,7 +218,6 @@ func pipeHandleExternalChanges(d *tfschema.ResourceData, pipe *sdk.Pipe, withExt
 		return nil
 	}
 	return handleExternalChangesToObjectInShow(d,
-		outputMapping{"integration", "integration", pipe.Integration, pipe.Integration, nil},
 		outputMapping{"error_integration", "error_integration", pipe.ErrorIntegration, pipe.ErrorIntegration, nil},
 	)
 }
@@ -236,6 +235,7 @@ func pipeSetConfigFields(d *tfschema.ResourceData, obj *sdk.Pipe) error {
 	return errors.Join(
 		d.Set("comment", obj.Comment),
 		d.Set("copy_statement", obj.Definition),
+		d.Set("integration", obj.Integration),
 	)
 }
 

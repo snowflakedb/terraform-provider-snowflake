@@ -31,6 +31,15 @@ func backupPolicyAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceDa
 	)
 }
 
+func backupPolicySetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, backupPolicy *sdk.BackupPolicy, importPermissiveMode bool) error {
+	return errors.Join(
+		d.Set("name", id.Name()),
+		d.Set("database", id.DatabaseName()),
+		d.Set("schema", id.SchemaName()),
+		importBooleanStringAttribute(d, "with_retention_lock", importPermissiveMode, backupPolicy.HasRetentionLock),
+	)
+}
+
 // backupPolicyScheduleFromConfig turns the schedule block into the SCHEDULE value, or nil when the block is not set.
 // toBackupPolicySchedule turns the schedule block into the SDK schedule string for the generated ApplySetUnset.
 // The generated update calls it only while the block is present, so a missing schedule is a mistake.
@@ -85,16 +94,4 @@ func backupPolicyScheduleToState(schedule *string) ([]map[string]any, error) {
 	default:
 		return nil, fmt.Errorf("unsupported backup policy schedule: %s", *schedule)
 	}
-}
-
-// Read sets comment and schedule from SHOW in both import modes, so only the attributes that Read leaves alone are written here.
-// expire_after_days is a pointer in SHOW and has no Snowflake default, so it stays out of the state when the policy has none.
-func backupPolicySetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, backupPolicy *sdk.BackupPolicy, importPermissiveMode bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
-		importOptionalIntAttribute(d, "expire_after_days", importPermissiveMode, backupPolicy.ExpireAfterDays),
-		importBooleanStringAttribute(d, "with_retention_lock", importPermissiveMode, backupPolicy.HasRetentionLock),
-	)
 }

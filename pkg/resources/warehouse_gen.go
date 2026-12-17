@@ -128,7 +128,6 @@ func ReadWarehouseFunc(withExternalChangesMarking bool) tfschema.ReadContextFunc
 			"scaling_policy",
 			"auto_suspend",
 			"auto_resume",
-			"resource_monitor",
 			"enable_query_acceleration",
 			"query_acceleration_max_scale_factor",
 			"resource_constraint",
@@ -250,6 +249,7 @@ func DeleteWarehouse(ctx context.Context, d *tfschema.ResourceData, meta any) di
 
 func warehouseSetConfigFields(d *tfschema.ResourceData, obj *sdk.WarehouseRegular) error {
 	return errors.Join(
+		d.Set("resource_monitor", obj.ResourceMonitor.Name()),
 		d.Set("comment", obj.Comment),
 	)
 }

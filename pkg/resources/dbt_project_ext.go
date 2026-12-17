@@ -19,8 +19,6 @@ func dbtProjectSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObj
 		d.Set("database", id.DatabaseName()),
 		d.Set("schema", id.SchemaName()),
 		importStringAttribute(d, "dbt_version", importPermissiveMode, dbtProject.DbtVersion),
-		importOptionalStringAttribute(d, "default_target", importPermissiveMode, dbtProject.DefaultTarget),
-		importOptionalStringAttribute(d, "default_environment", importPermissiveMode, dbtProject.DefaultEnvironment),
 		importBooleanStringAttribute(d, "auto_compile", importPermissiveMode, dbtProject.AutoCompile),
 		importBooleanStringAttribute(d, "default_writeback", importPermissiveMode, dbtProject.DefaultWriteback),
 	)
@@ -62,13 +60,9 @@ func dbtProjectHandleExternalChangesExt(d *schema.ResourceData, dbtProject *sdk.
 	if err := dbtProjectHandleExternalChangesToFrom(d, dbtProject); err != nil {
 		return err
 	}
-	_, defaultTarget := optionalStringOutputMapping(dbtProject.DefaultTarget)
-	_, defaultEnvironment := optionalStringOutputMapping(dbtProject.DefaultEnvironment)
 	return errors.Join(
 		handleExternalChangesToObjectInShow(d,
 			outputMapping{"dbt_version", "dbt_version", dbtProject.DbtVersion, dbtProject.DbtVersion, nil},
-			outputMapping{"default_target", "default_target", defaultTarget, defaultTarget, nil},
-			outputMapping{"default_environment", "default_environment", defaultEnvironment, defaultEnvironment, nil},
 			outputMapping{"default_writeback", "default_writeback", dbtProject.DefaultWriteback, booleanStringFromBool(dbtProject.DefaultWriteback), nil},
 			outputMapping{"auto_compile", "auto_compile", dbtProject.AutoCompile, booleanStringFromBool(dbtProject.AutoCompile), nil},
 		),

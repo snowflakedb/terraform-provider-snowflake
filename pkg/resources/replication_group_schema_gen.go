@@ -77,16 +77,15 @@ var replicationGroupAttributesSchema = map[string]*tfschema.Schema{
 		Default:          BooleanDefault,
 	},
 	"replication_schedule": {
-		Type:             tfschema.TypeString,
-		Optional:         true,
-		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("replication_schedule"),
-		Description:      "Schedule for refreshing secondary replication groups. An interval (`<num> MINUTE`) or `USING CRON <expr> <time_zone>`. NULL when unset.",
+		Type:        tfschema.TypeString,
+		Optional:    true,
+		Description: "Schedule for refreshing secondary replication groups. An interval (`<num> MINUTE`) or `USING CRON <expr> <time_zone>`. NULL when unset.",
 	},
 	"error_integration": {
 		Type:             tfschema.TypeString,
 		Optional:         true,
 		ValidateDiagFunc: IsValidIdentifier[sdk.AccountObjectIdentifier](),
-		DiffSuppressFunc: SuppressIfAny(suppressIdentifierQuoting, IgnoreChangeToCurrentSnowflakeValueInShow("error_integration")),
+		DiffSuppressFunc: suppressIdentifierQuoting,
 		Description:      "Notification integration that receives refresh error notifications.",
 	},
 	"comment": {

@@ -137,7 +137,6 @@ func warehouseHandleExternalChangesExt(d *schema.ResourceData, warehouse *sdk.Wa
 
 func warehouseAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, warehouse *sdk.WarehouseRegular) error {
 	return errors.Join(
-		d.Set("resource_monitor", warehouse.ResourceMonitor.Name()),
 		d.Set(ShowOutputAttributeName, []map[string]any{schemas.WarehouseRegularToSchema(warehouse)}),
 	)
 }

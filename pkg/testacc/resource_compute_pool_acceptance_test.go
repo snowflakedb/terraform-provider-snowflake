@@ -84,7 +84,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasAutoSuspendSecsString(r.IntDefaultString).
 						HasBackupInstanceFamiliesEmpty().
 						HasCommentString("").
-						HasNoForApplication().
+						HasForApplicationEmpty().
 						HasInitiallySuspendedString(r.BooleanDefault).
 						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
 						HasMaxNodesString("2").
@@ -219,7 +219,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasAutoSuspendSecsString("6767").
 						HasBackupInstanceFamilies(string(firstBackupFamily), string(secondBackupFamily)).
 						HasCommentString(comment).
-						HasForApplicationString(application.ID().FullyQualifiedName()).
+						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString("true").
 						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
 						HasMaxNodesString("2").
@@ -274,7 +274,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasAutoSuspendSecsString("2222").
 						HasBackupInstanceFamilies(string(secondBackupFamily), string(firstBackupFamily)).
 						HasCommentString(changedComment).
-						HasForApplicationString(application.ID().FullyQualifiedName()).
+						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString("true").
 						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
 						HasMaxNodesString("4").
@@ -329,7 +329,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasAutoSuspendSecsString("2222").
 						HasBackupInstanceFamilies(string(secondBackupFamily), string(firstBackupFamily)).
 						HasCommentString(changedComment).
-						HasForApplicationString(application.ID().FullyQualifiedName()).
+						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString("true").
 						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
 						HasMaxNodesString("4").
@@ -395,7 +395,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasAutoSuspendSecsString(r.IntDefaultString).
 						HasBackupInstanceFamiliesEmpty().
 						HasCommentString("").
-						HasForApplicationString(application.ID().FullyQualifiedName()).
+						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString(r.BooleanTrue).
 						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
 						HasMaxNodesString("4").
@@ -441,7 +441,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasAutoSuspendSecsString(r.IntDefaultString).
 						HasBackupInstanceFamiliesEmpty().
 						HasCommentString("").
-						HasForApplicationString(application.ID().FullyQualifiedName()).
+						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString(r.BooleanTrue).
 						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64M)).
 						HasMaxNodesString("4").
@@ -517,7 +517,7 @@ func TestAcc_ComputePool_CompleteUseCase(t *testing.T) {
 						HasAutoSuspendSecsString("6767").
 						HasBackupInstanceFamilies(string(firstBackupFamily), string(secondBackupFamily)).
 						HasCommentString(comment).
-						HasForApplicationString(application.ID().FullyQualifiedName()).
+						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString("true").
 						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
 						HasMaxNodesString("2").

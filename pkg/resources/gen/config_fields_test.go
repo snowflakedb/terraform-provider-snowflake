@@ -67,22 +67,42 @@ func Test_configFieldSets(t *testing.T) {
 		{Name: "min_nodes", Expr: "obj.MinNodes"},
 		{Name: "warehouse_size", Expr: "obj.Size"},
 		{Name: "backup_instance_families", Expr: "obj.BackupInstanceFamilies", List: true},
-		{Name: "resource_monitor", Expr: "obj.ResourceMonitor.FullyQualifiedName()"},
+		{Name: "resource_monitor", Expr: "obj.ResourceMonitor.Name()"},
 		{Name: "enabled", Expr: "obj.Enabled"},
 	}, model.ConfigFieldSets)
 }
 
 func Test_configFieldCode(t *testing.T) {
 	obj := ssot.Object{Name: "Pool"}
+	code := func(attr ssot.Attribute) (string, string) {
+		return configFieldCode(obj, ssot.Column{Attr: &attr, Kind: ssot.ShowOutput})
+	}
+
 	autoResume := ssot.Attribute{Name: "auto_resume", Type: ssot.AttrBool}
-	require.Equal(t, "booleanStringFromBool(obj.AutoResume)", configFieldCode(obj, ssot.Column{Attr: &autoResume, Kind: ssot.ShowOutput}))
+	expr, mapper := code(autoResume)
+	require.Equal(t, "booleanStringFromBool(obj.AutoResume)", expr)
+	require.Empty(t, mapper)
 	autoResume.OptionalInShow = true
-	require.Equal(t, "obj.AutoResume", configFieldCode(obj, ssot.Column{Attr: &autoResume, Kind: ssot.ShowOutput}))
+	expr, mapper = code(autoResume)
+	require.Equal(t, "obj.AutoResume", expr)
+	require.Empty(t, mapper)
 
 	monitor := ssot.Attribute{Name: "resource_monitor", Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier"}
-	require.Equal(t, "obj.ResourceMonitor.FullyQualifiedName()", configFieldCode(obj, ssot.Column{Attr: &monitor, Kind: ssot.ShowOutput}))
+	expr, mapper = code(monitor)
+	require.Equal(t, "obj.ResourceMonitor.Name()", expr)
+	require.Empty(t, mapper)
 	monitor.OptionalInShow = true
-	require.Equal(t, "obj.ResourceMonitor", configFieldCode(obj, ssot.Column{Attr: &monitor, Kind: ssot.ShowOutput}))
+	expr, mapper = code(monitor)
+	require.Equal(t, "obj.ResourceMonitor", expr)
+	require.Equal(t, "(*sdk.AccountObjectIdentifier).Name", mapper)
+
+	target := ssot.Attribute{Name: "target", Type: ssot.AttrIdentifier, IdentifierType: "SchemaObjectIdentifier", OptionalInShow: true}
+	expr, mapper = code(target)
+	require.Equal(t, "obj.Target", expr)
+	require.Equal(t, "(*sdk.SchemaObjectIdentifier).FullyQualifiedName", mapper)
+	target.OptionalInShow = false
+	expr, _ = code(target)
+	require.Equal(t, "obj.Target.FullyQualifiedName()", expr)
 }
 
 func Test_setConfigFields_template(t *testing.T) {
@@ -93,7 +113,7 @@ func Test_setConfigFields_template(t *testing.T) {
 		require.Contains(t, got, "return errors.Join(")
 		require.Contains(t, got, `d.Set("comment", obj.Comment),`)
 		require.Contains(t, got, `d.Set("warehouse_size", obj.Size),`)
-		require.Contains(t, got, `d.Set("resource_monitor", obj.ResourceMonitor.FullyQualifiedName()),`)
+		require.Contains(t, got, `d.Set("resource_monitor", obj.ResourceMonitor.Name()),`)
 		require.Contains(t, got, `setListKeepingNull(d, "backup_instance_families", obj.BackupInstanceFamilies),`)
 		require.NotContains(t, got, "var resourceMonitor")
 		call := renderTemplate(t, "setConfigFields", model)
@@ -159,4 +179,37 @@ func Test_afterSetConfigFields_template(t *testing.T) {
 		require.Empty(t, renderTemplate(t, "afterSetConfigFields", model))
 		require.NotContains(t, renderLifecycle(t, model), "AfterSetConfigFields")
 	})
+}
+
+func Test_setConfigFields_optionalIdentifier(t *testing.T) {
+	integration := ssot.Attribute{Name: "error_integration", Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier", OptionalInShow: true}
+	model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
+		Name:          "Pool",
+		IdType:        "AccountObjectIdentifier",
+		Attributes:    []ssot.Attribute{integration},
+		Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&integration}},
+		ResourceHooks: []ssot.ResourceHookOption{ssot.WithSetConfigFields(ssot.Generated())},
+	}}, nil, nil)
+
+	require.Contains(t, renderTemplate(t, "generatedSetConfigFields", model), `setOptionalValueWithMapping(d, "error_integration", obj.ErrorIntegration, (*sdk.AccountObjectIdentifier).Name),`)
+}
+
+func Test_setConfigFields_optionalInt(t *testing.T) {
+	days := ssot.Attribute{Name: "expire_after_days", Type: ssot.AttrInt, OptionalInShow: true}
+	size := ssot.Attribute{Name: "size", Type: ssot.AttrInt}
+	suspend := ssot.Attribute{Name: "auto_suspend", Type: ssot.AttrInt, OptionalInShow: true, Min: new(0)}
+	model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
+		Name:          "Pool",
+		IdType:        "AccountObjectIdentifier",
+		Attributes:    []ssot.Attribute{days, size, suspend},
+		Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&days, &size, &suspend}},
+		ResourceHooks: []ssot.ResourceHookOption{ssot.WithSetConfigFields(ssot.Generated())},
+	}}, nil, nil)
+
+	got := renderTemplate(t, "generatedSetConfigFields", model)
+	require.Contains(t, got, `setOptionalIntKeepingNull(d, "expire_after_days", obj.ExpireAfterDays),`)
+	require.NotContains(t, got, `setOptionalIntKeepingNull(d, "size"`)
+	// 0 is a valid value of auto_suspend, so an unset one is the -1 sentinel.
+	require.Contains(t, got, `d.Set("auto_suspend", optionalIntOutputMappingIntDefault(obj.AutoSuspend)),`)
+	require.NotContains(t, got, `setOptionalIntKeepingNull(d, "auto_suspend"`)
 }

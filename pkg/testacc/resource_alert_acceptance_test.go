@@ -968,6 +968,56 @@ func TestAcc_Alert_migrateFromVersion_2_22_1(t *testing.T) {
 	})
 }
 
+// The warehouse has no diff suppressor against show_output. When it is changed outside of Terraform to the value that the
+// configuration is moved to, the refresh writes that value into the state, so the plan has nothing to change.
+func TestAcc_Alert_WarehouseChangedExternallyToTheConfiguredValue(t *testing.T) {
+	id := testClient().Ids.RandomSchemaObjectIdentifier()
+	firstWarehouse, firstWarehouseCleanup := testClient().Warehouse.CreateWarehouse(t)
+	t.Cleanup(firstWarehouseCleanup)
+	secondWarehouse, secondWarehouseCleanup := testClient().Warehouse.CreateWarehouse(t)
+	t.Cleanup(secondWarehouseCleanup)
+
+	withFirstWarehouse := model.Alert("test", id.DatabaseName(), id.SchemaName(), id.Name(), "SELECT 1", "SELECT 1").
+		WithWarehouseSdk(firstWarehouse.ID()).
+		WithAlertScheduleInterval(5)
+	withSecondWarehouse := model.Alert("test", id.DatabaseName(), id.SchemaName(), id.Name(), "SELECT 1", "SELECT 1").
+		WithWarehouseSdk(secondWarehouse.ID()).
+		WithAlertScheduleInterval(5)
+	ref := withFirstWarehouse.ResourceReference()
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Alert),
+		Steps: []resource.TestStep{
+			{
+				Config: config.FromModels(t, withFirstWarehouse),
+				Check: assertThat(t,
+					newAlertResourceAssertions(t, ref, id).HasWarehouseString(firstWarehouse.ID().Name()),
+					newAlertObjectAssertions(t, id).HasWarehouse(firstWarehouse.ID()),
+				),
+			},
+			{
+				PreConfig: func() {
+					testClient().Alert.Alter(t, sdk.NewAlterAlertRequest(id).WithSet(*sdk.NewAlertSetRequest().WithWarehouse(secondWarehouse.ID())))
+				},
+				Config: config.FromModels(t, withSecondWarehouse),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionNoop),
+					},
+				},
+				Check: assertThat(t,
+					newAlertResourceAssertions(t, ref, id).HasWarehouseString(secondWarehouse.ID().Name()),
+					newAlertObjectAssertions(t, id).HasWarehouse(secondWarehouse.ID()),
+				),
+			},
+		},
+	})
+}
+
 func TestAcc_Alert_Validations(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	warehouseName := testClient().Ids.WarehouseId().Name()

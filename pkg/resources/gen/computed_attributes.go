@@ -45,6 +45,6 @@ func computedResourceAttribute(objectName string, attr ssot.Attribute) ResourceA
 // computedFieldSets is the SHOW values copied into the computed attributes. Names follow ComputedAttributes order.
 func computedFieldSets(obj ssot.Object, columns []ssot.Column) []ConfigFieldSet {
 	return collections.Map(columns, func(col ssot.Column) ConfigFieldSet {
-		return ConfigFieldSet{Name: col.Attr.Name, Expr: configFieldCode(obj, col)}
+		return ConfigFieldSet{Name: col.Attr.Name, Expr: showValueCode(obj, col)}
 	})
 }

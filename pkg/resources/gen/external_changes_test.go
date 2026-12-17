@@ -100,7 +100,7 @@ func Test_DerivedOutputDiffSuppress(t *testing.T) {
 
 	warehouse := byName(ModelFromInputObject(ResourceObject{Object: defs.Warehouse}, nil, nil))
 	require.Contains(t, warehouse["auto_resume"], `IgnoreChangeToCurrentSnowflakeValueInShow("auto_resume")`)
-	require.Contains(t, warehouse["resource_monitor"], `IgnoreChangeToCurrentSnowflakeValueInShow("resource_monitor")`)
+	require.NotContains(t, warehouse["resource_monitor"], "IgnoreChangeToCurrentSnowflakeValueInShow")
 	require.NotContains(t, warehouse["comment"], "IgnoreChangeToCurrentSnowflakeValueInShow")
 	require.NotContains(t, warehouse["initially_suspended"], "IgnoreChangeToCurrentSnowflakeValueInShow")
 
@@ -121,7 +121,8 @@ func Test_DerivedOutputDiffSuppress(t *testing.T) {
 	require.Empty(t, glue["glue_aws_role_arn"])
 
 	pool := byName(ModelFromInputObject(ResourceObject{Object: defs.ComputePool}, nil, nil))
-	require.Contains(t, pool["for_application"], `IgnoreChangeToCurrentSnowflakeValueInShow("application")`)
+	require.NotContains(t, pool["for_application"], "IgnoreChangeToCurrentSnowflakeValueInShow")
+	require.Contains(t, pool["auto_resume"], `IgnoreChangeToCurrentSnowflakeValueInShow("auto_resume")`)
 	require.NotContains(t, pool["min_nodes"], "IgnoreChangeToCurrentSnowflake")
 }
 

@@ -95,7 +95,6 @@ func ReadBackupPolicyFunc(withExternalChangesMarking bool) tfschema.ReadContextF
 
 		if err = setStateToValuesFromConfig(d, backupPolicySchema, []string{
 			"with_retention_lock",
-			"expire_after_days",
 		}); err != nil {
 			return diag.FromErr(err)
 		}
@@ -217,6 +216,7 @@ func DeleteBackupPolicy(ctx context.Context, d *tfschema.ResourceData, meta any)
 
 func backupPolicySetConfigFields(d *tfschema.ResourceData, obj *sdk.BackupPolicy) error {
 	return errors.Join(
+		setOptionalIntKeepingNull(d, "expire_after_days", obj.ExpireAfterDays),
 		d.Set("comment", obj.Comment),
 	)
 }

@@ -17,14 +17,13 @@ import (
 // Request / mapping / Read-Update helpers
 // =============================================================================
 
-// name, database, and schema come from the id. integration and error_integration are not set by Read (they are diff-suppressed against show_output),
-// so import writes them: the Snowflake values in the enforcing mode, and empty values in the permissive mode.
+// name, database, and schema come from the id. error_integration is not set by Read (it is diff-suppressed against show_output),
+// so import writes it: the Snowflake value in the enforcing mode, and the empty value in the permissive mode.
 func pipeSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, pipe *sdk.Pipe, importPermissiveMode bool) error {
 	return errors.Join(
 		d.Set("name", id.Name()),
 		d.Set("database", id.DatabaseName()),
 		d.Set("schema", id.SchemaName()),
-		importStringAttribute(d, "integration", importPermissiveMode, pipe.Integration),
 		importStringAttribute(d, "error_integration", importPermissiveMode, pipe.ErrorIntegration),
 	)
 }

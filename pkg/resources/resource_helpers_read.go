@@ -58,6 +58,18 @@ func attributeMappedValueReadOrDefault[T, R any](d *schema.ResourceData, key str
 	return d.Set(key, nil)
 }
 
+// setOptionalIntKeepingNull writes the value of an optional int. SDKv2 cannot store null through d.Set, a missing value
+// is stored as 0, so it is written only while the state holds a value: an attribute that was never set stays null.
+func setOptionalIntKeepingNull(d *schema.ResourceData, key string, value *int) error {
+	if value != nil {
+		return d.Set(key, *value)
+	}
+	if _, ok := d.GetOk(key); ok {
+		return d.Set(key, nil)
+	}
+	return nil
+}
+
 func setOptionalValueWithMapping[T, R any](d *schema.ResourceData, key string, value *T, mapper func(*T) R) error {
 	if value != nil {
 		return d.Set(key, mapper(value))

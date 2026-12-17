@@ -98,8 +98,6 @@ func ReadDbtProjectFunc(withExternalChangesMarking bool) tfschema.ReadContextFun
 
 		if err = setStateToValuesFromConfig(d, dbtProjectSchema, []string{
 			"dbt_version",
-			"default_target",
-			"default_environment",
 			"external_access_integrations",
 			"auto_compile",
 			"default_writeback",
@@ -238,6 +236,8 @@ func DeleteDbtProject(ctx context.Context, d *tfschema.ResourceData, meta any) d
 
 func dbtProjectSetConfigFields(d *tfschema.ResourceData, obj *sdk.DbtProject) error {
 	return errors.Join(
+		d.Set("default_target", obj.DefaultTarget),
+		d.Set("default_environment", obj.DefaultEnvironment),
 		d.Set("comment", obj.Comment),
 	)
 }

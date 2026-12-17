@@ -101,16 +101,15 @@ var ComputePoolAttrs = struct {
 	StatusMessage          ssot.Attribute
 }{
 	ForApplication: ssot.Attribute{
-		Name:                "for_application",
-		HasSnowflakeDefault: true,
-		Type:                ssot.AttrIdentifier,
-		IdentifierType:      "AccountObjectIdentifier",
-		ForceNew:            true,
-		Description:         "Specifies the Snowflake Native App name.",
-		OptionalInShow:      true,
-		OptionalInDb:        true,
-		ShowName:            "application",
-		CreateSql:           ssot.IdentifierKeyword("AccountObjectIdentifier", ssot.Sql("FOR APPLICATION")),
+		Name:           "for_application",
+		Type:           ssot.AttrIdentifier,
+		IdentifierType: "AccountObjectIdentifier",
+		ForceNew:       true,
+		Description:    "Specifies the Snowflake Native App name.",
+		OptionalInShow: true,
+		OptionalInDb:   true,
+		ShowName:       "application",
+		CreateSql:      ssot.IdentifierKeyword("AccountObjectIdentifier", ssot.Sql("FOR APPLICATION")),
 	},
 	MinNodes: ssot.Attribute{
 		Name:        "min_nodes",
@@ -136,10 +135,9 @@ var ComputePoolAttrs = struct {
 		Enum:                  ComputePoolInstanceFamily,
 	},
 	BackupInstanceFamilies: ssot.Attribute{
-		Name:                "backup_instance_families",
-		HasSnowflakeDefault: true,
-		Type:                ssot.AttrList,
-		Description:         "Specifies an ordered list of instance families to fall back on when the primary `instance_family` is unavailable. The order determines the fallback priority.",
+		Name:        "backup_instance_families",
+		Type:        ssot.AttrList,
+		Description: "Specifies an ordered list of instance families to fall back on when the primary `instance_family` is unavailable. The order determines the fallback priority.",
 		Elem: &ssot.Attribute{
 			Type: ssot.AttrEnum,
 			Enum: ComputePoolInstanceFamily,

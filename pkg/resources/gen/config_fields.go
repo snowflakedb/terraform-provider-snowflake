@@ -1,6 +1,8 @@
 package gen
 
 import (
+	"fmt"
+
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 )
 
@@ -10,6 +12,10 @@ type ConfigFieldSet struct {
 	Name string
 	Expr string
 	List bool
+	// Mapper turns an optional identifier into its string. The set clears the field when the identifier is nil.
+	Mapper string
+	// KeepNull writes an optional int so that an attribute that was never set stays null, see setOptionalIntKeepingNull.
+	KeepNull bool
 }
 
 // configFieldSets is the SHOW values copied into state.
@@ -29,7 +35,18 @@ func configFieldSets(obj ssot.Object, m ResourceModel) []ConfigFieldSet {
 		if _, skip := excluded[attr.Name]; skip {
 			continue
 		}
-		sets = append(sets, ConfigFieldSet{Name: attr.Name, Expr: configFieldCode(obj, col), List: attr.TfType == SchemaTypeList})
+		expr, mapper := configFieldCode(obj, col)
+		// TODO [next PRs]: An attribute that is only in DESCRIBE and has no default is not read directly yet, its ext writes it.
+		// Generate that read from the DESCRIBE column too, keyed on its OptionalInShow.
+		keepNull := false
+		if col.Attr.Type == ssot.AttrInt && col.Attr.OptionalInShow {
+			if attr.Classified.IntDefault {
+				expr = "optionalIntOutputMappingIntDefault(" + expr + ")"
+			} else {
+				keepNull = true
+			}
+		}
+		sets = append(sets, ConfigFieldSet{Name: attr.Name, Expr: expr, List: attr.TfType == SchemaTypeList, Mapper: mapper, KeepNull: keepNull})
 	}
 	if len(sets) == 0 {
 		return nil
@@ -37,7 +54,24 @@ func configFieldSets(obj ssot.Object, m ResourceModel) []ConfigFieldSet {
 	return sets
 }
 
-func configFieldCode(obj ssot.Object, col ssot.Column) string {
+// configFieldCode is the state expression of a SHOW column. An identifier is written as its name, and an optional one is
+// cleared when nil.
+func configFieldCode(obj ssot.Object, col ssot.Column) (expr string, mapper string) {
+	if col.Attr.Type != ssot.AttrIdentifier {
+		return showValueCode(obj, col), ""
+	}
+	method := "Name"
+	if col.Attr.IdentifierType != "AccountObjectIdentifier" {
+		method = "FullyQualifiedName"
+	}
+	field := "obj." + col.GoName()
+	if col.Attr.OptionalInShow {
+		return field, fmt.Sprintf("(*sdk.%s).%s", col.Attr.IdentifierType, method)
+	}
+	return field + "." + method + "()", ""
+}
+
+func showValueCode(obj ssot.Object, col ssot.Column) string {
 	field := "obj." + col.GoName()
 	if col.Attr.OptionalInShow {
 		return field

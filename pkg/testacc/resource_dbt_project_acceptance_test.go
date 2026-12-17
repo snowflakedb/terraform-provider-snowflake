@@ -717,7 +717,7 @@ func dbtProjectAssertions(t *testing.T, ref string, s dbtProjectState) []assert.
 	case s.afterUnset.defaultTarget:
 		resourceAsserts.HasDefaultTargetEmpty()
 	default:
-		resourceAsserts.HasNoDefaultTarget()
+		resourceAsserts.HasDefaultTargetEmpty()
 	}
 	switch {
 	case c.defaultEnvironment:
@@ -725,7 +725,7 @@ func dbtProjectAssertions(t *testing.T, ref string, s dbtProjectState) []assert.
 	case s.afterUnset.defaultEnvironment:
 		resourceAsserts.HasDefaultEnvironmentEmpty()
 	default:
-		resourceAsserts.HasNoDefaultEnvironment()
+		resourceAsserts.HasDefaultEnvironmentEmpty()
 	}
 	if c.integrations {
 		resourceAsserts.HasExternalAccessIntegrations(collections.Map(s.integrations, sdk.AccountObjectIdentifier.Name)...)

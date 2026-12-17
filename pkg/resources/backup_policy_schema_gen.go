@@ -82,7 +82,6 @@ var backupPolicyAttributesSchema = map[string]*tfschema.Schema{
 		Type:             tfschema.TypeInt,
 		Optional:         true,
 		ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(1)),
-		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("expire_after_days"),
 		AtLeastOneOf: []string{
 			"schedule",
 			"expire_after_days",

@@ -67,13 +67,12 @@ var BackupPolicyAttrs = struct {
 	},
 	// The maximum of 3653 applies only when SCHEDULE is omitted, so Max is unset.
 	ExpireAfterDays: ssot.Attribute{
-		Name:                "expire_after_days",
-		HasSnowflakeDefault: true,
-		Type:                ssot.AttrInt,
-		Min:                 new(1),
-		OptionalInShow:      true,
-		OptionalInDb:        true,
-		Description:         "Specifies the number of days until a backup expires. The minimum is 1. The maximum is 3653 when SCHEDULE is omitted.",
+		Name:           "expire_after_days",
+		Type:           ssot.AttrInt,
+		Min:            new(1),
+		OptionalInShow: true,
+		OptionalInDb:   true,
+		Description:    "Specifies the number of days until a backup expires. The minimum is 1. The maximum is 3653 when SCHEDULE is omitted.",
 	},
 	Comment: ssot.Attribute{
 		Name:           "comment",

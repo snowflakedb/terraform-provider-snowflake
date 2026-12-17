@@ -146,16 +146,14 @@ var dbtProjectAttributesSchema = map[string]*tfschema.Schema{
 		Description:      "Specifies the dbt version of the dbt project object. When it is not set, Snowflake uses the DEFAULT_DBT_VERSION account parameter.",
 	},
 	"default_target": {
-		Type:             tfschema.TypeString,
-		Optional:         true,
-		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("default_target"),
-		Description:      "Specifies the default target (profile) used for compilation and execution, such as `prod` or `dev`.",
+		Type:        tfschema.TypeString,
+		Optional:    true,
+		Description: "Specifies the default target (profile) used for compilation and execution, such as `prod` or `dev`.",
 	},
 	"default_environment": {
-		Type:             tfschema.TypeString,
-		Optional:         true,
-		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("default_environment"),
-		Description:      "Specifies the default environment from the `env.yml` file of the dbt project.",
+		Type:        tfschema.TypeString,
+		Optional:    true,
+		Description: "Specifies the default environment from the `env.yml` file of the dbt project.",
 	},
 	"external_access_integrations": {
 		Type:     tfschema.TypeSet,

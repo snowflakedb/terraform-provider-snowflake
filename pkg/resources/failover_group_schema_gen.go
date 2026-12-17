@@ -77,9 +77,8 @@ var failoverGroupAttributesSchema = failoverGroupAttributesModificationExt(map[s
 		Description:      "Allows replicating objects to accounts on lower editions.",
 	},
 	"replication_schedule": {
-		Type:             tfschema.TypeString,
-		Optional:         true,
-		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("replication_schedule"),
+		Type:     tfschema.TypeString,
+		Optional: true,
 		ConflictsWith: []string{
 			"rpo_assurance",
 		},
@@ -94,9 +93,8 @@ var failoverGroupAttributesSchema = failoverGroupAttributesModificationExt(map[s
 		Description: "Specifies whether the failover group uses Optimized Refresh. Set on the primary failover group only. When true, a `replication_schedule` with an interval of 6 hours or less is required (Snowflake recommends `10 MINUTE` or less). Cannot be set together with `rpo_assurance`.",
 	},
 	"rpo_assurance": {
-		Type:             tfschema.TypeBool,
-		Optional:         true,
-		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("rpo_assurance"),
+		Type:     tfschema.TypeBool,
+		Optional: true,
 		ConflictsWith: []string{
 			"replication_schedule",
 			"optimized_refresh",
@@ -107,7 +105,7 @@ var failoverGroupAttributesSchema = failoverGroupAttributesModificationExt(map[s
 		Type:             tfschema.TypeString,
 		Optional:         true,
 		ValidateDiagFunc: IsValidIdentifier[sdk.AccountObjectIdentifier](),
-		DiffSuppressFunc: SuppressIfAny(suppressIdentifierQuoting, IgnoreChangeToCurrentSnowflakeValueInShow("error_integration")),
+		DiffSuppressFunc: suppressIdentifierQuoting,
 		Description:      "Notification integration that receives refresh error notifications.",
 	},
 	"comment": {
@@ -116,10 +114,9 @@ var failoverGroupAttributesSchema = failoverGroupAttributesModificationExt(map[s
 		Description: "Comment for the failover group.",
 	},
 	"read_only": {
-		Type:             tfschema.TypeBool,
-		Optional:         true,
-		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("is_primary_read_only"),
-		Description:      "Enables the read-only mode of a primary failover group. Snowflake rejects changes to `object_types`, `allowed_databases`, `allowed_external_volumes`, `allowed_shares` and `allowed_integration_types` in this mode, so set it to false (or remove it) before changing them. With the `FAILOVER_GROUP_READ_ONLY_AUTO_SWITCH` experiment listed in [`experimental_features_enabled`](../#experimental_features_enabled-1) in the provider block, the provider leaves the read-only mode and enters it again around these changes.",
+		Type:        tfschema.TypeBool,
+		Optional:    true,
+		Description: "Enables the read-only mode of a primary failover group. Snowflake rejects changes to `object_types`, `allowed_databases`, `allowed_external_volumes`, `allowed_shares` and `allowed_integration_types` in this mode, so set it to false (or remove it) before changing them. With the `FAILOVER_GROUP_READ_ONLY_AUTO_SWITCH` experiment listed in [`experimental_features_enabled`](../#experimental_features_enabled-1) in the provider block, the provider leaves the read-only mode and enters it again around these changes.",
 	},
 	"is_primary": {
 		Type:        tfschema.TypeBool,

@@ -87,3 +87,34 @@ func Test_omitCurrentAccount(t *testing.T) {
 	require.Equal(t, []sdk.AccountIdentifier{target}, omitCurrentAccount([]sdk.AccountIdentifier{current, target}, current))
 	require.Empty(t, omitCurrentAccount([]sdk.AccountIdentifier{current}, current))
 }
+
+func Test_setOptionalIntKeepingNull(t *testing.T) {
+	newData := func(attributes map[string]string) *schema.ResourceData {
+		resource := &schema.Resource{Schema: map[string]*schema.Schema{"days": {Type: schema.TypeInt, Optional: true}}}
+		if attributes == nil {
+			d := resource.Data(nil)
+			d.SetId("id")
+			return d
+		}
+		attributes["id"] = "id"
+		return resource.Data(&terraform.InstanceState{ID: "id", Attributes: attributes})
+	}
+
+	t.Run("a value is written", func(t *testing.T) {
+		d := newData(nil)
+		require.NoError(t, setOptionalIntKeepingNull(d, "days", sdk.Pointer(7)))
+		assert.Equal(t, "7", d.State().Attributes["days"])
+	})
+
+	t.Run("a missing value leaves an attribute that was never set absent", func(t *testing.T) {
+		d := newData(nil)
+		require.NoError(t, setOptionalIntKeepingNull(d, "days", nil))
+		assert.NotContains(t, d.State().Attributes, "days")
+	})
+
+	t.Run("a missing value clears an attribute that holds a value", func(t *testing.T) {
+		d := newData(map[string]string{"days": "7"})
+		require.NoError(t, setOptionalIntKeepingNull(d, "days", nil))
+		assert.Equal(t, "0", d.State().Attributes["days"])
+	})
+}

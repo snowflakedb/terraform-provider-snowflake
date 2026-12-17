@@ -32,14 +32,9 @@ func alertAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ a
 	if err != nil {
 		return err
 	}
-	warehouse := ""
-	if alert.Warehouse != nil {
-		warehouse = alert.Warehouse.Name()
-	}
 	return errors.Join(
 		d.Set("enabled", alert.State == sdk.AlertStateStarted),
 		d.Set("alert_schedule", alertSchedule),
-		d.Set("warehouse", warehouse),
 	)
 }
 

@@ -156,40 +156,36 @@ func TestPipeHandleExternalChanges(t *testing.T) {
 			"database":          "d",
 			"schema":            "s",
 			"copy_statement":    "copy into t from @s",
-			"integration":       configured,
 			"error_integration": configured,
 		})
-		require.NoError(t, d.Set(ShowOutputAttributeName, []map[string]any{{"integration": inShow, "error_integration": inShow}}))
+		require.NoError(t, d.Set(ShowOutputAttributeName, []map[string]any{{"error_integration": inShow}}))
 		return d
 	}
 
-	t.Run("integrations changed outside of Terraform are written to the state", func(t *testing.T) {
+	t.Run("error integration changed outside of Terraform are written to the state", func(t *testing.T) {
 		d := newData(t, "OLD", "OLD")
-		pipe := &sdk.Pipe{Integration: "NEW", ErrorIntegration: "NEW"}
+		pipe := &sdk.Pipe{ErrorIntegration: "NEW"}
 
 		require.NoError(t, pipeHandleExternalChanges(d, pipe, true))
 
-		require.Equal(t, "NEW", d.Get("integration"))
 		require.Equal(t, "NEW", d.Get("error_integration"))
 	})
 
-	t.Run("unchanged integrations are left alone", func(t *testing.T) {
+	t.Run("an unchanged error integration is left alone", func(t *testing.T) {
 		d := newData(t, "SAME", "SAME")
-		pipe := &sdk.Pipe{Integration: "SAME", ErrorIntegration: "SAME"}
+		pipe := &sdk.Pipe{ErrorIntegration: "SAME"}
 
 		require.NoError(t, pipeHandleExternalChanges(d, pipe, true))
 
-		require.Equal(t, "SAME", d.Get("integration"))
 		require.Equal(t, "SAME", d.Get("error_integration"))
 	})
 
 	t.Run("nothing is marked without external changes marking", func(t *testing.T) {
 		d := newData(t, "OLD", "OLD")
-		pipe := &sdk.Pipe{Integration: "NEW", ErrorIntegration: "NEW"}
+		pipe := &sdk.Pipe{ErrorIntegration: "NEW"}
 
 		require.NoError(t, pipeHandleExternalChanges(d, pipe, false))
 
-		require.Equal(t, "OLD", d.Get("integration"))
 		require.Equal(t, "OLD", d.Get("error_integration"))
 	})
 }

@@ -32,25 +32,15 @@ func computePoolHandleExternalChangesExt(d *schema.ResourceData, computePool *sd
 }
 
 func computePoolOutputMappingsExt(computePool *sdk.ComputePool) []outputMapping {
-	var applicationFullyQualifiedName string
-	if computePool.Application != nil {
-		applicationFullyQualifiedName = computePool.Application.FullyQualifiedName()
-	}
 	return []outputMapping{
-		{"application", "for_application", applicationFullyQualifiedName, applicationFullyQualifiedName, nil},
 		{"auto_resume", "auto_resume", computePool.AutoResume, booleanStringFromBool(computePool.AutoResume), nil},
 		{"auto_suspend_secs", "auto_suspend_secs", computePool.AutoSuspendSecs, computePool.AutoSuspendSecs, nil},
 	}
 }
 
 func computePoolSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, computePool *sdk.ComputePool, importPermissiveMode bool) error {
-	var applicationFullyQualifiedName string
-	if computePool.Application != nil {
-		applicationFullyQualifiedName = computePool.Application.FullyQualifiedName()
-	}
 	return errors.Join(
 		d.Set("name", id.Name()),
-		importStringAttribute(d, "for_application", importPermissiveMode, applicationFullyQualifiedName),
 		importBooleanStringAttribute(d, "auto_resume", importPermissiveMode, computePool.AutoResume),
 		importIntWithIntDefaultAttribute(d, "auto_suspend_secs", importPermissiveMode, computePool.AutoSuspendSecs),
 	)

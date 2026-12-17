@@ -34,11 +34,10 @@ var pipeAttributesSchema = pipeAttributesModificationExt(map[string]*tfschema.Sc
 		Description: "Specifies the Amazon Resource Name (ARN) for the SNS topic for your S3 bucket.",
 	},
 	"integration": {
-		Type:             tfschema.TypeString,
-		Optional:         true,
-		ForceNew:         true,
-		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("integration"),
-		Description:      "Specifies an integration for the pipe.",
+		Type:        tfschema.TypeString,
+		Optional:    true,
+		ForceNew:    true,
+		Description: "Specifies an integration for the pipe.",
 	},
 	"error_integration": {
 		Type:             tfschema.TypeString,

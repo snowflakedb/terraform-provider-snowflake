@@ -16,7 +16,7 @@ var computePoolAttributesSchema = map[string]*tfschema.Schema{
 		Optional:         true,
 		ForceNew:         true,
 		ValidateDiagFunc: IsValidIdentifier[sdk.AccountObjectIdentifier](),
-		DiffSuppressFunc: SuppressIfAny(suppressIdentifierQuoting, IgnoreChangeToCurrentSnowflakeValueInShow("application")),
+		DiffSuppressFunc: suppressIdentifierQuoting,
 		Description:      "Specifies the Snowflake Native App name.",
 	},
 	"min_nodes": {

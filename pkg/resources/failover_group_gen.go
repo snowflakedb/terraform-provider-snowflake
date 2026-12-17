@@ -104,8 +104,6 @@ func ReadFailoverGroupFunc(withExternalChangesMarking bool) tfschema.ReadContext
 			"allowed_external_volumes",
 			"allowed_shares",
 			"allowed_integration_types",
-			"replication_schedule",
-			"error_integration",
 		}); err != nil {
 			return diag.FromErr(err)
 		}

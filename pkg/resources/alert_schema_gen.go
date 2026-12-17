@@ -19,7 +19,7 @@ var alertAttributesSchema = map[string]*tfschema.Schema{
 		Type:             tfschema.TypeString,
 		Optional:         true,
 		ValidateDiagFunc: IsValidIdentifier[sdk.AccountObjectIdentifier](),
-		DiffSuppressFunc: SuppressIfAny(suppressIdentifierQuoting, IgnoreChangeToCurrentSnowflakeValueInShow("warehouse")),
+		DiffSuppressFunc: suppressIdentifierQuoting,
 		Description:      "The warehouse the alert will use. When not set, the alert uses serverless compute resources. Creating, resuming, or switching to a serverless alert requires the EXECUTE MANAGED ALERT privilege; using a named warehouse requires its USAGE privilege.",
 	},
 	"condition": {

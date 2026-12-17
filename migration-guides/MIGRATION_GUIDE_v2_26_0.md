@@ -38,6 +38,24 @@ To use these features, add the corresponding value to `preview_features_enabled`
 - `snowflake_feature_policy_resource` for [`snowflake_feature_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/feature_policy).
 - `snowflake_feature_policies_datasource` for [`snowflake_feature_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/feature_policies).
 
+### *(improvement)* Optional attributes that Snowflake does not default are read from Snowflake
+
+Previously, the provider copied the configured value of some optional attributes back into the state and compared it with the `show_output`, even when Snowflake reports no value for them when they are omitted. The provider now reads these attributes from Snowflake on every refresh, so the state always shows the current value. This applies to:
+
+- `integration` in [`snowflake_pipe`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/pipe);
+- `default_target` and `default_environment` in [`snowflake_dbt_project`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/dbt_project);
+- `expire_after_days` in [`snowflake_backup_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/backup_policy);
+- `for_application` in [`snowflake_compute_pool`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/compute_pool).
+
+What you may notice after upgrading:
+
+- A change of `expire_after_days` made outside Terraform is now detected in the plan. Previously, the provider did not detect it.
+- An omitted string attribute is stored as an empty string in the state, the same way `comment` is. An omitted `expire_after_days` stays unset.
+- `for_application` is stored as the unquoted name, for example `MY_APP` instead of `"MY_APP"`. The quoting difference in the configuration is still ignored.
+- With the opt-in `IMPORT_PERMISSIVE_MODE` experiment, the import now writes the Snowflake value of these attributes, as it does without the experiment. If your configuration omits an attribute that the imported object has set, the first plan shows a change. For `integration` and `for_application` the change replaces the object, so add the value to your configuration before applying.
+
+No configuration changes are required unless you import objects with these attributes set under `IMPORT_PERMISSIVE_MODE`.
+
 ### *(improvement)* Parameter names and object types are validated in `snowflake_object_parameter` and `snowflake_account_parameter`
 
 [`snowflake_object_parameter`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/object_parameter) accepts any `object_type`, including the types that the provider does not know yet, and both resources accept any parameter name when `value_type` is set. Previously, the provider sent the `object_type` and the parameter name (`key`) to Snowflake without checking them. They are now validated before any SQL is sent: an `object_type` may contain only letters, spaces, dots, and underscores, and a `key` may contain only letters, digits, and underscores, and cannot start with a digit. Anything else, for example a value with `;` or `--`, fails at the plan time. The same checks apply to the resource identifiers read during import.

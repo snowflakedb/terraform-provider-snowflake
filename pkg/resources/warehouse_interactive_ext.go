@@ -106,7 +106,6 @@ func warehouseInteractiveAfterSetConfigFieldsExt(_ context.Context, d *schema.Re
 	return errors.Join(
 		d.Set("name", w.Name),
 		d.Set("warehouse_type", effectiveType),
-		d.Set("resource_monitor", w.ResourceMonitor.Name()),
 		d.Set("tables", tables),
 		d.Set(ShowOutputAttributeName, []map[string]any{schemas.WarehouseInteractiveToSchema(w)}),
 	)

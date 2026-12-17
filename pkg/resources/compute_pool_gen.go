@@ -94,7 +94,6 @@ func ReadComputePoolFunc(withExternalChangesMarking bool) tfschema.ReadContextFu
 		}
 
 		if err = setStateToValuesFromConfig(d, computePoolSchema, []string{
-			"for_application",
 			"auto_resume",
 			"auto_suspend_secs",
 		}); err != nil {
@@ -197,6 +196,7 @@ func DeleteComputePool(ctx context.Context, d *tfschema.ResourceData, meta any) 
 
 func computePoolSetConfigFields(d *tfschema.ResourceData, obj *sdk.ComputePool) error {
 	return errors.Join(
+		setOptionalValueWithMapping(d, "for_application", obj.Application, (*sdk.AccountObjectIdentifier).Name),
 		d.Set("min_nodes", obj.MinNodes),
 		d.Set("max_nodes", obj.MaxNodes),
 		d.Set("instance_family", obj.InstanceFamily),

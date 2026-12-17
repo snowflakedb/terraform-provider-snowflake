@@ -79,7 +79,6 @@ func warehouseAdaptiveAfterSetConfigFieldsExt(_ context.Context, d *schema.Resou
 	return errors.Join(
 		d.Set("name", w.Name),
 		d.Set("warehouse_type", string(w.Type)),
-		d.Set("resource_monitor", w.ResourceMonitor.Name()),
 		d.Set(ShowOutputAttributeName, []map[string]any{schemas.WarehouseAdaptiveToSchema(w)}),
 	)
 }

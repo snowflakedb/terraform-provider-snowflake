@@ -72,13 +72,14 @@ var PipeAttrs = struct {
 		CreateSql:   ssot.StringParameter(ssot.Sql("AWS_SNS_TOPIC"), ssot.FieldName("AwsSnsTopicArn")),
 	},
 	Integration: ssot.Attribute{
-		Name:                "integration",
-		HasSnowflakeDefault: true,
-		Type:                ssot.AttrString,
-		ForceNew:            true,
-		OptionalInDb:        true,
-		Description:         "Specifies an integration for the pipe.",
+		Name:         "integration",
+		Type:         ssot.AttrString,
+		ForceNew:     true,
+		OptionalInDb: true,
+		Description:  "Specifies an integration for the pipe.",
 	},
+	// TODO [next PRs]: error_integration is sent unquoted, so Snowflake stores it in upper case and a config in another case would
+	// plan a diff after a direct read. Make it an identifier with the quoting suppressor, then read it directly.
 	ErrorIntegration: ssot.Attribute{
 		Name:                "error_integration",
 		HasSnowflakeDefault: true,
@@ -114,11 +115,11 @@ var Pipe = ssot.Object{
 		ssot.WithNewCreateRequest(ssot.Generated()),
 		ssot.WithCreateInSdk(ssot.Generated()),
 		ssot.WithDescribeInSdk(ssot.Generated()),
-		ssot.WithHandleExternalChanges(ssot.Generated()),
 		ssot.WithSetStateToValuesFromConfig(ssot.Omitted()),
 		ssot.WithShowByIdInSdk(ssot.Generated()),
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
+		ssot.WithHandleExternalChanges(ssot.Generated()),
 		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithSetDescribeOutput(ssot.ExtCall()),

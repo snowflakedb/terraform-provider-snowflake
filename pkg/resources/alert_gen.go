@@ -110,11 +110,6 @@ func ReadAlertFunc(withExternalChangesMarking bool) tfschema.ReadContextFunc {
 			return diag.FromErr(err)
 		}
 
-		if err = setStateToValuesFromConfig(d, alertSchema, []string{
-			"warehouse",
-		}); err != nil {
-			return diag.FromErr(err)
-		}
 		errs := errors.Join(
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.AlertToSchema(alert)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.AlertDetailsToSchema(alertDetails)}),
@@ -194,6 +189,7 @@ func DeleteAlert(ctx context.Context, d *tfschema.ResourceData, meta any) diag.D
 func alertSetConfigFields(d *tfschema.ResourceData, obj *sdk.Alert) error {
 	return errors.Join(
 		d.Set("comment", obj.Comment),
+		setOptionalValueWithMapping(d, "warehouse", obj.Warehouse, (*sdk.AccountObjectIdentifier).Name),
 		d.Set("condition", obj.Condition),
 		d.Set("action", obj.Action),
 	)

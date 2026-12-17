@@ -109,7 +109,6 @@ func ReadWarehouseInteractiveFunc(withExternalChangesMarking bool) tfschema.Read
 			"min_cluster_count",
 			"auto_suspend",
 			"auto_resume",
-			"resource_monitor",
 			"tables",
 			"warehouse_type",
 		}); err != nil {
@@ -205,6 +204,7 @@ func DeleteWarehouseInteractive(ctx context.Context, d *tfschema.ResourceData, m
 
 func warehouseInteractiveSetConfigFields(d *tfschema.ResourceData, obj *sdk.WarehouseInteractive) error {
 	return errors.Join(
+		d.Set("resource_monitor", obj.ResourceMonitor.Name()),
 		d.Set("comment", obj.Comment),
 	)
 }

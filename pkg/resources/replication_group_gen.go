@@ -89,12 +89,6 @@ func ReadReplicationGroupFunc(withExternalChangesMarking bool) tfschema.ReadCont
 			return showByIdErrorDiagnostics(d, sdk.ObjectTypeReplicationGroup, id, err)
 		}
 
-		if err = setStateToValuesFromConfig(d, replicationGroupSchema, []string{
-			"replication_schedule",
-			"error_integration",
-		}); err != nil {
-			return diag.FromErr(err)
-		}
 		errs := errors.Join(
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.ReplicationGroupToSchema(replicationGroup)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),

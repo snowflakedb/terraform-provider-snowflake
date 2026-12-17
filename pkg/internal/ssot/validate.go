@@ -41,6 +41,7 @@ func ValidateObject(obj Object) {
 			sqlOnly[a.Name] = struct{}{}
 		}
 		validateSdkString(obj, a)
+		validateBooleanStringDefault(obj, a)
 		validateBounds(obj, a)
 		validateNestedAttribute(obj, a)
 		validateAttribute(obj, a)
@@ -206,6 +207,20 @@ func validateDataSourceAssertions(obj Object, g Generators, hooks DataSourceHook
 	}
 	if hooks.ParametersOutputSchema.Generate && !g.ResourceParametersAssert.Enabled {
 		panic(fmt.Sprintf("object %q: the generated data source parameters need WithResourceParametersAssert()", obj.Name))
+	}
+}
+
+// validateBooleanStringDefault rejects a boolean string read from SHOW that does not set HasSnowflakeDefault. The "default" value
+// of a boolean string means "use the Snowflake default", so such an attribute always has one. Reading the SHOW value straight
+// into the state would replace "default" with "true" or "false" and plan a diff on every run.
+func validateBooleanStringDefault(obj Object, a Attribute) {
+	if a.Type != AttrBool || a.Required || a.NativeBool || a.HasSnowflakeDefault {
+		return
+	}
+	for _, column := range obj.PairedShowColumns() {
+		if column != nil && column.Name == a.Name {
+			panic(fmt.Sprintf("object %q: boolean string attribute %q is a SHOW column and must set HasSnowflakeDefault", obj.Name, a.Name))
+		}
 	}
 }
 

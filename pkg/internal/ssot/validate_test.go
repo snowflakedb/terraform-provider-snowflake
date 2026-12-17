@@ -2607,3 +2607,24 @@ func Test_ValidateObject_hasSnowflakeDefaultIsForOptional(t *testing.T) {
 		ValidateObject(Object{Name: "Pool", Attributes: []Attribute{required}})
 	})
 }
+
+func Test_ValidateObject_booleanStringReadFromShowHasSnowflakeDefault(t *testing.T) {
+	object := func(attribute Attribute, inShow bool) Object {
+		column := Attribute{Name: attribute.Name, Type: AttrBool}
+		obj := Object{Name: "Pool", Attributes: []Attribute{attribute}}
+		if inShow {
+			obj.Show = OutputSpec{Columns: []*Attribute{&column}}
+		}
+		return obj
+	}
+	withDefault := Attribute{Name: "auto_resume", Type: AttrBool, HasSnowflakeDefault: true}
+	withoutDefault := Attribute{Name: "auto_resume", Type: AttrBool}
+	native := Attribute{Name: "auto_resume", Type: AttrBool, NativeBool: true}
+
+	require.NotPanics(t, func() { ValidateObject(object(withDefault, true)) })
+	require.NotPanics(t, func() { ValidateObject(object(withoutDefault, false)) }, "a boolean string that is not in SHOW")
+	require.NotPanics(t, func() { ValidateObject(object(native, true)) }, "a native bool has no default value")
+	require.PanicsWithValue(t, `object "Pool": boolean string attribute "auto_resume" is a SHOW column and must set HasSnowflakeDefault`, func() {
+		ValidateObject(object(withoutDefault, true))
+	})
+}

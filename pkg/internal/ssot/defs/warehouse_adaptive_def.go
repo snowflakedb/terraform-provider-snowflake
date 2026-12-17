@@ -56,14 +56,13 @@ var WarehouseAdaptiveAttrs = struct {
 		Min:                 new(0),
 	},
 	ResourceMonitor: ssot.Attribute{
-		Name:                "resource_monitor",
-		HasSnowflakeDefault: true,
-		Type:                ssot.AttrIdentifier,
-		IdentifierType:      "AccountObjectIdentifier",
-		Description:         "Specifies the name of a resource monitor that is explicitly assigned to the adaptive warehouse.",
-		RelatedResource:     &ResourceMonitor,
-		CreateSql:           ssot.IdentifierKeyword("AccountObjectIdentifier", ssot.Equals()),
-		SetSql:              ssot.IdentifierKeyword("AccountObjectIdentifier", ssot.Equals()),
+		Name:            "resource_monitor",
+		Type:            ssot.AttrIdentifier,
+		IdentifierType:  "AccountObjectIdentifier",
+		Description:     "Specifies the name of a resource monitor that is explicitly assigned to the adaptive warehouse.",
+		RelatedResource: &ResourceMonitor,
+		CreateSql:       ssot.IdentifierKeyword("AccountObjectIdentifier", ssot.Equals()),
+		SetSql:          ssot.IdentifierKeyword("AccountObjectIdentifier", ssot.Equals()),
 	},
 }
 
