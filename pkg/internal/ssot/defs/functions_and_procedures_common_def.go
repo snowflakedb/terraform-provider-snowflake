@@ -100,7 +100,7 @@ var functionAndProcedureAttrs = struct {
 		Name:         "secrets",
 		Type:         ssot.AttrSet,
 		OptionalInDb: true,
-		CustomParser: "ParseProcedureSecretsDescribed",
+		CustomParser: "parseFunctionOrProcedureSecrets",
 		Elem: &ssot.Attribute{
 			Type: ssot.AttrObject,
 			Children: []ssot.Attribute{

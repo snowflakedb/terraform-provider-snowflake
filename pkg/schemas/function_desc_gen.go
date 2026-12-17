@@ -3,26 +3,21 @@
 package schemas
 
 import (
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
+type functionDetailsToSchemaMapper struct{}
+
+var _ additionalSchemaMapper[sdk.FunctionDetails] = functionDetailsToSchemaMapper{}
+
 // DescribeFunctionDetailsSchema represents output of DESCRIBE query for the single FunctionDetails.
-var DescribeFunctionDetailsSchema = map[string]*schema.Schema{
+var DescribeFunctionDetailsSchema = mergeSchema(map[string]*schema.Schema{
 	// id is skipped and won't be generated
-	"signature": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
-	"returns": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
+	// signature: manual addition and mapping is needed
+	// returns: manual addition and mapping is needed
 	"language": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
-	"body": {
 		Type:     schema.TypeString,
 		Computed: true,
 	},
@@ -34,112 +29,92 @@ var DescribeFunctionDetailsSchema = map[string]*schema.Schema{
 		Type:     schema.TypeString,
 		Computed: true,
 	},
+	"body": {
+		Type:     schema.TypeString,
+		Computed: true,
+	},
 	"external_access_integrations": {
-		Type:     schema.TypeString,
+		Type:     schema.TypeList,
+		Elem:     &schema.Schema{Type: schema.TypeString},
 		Computed: true,
 	},
-	"secrets": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
-	"imports": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
+	// secrets: manual addition and mapping is needed
+	// imports: manual addition and mapping is needed
 	"handler": {
 		Type:     schema.TypeString,
 		Computed: true,
 	},
+	// target_path: manual addition and mapping is needed
 	"runtime_version": {
 		Type:     schema.TypeString,
 		Computed: true,
 	},
 	"packages": {
+		Type:     schema.TypeList,
+		Elem:     &schema.Schema{Type: schema.TypeString},
+		Computed: true,
+	},
+	"artifact_repository": {
 		Type:     schema.TypeString,
 		Computed: true,
 	},
-	"target_path": {
-		Type:     schema.TypeString,
+	"artifact_repository_packages": {
+		Type:     schema.TypeList,
+		Elem:     &schema.Schema{Type: schema.TypeString},
 		Computed: true,
 	},
 	"installed_packages": {
-		Type:     schema.TypeString,
+		Type:     schema.TypeList,
+		Elem:     &schema.Schema{Type: schema.TypeString},
 		Computed: true,
 	},
 	"is_aggregate": {
 		Type:     schema.TypeBool,
 		Computed: true,
 	},
-	// normalized_imports is skipped and won't be generated
-	// normalized_target_path is skipped and won't be generated
-	"return_data_type": {
-		Type:     schema.TypeString,
+	"artifact_repository_installed_packages": {
+		Type:     schema.TypeList,
+		Elem:     &schema.Schema{Type: schema.TypeString},
 		Computed: true,
 	},
-	"return_not_null": {
-		Type:     schema.TypeBool,
-		Computed: true,
-	},
-	// normalized_arguments is skipped and won't be generated
-	// normalized_external_access_integrations is skipped and won't be generated
-	// normalized_secrets is skipped and won't be generated
-	// normalized_packages is skipped and won't be generated
-}
+}, functionDetailsToSchemaMapper{}.additionalSchema())
 
 var _ = DescribeFunctionDetailsSchema
 
 func FunctionDetailsToSchema(functionDetails *sdk.FunctionDetails) map[string]any {
 	functionDetailsSchema := make(map[string]any)
 	// id is skipped and won't be generated
-	functionDetailsSchema["signature"] = functionDetails.Signature
-	functionDetailsSchema["returns"] = functionDetails.Returns
+	// signature: manual addition and mapping is needed
+	// returns: manual addition and mapping is needed
 	functionDetailsSchema["language"] = functionDetails.Language
+	if functionDetails.NullHandling != nil {
+		functionDetailsSchema["null_handling"] = string((*functionDetails.NullHandling))
+	}
+	if functionDetails.Volatility != nil {
+		functionDetailsSchema["volatility"] = string((*functionDetails.Volatility))
+	}
 	if functionDetails.Body != nil {
 		functionDetailsSchema["body"] = (*functionDetails.Body)
 	}
-	if functionDetails.NullHandling != nil {
-		functionDetailsSchema["null_handling"] = (*functionDetails.NullHandling)
-	}
-	if functionDetails.Volatility != nil {
-		functionDetailsSchema["volatility"] = (*functionDetails.Volatility)
-	}
-	if functionDetails.ExternalAccessIntegrations != nil {
-		functionDetailsSchema["external_access_integrations"] = (*functionDetails.ExternalAccessIntegrations)
-	}
-	if functionDetails.Secrets != nil {
-		functionDetailsSchema["secrets"] = (*functionDetails.Secrets)
-	}
-	if functionDetails.Imports != nil {
-		functionDetailsSchema["imports"] = (*functionDetails.Imports)
-	}
+	functionDetailsSchema["external_access_integrations"] = collections.Map(functionDetails.ExternalAccessIntegrations, sdk.AccountObjectIdentifier.Name)
+	// secrets: manual addition and mapping is needed
+	// imports: manual addition and mapping is needed
 	if functionDetails.Handler != nil {
 		functionDetailsSchema["handler"] = (*functionDetails.Handler)
 	}
+	// target_path: manual addition and mapping is needed
 	if functionDetails.RuntimeVersion != nil {
 		functionDetailsSchema["runtime_version"] = (*functionDetails.RuntimeVersion)
 	}
-	if functionDetails.Packages != nil {
-		functionDetailsSchema["packages"] = (*functionDetails.Packages)
+	functionDetailsSchema["packages"] = functionDetails.Packages
+	if functionDetails.ArtifactRepository != nil {
+		functionDetailsSchema["artifact_repository"] = (*functionDetails.ArtifactRepository).FullyQualifiedName()
 	}
-	if functionDetails.TargetPath != nil {
-		functionDetailsSchema["target_path"] = (*functionDetails.TargetPath)
-	}
-	if functionDetails.InstalledPackages != nil {
-		functionDetailsSchema["installed_packages"] = (*functionDetails.InstalledPackages)
-	}
-	if functionDetails.IsAggregate != nil {
-		functionDetailsSchema["is_aggregate"] = (*functionDetails.IsAggregate)
-	}
-	// normalized_imports is skipped and won't be generated
-	// normalized_target_path is skipped and won't be generated
-	if functionDetails.ReturnDataType != nil {
-		functionDetailsSchema["return_data_type"] = functionDetails.ReturnDataType.ToSql()
-	}
-	functionDetailsSchema["return_not_null"] = functionDetails.ReturnNotNull
-	// normalized_arguments is skipped and won't be generated
-	// normalized_external_access_integrations is skipped and won't be generated
-	// normalized_secrets is skipped and won't be generated
-	// normalized_packages is skipped and won't be generated
+	functionDetailsSchema["artifact_repository_packages"] = functionDetails.ArtifactRepositoryPackages
+	functionDetailsSchema["installed_packages"] = functionDetails.InstalledPackages
+	functionDetailsSchema["is_aggregate"] = functionDetails.IsAggregate
+	functionDetailsSchema["artifact_repository_installed_packages"] = functionDetails.ArtifactRepositoryInstalledPackages
+	functionDetailsToSchemaMapper{}.additionalToSchema(functionDetails, functionDetailsSchema)
 	return functionDetailsSchema
 }
 

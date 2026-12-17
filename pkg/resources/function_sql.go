@@ -120,8 +120,8 @@ func ReadContextFunctionSql(ctx context.Context, d *schema.ResourceData, meta an
 
 	errs := errors.Join(
 		// not reading is_secure on purpose (handled as external change to show output)
-		readFunctionOrProcedureArguments(d, allFunctionDetails.functionDetails.NormalizedArguments),
-		HandleDatatypeSet(d, "return_type", allFunctionDetails.functionDetails.ReturnDataType),
+		readFunctionOrProcedureArguments(d, allFunctionDetails.functionDetails.Signature),
+		HandleDatatypeSet(d, "return_type", allFunctionDetails.functionDetails.Returns.DataType),
 		// not reading return_results_behavior on purpose (handled as external change to show output)
 		d.Set("comment", allFunctionDetails.function.Description),
 		setRequiredFromStringPtr(d, "handler", allFunctionDetails.functionDetails.Handler),

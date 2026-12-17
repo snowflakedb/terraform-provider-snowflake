@@ -40,48 +40,23 @@ func (f *FunctionDescribeOutputAssert) HasId(expected sdk.SchemaObjectIdentifier
 	return f
 }
 
-func (f *FunctionDescribeOutputAssert) HasSignature(expected string) *FunctionDescribeOutputAssert {
-	f.StringValueSet("signature", expected)
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasReturns(expected string) *FunctionDescribeOutputAssert {
-	f.StringValueSet("returns", expected)
-	return f
-}
-
 func (f *FunctionDescribeOutputAssert) HasLanguage(expected string) *FunctionDescribeOutputAssert {
 	f.StringValueSet("language", expected)
 	return f
 }
 
+func (f *FunctionDescribeOutputAssert) HasNullHandling(expected sdk.NullInputBehavior) *FunctionDescribeOutputAssert {
+	f.StringValueSet("null_handling", string(expected))
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasVolatility(expected sdk.ReturnResultsBehavior) *FunctionDescribeOutputAssert {
+	f.StringValueSet("volatility", string(expected))
+	return f
+}
+
 func (f *FunctionDescribeOutputAssert) HasBody(expected string) *FunctionDescribeOutputAssert {
 	f.StringValueSet("body", expected)
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasNullHandling(expected string) *FunctionDescribeOutputAssert {
-	f.StringValueSet("null_handling", expected)
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasVolatility(expected string) *FunctionDescribeOutputAssert {
-	f.StringValueSet("volatility", expected)
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasExternalAccessIntegrations(expected string) *FunctionDescribeOutputAssert {
-	f.StringValueSet("external_access_integrations", expected)
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasSecrets(expected string) *FunctionDescribeOutputAssert {
-	f.StringValueSet("secrets", expected)
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasImports(expected string) *FunctionDescribeOutputAssert {
-	f.StringValueSet("imports", expected)
 	return f
 }
 
@@ -95,28 +70,13 @@ func (f *FunctionDescribeOutputAssert) HasRuntimeVersion(expected string) *Funct
 	return f
 }
 
-func (f *FunctionDescribeOutputAssert) HasPackages(expected string) *FunctionDescribeOutputAssert {
-	f.StringValueSet("packages", expected)
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasTargetPath(expected string) *FunctionDescribeOutputAssert {
-	f.StringValueSet("target_path", expected)
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasInstalledPackages(expected string) *FunctionDescribeOutputAssert {
-	f.StringValueSet("installed_packages", expected)
+func (f *FunctionDescribeOutputAssert) HasArtifactRepository(expected sdk.SchemaObjectIdentifier) *FunctionDescribeOutputAssert {
+	f.StringValueSet("artifact_repository", expected.FullyQualifiedName())
 	return f
 }
 
 func (f *FunctionDescribeOutputAssert) HasIsAggregate(expected bool) *FunctionDescribeOutputAssert {
 	f.BoolValueSet("is_aggregate", expected)
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasReturnNotNull(expected bool) *FunctionDescribeOutputAssert {
-	f.BoolValueSet("return_not_null", expected)
 	return f
 }
 
@@ -129,23 +89,8 @@ func (f *FunctionDescribeOutputAssert) HasIdNotEmpty() *FunctionDescribeOutputAs
 	return f
 }
 
-func (f *FunctionDescribeOutputAssert) HasSignatureNotEmpty() *FunctionDescribeOutputAssert {
-	f.ValuePresent("signature")
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasReturnsNotEmpty() *FunctionDescribeOutputAssert {
-	f.ValuePresent("returns")
-	return f
-}
-
 func (f *FunctionDescribeOutputAssert) HasLanguageNotEmpty() *FunctionDescribeOutputAssert {
 	f.ValuePresent("language")
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasBodyNotEmpty() *FunctionDescribeOutputAssert {
-	f.ValuePresent("body")
 	return f
 }
 
@@ -159,18 +104,8 @@ func (f *FunctionDescribeOutputAssert) HasVolatilityNotEmpty() *FunctionDescribe
 	return f
 }
 
-func (f *FunctionDescribeOutputAssert) HasExternalAccessIntegrationsNotEmpty() *FunctionDescribeOutputAssert {
-	f.ValuePresent("external_access_integrations")
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasSecretsNotEmpty() *FunctionDescribeOutputAssert {
-	f.ValuePresent("secrets")
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasImportsNotEmpty() *FunctionDescribeOutputAssert {
-	f.ValuePresent("imports")
+func (f *FunctionDescribeOutputAssert) HasBodyNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("body")
 	return f
 }
 
@@ -184,28 +119,13 @@ func (f *FunctionDescribeOutputAssert) HasRuntimeVersionNotEmpty() *FunctionDesc
 	return f
 }
 
-func (f *FunctionDescribeOutputAssert) HasPackagesNotEmpty() *FunctionDescribeOutputAssert {
-	f.ValuePresent("packages")
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasTargetPathNotEmpty() *FunctionDescribeOutputAssert {
-	f.ValuePresent("target_path")
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasInstalledPackagesNotEmpty() *FunctionDescribeOutputAssert {
-	f.ValuePresent("installed_packages")
+func (f *FunctionDescribeOutputAssert) HasArtifactRepositoryNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("artifact_repository")
 	return f
 }
 
 func (f *FunctionDescribeOutputAssert) HasIsAggregateNotEmpty() *FunctionDescribeOutputAssert {
 	f.ValuePresent("is_aggregate")
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasReturnNotNullNotEmpty() *FunctionDescribeOutputAssert {
-	f.ValuePresent("return_not_null")
 	return f
 }
 
@@ -215,11 +135,6 @@ func (f *FunctionDescribeOutputAssert) HasReturnNotNullNotEmpty() *FunctionDescr
 
 func (f *FunctionDescribeOutputAssert) HasNoId() *FunctionDescribeOutputAssert {
 	f.ValueNotSet("id")
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasNoSignature() *FunctionDescribeOutputAssert {
-	f.ValueNotSet("signature")
 	return f
 }
 
@@ -233,11 +148,6 @@ func (f *FunctionDescribeOutputAssert) HasNoLanguage() *FunctionDescribeOutputAs
 	return f
 }
 
-func (f *FunctionDescribeOutputAssert) HasNoBody() *FunctionDescribeOutputAssert {
-	f.ValueNotSet("body")
-	return f
-}
-
 func (f *FunctionDescribeOutputAssert) HasNoNullHandling() *FunctionDescribeOutputAssert {
 	f.ValueNotSet("null_handling")
 	return f
@@ -248,23 +158,33 @@ func (f *FunctionDescribeOutputAssert) HasNoVolatility() *FunctionDescribeOutput
 	return f
 }
 
+func (f *FunctionDescribeOutputAssert) HasNoBody() *FunctionDescribeOutputAssert {
+	f.ValueNotSet("body")
+	return f
+}
+
 func (f *FunctionDescribeOutputAssert) HasNoExternalAccessIntegrations() *FunctionDescribeOutputAssert {
-	f.ValueNotSet("external_access_integrations")
+	f.ValueSet("external_access_integrations.#", "0")
 	return f
 }
 
 func (f *FunctionDescribeOutputAssert) HasNoSecrets() *FunctionDescribeOutputAssert {
-	f.ValueNotSet("secrets")
+	f.ValueSet("secrets.#", "0")
 	return f
 }
 
 func (f *FunctionDescribeOutputAssert) HasNoImports() *FunctionDescribeOutputAssert {
-	f.ValueNotSet("imports")
+	f.ValueSet("imports.#", "0")
 	return f
 }
 
 func (f *FunctionDescribeOutputAssert) HasNoHandler() *FunctionDescribeOutputAssert {
 	f.ValueNotSet("handler")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasNoTargetPath() *FunctionDescribeOutputAssert {
+	f.ValueNotSet("target_path")
 	return f
 }
 
@@ -274,17 +194,22 @@ func (f *FunctionDescribeOutputAssert) HasNoRuntimeVersion() *FunctionDescribeOu
 }
 
 func (f *FunctionDescribeOutputAssert) HasNoPackages() *FunctionDescribeOutputAssert {
-	f.ValueNotSet("packages")
+	f.ValueSet("packages.#", "0")
 	return f
 }
 
-func (f *FunctionDescribeOutputAssert) HasNoTargetPath() *FunctionDescribeOutputAssert {
-	f.ValueNotSet("target_path")
+func (f *FunctionDescribeOutputAssert) HasNoArtifactRepository() *FunctionDescribeOutputAssert {
+	f.ValueNotSet("artifact_repository")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasNoArtifactRepositoryPackages() *FunctionDescribeOutputAssert {
+	f.ValueSet("artifact_repository_packages.#", "0")
 	return f
 }
 
 func (f *FunctionDescribeOutputAssert) HasNoInstalledPackages() *FunctionDescribeOutputAssert {
-	f.ValueNotSet("installed_packages")
+	f.ValueSet("installed_packages.#", "0")
 	return f
 }
 
@@ -293,12 +218,7 @@ func (f *FunctionDescribeOutputAssert) HasNoIsAggregate() *FunctionDescribeOutpu
 	return f
 }
 
-func (f *FunctionDescribeOutputAssert) HasNoReturnDataType() *FunctionDescribeOutputAssert {
-	f.ValueNotSet("return_data_type")
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasNoReturnNotNull() *FunctionDescribeOutputAssert {
-	f.ValueNotSet("return_not_null")
+func (f *FunctionDescribeOutputAssert) HasNoArtifactRepositoryInstalledPackages() *FunctionDescribeOutputAssert {
+	f.ValueSet("artifact_repository_installed_packages.#", "0")
 	return f
 }

@@ -663,12 +663,7 @@ var allStructs = []SdkObjectDef{
 		IsDataSourceOutput: true,
 		DescribeOverride:   &genhelpers.DescribeOverrideDef{ClientName: "Function", MethodName: "DescribeDetails"},
 		SkipFields: []string{
-			"NormalizedImports",
-			"NormalizedTargetPath",
-			"NormalizedArguments",
-			"NormalizedExternalAccessIntegrations",
-			"NormalizedSecrets",
-			"NormalizedPackages",
+			"Signature",
 		},
 	},
 	{

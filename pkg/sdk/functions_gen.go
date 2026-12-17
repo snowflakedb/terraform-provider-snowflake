@@ -22,8 +22,7 @@ type Functions interface {
 	Show(ctx context.Context, request *ShowFunctionRequest) ([]Function, error)
 	ShowByID(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*Function, error)
 	ShowByIDSafely(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*Function, error)
-	Describe(ctx context.Context, id SchemaObjectIdentifierWithArguments) ([]FunctionDetail, error)
-	// DescribeDetails returns aggregated describe results for the given function.
+	Describe(ctx context.Context, id SchemaObjectIdentifierWithArguments) ([]FunctionProperty, error)
 	DescribeDetails(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*FunctionDetails, error)
 	ShowParameters(ctx context.Context, id SchemaObjectIdentifierWithArguments) ([]*Parameter, error)
 	ShowParametersDetails(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*FunctionParametersDetails, error)
@@ -301,12 +300,39 @@ type DescribeFunctionOptions struct {
 	name     SchemaObjectIdentifierWithArguments `ddl:"identifier"`
 }
 
-type functionDetailRow struct {
+type functionDescRow struct {
 	Property string         `db:"property"`
 	Value    sql.NullString `db:"value"`
 }
 
-type FunctionDetail struct {
+type FunctionProperty struct {
 	Property string
-	Value    *string
+	Value    string
+}
+
+type FunctionDetails struct {
+	Id                                  SchemaObjectIdentifierWithArguments
+	Signature                           []NormalizedArgument
+	Returns                             NormalizedReturns
+	Language                            string
+	NullHandling                        *NullInputBehavior
+	Volatility                          *ReturnResultsBehavior
+	Body                                *string
+	ExternalAccessIntegrations          []AccountObjectIdentifier
+	Secrets                             []FunctionSecretDetails
+	Imports                             []FunctionImportDetails
+	Handler                             *string
+	TargetPath                          *FunctionTargetPathDetails
+	RuntimeVersion                      *string
+	Packages                            []string
+	ArtifactRepository                  *SchemaObjectIdentifier
+	ArtifactRepositoryPackages          []string
+	InstalledPackages                   []string
+	IsAggregate                         bool
+	ArtifactRepositoryInstalledPackages []string
+}
+
+type FunctionTargetPathDetails struct {
+	StageLocation string
+	PathOnStage   string
 }

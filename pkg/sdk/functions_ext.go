@@ -2,12 +2,9 @@ package sdk
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strconv"
 	"strings"
-
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 )
 
 const DefaultFunctionComment = "user-defined function"
@@ -73,154 +70,118 @@ func (v *Function) ReturnTypeString() string {
 	return v.ReturnTypeRaw
 }
 
-// FunctionSecretDetails is a secret of a function as SHOW reports it.
-type FunctionSecretDetails = SecretReference
+type (
+	FunctionImportDetails = NormalizedPath
+	FunctionSecretDetails = SecretReference
+)
 
-// FunctionDetails contains aggregated describe results for the given function.
-type FunctionDetails struct {
-	Id                         SchemaObjectIdentifierWithArguments
-	Signature                  string  // present for all function types
-	Returns                    string  // present for all function types
-	Language                   string  // present for all function types
-	Body                       *string // present for all function types (hidden when SECURE)
-	NullHandling               *string // present for all function types but SQL
-	Volatility                 *string // present for all function types but SQL
-	ExternalAccessIntegrations *string // list present for python, java, and scala
-	Secrets                    *string // map present for python, java, and scala
-	Imports                    *string // list present for python, java, and scala (hidden when SECURE)
-	Handler                    *string // present for python, java, and scala (hidden when SECURE)
-	RuntimeVersion             *string // present for python, java, and scala (hidden when SECURE)
-	Packages                   *string // list // present for python, java, and scala
-	TargetPath                 *string // present for scala and java (hidden when SECURE)
-	InstalledPackages          *string // list present for python (hidden when SECURE)
-	IsAggregate                *bool   // present for python
-
-	NormalizedImports                    []NormalizedPath
-	NormalizedTargetPath                 *NormalizedPath
-	ReturnDataType                       datatypes.DataType
-	ReturnNotNull                        bool
-	NormalizedArguments                  []NormalizedArgument
-	NormalizedExternalAccessIntegrations []AccountObjectIdentifier
-	NormalizedSecrets                    map[string]SchemaObjectIdentifier
-	NormalizedPackages                   []string
+func (v *FunctionDetails) ID() SchemaObjectIdentifierWithArguments {
+	return v.Id
 }
 
-func functionDetailsFromRows(rows []FunctionDetail) (*FunctionDetails, error) {
-	v := &FunctionDetails{}
-	var errs []error
-	for _, row := range rows {
-		switch row.Property {
-		case "signature":
-			errs = append(errs, row.setStringValueOrError("signature", &v.Signature))
-		case "returns":
-			errs = append(errs, row.setStringValueOrError("returns", &v.Returns))
-		case "language":
-			errs = append(errs, row.setStringValueOrError("language", &v.Language))
-		case "null handling":
-			v.NullHandling = row.Value
-		case "volatility":
-			v.Volatility = row.Value
-		case "body":
-			v.Body = row.Value
-		case "external_access_integrations":
-			v.ExternalAccessIntegrations = row.Value
-		case "secrets":
-			v.Secrets = row.Value
-		case "imports":
-			v.Imports = row.Value
-		case "handler":
-			v.Handler = row.Value
-		case "runtime_version":
-			v.RuntimeVersion = row.Value
-		case "packages":
-			v.Packages = row.Value
-		case "installed_packages":
-			v.InstalledPackages = row.Value
-		case "is_aggregate":
-			errs = append(errs, row.setOptionalBoolValueOrError("is_aggregate", &v.IsAggregate))
-		case "target_path":
-			v.TargetPath = row.Value
-		}
-	}
-	if e := errors.Join(errs...); e != nil {
-		return nil, e
-	}
-
-	if normalizedImports, err := parseFunctionOrProcedureImports(v.Imports); err != nil {
-		errs = append(errs, err)
-	} else {
-		v.NormalizedImports = normalizedImports
-	}
-
-	if v.TargetPath != nil {
-		if p, err := parseFunctionOrProcedureStageLocationPath(*v.TargetPath); err != nil {
-			errs = append(errs, err)
-		} else {
-			v.NormalizedTargetPath = p
-		}
-	}
-
-	if dt, returnNotNull, err := parseFunctionOrProcedureReturns(v.Returns); err != nil {
-		errs = append(errs, err)
-	} else {
-		v.ReturnDataType = dt
-		v.ReturnNotNull = returnNotNull
-	}
-
-	if args, err := ParseDescribeSignature(v.Signature); err != nil {
-		errs = append(errs, err)
-	} else {
-		v.NormalizedArguments = args
-	}
-
-	if v.ExternalAccessIntegrations != nil {
-		if p, err := parseFunctionOrProcedureExternalAccessIntegrations(*v.ExternalAccessIntegrations); err != nil {
-			errs = append(errs, err)
-		} else {
-			v.NormalizedExternalAccessIntegrations = p
-		}
-	} else {
-		v.NormalizedExternalAccessIntegrations = []AccountObjectIdentifier{}
-	}
-
-	if v.Secrets != nil {
-		if p, err := parseFunctionOrProcedureSecrets(*v.Secrets); err != nil {
-			errs = append(errs, err)
-		} else {
-			v.NormalizedSecrets = p
-		}
-	} else {
-		v.NormalizedSecrets = map[string]SchemaObjectIdentifier{}
-	}
-
-	if v.Packages != nil {
-		if p, err := parseFunctionOrProcedurePackages(*v.Packages); err != nil {
-			errs = append(errs, err)
-		} else {
-			v.NormalizedPackages = p
-		}
-	} else {
-		v.NormalizedPackages = []string{}
-	}
-
-	return v, errors.Join(errs...)
+func validateFunctionDescribed(FunctionDetails) error {
+	return nil
 }
 
-func (d *FunctionDetails) ID() SchemaObjectIdentifierWithArguments {
-	return d.Id
+func ParseFunctionSignatureDescribed(value string) ([]NormalizedArgument, error) {
+	return ParseDescribeSignature(value)
 }
 
-func (v *functions) DescribeDetails(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*FunctionDetails, error) {
-	rows, err := v.Describe(ctx, id)
+func ParseFunctionReturnsDescribed(value string) (NormalizedReturns, error) {
+	dataType, notNull, err := parseFunctionOrProcedureReturns(value)
+	return NormalizedReturns{DataType: dataType, NotNull: notNull}, err
+}
+
+func ParseFunctionNullHandlingDescribed(value string) (*NullInputBehavior, error) {
+	nullHandling, err := ToNullInputBehavior(value)
 	if err != nil {
 		return nil, err
 	}
-	details, err := functionDetailsFromRows(rows)
+	return &nullHandling, nil
+}
+
+func ParseFunctionVolatilityDescribed(value string) (*ReturnResultsBehavior, error) {
+	volatility, err := ToReturnResultsBehavior(value)
 	if err != nil {
 		return nil, err
 	}
-	details.Id = id
-	return details, nil
+	return &volatility, nil
+}
+
+func ParseFunctionBodyDescribed(value string) (*string, error) {
+	// Snowflake reports body as SQL NULL, converted to an empty value, when the function is staged and has no inline body.
+	if value == "" {
+		return nil, nil
+	}
+	return new(value), nil
+}
+
+func ParseFunctionExternalAccessIntegrationsDescribed(value string) ([]AccountObjectIdentifier, error) {
+	return ParseCommaSeparatedAccountObjectIdentifierArray(value)
+}
+
+func ParseFunctionSecretsDescribed(value string) ([]FunctionSecretDetails, error) {
+	return parseFunctionOrProcedureSecrets(value)
+}
+
+func ParseFunctionImportsDescribed(value string) ([]FunctionImportDetails, error) {
+	return parseFunctionOrProcedureImports(&value)
+}
+
+func ParseFunctionHandlerDescribed(value string) (*string, error) {
+	return new(value), nil
+}
+
+func ParseFunctionRuntimeVersionDescribed(value string) (*string, error) {
+	// Snowflake reports runtime_version as SQL NULL, converted to an empty value, when a Java or Scala function was created without it.
+	if value == "" {
+		return nil, nil
+	}
+	return new(value), nil
+}
+
+func ParseFunctionPackagesDescribed(value string) ([]string, error) {
+	return parseFunctionOrProcedurePackages(value)
+}
+
+func ParseFunctionTargetPathDescribed(value string) (*FunctionTargetPathDetails, error) {
+	// Snowflake reports target_path as SQL NULL, converted to an empty value, when the function has no target path.
+	if value == "" {
+		return nil, nil
+	}
+	path, err := parseFunctionOrProcedureStageLocationPath(value)
+	if err != nil {
+		return nil, err
+	}
+	return &FunctionTargetPathDetails{StageLocation: path.StageLocation, PathOnStage: path.PathOnStage}, nil
+}
+
+func ParseFunctionInstalledPackagesDescribed(value string) ([]string, error) {
+	return parseFunctionOrProcedurePackages(value)
+}
+
+func ParseFunctionArtifactRepositoryDescribed(value string) (*SchemaObjectIdentifier, error) {
+	id, err := ParseSchemaObjectIdentifier(value)
+	if err != nil {
+		return nil, err
+	}
+	return &id, nil
+}
+
+func ParseFunctionArtifactRepositoryPackagesDescribed(value string) ([]string, error) {
+	return parseFunctionOrProcedurePackages(value)
+}
+
+func ParseFunctionArtifactRepositoryInstalledPackagesDescribed(value string) ([]string, error) {
+	return parseFunctionOrProcedurePackages(value)
+}
+
+// ParseFunctionIsAggregateDescribed reads true or false; DESCRIBE has the property only for Python.
+func ParseFunctionIsAggregateDescribed(value string) (bool, error) {
+	if value == "" {
+		return false, nil
+	}
+	return strconv.ParseBool(value)
 }
 
 func (v *functions) ShowParameters(ctx context.Context, id SchemaObjectIdentifierWithArguments) ([]*Parameter, error) {
@@ -229,27 +190,6 @@ func (v *functions) ShowParameters(ctx context.Context, id SchemaObjectIdentifie
 			Function: id,
 		},
 	})
-}
-
-func (d *FunctionDetail) setStringValueOrError(property string, field *string) error {
-	if d.Value == nil {
-		return fmt.Errorf("value expected for field %s", property)
-	} else {
-		*field = *d.Value
-	}
-	return nil
-}
-
-func (d *FunctionDetail) setOptionalBoolValueOrError(property string, field **bool) error {
-	if d.Value != nil && *d.Value != "" {
-		v, err := strconv.ParseBool(*d.Value)
-		if err != nil {
-			return fmt.Errorf("invalid value for field %s, err: %w", property, err)
-		} else {
-			*field = Bool(v)
-		}
-	}
-	return nil
 }
 
 func (s *CreateJavaFunctionRequest) WithFunctionDefinitionWrapped(functionDefinition string) *CreateJavaFunctionRequest {
@@ -302,12 +242,5 @@ func (r functionsRow) additionalConvert(result *Function) error {
 	result.ArgumentsRaw = showArguments.ArgumentsRaw
 	result.ReturnType = showArguments.ReturnType
 	result.ReturnTypeRaw = showArguments.ReturnTypeRaw
-	return nil
-}
-
-func (r functionDetailRow) additionalConvert(result *FunctionDetail) error {
-	if r.Value.Valid && r.Value.String != "null" {
-		result.Value = String(r.Value.String)
-	}
 	return nil
 }

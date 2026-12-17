@@ -528,10 +528,10 @@ func ImportFunction(ctx context.Context, d *schema.ResourceData, meta any) ([]*s
 		d.Set("schema", id.SchemaName()),
 		d.Set("name", id.Name()),
 		d.Set("is_secure", booleanStringFromBool(function.IsSecure)),
-		setOptionalFromStringPtr(d, "null_input_behavior", functionDetails.NullHandling),
-		setOptionalFromStringPtr(d, "return_results_behavior", functionDetails.Volatility),
-		importFunctionOrProcedureArguments(d, functionDetails.NormalizedArguments),
-		d.Set("return_type", functionDetails.ReturnDataType.ToSql()),
+		setOptionalFromStringPtr(d, "null_input_behavior", (*string)(functionDetails.NullHandling)),
+		setOptionalFromStringPtr(d, "return_results_behavior", (*string)(functionDetails.Volatility)),
+		importFunctionOrProcedureArguments(d, functionDetails.Signature),
+		d.Set("return_type", functionDetails.Returns.DataType.ToSql()),
 		// all others are set in read
 	)
 	if err != nil {
@@ -539,6 +539,21 @@ func ImportFunction(ctx context.Context, d *schema.ResourceData, meta any) ([]*s
 	}
 
 	return []*schema.ResourceData{d}, nil
+}
+
+func functionDetailsSecrets(secrets []sdk.FunctionSecretDetails) map[string]sdk.SchemaObjectIdentifier {
+	result := make(map[string]sdk.SchemaObjectIdentifier)
+	for _, secret := range secrets {
+		result[secret.VariableName] = secret.Name
+	}
+	return result
+}
+
+func functionDetailsTargetPath(targetPath *sdk.FunctionTargetPathDetails) *sdk.NormalizedPath {
+	if targetPath == nil {
+		return nil
+	}
+	return &sdk.NormalizedPath{StageLocation: targetPath.StageLocation, PathOnStage: targetPath.PathOnStage}
 }
 
 // TODO [SNOW-1850370]: Make the rest of the functions in this file generic (for reuse with procedures)

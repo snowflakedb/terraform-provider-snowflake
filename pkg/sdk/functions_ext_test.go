@@ -4,7 +4,10 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 )
 
 func wrapFunctionDefinition(def string) string {
@@ -475,4 +478,92 @@ func Test_parseFunctionOrProcedureReturns(t *testing.T) {
 			require.ErrorContains(t, err, tc.expectedErrorPart)
 		})
 	}
+}
+
+func Test_ParseFunctionDescribed(t *testing.T) {
+	varchar, err := datatypes.ParseDataType("VARCHAR")
+	require.NoError(t, err)
+
+	t.Run("python with every property", func(t *testing.T) {
+		details, err := ParseFunctionDescribed([]FunctionProperty{
+			{Property: "signature", Value: "(x VARCHAR)"},
+			{Property: "returns", Value: "VARCHAR NOT NULL"},
+			{Property: "language", Value: "PYTHON"},
+			{Property: "null handling", Value: "RETURNS NULL ON NULL INPUT"},
+			{Property: "volatility", Value: "IMMUTABLE"},
+			{Property: "body", Value: "def echo(x): return x"},
+			{Property: "external_access_integrations", Value: `["EAI"]`},
+			{Property: "secrets", Value: `{"b":"DB.S.SEC_B","a":"DB.S.SEC_A"}`},
+			{Property: "imports", Value: `[@~/a.py]`},
+			{Property: "handler", Value: "echo"},
+			{Property: "runtime_version", Value: "3.11"},
+			{Property: "packages", Value: `['snowflake-snowpark-python']`},
+			{Property: "artifact_repository", Value: `"SNOWFLAKE"."SNOWPARK"."PYPI_SHARED_REPOSITORY"`},
+			{Property: "artifact_repository_packages", Value: `['snowflake-snowpark-python']`},
+			{Property: "installed_packages", Value: `['python==3.11.18']`},
+			{Property: "is_aggregate", Value: "true"},
+			{Property: "artifact_repository_installed_packages", Value: `['boto3==1.44.23']`},
+			{Property: "unknown", Value: "value"},
+		})
+
+		require.NoError(t, err)
+		assert.Equal(t, FunctionDetails{
+			Signature:                  []NormalizedArgument{{Name: "x", DataType: varchar}},
+			Returns:                    NormalizedReturns{DataType: varchar, NotNull: true},
+			Language:                   "PYTHON",
+			NullHandling:               new(NullInputBehaviorReturnsNullInput),
+			Volatility:                 new(ReturnResultsBehaviorImmutable),
+			Body:                       new("def echo(x): return x"),
+			ExternalAccessIntegrations: []AccountObjectIdentifier{NewAccountObjectIdentifier("EAI")},
+			Secrets: []FunctionSecretDetails{
+				{VariableName: "a", Name: NewSchemaObjectIdentifier("DB", "S", "SEC_A")},
+				{VariableName: "b", Name: NewSchemaObjectIdentifier("DB", "S", "SEC_B")},
+			},
+			Imports:                             []FunctionImportDetails{{StageLocation: "~", PathOnStage: "a.py"}},
+			Handler:                             new("echo"),
+			RuntimeVersion:                      new("3.11"),
+			Packages:                            []string{"snowflake-snowpark-python"},
+			ArtifactRepository:                  new(NewSchemaObjectIdentifier("SNOWFLAKE", "SNOWPARK", "PYPI_SHARED_REPOSITORY")),
+			ArtifactRepositoryPackages:          []string{"snowflake-snowpark-python"},
+			InstalledPackages:                   []string{"python==3.11.18"},
+			IsAggregate:                         true,
+			ArtifactRepositoryInstalledPackages: []string{"boto3==1.44.23"},
+		}, details)
+	})
+
+	t.Run("staged java with null values", func(t *testing.T) {
+		details, err := ParseFunctionDescribed([]FunctionProperty{
+			{Property: "signature", Value: "()"},
+			{Property: "returns", Value: "VARCHAR"},
+			{Property: "language", Value: "JAVA"},
+			{Property: "imports", Value: "[@~/a.jar]"},
+			{Property: "handler", Value: "TestFunc.echo"},
+			{Property: "target_path", Value: ""},
+			{Property: "runtime_version", Value: ""},
+			{Property: "packages", Value: "[]"},
+		})
+
+		require.NoError(t, err)
+		assert.Empty(t, details.Signature)
+		assert.Equal(t, NormalizedReturns{DataType: varchar, NotNull: false}, details.Returns)
+		assert.Nil(t, details.TargetPath)
+		assert.Nil(t, details.RuntimeVersion)
+		assert.Nil(t, details.Body)
+		assert.Nil(t, details.Secrets)
+		assert.Empty(t, details.Packages)
+		assert.False(t, details.IsAggregate)
+	})
+
+	t.Run("target path", func(t *testing.T) {
+		details, err := ParseFunctionDescribed([]FunctionProperty{{Property: "target_path", Value: "@~/a.jar"}})
+
+		require.NoError(t, err)
+		assert.Equal(t, &FunctionTargetPathDetails{StageLocation: "~", PathOnStage: "a.jar"}, details.TargetPath)
+	})
+
+	t.Run("invalid volatility", func(t *testing.T) {
+		_, err := ParseFunctionDescribed([]FunctionProperty{{Property: "volatility", Value: "SOMETIMES"}})
+
+		require.Error(t, err)
+	})
 }

@@ -192,10 +192,9 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.FileFormatOrc{}, IsDescribe: true},
 	{ObjectStruct: sdk.FileFormatParquet{}, IsDescribe: true},
 	{ObjectStruct: sdk.FileFormatXml{}, IsDescribe: true},
-	// SkipFields omits SDK-only identifier/normalized fields (not Snowflake DESCRIBE properties; schema is not wired yet).
-	{ObjectStruct: sdk.FunctionDetails{}, IsDescribe: true, SkipFields: []string{
-		"id", "normalized_imports", "normalized_target_path",
-		"normalized_arguments", "normalized_external_access_integrations", "normalized_secrets", "normalized_packages",
+	// ManualFields: the parsed structs and slices of structs, mapped in ext.
+	{ObjectStruct: sdk.FunctionDetails{}, IsDescribe: true, SkipFields: []string{"id"}, ManualFields: []string{
+		"signature", "returns", "secrets", "imports", "target_path",
 	}},
 	// ManualFields `type`: public mapping is the raw DESC value (DataTypeRaw), not ToSql().
 	{ObjectStruct: sdk.HybridTableDetails{}, IsDescribe: true, SkipFields: []string{"data_type_raw"}, ManualFields: []string{"type"}},

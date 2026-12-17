@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
@@ -109,33 +111,27 @@ func parseFunctionOrProcedureReturns(returns string) (datatypes.DataType, bool, 
 	return dt, returnNotNull, err
 }
 
-// TODO [SNOW-1850370]: is this combo enough? - e.g. whitespace looks to be not trimmed
-func parseFunctionOrProcedureExternalAccessIntegrations(raw string) ([]AccountObjectIdentifier, error) {
-	log.Printf("[DEBUG] external access integrations: %s", raw)
-	return collections.MapErr(ParseCommaSeparatedStringArray(raw, false), ParseAccountObjectIdentifier)
-}
-
-// TODO [before V1]: test
 func parseFunctionOrProcedurePackages(raw string) ([]string, error) {
 	log.Printf("[DEBUG] packages: %s", raw)
 	return collections.Map(ParseCommaSeparatedStringArray(raw, true), strings.TrimSpace), nil
 }
 
-// TODO [before V1]: unit test
-func parseFunctionOrProcedureSecrets(raw string) (map[string]SchemaObjectIdentifier, error) {
+func parseFunctionOrProcedureSecrets(raw string) ([]SecretReference, error) {
+	if raw == "" {
+		return nil, nil
+	}
 	log.Printf("[DEBUG] parsing secrets: %s", raw)
 	secrets := make(map[string]string)
-	err := json.Unmarshal([]byte(raw), &secrets)
-	if err != nil {
+	if err := json.Unmarshal([]byte(raw), &secrets); err != nil {
 		return nil, fmt.Errorf("could not parse secrets from Snowflake: %s, err: %w", raw, err)
 	}
-	normalizedSecrets := make(map[string]SchemaObjectIdentifier)
-	for k, v := range secrets {
-		id, err := ParseSchemaObjectIdentifier(v)
+	result := make([]SecretReference, 0, len(secrets))
+	for _, variableName := range slices.Sorted(maps.Keys(secrets)) {
+		id, err := ParseSchemaObjectIdentifier(secrets[variableName])
 		if err != nil {
 			return nil, fmt.Errorf("could not parse secrets from Snowflake: %s, err: %w", raw, err)
 		}
-		normalizedSecrets[k] = id
+		result = append(result, SecretReference{VariableName: variableName, Name: id})
 	}
-	return normalizedSecrets, nil
+	return result, nil
 }

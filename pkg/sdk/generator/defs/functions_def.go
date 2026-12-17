@@ -10,36 +10,15 @@ import (
 
 var functionParameters = ParameterDefsForLevel(parameterdefs.ParameterLevelFunction)
 
-var functionDetailPairs = g.StructPair("functionDetailRow", "FunctionDetail").
-	Text("property").
-	OptionalText("value", g.WithManualConvert())
-
 var functionsDef = g.NewInterface(
 	"Functions",
 	"Function",
 	g.KindOfT[sdkcommons.SchemaObjectIdentifierWithArguments](),
-).CreateVariantOperationsFromObject(ssotdefs.Function).AlterOperationFromObject(ssotdefs.Function).DropOperation(
-	"https://docs.snowflake.com/en/sql-reference/sql/drop-function",
-	g.NewQueryStruct("DropFunction").
-		Drop().
-		SQL("FUNCTION").
-		IfExists().
-		Name().
-		WithValidation(g.ValidIdentifier, "name"),
-).ShowOperationFromObject(ssotdefs.Function).DescribeOperationWithPairedStructs(
-	g.DescriptionMappingKindSlice,
-	"https://docs.snowflake.com/en/sql-reference/sql/desc-function",
-	functionDetailPairs,
-	g.NewQueryStruct("DescribeFunction").
-		Describe().
-		SQL("FUNCTION").
-		Name().
-		WithValidation(g.ValidIdentifier, "name"),
-).WithCustomInterfaceMethod(
-	"DescribeDetails",
-	"DescribeDetails returns aggregated describe results for the given function.",
-	[]*g.MethodParameter{g.NewMethodParameter("id", g.KindOfT[sdkcommons.SchemaObjectIdentifierWithArguments]())},
-	"*FunctionDetails", "error",
-).ShowParameters("SchemaObjectIdentifierWithArguments").
+).CreateVariantOperationsFromObject(ssotdefs.Function).
+	AlterOperationFromObject(ssotdefs.Function).
+	DropOperationFromObject(ssotdefs.Function).
+	ShowOperationFromObject(ssotdefs.Function).
+	DescribeOperationFromObject(ssotdefs.Function).
+	ShowParameters("SchemaObjectIdentifierWithArguments").
 	ShowParametersDetails(functionParameters...).
 	WithEnums(ssotdefs.ReturnResultsBehavior)

@@ -6,15 +6,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 )
 
 var (
-	_ Functions                      = (*functions)(nil)
-	_ convertibleRow[Function]       = new(functionsRow)
-	_ convertibleRow[FunctionDetail] = new(functionDetailRow)
+	_ Functions                        = (*functions)(nil)
+	_ convertibleRow[Function]         = new(functionsRow)
+	_ convertibleRow[FunctionProperty] = new(functionDescRow)
 )
 
 type functions struct {
@@ -84,15 +85,15 @@ func (v *functions) ShowByIDSafely(ctx context.Context, id SchemaObjectIdentifie
 	return SafeShowById(v.client, v.ShowByID, ctx, id)
 }
 
-func (v *functions) Describe(ctx context.Context, id SchemaObjectIdentifierWithArguments) ([]FunctionDetail, error) {
+func (v *functions) Describe(ctx context.Context, id SchemaObjectIdentifierWithArguments) ([]FunctionProperty, error) {
 	opts := &DescribeFunctionOptions{
 		name: id,
 	}
-	rows, err := validateAndQuery[functionDetailRow](v.client, ctx, opts)
+	rows, err := validateAndQuery[functionDescRow](v.client, ctx, opts)
 	if err != nil {
 		return nil, err
 	}
-	return convertRows[functionDetailRow, FunctionDetail](rows)
+	return convertRows[functionDescRow, FunctionProperty](rows)
 }
 
 func (r *CreateJavaFunctionRequest) toOpts() *CreateJavaFunctionOptions {
@@ -411,7 +412,7 @@ func (r functionsRow) convert() (*Function, error) {
 	}
 	mapNullStringToRequiredBool(&result.IsSecure, r.IsSecure)
 	if r.Secrets.Valid {
-		if v, err := ParseProcedureSecretsDescribed(r.Secrets.String); err != nil {
+		if v, err := parseFunctionOrProcedureSecrets(r.Secrets.String); err != nil {
 			return nil, fmt.Errorf("parsing function secret details: %w", err)
 		} else {
 			result.Secrets = v
@@ -440,14 +441,143 @@ func (r *DescribeFunctionRequest) toOpts() *DescribeFunctionOptions {
 	return opts
 }
 
-func (r functionDetailRow) convert() (*FunctionDetail, error) {
-	result := &FunctionDetail{
+func (r functionDescRow) convert() (*FunctionProperty, error) {
+	result := &FunctionProperty{
 		Property: r.Property,
 	}
-	if err := r.additionalConvert(result); err != nil {
+	mapNullStringToNonNullableField(&result.Value, r.Value)
+	return result, nil
+}
+
+func ParseFunctionDescribed(rows []FunctionProperty) (FunctionDetails, error) {
+	details := FunctionDetails{}
+	for _, row := range rows {
+		switch {
+		case row.Property == "signature":
+			value, err := ParseFunctionSignatureDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.Signature = value
+		case row.Property == "returns":
+			value, err := ParseFunctionReturnsDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.Returns = value
+		case row.Property == "language":
+			details.Language = row.Value
+		case row.Property == "null handling":
+			value, err := ParseFunctionNullHandlingDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.NullHandling = value
+		case row.Property == "volatility":
+			value, err := ParseFunctionVolatilityDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.Volatility = value
+		case row.Property == "body":
+			value, err := ParseFunctionBodyDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.Body = value
+		case row.Property == "external_access_integrations":
+			value, err := ParseFunctionExternalAccessIntegrationsDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.ExternalAccessIntegrations = value
+		case row.Property == "secrets":
+			value, err := ParseFunctionSecretsDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.Secrets = value
+		case row.Property == "imports":
+			value, err := ParseFunctionImportsDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.Imports = value
+		case row.Property == "handler":
+			value, err := ParseFunctionHandlerDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.Handler = value
+		case row.Property == "target_path":
+			value, err := ParseFunctionTargetPathDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.TargetPath = value
+		case row.Property == "runtime_version":
+			value, err := ParseFunctionRuntimeVersionDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.RuntimeVersion = value
+		case row.Property == "packages":
+			value, err := ParseFunctionPackagesDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.Packages = value
+		case row.Property == "artifact_repository":
+			value, err := ParseFunctionArtifactRepositoryDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.ArtifactRepository = value
+		case row.Property == "artifact_repository_packages":
+			value, err := ParseFunctionArtifactRepositoryPackagesDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.ArtifactRepositoryPackages = value
+		case row.Property == "installed_packages":
+			value, err := ParseFunctionInstalledPackagesDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.InstalledPackages = value
+		case row.Property == "is_aggregate":
+			value, err := ParseFunctionIsAggregateDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.IsAggregate = value
+		case row.Property == "artifact_repository_installed_packages":
+			value, err := ParseFunctionArtifactRepositoryInstalledPackagesDescribed(row.Value)
+			if err != nil {
+				return FunctionDetails{}, err
+			}
+			details.ArtifactRepositoryInstalledPackages = value
+		default:
+			log.Printf("[WARN] unrecognized function property: %s", row.Property)
+		}
+	}
+	if err := validateFunctionDescribed(details); err != nil {
+		return FunctionDetails{}, err
+	}
+	return details, nil
+}
+
+func (v *functions) DescribeDetails(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*FunctionDetails, error) {
+	rows, err := v.Describe(ctx, id)
+	if err != nil {
 		return nil, err
 	}
-	return result, nil
+	details, err := ParseFunctionDescribed(rows)
+	if err != nil {
+		return nil, err
+	}
+	details.Id = id
+	return &details, nil
 }
 
 func ToFunctionParametersDetails(params []*Parameter) (*FunctionParametersDetails, error) {

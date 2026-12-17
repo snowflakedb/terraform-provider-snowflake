@@ -404,7 +404,7 @@ func (r proceduresRow) convert() (*Procedure, error) {
 	}
 	mapNullStringToRequiredBool(&result.IsSecure, r.IsSecure)
 	if r.Secrets.Valid {
-		if v, err := ParseProcedureSecretsDescribed(r.Secrets.String); err != nil {
+		if v, err := parseFunctionOrProcedureSecrets(r.Secrets.String); err != nil {
 			return nil, fmt.Errorf("parsing procedure secret details: %w", err)
 		} else {
 			result.Secrets = v

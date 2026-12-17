@@ -3,7 +3,6 @@ package sdk
 import (
 	"context"
 	"fmt"
-	"maps"
 	"slices"
 	"strings"
 )
@@ -130,18 +129,7 @@ func ParseProcedureExternalAccessIntegrationsDescribed(value string) ([]AccountO
 }
 
 func ParseProcedureSecretsDescribed(value string) ([]ProcedureSecretDetails, error) {
-	if value == "" {
-		return nil, nil
-	}
-	secrets, err := parseFunctionOrProcedureSecrets(value)
-	if err != nil {
-		return nil, err
-	}
-	result := make([]ProcedureSecretDetails, 0, len(secrets))
-	for _, variableName := range slices.Sorted(maps.Keys(secrets)) {
-		result = append(result, SecretReference{VariableName: variableName, Name: secrets[variableName]})
-	}
-	return result, nil
+	return parseFunctionOrProcedureSecrets(value)
 }
 
 func ParseProcedureImportsDescribed(value string) ([]ProcedureImportDetails, error) {

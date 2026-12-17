@@ -129,18 +129,18 @@ func ReadContextFunctionScala(ctx context.Context, d *schema.ResourceData, meta 
 
 	errs := errors.Join(
 		// not reading is_secure on purpose (handled as external change to show output)
-		readFunctionOrProcedureArguments(d, allFunctionDetails.functionDetails.NormalizedArguments),
-		HandleDatatypeSet(d, "return_type", allFunctionDetails.functionDetails.ReturnDataType),
+		readFunctionOrProcedureArguments(d, allFunctionDetails.functionDetails.Signature),
+		HandleDatatypeSet(d, "return_type", allFunctionDetails.functionDetails.Returns.DataType),
 		// not reading null_input_behavior on purpose (handled as external change to show output)
 		// not reading return_results_behavior on purpose (handled as external change to show output)
 		setOptionalFromStringPtr(d, "runtime_version", allFunctionDetails.functionDetails.RuntimeVersion),
 		d.Set("comment", allFunctionDetails.function.Description),
-		readFunctionOrProcedureImports(d, allFunctionDetails.functionDetails.NormalizedImports),
-		d.Set("packages", allFunctionDetails.functionDetails.NormalizedPackages),
+		readFunctionOrProcedureImports(d, allFunctionDetails.functionDetails.Imports),
+		d.Set("packages", allFunctionDetails.functionDetails.Packages),
 		setRequiredFromStringPtr(d, "handler", allFunctionDetails.functionDetails.Handler),
-		readFunctionOrProcedureExternalAccessIntegrations(d, allFunctionDetails.functionDetails.NormalizedExternalAccessIntegrations),
-		readFunctionOrProcedureSecrets(d, allFunctionDetails.functionDetails.NormalizedSecrets),
-		readFunctionOrProcedureTargetPath(d, allFunctionDetails.functionDetails.NormalizedTargetPath),
+		readFunctionOrProcedureExternalAccessIntegrations(d, allFunctionDetails.functionDetails.ExternalAccessIntegrations),
+		readFunctionOrProcedureSecrets(d, functionDetailsSecrets(allFunctionDetails.functionDetails.Secrets)),
+		readFunctionOrProcedureTargetPath(d, functionDetailsTargetPath(allFunctionDetails.functionDetails.TargetPath)),
 		setOptionalFromStringPtr(d, "function_definition", allFunctionDetails.functionDetails.Body),
 		d.Set("function_language", allFunctionDetails.functionDetails.Language),
 
