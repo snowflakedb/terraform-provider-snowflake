@@ -100,16 +100,6 @@ func (p *ProcedureShowOutputAssert) HasIsSecure(expected bool) *ProcedureShowOut
 	return p
 }
 
-func (p *ProcedureShowOutputAssert) HasSecrets(expected string) *ProcedureShowOutputAssert {
-	p.StringValueSet("secrets", expected)
-	return p
-}
-
-func (p *ProcedureShowOutputAssert) HasExternalAccessIntegrations(expected string) *ProcedureShowOutputAssert {
-	p.StringValueSet("external_access_integrations", expected)
-	return p
-}
-
 func (p *ProcedureShowOutputAssert) HasReturnTypeRaw(expected string) *ProcedureShowOutputAssert {
 	p.StringValueSet("return_type_raw", expected)
 	return p
@@ -199,12 +189,12 @@ func (p *ProcedureShowOutputAssert) HasNoIsSecure() *ProcedureShowOutputAssert {
 }
 
 func (p *ProcedureShowOutputAssert) HasNoSecrets() *ProcedureShowOutputAssert {
-	p.ValueNotSet("secrets")
+	p.ValueSet("secrets.#", "0")
 	return p
 }
 
 func (p *ProcedureShowOutputAssert) HasNoExternalAccessIntegrations() *ProcedureShowOutputAssert {
-	p.ValueNotSet("external_access_integrations")
+	p.ValueSet("external_access_integrations.#", "0")
 	return p
 }
 

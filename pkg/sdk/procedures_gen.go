@@ -22,8 +22,7 @@ type Procedures interface {
 	Show(ctx context.Context, request *ShowProcedureRequest) ([]Procedure, error)
 	ShowByID(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*Procedure, error)
 	ShowByIDSafely(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*Procedure, error)
-	Describe(ctx context.Context, id SchemaObjectIdentifierWithArguments) ([]ProcedureDetail, error)
-	// DescribeDetails returns aggregated describe results for the given procedure.
+	Describe(ctx context.Context, id SchemaObjectIdentifierWithArguments) ([]ProcedureProperty, error)
 	DescribeDetails(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*ProcedureDetails, error)
 	ShowParameters(ctx context.Context, id SchemaObjectIdentifierWithArguments) ([]*Parameter, error)
 	ShowParametersDetails(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*ProcedureParametersDetails, error)
@@ -274,8 +273,8 @@ type Procedure struct {
 	IsTableFunction            bool
 	ValidForClustering         bool
 	IsSecure                   bool
-	Secrets                    *string
-	ExternalAccessIntegrations *string
+	Secrets                    []ProcedureSecretDetails
+	ExternalAccessIntegrations []AccountObjectIdentifier
 	ArgumentsRaw               []string
 	ReturnType                 datatypes.DataType
 	ReturnTypeRaw              string
@@ -292,12 +291,39 @@ type DescribeProcedureOptions struct {
 	name      SchemaObjectIdentifierWithArguments `ddl:"identifier"`
 }
 
-type procedureDetailRow struct {
+type procedureDescRow struct {
 	Property string         `db:"property"`
 	Value    sql.NullString `db:"value"`
 }
 
-type ProcedureDetail struct {
+type ProcedureProperty struct {
 	Property string
-	Value    *string
+	Value    string
+}
+
+type ProcedureDetails struct {
+	Id                                  SchemaObjectIdentifierWithArguments
+	Signature                           []NormalizedArgument
+	Returns                             NormalizedReturns
+	Language                            string
+	NullHandling                        *NullInputBehavior
+	Volatility                          *ReturnResultsBehavior
+	Body                                *string
+	ExternalAccessIntegrations          []AccountObjectIdentifier
+	Secrets                             []ProcedureSecretDetails
+	Imports                             []ProcedureImportDetails
+	Handler                             *string
+	RuntimeVersion                      *string
+	Packages                            []string
+	TargetPath                          *ProcedureTargetPathDetails
+	InstalledPackages                   []string
+	ArtifactRepository                  *SchemaObjectIdentifier
+	ArtifactRepositoryPackages          []string
+	ArtifactRepositoryInstalledPackages []string
+	ExecuteAs                           ExecuteAs
+}
+
+type ProcedureTargetPathDetails struct {
+	StageLocation string
+	PathOnStage   string
 }

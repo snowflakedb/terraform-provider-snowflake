@@ -23,6 +23,12 @@ type NormalizedArgument struct {
 	DataType datatypes.DataType
 }
 
+// NormalizedReturns is the returns property of DESCRIBE: the result type and whether it is NOT NULL.
+type NormalizedReturns struct {
+	DataType datatypes.DataType
+	NotNull  bool
+}
+
 // TODO [SNOW-1850370]: use ParseCommaSeparatedStringArray + collections.MapErr combo here and in other methods?
 func parseFunctionOrProcedureImports(importsRaw *string) ([]NormalizedPath, error) {
 	normalizedImports := make([]NormalizedPath, 0)

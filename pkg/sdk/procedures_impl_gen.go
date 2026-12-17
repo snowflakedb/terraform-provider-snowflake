@@ -5,15 +5,17 @@ package sdk
 import (
 	"context"
 	"errors"
+	"fmt"
+	"log"
 	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 )
 
 var (
-	_ Procedures                      = (*procedures)(nil)
-	_ convertibleRow[Procedure]       = new(proceduresRow)
-	_ convertibleRow[ProcedureDetail] = new(procedureDetailRow)
+	_ Procedures                        = (*procedures)(nil)
+	_ convertibleRow[Procedure]         = new(proceduresRow)
+	_ convertibleRow[ProcedureProperty] = new(procedureDescRow)
 )
 
 type procedures struct {
@@ -83,15 +85,15 @@ func (v *procedures) ShowByIDSafely(ctx context.Context, id SchemaObjectIdentifi
 	return SafeShowById(v.client, v.ShowByID, ctx, id)
 }
 
-func (v *procedures) Describe(ctx context.Context, id SchemaObjectIdentifierWithArguments) ([]ProcedureDetail, error) {
+func (v *procedures) Describe(ctx context.Context, id SchemaObjectIdentifierWithArguments) ([]ProcedureProperty, error) {
 	opts := &DescribeProcedureOptions{
 		name: id,
 	}
-	rows, err := validateAndQuery[procedureDetailRow](v.client, ctx, opts)
+	rows, err := validateAndQuery[procedureDescRow](v.client, ctx, opts)
 	if err != nil {
 		return nil, err
 	}
-	return convertRows[procedureDetailRow, ProcedureDetail](rows)
+	return convertRows[procedureDescRow, ProcedureProperty](rows)
 }
 
 func (r *CreateJavaProcedureRequest) toOpts() *CreateJavaProcedureOptions {
@@ -401,8 +403,20 @@ func (r proceduresRow) convert() (*Procedure, error) {
 		ValidForClustering: r.ValidForClustering == "Y",
 	}
 	mapNullStringToRequiredBool(&result.IsSecure, r.IsSecure)
-	mapNullString(&result.Secrets, r.Secrets)
-	mapNullString(&result.ExternalAccessIntegrations, r.ExternalAccessIntegrations)
+	if r.Secrets.Valid {
+		if v, err := ParseProcedureSecretsDescribed(r.Secrets.String); err != nil {
+			return nil, fmt.Errorf("parsing procedure secret details: %w", err)
+		} else {
+			result.Secrets = v
+		}
+	}
+	if r.ExternalAccessIntegrations.Valid {
+		if v, err := ParseCommaSeparatedAccountObjectIdentifierArray(r.ExternalAccessIntegrations.String); err != nil {
+			return nil, fmt.Errorf("parsing account object identifier: %w", err)
+		} else {
+			result.ExternalAccessIntegrations = v
+		}
+	}
 	if err := r.additionalConvert(result); err != nil {
 		return nil, err
 	}
@@ -416,14 +430,143 @@ func (r *DescribeProcedureRequest) toOpts() *DescribeProcedureOptions {
 	return opts
 }
 
-func (r procedureDetailRow) convert() (*ProcedureDetail, error) {
-	result := &ProcedureDetail{
+func (r procedureDescRow) convert() (*ProcedureProperty, error) {
+	result := &ProcedureProperty{
 		Property: r.Property,
 	}
-	if err := r.additionalConvert(result); err != nil {
+	mapNullStringToNonNullableField(&result.Value, r.Value)
+	return result, nil
+}
+
+func ParseProcedureDescribed(rows []ProcedureProperty) (ProcedureDetails, error) {
+	details := ProcedureDetails{}
+	for _, row := range rows {
+		switch {
+		case row.Property == "signature":
+			value, err := ParseProcedureSignatureDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.Signature = value
+		case row.Property == "returns":
+			value, err := ParseProcedureReturnsDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.Returns = value
+		case row.Property == "language":
+			details.Language = row.Value
+		case row.Property == "null handling":
+			value, err := ParseProcedureNullHandlingDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.NullHandling = value
+		case row.Property == "volatility":
+			value, err := ParseProcedureVolatilityDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.Volatility = value
+		case row.Property == "body":
+			value, err := ParseProcedureBodyDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.Body = value
+		case row.Property == "external_access_integrations":
+			value, err := ParseProcedureExternalAccessIntegrationsDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.ExternalAccessIntegrations = value
+		case row.Property == "secrets":
+			value, err := ParseProcedureSecretsDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.Secrets = value
+		case row.Property == "imports":
+			value, err := ParseProcedureImportsDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.Imports = value
+		case row.Property == "handler":
+			value, err := ParseProcedureHandlerDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.Handler = value
+		case row.Property == "runtime_version":
+			value, err := ParseProcedureRuntimeVersionDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.RuntimeVersion = value
+		case row.Property == "packages":
+			value, err := ParseProcedurePackagesDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.Packages = value
+		case row.Property == "target_path":
+			value, err := ParseProcedureTargetPathDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.TargetPath = value
+		case row.Property == "installed_packages":
+			value, err := ParseProcedureInstalledPackagesDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.InstalledPackages = value
+		case row.Property == "artifact_repository":
+			value, err := ParseProcedureArtifactRepositoryDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.ArtifactRepository = value
+		case row.Property == "artifact_repository_packages":
+			value, err := ParseProcedureArtifactRepositoryPackagesDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.ArtifactRepositoryPackages = value
+		case row.Property == "artifact_repository_installed_packages":
+			value, err := ParseProcedureArtifactRepositoryInstalledPackagesDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.ArtifactRepositoryInstalledPackages = value
+		case row.Property == "execute as":
+			value, err := ParseProcedureExecuteAsDescribed(row.Value)
+			if err != nil {
+				return ProcedureDetails{}, err
+			}
+			details.ExecuteAs = value
+		default:
+			log.Printf("[WARN] unrecognized procedure property: %s", row.Property)
+		}
+	}
+	if err := validateProcedureDescribed(details); err != nil {
+		return ProcedureDetails{}, err
+	}
+	return details, nil
+}
+
+func (v *procedures) DescribeDetails(ctx context.Context, id SchemaObjectIdentifierWithArguments) (*ProcedureDetails, error) {
+	rows, err := v.Describe(ctx, id)
+	if err != nil {
 		return nil, err
 	}
-	return result, nil
+	details, err := ParseProcedureDescribed(rows)
+	if err != nil {
+		return nil, err
+	}
+	details.Id = id
+	return &details, nil
 }
 
 func ToProcedureParametersDetails(params []*Parameter) (*ProcedureParametersDetails, error) {

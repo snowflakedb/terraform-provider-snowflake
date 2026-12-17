@@ -37,6 +37,10 @@ func AttributeGoTypes(obj Object, attr Attribute) (concrete, underlying string) 
 			}
 			return "[]string", "slice"
 		}
+		if attr.CustomParser != "" && attr.Elem.Type == AttrObject {
+			// The parser fills the slice of the hand-written element struct, as in the details of a nested column.
+			return "[]sdk." + NestedDetailsElem(obj, &attr), "slice"
+		}
 		elemConcrete, _ := AttributeGoTypes(obj, *attr.Elem)
 		return "[]" + elemConcrete, "slice"
 	case AttrObject:

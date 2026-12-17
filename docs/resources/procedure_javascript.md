@@ -194,7 +194,7 @@ Read-Only:
 - `catalog_name` (String)
 - `created_on` (String)
 - `description` (String)
-- `external_access_integrations` (String)
+- `external_access_integrations` (List of String)
 - `is_aggregate` (Boolean)
 - `is_ansi` (Boolean)
 - `is_builtin` (Boolean)
@@ -205,8 +205,16 @@ Read-Only:
 - `name` (String)
 - `return_type` (String)
 - `schema_name` (String)
-- `secrets` (String)
+- `secrets` (List of Object) (see [below for nested schema](#nestedobjatt--show_output--secrets))
 - `valid_for_clustering` (Boolean)
+
+<a id="nestedobjatt--show_output--secrets"></a>
+### Nested Schema for `show_output.secrets`
+
+Read-Only:
+
+- `secret_id` (String)
+- `secret_variable_name` (String)
 
 ## Import
 

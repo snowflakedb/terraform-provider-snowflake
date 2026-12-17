@@ -1,5 +1,14 @@
 package sdk
 
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
+)
+
 func init() {
 	newId := randomSchemaObjectIdentifierInSchema(proceduresTestIdSchemaObjectIdentifierWithArguments.SchemaId())
 	noArgsId := randomSchemaObjectIdentifierWithArguments()
@@ -368,4 +377,117 @@ func init() {
 			`DESCRIBE PROCEDURE %s`,
 			proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(),
 		)
+}
+
+func Test_ParseProcedureDescribed(t *testing.T) {
+	varchar, err := datatypes.ParseDataType("VARCHAR")
+	require.NoError(t, err)
+	number, err := datatypes.ParseDataType("NUMBER")
+	require.NoError(t, err)
+
+	t.Run("python with every property", func(t *testing.T) {
+		details, err := ParseProcedureDescribed([]ProcedureProperty{
+			{Property: "signature", Value: "(A VARCHAR, B NUMBER)"},
+			{Property: "returns", Value: "VARCHAR NOT NULL"},
+			{Property: "language", Value: "PYTHON"},
+			{Property: "null handling", Value: "RETURNS NULL ON NULL INPUT"},
+			{Property: "volatility", Value: "VOLATILE"},
+			{Property: "execute as", Value: "RESTRICTED CALLER"},
+			{Property: "body", Value: "def run(session): return 'x'"},
+			{Property: "external_access_integrations", Value: `["EAI"]`},
+			{Property: "secrets", Value: `{"b":"\"DB\".\"S\".SEC_B","a":"DB.S.SEC_A"}`},
+			{Property: "imports", Value: `[@~/a.py,@"DB"."S"."ST"/b.py]`},
+			{Property: "handler", Value: "run"},
+			{Property: "runtime_version", Value: "3.11"},
+			{Property: "packages", Value: `['snowflake-snowpark-python==1.14.0','absl-py==0.12.0']`},
+			{Property: "artifact_repository", Value: `"SNOWFLAKE"."SNOWPARK"."PYPI_SHARED_REPOSITORY"`},
+			{Property: "artifact_repository_packages", Value: `['snowflake-snowpark-python']`},
+			{Property: "installed_packages", Value: `['python==3.11.18','pip==26.2.2']`},
+			{Property: "artifact_repository_installed_packages", Value: `['boto3==1.44.23']`},
+			{Property: "unknown", Value: "value"},
+		})
+
+		require.NoError(t, err)
+		assert.Equal(t, ProcedureDetails{
+			Signature:                  []NormalizedArgument{{Name: "A", DataType: varchar}, {Name: "B", DataType: number}},
+			Returns:                    NormalizedReturns{DataType: varchar, NotNull: true},
+			Language:                   "PYTHON",
+			NullHandling:               new(NullInputBehaviorReturnsNullInput),
+			Volatility:                 new(ReturnResultsBehaviorVolatile),
+			Body:                       new("def run(session): return 'x'"),
+			ExternalAccessIntegrations: []AccountObjectIdentifier{NewAccountObjectIdentifier("EAI")},
+			Secrets: []ProcedureSecretDetails{
+				{VariableName: "a", Name: NewSchemaObjectIdentifier("DB", "S", "SEC_A")},
+				{VariableName: "b", Name: NewSchemaObjectIdentifier("DB", "S", "SEC_B")},
+			},
+			Imports: []ProcedureImportDetails{
+				{StageLocation: "~", PathOnStage: "a.py"},
+				{StageLocation: `"DB"."S"."ST"`, PathOnStage: "b.py"},
+			},
+			Handler:                             new("run"),
+			RuntimeVersion:                      new("3.11"),
+			Packages:                            []string{"snowflake-snowpark-python==1.14.0", "absl-py==0.12.0"},
+			InstalledPackages:                   []string{"python==3.11.18", "pip==26.2.2"},
+			ArtifactRepository:                  new(NewSchemaObjectIdentifier("SNOWFLAKE", "SNOWPARK", "PYPI_SHARED_REPOSITORY")),
+			ArtifactRepositoryPackages:          []string{"snowflake-snowpark-python"},
+			ArtifactRepositoryInstalledPackages: []string{"boto3==1.44.23"},
+			ExecuteAs:                           ExecuteAsRestrictedCaller,
+		}, details)
+		assert.Equal(t, "1.14.0", details.SnowparkVersion())
+		assert.Equal(t, []string{"absl-py==0.12.0"}, details.PackagesWithoutSnowpark())
+	})
+
+	t.Run("java with target path and null values", func(t *testing.T) {
+		details, err := ParseProcedureDescribed([]ProcedureProperty{
+			{Property: "signature", Value: "()"},
+			{Property: "returns", Value: "VARCHAR"},
+			{Property: "language", Value: "JAVA"},
+			{Property: "execute as", Value: "OWNER"},
+			{Property: "secrets", Value: ""},
+			{Property: "body", Value: ""},
+			{Property: "target_path", Value: "@~/a.jar"},
+			{Property: "packages", Value: "[com.snowflake:snowpark:1.16.2,com.snowflake:telemetry:0.1.0]"},
+			{Property: "installed_packages", Value: ""},
+		})
+
+		require.NoError(t, err)
+		assert.Empty(t, details.Signature)
+		assert.Equal(t, NormalizedReturns{DataType: varchar}, details.Returns)
+		assert.Nil(t, details.Secrets)
+		assert.Nil(t, details.Body)
+		assert.Empty(t, details.InstalledPackages)
+		assert.Equal(t, &ProcedureTargetPathDetails{StageLocation: "~", PathOnStage: "a.jar"}, details.TargetPath)
+		assert.Equal(t, "1.16.2", details.SnowparkVersion())
+		assert.Equal(t, []string{"com.snowflake:telemetry:0.1.0"}, details.PackagesWithoutSnowpark())
+	})
+
+	t.Run("sql has no snowpark package", func(t *testing.T) {
+		details, err := ParseProcedureDescribed([]ProcedureProperty{
+			{Property: "signature", Value: "()"},
+			{Property: "returns", Value: "VARCHAR"},
+			{Property: "language", Value: "SQL"},
+			{Property: "execute as", Value: "OWNER"},
+		})
+
+		require.NoError(t, err)
+		assert.Empty(t, details.SnowparkVersion())
+		assert.Empty(t, details.PackagesWithoutSnowpark())
+	})
+
+	t.Run("java without snowpark package", func(t *testing.T) {
+		_, err := ParseProcedureDescribed([]ProcedureProperty{
+			{Property: "returns", Value: "VARCHAR"},
+			{Property: "language", Value: "JAVA"},
+			{Property: "execute as", Value: "OWNER"},
+			{Property: "packages", Value: "[com.snowflake:telemetry:0.1.0]"},
+		})
+
+		require.ErrorContains(t, err, "expected at least snowpark package")
+	})
+
+	t.Run("invalid execute as", func(t *testing.T) {
+		_, err := ParseProcedureDescribed([]ProcedureProperty{{Property: "execute as", Value: "NOBODY"}})
+
+		require.Error(t, err)
+	})
 }

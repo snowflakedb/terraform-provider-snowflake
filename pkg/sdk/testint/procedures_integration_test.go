@@ -4,7 +4,6 @@ package testint
 
 import (
 	"fmt"
-	"strings"
 	"testing"
 	"time"
 
@@ -98,34 +97,28 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets(""),
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets(),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, procedure.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(dataType.ToSql()).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(false).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("JAVA").
 				HasBody(definition).
-				HasNullHandling(string(sdk.NullInputBehaviorCalledOnNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
+				HasNullHandling(sdk.NullInputBehaviorCalledOnNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets().
-				HasImports(`[]`).
-				HasExactlyImportsNormalizedInAnyOrder().
+				HasNoImports().
 				HasHandler(handler).
 				HasRuntimeVersion("11").
-				HasPackages(`[com.snowflake:snowpark:1.14.0]`).
-				HasExactlyPackagesInAnyOrder().
+				HasEmptyPackages().
 				HasSnowparkVersion("1.14.0").
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasNoInstalledPackages().
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 
 		assertThatObject(
@@ -194,37 +187,30 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}),
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, proc.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(fmt.Sprintf(`%s NOT NULL`, dataType.ToSql())).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(true).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("JAVA").
 				HasBody(definition).
-				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				ContainsExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				HasImports(fmt.Sprintf(`[%s]`, tmpJavaProcedure.JarLocation())).
-				HasExactlyImportsNormalizedInAnyOrder(sdk.NormalizedPath{
+				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
+				HasImports(sdk.NormalizedPath{
 					StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName,
 				}).
 				HasHandler(handler).
 				HasRuntimeVersion("11").
-				HasPackages(`[com.snowflake:snowpark:1.14.0,com.snowflake:telemetry:0.1.0]`).
 				HasExactlyPackagesInAnyOrder("com.snowflake:telemetry:0.1.0").
 				HasSnowparkVersion("1.14.0").
-				HasTargetPath(targetPath).
-				HasNormalizedTargetPath("~", jarName).
+				HasTargetPath(sdk.ProcedureTargetPathDetails{StageLocation: "~", PathOnStage: jarName}).
 				HasNoInstalledPackages().
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 
 		assertThatObject(
@@ -279,36 +265,30 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets(""),
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets(),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(dataType.ToSql()).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(false).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("JAVA").
 				HasNoBody().
-				HasNullHandling(string(sdk.NullInputBehaviorCalledOnNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
+				HasNullHandling(sdk.NullInputBehaviorCalledOnNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets().
-				HasImports(fmt.Sprintf(`[%s]`, importPath)).
-				HasExactlyImportsNormalizedInAnyOrder(sdk.NormalizedPath{
+				HasImports(sdk.NormalizedPath{
 					StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName,
 				}).
 				HasHandler(handler).
 				HasRuntimeVersion("11").
-				HasPackages(`[com.snowflake:snowpark:1.14.0,com.snowflake:telemetry:0.1.0]`).
 				HasExactlyPackagesInAnyOrder("com.snowflake:telemetry:0.1.0").
 				HasSnowparkVersion("1.14.0").
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasNoInstalledPackages().
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 
 		assertThatObject(
@@ -369,37 +349,30 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}),
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(fmt.Sprintf(`%s NOT NULL`, dataType.ToSql())).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(true).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("JAVA").
 				HasNoBody().
-				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				ContainsExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				HasImports(fmt.Sprintf(`[%s]`, tmpJavaProcedure.JarLocation())).
-				HasExactlyImportsNormalizedInAnyOrder(sdk.NormalizedPath{
+				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
+				HasImports(sdk.NormalizedPath{
 					StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName,
 				}).
 				HasHandler(handler).
 				HasRuntimeVersion("11").
-				HasPackages(`[com.snowflake:snowpark:1.14.0,com.snowflake:telemetry:0.1.0]`).
 				HasExactlyPackagesInAnyOrder("com.snowflake:telemetry:0.1.0").
 				HasSnowparkVersion("1.14.0").
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasNoInstalledPackages().
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 
 		assertThatObject(
@@ -441,13 +414,11 @@ func TestInt_Procedures(t *testing.T) {
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasImports(fmt.Sprintf(`[@"%s"."%s".%s/%s]`, stage.ID().DatabaseName(), stage.ID().SchemaName(), stage.ID().Name(), tmpJavaProcedureDifferentStage.JarName)).
-				HasExactlyImportsNormalizedInAnyOrder(sdk.NormalizedPath{
+				HasImports(sdk.NormalizedPath{
 					StageLocation: stage.ID().FullyQualifiedName(), PathOnStage: tmpJavaProcedureDifferentStage.JarName,
 				}).
 				HasHandler(handler).
-				HasNoTargetPath().
-				HasNormalizedTargetPathNil(),
+				HasNoTargetPath(),
 		)
 	})
 
@@ -484,7 +455,7 @@ func TestInt_Procedures(t *testing.T) {
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())),
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}),
 		)
 	})
 
@@ -525,32 +496,27 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets(""),
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets(),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(dataType.ToSql()).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(false).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("JAVASCRIPT").
 				HasBody(definition).
-				HasNullHandling(string(sdk.NullInputBehaviorCalledOnNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
+				HasNullHandling(sdk.NullInputBehaviorCalledOnNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets().
 				HasNoImports().
-				HasExactlyImportsNormalizedInAnyOrder().
 				HasNoHandler().
 				HasNoRuntimeVersion().
 				HasNoPackages().
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasNoInstalledPackages().
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 
 		assertThatObject(
@@ -601,32 +567,27 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets(""),
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets(),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(fmt.Sprintf(`%s NOT NULL`, dataType.ToSql())).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(true).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("JAVASCRIPT").
 				HasBody(definition).
-				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
+				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets().
 				HasNoImports().
-				HasExactlyImportsNormalizedInAnyOrder().
 				HasNoHandler().
 				HasNoRuntimeVersion().
 				HasNoPackages().
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasNoInstalledPackages().
-				HasExecuteAs("CALLER"),
+				HasExecuteAs(sdk.ExecuteAsCaller),
 		)
 
 		assertThatObject(
@@ -680,34 +641,28 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets(""),
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets(),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(strings.ReplaceAll(dataType.ToSql(), " ", "")).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(false).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("PYTHON").
 				HasBody(definition).
-				HasNullHandling(string(sdk.NullInputBehaviorCalledOnNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
+				HasNullHandling(sdk.NullInputBehaviorCalledOnNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets().
-				HasImports(`[]`).
-				HasExactlyImportsNormalizedInAnyOrder().
+				HasNoImports().
 				HasHandler(funcName).
 				HasRuntimeVersion(testvars.PythonRuntime).
-				HasPackages(`['snowflake-snowpark-python==1.14.0']`).
-				HasExactlyPackagesInAnyOrder().
+				HasEmptyPackages().
 				HasSnowparkVersion("1.14.0").
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasInstalledPackagesNotEmpty().
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 
 		assertThatObject(
@@ -772,37 +727,30 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}),
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(strings.ReplaceAll(dataType.ToSql(), " ", "")+" NOT NULL").
-				HasReturnDataType(dataType).
-				HasReturnNotNull(true).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("PYTHON").
 				HasBody(definition).
-				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				ContainsExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				HasImports(fmt.Sprintf(`[%s]`, tmpPythonFunction.PythonModuleLocation())).
-				HasExactlyImportsNormalizedInAnyOrder(sdk.NormalizedPath{
+				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
+				HasImports(sdk.NormalizedPath{
 					StageLocation: "~", PathOnStage: tmpPythonFunction.PythonFileName(),
 				}).
 				HasHandler(funcName).
 				HasRuntimeVersion(testvars.PythonRuntime).
-				HasPackages(`['snowflake-snowpark-python==1.14.0','absl-py==0.12.0']`).
 				HasExactlyPackagesInAnyOrder("absl-py==0.12.0").
 				HasSnowparkVersion("1.14.0").
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasInstalledPackagesNotEmpty().
-				HasExecuteAs("CALLER"),
+				HasExecuteAs(sdk.ExecuteAsCaller),
 		)
 
 		assertThatObject(
@@ -854,36 +802,30 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets(""),
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets(),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(strings.ReplaceAll(dataType.ToSql(), " ", "")).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(false).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("PYTHON").
 				HasNoBody().
-				HasNullHandling(string(sdk.NullInputBehaviorCalledOnNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
+				HasNullHandling(sdk.NullInputBehaviorCalledOnNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets().
-				HasImports(fmt.Sprintf(`[%s]`, tmpPythonFunction.PythonModuleLocation())).
-				HasExactlyImportsNormalizedInAnyOrder(sdk.NormalizedPath{
+				HasImports(sdk.NormalizedPath{
 					StageLocation: "~", PathOnStage: tmpPythonFunction.PythonFileName(),
 				}).
 				HasHandler(tmpPythonFunction.PythonHandler()).
 				HasRuntimeVersion(testvars.PythonRuntime).
-				HasPackages(`['snowflake-snowpark-python==1.14.0']`).
-				HasExactlyPackagesInAnyOrder().
+				HasEmptyPackages().
 				HasSnowparkVersion("1.14.0").
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasInstalledPackagesNotEmpty().
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 
 		assertThatObject(
@@ -945,37 +887,30 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}),
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(strings.ReplaceAll(dataType.ToSql(), " ", "")+" NOT NULL").
-				HasReturnDataType(dataType).
-				HasReturnNotNull(true).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("PYTHON").
 				HasNoBody().
-				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				ContainsExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				HasImports(fmt.Sprintf(`[%s]`, tmpPythonFunction.PythonModuleLocation())).
-				HasExactlyImportsNormalizedInAnyOrder(sdk.NormalizedPath{
+				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
+				HasImports(sdk.NormalizedPath{
 					StageLocation: "~", PathOnStage: tmpPythonFunction.PythonFileName(),
 				}).
 				HasHandler(tmpPythonFunction.PythonHandler()).
 				HasRuntimeVersion(testvars.PythonRuntime).
-				HasPackages(`['snowflake-snowpark-python==1.14.0','absl-py==0.12.0']`).
 				HasExactlyPackagesInAnyOrder("absl-py==0.12.0").
 				HasSnowparkVersion("1.14.0").
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasInstalledPackagesNotEmpty().
-				HasExecuteAs("CALLER"),
+				HasExecuteAs(sdk.ExecuteAsCaller),
 		)
 
 		assertThatObject(
@@ -1030,34 +965,28 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets(""),
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets(),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(dataType.ToSql()).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(false).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("SCALA").
 				HasBody(definition).
-				HasNullHandling(string(sdk.NullInputBehaviorCalledOnNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
+				HasNullHandling(sdk.NullInputBehaviorCalledOnNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets().
-				HasImports(`[]`).
-				HasExactlyImportsNormalizedInAnyOrder().
+				HasNoImports().
 				HasHandler(handler).
 				HasRuntimeVersion("2.12").
-				HasPackages(`[com.snowflake:snowpark:1.14.0]`).
-				HasExactlyPackagesInAnyOrder().
+				HasEmptyPackages().
 				HasSnowparkVersion("1.14.0").
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasNoInstalledPackages().
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 
 		assertThatObject(
@@ -1128,37 +1057,30 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}),
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(fmt.Sprintf(`%s NOT NULL`, dataType.ToSql())).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(true).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("SCALA").
 				HasBody(definition).
-				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				ContainsExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				HasImports(fmt.Sprintf(`[%s]`, tmpJavaProcedure.JarLocation())).
-				HasExactlyImportsNormalizedInAnyOrder(sdk.NormalizedPath{
+				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
+				HasImports(sdk.NormalizedPath{
 					StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName,
 				}).
 				HasHandler(handler).
 				HasRuntimeVersion("2.12").
-				HasPackages(`[com.snowflake:snowpark:1.14.0,com.snowflake:telemetry:0.1.0]`).
 				HasExactlyPackagesInAnyOrder("com.snowflake:telemetry:0.1.0").
 				HasSnowparkVersion("1.14.0").
-				HasTargetPath(targetPath).
-				HasNormalizedTargetPath("~", jarName).
+				HasTargetPath(sdk.ProcedureTargetPathDetails{StageLocation: "~", PathOnStage: jarName}).
 				HasNoInstalledPackages().
-				HasExecuteAs("CALLER"),
+				HasExecuteAs(sdk.ExecuteAsCaller),
 		)
 
 		assertThatObject(
@@ -1210,36 +1132,30 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets(""),
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets(),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(dataType.ToSql()).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(false).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("SCALA").
 				HasNoBody().
-				HasNullHandling(string(sdk.NullInputBehaviorCalledOnNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
+				HasNullHandling(sdk.NullInputBehaviorCalledOnNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets().
-				HasImports(fmt.Sprintf(`[%s]`, importPath)).
-				HasExactlyImportsNormalizedInAnyOrder(sdk.NormalizedPath{
+				HasImports(sdk.NormalizedPath{
 					StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName,
 				}).
 				HasHandler(handler).
 				HasRuntimeVersion("2.12").
-				HasPackages(`[com.snowflake:snowpark:1.14.0]`).
-				HasExactlyPackagesInAnyOrder().
+				HasEmptyPackages().
 				HasSnowparkVersion("1.14.0").
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasNoInstalledPackages().
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 
 		assertThatObject(
@@ -1302,37 +1218,30 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}),
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(fmt.Sprintf(`%s NOT NULL`, dataType.ToSql())).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(true).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("SCALA").
 				HasNoBody().
-				HasNullHandling(string(sdk.NullInputBehaviorReturnsNullInput)).
-				HasVolatility(string(sdk.ReturnResultsBehaviorVolatile)).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				ContainsExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				HasImports(fmt.Sprintf(`[%s]`, tmpJavaProcedure.JarLocation())).
-				HasExactlyImportsNormalizedInAnyOrder(sdk.NormalizedPath{
+				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
+				HasImports(sdk.NormalizedPath{
 					StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName,
 				}).
 				HasHandler(handler).
 				HasRuntimeVersion("2.12").
-				HasPackages(`[com.snowflake:snowpark:1.14.0,com.snowflake:telemetry:0.1.0]`).
 				HasExactlyPackagesInAnyOrder("com.snowflake:telemetry:0.1.0").
 				HasSnowparkVersion("1.14.0").
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasNoInstalledPackages().
-				HasExecuteAs("CALLER"),
+				HasExecuteAs(sdk.ExecuteAsCaller),
 		)
 
 		assertThatObject(
@@ -1380,32 +1289,27 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets(""),
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets(),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(dataType.ToSql()).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(false).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("SQL").
 				HasBody(definition).
 				HasNoNullHandling().
 				HasNoVolatility().
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets().
 				HasNoImports().
-				HasExactlyImportsNormalizedInAnyOrder().
 				HasNoHandler().
 				HasNoRuntimeVersion().
 				HasNoPackages().
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasNoInstalledPackages().
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 
 		assertThatObject(
@@ -1442,7 +1346,7 @@ func TestInt_Procedures(t *testing.T) {
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())),
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}),
 		)
 	})
 
@@ -1489,16 +1393,14 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets(""),
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets(),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature(fmt.Sprintf(`(%s %s)`, argName, dataType.ToLegacyDataTypeSql())).
-				HasReturns(dataType.ToSql()).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(false).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("SQL").
 				HasBody(definition).
 				// TODO [SNOW-1348103]: null handling and volatility are not returned and is present in create syntax
@@ -1506,17 +1408,14 @@ func TestInt_Procedures(t *testing.T) {
 				HasNoVolatility().
 				HasNoVolatility().
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets().
 				HasNoImports().
-				HasExactlyImportsNormalizedInAnyOrder().
 				HasNoHandler().
 				HasNoRuntimeVersion().
 				HasNoPackages().
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasNoInstalledPackages().
-				HasExecuteAs("CALLER"),
+				HasExecuteAs(sdk.ExecuteAsCaller),
 		)
 
 		assertThatObject(
@@ -1561,32 +1460,27 @@ func TestInt_Procedures(t *testing.T) {
 				HasIsTableFunction(false).
 				HasValidForClustering(false).
 				HasIsSecure(false).
-				HasExternalAccessIntegrations("").
-				HasSecrets(""),
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets(),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasSignature("()").
-				HasReturns(dataType.ToSql()).
-				HasReturnDataType(dataType).
-				HasReturnNotNull(false).
+				HasNoSignature().
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("SQL").
 				HasBody(definition).
 				HasNoNullHandling().
 				HasNoVolatility().
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets().
 				HasNoImports().
-				HasExactlyImportsNormalizedInAnyOrder().
 				HasNoHandler().
 				HasNoRuntimeVersion().
 				HasNoPackages().
 				HasNoTargetPath().
-				HasNormalizedTargetPathNil().
 				HasNoInstalledPackages().
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 
 		assertThatObject(
@@ -1902,7 +1796,7 @@ def filter_by_role(session, table_name, role):
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, id).
-				HasReturnDataType(expectedReturnDataType),
+				HasReturns(sdk.NormalizedReturns{DataType: expectedReturnDataType, NotNull: false}),
 		)
 	})
 
@@ -2065,7 +1959,6 @@ def filter_by_role(session, table_name, role):
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, id).
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				HasNoSecrets(),
 		)
 
@@ -2100,10 +1993,8 @@ def filter_by_role(session, table_name, role):
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, id).
-				HasExactlyExternalAccessIntegrations(externalAccessIntegration).
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder(externalAccessIntegration).
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}).
-				ContainsExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}),
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
 		)
 
 		assertProcedureParametersDetails(t, id, true, sdk.LogLevelWarn, sdk.LogLevelWarn, sdk.MetricLevelAll, sdk.TraceLevelAlways)
@@ -2127,14 +2018,13 @@ def filter_by_role(session, table_name, role):
 			t, objectassert.Procedure(t, id).
 				HasName(id.Name()).
 				HasDescription(sdk.DefaultProcedureComment).
-				HasExactlyExternalAccessIntegrations().
-				HasExactlySecrets(map[string]sdk.SchemaObjectIdentifier{"abc": secretId}),
+				HasNoExternalAccessIntegrations().
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, id).
 				HasNoExternalAccessIntegrations().
-				HasExactlyExternalAccessIntegrationsNormalizedInAnyOrder().
 				// TODO [SNOW-1850370]: apparently UNSET external access integrations cleans out secrets in the describe but leaves it in SHOW
 				HasNoSecrets(),
 		)
@@ -2227,7 +2117,7 @@ def filter_by_role(session, table_name, role):
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, id).
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 
 		err := client.Procedures.Alter(ctx, sdk.NewAlterProcedureRequest(id).WithExecuteAs(sdk.ExecuteAsCaller))
@@ -2235,7 +2125,7 @@ def filter_by_role(session, table_name, role):
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, id).
-				HasExecuteAs("CALLER"),
+				HasExecuteAs(sdk.ExecuteAsCaller),
 		)
 
 		err = client.Procedures.Alter(ctx, sdk.NewAlterProcedureRequest(id).WithExecuteAs(sdk.ExecuteAsRestrictedCaller))
@@ -2243,7 +2133,7 @@ def filter_by_role(session, table_name, role):
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, id).
-				HasExecuteAs("RESTRICTED CALLER"),
+				HasExecuteAs(sdk.ExecuteAsRestrictedCaller),
 		)
 
 		err = client.Procedures.Alter(ctx, sdk.NewAlterProcedureRequest(id).WithExecuteAs(sdk.ExecuteAsOwner))
@@ -2251,7 +2141,7 @@ def filter_by_role(session, table_name, role):
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, id).
-				HasExecuteAs("OWNER"),
+				HasExecuteAs(sdk.ExecuteAsOwner),
 		)
 	})
 
@@ -2300,15 +2190,15 @@ def filter_by_role(session, table_name, role):
 		require.NoError(t, err)
 		assert.Len(t, details, 5)
 
-		pairs := make(map[string]*string)
+		pairs := make(map[string]string)
 		for _, detail := range details {
 			pairs[detail.Property] = detail.Value
 		}
-		assert.Equal(t, "(x FLOAT)", *pairs["signature"])
-		assert.Equal(t, "FLOAT", *pairs["returns"])
-		assert.Equal(t, "SQL", *pairs["language"])
-		assert.Equal(t, "BEGIN\n  RETURN 3.141592654::FLOAT;\nEND;\n", *pairs["body"])
-		assert.Equal(t, "OWNER", *pairs["execute as"])
+		assert.Equal(t, "(x FLOAT)", pairs["signature"])
+		assert.Equal(t, "FLOAT", pairs["returns"])
+		assert.Equal(t, "SQL", pairs["language"])
+		assert.Equal(t, "BEGIN\n  RETURN 3.141592654::FLOAT;\nEND;\n", pairs["body"])
+		assert.Equal(t, "OWNER", pairs["execute as"])
 	})
 
 	t.Run("describe procedure: for Java", func(t *testing.T) {
@@ -2320,22 +2210,22 @@ def filter_by_role(session, table_name, role):
 		require.NoError(t, err)
 		assert.Len(t, details, 12)
 
-		pairs := make(map[string]*string)
+		pairs := make(map[string]string)
 		for _, detail := range details {
 			pairs[detail.Property] = detail.Value
 		}
-		assert.Equal(t, "(x VARCHAR)", *pairs["signature"])
-		assert.Equal(t, "VARCHAR(100)", *pairs["returns"])
-		assert.Equal(t, "JAVA", *pairs["language"])
-		assert.NotEmpty(t, *pairs["body"])
-		assert.Equal(t, string(sdk.NullInputBehaviorCalledOnNullInput), *pairs["null handling"])
-		assert.Equal(t, string(sdk.TableKindVolatile), *pairs["volatility"])
-		assert.Nil(t, pairs["external_access_integration"])
-		assert.Nil(t, pairs["secrets"])
-		assert.Equal(t, "[]", *pairs["imports"])
-		assert.Equal(t, "TestFunc.echoVarchar", *pairs["handler"])
-		assert.Equal(t, "11", *pairs["runtime_version"])
-		assert.Equal(t, "OWNER", *pairs["execute as"])
+		assert.Equal(t, "(x VARCHAR)", pairs["signature"])
+		assert.Equal(t, "VARCHAR(100)", pairs["returns"])
+		assert.Equal(t, "JAVA", pairs["language"])
+		assert.NotEmpty(t, pairs["body"])
+		assert.Equal(t, string(sdk.NullInputBehaviorCalledOnNullInput), pairs["null handling"])
+		assert.Equal(t, string(sdk.TableKindVolatile), pairs["volatility"])
+		assert.Empty(t, pairs["external_access_integration"])
+		assert.Empty(t, pairs["secrets"])
+		assert.Equal(t, "[]", pairs["imports"])
+		assert.Equal(t, "TestFunc.echoVarchar", pairs["handler"])
+		assert.Equal(t, "11", pairs["runtime_version"])
+		assert.Equal(t, "OWNER", pairs["execute as"])
 	})
 
 	t.Run("drop procedure for SQL", func(t *testing.T) {
@@ -2529,7 +2419,7 @@ def filter_by_role(session, table_name, role):
 			require.NoError(t, err)
 			pairs := make(map[string]string)
 			for _, detail := range details {
-				pairs[detail.Property] = *detail.Value
+				pairs[detail.Property] = detail.Value
 			}
 			assert.Equal(t, fmt.Sprintf("(%s %s)", argName, dataTypeWithoutAttrs), pairs["signature"])
 			assert.Equal(t, dataType.Canonical(), pairs["returns"])
@@ -2538,9 +2428,9 @@ def filter_by_role(session, table_name, role):
 			require.NoError(t, err)
 			expectedArgDataType, err := datatypes.ParseDataType(dataTypeWithoutAttrs)
 			require.NoError(t, err)
-			require.Len(t, procedureDetails.NormalizedArguments, 1)
-			assert.Equal(t, argName, procedureDetails.NormalizedArguments[0].Name)
-			assert.True(t, datatypes.AreTheSame(expectedArgDataType, procedureDetails.NormalizedArguments[0].DataType))
+			require.Len(t, procedureDetails.Signature, 1)
+			assert.Equal(t, argName, procedureDetails.Signature[0].Name)
+			assert.True(t, datatypes.AreTheSame(expectedArgDataType, procedureDetails.Signature[0].DataType))
 		})
 	}
 }

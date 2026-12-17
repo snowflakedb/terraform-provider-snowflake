@@ -5,12 +5,13 @@ package objectassert
 import (
 	"fmt"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 )
 
 type ProcedureDetailsAssert struct {
@@ -44,44 +45,11 @@ func (p *ProcedureDetailsAssert) HasId(expected sdk.SchemaObjectIdentifierWithAr
 	return p
 }
 
-func (p *ProcedureDetailsAssert) HasSignature(expected string) *ProcedureDetailsAssert {
+func (p *ProcedureDetailsAssert) HasReturns(expected sdk.NormalizedReturns) *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
-		if o.Signature != expected {
-			return fmt.Errorf("expected signature: %v; got: %v", expected, o.Signature)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureDetailsAssert) HasSignatureNotEmpty() *ProcedureDetailsAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
-		t.Helper()
-		if o.Signature == "" {
-			return fmt.Errorf("expected signature to be non-empty")
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureDetailsAssert) HasReturns(expected string) *ProcedureDetailsAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
-		t.Helper()
-		if o.Returns != expected {
+		if !reflect.DeepEqual(o.Returns, expected) {
 			return fmt.Errorf("expected returns: %v; got: %v", expected, o.Returns)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureDetailsAssert) HasReturnsNotEmpty() *ProcedureDetailsAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
-		t.Helper()
-		if o.Returns == "" {
-			return fmt.Errorf("expected returns to be non-empty")
 		}
 		return nil
 	})
@@ -110,7 +78,7 @@ func (p *ProcedureDetailsAssert) HasLanguageNotEmpty() *ProcedureDetailsAssert {
 	return p
 }
 
-func (p *ProcedureDetailsAssert) HasNullHandling(expected string) *ProcedureDetailsAssert {
+func (p *ProcedureDetailsAssert) HasNullHandling(expected sdk.NullInputBehavior) *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
 		if o.NullHandling == nil {
@@ -129,6 +97,31 @@ func (p *ProcedureDetailsAssert) HasNoNullHandling() *ProcedureDetailsAssert {
 		t.Helper()
 		if o.NullHandling != nil {
 			return fmt.Errorf("expected null handling to be nil; got: %v", *o.NullHandling)
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureDetailsAssert) HasVolatility(expected sdk.ReturnResultsBehavior) *ProcedureDetailsAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
+		t.Helper()
+		if o.Volatility == nil {
+			return fmt.Errorf("expected volatility to have value; got: nil")
+		}
+		if *o.Volatility != expected {
+			return fmt.Errorf("expected volatility: %v; got: %v", expected, *o.Volatility)
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureDetailsAssert) HasNoVolatility() *ProcedureDetailsAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
+		t.Helper()
+		if o.Volatility != nil {
+			return fmt.Errorf("expected volatility to be nil; got: %v", *o.Volatility)
 		}
 		return nil
 	})
@@ -160,39 +153,13 @@ func (p *ProcedureDetailsAssert) HasNoBody() *ProcedureDetailsAssert {
 	return p
 }
 
-func (p *ProcedureDetailsAssert) HasVolatility(expected string) *ProcedureDetailsAssert {
+func (p *ProcedureDetailsAssert) HasExternalAccessIntegrations(expected ...sdk.AccountObjectIdentifier) *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
-		if o.Volatility == nil {
-			return fmt.Errorf("expected volatility to have value; got: nil")
-		}
-		if *o.Volatility != expected {
-			return fmt.Errorf("expected volatility: %v; got: %v", expected, *o.Volatility)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureDetailsAssert) HasNoVolatility() *ProcedureDetailsAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
-		t.Helper()
-		if o.Volatility != nil {
-			return fmt.Errorf("expected volatility to be nil; got: %v", *o.Volatility)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureDetailsAssert) HasExternalAccessIntegrations(expected string) *ProcedureDetailsAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
-		t.Helper()
-		if o.ExternalAccessIntegrations == nil {
-			return fmt.Errorf("expected external access integrations to have value; got: nil")
-		}
-		if *o.ExternalAccessIntegrations != expected {
-			return fmt.Errorf("expected external access integrations: %v; got: %v", expected, *o.ExternalAccessIntegrations)
+		mapped := collections.Map(o.ExternalAccessIntegrations, func(item sdk.AccountObjectIdentifier) any { return item.FullyQualifiedName() })
+		mappedExpected := collections.Map(expected, func(item sdk.AccountObjectIdentifier) any { return item.FullyQualifiedName() })
+		if !slices.Equal(mapped, mappedExpected) {
+			return fmt.Errorf("expected external access integrations: %v; got: %v", expected, o.ExternalAccessIntegrations)
 		}
 		return nil
 	})
@@ -202,22 +169,21 @@ func (p *ProcedureDetailsAssert) HasExternalAccessIntegrations(expected string) 
 func (p *ProcedureDetailsAssert) HasNoExternalAccessIntegrations() *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
-		if o.ExternalAccessIntegrations != nil {
-			return fmt.Errorf("expected external access integrations to be nil; got: %v", *o.ExternalAccessIntegrations)
+		if len(o.ExternalAccessIntegrations) > 0 {
+			return fmt.Errorf("expected external access integrations to be empty; got: %v", o.ExternalAccessIntegrations)
 		}
 		return nil
 	})
 	return p
 }
 
-func (p *ProcedureDetailsAssert) HasSecrets(expected string) *ProcedureDetailsAssert {
+func (p *ProcedureDetailsAssert) HasSecrets(expected ...sdk.SecretReference) *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
-		if o.Secrets == nil {
-			return fmt.Errorf("expected secrets to have value; got: nil")
-		}
-		if *o.Secrets != expected {
-			return fmt.Errorf("expected secrets: %v; got: %v", expected, *o.Secrets)
+		mapped := collections.Map(o.Secrets, func(item sdk.SecretReference) any { return item })
+		mappedExpected := collections.Map(expected, func(item sdk.SecretReference) any { return item })
+		if !slices.Equal(mapped, mappedExpected) {
+			return fmt.Errorf("expected secrets: %v; got: %v", expected, o.Secrets)
 		}
 		return nil
 	})
@@ -227,22 +193,21 @@ func (p *ProcedureDetailsAssert) HasSecrets(expected string) *ProcedureDetailsAs
 func (p *ProcedureDetailsAssert) HasNoSecrets() *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
-		if o.Secrets != nil {
-			return fmt.Errorf("expected secrets to be nil; got: %v", *o.Secrets)
+		if len(o.Secrets) > 0 {
+			return fmt.Errorf("expected secrets to be empty; got: %v", o.Secrets)
 		}
 		return nil
 	})
 	return p
 }
 
-func (p *ProcedureDetailsAssert) HasImports(expected string) *ProcedureDetailsAssert {
+func (p *ProcedureDetailsAssert) HasImports(expected ...sdk.NormalizedPath) *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
-		if o.Imports == nil {
-			return fmt.Errorf("expected imports to have value; got: nil")
-		}
-		if *o.Imports != expected {
-			return fmt.Errorf("expected imports: %v; got: %v", expected, *o.Imports)
+		mapped := collections.Map(o.Imports, func(item sdk.NormalizedPath) any { return item })
+		mappedExpected := collections.Map(expected, func(item sdk.NormalizedPath) any { return item })
+		if !slices.Equal(mapped, mappedExpected) {
+			return fmt.Errorf("expected imports: %v; got: %v", expected, o.Imports)
 		}
 		return nil
 	})
@@ -252,8 +217,8 @@ func (p *ProcedureDetailsAssert) HasImports(expected string) *ProcedureDetailsAs
 func (p *ProcedureDetailsAssert) HasNoImports() *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
-		if o.Imports != nil {
-			return fmt.Errorf("expected imports to be nil; got: %v", *o.Imports)
+		if len(o.Imports) > 0 {
+			return fmt.Errorf("expected imports to be empty; got: %v", o.Imports)
 		}
 		return nil
 	})
@@ -310,14 +275,13 @@ func (p *ProcedureDetailsAssert) HasNoRuntimeVersion() *ProcedureDetailsAssert {
 	return p
 }
 
-func (p *ProcedureDetailsAssert) HasPackages(expected string) *ProcedureDetailsAssert {
+func (p *ProcedureDetailsAssert) HasPackages(expected ...string) *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
-		if o.Packages == nil {
-			return fmt.Errorf("expected packages to have value; got: nil")
-		}
-		if *o.Packages != expected {
-			return fmt.Errorf("expected packages: %v; got: %v", expected, *o.Packages)
+		mapped := collections.Map(o.Packages, func(item string) any { return item })
+		mappedExpected := collections.Map(expected, func(item string) any { return item })
+		if !slices.Equal(mapped, mappedExpected) {
+			return fmt.Errorf("expected packages: %v; got: %v", expected, o.Packages)
 		}
 		return nil
 	})
@@ -327,21 +291,21 @@ func (p *ProcedureDetailsAssert) HasPackages(expected string) *ProcedureDetailsA
 func (p *ProcedureDetailsAssert) HasNoPackages() *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
-		if o.Packages != nil {
-			return fmt.Errorf("expected packages to be nil; got: %v", *o.Packages)
+		if len(o.Packages) > 0 {
+			return fmt.Errorf("expected packages to be empty; got: %v", o.Packages)
 		}
 		return nil
 	})
 	return p
 }
 
-func (p *ProcedureDetailsAssert) HasTargetPath(expected string) *ProcedureDetailsAssert {
+func (p *ProcedureDetailsAssert) HasTargetPath(expected sdk.ProcedureTargetPathDetails) *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
 		if o.TargetPath == nil {
 			return fmt.Errorf("expected target path to have value; got: nil")
 		}
-		if *o.TargetPath != expected {
+		if !reflect.DeepEqual(*o.TargetPath, expected) {
 			return fmt.Errorf("expected target path: %v; got: %v", expected, *o.TargetPath)
 		}
 		return nil
@@ -360,14 +324,13 @@ func (p *ProcedureDetailsAssert) HasNoTargetPath() *ProcedureDetailsAssert {
 	return p
 }
 
-func (p *ProcedureDetailsAssert) HasInstalledPackages(expected string) *ProcedureDetailsAssert {
+func (p *ProcedureDetailsAssert) HasInstalledPackages(expected ...string) *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
-		if o.InstalledPackages == nil {
-			return fmt.Errorf("expected installed packages to have value; got: nil")
-		}
-		if *o.InstalledPackages != expected {
-			return fmt.Errorf("expected installed packages: %v; got: %v", expected, *o.InstalledPackages)
+		mapped := collections.Map(o.InstalledPackages, func(item string) any { return item })
+		mappedExpected := collections.Map(expected, func(item string) any { return item })
+		if !slices.Equal(mapped, mappedExpected) {
+			return fmt.Errorf("expected installed packages: %v; got: %v", expected, o.InstalledPackages)
 		}
 		return nil
 	})
@@ -377,74 +340,92 @@ func (p *ProcedureDetailsAssert) HasInstalledPackages(expected string) *Procedur
 func (p *ProcedureDetailsAssert) HasNoInstalledPackages() *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
-		if o.InstalledPackages != nil {
-			return fmt.Errorf("expected installed packages to be nil; got: %v", *o.InstalledPackages)
+		if len(o.InstalledPackages) > 0 {
+			return fmt.Errorf("expected installed packages to be empty; got: %v", o.InstalledPackages)
 		}
 		return nil
 	})
 	return p
 }
 
-func (p *ProcedureDetailsAssert) HasExecuteAs(expected string) *ProcedureDetailsAssert {
+func (p *ProcedureDetailsAssert) HasArtifactRepository(expected sdk.SchemaObjectIdentifier) *ProcedureDetailsAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
+		t.Helper()
+		if o.ArtifactRepository == nil {
+			return fmt.Errorf("expected artifact repository to have value; got: nil")
+		}
+		if (*o.ArtifactRepository).FullyQualifiedName() != expected.FullyQualifiedName() {
+			return fmt.Errorf("expected artifact repository: %v; got: %v", expected.FullyQualifiedName(), (*o.ArtifactRepository).FullyQualifiedName())
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureDetailsAssert) HasNoArtifactRepository() *ProcedureDetailsAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
+		t.Helper()
+		if o.ArtifactRepository != nil {
+			return fmt.Errorf("expected artifact repository to be nil; got: %v", *o.ArtifactRepository)
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureDetailsAssert) HasArtifactRepositoryPackages(expected ...string) *ProcedureDetailsAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
+		t.Helper()
+		mapped := collections.Map(o.ArtifactRepositoryPackages, func(item string) any { return item })
+		mappedExpected := collections.Map(expected, func(item string) any { return item })
+		if !slices.Equal(mapped, mappedExpected) {
+			return fmt.Errorf("expected artifact repository packages: %v; got: %v", expected, o.ArtifactRepositoryPackages)
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureDetailsAssert) HasNoArtifactRepositoryPackages() *ProcedureDetailsAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
+		t.Helper()
+		if len(o.ArtifactRepositoryPackages) > 0 {
+			return fmt.Errorf("expected artifact repository packages to be empty; got: %v", o.ArtifactRepositoryPackages)
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureDetailsAssert) HasArtifactRepositoryInstalledPackages(expected ...string) *ProcedureDetailsAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
+		t.Helper()
+		mapped := collections.Map(o.ArtifactRepositoryInstalledPackages, func(item string) any { return item })
+		mappedExpected := collections.Map(expected, func(item string) any { return item })
+		if !slices.Equal(mapped, mappedExpected) {
+			return fmt.Errorf("expected artifact repository installed packages: %v; got: %v", expected, o.ArtifactRepositoryInstalledPackages)
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureDetailsAssert) HasNoArtifactRepositoryInstalledPackages() *ProcedureDetailsAssert {
+	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
+		t.Helper()
+		if len(o.ArtifactRepositoryInstalledPackages) > 0 {
+			return fmt.Errorf("expected artifact repository installed packages to be empty; got: %v", o.ArtifactRepositoryInstalledPackages)
+		}
+		return nil
+	})
+	return p
+}
+
+func (p *ProcedureDetailsAssert) HasExecuteAs(expected sdk.ExecuteAs) *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
 		if o.ExecuteAs != expected {
 			return fmt.Errorf("expected execute as: %v; got: %v", expected, o.ExecuteAs)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureDetailsAssert) HasExecuteAsNotEmpty() *ProcedureDetailsAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
-		t.Helper()
-		if o.ExecuteAs == "" {
-			return fmt.Errorf("expected execute as to be non-empty")
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureDetailsAssert) HasReturnDataType(expected datatypes.DataType) *ProcedureDetailsAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
-		t.Helper()
-		if !datatypes.AreTheSame(o.ReturnDataType, expected) {
-			return fmt.Errorf("expected return data type: %v; got: %v", expected.ToSql(), o.ReturnDataType.ToSql())
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureDetailsAssert) HasReturnNotNull(expected bool) *ProcedureDetailsAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
-		t.Helper()
-		if o.ReturnNotNull != expected {
-			return fmt.Errorf("expected return not null: %v; got: %v", expected, o.ReturnNotNull)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureDetailsAssert) HasSnowparkVersion(expected string) *ProcedureDetailsAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
-		t.Helper()
-		if o.SnowparkVersion != expected {
-			return fmt.Errorf("expected snowpark version: %v; got: %v", expected, o.SnowparkVersion)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureDetailsAssert) HasSnowparkVersionNotEmpty() *ProcedureDetailsAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
-		t.Helper()
-		if o.SnowparkVersion == "" {
-			return fmt.Errorf("expected snowpark version to be non-empty")
 		}
 		return nil
 	})

@@ -134,18 +134,18 @@ func ReadContextProcedurePython(ctx context.Context, d *schema.ResourceData, met
 
 	errs := errors.Join(
 		// not reading is_secure on purpose (handled as external change to show output)
-		readFunctionOrProcedureArguments(d, allProcedureDetails.procedureDetails.NormalizedArguments),
-		HandleDatatypeSet(d, "return_type", allProcedureDetails.procedureDetails.ReturnDataType),
+		readFunctionOrProcedureArguments(d, allProcedureDetails.procedureDetails.Signature),
+		HandleDatatypeSet(d, "return_type", allProcedureDetails.procedureDetails.Returns.DataType),
 		// not reading null_input_behavior on purpose (handled as external change to show output)
 		// not reading execute_as on purpose (handled as external change to show output)
 		setRequiredFromStringPtr(d, "runtime_version", allProcedureDetails.procedureDetails.RuntimeVersion),
 		d.Set("comment", allProcedureDetails.procedure.Description),
-		readFunctionOrProcedureImports(d, allProcedureDetails.procedureDetails.NormalizedImports),
-		d.Set("packages", allProcedureDetails.procedureDetails.NormalizedPackages),
-		d.Set("snowpark_package", allProcedureDetails.procedureDetails.SnowparkVersion),
+		readFunctionOrProcedureImports(d, allProcedureDetails.procedureDetails.Imports),
+		d.Set("packages", allProcedureDetails.procedureDetails.PackagesWithoutSnowpark()),
+		d.Set("snowpark_package", allProcedureDetails.procedureDetails.SnowparkVersion()),
 		setRequiredFromStringPtr(d, "handler", allProcedureDetails.procedureDetails.Handler),
-		readFunctionOrProcedureExternalAccessIntegrations(d, allProcedureDetails.procedureDetails.NormalizedExternalAccessIntegrations),
-		readFunctionOrProcedureSecrets(d, allProcedureDetails.procedureDetails.NormalizedSecrets),
+		readFunctionOrProcedureExternalAccessIntegrations(d, allProcedureDetails.procedureDetails.ExternalAccessIntegrations),
+		readFunctionOrProcedureSecrets(d, procedureDetailsSecrets(allProcedureDetails.procedureDetails.Secrets)),
 		setOptionalFromStringPtr(d, "procedure_definition", allProcedureDetails.procedureDetails.Body),
 		d.Set("procedure_language", allProcedureDetails.procedureDetails.Language),
 

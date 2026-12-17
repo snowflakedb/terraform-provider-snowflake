@@ -157,7 +157,8 @@ type Attribute struct {
 	ManualConvert bool
 	// PlainOnlyKind is a field on the plain struct only. It is not a database column.
 	PlainOnlyKind string
-	// PairedPlainKind overrides the plain kind of a required SHOW or DESCRIBE column.
+	// PairedPlainKind overrides the plain kind of a required SHOW or DESCRIBE column, and the Go type of a required
+	// column in the details struct of a property-list DESCRIBE.
 	// The database column stays a string. Optional columns use the type mapping.
 	// Go names come from the column name, with characters other than letters, digits, and underscores removed.
 	PairedPlainKind string

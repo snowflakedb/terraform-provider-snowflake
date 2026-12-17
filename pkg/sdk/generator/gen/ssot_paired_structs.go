@@ -67,6 +67,12 @@ func DescribeDetailsPlain(obj ssot.Object) *Plain {
 }
 
 func detailsFieldKind(obj ssot.Object, attr ssot.Attribute, nested []*ssot.Attribute) string {
+	if attr.PairedPlainKind != "" {
+		if attr.IsOptionalColumn() {
+			panic(fmt.Sprintf("object %q: DESCRIBE column %q: a paired kind override is a required field", obj.Name, attr.Name))
+		}
+		return attr.PairedPlainKind
+	}
 	var kind string
 	if slices.ContainsFunc(nested, func(n *ssot.Attribute) bool { return n.Name == attr.Name }) {
 		kind = "[]" + ssot.NestedDetailsElem(obj, &attr)
@@ -271,7 +277,7 @@ func appendPairedColumn(pairs *PairedStructs, obj ssot.Object, attr ssot.Attribu
 		if attr.ManualConvert && attr.Elem != nil && attr.Elem.Type == ssot.AttrIdentifier && !attr.OptionalInShow && !attr.OptionalInDb {
 			return pairs.Field(key, "string", "[]"+attr.Elem.IdentifierType, WithManualConvert())
 		}
-		if kind, ok := customListElementKind(attr); ok {
+		if kind, ok := customListElementKind(obj, attr); ok {
 			return pairs.Field(key, "sql.NullString", "[]"+kind, WithCustomParser(attr.CustomParser))
 		}
 		if attr.OptionalInShow || attr.OptionalInDb || attr.Elem == nil || attr.Elem.Type != ssot.AttrEnum {
@@ -287,8 +293,8 @@ func appendPairedColumn(pairs *PairedStructs, obj ssot.Object, attr ssot.Attribu
 // customListElementKind is the element type of a CSV list or set parsed by CustomParser.
 // The column is optional in the database row and required in the plain struct.
 // The parser is func(string) ([]T, error). A string element is a plain string. An identifier element uses IdentifierType.
-// An enum element uses the enum's SDK type name.
-func customListElementKind(attr ssot.Attribute) (string, bool) {
+// An enum element uses the enum's SDK type name. An object element is the hand-written struct ssot.NestedDetailsElem.
+func customListElementKind(obj ssot.Object, attr ssot.Attribute) (string, bool) {
 	if attr.CustomParser == "" || attr.OptionalInShow || !attr.OptionalInDb || attr.Elem == nil {
 		return "", false
 	}
@@ -306,6 +312,8 @@ func customListElementKind(attr ssot.Attribute) (string, bool) {
 			return "", false
 		}
 		return enum.Kind(), true
+	case ssot.AttrObject:
+		return ssot.NestedDetailsElem(obj, &attr), true
 	default:
 		return "", false
 	}

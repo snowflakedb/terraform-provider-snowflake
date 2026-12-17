@@ -2535,6 +2535,28 @@ func Test_ValidateObject_nestedColumnShownAsString(t *testing.T) {
 	})
 }
 
+func Test_ValidateObject_nestedDescribeDetailsField(t *testing.T) {
+	property := Attribute{Name: "property", Type: AttrString, Readonly: true}
+	secrets := Attribute{Name: "secrets", Type: AttrSet, Elem: ObjectElem([]Attribute{{Name: "name", Type: AttrString}})}
+	object := func(details ...SdkDescribeDetailsOption) Object {
+		return Object{
+			Name:         "Widget",
+			IdType:       "AccountObjectIdentifier",
+			Attributes:   []Attribute{secrets},
+			DescribeRows: OutputSpec{Columns: []*Attribute{&property}},
+			Describe:     OutputSpec{Columns: []*Attribute{&secrets}},
+			Generators:   []GeneratorOption{WithSdk(SdkDescribe(SdkDescribeDetails(details...)))},
+		}
+	}
+
+	t.Run("a nested details field", func(t *testing.T) {
+		require.NotPanics(t, func() { ValidateObject(object(SdkDescribeDetailsNestedField(&secrets))) })
+	})
+	t.Run("not a nested details field", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Widget": nested attribute "secrets" is not a DESCRIBE column`, func() { ValidateObject(object()) })
+	})
+}
+
 func Test_ValidateObject_baseThatIsNotResourceReusesVariantAttribute(t *testing.T) {
 	secure := Attribute{Name: "is_secure", Type: AttrBool, CreateSql: BoolKeyword(Sql("SECURE")), StoredAsText: true, BoolTrueValue: "Y"}
 	base := Object{

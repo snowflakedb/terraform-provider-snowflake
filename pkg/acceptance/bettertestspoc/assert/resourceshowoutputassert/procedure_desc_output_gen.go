@@ -40,48 +40,23 @@ func (p *ProcedureDescribeOutputAssert) HasId(expected sdk.SchemaObjectIdentifie
 	return p
 }
 
-func (p *ProcedureDescribeOutputAssert) HasSignature(expected string) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("signature", expected)
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasReturns(expected string) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("returns", expected)
-	return p
-}
-
 func (p *ProcedureDescribeOutputAssert) HasLanguage(expected string) *ProcedureDescribeOutputAssert {
 	p.StringValueSet("language", expected)
 	return p
 }
 
-func (p *ProcedureDescribeOutputAssert) HasNullHandling(expected string) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("null_handling", expected)
+func (p *ProcedureDescribeOutputAssert) HasNullHandling(expected sdk.NullInputBehavior) *ProcedureDescribeOutputAssert {
+	p.StringValueSet("null_handling", string(expected))
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasVolatility(expected sdk.ReturnResultsBehavior) *ProcedureDescribeOutputAssert {
+	p.StringValueSet("volatility", string(expected))
 	return p
 }
 
 func (p *ProcedureDescribeOutputAssert) HasBody(expected string) *ProcedureDescribeOutputAssert {
 	p.StringValueSet("body", expected)
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasVolatility(expected string) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("volatility", expected)
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasExternalAccessIntegrations(expected string) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("external_access_integrations", expected)
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasSecrets(expected string) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("secrets", expected)
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasImports(expected string) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("imports", expected)
 	return p
 }
 
@@ -95,33 +70,13 @@ func (p *ProcedureDescribeOutputAssert) HasRuntimeVersion(expected string) *Proc
 	return p
 }
 
-func (p *ProcedureDescribeOutputAssert) HasPackages(expected string) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("packages", expected)
+func (p *ProcedureDescribeOutputAssert) HasArtifactRepository(expected sdk.SchemaObjectIdentifier) *ProcedureDescribeOutputAssert {
+	p.StringValueSet("artifact_repository", expected.FullyQualifiedName())
 	return p
 }
 
-func (p *ProcedureDescribeOutputAssert) HasTargetPath(expected string) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("target_path", expected)
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasInstalledPackages(expected string) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("installed_packages", expected)
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasExecuteAs(expected string) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("execute_as", expected)
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasReturnNotNull(expected bool) *ProcedureDescribeOutputAssert {
-	p.BoolValueSet("return_not_null", expected)
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasSnowparkVersion(expected string) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("snowpark_version", expected)
+func (p *ProcedureDescribeOutputAssert) HasExecuteAs(expected sdk.ExecuteAs) *ProcedureDescribeOutputAssert {
+	p.StringValueSet("execute_as", string(expected))
 	return p
 }
 
@@ -131,11 +86,6 @@ func (p *ProcedureDescribeOutputAssert) HasSnowparkVersion(expected string) *Pro
 
 func (p *ProcedureDescribeOutputAssert) HasNoId() *ProcedureDescribeOutputAssert {
 	p.ValueNotSet("id")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasNoSignature() *ProcedureDescribeOutputAssert {
-	p.ValueNotSet("signature")
 	return p
 }
 
@@ -154,28 +104,28 @@ func (p *ProcedureDescribeOutputAssert) HasNoNullHandling() *ProcedureDescribeOu
 	return p
 }
 
-func (p *ProcedureDescribeOutputAssert) HasNoBody() *ProcedureDescribeOutputAssert {
-	p.ValueNotSet("body")
-	return p
-}
-
 func (p *ProcedureDescribeOutputAssert) HasNoVolatility() *ProcedureDescribeOutputAssert {
 	p.ValueNotSet("volatility")
 	return p
 }
 
+func (p *ProcedureDescribeOutputAssert) HasNoBody() *ProcedureDescribeOutputAssert {
+	p.ValueNotSet("body")
+	return p
+}
+
 func (p *ProcedureDescribeOutputAssert) HasNoExternalAccessIntegrations() *ProcedureDescribeOutputAssert {
-	p.ValueNotSet("external_access_integrations")
+	p.ValueSet("external_access_integrations.#", "0")
 	return p
 }
 
 func (p *ProcedureDescribeOutputAssert) HasNoSecrets() *ProcedureDescribeOutputAssert {
-	p.ValueNotSet("secrets")
+	p.ValueSet("secrets.#", "0")
 	return p
 }
 
 func (p *ProcedureDescribeOutputAssert) HasNoImports() *ProcedureDescribeOutputAssert {
-	p.ValueNotSet("imports")
+	p.ValueSet("imports.#", "0")
 	return p
 }
 
@@ -190,7 +140,7 @@ func (p *ProcedureDescribeOutputAssert) HasNoRuntimeVersion() *ProcedureDescribe
 }
 
 func (p *ProcedureDescribeOutputAssert) HasNoPackages() *ProcedureDescribeOutputAssert {
-	p.ValueNotSet("packages")
+	p.ValueSet("packages.#", "0")
 	return p
 }
 
@@ -200,26 +150,26 @@ func (p *ProcedureDescribeOutputAssert) HasNoTargetPath() *ProcedureDescribeOutp
 }
 
 func (p *ProcedureDescribeOutputAssert) HasNoInstalledPackages() *ProcedureDescribeOutputAssert {
-	p.ValueNotSet("installed_packages")
+	p.ValueSet("installed_packages.#", "0")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasNoArtifactRepository() *ProcedureDescribeOutputAssert {
+	p.ValueNotSet("artifact_repository")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasNoArtifactRepositoryPackages() *ProcedureDescribeOutputAssert {
+	p.ValueSet("artifact_repository_packages.#", "0")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasNoArtifactRepositoryInstalledPackages() *ProcedureDescribeOutputAssert {
+	p.ValueSet("artifact_repository_installed_packages.#", "0")
 	return p
 }
 
 func (p *ProcedureDescribeOutputAssert) HasNoExecuteAs() *ProcedureDescribeOutputAssert {
 	p.ValueNotSet("execute_as")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasNoReturnDataType() *ProcedureDescribeOutputAssert {
-	p.ValueNotSet("return_data_type")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasNoReturnNotNull() *ProcedureDescribeOutputAssert {
-	p.ValueNotSet("return_not_null")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasNoSnowparkVersion() *ProcedureDescribeOutputAssert {
-	p.ValueNotSet("snowpark_version")
 	return p
 }

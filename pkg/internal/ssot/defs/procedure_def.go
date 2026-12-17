@@ -103,23 +103,43 @@ var procedureShowAttrs = struct {
 	ValidForClustering: ssot.Attribute{Name: "valid_for_clustering", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
 }
 
-// procedureDescribeAttrs are the properties of DESCRIBE PROCEDURE that no resource attribute sets.
+// procedureDescribeAttrs are the DESCRIBE PROCEDURE rows and the properties that no resource attribute sets.
 var procedureDescribeAttrs = struct {
+	Property                            ssot.Attribute
+	Value                               ssot.Attribute
 	Signature                           ssot.Attribute
 	Returns                             ssot.Attribute
 	Language                            ssot.Attribute
 	Volatility                          ssot.Attribute
+	TargetPath                          ssot.Attribute
 	InstalledPackages                   ssot.Attribute
 	ArtifactRepositoryPackages          ssot.Attribute
 	ArtifactRepositoryInstalledPackages ssot.Attribute
 }{
-	Signature:                           ssot.Attribute{Name: "signature", Type: ssot.AttrString, Readonly: true},
-	Returns:                             ssot.Attribute{Name: "returns", Type: ssot.AttrString, Readonly: true},
-	Language:                            ssot.Attribute{Name: "language", Type: ssot.AttrString, Readonly: true},
-	Volatility:                          ssot.Attribute{Name: "volatility", Type: ssot.AttrString, Readonly: true, OptionalInShow: true},
-	InstalledPackages:                   ssot.Attribute{Name: "installed_packages", Type: ssot.AttrString, Readonly: true, OptionalInShow: true},
-	ArtifactRepositoryPackages:          ssot.Attribute{Name: "artifact_repository_packages", Type: ssot.AttrString, Readonly: true, OptionalInShow: true},
-	ArtifactRepositoryInstalledPackages: ssot.Attribute{Name: "artifact_repository_installed_packages", Type: ssot.AttrString, Readonly: true, OptionalInShow: true},
+	Property:   ssot.Attribute{Name: "property", Type: ssot.AttrString, Readonly: true},
+	Value:      ssot.Attribute{Name: "value", Type: ssot.AttrString, Readonly: true, OptionalInDb: true},
+	Signature:  ssot.Attribute{Name: "signature", Type: ssot.AttrString, Readonly: true, PairedPlainKind: "[]NormalizedArgument"},
+	Returns:    ssot.Attribute{Name: "returns", Type: ssot.AttrString, Readonly: true, PairedPlainKind: "NormalizedReturns"},
+	Language:   ssot.Attribute{Name: "language", Type: ssot.AttrString, Readonly: true},
+	Volatility: ssot.Attribute{Name: "volatility", Type: ssot.AttrEnum, Enum: ReturnResultsBehavior, Readonly: true, OptionalInShow: true},
+	// TargetPath is the stage and the path of functionAndProcedureAttrs.TargetPath, which CREATE sends as one string.
+	TargetPath: ssot.Attribute{
+		Name:           "target_path",
+		Type:           ssot.AttrObject,
+		Readonly:       true,
+		OptionalInShow: true,
+		Children: []ssot.Attribute{
+			{Name: "stage_location", Type: ssot.AttrString},
+			{Name: "path_on_stage", Type: ssot.AttrString},
+		},
+	},
+	InstalledPackages:                   procedureDescribePackageList("installed_packages"),
+	ArtifactRepositoryPackages:          procedureDescribePackageList("artifact_repository_packages"),
+	ArtifactRepositoryInstalledPackages: procedureDescribePackageList("artifact_repository_installed_packages"),
+}
+
+func procedureDescribePackageList(name string) ssot.Attribute {
+	return ssot.Attribute{Name: name, Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrString}, Readonly: true}
 }
 
 // Procedure is the base of the procedure variants, one per handler language. All of them are the same Snowflake object,
@@ -149,6 +169,7 @@ var Procedure = ssot.Object{
 		ssot.WithSdk(
 			ssot.SdkCreateForVariants(),
 			ssot.SdkAlter(ssot.SdkAlterSetList()),
+			ssot.SdkDrop(),
 			ssot.SdkShow(
 				ssot.SdkShowOptionalLike(),
 				ssot.SdkShowOptionalExtendedIn(),
@@ -156,6 +177,34 @@ var Procedure = ssot.Object{
 				ssot.SdkShowPlainOnly(&procedureShowAttrs.ArgumentsRaw, "[]string"),
 				ssot.SdkShowPlainOnly(&procedureShowAttrs.ReturnType, "datatypes.DataType"),
 				ssot.SdkShowPlainOnly(&procedureShowAttrs.ReturnTypeRaw, "string"),
+			),
+			ssot.SdkDescribe(
+				ssot.SdkDescribeDoc("https://docs.snowflake.com/en/sql-reference/sql/desc-procedure"),
+				ssot.SdkDescribeDetails(
+					ssot.SdkDescribeDetailsNestedField(&functionAndProcedureAttrs.Imports, &functionAndProcedureAttrs.Secrets),
+					ssot.SdkDescribeDetailsMethod(),
+					ssot.SdkDescribeDetailsParseIgnoreUnknown(),
+					ssot.SdkDescribeDetailsParse(
+						ssot.DescribePropertyParsed(&procedureDescribeAttrs.Signature, "signature"),
+						ssot.DescribePropertyParsed(&procedureDescribeAttrs.Returns, "returns"),
+						ssot.DescribeProperty(&procedureDescribeAttrs.Language, "language"),
+						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.NullInputBehavior, "null handling"),
+						ssot.DescribePropertyParsed(&procedureDescribeAttrs.Volatility, "volatility"),
+						ssot.DescribePropertyParsed(&procedureAttrs.ProcedureDefinition, "body"),
+						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.ExternalAccessIntegrations, "external_access_integrations"),
+						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.Secrets, "secrets"),
+						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.Imports, "imports"),
+						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.Handler, "handler"),
+						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.RuntimeVersion, "runtime_version"),
+						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.Packages, "packages"),
+						ssot.DescribePropertyParsed(&procedureDescribeAttrs.TargetPath, "target_path"),
+						ssot.DescribePropertyParsed(&procedureDescribeAttrs.InstalledPackages, "installed_packages"),
+						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.ArtifactRepository, "artifact_repository"),
+						ssot.DescribePropertyParsed(&procedureDescribeAttrs.ArtifactRepositoryPackages, "artifact_repository_packages"),
+						ssot.DescribePropertyParsed(&procedureDescribeAttrs.ArtifactRepositoryInstalledPackages, "artifact_repository_installed_packages"),
+						ssot.DescribePropertyParsed(&procedureAttrs.ExecuteAs, "execute as"),
+					),
+				),
 			),
 		),
 	},
@@ -182,6 +231,12 @@ var Procedure = ssot.Object{
 			&functionAndProcedureAttrs.ExternalAccessIntegrations,
 		},
 	},
+	DescribeRows: ssot.OutputSpec{
+		Columns: []*ssot.Attribute{
+			&procedureDescribeAttrs.Property,
+			&procedureDescribeAttrs.Value,
+		},
+	},
 	Describe: ssot.OutputSpec{
 		Columns: []*ssot.Attribute{
 			&procedureDescribeAttrs.Signature,
@@ -196,7 +251,7 @@ var Procedure = ssot.Object{
 			&functionAndProcedureAttrs.Handler,
 			&functionAndProcedureAttrs.RuntimeVersion,
 			&functionAndProcedureAttrs.Packages,
-			&functionAndProcedureAttrs.TargetPath,
+			&procedureDescribeAttrs.TargetPath,
 			&procedureDescribeAttrs.InstalledPackages,
 			&functionAndProcedureAttrs.ArtifactRepository,
 			&procedureDescribeAttrs.ArtifactRepositoryPackages,

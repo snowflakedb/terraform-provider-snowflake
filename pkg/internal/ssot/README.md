@@ -217,7 +217,9 @@ because outputs have more columns than settable fields, include CREATE-only valu
 - For a **property-list DESCRIBE** (rows of `property`, `property_type`, `property_value`, …), put the raw `Readonly`
   row columns in `DescribeRows` (which emits `<Name>Property`) and the typed fields in `Describe.Columns` (which emits
   `<Name>Details` when `SdkDescribeDetails(...)` is enabled, with `SdkDescribeDetailsParse(DescribeProperty*...)` and
-  `SdkDescribeDetailsMethod()`).
+  `SdkDescribeDetailsMethod()`). `PairedPlainKind` sets the Go type of a required details field, such as
+  `datatypes.DataType`. A list marked with `SdkDescribeDetailsNestedField` is a slice of a hand-written struct, also when
+  its element is an object.
 - When SHOW does not return the identifier columns (SHOW DATABASE ROLES has no database column), add each as a
   `SdkShowPlainOnly` column and turn on `SdkShowByIDFromIdentifier()`. The generated `ShowByID` then copies them from
   the id onto the row it found, as `SdkDescribeDetailsFromIdentifier()` does for DESCRIBE. It needs an IN filter on

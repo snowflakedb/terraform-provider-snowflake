@@ -2121,6 +2121,17 @@ func Test_DescribeOperationFromObject_details(t *testing.T) {
 		DescribeDetailsPlain(obj).IntoField(),
 		"a column named id replaces the leading Id field",
 	)
+
+	returns := ssot.Attribute{Name: "returns", Type: ssot.AttrString, Readonly: true, PairedPlainKind: "datatypes.DataType"}
+	obj.Describe = ssot.OutputSpec{Columns: []*ssot.Attribute{&returns}}
+	require.Equal(t,
+		PlainStruct("WidgetDetails").Field("Id", "AccountObjectIdentifier").Field("Returns", "datatypes.DataType").IntoField(),
+		DescribeDetailsPlain(obj).IntoField(),
+		"a paired kind override is the details field type",
+	)
+
+	returns.OptionalInShow = true
+	require.PanicsWithValue(t, `object "Widget": DESCRIBE column "returns": a paired kind override is a required field`, func() { DescribeDetailsPlain(obj) })
 }
 
 func Test_DescribeOperationFromObject_detailsMethod(t *testing.T) {

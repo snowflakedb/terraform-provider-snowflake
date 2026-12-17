@@ -95,6 +95,16 @@ func Test_AttributeGoTypes(t *testing.T) {
 	require.Equal(t, "slice", underlying)
 
 	concrete, underlying = AttributeGoTypes(obj, Attribute{
+		Name:         "secrets",
+		Type:         AttrList,
+		CustomParser: "ParseSecretsDescribed",
+		OptionalInDb: true,
+		Elem:         &Attribute{Type: AttrObject},
+	})
+	require.Equal(t, "[]sdk."+NestedDetailsElem(obj, &Attribute{Name: "secrets", Type: AttrList}), concrete)
+	require.Equal(t, "slice", underlying)
+
+	concrete, underlying = AttributeGoTypes(obj, Attribute{
 		Name: "names",
 		Type: AttrSet,
 		Elem: &Attribute{Type: AttrString},

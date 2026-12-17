@@ -122,8 +122,8 @@ func ReadContextProcedureJavascript(ctx context.Context, d *schema.ResourceData,
 
 	errs := errors.Join(
 		// not reading is_secure on purpose (handled as external change to show output)
-		readFunctionOrProcedureArguments(d, allProcedureDetails.procedureDetails.NormalizedArguments),
-		HandleDatatypeSet(d, "return_type", allProcedureDetails.procedureDetails.ReturnDataType),
+		readFunctionOrProcedureArguments(d, allProcedureDetails.procedureDetails.Signature),
+		HandleDatatypeSet(d, "return_type", allProcedureDetails.procedureDetails.Returns.DataType),
 		// not reading null_input_behavior on purpose (handled as external change to show output)
 		// not reading execute_as on purpose (handled as external change to show output)
 		d.Set("comment", allProcedureDetails.procedure.Description),

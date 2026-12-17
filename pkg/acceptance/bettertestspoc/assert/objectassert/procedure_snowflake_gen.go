@@ -255,14 +255,13 @@ func (p *ProcedureAssert) HasIsSecure(expected bool) *ProcedureAssert {
 	return p
 }
 
-func (p *ProcedureAssert) HasSecrets(expected string) *ProcedureAssert {
+func (p *ProcedureAssert) HasSecrets(expected ...sdk.SecretReference) *ProcedureAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
 		t.Helper()
-		if o.Secrets == nil {
-			return fmt.Errorf("expected secrets to have value; got: nil")
-		}
-		if *o.Secrets != expected {
-			return fmt.Errorf("expected secrets: %v; got: %v", expected, *o.Secrets)
+		mapped := collections.Map(o.Secrets, func(item sdk.SecretReference) any { return item })
+		mappedExpected := collections.Map(expected, func(item sdk.SecretReference) any { return item })
+		if !slices.Equal(mapped, mappedExpected) {
+			return fmt.Errorf("expected secrets: %v; got: %v", expected, o.Secrets)
 		}
 		return nil
 	})
@@ -272,22 +271,21 @@ func (p *ProcedureAssert) HasSecrets(expected string) *ProcedureAssert {
 func (p *ProcedureAssert) HasNoSecrets() *ProcedureAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
 		t.Helper()
-		if o.Secrets != nil {
-			return fmt.Errorf("expected secrets to be nil; got: %v", *o.Secrets)
+		if len(o.Secrets) > 0 {
+			return fmt.Errorf("expected secrets to be empty; got: %v", o.Secrets)
 		}
 		return nil
 	})
 	return p
 }
 
-func (p *ProcedureAssert) HasExternalAccessIntegrations(expected string) *ProcedureAssert {
+func (p *ProcedureAssert) HasExternalAccessIntegrations(expected ...sdk.AccountObjectIdentifier) *ProcedureAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
 		t.Helper()
-		if o.ExternalAccessIntegrations == nil {
-			return fmt.Errorf("expected external access integrations to have value; got: nil")
-		}
-		if *o.ExternalAccessIntegrations != expected {
-			return fmt.Errorf("expected external access integrations: %v; got: %v", expected, *o.ExternalAccessIntegrations)
+		mapped := collections.Map(o.ExternalAccessIntegrations, func(item sdk.AccountObjectIdentifier) any { return item.FullyQualifiedName() })
+		mappedExpected := collections.Map(expected, func(item sdk.AccountObjectIdentifier) any { return item.FullyQualifiedName() })
+		if !slices.Equal(mapped, mappedExpected) {
+			return fmt.Errorf("expected external access integrations: %v; got: %v", expected, o.ExternalAccessIntegrations)
 		}
 		return nil
 	})
@@ -297,8 +295,8 @@ func (p *ProcedureAssert) HasExternalAccessIntegrations(expected string) *Proced
 func (p *ProcedureAssert) HasNoExternalAccessIntegrations() *ProcedureAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
 		t.Helper()
-		if o.ExternalAccessIntegrations != nil {
-			return fmt.Errorf("expected external access integrations to be nil; got: %v", *o.ExternalAccessIntegrations)
+		if len(o.ExternalAccessIntegrations) > 0 {
+			return fmt.Errorf("expected external access integrations to be empty; got: %v", o.ExternalAccessIntegrations)
 		}
 		return nil
 	})

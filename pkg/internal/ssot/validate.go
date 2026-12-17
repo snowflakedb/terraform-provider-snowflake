@@ -1368,11 +1368,16 @@ func validateColumnList(obj Object, kind string, list []*Attribute, attrs map[st
 		if _, dup := seenName[a.Name]; dup {
 			panic(fmt.Sprintf("object %q: duplicate %s attribute %q", obj.Name, kind, a.Name))
 		}
-		// A column that is an object is a nested struct of the details, from the Children of the attribute.
+		// A column that is an object is a nested struct of the details, from the Children of the attribute. A list marked
+		// with SdkDescribeDetailsNestedField is a slice of a hand-written struct.
 		// TODO (next PRs): Support the other nested attributes.
 		_, nestedAttr := nested[a.Name]
 		asString := (kind == "SHOW" && a.ShowString) || (kind == "DESCRIBE" && a.DescribeString)
-		if !a.SdkString && !asString && (nestedAttr || len(a.NestedFields()) > 0) && !(kind == "DESCRIBE" && a.Type == AttrObject && ObjectGenerators(obj.Generators...).Sdk.DescribeDetails) {
+		sdk := ObjectGenerators(obj.Generators...).Sdk
+		detailsStruct := kind == "DESCRIBE" && sdk.DescribeDetails && (a.Type == AttrObject || slices.Contains(sdk.DescribeDetailsNestedFields, a))
+		// A list or set parsed by CustomParser is one text column that the SDK parses into a slice, also of objects.
+		parsedCollection := a.CustomParser != "" && (a.Type == AttrList || a.Type == AttrSet)
+		if !a.SdkString && !asString && !parsedCollection && (nestedAttr || len(a.NestedFields()) > 0) && !detailsStruct {
 			panic(fmt.Sprintf("object %q: nested attribute %q is not a %s column", obj.Name, a.Name, kind))
 		}
 		seenKey[key] = struct{}{}

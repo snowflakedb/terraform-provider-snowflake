@@ -3,21 +3,20 @@
 package schemas
 
 import (
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
+type procedureDetailsToSchemaMapper struct{}
+
+var _ additionalSchemaMapper[sdk.ProcedureDetails] = procedureDetailsToSchemaMapper{}
+
 // DescribeProcedureDetailsSchema represents output of DESCRIBE query for the single ProcedureDetails.
-var DescribeProcedureDetailsSchema = map[string]*schema.Schema{
+var DescribeProcedureDetailsSchema = mergeSchema(map[string]*schema.Schema{
 	// id is skipped and won't be generated
-	"signature": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
-	"returns": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
+	// signature: manual addition and mapping is needed
+	// returns: manual addition and mapping is needed
 	"language": {
 		Type:     schema.TypeString,
 		Computed: true,
@@ -26,26 +25,21 @@ var DescribeProcedureDetailsSchema = map[string]*schema.Schema{
 		Type:     schema.TypeString,
 		Computed: true,
 	},
-	"body": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
 	"volatility": {
 		Type:     schema.TypeString,
 		Computed: true,
 	},
+	"body": {
+		Type:     schema.TypeString,
+		Computed: true,
+	},
 	"external_access_integrations": {
-		Type:     schema.TypeString,
+		Type:     schema.TypeList,
+		Elem:     &schema.Schema{Type: schema.TypeString},
 		Computed: true,
 	},
-	"secrets": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
-	"imports": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
+	// secrets: manual addition and mapping is needed
+	// imports: manual addition and mapping is needed
 	"handler": {
 		Type:     schema.TypeString,
 		Computed: true,
@@ -55,91 +49,72 @@ var DescribeProcedureDetailsSchema = map[string]*schema.Schema{
 		Computed: true,
 	},
 	"packages": {
-		Type:     schema.TypeString,
+		Type:     schema.TypeList,
+		Elem:     &schema.Schema{Type: schema.TypeString},
 		Computed: true,
 	},
-	"target_path": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
+	// target_path: manual addition and mapping is needed
 	"installed_packages": {
+		Type:     schema.TypeList,
+		Elem:     &schema.Schema{Type: schema.TypeString},
+		Computed: true,
+	},
+	"artifact_repository": {
 		Type:     schema.TypeString,
+		Computed: true,
+	},
+	"artifact_repository_packages": {
+		Type:     schema.TypeList,
+		Elem:     &schema.Schema{Type: schema.TypeString},
+		Computed: true,
+	},
+	"artifact_repository_installed_packages": {
+		Type:     schema.TypeList,
+		Elem:     &schema.Schema{Type: schema.TypeString},
 		Computed: true,
 	},
 	"execute_as": {
 		Type:     schema.TypeString,
 		Computed: true,
 	},
-	// normalized_imports is skipped and won't be generated
-	// normalized_target_path is skipped and won't be generated
-	"return_data_type": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
-	"return_not_null": {
-		Type:     schema.TypeBool,
-		Computed: true,
-	},
-	// normalized_arguments is skipped and won't be generated
-	// normalized_external_access_integrations is skipped and won't be generated
-	// normalized_secrets is skipped and won't be generated
-	// normalized_packages is skipped and won't be generated
-	// snowpark_version is skipped and won't be generated
-}
+}, procedureDetailsToSchemaMapper{}.additionalSchema())
 
 var _ = DescribeProcedureDetailsSchema
 
 func ProcedureDetailsToSchema(procedureDetails *sdk.ProcedureDetails) map[string]any {
 	procedureDetailsSchema := make(map[string]any)
 	// id is skipped and won't be generated
-	procedureDetailsSchema["signature"] = procedureDetails.Signature
-	procedureDetailsSchema["returns"] = procedureDetails.Returns
+	// signature: manual addition and mapping is needed
+	// returns: manual addition and mapping is needed
 	procedureDetailsSchema["language"] = procedureDetails.Language
 	if procedureDetails.NullHandling != nil {
-		procedureDetailsSchema["null_handling"] = (*procedureDetails.NullHandling)
+		procedureDetailsSchema["null_handling"] = string((*procedureDetails.NullHandling))
+	}
+	if procedureDetails.Volatility != nil {
+		procedureDetailsSchema["volatility"] = string((*procedureDetails.Volatility))
 	}
 	if procedureDetails.Body != nil {
 		procedureDetailsSchema["body"] = (*procedureDetails.Body)
 	}
-	if procedureDetails.Volatility != nil {
-		procedureDetailsSchema["volatility"] = (*procedureDetails.Volatility)
-	}
-	if procedureDetails.ExternalAccessIntegrations != nil {
-		procedureDetailsSchema["external_access_integrations"] = (*procedureDetails.ExternalAccessIntegrations)
-	}
-	if procedureDetails.Secrets != nil {
-		procedureDetailsSchema["secrets"] = (*procedureDetails.Secrets)
-	}
-	if procedureDetails.Imports != nil {
-		procedureDetailsSchema["imports"] = (*procedureDetails.Imports)
-	}
+	procedureDetailsSchema["external_access_integrations"] = collections.Map(procedureDetails.ExternalAccessIntegrations, sdk.AccountObjectIdentifier.Name)
+	// secrets: manual addition and mapping is needed
+	// imports: manual addition and mapping is needed
 	if procedureDetails.Handler != nil {
 		procedureDetailsSchema["handler"] = (*procedureDetails.Handler)
 	}
 	if procedureDetails.RuntimeVersion != nil {
 		procedureDetailsSchema["runtime_version"] = (*procedureDetails.RuntimeVersion)
 	}
-	if procedureDetails.Packages != nil {
-		procedureDetailsSchema["packages"] = (*procedureDetails.Packages)
+	procedureDetailsSchema["packages"] = procedureDetails.Packages
+	// target_path: manual addition and mapping is needed
+	procedureDetailsSchema["installed_packages"] = procedureDetails.InstalledPackages
+	if procedureDetails.ArtifactRepository != nil {
+		procedureDetailsSchema["artifact_repository"] = (*procedureDetails.ArtifactRepository).FullyQualifiedName()
 	}
-	if procedureDetails.TargetPath != nil {
-		procedureDetailsSchema["target_path"] = (*procedureDetails.TargetPath)
-	}
-	if procedureDetails.InstalledPackages != nil {
-		procedureDetailsSchema["installed_packages"] = (*procedureDetails.InstalledPackages)
-	}
-	procedureDetailsSchema["execute_as"] = procedureDetails.ExecuteAs
-	// normalized_imports is skipped and won't be generated
-	// normalized_target_path is skipped and won't be generated
-	if procedureDetails.ReturnDataType != nil {
-		procedureDetailsSchema["return_data_type"] = procedureDetails.ReturnDataType.ToSql()
-	}
-	procedureDetailsSchema["return_not_null"] = procedureDetails.ReturnNotNull
-	// normalized_arguments is skipped and won't be generated
-	// normalized_external_access_integrations is skipped and won't be generated
-	// normalized_secrets is skipped and won't be generated
-	// normalized_packages is skipped and won't be generated
-	// snowpark_version is skipped and won't be generated
+	procedureDetailsSchema["artifact_repository_packages"] = procedureDetails.ArtifactRepositoryPackages
+	procedureDetailsSchema["artifact_repository_installed_packages"] = procedureDetails.ArtifactRepositoryInstalledPackages
+	procedureDetailsSchema["execute_as"] = string(procedureDetails.ExecuteAs)
+	procedureDetailsToSchemaMapper{}.additionalToSchema(procedureDetails, procedureDetailsSchema)
 	return procedureDetailsSchema
 }
 

@@ -477,7 +477,7 @@ func TestAcc_ProcedurePython_ChangeImports(t *testing.T) {
 					resourceshowoutputassert.ProcedureShowOutput(t, procedureModel.ResourceReference()).
 						HasIsSecure(false),
 					objectassert.ProcedureDetails(t, id).
-						HasExactlyImportsNormalizedInAnyOrder(importsBefore...),
+						HasImports(importsBefore...),
 				),
 			},
 			{
@@ -500,7 +500,7 @@ func TestAcc_ProcedurePython_ChangeImports(t *testing.T) {
 					resourceshowoutputassert.ProcedureShowOutput(t, procedureModelWithUpdatedImports.ResourceReference()).
 						HasIsSecure(false),
 					objectassert.ProcedureDetails(t, id).
-						HasExactlyImportsNormalizedInAnyOrder(importsAfter...),
+						HasImports(importsAfter...),
 				),
 			},
 		},

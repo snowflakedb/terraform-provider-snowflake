@@ -3,6 +3,7 @@
 package schemas
 
 import (
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -66,12 +67,10 @@ var ShowProcedureSchema = mergeSchema(map[string]*schema.Schema{
 		Type:     schema.TypeBool,
 		Computed: true,
 	},
-	"secrets": {
-		Type:     schema.TypeString,
-		Computed: true,
-	},
+	// secrets: manual addition and mapping is needed
 	"external_access_integrations": {
-		Type:     schema.TypeString,
+		Type:     schema.TypeList,
+		Elem:     &schema.Schema{Type: schema.TypeString},
 		Computed: true,
 	},
 	// arguments_raw is skipped and won't be generated
@@ -97,12 +96,8 @@ func ProcedureToSchema(procedure *sdk.Procedure) map[string]any {
 	procedureSchema["is_table_function"] = procedure.IsTableFunction
 	procedureSchema["valid_for_clustering"] = procedure.ValidForClustering
 	procedureSchema["is_secure"] = procedure.IsSecure
-	if procedure.Secrets != nil {
-		procedureSchema["secrets"] = (*procedure.Secrets)
-	}
-	if procedure.ExternalAccessIntegrations != nil {
-		procedureSchema["external_access_integrations"] = (*procedure.ExternalAccessIntegrations)
-	}
+	// secrets: manual addition and mapping is needed
+	procedureSchema["external_access_integrations"] = collections.Map(procedure.ExternalAccessIntegrations, sdk.AccountObjectIdentifier.Name)
 	// arguments_raw is skipped and won't be generated
 	// return_type: manual addition and mapping is needed
 	// return_type_raw is skipped and won't be generated

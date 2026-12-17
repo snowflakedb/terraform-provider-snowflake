@@ -245,8 +245,16 @@ func Test_PairedStructsFromColumns_mapsWarehouseColumnShapes(t *testing.T) {
 		Elem:         &ssot.Attribute{Type: ssot.AttrEnum, Enum: state},
 	}
 
+	secrets := ssot.Attribute{
+		Name:         "secrets",
+		Type:         ssot.AttrList,
+		OptionalInDb: true,
+		CustomParser: "ParseFakeSecretsDescribed",
+		Elem:         &ssot.Attribute{Type: ssot.AttrObject},
+	}
+
 	got := ShowPairedStructs(showPairedObject("AccountObjectIdentifier",
-		&optionalInt, &dbOnlyInt, &optionalBool, &optionalBoolText, &optionalEnum, &manualEnum, &manualOptionalEnum, &available, &monitor, &tables, &objectTypes,
+		&optionalInt, &dbOnlyInt, &optionalBool, &optionalBoolText, &optionalEnum, &manualEnum, &manualOptionalEnum, &available, &monitor, &tables, &objectTypes, &secrets,
 	))
 	want := StructPair("fakesRow", "Fake").
 		OptionalNumber("min_cluster_count").
@@ -259,7 +267,8 @@ func Test_PairedStructsFromColumns_mapsWarehouseColumnShapes(t *testing.T) {
 		Field("available", "string", "float64", WithManualConvert()).
 		Field("resource_monitor", "string", "AccountObjectIdentifier", WithCustomParser("ParseAccountObjectIdentifierExcludingExplicitNullString")).
 		Field("tables", "sql.NullString", "[]SchemaObjectIdentifier", WithCustomParser("ParseCommaSeparatedSchemaObjectIdentifierArray")).
-		Field("object_types", "sql.NullString", "[]WarehouseState", WithCustomParser("ParseCommaSeparatedWarehouseStateArray"))
+		Field("object_types", "sql.NullString", "[]WarehouseState", WithCustomParser("ParseCommaSeparatedWarehouseStateArray")).
+		Field("secrets", "sql.NullString", "[]FakeSecretDetails", WithCustomParser("ParseFakeSecretsDescribed"))
 	require.Equal(t, want, got)
 
 	requiredID := ssot.Attribute{Name: "database_name", Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier"}
