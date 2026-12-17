@@ -1461,6 +1461,72 @@ func Test_ParseDataType_Geometry(t *testing.T) {
 	}
 }
 
+func Test_ParseDataType_Uuid(t *testing.T) {
+	type test struct {
+		input                  string
+		expectedUnderlyingType string
+	}
+	defaults := func(input string) test {
+		return test{
+			input:                  input,
+			expectedUnderlyingType: strings.TrimSpace(strings.ToUpper(input)),
+		}
+	}
+	negative := func(input string) test {
+		return test{input: input}
+	}
+
+	positiveTestCases := []test{
+		defaults("   UUID   "),
+		defaults("UUID"),
+		defaults("uuid"),
+		defaults("  uuid \t "),
+	}
+
+	negativeTestCases := []test{
+		negative("UUID(38, 0)"),
+		negative("UUID(38)"),
+		negative("UUID()"),
+		negative("U U I D"),
+		negative("UUIDX"),
+	}
+
+	for _, tc := range positiveTestCases {
+		t.Run(tc.input, func(t *testing.T) {
+			parsed, err := ParseDataType(tc.input)
+
+			require.NoError(t, err)
+			require.IsType(t, &UuidDataType{}, parsed)
+
+			assert.Equal(t, tc.expectedUnderlyingType, parsed.(*UuidDataType).underlyingType)
+
+			assert.Equal(t, UuidLegacyDataType, parsed.ToLegacyDataTypeSql())
+			assert.Equal(t, tc.expectedUnderlyingType, parsed.ToSql())
+			assert.Equal(t, UuidLegacyDataType, parsed.Canonical())
+			assert.Equal(t, tc.expectedUnderlyingType, parsed.ToSqlWithoutUnknowns())
+		})
+	}
+
+	for _, tc := range negativeTestCases {
+		t.Run(tc.input, func(t *testing.T) {
+			parsed, err := ParseDataType(tc.input)
+
+			require.Error(t, err)
+			require.Nil(t, parsed)
+		})
+	}
+}
+
+func Test_ParseDataType_UuidInStructuredTypes(t *testing.T) {
+	for _, input := range []string{"ARRAY(UUID)", "ARRAY(UUID NOT NULL)", "OBJECT(a UUID)", "OBJECT(a UUID NOT NULL)", "MAP(VARCHAR, UUID)", "MAP(VARCHAR, UUID NOT NULL)"} {
+		t.Run(input, func(t *testing.T) {
+			parsed, err := ParseDataType(input)
+			require.NoError(t, err)
+			assert.Equal(t, input, parsed.ToSqlWithoutUnknowns())
+		})
+	}
+}
+
 func Test_ParseDataType_Vector(t *testing.T) {
 	type test struct {
 		input             string
@@ -1645,6 +1711,9 @@ func Test_AreTheSame(t *testing.T) {
 		{d1: "", d2: "NUMBER", expectedOutcome: false},
 		{d1: "NUMBER", d2: "", expectedOutcome: false},
 
+		{d1: "UUID", d2: "UUID", expectedOutcome: true},
+		{d1: "UUID", d2: "uuid", expectedOutcome: true},
+		{d1: "UUID", d2: "VARCHAR", expectedOutcome: false},
 		{d1: "DECFLOAT(20)", d2: "DECFLOAT(21)", expectedOutcome: false},
 		{d1: "DECFLOAT(38)", d2: "DECFLOAT(38)", expectedOutcome: true},
 		{d1: "DECFLOAT", d2: "DECFLOAT(38)", expectedOutcome: true},
@@ -1792,6 +1861,9 @@ func Test_AreDefinitelyDifferent(t *testing.T) {
 		{d1: "", d2: "NUMBER", expectedOutcome: true},
 		{d1: "NUMBER", d2: "", expectedOutcome: true},
 
+		{d1: "UUID", d2: "UUID", expectedOutcome: false},
+		{d1: "UUID", d2: "uuid", expectedOutcome: false},
+		{d1: "UUID", d2: "VARCHAR", expectedOutcome: true},
 		{d1: "DECFLOAT(20)", d2: "DECFLOAT(21)", expectedOutcome: true},
 		{d1: "DECFLOAT(38)", d2: "DECFLOAT(38)", expectedOutcome: false},
 		{d1: "DECFLOAT", d2: "DECFLOAT(38)", expectedOutcome: false},
@@ -1927,6 +1999,7 @@ func Test_ToSqlWithoutUnknowns(t *testing.T) {
 	}
 
 	testCases := []test{
+		{dt: "UUID"},
 		{dt: "DECFLOAT"},
 		{dt: fmt.Sprintf("DECFLOAT(%d)", DefaultDecfloatPrecision)},
 		{dt: "NUMBER"},

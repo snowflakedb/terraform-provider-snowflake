@@ -62,6 +62,14 @@ To use these features, add the corresponding value to `preview_features_enabled`
 - `snowflake_feature_policy_resource` for [`snowflake_feature_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/feature_policy).
 - `snowflake_feature_policies_datasource` for [`snowflake_feature_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/feature_policies).
 
+### *(new feature)* `UUID` data type support
+
+We have added support for the [`UUID`](https://docs.snowflake.com/en/sql-reference/data-types-uuid) data type. You can now use it as a column type in [`snowflake_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table), also nested in structured types such as `ARRAY(UUID)`, `OBJECT(a UUID)`, and `MAP(VARCHAR, UUID)`. Previously, the provider rejected it before the plan was built with `invalid data type: UUID`.
+
+No configuration changes are required.
+
+Reference: [#5415](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5415).
+
 ### *(new feature)* snowflake_system_get_privatelink_config: new `streaming_rowset_privatelink_url` attribute
 
 The [`snowflake_system_get_privatelink_config`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/system_get_privatelink_config) data source now exposes the `streaming_rowset_privatelink_url` attribute, returned by `SYSTEM$GET_PRIVATELINK_CONFIG()` as `streaming-rowset-privatelink-url` ([#5412](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5412)). It is the URL used by [Snowpipe Streaming over private connectivity](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-network-connectivity). It contains a deployment identifier that cannot be derived from the other attributes.

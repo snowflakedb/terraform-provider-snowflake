@@ -68,6 +68,8 @@ func ParseDataType(raw string) (DataType, error) {
 		return parseGeometryDataTypeRaw(r)
 	case slices.Contains(VectorDataTypeSynonyms, name):
 		return parseVectorDataTypeRaw(r)
+	case slices.Contains(UuidDataTypeSynonyms, name) && !hasArgs:
+		return parseUuidDataTypeRaw(r)
 	case slices.Contains(TableDataTypeSynonyms, name):
 		return parseTableDataTypeRaw(sanitizedDataTypeRaw{strings.TrimSpace(raw), name})
 	default:

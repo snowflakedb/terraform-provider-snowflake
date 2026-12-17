@@ -456,10 +456,12 @@ func TestAcc_Table_BasicUseCase_Columns(t *testing.T) {
 	columnsCreate := []model.TableColumnConfig{
 		{Name: "COL1", Type: testdatatypes.DataTypeVarchar, Comment: commentA},
 		{Name: "COL2", Type: testdatatypes.DataTypeFloat},
+		{Name: "COL_UUID", Type: testdatatypes.DataTypeUuid, NotNull: new(true)},
 	}
 	columnsCommentsAltered := []model.TableColumnConfig{
 		{Name: "COL1", Type: testdatatypes.DataTypeVarchar},
 		{Name: "COL2", Type: testdatatypes.DataTypeFloat, Comment: commentB},
+		{Name: "COL_UUID", Type: testdatatypes.DataTypeUuid, NotNull: new(true)},
 	}
 	columnsReplaced := []model.TableColumnConfig{
 		{Name: "COL2", Type: testdatatypes.DataTypeFloat, Comment: commentB},

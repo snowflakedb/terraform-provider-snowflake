@@ -40,6 +40,7 @@ var (
 	DataTypeArray           = datatypes.NewArrayDataType()
 	DataTypeGeography       = datatypes.NewGeographyDataType()
 	DataTypeGeometry        = datatypes.NewGeometryDataType()
+	DataTypeUuid            = datatypes.NewUuidDataType()
 	DataTypeTime            = datatypes.NewTimeDataType()
 	DataTypeDate            = datatypes.NewDateDataType()
 	DataTypeDatetime, _     = datatypes.ParseDataType("DATETIME")
