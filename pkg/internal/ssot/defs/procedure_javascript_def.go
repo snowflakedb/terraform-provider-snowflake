@@ -9,11 +9,11 @@ var procedureJavascriptAttrs = struct {
 	ProcedureDefinition ssot.Attribute
 }{
 	Arguments: functionAndProcedureArguments("ProcedureArgument"),
-	Returns: requiredAttr(procedureResultDataType(
+	Returns: requiredAttr(resultDataTypeWithNulls(
 		"returns",
 		ssot.ObjectParameter(ssot.Sql("RETURNS"), ssot.KeywordShape(), ssot.StructName("ProcedureJavascriptReturns")),
 	)),
-	Language:            procedureLanguage("JAVASCRIPT"),
+	Language:            handlerLanguage("JAVASCRIPT"),
 	ProcedureDefinition: requiredAttr(procedureAttrs.ProcedureDefinition),
 }
 

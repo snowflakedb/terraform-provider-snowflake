@@ -20,27 +20,27 @@ type functions struct {
 	client *Client
 }
 
-func (v *functions) CreateForJava(ctx context.Context, request *CreateForJavaFunctionRequest) error {
+func (v *functions) CreateJava(ctx context.Context, request *CreateJavaFunctionRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
 }
 
-func (v *functions) CreateForJavascript(ctx context.Context, request *CreateForJavascriptFunctionRequest) error {
+func (v *functions) CreateJavascript(ctx context.Context, request *CreateJavascriptFunctionRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
 }
 
-func (v *functions) CreateForPython(ctx context.Context, request *CreateForPythonFunctionRequest) error {
+func (v *functions) CreatePython(ctx context.Context, request *CreatePythonFunctionRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
 }
 
-func (v *functions) CreateForScala(ctx context.Context, request *CreateForScalaFunctionRequest) error {
+func (v *functions) CreateScala(ctx context.Context, request *CreateScalaFunctionRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
 }
 
-func (v *functions) CreateForSQL(ctx context.Context, request *CreateForSQLFunctionRequest) error {
+func (v *functions) CreateSql(ctx context.Context, request *CreateSqlFunctionRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
 }
@@ -94,27 +94,24 @@ func (v *functions) Describe(ctx context.Context, id SchemaObjectIdentifierWithA
 	return convertRows[functionDetailRow, FunctionDetail](rows)
 }
 
-func (r *CreateForJavaFunctionRequest) toOpts() *CreateForJavaFunctionOptions {
-	opts := &CreateForJavaFunctionOptions{
+func (r *CreateJavaFunctionRequest) toOpts() *CreateJavaFunctionOptions {
+	opts := &CreateJavaFunctionOptions{
 		OrReplace:                  r.OrReplace,
 		Temporary:                  r.Temporary,
 		Secure:                     r.Secure,
 		IfNotExists:                r.IfNotExists,
 		name:                       r.name,
 		CopyGrants:                 r.CopyGrants,
-		ReturnNullValues:           r.ReturnNullValues,
 		NullInputBehavior:          r.NullInputBehavior,
 		ReturnResultsBehavior:      r.ReturnResultsBehavior,
 		RuntimeVersion:             r.RuntimeVersion,
 		Comment:                    r.Comment,
+		Imports:                    r.Imports,
+		Packages:                   r.Packages,
 		Handler:                    r.Handler,
 		ExternalAccessIntegrations: r.ExternalAccessIntegrations,
 		Secrets:                    r.Secrets,
 		TargetPath:                 r.TargetPath,
-		EnableConsoleOutput:        r.EnableConsoleOutput,
-		LogLevel:                   r.LogLevel,
-		MetricLevel:                r.MetricLevel,
-		TraceLevel:                 r.TraceLevel,
 		FunctionDefinition:         r.FunctionDefinition,
 	}
 	if r.Arguments != nil {
@@ -132,6 +129,8 @@ func (r *CreateForJavaFunctionRequest) toOpts() *CreateForJavaFunctionOptions {
 	if r.Returns.ResultDataType != nil {
 		opts.Returns.ResultDataType = &FunctionReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
+			Null:           r.Returns.ResultDataType.Null,
+			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}
 	if r.Returns.Table != nil {
@@ -147,43 +146,20 @@ func (r *CreateForJavaFunctionRequest) toOpts() *CreateForJavaFunctionOptions {
 			opts.Returns.Table.Columns = columns
 		}
 	}
-	if r.Imports != nil {
-		imports := make([]FunctionImport, len(r.Imports))
-		for i, v := range r.Imports {
-			imports[i] = FunctionImport{
-				FunctionImport: v.FunctionImport,
-			}
-		}
-		opts.Imports = imports
-	}
-	if r.Packages != nil {
-		packages := make([]FunctionPackage, len(r.Packages))
-		for i, v := range r.Packages {
-			packages[i] = FunctionPackage{
-				FunctionPackage: v.FunctionPackage,
-			}
-		}
-		opts.Packages = packages
-	}
 	return opts
 }
 
-func (r *CreateForJavascriptFunctionRequest) toOpts() *CreateForJavascriptFunctionOptions {
-	opts := &CreateForJavascriptFunctionOptions{
+func (r *CreateJavascriptFunctionRequest) toOpts() *CreateJavascriptFunctionOptions {
+	opts := &CreateJavascriptFunctionOptions{
 		OrReplace:             r.OrReplace,
 		Temporary:             r.Temporary,
 		Secure:                r.Secure,
 		IfNotExists:           r.IfNotExists,
 		name:                  r.name,
 		CopyGrants:            r.CopyGrants,
-		ReturnNullValues:      r.ReturnNullValues,
 		NullInputBehavior:     r.NullInputBehavior,
 		ReturnResultsBehavior: r.ReturnResultsBehavior,
 		Comment:               r.Comment,
-		EnableConsoleOutput:   r.EnableConsoleOutput,
-		LogLevel:              r.LogLevel,
-		MetricLevel:           r.MetricLevel,
-		TraceLevel:            r.TraceLevel,
 		FunctionDefinition:    r.FunctionDefinition,
 	}
 	if r.Arguments != nil {
@@ -201,6 +177,8 @@ func (r *CreateForJavascriptFunctionRequest) toOpts() *CreateForJavascriptFuncti
 	if r.Returns.ResultDataType != nil {
 		opts.Returns.ResultDataType = &FunctionReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
+			Null:           r.Returns.ResultDataType.Null,
+			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}
 	if r.Returns.Table != nil {
@@ -219,8 +197,8 @@ func (r *CreateForJavascriptFunctionRequest) toOpts() *CreateForJavascriptFuncti
 	return opts
 }
 
-func (r *CreateForPythonFunctionRequest) toOpts() *CreateForPythonFunctionOptions {
-	opts := &CreateForPythonFunctionOptions{
+func (r *CreatePythonFunctionRequest) toOpts() *CreatePythonFunctionOptions {
+	opts := &CreatePythonFunctionOptions{
 		OrReplace:                  r.OrReplace,
 		Temporary:                  r.Temporary,
 		Secure:                     r.Secure,
@@ -228,18 +206,16 @@ func (r *CreateForPythonFunctionRequest) toOpts() *CreateForPythonFunctionOption
 		IfNotExists:                r.IfNotExists,
 		name:                       r.name,
 		CopyGrants:                 r.CopyGrants,
-		ReturnNullValues:           r.ReturnNullValues,
 		NullInputBehavior:          r.NullInputBehavior,
 		ReturnResultsBehavior:      r.ReturnResultsBehavior,
 		RuntimeVersion:             r.RuntimeVersion,
 		Comment:                    r.Comment,
+		Imports:                    r.Imports,
+		Packages:                   r.Packages,
+		ArtifactRepository:         r.ArtifactRepository,
 		Handler:                    r.Handler,
 		ExternalAccessIntegrations: r.ExternalAccessIntegrations,
 		Secrets:                    r.Secrets,
-		EnableConsoleOutput:        r.EnableConsoleOutput,
-		LogLevel:                   r.LogLevel,
-		MetricLevel:                r.MetricLevel,
-		TraceLevel:                 r.TraceLevel,
 		FunctionDefinition:         r.FunctionDefinition,
 	}
 	if r.Arguments != nil {
@@ -257,6 +233,8 @@ func (r *CreateForPythonFunctionRequest) toOpts() *CreateForPythonFunctionOption
 	if r.Returns.ResultDataType != nil {
 		opts.Returns.ResultDataType = &FunctionReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
+			Null:           r.Returns.ResultDataType.Null,
+			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}
 	if r.Returns.Table != nil {
@@ -272,49 +250,27 @@ func (r *CreateForPythonFunctionRequest) toOpts() *CreateForPythonFunctionOption
 			opts.Returns.Table.Columns = columns
 		}
 	}
-	if r.Imports != nil {
-		imports := make([]FunctionImport, len(r.Imports))
-		for i, v := range r.Imports {
-			imports[i] = FunctionImport{
-				FunctionImport: v.FunctionImport,
-			}
-		}
-		opts.Imports = imports
-	}
-	if r.Packages != nil {
-		packages := make([]FunctionPackage, len(r.Packages))
-		for i, v := range r.Packages {
-			packages[i] = FunctionPackage{
-				FunctionPackage: v.FunctionPackage,
-			}
-		}
-		opts.Packages = packages
-	}
 	return opts
 }
 
-func (r *CreateForScalaFunctionRequest) toOpts() *CreateForScalaFunctionOptions {
-	opts := &CreateForScalaFunctionOptions{
+func (r *CreateScalaFunctionRequest) toOpts() *CreateScalaFunctionOptions {
+	opts := &CreateScalaFunctionOptions{
 		OrReplace:                  r.OrReplace,
 		Temporary:                  r.Temporary,
 		Secure:                     r.Secure,
 		IfNotExists:                r.IfNotExists,
 		name:                       r.name,
 		CopyGrants:                 r.CopyGrants,
-		ResultDataType:             r.ResultDataType,
-		ReturnNullValues:           r.ReturnNullValues,
 		NullInputBehavior:          r.NullInputBehavior,
 		ReturnResultsBehavior:      r.ReturnResultsBehavior,
 		RuntimeVersion:             r.RuntimeVersion,
 		Comment:                    r.Comment,
+		Imports:                    r.Imports,
+		Packages:                   r.Packages,
 		Handler:                    r.Handler,
 		ExternalAccessIntegrations: r.ExternalAccessIntegrations,
 		Secrets:                    r.Secrets,
 		TargetPath:                 r.TargetPath,
-		EnableConsoleOutput:        r.EnableConsoleOutput,
-		LogLevel:                   r.LogLevel,
-		MetricLevel:                r.MetricLevel,
-		TraceLevel:                 r.TraceLevel,
 		FunctionDefinition:         r.FunctionDefinition,
 	}
 	if r.Arguments != nil {
@@ -328,43 +284,25 @@ func (r *CreateForScalaFunctionRequest) toOpts() *CreateForScalaFunctionOptions 
 		}
 		opts.Arguments = arguments
 	}
-	if r.Imports != nil {
-		imports := make([]FunctionImport, len(r.Imports))
-		for i, v := range r.Imports {
-			imports[i] = FunctionImport{
-				FunctionImport: v.FunctionImport,
-			}
-		}
-		opts.Imports = imports
-	}
-	if r.Packages != nil {
-		packages := make([]FunctionPackage, len(r.Packages))
-		for i, v := range r.Packages {
-			packages[i] = FunctionPackage{
-				FunctionPackage: v.FunctionPackage,
-			}
-		}
-		opts.Packages = packages
+	opts.Returns = FunctionScalaReturns{
+		ResultDataType: r.Returns.ResultDataType,
+		Null:           r.Returns.Null,
+		NotNull:        r.Returns.NotNull,
 	}
 	return opts
 }
 
-func (r *CreateForSQLFunctionRequest) toOpts() *CreateForSQLFunctionOptions {
-	opts := &CreateForSQLFunctionOptions{
+func (r *CreateSqlFunctionRequest) toOpts() *CreateSqlFunctionOptions {
+	opts := &CreateSqlFunctionOptions{
 		OrReplace:             r.OrReplace,
 		Temporary:             r.Temporary,
 		Secure:                r.Secure,
 		IfNotExists:           r.IfNotExists,
 		name:                  r.name,
 		CopyGrants:            r.CopyGrants,
-		ReturnNullValues:      r.ReturnNullValues,
 		ReturnResultsBehavior: r.ReturnResultsBehavior,
 		Memoizable:            r.Memoizable,
 		Comment:               r.Comment,
-		EnableConsoleOutput:   r.EnableConsoleOutput,
-		LogLevel:              r.LogLevel,
-		MetricLevel:           r.MetricLevel,
-		TraceLevel:            r.TraceLevel,
 		FunctionDefinition:    r.FunctionDefinition,
 	}
 	if r.Arguments != nil {
@@ -382,6 +320,8 @@ func (r *CreateForSQLFunctionRequest) toOpts() *CreateForSQLFunctionOptions {
 	if r.Returns.ResultDataType != nil {
 		opts.Returns.ResultDataType = &FunctionReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
+			Null:           r.Returns.ResultDataType.Null,
+			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}
 	if r.Returns.Table != nil {

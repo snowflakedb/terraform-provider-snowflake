@@ -66,7 +66,7 @@ func CreateContextFunctionJava(ctx context.Context, d *schema.ResourceData, meta
 
 	argumentDataTypes := collections.Map(argumentRequests, func(r sdk.FunctionArgumentRequest) datatypes.DataType { return r.ArgDataType })
 	id := sdk.NewSchemaObjectIdentifierWithArguments(database, sc, name, argumentDataTypes...)
-	request := sdk.NewCreateForJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
+	request := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 		WithArguments(argumentRequests)
 
 	errs := errors.Join(
@@ -86,7 +86,7 @@ func CreateContextFunctionJava(ctx context.Context, d *schema.ResourceData, meta
 		return diag.FromErr(errs)
 	}
 
-	if err := client.Functions.CreateForJava(ctx, request); err != nil {
+	if err := client.Functions.CreateJava(ctx, request); err != nil {
 		return diag.FromErr(err)
 	}
 	d.SetId(helpers.EncodeResourceIdentifier(id))

@@ -4,3 +4,128 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 
 // ReturnResultsBehavior is the volatility of a function.
 var ReturnResultsBehavior = ssot.NewEnum("ReturnResultsBehavior", "ReturnResultsBehaviors", "VOLATILE", "IMMUTABLE")
+
+// functionAttrs are the clauses and columns that only functions have.
+var functionAttrs = struct {
+	Temporary             ssot.Attribute
+	IsAggregate           ssot.Attribute
+	IsMemoizable          ssot.Attribute
+	ReturnResultsBehavior ssot.Attribute
+	FunctionDefinition    ssot.Attribute
+	IsExternalFunction    ssot.Attribute
+	IsDataMetric          ssot.Attribute
+	IsAiFunction          ssot.Attribute
+}{
+	Temporary: ssot.Attribute{Name: "temporary", Type: ssot.AttrBool, SqlOnly: true, CreateSql: ssot.BoolKeyword()},
+	IsAggregate: ssot.Attribute{
+		Name:          "is_aggregate",
+		Type:          ssot.AttrBool,
+		CreateSql:     ssot.BoolKeyword(ssot.Sql("AGGREGATE")),
+		StoredAsText:  true,
+		BoolTrueValue: "Y",
+	},
+	IsMemoizable: ssot.Attribute{
+		Name:          "is_memoizable",
+		Type:          ssot.AttrBool,
+		CreateSql:     ssot.BoolKeyword(ssot.Sql("MEMOIZABLE")),
+		StoredAsText:  true,
+		BoolTrueValue: "Y",
+		OptionalInDb:  true,
+	},
+	ReturnResultsBehavior: ssot.Attribute{
+		Name:           "return_results_behavior",
+		Type:           ssot.AttrEnum,
+		Enum:           ReturnResultsBehavior,
+		CreateSql:      ssot.EnumKeyword(),
+		ShowName:       "volatility",
+		OptionalInShow: true,
+	},
+	FunctionDefinition: ssot.Attribute{
+		Name:           "function_definition",
+		Type:           ssot.AttrString,
+		CreateSql:      ssot.PlainParameter(ssot.Sql("AS"), ssot.NoEquals(), ssot.FieldName("FunctionDefinition")),
+		ShowName:       "body",
+		OptionalInShow: true,
+	},
+	IsExternalFunction: ssot.Attribute{Name: "is_external_function", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
+	IsDataMetric:       ssot.Attribute{Name: "is_data_metric", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", OptionalInDb: true, Readonly: true},
+	IsAiFunction:       ssot.Attribute{Name: "is_ai_function", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", OptionalInDb: true, Readonly: true},
+}
+
+// functionReturns is RETURNS of Java, JavaScript, Python, and SQL: a type that may be NULL or NOT NULL, or a table.
+func functionReturns() ssot.Attribute {
+	return functionAndProcedureReturns("Function")
+}
+
+// Function is the base of the function variants, one per handler language. All of them are the same Snowflake object,
+// FUNCTION, and share one SDK interface, which is built from this object.
+//
+// Where Snowflake differs from the documentation:
+//   - CREATE FUNCTION accepts every function parameter but ignores it. Only ALTER FUNCTION SET sets them.
+//   - CREATE FUNCTION accepts NULL and NOT NULL after RETURNS TABLE and ignores them.
+//   - CREATE FUNCTION with a SQL body accepts IF NOT EXISTS, LANGUAGE SQL, and the null input behavior.
+//   - ALTER FUNCTION unsets EXTERNAL_ACCESS_INTEGRATIONS, SECRETS, ENABLE_CONSOLE_OUTPUT, LOG_EVENT_LEVEL, and
+//     METRIC_LEVEL.
+//   - SHOW USER FUNCTIONS also returns the is_ai_function column.
+//   - DESCRIBE FUNCTION of a SQL function has no null handling and volatility properties.
+var Function = ssot.Object{
+	Name:        "Function",
+	NamePlural:  "Functions",
+	IdType:      "SchemaObjectIdentifierWithArguments",
+	BaseVariant: &ssot.BaseVariant{NotResource: true},
+	Generators: []ssot.GeneratorOption{
+		ssot.WithSdk(
+			ssot.SdkCreateForVariants(),
+		),
+	},
+	Show: ssot.OutputSpec{
+		Columns: []*ssot.Attribute{
+			&functionAndProcedureShowAttrs.CreatedOn,
+			&functionAndProcedureShowAttrs.Name,
+			&functionAndProcedureShowAttrs.SchemaName,
+			&functionAndProcedureShowAttrs.IsBuiltin,
+			&functionAttrs.IsAggregate,
+			&functionAndProcedureShowAttrs.IsAnsi,
+			&functionAndProcedureShowAttrs.MinNumArguments,
+			&functionAndProcedureShowAttrs.MaxNumArguments,
+			&functionAndProcedureShowAttrs.Arguments,
+			&functionAndProcedureShowAttrs.ArgumentsRaw,
+			&functionAndProcedureShowAttrs.ReturnType,
+			&functionAndProcedureShowAttrs.ReturnTypeRaw,
+			&functionAndProcedureAttrs.Comment,
+			&functionAndProcedureShowAttrs.CatalogName,
+			&functionAndProcedureShowAttrs.IsTableFunction,
+			&functionAndProcedureShowAttrs.ValidForClustering,
+			&functionAndProcedureAttrs.IsSecure,
+			&functionAndProcedureAttrs.Secrets,
+			&functionAndProcedureAttrs.ExternalAccessIntegrations,
+			&functionAttrs.IsExternalFunction,
+			&functionAndProcedureDescribeAttrs.Language,
+			&functionAttrs.IsMemoizable,
+			&functionAttrs.IsDataMetric,
+			&functionAttrs.IsAiFunction,
+		},
+	},
+	Alter: ssot.AlterSpec{
+		Doc: "https://docs.snowflake.com/en/sql-reference/sql/alter-function",
+		Clauses: []ssot.AlterClause{
+			ssot.AlterRenameTo(),
+			ssot.AlterSet(
+				&functionAndProcedureAttrs.Comment,
+				&functionAndProcedureAttrs.ExternalAccessIntegrations,
+				&functionAndProcedureAttrs.Secrets,
+				ssot.Parameters,
+			),
+			ssot.AlterUnset(
+				&functionAndProcedureAttrs.Comment,
+				&functionAndProcedureAttrs.ExternalAccessIntegrations,
+				&functionAndProcedureAttrs.Secrets,
+				ssot.Parameters,
+			),
+			ssot.AlterKeyword("SET SECURE"),
+			ssot.AlterKeyword("UNSET SECURE"),
+			ssot.AlterSetTags(),
+			ssot.AlterUnsetTags(),
+		},
+	},
+}

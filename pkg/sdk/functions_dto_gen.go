@@ -5,18 +5,18 @@ package sdk
 import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 
 var (
-	_ optionsProvider[CreateForJavaFunctionOptions]       = new(CreateForJavaFunctionRequest)
-	_ optionsProvider[CreateForJavascriptFunctionOptions] = new(CreateForJavascriptFunctionRequest)
-	_ optionsProvider[CreateForPythonFunctionOptions]     = new(CreateForPythonFunctionRequest)
-	_ optionsProvider[CreateForScalaFunctionOptions]      = new(CreateForScalaFunctionRequest)
-	_ optionsProvider[CreateForSQLFunctionOptions]        = new(CreateForSQLFunctionRequest)
-	_ optionsProvider[AlterFunctionOptions]               = new(AlterFunctionRequest)
-	_ optionsProvider[DropFunctionOptions]                = new(DropFunctionRequest)
-	_ optionsProvider[ShowFunctionOptions]                = new(ShowFunctionRequest)
-	_ optionsProvider[DescribeFunctionOptions]            = new(DescribeFunctionRequest)
+	_ optionsProvider[CreateJavaFunctionOptions]       = new(CreateJavaFunctionRequest)
+	_ optionsProvider[CreateJavascriptFunctionOptions] = new(CreateJavascriptFunctionRequest)
+	_ optionsProvider[CreatePythonFunctionOptions]     = new(CreatePythonFunctionRequest)
+	_ optionsProvider[CreateScalaFunctionOptions]      = new(CreateScalaFunctionRequest)
+	_ optionsProvider[CreateSqlFunctionOptions]        = new(CreateSqlFunctionRequest)
+	_ optionsProvider[AlterFunctionOptions]            = new(AlterFunctionRequest)
+	_ optionsProvider[DropFunctionOptions]             = new(DropFunctionRequest)
+	_ optionsProvider[ShowFunctionOptions]             = new(ShowFunctionRequest)
+	_ optionsProvider[DescribeFunctionOptions]         = new(DescribeFunctionRequest)
 )
 
-type CreateForJavaFunctionRequest struct {
+type CreateJavaFunctionRequest struct {
 	OrReplace                  *bool
 	Temporary                  *bool
 	Secure                     *bool
@@ -25,21 +25,16 @@ type CreateForJavaFunctionRequest struct {
 	Arguments                  []FunctionArgumentRequest
 	CopyGrants                 *bool
 	Returns                    FunctionReturnsRequest // required
-	ReturnNullValues           *ReturnNullValues
 	NullInputBehavior          *NullInputBehavior
 	ReturnResultsBehavior      *ReturnResultsBehavior
 	RuntimeVersion             *string
 	Comment                    *string
-	Imports                    []FunctionImportRequest
-	Packages                   []FunctionPackageRequest
+	Imports                    []string
+	Packages                   []string
 	Handler                    string // required
 	ExternalAccessIntegrations []AccountObjectIdentifier
 	Secrets                    []SecretReference
 	TargetPath                 *string
-	EnableConsoleOutput        *bool
-	LogLevel                   *LogLevel
-	MetricLevel                *MetricLevel
-	TraceLevel                 *TraceLevel
 	FunctionDefinition         *string
 }
 
@@ -56,6 +51,8 @@ type FunctionReturnsRequest struct {
 
 type FunctionReturnsResultDataTypeRequest struct {
 	ResultDataType datatypes.DataType // required
+	Null           *bool
+	NotNull        *bool
 }
 
 type FunctionReturnsTableRequest struct {
@@ -67,15 +64,7 @@ type FunctionColumnRequest struct {
 	ColumnDataType datatypes.DataType // required
 }
 
-type FunctionImportRequest struct {
-	FunctionImport string
-}
-
-type FunctionPackageRequest struct {
-	FunctionPackage string
-}
-
-type CreateForJavascriptFunctionRequest struct {
+type CreateJavascriptFunctionRequest struct {
 	OrReplace             *bool
 	Temporary             *bool
 	Secure                *bool
@@ -84,18 +73,13 @@ type CreateForJavascriptFunctionRequest struct {
 	Arguments             []FunctionArgumentRequest
 	CopyGrants            *bool
 	Returns               FunctionReturnsRequest // required
-	ReturnNullValues      *ReturnNullValues
 	NullInputBehavior     *NullInputBehavior
 	ReturnResultsBehavior *ReturnResultsBehavior
 	Comment               *string
-	EnableConsoleOutput   *bool
-	LogLevel              *LogLevel
-	MetricLevel           *MetricLevel
-	TraceLevel            *TraceLevel
 	FunctionDefinition    string // required
 }
 
-type CreateForPythonFunctionRequest struct {
+type CreatePythonFunctionRequest struct {
 	OrReplace                  *bool
 	Temporary                  *bool
 	Secure                     *bool
@@ -105,24 +89,20 @@ type CreateForPythonFunctionRequest struct {
 	Arguments                  []FunctionArgumentRequest
 	CopyGrants                 *bool
 	Returns                    FunctionReturnsRequest // required
-	ReturnNullValues           *ReturnNullValues
 	NullInputBehavior          *NullInputBehavior
 	ReturnResultsBehavior      *ReturnResultsBehavior
 	RuntimeVersion             string // required
 	Comment                    *string
-	Imports                    []FunctionImportRequest
-	Packages                   []FunctionPackageRequest
+	Imports                    []string
+	Packages                   []string
+	ArtifactRepository         *SchemaObjectIdentifier
 	Handler                    string // required
 	ExternalAccessIntegrations []AccountObjectIdentifier
 	Secrets                    []SecretReference
-	EnableConsoleOutput        *bool
-	LogLevel                   *LogLevel
-	MetricLevel                *MetricLevel
-	TraceLevel                 *TraceLevel
 	FunctionDefinition         *string
 }
 
-type CreateForScalaFunctionRequest struct {
+type CreateScalaFunctionRequest struct {
 	OrReplace                  *bool
 	Temporary                  *bool
 	Secure                     *bool
@@ -130,26 +110,27 @@ type CreateForScalaFunctionRequest struct {
 	name                       SchemaObjectIdentifier // required
 	Arguments                  []FunctionArgumentRequest
 	CopyGrants                 *bool
-	ResultDataType             datatypes.DataType // required
-	ReturnNullValues           *ReturnNullValues
+	Returns                    FunctionScalaReturnsRequest // required
 	NullInputBehavior          *NullInputBehavior
 	ReturnResultsBehavior      *ReturnResultsBehavior
 	RuntimeVersion             string // required
 	Comment                    *string
-	Imports                    []FunctionImportRequest
-	Packages                   []FunctionPackageRequest
+	Imports                    []string
+	Packages                   []string
 	Handler                    string // required
 	ExternalAccessIntegrations []AccountObjectIdentifier
 	Secrets                    []SecretReference
 	TargetPath                 *string
-	EnableConsoleOutput        *bool
-	LogLevel                   *LogLevel
-	MetricLevel                *MetricLevel
-	TraceLevel                 *TraceLevel
 	FunctionDefinition         *string
 }
 
-type CreateForSQLFunctionRequest struct {
+type FunctionScalaReturnsRequest struct {
+	ResultDataType datatypes.DataType // required
+	Null           *bool
+	NotNull        *bool
+}
+
+type CreateSqlFunctionRequest struct {
 	OrReplace             *bool
 	Temporary             *bool
 	Secure                *bool
@@ -158,14 +139,9 @@ type CreateForSQLFunctionRequest struct {
 	Arguments             []FunctionArgumentRequest
 	CopyGrants            *bool
 	Returns               FunctionReturnsRequest // required
-	ReturnNullValues      *ReturnNullValues
 	ReturnResultsBehavior *ReturnResultsBehavior
 	Memoizable            *bool
 	Comment               *string
-	EnableConsoleOutput   *bool
-	LogLevel              *LogLevel
-	MetricLevel           *MetricLevel
-	TraceLevel            *TraceLevel
 	FunctionDefinition    string // required
 }
 

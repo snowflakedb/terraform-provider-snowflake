@@ -29,117 +29,7 @@ var procedureAttrs = struct {
 
 // procedureReturns is RETURNS of Java, Python, Scala, and SQL: a type that may be NULL or NOT NULL, or a table.
 func procedureReturns() ssot.Attribute {
-	resultDataType := procedureResultDataType("result_data_type", ssot.ObjectParameter(ssot.KeywordShape(), ssot.StructName("ProcedureReturnsResultDataType")))
-	table := returnsTable("Procedure")
-	return ssot.Attribute{
-		Name:        "returns",
-		Type:        ssot.AttrObject,
-		Required:    true,
-		SqlOnly:     true,
-		CreateSql:   ssot.ObjectParameter(ssot.Sql("RETURNS"), ssot.KeywordShape(), ssot.StructName("ProcedureReturns")),
-		Children:    []ssot.Attribute{resultDataType, table},
-		Validations: []ssot.Validation{ssot.ExactlyOneOf(resultDataType, table)},
-	}
-}
-
-// procedureResultDataType is a result type that may be NULL or NOT NULL.
-func procedureResultDataType(name string, clause ssot.SqlClause) ssot.Attribute {
-	null := ssot.Attribute{Name: "null", Type: ssot.AttrBool, CreateSql: ssot.BoolKeyword()}
-	notNull := ssot.Attribute{Name: "not_null", Type: ssot.AttrBool, CreateSql: ssot.BoolKeyword(ssot.Sql("NOT NULL"))}
-	return ssot.Attribute{
-		Name:      name,
-		Type:      ssot.AttrObject,
-		SqlOnly:   true,
-		CreateSql: clause,
-		Children: []ssot.Attribute{
-			{Name: "result_data_type", Type: ssot.AttrString, Required: true, CreateSql: ssot.PredefinedType("datatypes.DataType", ssot.NoQuotes(), ssot.NoEquals())},
-			null,
-			notNull,
-		},
-		Validations: []ssot.Validation{ssot.Conflicting(null, notNull)},
-	}
-}
-
-func procedureLanguage(language string) ssot.Attribute {
-	return ssot.Attribute{
-		Name:      "language",
-		SqlOnly:   true,
-		CreateSql: ssot.StaticSQL("language", "LANGUAGE "+language),
-	}
-}
-
-// procedureShowAttrs are the SHOW PROCEDURES columns.
-var procedureShowAttrs = struct {
-	CreatedOn          ssot.Attribute
-	Name               ssot.Attribute
-	SchemaName         ssot.Attribute
-	IsBuiltin          ssot.Attribute
-	IsAggregate        ssot.Attribute
-	IsAnsi             ssot.Attribute
-	MinNumArguments    ssot.Attribute
-	MaxNumArguments    ssot.Attribute
-	Arguments          ssot.Attribute
-	ArgumentsRaw       ssot.Attribute
-	ReturnType         ssot.Attribute
-	ReturnTypeRaw      ssot.Attribute
-	CatalogName        ssot.Attribute
-	IsTableFunction    ssot.Attribute
-	ValidForClustering ssot.Attribute
-}{
-	CreatedOn:          ssot.Attribute{Name: "created_on", Type: ssot.AttrTime, Readonly: true},
-	Name:               ssot.Attribute{Name: "name", Type: ssot.AttrString, Readonly: true},
-	SchemaName:         ssot.Attribute{Name: "schema_name", Type: ssot.AttrString, Readonly: true, ManualConvert: true},
-	IsBuiltin:          ssot.Attribute{Name: "is_builtin", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
-	IsAggregate:        ssot.Attribute{Name: "is_aggregate", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
-	IsAnsi:             ssot.Attribute{Name: "is_ansi", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
-	MinNumArguments:    ssot.Attribute{Name: "min_num_arguments", Type: ssot.AttrInt, Readonly: true},
-	MaxNumArguments:    ssot.Attribute{Name: "max_num_arguments", Type: ssot.AttrInt, Readonly: true},
-	Arguments:          ssot.Attribute{Name: "arguments", Type: ssot.AttrString, Readonly: true, ManualConvert: true, PairedPlainKind: "[]datatypes.DataType"},
-	ArgumentsRaw:       ssot.Attribute{Name: "arguments_raw", Type: ssot.AttrString, Readonly: true},
-	ReturnType:         ssot.Attribute{Name: "return_type", Type: ssot.AttrString, Readonly: true},
-	ReturnTypeRaw:      ssot.Attribute{Name: "return_type_raw", Type: ssot.AttrString, Readonly: true},
-	CatalogName:        ssot.Attribute{Name: "catalog_name", Type: ssot.AttrString, Readonly: true, ManualConvert: true},
-	IsTableFunction:    ssot.Attribute{Name: "is_table_function", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
-	ValidForClustering: ssot.Attribute{Name: "valid_for_clustering", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
-}
-
-// procedureDescribeAttrs are the DESCRIBE PROCEDURE rows and the properties that no resource attribute sets.
-var procedureDescribeAttrs = struct {
-	Property                            ssot.Attribute
-	Value                               ssot.Attribute
-	Signature                           ssot.Attribute
-	Returns                             ssot.Attribute
-	Language                            ssot.Attribute
-	Volatility                          ssot.Attribute
-	TargetPath                          ssot.Attribute
-	InstalledPackages                   ssot.Attribute
-	ArtifactRepositoryPackages          ssot.Attribute
-	ArtifactRepositoryInstalledPackages ssot.Attribute
-}{
-	Property:   ssot.Attribute{Name: "property", Type: ssot.AttrString, Readonly: true},
-	Value:      ssot.Attribute{Name: "value", Type: ssot.AttrString, Readonly: true, OptionalInDb: true},
-	Signature:  ssot.Attribute{Name: "signature", Type: ssot.AttrString, Readonly: true, PairedPlainKind: "[]NormalizedArgument"},
-	Returns:    ssot.Attribute{Name: "returns", Type: ssot.AttrString, Readonly: true, PairedPlainKind: "NormalizedReturns"},
-	Language:   ssot.Attribute{Name: "language", Type: ssot.AttrString, Readonly: true},
-	Volatility: ssot.Attribute{Name: "volatility", Type: ssot.AttrEnum, Enum: ReturnResultsBehavior, Readonly: true, OptionalInShow: true},
-	// TargetPath is the stage and the path of functionAndProcedureAttrs.TargetPath, which CREATE sends as one string.
-	TargetPath: ssot.Attribute{
-		Name:           "target_path",
-		Type:           ssot.AttrObject,
-		Readonly:       true,
-		OptionalInShow: true,
-		Children: []ssot.Attribute{
-			{Name: "stage_location", Type: ssot.AttrString},
-			{Name: "path_on_stage", Type: ssot.AttrString},
-		},
-	},
-	InstalledPackages:                   procedureDescribePackageList("installed_packages"),
-	ArtifactRepositoryPackages:          procedureDescribePackageList("artifact_repository_packages"),
-	ArtifactRepositoryInstalledPackages: procedureDescribePackageList("artifact_repository_installed_packages"),
-}
-
-func procedureDescribePackageList(name string) ssot.Attribute {
-	return ssot.Attribute{Name: name, Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrString}, Readonly: true}
+	return functionAndProcedureReturns("Procedure")
 }
 
 // Procedure is the base of the procedure variants, one per handler language. All of them are the same Snowflake object,
@@ -174,9 +64,9 @@ var Procedure = ssot.Object{
 				ssot.SdkShowOptionalLike(),
 				ssot.SdkShowOptionalExtendedIn(),
 				ssot.SdkShowByIDFiltering(ssot.SdkShowByIDLike, ssot.SdkShowByIDExtendedIn),
-				ssot.SdkShowPlainOnly(&procedureShowAttrs.ArgumentsRaw, "[]string"),
-				ssot.SdkShowPlainOnly(&procedureShowAttrs.ReturnType, "datatypes.DataType"),
-				ssot.SdkShowPlainOnly(&procedureShowAttrs.ReturnTypeRaw, "string"),
+				ssot.SdkShowPlainOnly(&functionAndProcedureShowAttrs.ArgumentsRaw, "[]string"),
+				ssot.SdkShowPlainOnly(&functionAndProcedureShowAttrs.ReturnType, "datatypes.DataType"),
+				ssot.SdkShowPlainOnly(&functionAndProcedureShowAttrs.ReturnTypeRaw, "string"),
 			),
 			ssot.SdkDescribe(
 				ssot.SdkDescribeDoc("https://docs.snowflake.com/en/sql-reference/sql/desc-procedure"),
@@ -185,11 +75,11 @@ var Procedure = ssot.Object{
 					ssot.SdkDescribeDetailsMethod(),
 					ssot.SdkDescribeDetailsParseIgnoreUnknown(),
 					ssot.SdkDescribeDetailsParse(
-						ssot.DescribePropertyParsed(&procedureDescribeAttrs.Signature, "signature"),
-						ssot.DescribePropertyParsed(&procedureDescribeAttrs.Returns, "returns"),
-						ssot.DescribeProperty(&procedureDescribeAttrs.Language, "language"),
+						ssot.DescribePropertyParsed(&functionAndProcedureDescribeAttrs.Signature, "signature"),
+						ssot.DescribePropertyParsed(&functionAndProcedureDescribeAttrs.Returns, "returns"),
+						ssot.DescribeProperty(&functionAndProcedureDescribeAttrs.Language, "language"),
 						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.NullInputBehavior, "null handling"),
-						ssot.DescribePropertyParsed(&procedureDescribeAttrs.Volatility, "volatility"),
+						ssot.DescribePropertyParsed(&functionAndProcedureDescribeAttrs.Volatility, "volatility"),
 						ssot.DescribePropertyParsed(&procedureAttrs.ProcedureDefinition, "body"),
 						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.ExternalAccessIntegrations, "external_access_integrations"),
 						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.Secrets, "secrets"),
@@ -197,11 +87,11 @@ var Procedure = ssot.Object{
 						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.Handler, "handler"),
 						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.RuntimeVersion, "runtime_version"),
 						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.Packages, "packages"),
-						ssot.DescribePropertyParsed(&procedureDescribeAttrs.TargetPath, "target_path"),
-						ssot.DescribePropertyParsed(&procedureDescribeAttrs.InstalledPackages, "installed_packages"),
+						ssot.DescribePropertyParsed(&functionAndProcedureDescribeAttrs.TargetPath, "target_path"),
+						ssot.DescribePropertyParsed(&functionAndProcedureDescribeAttrs.InstalledPackages, "installed_packages"),
 						ssot.DescribePropertyParsed(&functionAndProcedureAttrs.ArtifactRepository, "artifact_repository"),
-						ssot.DescribePropertyParsed(&procedureDescribeAttrs.ArtifactRepositoryPackages, "artifact_repository_packages"),
-						ssot.DescribePropertyParsed(&procedureDescribeAttrs.ArtifactRepositoryInstalledPackages, "artifact_repository_installed_packages"),
+						ssot.DescribePropertyParsed(&functionAndProcedureDescribeAttrs.ArtifactRepositoryPackages, "artifact_repository_packages"),
+						ssot.DescribePropertyParsed(&functionAndProcedureDescribeAttrs.ArtifactRepositoryInstalledPackages, "artifact_repository_installed_packages"),
 						ssot.DescribePropertyParsed(&procedureAttrs.ExecuteAs, "execute as"),
 					),
 				),
@@ -210,22 +100,22 @@ var Procedure = ssot.Object{
 	},
 	Show: ssot.OutputSpec{
 		Columns: []*ssot.Attribute{
-			&procedureShowAttrs.CreatedOn,
-			&procedureShowAttrs.Name,
-			&procedureShowAttrs.SchemaName,
-			&procedureShowAttrs.IsBuiltin,
-			&procedureShowAttrs.IsAggregate,
-			&procedureShowAttrs.IsAnsi,
-			&procedureShowAttrs.MinNumArguments,
-			&procedureShowAttrs.MaxNumArguments,
-			&procedureShowAttrs.Arguments,
-			&procedureShowAttrs.ArgumentsRaw,
-			&procedureShowAttrs.ReturnType,
-			&procedureShowAttrs.ReturnTypeRaw,
+			&functionAndProcedureShowAttrs.CreatedOn,
+			&functionAndProcedureShowAttrs.Name,
+			&functionAndProcedureShowAttrs.SchemaName,
+			&functionAndProcedureShowAttrs.IsBuiltin,
+			&functionAndProcedureShowAttrs.IsAggregate,
+			&functionAndProcedureShowAttrs.IsAnsi,
+			&functionAndProcedureShowAttrs.MinNumArguments,
+			&functionAndProcedureShowAttrs.MaxNumArguments,
+			&functionAndProcedureShowAttrs.Arguments,
+			&functionAndProcedureShowAttrs.ArgumentsRaw,
+			&functionAndProcedureShowAttrs.ReturnType,
+			&functionAndProcedureShowAttrs.ReturnTypeRaw,
 			&functionAndProcedureAttrs.Comment,
-			&procedureShowAttrs.CatalogName,
-			&procedureShowAttrs.IsTableFunction,
-			&procedureShowAttrs.ValidForClustering,
+			&functionAndProcedureShowAttrs.CatalogName,
+			&functionAndProcedureShowAttrs.IsTableFunction,
+			&functionAndProcedureShowAttrs.ValidForClustering,
 			&functionAndProcedureAttrs.IsSecure,
 			&functionAndProcedureAttrs.Secrets,
 			&functionAndProcedureAttrs.ExternalAccessIntegrations,
@@ -233,17 +123,17 @@ var Procedure = ssot.Object{
 	},
 	DescribeRows: ssot.OutputSpec{
 		Columns: []*ssot.Attribute{
-			&procedureDescribeAttrs.Property,
-			&procedureDescribeAttrs.Value,
+			&functionAndProcedureDescribeAttrs.Property,
+			&functionAndProcedureDescribeAttrs.Value,
 		},
 	},
 	Describe: ssot.OutputSpec{
 		Columns: []*ssot.Attribute{
-			&procedureDescribeAttrs.Signature,
-			&procedureDescribeAttrs.Returns,
-			&procedureDescribeAttrs.Language,
+			&functionAndProcedureDescribeAttrs.Signature,
+			&functionAndProcedureDescribeAttrs.Returns,
+			&functionAndProcedureDescribeAttrs.Language,
 			&functionAndProcedureAttrs.NullInputBehavior,
-			&procedureDescribeAttrs.Volatility,
+			&functionAndProcedureDescribeAttrs.Volatility,
 			&procedureAttrs.ProcedureDefinition,
 			&functionAndProcedureAttrs.ExternalAccessIntegrations,
 			&functionAndProcedureAttrs.Secrets,
@@ -251,11 +141,11 @@ var Procedure = ssot.Object{
 			&functionAndProcedureAttrs.Handler,
 			&functionAndProcedureAttrs.RuntimeVersion,
 			&functionAndProcedureAttrs.Packages,
-			&procedureDescribeAttrs.TargetPath,
-			&procedureDescribeAttrs.InstalledPackages,
+			&functionAndProcedureDescribeAttrs.TargetPath,
+			&functionAndProcedureDescribeAttrs.InstalledPackages,
 			&functionAndProcedureAttrs.ArtifactRepository,
-			&procedureDescribeAttrs.ArtifactRepositoryPackages,
-			&procedureDescribeAttrs.ArtifactRepositoryInstalledPackages,
+			&functionAndProcedureDescribeAttrs.ArtifactRepositoryPackages,
+			&functionAndProcedureDescribeAttrs.ArtifactRepositoryInstalledPackages,
 			&procedureAttrs.ExecuteAs,
 		},
 	},

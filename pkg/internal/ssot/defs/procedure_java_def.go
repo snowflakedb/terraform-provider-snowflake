@@ -18,7 +18,7 @@ var procedureJavaAttrs = struct {
 }{
 	Arguments:      functionAndProcedureArguments("ProcedureArgument"),
 	Returns:        procedureReturns(),
-	Language:       procedureLanguage("JAVA"),
+	Language:       handlerLanguage("JAVA"),
 	RuntimeVersion: requiredAttr(functionAndProcedureAttrs.RuntimeVersion),
 	Packages:       requiredAttr(functionAndProcedureAttrs.Packages),
 	Handler:        requiredAttr(functionAndProcedureAttrs.Handler),

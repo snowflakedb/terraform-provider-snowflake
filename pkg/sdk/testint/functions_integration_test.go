@@ -82,11 +82,11 @@ func TestInt_Functions(t *testing.T) {
 		handler := fmt.Sprintf("%s.%s", className, funcName)
 		definition := testClientHelper().Function.SampleJavaDefinition(t, className, funcName, argName)
 
-		request := sdk.NewCreateForJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
+		request := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithFunctionDefinitionWrapped(definition)
 
-		err := client.Functions.CreateForJava(ctx, request)
+		err := client.Functions.CreateJava(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -161,37 +161,32 @@ func TestInt_Functions(t *testing.T) {
 
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
+		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType).WithNotNull(true)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		handler := fmt.Sprintf("%s.%s", className, funcName)
 		definition := testClientHelper().Function.SampleJavaDefinition(t, className, funcName, argName)
 		jarName := fmt.Sprintf("tf-%d-%s.jar", time.Now().Unix(), random.AlphaN(5))
 		targetPath := fmt.Sprintf("@~/%s", jarName)
 
-		request := sdk.NewCreateForJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
+		request := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 			WithOrReplace(true).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
-			WithReturnNullValues(sdk.ReturnNullValuesNotNull).
 			WithRuntimeVersion("11").
 			WithComment("comment").
-			WithImports([]sdk.FunctionImportRequest{*sdk.NewFunctionImportRequest().WithFunctionImport(tmpJavaFunction.JarLocation())}).
-			WithPackages([]sdk.FunctionPackageRequest{
-				*sdk.NewFunctionPackageRequest().WithFunctionPackage("com.snowflake:snowpark:1.14.0"),
-				*sdk.NewFunctionPackageRequest().WithFunctionPackage("com.snowflake:telemetry:0.1.0"),
+			WithImports([]string{tmpJavaFunction.JarLocation()}).
+			WithPackages([]string{
+				"com.snowflake:snowpark:1.14.0",
+				"com.snowflake:telemetry:0.1.0",
 			}).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
 			WithTargetPath(targetPath).
-			WithEnableConsoleOutput(true).
-			WithLogLevel(sdk.LogLevelWarn).
-			WithMetricLevel(sdk.MetricLevelAll).
-			WithTraceLevel(sdk.TraceLevelAlways).
 			WithFunctionDefinitionWrapped(definition)
 
-		err := client.Functions.CreateForJava(ctx, request)
+		err := client.Functions.CreateJava(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 		t.Cleanup(testClientHelper().Stage.RemoveFromUserStageFunc(t, jarName))
@@ -272,11 +267,11 @@ func TestInt_Functions(t *testing.T) {
 		handler := tmpJavaFunction.JavaHandler()
 		importPath := tmpJavaFunction.JarLocation()
 
-		requestStaged := sdk.NewCreateForJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
+		requestStaged := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
-			WithImports([]sdk.FunctionImportRequest{*sdk.NewFunctionImportRequest().WithFunctionImport(importPath)})
+			WithImports([]string{importPath})
 
-		err := client.Functions.CreateForJava(ctx, requestStaged)
+		err := client.Functions.CreateJava(ctx, requestStaged)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -351,28 +346,27 @@ func TestInt_Functions(t *testing.T) {
 
 		argName := "x"
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
+		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType).WithNotNull(true)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		handler := tmpJavaFunction.JavaHandler()
 
-		requestStaged := sdk.NewCreateForJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
+		requestStaged := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 			WithOrReplace(true).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
-			WithReturnNullValues(sdk.ReturnNullValuesNotNull).
 			WithRuntimeVersion("11").
 			WithComment("comment").
-			WithImports([]sdk.FunctionImportRequest{*sdk.NewFunctionImportRequest().WithFunctionImport(tmpJavaFunction.JarLocation())}).
-			WithPackages([]sdk.FunctionPackageRequest{
-				*sdk.NewFunctionPackageRequest().WithFunctionPackage("com.snowflake:snowpark:1.14.0"),
-				*sdk.NewFunctionPackageRequest().WithFunctionPackage("com.snowflake:telemetry:0.1.0"),
+			WithImports([]string{tmpJavaFunction.JarLocation()}).
+			WithPackages([]string{
+				"com.snowflake:snowpark:1.14.0",
+				"com.snowflake:telemetry:0.1.0",
 			}).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}})
 
-		err := client.Functions.CreateForJava(ctx, requestStaged)
+		err := client.Functions.CreateJava(ctx, requestStaged)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -458,11 +452,11 @@ func TestInt_Functions(t *testing.T) {
 		handler := tmpJavaFunctionDifferentStage.JavaHandler()
 		importPath := tmpJavaFunctionDifferentStage.JarLocation()
 
-		requestStaged := sdk.NewCreateForJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
+		requestStaged := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
-			WithImports([]sdk.FunctionImportRequest{*sdk.NewFunctionImportRequest().WithFunctionImport(importPath)})
+			WithImports([]string{importPath})
 
-		err := client.Functions.CreateForJava(ctx, requestStaged)
+		err := client.Functions.CreateJava(ctx, requestStaged)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -495,11 +489,11 @@ func TestInt_Functions(t *testing.T) {
 		handler := fmt.Sprintf("%s.%s", className, funcName)
 		definition := testClientHelper().Function.SampleJavaDefinition(t, className, funcName, argName)
 
-		request := sdk.NewCreateForJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
+		request := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithFunctionDefinitionWrapped(definition)
 
-		err := client.Functions.CreateForJava(ctx, request)
+		err := client.Functions.CreateJava(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -527,10 +521,10 @@ func TestInt_Functions(t *testing.T) {
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
 
-		request := sdk.NewCreateForJavascriptFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateJavascriptFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument})
 
-		err := client.Functions.CreateForJavascript(ctx, request)
+		err := client.Functions.CreateJavascript(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -603,19 +597,18 @@ func TestInt_Functions(t *testing.T) {
 
 		argName := "d"
 		definition := testClientHelper().Function.SampleJavascriptDefinition(t, argName)
-		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
+		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType).WithNotNull(true)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-		request := sdk.NewCreateForJavascriptFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateJavascriptFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithOrReplace(true).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithCopyGrants(true).
-			WithReturnNullValues(sdk.ReturnNullValuesNotNull).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
 			WithComment("comment")
 
-		err := client.Functions.CreateForJavascript(ctx, request)
+		err := client.Functions.CreateJavascript(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -692,11 +685,11 @@ func TestInt_Functions(t *testing.T) {
 		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-		request := sdk.NewCreateForPythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
+		request := sdk.NewCreatePythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithFunctionDefinitionWrapped(definition)
 
-		err := client.Functions.CreateForPython(ctx, request)
+		err := client.Functions.CreatePython(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -770,27 +763,26 @@ func TestInt_Functions(t *testing.T) {
 		argName := "i"
 		funcName := "dump"
 		definition := testClientHelper().Function.SamplePythonDefinition(t, funcName, argName)
-		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
+		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType).WithNotNull(true)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-		request := sdk.NewCreateForPythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
+		request := sdk.NewCreatePythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 			WithOrReplace(true).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithCopyGrants(true).
-			WithReturnNullValues(sdk.ReturnNullValuesNotNull).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
 			WithComment("comment").
-			WithImports([]sdk.FunctionImportRequest{*sdk.NewFunctionImportRequest().WithFunctionImport(tmpPythonFunction.PythonModuleLocation())}).
-			WithPackages([]sdk.FunctionPackageRequest{
-				*sdk.NewFunctionPackageRequest().WithFunctionPackage("absl-py==0.12.0"),
-				*sdk.NewFunctionPackageRequest().WithFunctionPackage("about-time==4.2.1"),
+			WithImports([]string{tmpPythonFunction.PythonModuleLocation()}).
+			WithPackages([]string{
+				"absl-py==0.12.0",
+				"about-time==4.2.1",
 			}).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
 			WithFunctionDefinitionWrapped(definition)
 
-		err := client.Functions.CreateForPython(ctx, request)
+		err := client.Functions.CreatePython(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -868,11 +860,11 @@ func TestInt_Functions(t *testing.T) {
 		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-		request := sdk.NewCreateForPythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, tmpPythonFunction.PythonHandler()).
+		request := sdk.NewCreatePythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, tmpPythonFunction.PythonHandler()).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
-			WithImports([]sdk.FunctionImportRequest{*sdk.NewFunctionImportRequest().WithFunctionImport(tmpPythonFunction.PythonModuleLocation())})
+			WithImports([]string{tmpPythonFunction.PythonModuleLocation()})
 
-		err := client.Functions.CreateForPython(ctx, request)
+		err := client.Functions.CreatePython(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -946,26 +938,25 @@ func TestInt_Functions(t *testing.T) {
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
 
 		argName := "i"
-		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
+		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType).WithNotNull(true)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-		request := sdk.NewCreateForPythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, tmpPythonFunction.PythonHandler()).
+		request := sdk.NewCreatePythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, tmpPythonFunction.PythonHandler()).
 			WithOrReplace(true).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithCopyGrants(true).
-			WithReturnNullValues(sdk.ReturnNullValuesNotNull).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
 			WithComment("comment").
-			WithPackages([]sdk.FunctionPackageRequest{
-				*sdk.NewFunctionPackageRequest().WithFunctionPackage("absl-py==0.12.0"),
-				*sdk.NewFunctionPackageRequest().WithFunctionPackage("about-time==4.2.1"),
+			WithPackages([]string{
+				"absl-py==0.12.0",
+				"about-time==4.2.1",
 			}).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
-			WithImports([]sdk.FunctionImportRequest{*sdk.NewFunctionImportRequest().WithFunctionImport(tmpPythonFunction.PythonModuleLocation())})
+			WithImports([]string{tmpPythonFunction.PythonModuleLocation()})
 
-		err := client.Functions.CreateForPython(ctx, request)
+		err := client.Functions.CreatePython(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -1046,11 +1037,11 @@ func TestInt_Functions(t *testing.T) {
 		definition := testClientHelper().Function.SampleScalaDefinition(t, className, funcName, argName)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
 		handler := fmt.Sprintf("%s.%s", className, funcName)
-		request := sdk.NewCreateForScalaFunctionRequest(id.SchemaObjectId(), dataType, "2.12", handler).
+		request := sdk.NewCreateScalaFunctionRequest(id.SchemaObjectId(), *sdk.NewFunctionScalaReturnsRequest(dataType), "2.12", handler).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithFunctionDefinitionWrapped(definition)
 
-		err := client.Functions.CreateForScala(ctx, request)
+		err := client.Functions.CreateScala(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -1130,29 +1121,24 @@ func TestInt_Functions(t *testing.T) {
 		handler := fmt.Sprintf("%s.%s", className, funcName)
 		jarName := fmt.Sprintf("tf-%d-%s.jar", time.Now().Unix(), random.AlphaN(5))
 		targetPath := fmt.Sprintf("@~/%s", jarName)
-		request := sdk.NewCreateForScalaFunctionRequest(id.SchemaObjectId(), dataType, "2.12", handler).
+		request := sdk.NewCreateScalaFunctionRequest(id.SchemaObjectId(), *sdk.NewFunctionScalaReturnsRequest(dataType).WithNotNull(true), "2.12", handler).
 			WithOrReplace(true).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
-			WithReturnNullValues(sdk.ReturnNullValuesNotNull).
 			WithComment("comment").
-			WithImports([]sdk.FunctionImportRequest{*sdk.NewFunctionImportRequest().WithFunctionImport(tmpJavaFunction.JarLocation())}).
-			WithPackages([]sdk.FunctionPackageRequest{
-				*sdk.NewFunctionPackageRequest().WithFunctionPackage("com.snowflake:snowpark:1.14.0"),
-				*sdk.NewFunctionPackageRequest().WithFunctionPackage("com.snowflake:telemetry:0.1.0"),
+			WithImports([]string{tmpJavaFunction.JarLocation()}).
+			WithPackages([]string{
+				"com.snowflake:snowpark:1.14.0",
+				"com.snowflake:telemetry:0.1.0",
 			}).
 			WithTargetPath(targetPath).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
-			WithEnableConsoleOutput(true).
-			WithLogLevel(sdk.LogLevelWarn).
-			WithMetricLevel(sdk.MetricLevelAll).
-			WithTraceLevel(sdk.TraceLevelAlways).
 			WithFunctionDefinitionWrapped(definition)
 
-		err := client.Functions.CreateForScala(ctx, request)
+		err := client.Functions.CreateScala(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 		t.Cleanup(testClientHelper().Stage.RemoveFromUserStageFunc(t, jarName))
@@ -1232,11 +1218,11 @@ func TestInt_Functions(t *testing.T) {
 		handler := tmpJavaFunction.JavaHandler()
 		importPath := tmpJavaFunction.JarLocation()
 
-		requestStaged := sdk.NewCreateForScalaFunctionRequest(id.SchemaObjectId(), dataType, "2.12", handler).
+		requestStaged := sdk.NewCreateScalaFunctionRequest(id.SchemaObjectId(), *sdk.NewFunctionScalaReturnsRequest(dataType), "2.12", handler).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
-			WithImports([]sdk.FunctionImportRequest{*sdk.NewFunctionImportRequest().WithFunctionImport(importPath)})
+			WithImports([]string{importPath})
 
-		err := client.Functions.CreateForScala(ctx, requestStaged)
+		err := client.Functions.CreateScala(ctx, requestStaged)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -1313,23 +1299,22 @@ func TestInt_Functions(t *testing.T) {
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
 		handler := tmpJavaFunction.JavaHandler()
 
-		requestStaged := sdk.NewCreateForScalaFunctionRequest(id.SchemaObjectId(), dataType, "2.12", handler).
+		requestStaged := sdk.NewCreateScalaFunctionRequest(id.SchemaObjectId(), *sdk.NewFunctionScalaReturnsRequest(dataType).WithNotNull(true), "2.12", handler).
 			WithOrReplace(true).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
-			WithReturnNullValues(sdk.ReturnNullValuesNotNull).
 			WithComment("comment").
-			WithPackages([]sdk.FunctionPackageRequest{
-				*sdk.NewFunctionPackageRequest().WithFunctionPackage("com.snowflake:snowpark:1.14.0"),
-				*sdk.NewFunctionPackageRequest().WithFunctionPackage("com.snowflake:telemetry:0.1.0"),
+			WithPackages([]string{
+				"com.snowflake:snowpark:1.14.0",
+				"com.snowflake:telemetry:0.1.0",
 			}).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
-			WithImports([]sdk.FunctionImportRequest{*sdk.NewFunctionImportRequest().WithFunctionImport(tmpJavaFunction.JarLocation())})
+			WithImports([]string{tmpJavaFunction.JarLocation()})
 
-		err := client.Functions.CreateForScala(ctx, requestStaged)
+		err := client.Functions.CreateScala(ctx, requestStaged)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -1408,10 +1393,10 @@ func TestInt_Functions(t *testing.T) {
 		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-		request := sdk.NewCreateForSQLFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument})
 
-		err := client.Functions.CreateForSQL(ctx, request)
+		err := client.Functions.CreateSql(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -1488,10 +1473,10 @@ func TestInt_Functions(t *testing.T) {
 		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType).WithDefaultValue("3.123")
-		request := sdk.NewCreateForSQLFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument})
 
-		err := client.Functions.CreateForSQL(ctx, request)
+		err := client.Functions.CreateSql(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -1515,19 +1500,18 @@ func TestInt_Functions(t *testing.T) {
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
 
 		definition := testClientHelper().Function.SampleSqlDefinition(t)
-		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
+		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType).WithNotNull(true)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-		request := sdk.NewCreateForSQLFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithOrReplace(true).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithCopyGrants(true).
-			WithReturnNullValues(sdk.ReturnNullValuesNotNull).
 			WithReturnResultsBehavior(sdk.ReturnResultsBehaviorImmutable).
 			WithMemoizable(true).
 			WithComment("comment")
 
-		err := client.Functions.CreateForSQL(ctx, request)
+		err := client.Functions.CreateSql(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -1603,9 +1587,9 @@ func TestInt_Functions(t *testing.T) {
 		definition := testClientHelper().Function.SampleSqlDefinition(t)
 		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
-		request := sdk.NewCreateForSQLFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition)
+		request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition)
 
-		err := client.Functions.CreateForSQL(ctx, request)
+		err := client.Functions.CreateSql(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 
@@ -2118,8 +2102,8 @@ func TestInt_Functions(t *testing.T) {
 				*sdk.NewFunctionArgumentRequest(argName, dataType),
 			}
 
-			err = client.Functions.CreateForSQL(
-				ctx, sdk.NewCreateForSQLFunctionRequestDefinitionWrapped(
+			err = client.Functions.CreateSql(
+				ctx, sdk.NewCreateSqlFunctionRequestDefinitionWrapped(
 					id,
 					*sdk.NewFunctionReturnsRequest().WithResultDataType(*sdk.NewFunctionReturnsResultDataTypeRequest(dataType)),
 					testClientHelper().Function.SampleSqlDefinitionWithArgument(t, argName),
@@ -2173,10 +2157,10 @@ SELECT 2.2::float, 'abc');` // the ending parenthesis has to be there (otherwise
 		dt := sdk.NewFunctionReturnsResultDataTypeRequest(returnDataType)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, testdatatypes.DataTypeVarchar)
-		request := sdk.NewCreateForSQLFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument})
 
-		err = client.Functions.CreateForSQL(ctx, request)
+		err = client.Functions.CreateSql(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Function.DropFunctionFunc(t, id))
 

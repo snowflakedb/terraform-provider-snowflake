@@ -15,62 +15,62 @@ func init() {
 	newId := randomSchemaObjectIdentifier()
 	secretId := randomSchemaObjectIdentifier()
 	secretId2 := randomSchemaObjectIdentifier()
+	artifactRepositoryId := randomSchemaObjectIdentifier()
 
-	functionsTests.CreateForJava.
-		withDefaultOpts(func() *CreateForJavaFunctionOptions {
-			return &CreateForJavaFunctionOptions{
+	functionsTests.CreateJava.
+		withDefaultOpts(func() *CreateJavaFunctionOptions {
+			return &CreateJavaFunctionOptions{
 				name:    functionsTestIdSchemaObjectIdentifier,
 				Returns: FunctionReturns{ResultDataType: &FunctionReturnsResultDataType{ResultDataType: dataTypeVarchar_100}},
 				Handler: "TestFunc.echoVarchar",
 				// additionalValidations() requires Imports to be set when FunctionDefinition is nil.
-				Imports: []FunctionImport{{FunctionImport: "@~/my_lib.jar"}},
+				Imports: []string{"@~/my_lib.jar"},
 			}
 		}).
 		withAdditionalValidationCase(
-			"validation_CreateForJava_targetPath",
-			func(opts *CreateForJavaFunctionOptions) {
+			"validation_CreateJava_targetPath",
+			func(opts *CreateJavaFunctionOptions) {
 				opts.TargetPath = new("@~/testfunc.jar")
 			},
 			NewError("TARGET_PATH must be nil when AS is nil"),
 		).
 		withAdditionalValidationCase(
-			"validation_CreateForJava_imports",
-			func(opts *CreateForJavaFunctionOptions) {
+			"validation_CreateJava_imports",
+			func(opts *CreateJavaFunctionOptions) {
 				opts.Imports = nil
 			},
 			NewError("IMPORTS must not be empty when AS is nil"),
 		).
 		withExpectedSqlf(
-			case_Functions_sql_CreateForJava_basic,
+			case_Functions_sql_CreateJava_basic,
 			`CREATE FUNCTION %s () RETURNS VARCHAR(100) LANGUAGE JAVA IMPORTS = ('@~/my_lib.jar') HANDLER = 'TestFunc.echoVarchar'`,
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
-			case_Functions_sql_CreateForJava_all,
-			func(opts *CreateForJavaFunctionOptions) {
+			case_Functions_sql_CreateJava_all,
+			func(opts *CreateJavaFunctionOptions) {
 				opts.IfNotExists = new(true)
 				opts.Temporary = new(true)
 				opts.Secure = new(true)
 				opts.Arguments = []FunctionArgument{{ArgName: "id", ArgDataType: dataTypeNumber_36_2}, {ArgName: "name", ArgDataType: dataTypeVarchar_100, DefaultValue: new("'test'")}}
 				opts.Returns = FunctionReturns{Table: &FunctionReturnsTable{Columns: []FunctionColumn{{ColumnName: "country_code", ColumnDataType: dataTypeVarchar_100}, {ColumnName: "country_name", ColumnDataType: dataTypeVarchar_100}}}}
-				opts.ReturnNullValues = new(ReturnNullValuesNotNull)
 				opts.NullInputBehavior = new(NullInputBehaviorCalledOnNullInput)
 				opts.ReturnResultsBehavior = new(ReturnResultsBehaviorImmutable)
 				opts.RuntimeVersion = new("2.0")
 				opts.Comment = new("comment")
-				opts.Imports = []FunctionImport{{FunctionImport: "@~/my_decrement_udf_package_dir/my_decrement_udf_jar.jar"}}
-				opts.Packages = []FunctionPackage{{FunctionPackage: "com.snowflake:snowpark:1.2.0"}}
+				opts.Imports = []string{"@~/my_decrement_udf_package_dir/my_decrement_udf_jar.jar"}
+				opts.Packages = []string{"com.snowflake:snowpark:1.2.0"}
 				opts.ExternalAccessIntegrations = []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")}
 				opts.Secrets = []SecretReference{{VariableName: "variable1", Name: secretId}, {VariableName: "variable2", Name: secretId2}}
 				opts.TargetPath = new("@~/testfunc.jar")
 				opts.FunctionDefinition = new(wrapFunctionDefinition("return id + name;"))
 			},
-			`CREATE TEMPORARY SECURE FUNCTION IF NOT EXISTS %s ("id" NUMBER(36, 2), "name" VARCHAR(100) DEFAULT 'test') RETURNS TABLE ("country_code" VARCHAR(100), "country_name" VARCHAR(100)) NOT NULL LANGUAGE JAVA CALLED ON NULL INPUT IMMUTABLE RUNTIME_VERSION = '2.0' COMMENT = 'comment' IMPORTS = ('@~/my_decrement_udf_package_dir/my_decrement_udf_jar.jar') PACKAGES = ('com.snowflake:snowpark:1.2.0') HANDLER = 'TestFunc.echoVarchar' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) TARGET_PATH = '@~/testfunc.jar' AS $$return id + name;$$`,
+			`CREATE TEMPORARY SECURE FUNCTION IF NOT EXISTS %s ("id" NUMBER(36, 2), "name" VARCHAR(100) DEFAULT 'test') RETURNS TABLE ("country_code" VARCHAR(100), "country_name" VARCHAR(100)) LANGUAGE JAVA CALLED ON NULL INPUT IMMUTABLE RUNTIME_VERSION = '2.0' COMMENT = 'comment' IMPORTS = ('@~/my_decrement_udf_package_dir/my_decrement_udf_jar.jar') PACKAGES = ('com.snowflake:snowpark:1.2.0') HANDLER = 'TestFunc.echoVarchar' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) TARGET_PATH = '@~/testfunc.jar' AS $$return id + name;$$`,
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(), secretId.FullyQualifiedName(), secretId2.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
-			"sql_CreateForJava_orReplace",
-			func(opts *CreateForJavaFunctionOptions) {
+			"sql_CreateJava_orReplace",
+			func(opts *CreateJavaFunctionOptions) {
 				opts.OrReplace = new(true)
 				opts.CopyGrants = new(true)
 			},
@@ -78,9 +78,9 @@ func init() {
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		)
 
-	functionsTests.CreateForJavascript.
-		withDefaultOpts(func() *CreateForJavascriptFunctionOptions {
-			return &CreateForJavascriptFunctionOptions{
+	functionsTests.CreateJavascript.
+		withDefaultOpts(func() *CreateJavascriptFunctionOptions {
+			return &CreateJavascriptFunctionOptions{
 				name: functionsTestIdSchemaObjectIdentifier,
 				Returns: FunctionReturns{
 					ResultDataType: &FunctionReturnsResultDataType{ResultDataType: dataTypeFloat},
@@ -89,19 +89,18 @@ func init() {
 			}
 		}).
 		withExpectedSqlf(
-			case_Functions_sql_CreateForJavascript_basic,
+			case_Functions_sql_CreateJavascript_basic,
 			`CREATE FUNCTION %s () RETURNS FLOAT LANGUAGE JAVASCRIPT AS $$return 1;$$`,
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
-			case_Functions_sql_CreateForJavascript_all,
-			func(opts *CreateForJavascriptFunctionOptions) {
+			case_Functions_sql_CreateJavascript_all,
+			func(opts *CreateJavascriptFunctionOptions) {
 				opts.IfNotExists = new(true)
 				opts.Temporary = new(true)
 				opts.Secure = new(true)
 				opts.Arguments = []FunctionArgument{{ArgName: "d", ArgDataType: dataTypeFloat, DefaultValue: new("1.0")}}
-				opts.Returns = FunctionReturns{ResultDataType: &FunctionReturnsResultDataType{ResultDataType: dataTypeFloat}}
-				opts.ReturnNullValues = new(ReturnNullValuesNotNull)
+				opts.Returns = FunctionReturns{ResultDataType: &FunctionReturnsResultDataType{ResultDataType: dataTypeFloat, NotNull: new(true)}}
 				opts.NullInputBehavior = new(NullInputBehaviorCalledOnNullInput)
 				opts.ReturnResultsBehavior = new(ReturnResultsBehaviorImmutable)
 				opts.Comment = new("comment")
@@ -110,8 +109,8 @@ func init() {
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
-			"sql_CreateForJavascript_orReplace",
-			func(opts *CreateForJavascriptFunctionOptions) {
+			"sql_CreateJavascript_orReplace",
+			func(opts *CreateJavascriptFunctionOptions) {
 				opts.OrReplace = new(true)
 				opts.CopyGrants = new(true)
 			},
@@ -119,54 +118,54 @@ func init() {
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		)
 
-	functionsTests.CreateForPython.
-		withDefaultOpts(func() *CreateForPythonFunctionOptions {
-			return &CreateForPythonFunctionOptions{
+	functionsTests.CreatePython.
+		withDefaultOpts(func() *CreatePythonFunctionOptions {
+			return &CreatePythonFunctionOptions{
 				name:           functionsTestIdSchemaObjectIdentifier,
 				Returns:        FunctionReturns{ResultDataType: &FunctionReturnsResultDataType{ResultDataType: dataTypeVariant}},
 				RuntimeVersion: "3.9",
 				Handler:        "udf",
 				// additionalValidations() requires Imports to be set when FunctionDefinition is nil.
-				Imports: []FunctionImport{{FunctionImport: "numpy"}},
+				Imports: []string{"numpy"},
 			}
 		}).
 		withAdditionalValidationCase(
-			"validation_CreateForPython_functionDefinition",
-			func(opts *CreateForPythonFunctionOptions) {
-				opts.Packages = []FunctionPackage{{FunctionPackage: "numpy"}}
+			"validation_CreatePython_functionDefinition",
+			func(opts *CreatePythonFunctionOptions) {
+				opts.Packages = []string{"numpy"}
 				opts.Imports = nil // clear default imports so additionalValidations error fires
 			},
 			NewError("IMPORTS must not be empty when AS is nil"),
 		).
 		withExpectedSqlf(
-			case_Functions_sql_CreateForPython_basic,
+			case_Functions_sql_CreatePython_basic,
 			`CREATE FUNCTION %s () RETURNS VARIANT LANGUAGE PYTHON RUNTIME_VERSION = '3.9' IMPORTS = ('numpy') HANDLER = 'udf'`,
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
-			case_Functions_sql_CreateForPython_all,
-			func(opts *CreateForPythonFunctionOptions) {
+			case_Functions_sql_CreatePython_all,
+			func(opts *CreatePythonFunctionOptions) {
 				opts.IfNotExists = new(true)
 				opts.Temporary = new(true)
 				opts.Secure = new(true)
 				opts.Arguments = []FunctionArgument{{ArgName: "i", ArgDataType: dataTypeNumber_36_2, DefaultValue: new("1")}}
-				opts.Returns = FunctionReturns{ResultDataType: &FunctionReturnsResultDataType{ResultDataType: dataTypeVariant}}
-				opts.ReturnNullValues = new(ReturnNullValuesNotNull)
+				opts.Returns = FunctionReturns{ResultDataType: &FunctionReturnsResultDataType{ResultDataType: dataTypeVariant, NotNull: new(true)}}
 				opts.NullInputBehavior = new(NullInputBehaviorCalledOnNullInput)
 				opts.ReturnResultsBehavior = new(ReturnResultsBehaviorImmutable)
 				opts.Comment = new("comment")
-				opts.Imports = []FunctionImport{{FunctionImport: "numpy"}, {FunctionImport: "pandas"}}
-				opts.Packages = []FunctionPackage{{FunctionPackage: "numpy"}, {FunctionPackage: "pandas"}}
+				opts.Imports = []string{"numpy", "pandas"}
+				opts.Packages = []string{"numpy", "pandas"}
+				opts.ArtifactRepository = &artifactRepositoryId
 				opts.ExternalAccessIntegrations = []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")}
 				opts.Secrets = []SecretReference{{VariableName: "variable1", Name: secretId}, {VariableName: "variable2", Name: secretId2}}
 				opts.FunctionDefinition = new(wrapFunctionDefinition("import numpy as np"))
 			},
-			`CREATE TEMPORARY SECURE FUNCTION IF NOT EXISTS %s ("i" NUMBER(36, 2) DEFAULT 1) RETURNS VARIANT NOT NULL LANGUAGE PYTHON CALLED ON NULL INPUT IMMUTABLE RUNTIME_VERSION = '3.9' COMMENT = 'comment' IMPORTS = ('numpy', 'pandas') PACKAGES = ('numpy', 'pandas') HANDLER = 'udf' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) AS $$import numpy as np$$`,
-			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(), secretId.FullyQualifiedName(), secretId2.FullyQualifiedName(),
+			`CREATE TEMPORARY SECURE FUNCTION IF NOT EXISTS %s ("i" NUMBER(36, 2) DEFAULT 1) RETURNS VARIANT NOT NULL LANGUAGE PYTHON CALLED ON NULL INPUT IMMUTABLE RUNTIME_VERSION = '3.9' COMMENT = 'comment' IMPORTS = ('numpy', 'pandas') PACKAGES = ('numpy', 'pandas') ARTIFACT_REPOSITORY = %s HANDLER = 'udf' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) AS $$import numpy as np$$`,
+			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(), artifactRepositoryId.FullyQualifiedName(), secretId.FullyQualifiedName(), secretId2.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
-			"sql_CreateForPython_orReplace",
-			func(opts *CreateForPythonFunctionOptions) {
+			"sql_CreatePython_orReplace",
+			func(opts *CreatePythonFunctionOptions) {
 				opts.OrReplace = new(true)
 				opts.CopyGrants = new(true)
 			},
@@ -174,58 +173,57 @@ func init() {
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		)
 
-	functionsTests.CreateForScala.
-		withDefaultOpts(func() *CreateForScalaFunctionOptions {
-			return &CreateForScalaFunctionOptions{
-				name:           functionsTestIdSchemaObjectIdentifier,
-				ResultDataType: dataTypeVarchar_100,
-				Handler:        "Echo.echoVarchar",
+	functionsTests.CreateScala.
+		withDefaultOpts(func() *CreateScalaFunctionOptions {
+			return &CreateScalaFunctionOptions{
+				name:    functionsTestIdSchemaObjectIdentifier,
+				Returns: FunctionScalaReturns{ResultDataType: dataTypeVarchar_100},
+				Handler: "Echo.echoVarchar",
 				// additionalValidations() requires Imports to be set when FunctionDefinition is nil.
-				Imports: []FunctionImport{{FunctionImport: "@udf_libs/echohandler.jar"}},
+				Imports: []string{"@udf_libs/echohandler.jar"},
 			}
 		}).
 		withAdditionalValidationCase(
-			"validation_CreateForScala_targetPath",
-			func(opts *CreateForScalaFunctionOptions) {
+			"validation_CreateScala_targetPath",
+			func(opts *CreateScalaFunctionOptions) {
 				opts.TargetPath = new("@~/testfunc.jar")
 			},
 			NewError("TARGET_PATH must be nil when AS is nil"),
 		).
 		withAdditionalValidationCase(
-			"validation_CreateForScala_imports",
-			func(opts *CreateForScalaFunctionOptions) {
+			"validation_CreateScala_imports",
+			func(opts *CreateScalaFunctionOptions) {
 				opts.Imports = nil
 				// TargetPath is nil — only IMPORTS error fires
 			},
 			NewError("IMPORTS must not be empty when AS is nil"),
 		).
 		withExpectedSqlf(
-			case_Functions_sql_CreateForScala_basic,
+			case_Functions_sql_CreateScala_basic,
 			`CREATE FUNCTION %s () RETURNS VARCHAR(100) LANGUAGE SCALA RUNTIME_VERSION = '' IMPORTS = ('@udf_libs/echohandler.jar') HANDLER = 'Echo.echoVarchar'`,
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
-			case_Functions_sql_CreateForScala_all,
-			func(opts *CreateForScalaFunctionOptions) {
+			case_Functions_sql_CreateScala_all,
+			func(opts *CreateScalaFunctionOptions) {
 				opts.IfNotExists = new(true)
 				opts.Temporary = new(true)
 				opts.Secure = new(true)
 				opts.Arguments = []FunctionArgument{{ArgName: "x", ArgDataType: dataTypeVarchar_100, DefaultValue: new("'test'")}}
-				opts.ResultDataType = dataTypeVarchar_100
-				opts.ReturnNullValues = new(ReturnNullValuesNotNull)
+				opts.Returns = FunctionScalaReturns{ResultDataType: dataTypeVarchar_100, NotNull: new(true)}
 				opts.NullInputBehavior = new(NullInputBehaviorCalledOnNullInput)
 				opts.ReturnResultsBehavior = new(ReturnResultsBehaviorImmutable)
 				opts.RuntimeVersion = "2.0"
 				opts.Comment = new("comment")
-				opts.Imports = []FunctionImport{{FunctionImport: "@udf_libs/echohandler.jar"}}
+				opts.Imports = []string{"@udf_libs/echohandler.jar"}
 				opts.FunctionDefinition = new(wrapFunctionDefinition("return x"))
 			},
 			`CREATE TEMPORARY SECURE FUNCTION IF NOT EXISTS %s ("x" VARCHAR(100) DEFAULT 'test') RETURNS VARCHAR(100) NOT NULL LANGUAGE SCALA CALLED ON NULL INPUT IMMUTABLE RUNTIME_VERSION = '2.0' COMMENT = 'comment' IMPORTS = ('@udf_libs/echohandler.jar') HANDLER = 'Echo.echoVarchar' AS $$return x$$`,
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
-			"sql_CreateForScala_orReplace",
-			func(opts *CreateForScalaFunctionOptions) {
+			"sql_CreateScala_orReplace",
+			func(opts *CreateScalaFunctionOptions) {
 				opts.OrReplace = new(true)
 				opts.CopyGrants = new(true)
 			},
@@ -233,28 +231,27 @@ func init() {
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		)
 
-	functionsTests.CreateForSQL.
-		withDefaultOpts(func() *CreateForSQLFunctionOptions {
-			return &CreateForSQLFunctionOptions{
+	functionsTests.CreateSql.
+		withDefaultOpts(func() *CreateSqlFunctionOptions {
+			return &CreateSqlFunctionOptions{
 				name:               functionsTestIdSchemaObjectIdentifier,
 				Returns:            FunctionReturns{ResultDataType: &FunctionReturnsResultDataType{ResultDataType: dataTypeFloat}},
 				FunctionDefinition: wrapFunctionDefinition("3.141592654::FLOAT"),
 			}
 		}).
 		withExpectedSqlf(
-			case_Functions_sql_CreateForSQL_basic,
+			case_Functions_sql_CreateSql_basic,
 			`CREATE FUNCTION %s () RETURNS FLOAT AS $$3.141592654::FLOAT$$`,
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
-			case_Functions_sql_CreateForSQL_all,
-			func(opts *CreateForSQLFunctionOptions) {
+			case_Functions_sql_CreateSql_all,
+			func(opts *CreateSqlFunctionOptions) {
 				opts.IfNotExists = new(true)
 				opts.Temporary = new(true)
 				opts.Secure = new(true)
 				opts.Arguments = []FunctionArgument{{ArgName: "message", ArgDataType: dataTypeVarchar_100, DefaultValue: new("'test'")}}
-				opts.Returns = FunctionReturns{ResultDataType: &FunctionReturnsResultDataType{ResultDataType: dataTypeFloat}}
-				opts.ReturnNullValues = new(ReturnNullValuesNotNull)
+				opts.Returns = FunctionReturns{ResultDataType: &FunctionReturnsResultDataType{ResultDataType: dataTypeFloat, NotNull: new(true)}}
 				opts.ReturnResultsBehavior = new(ReturnResultsBehaviorImmutable)
 				opts.Memoizable = new(true)
 				opts.Comment = new("comment")
@@ -263,8 +260,8 @@ func init() {
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
-			"sql_CreateForSQL_orReplace",
-			func(opts *CreateForSQLFunctionOptions) {
+			"sql_CreateSql_orReplace",
+			func(opts *CreateSqlFunctionOptions) {
 				opts.OrReplace = new(true)
 				opts.CopyGrants = new(true)
 			},

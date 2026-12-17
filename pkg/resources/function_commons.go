@@ -561,23 +561,23 @@ func parseFunctionArgumentsCommon(d *schema.ResourceData) ([]sdk.FunctionArgumen
 	return args, nil
 }
 
-func parseFunctionImportsCommon(d *schema.ResourceData) ([]sdk.FunctionImportRequest, error) {
-	imports := make([]sdk.FunctionImportRequest, 0)
+func parseFunctionImportsCommon(d *schema.ResourceData) ([]string, error) {
+	imports := make([]string, 0)
 	if v, ok := d.GetOk("imports"); ok {
 		for _, imp := range v.(*schema.Set).List() {
 			stageLocation := imp.(map[string]any)["stage_location"].(string)
 			pathOnStage := imp.(map[string]any)["path_on_stage"].(string)
-			imports = append(imports, *sdk.NewFunctionImportRequest().WithFunctionImport(fmt.Sprintf("@%s/%s", stageLocation, pathOnStage)))
+			imports = append(imports, fmt.Sprintf("@%s/%s", stageLocation, pathOnStage))
 		}
 	}
 	return imports, nil
 }
 
-func parseFunctionPackagesCommon(d *schema.ResourceData) ([]sdk.FunctionPackageRequest, error) {
-	packages := make([]sdk.FunctionPackageRequest, 0)
+func parseFunctionPackagesCommon(d *schema.ResourceData) ([]string, error) {
+	packages := make([]string, 0)
 	if v, ok := d.GetOk("packages"); ok {
 		for _, pkg := range v.(*schema.Set).List() {
-			packages = append(packages, *sdk.NewFunctionPackageRequest().WithFunctionPackage(pkg.(string)))
+			packages = append(packages, pkg.(string))
 		}
 	}
 	return packages, nil
@@ -615,7 +615,7 @@ func parseFunctionReturnsCommon(d *schema.ResourceData) (*sdk.FunctionReturnsReq
 	return returns, nil
 }
 
-func setFunctionImportsInBuilder[T any](d *schema.ResourceData, setImports func([]sdk.FunctionImportRequest) T) error {
+func setFunctionImportsInBuilder[T any](d *schema.ResourceData, setImports func([]string) T) error {
 	imports, err := parseFunctionImportsCommon(d)
 	if err != nil {
 		return err
@@ -624,7 +624,7 @@ func setFunctionImportsInBuilder[T any](d *schema.ResourceData, setImports func(
 	return nil
 }
 
-func setFunctionPackagesInBuilder[T any](d *schema.ResourceData, setPackages func([]sdk.FunctionPackageRequest) T) error {
+func setFunctionPackagesInBuilder[T any](d *schema.ResourceData, setPackages func([]string) T) error {
 	packages, err := parseFunctionPackagesCommon(d)
 	if err != nil {
 		return err

@@ -68,7 +68,7 @@ func CreateContextFunctionScala(ctx context.Context, d *schema.ResourceData, met
 
 	argumentDataTypes := collections.Map(argumentRequests, func(r sdk.FunctionArgumentRequest) datatypes.DataType { return r.ArgDataType })
 	id := sdk.NewSchemaObjectIdentifierWithArguments(database, sc, name, argumentDataTypes...)
-	request := sdk.NewCreateForScalaFunctionRequest(id.SchemaObjectId(), returnDataType, runtimeVersion, handler).
+	request := sdk.NewCreateScalaFunctionRequest(id.SchemaObjectId(), *sdk.NewFunctionScalaReturnsRequest(returnDataType), runtimeVersion, handler).
 		WithArguments(argumentRequests)
 
 	errs := errors.Join(
@@ -87,7 +87,7 @@ func CreateContextFunctionScala(ctx context.Context, d *schema.ResourceData, met
 		return diag.FromErr(errs)
 	}
 
-	if err := client.Functions.CreateForScala(ctx, request); err != nil {
+	if err := client.Functions.CreateScala(ctx, request); err != nil {
 		return diag.FromErr(err)
 	}
 	d.SetId(helpers.EncodeResourceIdentifier(id))

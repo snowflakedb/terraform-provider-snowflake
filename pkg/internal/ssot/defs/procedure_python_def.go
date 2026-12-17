@@ -11,7 +11,7 @@ var procedurePythonAttrs = struct {
 }{
 	Arguments:      functionAndProcedureArguments("ProcedureArgument"),
 	Returns:        procedureReturns(),
-	Language:       procedureLanguage("PYTHON"),
+	Language:       handlerLanguage("PYTHON"),
 	RuntimeVersion: requiredAttr(functionAndProcedureAttrs.RuntimeVersion),
 	Handler:        requiredAttr(functionAndProcedureAttrs.Handler),
 }

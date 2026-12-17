@@ -67,7 +67,7 @@ func CreateContextFunctionPython(ctx context.Context, d *schema.ResourceData, me
 
 	argumentDataTypes := collections.Map(argumentRequests, func(r sdk.FunctionArgumentRequest) datatypes.DataType { return r.ArgDataType })
 	id := sdk.NewSchemaObjectIdentifierWithArguments(database, sc, name, argumentDataTypes...)
-	request := sdk.NewCreateForPythonFunctionRequest(id.SchemaObjectId(), *returns, runtimeVersion, handler).
+	request := sdk.NewCreatePythonFunctionRequest(id.SchemaObjectId(), *returns, runtimeVersion, handler).
 		WithArguments(argumentRequests)
 
 	errs := errors.Join(
@@ -85,7 +85,7 @@ func CreateContextFunctionPython(ctx context.Context, d *schema.ResourceData, me
 		return diag.FromErr(errs)
 	}
 
-	if err := client.Functions.CreateForPython(ctx, request); err != nil {
+	if err := client.Functions.CreatePython(ctx, request); err != nil {
 		return diag.FromErr(err)
 	}
 	d.SetId(helpers.EncodeResourceIdentifier(id))

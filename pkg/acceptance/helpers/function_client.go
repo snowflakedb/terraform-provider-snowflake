@@ -39,7 +39,7 @@ func (c *FunctionClient) CreateWithIdentifier(t *testing.T, id sdk.SchemaObjectI
 
 	return c.CreateWithRequest(
 		t, id,
-		sdk.NewCreateForSQLFunctionRequestDefinitionWrapped(
+		sdk.NewCreateSqlFunctionRequestDefinitionWrapped(
 			id.SchemaObjectId(),
 			*sdk.NewFunctionReturnsRequest().WithResultDataType(*sdk.NewFunctionReturnsResultDataTypeRequest(testdatatypes.DataTypeInteger)),
 			"SELECT 1",
@@ -54,7 +54,7 @@ func (c *FunctionClient) CreateSecure(t *testing.T, arguments ...datatypes.DataT
 
 	return c.CreateWithRequest(
 		t, id,
-		sdk.NewCreateForSQLFunctionRequestDefinitionWrapped(
+		sdk.NewCreateSqlFunctionRequestDefinitionWrapped(
 			id.SchemaObjectId(),
 			*sdk.NewFunctionReturnsRequest().WithResultDataType(*sdk.NewFunctionReturnsResultDataTypeRequest(testdatatypes.DataTypeInteger)),
 			"SELECT 1",
@@ -79,10 +79,10 @@ func (c *FunctionClient) CreateSqlWithIdentifierAndArgument(t *testing.T, id sdk
 	dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 	returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 	argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-	request := sdk.NewCreateForSQLFunctionRequestDefinitionWrapped(id, *returns, definition).
+	request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id, *returns, definition).
 		WithArguments([]sdk.FunctionArgumentRequest{*argument})
 
-	err := c.client().CreateForSQL(ctx, request)
+	err := c.client().CreateSql(ctx, request)
 	require.NoError(t, err)
 
 	function, err := c.client().ShowByID(ctx, idWithArgs)
@@ -101,9 +101,9 @@ func (c *FunctionClient) CreateSqlNoArgs(t *testing.T) (*sdk.Function, func()) {
 	definition := c.SampleSqlDefinition(t)
 	dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 	returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
-	request := sdk.NewCreateForSQLFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition)
+	request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition)
 
-	err := c.client().CreateForSQL(ctx, request)
+	err := c.client().CreateSql(ctx, request)
 	require.NoError(t, err)
 	t.Cleanup(c.DropFunctionFunc(t, id))
 
@@ -129,11 +129,11 @@ func (c *FunctionClient) CreateJava(t *testing.T) (*sdk.Function, func()) {
 	handler := fmt.Sprintf("%s.%s", className, funcName)
 	definition := c.SampleJavaDefinition(t, className, funcName, argName)
 
-	request := sdk.NewCreateForJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
+	request := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 		WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 		WithFunctionDefinitionWrapped(definition)
 
-	err := c.client().CreateForJava(ctx, request)
+	err := c.client().CreateJava(ctx, request)
 	require.NoError(t, err)
 
 	function, err := c.client().ShowByID(ctx, id)
@@ -156,11 +156,11 @@ func (c *FunctionClient) CreatePythonInSchema(t *testing.T, schemaId sdk.Databas
 	dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 	returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 	argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-	request := sdk.NewCreateForPythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
+	request := sdk.NewCreatePythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 		WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 		WithFunctionDefinitionWrapped(definition)
 
-	err := c.client().CreateForPython(ctx, request)
+	err := c.client().CreatePython(ctx, request)
 	require.NoError(t, err)
 
 	function, err := c.client().ShowByID(ctx, id)
@@ -176,11 +176,11 @@ func (c *FunctionClient) CreateScalaStaged(t *testing.T, id sdk.SchemaObjectIden
 	argName := "x"
 	argument := sdk.NewFunctionArgumentRequest(argName, dataType)
 
-	request := sdk.NewCreateForScalaFunctionRequest(id.SchemaObjectId(), dataType, "2.12", handler).
+	request := sdk.NewCreateScalaFunctionRequest(id.SchemaObjectId(), *sdk.NewFunctionScalaReturnsRequest(dataType), "2.12", handler).
 		WithArguments([]sdk.FunctionArgumentRequest{*argument}).
-		WithImports([]sdk.FunctionImportRequest{*sdk.NewFunctionImportRequest().WithFunctionImport(importPath)})
+		WithImports([]string{importPath})
 
-	err := c.client().CreateForScala(ctx, request)
+	err := c.client().CreateScala(ctx, request)
 	require.NoError(t, err)
 
 	function, err := c.client().ShowByID(ctx, id)
@@ -189,14 +189,14 @@ func (c *FunctionClient) CreateScalaStaged(t *testing.T, id sdk.SchemaObjectIden
 	return function, c.DropFunctionFunc(t, id)
 }
 
-func (c *FunctionClient) CreateWithRequest(t *testing.T, id sdk.SchemaObjectIdentifierWithArguments, req *sdk.CreateForSQLFunctionRequest) *sdk.Function {
+func (c *FunctionClient) CreateWithRequest(t *testing.T, id sdk.SchemaObjectIdentifierWithArguments, req *sdk.CreateSqlFunctionRequest) *sdk.Function {
 	t.Helper()
 	ctx := context.Background()
 	argumentRequests := make([]sdk.FunctionArgumentRequest, len(id.ArgumentDataTypes()))
 	for i, argumentDataType := range id.ArgumentDataTypes() {
 		argumentRequests[i] = *sdk.NewFunctionArgumentRequest(c.ids.Alpha(), argumentDataType)
 	}
-	err := c.client().CreateForSQL(ctx, req.WithArguments(argumentRequests))
+	err := c.client().CreateSql(ctx, req.WithArguments(argumentRequests))
 	require.NoError(t, err)
 
 	t.Cleanup(c.DropFunctionFunc(t, id))

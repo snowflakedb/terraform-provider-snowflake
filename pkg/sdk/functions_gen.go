@@ -10,11 +10,11 @@ import (
 )
 
 type Functions interface {
-	CreateForJava(ctx context.Context, request *CreateForJavaFunctionRequest) error
-	CreateForJavascript(ctx context.Context, request *CreateForJavascriptFunctionRequest) error
-	CreateForPython(ctx context.Context, request *CreateForPythonFunctionRequest) error
-	CreateForScala(ctx context.Context, request *CreateForScalaFunctionRequest) error
-	CreateForSQL(ctx context.Context, request *CreateForSQLFunctionRequest) error
+	CreateJava(ctx context.Context, request *CreateJavaFunctionRequest) error
+	CreateJavascript(ctx context.Context, request *CreateJavascriptFunctionRequest) error
+	CreatePython(ctx context.Context, request *CreatePythonFunctionRequest) error
+	CreateScala(ctx context.Context, request *CreateScalaFunctionRequest) error
+	CreateSql(ctx context.Context, request *CreateSqlFunctionRequest) error
 	Alter(ctx context.Context, request *AlterFunctionRequest) error
 	Drop(ctx context.Context, request *DropFunctionRequest) error
 	DropSafely(ctx context.Context, id SchemaObjectIdentifierWithArguments) error
@@ -37,8 +37,8 @@ type FunctionParametersDetails struct {
 	TraceLevel          TypedParameter[TraceLevel]
 }
 
-// CreateForJavaFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-function#java-handler.
-type CreateForJavaFunctionOptions struct {
+// CreateJavaFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-function#java-handler.
+type CreateJavaFunctionOptions struct {
 	create                     bool                      `ddl:"static" sql:"CREATE"`
 	OrReplace                  *bool                     `ddl:"keyword" sql:"OR REPLACE"`
 	Temporary                  *bool                     `ddl:"keyword" sql:"TEMPORARY"`
@@ -49,22 +49,17 @@ type CreateForJavaFunctionOptions struct {
 	Arguments                  []FunctionArgument        `ddl:"list,must_parentheses"`
 	CopyGrants                 *bool                     `ddl:"keyword" sql:"COPY GRANTS"`
 	Returns                    FunctionReturns           `ddl:"keyword" sql:"RETURNS"`
-	ReturnNullValues           *ReturnNullValues         `ddl:"keyword"`
-	languageJava               bool                      `ddl:"static" sql:"LANGUAGE JAVA"`
+	language                   bool                      `ddl:"static" sql:"LANGUAGE JAVA"`
 	NullInputBehavior          *NullInputBehavior        `ddl:"keyword"`
 	ReturnResultsBehavior      *ReturnResultsBehavior    `ddl:"keyword"`
 	RuntimeVersion             *string                   `ddl:"parameter,single_quotes" sql:"RUNTIME_VERSION"`
 	Comment                    *string                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	Imports                    []FunctionImport          `ddl:"parameter,parentheses" sql:"IMPORTS"`
-	Packages                   []FunctionPackage         `ddl:"parameter,parentheses" sql:"PACKAGES"`
+	Imports                    []string                  `ddl:"parameter,single_quotes,parentheses" sql:"IMPORTS"`
+	Packages                   []string                  `ddl:"parameter,single_quotes,parentheses" sql:"PACKAGES"`
 	Handler                    string                    `ddl:"parameter,single_quotes" sql:"HANDLER"`
 	ExternalAccessIntegrations []AccountObjectIdentifier `ddl:"parameter,parentheses" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
 	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`
 	TargetPath                 *string                   `ddl:"parameter,single_quotes" sql:"TARGET_PATH"`
-	EnableConsoleOutput        *bool                     `ddl:"parameter" sql:"ENABLE_CONSOLE_OUTPUT"`
-	LogLevel                   *LogLevel                 `ddl:"parameter,single_quotes" sql:"LOG_LEVEL"`
-	MetricLevel                *MetricLevel              `ddl:"parameter,single_quotes" sql:"METRIC_LEVEL"`
-	TraceLevel                 *TraceLevel               `ddl:"parameter,single_quotes" sql:"TRACE_LEVEL"`
 	FunctionDefinition         *string                   `ddl:"parameter,no_equals" sql:"AS"`
 }
 
@@ -81,10 +76,12 @@ type FunctionReturns struct {
 
 type FunctionReturnsResultDataType struct {
 	ResultDataType datatypes.DataType `ddl:"parameter,no_quotes,no_equals"`
+	Null           *bool              `ddl:"keyword" sql:"NULL"`
+	NotNull        *bool              `ddl:"keyword" sql:"NOT NULL"`
 }
 
 type FunctionReturnsTable struct {
-	Columns []FunctionColumn `ddl:"parameter,parentheses,no_equals"`
+	Columns []FunctionColumn `ddl:"list,must_parentheses"`
 }
 
 type FunctionColumn struct {
@@ -92,16 +89,8 @@ type FunctionColumn struct {
 	ColumnDataType datatypes.DataType `ddl:"parameter,no_quotes,no_equals"`
 }
 
-type FunctionImport struct {
-	FunctionImport string `ddl:"keyword,single_quotes"`
-}
-
-type FunctionPackage struct {
-	FunctionPackage string `ddl:"keyword,single_quotes"`
-}
-
-// CreateForJavascriptFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-function#javascript-handler.
-type CreateForJavascriptFunctionOptions struct {
+// CreateJavascriptFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-function#javascript-handler.
+type CreateJavascriptFunctionOptions struct {
 	create                bool                   `ddl:"static" sql:"CREATE"`
 	OrReplace             *bool                  `ddl:"keyword" sql:"OR REPLACE"`
 	Temporary             *bool                  `ddl:"keyword" sql:"TEMPORARY"`
@@ -112,20 +101,15 @@ type CreateForJavascriptFunctionOptions struct {
 	Arguments             []FunctionArgument     `ddl:"list,must_parentheses"`
 	CopyGrants            *bool                  `ddl:"keyword" sql:"COPY GRANTS"`
 	Returns               FunctionReturns        `ddl:"keyword" sql:"RETURNS"`
-	ReturnNullValues      *ReturnNullValues      `ddl:"keyword"`
-	languageJavascript    bool                   `ddl:"static" sql:"LANGUAGE JAVASCRIPT"`
+	language              bool                   `ddl:"static" sql:"LANGUAGE JAVASCRIPT"`
 	NullInputBehavior     *NullInputBehavior     `ddl:"keyword"`
 	ReturnResultsBehavior *ReturnResultsBehavior `ddl:"keyword"`
 	Comment               *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	EnableConsoleOutput   *bool                  `ddl:"parameter" sql:"ENABLE_CONSOLE_OUTPUT"`
-	LogLevel              *LogLevel              `ddl:"parameter,single_quotes" sql:"LOG_LEVEL"`
-	MetricLevel           *MetricLevel           `ddl:"parameter,single_quotes" sql:"METRIC_LEVEL"`
-	TraceLevel            *TraceLevel            `ddl:"parameter,single_quotes" sql:"TRACE_LEVEL"`
 	FunctionDefinition    string                 `ddl:"parameter,no_equals" sql:"AS"`
 }
 
-// CreateForPythonFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-function#python-handler.
-type CreateForPythonFunctionOptions struct {
+// CreatePythonFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-function#python-handler.
+type CreatePythonFunctionOptions struct {
 	create                     bool                      `ddl:"static" sql:"CREATE"`
 	OrReplace                  *bool                     `ddl:"keyword" sql:"OR REPLACE"`
 	Temporary                  *bool                     `ddl:"keyword" sql:"TEMPORARY"`
@@ -137,26 +121,22 @@ type CreateForPythonFunctionOptions struct {
 	Arguments                  []FunctionArgument        `ddl:"list,must_parentheses"`
 	CopyGrants                 *bool                     `ddl:"keyword" sql:"COPY GRANTS"`
 	Returns                    FunctionReturns           `ddl:"keyword" sql:"RETURNS"`
-	ReturnNullValues           *ReturnNullValues         `ddl:"keyword"`
-	languagePython             bool                      `ddl:"static" sql:"LANGUAGE PYTHON"`
+	language                   bool                      `ddl:"static" sql:"LANGUAGE PYTHON"`
 	NullInputBehavior          *NullInputBehavior        `ddl:"keyword"`
 	ReturnResultsBehavior      *ReturnResultsBehavior    `ddl:"keyword"`
 	RuntimeVersion             string                    `ddl:"parameter,single_quotes" sql:"RUNTIME_VERSION"`
 	Comment                    *string                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	Imports                    []FunctionImport          `ddl:"parameter,parentheses" sql:"IMPORTS"`
-	Packages                   []FunctionPackage         `ddl:"parameter,parentheses" sql:"PACKAGES"`
+	Imports                    []string                  `ddl:"parameter,single_quotes,parentheses" sql:"IMPORTS"`
+	Packages                   []string                  `ddl:"parameter,single_quotes,parentheses" sql:"PACKAGES"`
+	ArtifactRepository         *SchemaObjectIdentifier   `ddl:"identifier" sql:"ARTIFACT_REPOSITORY ="`
 	Handler                    string                    `ddl:"parameter,single_quotes" sql:"HANDLER"`
 	ExternalAccessIntegrations []AccountObjectIdentifier `ddl:"parameter,parentheses" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
 	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`
-	EnableConsoleOutput        *bool                     `ddl:"parameter" sql:"ENABLE_CONSOLE_OUTPUT"`
-	LogLevel                   *LogLevel                 `ddl:"parameter,single_quotes" sql:"LOG_LEVEL"`
-	MetricLevel                *MetricLevel              `ddl:"parameter,single_quotes" sql:"METRIC_LEVEL"`
-	TraceLevel                 *TraceLevel               `ddl:"parameter,single_quotes" sql:"TRACE_LEVEL"`
 	FunctionDefinition         *string                   `ddl:"parameter,no_equals" sql:"AS"`
 }
 
-// CreateForScalaFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-function#scala-handler.
-type CreateForScalaFunctionOptions struct {
+// CreateScalaFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-function#scala-handler.
+type CreateScalaFunctionOptions struct {
 	create                     bool                      `ddl:"static" sql:"CREATE"`
 	OrReplace                  *bool                     `ddl:"keyword" sql:"OR REPLACE"`
 	Temporary                  *bool                     `ddl:"keyword" sql:"TEMPORARY"`
@@ -166,29 +146,29 @@ type CreateForScalaFunctionOptions struct {
 	name                       SchemaObjectIdentifier    `ddl:"identifier"`
 	Arguments                  []FunctionArgument        `ddl:"list,must_parentheses"`
 	CopyGrants                 *bool                     `ddl:"keyword" sql:"COPY GRANTS"`
-	returns                    bool                      `ddl:"static" sql:"RETURNS"`
-	ResultDataType             datatypes.DataType        `ddl:"parameter,no_quotes,no_equals"`
-	ReturnNullValues           *ReturnNullValues         `ddl:"keyword"`
-	languageScala              bool                      `ddl:"static" sql:"LANGUAGE SCALA"`
+	Returns                    FunctionScalaReturns      `ddl:"keyword" sql:"RETURNS"`
+	language                   bool                      `ddl:"static" sql:"LANGUAGE SCALA"`
 	NullInputBehavior          *NullInputBehavior        `ddl:"keyword"`
 	ReturnResultsBehavior      *ReturnResultsBehavior    `ddl:"keyword"`
 	RuntimeVersion             string                    `ddl:"parameter,single_quotes" sql:"RUNTIME_VERSION"`
 	Comment                    *string                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	Imports                    []FunctionImport          `ddl:"parameter,parentheses" sql:"IMPORTS"`
-	Packages                   []FunctionPackage         `ddl:"parameter,parentheses" sql:"PACKAGES"`
+	Imports                    []string                  `ddl:"parameter,single_quotes,parentheses" sql:"IMPORTS"`
+	Packages                   []string                  `ddl:"parameter,single_quotes,parentheses" sql:"PACKAGES"`
 	Handler                    string                    `ddl:"parameter,single_quotes" sql:"HANDLER"`
 	ExternalAccessIntegrations []AccountObjectIdentifier `ddl:"parameter,parentheses" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
 	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`
 	TargetPath                 *string                   `ddl:"parameter,single_quotes" sql:"TARGET_PATH"`
-	EnableConsoleOutput        *bool                     `ddl:"parameter" sql:"ENABLE_CONSOLE_OUTPUT"`
-	LogLevel                   *LogLevel                 `ddl:"parameter,single_quotes" sql:"LOG_LEVEL"`
-	MetricLevel                *MetricLevel              `ddl:"parameter,single_quotes" sql:"METRIC_LEVEL"`
-	TraceLevel                 *TraceLevel               `ddl:"parameter,single_quotes" sql:"TRACE_LEVEL"`
 	FunctionDefinition         *string                   `ddl:"parameter,no_equals" sql:"AS"`
 }
 
-// CreateForSQLFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-function#sql-handler.
-type CreateForSQLFunctionOptions struct {
+type FunctionScalaReturns struct {
+	ResultDataType datatypes.DataType `ddl:"parameter,no_quotes,no_equals"`
+	Null           *bool              `ddl:"keyword" sql:"NULL"`
+	NotNull        *bool              `ddl:"keyword" sql:"NOT NULL"`
+}
+
+// CreateSqlFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-function#sql-handler.
+type CreateSqlFunctionOptions struct {
 	create                bool                   `ddl:"static" sql:"CREATE"`
 	OrReplace             *bool                  `ddl:"keyword" sql:"OR REPLACE"`
 	Temporary             *bool                  `ddl:"keyword" sql:"TEMPORARY"`
@@ -199,14 +179,9 @@ type CreateForSQLFunctionOptions struct {
 	Arguments             []FunctionArgument     `ddl:"list,must_parentheses"`
 	CopyGrants            *bool                  `ddl:"keyword" sql:"COPY GRANTS"`
 	Returns               FunctionReturns        `ddl:"keyword" sql:"RETURNS"`
-	ReturnNullValues      *ReturnNullValues      `ddl:"keyword"`
 	ReturnResultsBehavior *ReturnResultsBehavior `ddl:"keyword"`
 	Memoizable            *bool                  `ddl:"keyword" sql:"MEMOIZABLE"`
 	Comment               *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	EnableConsoleOutput   *bool                  `ddl:"parameter" sql:"ENABLE_CONSOLE_OUTPUT"`
-	LogLevel              *LogLevel              `ddl:"parameter,single_quotes" sql:"LOG_LEVEL"`
-	MetricLevel           *MetricLevel           `ddl:"parameter,single_quotes" sql:"METRIC_LEVEL"`
-	TraceLevel            *TraceLevel            `ddl:"parameter,single_quotes" sql:"TRACE_LEVEL"`
 	FunctionDefinition    string                 `ddl:"parameter,no_equals" sql:"AS"`
 }
 

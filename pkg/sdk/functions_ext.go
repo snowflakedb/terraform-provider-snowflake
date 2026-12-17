@@ -12,7 +12,7 @@ import (
 
 const DefaultFunctionComment = "user-defined function"
 
-func (opts *CreateForJavaFunctionOptions) additionalValidations() error {
+func (opts *CreateJavaFunctionOptions) additionalValidations() error {
 	var errs []error
 	if opts.FunctionDefinition == nil {
 		if opts.TargetPath != nil {
@@ -25,7 +25,7 @@ func (opts *CreateForJavaFunctionOptions) additionalValidations() error {
 	return JoinErrors(errs...)
 }
 
-func (opts *CreateForPythonFunctionOptions) additionalValidations() error {
+func (opts *CreatePythonFunctionOptions) additionalValidations() error {
 	var errs []error
 	if opts.FunctionDefinition == nil {
 		if len(opts.Imports) == 0 {
@@ -35,7 +35,7 @@ func (opts *CreateForPythonFunctionOptions) additionalValidations() error {
 	return JoinErrors(errs...)
 }
 
-func (opts *CreateForScalaFunctionOptions) additionalValidations() error {
+func (opts *CreateScalaFunctionOptions) additionalValidations() error {
 	var errs []error
 	if opts.FunctionDefinition == nil {
 		if opts.TargetPath != nil {
@@ -228,39 +228,39 @@ func (d *FunctionDetail) setOptionalBoolValueOrError(property string, field **bo
 	return nil
 }
 
-func (s *CreateForJavaFunctionRequest) WithFunctionDefinitionWrapped(functionDefinition string) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithFunctionDefinitionWrapped(functionDefinition string) *CreateJavaFunctionRequest {
 	s.FunctionDefinition = String(fmt.Sprintf(`$$%s$$`, functionDefinition))
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithFunctionDefinitionWrapped(functionDefinition string) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithFunctionDefinitionWrapped(functionDefinition string) *CreatePythonFunctionRequest {
 	s.FunctionDefinition = String(fmt.Sprintf(`$$%s$$`, functionDefinition))
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithFunctionDefinitionWrapped(functionDefinition string) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithFunctionDefinitionWrapped(functionDefinition string) *CreateScalaFunctionRequest {
 	s.FunctionDefinition = String(fmt.Sprintf(`$$%s$$`, functionDefinition))
 	return s
 }
 
-func NewCreateForSQLFunctionRequestDefinitionWrapped(
+func NewCreateSqlFunctionRequestDefinitionWrapped(
 	name SchemaObjectIdentifier,
 	returns FunctionReturnsRequest,
 	functionDefinition string,
-) *CreateForSQLFunctionRequest {
-	s := CreateForSQLFunctionRequest{}
+) *CreateSqlFunctionRequest {
+	s := CreateSqlFunctionRequest{}
 	s.name = name
 	s.Returns = returns
 	s.FunctionDefinition = fmt.Sprintf(`$$%s$$`, functionDefinition)
 	return &s
 }
 
-func NewCreateForJavascriptFunctionRequestDefinitionWrapped(
+func NewCreateJavascriptFunctionRequestDefinitionWrapped(
 	name SchemaObjectIdentifier,
 	returns FunctionReturnsRequest,
 	functionDefinition string,
-) *CreateForJavascriptFunctionRequest {
-	s := CreateForJavascriptFunctionRequest{}
+) *CreateJavascriptFunctionRequest {
+	s := CreateJavascriptFunctionRequest{}
 	s.name = name
 	s.Returns = returns
 	s.FunctionDefinition = fmt.Sprintf(`$$%s$$`, functionDefinition)

@@ -5,237 +5,153 @@ package sdk
 import "fmt"
 
 var (
-	_ validatable = new(CreateForJavaFunctionOptions)
-	_ validatable = new(CreateForJavascriptFunctionOptions)
-	_ validatable = new(CreateForPythonFunctionOptions)
-	_ validatable = new(CreateForScalaFunctionOptions)
-	_ validatable = new(CreateForSQLFunctionOptions)
+	_ validatable = new(CreateJavaFunctionOptions)
+	_ validatable = new(CreateJavascriptFunctionOptions)
+	_ validatable = new(CreatePythonFunctionOptions)
+	_ validatable = new(CreateScalaFunctionOptions)
+	_ validatable = new(CreateSqlFunctionOptions)
 	_ validatable = new(AlterFunctionOptions)
 	_ validatable = new(DropFunctionOptions)
 	_ validatable = new(ShowFunctionOptions)
 	_ validatable = new(DescribeFunctionOptions)
 )
 
-func (opts *CreateForJavaFunctionOptions) validate() error {
+func (opts *CreateJavaFunctionOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}
 	var errs []error
 	if !ValidObjectIdentifier(opts.name) {
-		errs = append(errs, errInvalidIdentifier("CreateForJavaFunctionOptions", "name"))
-	}
-	if !valueSet(opts.Handler) {
-		errs = append(errs, errNotSet("CreateForJavaFunctionOptions", "Handler"))
+		errs = append(errs, errInvalidIdentifier("CreateJavaFunctionOptions", "name"))
 	}
 	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
-		errs = append(errs, errOneOf("CreateForJavaFunctionOptions", "OrReplace", "IfNotExists"))
+		errs = append(errs, errOneOf("CreateJavaFunctionOptions", "OrReplace", "IfNotExists"))
 	}
 	errs = append(errs, opts.additionalValidations())
-	if valueSet(opts.Arguments) {
-		for argumentIdx, argument := range opts.Arguments {
-			if !valueSet(argument.ArgDataType) {
-				errs = append(errs, errNotSet(fmt.Sprintf("CreateForJavaFunctionOptions.Arguments[%d]", argumentIdx), "ArgDataType"))
-			}
-		}
-	}
 	if valueSet(opts.Returns) {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
-			errs = append(errs, errExactlyOneOf("CreateForJavaFunctionOptions.Returns", "ResultDataType", "Table"))
+			errs = append(errs, errExactlyOneOf("CreateJavaFunctionOptions.Returns", "ResultDataType", "Table"))
 		}
 		if valueSet(opts.Returns.ResultDataType) {
-			if !valueSet(opts.Returns.ResultDataType.ResultDataType) {
-				errs = append(errs, errNotSet("CreateForJavaFunctionOptions.Returns.ResultDataType", "ResultDataType"))
-			}
-		}
-		if valueSet(opts.Returns.Table) {
-			if valueSet(opts.Returns.Table.Columns) {
-				for columnIdx, column := range opts.Returns.Table.Columns {
-					if !valueSet(column.ColumnDataType) {
-						errs = append(errs, errNotSet(fmt.Sprintf("CreateForJavaFunctionOptions.Returns.Table.Columns[%d]", columnIdx), "ColumnDataType"))
-					}
-				}
+			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
+				errs = append(errs, errOneOf("CreateJavaFunctionOptions.Returns.ResultDataType", "Null", "NotNull"))
 			}
 		}
 	}
 	if valueSet(opts.ExternalAccessIntegrations) {
 		for externalAccessIntegrationIdx, externalAccessIntegration := range opts.ExternalAccessIntegrations {
 			if !ValidObjectIdentifier(externalAccessIntegration) {
-				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateForJavaFunctionOptions.ExternalAccessIntegrations[%d]", externalAccessIntegrationIdx), "ExternalAccessIntegrations"))
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateJavaFunctionOptions.ExternalAccessIntegrations[%d]", externalAccessIntegrationIdx), "ExternalAccessIntegrations"))
 			}
 		}
 	}
 	return JoinErrors(errs...)
 }
 
-func (opts *CreateForJavascriptFunctionOptions) validate() error {
+func (opts *CreateJavascriptFunctionOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}
 	var errs []error
-	if !valueSet(opts.FunctionDefinition) {
-		errs = append(errs, errNotSet("CreateForJavascriptFunctionOptions", "FunctionDefinition"))
-	}
 	if !ValidObjectIdentifier(opts.name) {
-		errs = append(errs, errInvalidIdentifier("CreateForJavascriptFunctionOptions", "name"))
+		errs = append(errs, errInvalidIdentifier("CreateJavascriptFunctionOptions", "name"))
 	}
 	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
-		errs = append(errs, errOneOf("CreateForJavascriptFunctionOptions", "OrReplace", "IfNotExists"))
-	}
-	if valueSet(opts.Arguments) {
-		for argumentIdx, argument := range opts.Arguments {
-			if !valueSet(argument.ArgDataType) {
-				errs = append(errs, errNotSet(fmt.Sprintf("CreateForJavascriptFunctionOptions.Arguments[%d]", argumentIdx), "ArgDataType"))
-			}
-		}
+		errs = append(errs, errOneOf("CreateJavascriptFunctionOptions", "OrReplace", "IfNotExists"))
 	}
 	if valueSet(opts.Returns) {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
-			errs = append(errs, errExactlyOneOf("CreateForJavascriptFunctionOptions.Returns", "ResultDataType", "Table"))
+			errs = append(errs, errExactlyOneOf("CreateJavascriptFunctionOptions.Returns", "ResultDataType", "Table"))
 		}
 		if valueSet(opts.Returns.ResultDataType) {
-			if !valueSet(opts.Returns.ResultDataType.ResultDataType) {
-				errs = append(errs, errNotSet("CreateForJavascriptFunctionOptions.Returns.ResultDataType", "ResultDataType"))
-			}
-		}
-		if valueSet(opts.Returns.Table) {
-			if valueSet(opts.Returns.Table.Columns) {
-				for columnIdx, column := range opts.Returns.Table.Columns {
-					if !valueSet(column.ColumnDataType) {
-						errs = append(errs, errNotSet(fmt.Sprintf("CreateForJavascriptFunctionOptions.Returns.Table.Columns[%d]", columnIdx), "ColumnDataType"))
-					}
-				}
+			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
+				errs = append(errs, errOneOf("CreateJavascriptFunctionOptions.Returns.ResultDataType", "Null", "NotNull"))
 			}
 		}
 	}
 	return JoinErrors(errs...)
 }
 
-func (opts *CreateForPythonFunctionOptions) validate() error {
+func (opts *CreatePythonFunctionOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}
 	var errs []error
+	if opts.ArtifactRepository != nil && !ValidObjectIdentifier(opts.ArtifactRepository) {
+		errs = append(errs, errInvalidIdentifier("CreatePythonFunctionOptions", "ArtifactRepository"))
+	}
 	if !ValidObjectIdentifier(opts.name) {
-		errs = append(errs, errInvalidIdentifier("CreateForPythonFunctionOptions", "name"))
-	}
-	if !valueSet(opts.RuntimeVersion) {
-		errs = append(errs, errNotSet("CreateForPythonFunctionOptions", "RuntimeVersion"))
-	}
-	if !valueSet(opts.Handler) {
-		errs = append(errs, errNotSet("CreateForPythonFunctionOptions", "Handler"))
+		errs = append(errs, errInvalidIdentifier("CreatePythonFunctionOptions", "name"))
 	}
 	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
-		errs = append(errs, errOneOf("CreateForPythonFunctionOptions", "OrReplace", "IfNotExists"))
+		errs = append(errs, errOneOf("CreatePythonFunctionOptions", "OrReplace", "IfNotExists"))
 	}
 	errs = append(errs, opts.additionalValidations())
-	if valueSet(opts.Arguments) {
-		for argumentIdx, argument := range opts.Arguments {
-			if !valueSet(argument.ArgDataType) {
-				errs = append(errs, errNotSet(fmt.Sprintf("CreateForPythonFunctionOptions.Arguments[%d]", argumentIdx), "ArgDataType"))
-			}
-		}
-	}
 	if valueSet(opts.Returns) {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
-			errs = append(errs, errExactlyOneOf("CreateForPythonFunctionOptions.Returns", "ResultDataType", "Table"))
+			errs = append(errs, errExactlyOneOf("CreatePythonFunctionOptions.Returns", "ResultDataType", "Table"))
 		}
 		if valueSet(opts.Returns.ResultDataType) {
-			if !valueSet(opts.Returns.ResultDataType.ResultDataType) {
-				errs = append(errs, errNotSet("CreateForPythonFunctionOptions.Returns.ResultDataType", "ResultDataType"))
-			}
-		}
-		if valueSet(opts.Returns.Table) {
-			if valueSet(opts.Returns.Table.Columns) {
-				for columnIdx, column := range opts.Returns.Table.Columns {
-					if !valueSet(column.ColumnDataType) {
-						errs = append(errs, errNotSet(fmt.Sprintf("CreateForPythonFunctionOptions.Returns.Table.Columns[%d]", columnIdx), "ColumnDataType"))
-					}
-				}
+			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
+				errs = append(errs, errOneOf("CreatePythonFunctionOptions.Returns.ResultDataType", "Null", "NotNull"))
 			}
 		}
 	}
 	if valueSet(opts.ExternalAccessIntegrations) {
 		for externalAccessIntegrationIdx, externalAccessIntegration := range opts.ExternalAccessIntegrations {
 			if !ValidObjectIdentifier(externalAccessIntegration) {
-				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateForPythonFunctionOptions.ExternalAccessIntegrations[%d]", externalAccessIntegrationIdx), "ExternalAccessIntegrations"))
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreatePythonFunctionOptions.ExternalAccessIntegrations[%d]", externalAccessIntegrationIdx), "ExternalAccessIntegrations"))
 			}
 		}
 	}
 	return JoinErrors(errs...)
 }
 
-func (opts *CreateForScalaFunctionOptions) validate() error {
+func (opts *CreateScalaFunctionOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}
 	var errs []error
 	if !ValidObjectIdentifier(opts.name) {
-		errs = append(errs, errInvalidIdentifier("CreateForScalaFunctionOptions", "name"))
-	}
-	if !valueSet(opts.Handler) {
-		errs = append(errs, errNotSet("CreateForScalaFunctionOptions", "Handler"))
+		errs = append(errs, errInvalidIdentifier("CreateScalaFunctionOptions", "name"))
 	}
 	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
-		errs = append(errs, errOneOf("CreateForScalaFunctionOptions", "OrReplace", "IfNotExists"))
-	}
-	if !valueSet(opts.ResultDataType) {
-		errs = append(errs, errNotSet("CreateForScalaFunctionOptions", "ResultDataType"))
+		errs = append(errs, errOneOf("CreateScalaFunctionOptions", "OrReplace", "IfNotExists"))
 	}
 	errs = append(errs, opts.additionalValidations())
-	if valueSet(opts.Arguments) {
-		for argumentIdx, argument := range opts.Arguments {
-			if !valueSet(argument.ArgDataType) {
-				errs = append(errs, errNotSet(fmt.Sprintf("CreateForScalaFunctionOptions.Arguments[%d]", argumentIdx), "ArgDataType"))
-			}
+	if valueSet(opts.Returns) {
+		if everyValueSet(opts.Returns.Null, opts.Returns.NotNull) {
+			errs = append(errs, errOneOf("CreateScalaFunctionOptions.Returns", "Null", "NotNull"))
 		}
 	}
 	if valueSet(opts.ExternalAccessIntegrations) {
 		for externalAccessIntegrationIdx, externalAccessIntegration := range opts.ExternalAccessIntegrations {
 			if !ValidObjectIdentifier(externalAccessIntegration) {
-				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateForScalaFunctionOptions.ExternalAccessIntegrations[%d]", externalAccessIntegrationIdx), "ExternalAccessIntegrations"))
+				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateScalaFunctionOptions.ExternalAccessIntegrations[%d]", externalAccessIntegrationIdx), "ExternalAccessIntegrations"))
 			}
 		}
 	}
 	return JoinErrors(errs...)
 }
 
-func (opts *CreateForSQLFunctionOptions) validate() error {
+func (opts *CreateSqlFunctionOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}
 	var errs []error
-	if !valueSet(opts.FunctionDefinition) {
-		errs = append(errs, errNotSet("CreateForSQLFunctionOptions", "FunctionDefinition"))
-	}
 	if !ValidObjectIdentifier(opts.name) {
-		errs = append(errs, errInvalidIdentifier("CreateForSQLFunctionOptions", "name"))
+		errs = append(errs, errInvalidIdentifier("CreateSqlFunctionOptions", "name"))
 	}
 	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
-		errs = append(errs, errOneOf("CreateForSQLFunctionOptions", "OrReplace", "IfNotExists"))
-	}
-	if valueSet(opts.Arguments) {
-		for argumentIdx, argument := range opts.Arguments {
-			if !valueSet(argument.ArgDataType) {
-				errs = append(errs, errNotSet(fmt.Sprintf("CreateForSQLFunctionOptions.Arguments[%d]", argumentIdx), "ArgDataType"))
-			}
-		}
+		errs = append(errs, errOneOf("CreateSqlFunctionOptions", "OrReplace", "IfNotExists"))
 	}
 	if valueSet(opts.Returns) {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
-			errs = append(errs, errExactlyOneOf("CreateForSQLFunctionOptions.Returns", "ResultDataType", "Table"))
+			errs = append(errs, errExactlyOneOf("CreateSqlFunctionOptions.Returns", "ResultDataType", "Table"))
 		}
 		if valueSet(opts.Returns.ResultDataType) {
-			if !valueSet(opts.Returns.ResultDataType.ResultDataType) {
-				errs = append(errs, errNotSet("CreateForSQLFunctionOptions.Returns.ResultDataType", "ResultDataType"))
-			}
-		}
-		if valueSet(opts.Returns.Table) {
-			if valueSet(opts.Returns.Table.Columns) {
-				for columnIdx, column := range opts.Returns.Table.Columns {
-					if !valueSet(column.ColumnDataType) {
-						errs = append(errs, errNotSet(fmt.Sprintf("CreateForSQLFunctionOptions.Returns.Table.Columns[%d]", columnIdx), "ColumnDataType"))
-					}
-				}
+			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
+				errs = append(errs, errOneOf("CreateSqlFunctionOptions.Returns.ResultDataType", "Null", "NotNull"))
 			}
 		}
 	}

@@ -167,6 +167,47 @@ func functionAndProcedureArguments(structName string) ssot.Attribute {
 	}
 }
 
+func handlerLanguage(language string) ssot.Attribute {
+	return ssot.Attribute{
+		Name:      "language",
+		SqlOnly:   true,
+		CreateSql: ssot.StaticSQL("language", "LANGUAGE "+language),
+	}
+}
+
+// functionAndProcedureReturns is RETURNS of owner, such as Procedure: a type that may be NULL or NOT NULL, or a table.
+func functionAndProcedureReturns(owner string) ssot.Attribute {
+	resultDataType := resultDataTypeWithNulls("result_data_type", ssot.ObjectParameter(ssot.KeywordShape(), ssot.StructName(owner+"ReturnsResultDataType")))
+	table := returnsTable(owner)
+	return ssot.Attribute{
+		Name:        "returns",
+		Type:        ssot.AttrObject,
+		Required:    true,
+		SqlOnly:     true,
+		CreateSql:   ssot.ObjectParameter(ssot.Sql("RETURNS"), ssot.KeywordShape(), ssot.StructName(owner+"Returns")),
+		Children:    []ssot.Attribute{resultDataType, table},
+		Validations: []ssot.Validation{ssot.ExactlyOneOf(resultDataType, table)},
+	}
+}
+
+// resultDataTypeWithNulls is a result type that may be NULL or NOT NULL.
+func resultDataTypeWithNulls(name string, clause ssot.SqlClause) ssot.Attribute {
+	null := ssot.Attribute{Name: "null", Type: ssot.AttrBool, CreateSql: ssot.BoolKeyword()}
+	notNull := ssot.Attribute{Name: "not_null", Type: ssot.AttrBool, CreateSql: ssot.BoolKeyword(ssot.Sql("NOT NULL"))}
+	return ssot.Attribute{
+		Name:      name,
+		Type:      ssot.AttrObject,
+		SqlOnly:   true,
+		CreateSql: clause,
+		Children: []ssot.Attribute{
+			{Name: "result_data_type", Type: ssot.AttrString, Required: true, CreateSql: ssot.PredefinedType("datatypes.DataType", ssot.NoQuotes(), ssot.NoEquals())},
+			null,
+			notNull,
+		},
+		Validations: []ssot.Validation{ssot.Conflicting(null, notNull)},
+	}
+}
+
 // returnsTable is RETURNS TABLE of owner, such as Procedure. Snowflake requires the parentheses when the column list is
 // empty.
 func returnsTable(owner string) ssot.Attribute {
@@ -188,4 +229,79 @@ func returnsTable(owner string) ssot.Attribute {
 			},
 		},
 	}
+}
+
+// functionAndProcedureShowAttrs are the columns that SHOW USER FUNCTIONS and SHOW PROCEDURES share.
+var functionAndProcedureShowAttrs = struct {
+	CreatedOn          ssot.Attribute
+	Name               ssot.Attribute
+	SchemaName         ssot.Attribute
+	IsBuiltin          ssot.Attribute
+	IsAggregate        ssot.Attribute
+	IsAnsi             ssot.Attribute
+	MinNumArguments    ssot.Attribute
+	MaxNumArguments    ssot.Attribute
+	Arguments          ssot.Attribute
+	ArgumentsRaw       ssot.Attribute
+	ReturnType         ssot.Attribute
+	ReturnTypeRaw      ssot.Attribute
+	CatalogName        ssot.Attribute
+	IsTableFunction    ssot.Attribute
+	ValidForClustering ssot.Attribute
+}{
+	CreatedOn:          ssot.Attribute{Name: "created_on", Type: ssot.AttrTime, Readonly: true},
+	Name:               ssot.Attribute{Name: "name", Type: ssot.AttrString, Readonly: true},
+	SchemaName:         ssot.Attribute{Name: "schema_name", Type: ssot.AttrString, Readonly: true, ManualConvert: true},
+	IsBuiltin:          ssot.Attribute{Name: "is_builtin", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
+	IsAggregate:        ssot.Attribute{Name: "is_aggregate", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
+	IsAnsi:             ssot.Attribute{Name: "is_ansi", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
+	MinNumArguments:    ssot.Attribute{Name: "min_num_arguments", Type: ssot.AttrInt, Readonly: true},
+	MaxNumArguments:    ssot.Attribute{Name: "max_num_arguments", Type: ssot.AttrInt, Readonly: true},
+	Arguments:          ssot.Attribute{Name: "arguments", Type: ssot.AttrString, Readonly: true, ManualConvert: true, PairedPlainKind: "[]datatypes.DataType"},
+	ArgumentsRaw:       ssot.Attribute{Name: "arguments_raw", Type: ssot.AttrString, Readonly: true},
+	ReturnType:         ssot.Attribute{Name: "return_type", Type: ssot.AttrString, Readonly: true},
+	ReturnTypeRaw:      ssot.Attribute{Name: "return_type_raw", Type: ssot.AttrString, Readonly: true},
+	CatalogName:        ssot.Attribute{Name: "catalog_name", Type: ssot.AttrString, Readonly: true, ManualConvert: true},
+	IsTableFunction:    ssot.Attribute{Name: "is_table_function", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
+	ValidForClustering: ssot.Attribute{Name: "valid_for_clustering", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
+}
+
+// functionAndProcedureDescribeAttrs are the DESCRIBE rows and the properties that DESCRIBE FUNCTION and DESCRIBE PROCEDURE
+// share and no resource attribute sets.
+var functionAndProcedureDescribeAttrs = struct {
+	Property                            ssot.Attribute
+	Value                               ssot.Attribute
+	Signature                           ssot.Attribute
+	Returns                             ssot.Attribute
+	Language                            ssot.Attribute
+	Volatility                          ssot.Attribute
+	TargetPath                          ssot.Attribute
+	InstalledPackages                   ssot.Attribute
+	ArtifactRepositoryPackages          ssot.Attribute
+	ArtifactRepositoryInstalledPackages ssot.Attribute
+}{
+	Property:   ssot.Attribute{Name: "property", Type: ssot.AttrString, Readonly: true},
+	Value:      ssot.Attribute{Name: "value", Type: ssot.AttrString, Readonly: true, OptionalInDb: true},
+	Signature:  ssot.Attribute{Name: "signature", Type: ssot.AttrString, Readonly: true, PairedPlainKind: "[]NormalizedArgument"},
+	Returns:    ssot.Attribute{Name: "returns", Type: ssot.AttrString, Readonly: true, PairedPlainKind: "NormalizedReturns"},
+	Language:   ssot.Attribute{Name: "language", Type: ssot.AttrString, Readonly: true},
+	Volatility: ssot.Attribute{Name: "volatility", Type: ssot.AttrEnum, Enum: ReturnResultsBehavior, Readonly: true, OptionalInShow: true},
+	// TargetPath is the stage and the path of functionAndProcedureAttrs.TargetPath, which CREATE sends as one string.
+	TargetPath: ssot.Attribute{
+		Name:           "target_path",
+		Type:           ssot.AttrObject,
+		Readonly:       true,
+		OptionalInShow: true,
+		Children: []ssot.Attribute{
+			{Name: "stage_location", Type: ssot.AttrString},
+			{Name: "path_on_stage", Type: ssot.AttrString},
+		},
+	},
+	InstalledPackages:                   describePackageList("installed_packages"),
+	ArtifactRepositoryPackages:          describePackageList("artifact_repository_packages"),
+	ArtifactRepositoryInstalledPackages: describePackageList("artifact_repository_installed_packages"),
+}
+
+func describePackageList(name string) ssot.Attribute {
+	return ssot.Attribute{Name: name, Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrString}, Readonly: true}
 }

@@ -47,12 +47,12 @@ func (c *TestClient) CreateSampleJavaFunctionAndJarInLocation(t *testing.T, stag
 	jarName := fmt.Sprintf("tf-%d-%s.jar", time.Now().Unix(), random.AlphaN(5))
 	targetPath := fmt.Sprintf("%s/%s", stageLocation, jarName)
 
-	request := sdk.NewCreateForJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
+	request := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 		WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 		WithTargetPath(targetPath).
 		WithFunctionDefinitionWrapped(definition)
 
-	err := c.context.client.Functions.CreateForJava(ctx, request)
+	err := c.context.client.Functions.CreateJava(ctx, request)
 	require.NoError(t, err)
 	t.Cleanup(c.Function.DropFunctionFunc(t, id))
 	t.Cleanup(c.Stage.RemoveFromStageFunc(t, stageLocation, jarName))
@@ -146,11 +146,11 @@ func (c *TestClient) CreateSamplePythonFunctionAndModuleInLocation(t *testing.T,
 	returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 	definition := c.Function.SamplePythonDefinition(t, funcName, argName)
 
-	request := sdk.NewCreateForPythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
+	request := sdk.NewCreatePythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 		WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 		WithFunctionDefinitionWrapped(definition)
 
-	err := c.context.client.Functions.CreateForPython(ctx, request)
+	err := c.context.client.Functions.CreatePython(ctx, request)
 	require.NoError(t, err)
 	t.Cleanup(c.Function.DropFunctionFunc(t, id))
 

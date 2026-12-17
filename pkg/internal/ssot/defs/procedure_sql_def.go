@@ -24,7 +24,7 @@ var procedureSqlAttrs = struct {
 		CreateSql: ssot.ListOfObjects(ssot.MustParentheses(), ssot.FieldName("Arguments"), ssot.StructName("ProcedureSqlArgument")),
 	},
 	Returns:             procedureReturns(),
-	Language:            procedureLanguage("SQL"),
+	Language:            handlerLanguage("SQL"),
 	ProcedureDefinition: requiredAttr(procedureAttrs.ProcedureDefinition),
 }
 

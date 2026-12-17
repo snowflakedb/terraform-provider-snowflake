@@ -12,7 +12,7 @@ var procedureScalaAttrs = struct {
 }{
 	Arguments:      functionAndProcedureArguments("ProcedureArgument"),
 	Returns:        procedureReturns(),
-	Language:       procedureLanguage("SCALA"),
+	Language:       handlerLanguage("SCALA"),
 	RuntimeVersion: requiredAttr(functionAndProcedureAttrs.RuntimeVersion),
 	Packages:       requiredAttr(functionAndProcedureAttrs.Packages),
 	Handler:        requiredAttr(functionAndProcedureAttrs.Handler),

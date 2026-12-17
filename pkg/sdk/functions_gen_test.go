@@ -16,506 +16,386 @@ var (
 )
 
 const (
-	case_Functions_validation_CreateForJava_name_ValidIdentifier                                         testCaseName = "validation_CreateForJava_name_ValidIdentifier"
-	case_Functions_validation_CreateForJava_Handler_ValidateValueSet                                     testCaseName = "validation_CreateForJava_Handler_ValidateValueSet"
-	case_Functions_validation_CreateForJava_opts_ConflictingFields                                       testCaseName = "validation_CreateForJava_opts_ConflictingFields"
-	case_Functions_validation_CreateForJava_Arguments_ArgDataType_ValidateValueSet                       testCaseName = "validation_CreateForJava_Arguments_ArgDataType_ValidateValueSet"
-	case_Functions_validation_CreateForJava_opts_Returns_ExactlyOneValueSet_NoneSet                      testCaseName = "validation_CreateForJava_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Functions_validation_CreateForJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet               testCaseName = "validation_CreateForJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Functions_validation_CreateForJava_Returns_ResultDataType_ResultDataType_ValidateValueSet       testCaseName = "validation_CreateForJava_Returns_ResultDataType_ResultDataType_ValidateValueSet"
-	case_Functions_validation_CreateForJava_Returns_Table_Columns_ColumnDataType_ValidateValueSet        testCaseName = "validation_CreateForJava_Returns_Table_Columns_ColumnDataType_ValidateValueSet"
-	case_Functions_validation_CreateForJava_ExternalAccessIntegrations_ValidIdentifier                   testCaseName = "validation_CreateForJava_ExternalAccessIntegrations_ValidIdentifier"
-	case_Functions_sql_CreateForJava_basic                                                               testCaseName = "sql_CreateForJava_basic"
-	case_Functions_sql_CreateForJava_all                                                                 testCaseName = "sql_CreateForJava_all"
-	case_Functions_validation_CreateForJavascript_FunctionDefinition_ValidateValueSet                    testCaseName = "validation_CreateForJavascript_FunctionDefinition_ValidateValueSet"
-	case_Functions_validation_CreateForJavascript_name_ValidIdentifier                                   testCaseName = "validation_CreateForJavascript_name_ValidIdentifier"
-	case_Functions_validation_CreateForJavascript_opts_ConflictingFields                                 testCaseName = "validation_CreateForJavascript_opts_ConflictingFields"
-	case_Functions_validation_CreateForJavascript_Arguments_ArgDataType_ValidateValueSet                 testCaseName = "validation_CreateForJavascript_Arguments_ArgDataType_ValidateValueSet"
-	case_Functions_validation_CreateForJavascript_opts_Returns_ExactlyOneValueSet_NoneSet                testCaseName = "validation_CreateForJavascript_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Functions_validation_CreateForJavascript_opts_Returns_ExactlyOneValueSet_MoreThanOneSet         testCaseName = "validation_CreateForJavascript_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Functions_validation_CreateForJavascript_Returns_ResultDataType_ResultDataType_ValidateValueSet testCaseName = "validation_CreateForJavascript_Returns_ResultDataType_ResultDataType_ValidateValueSet"
-	case_Functions_validation_CreateForJavascript_Returns_Table_Columns_ColumnDataType_ValidateValueSet  testCaseName = "validation_CreateForJavascript_Returns_Table_Columns_ColumnDataType_ValidateValueSet"
-	case_Functions_sql_CreateForJavascript_basic                                                         testCaseName = "sql_CreateForJavascript_basic"
-	case_Functions_sql_CreateForJavascript_all                                                           testCaseName = "sql_CreateForJavascript_all"
-	case_Functions_validation_CreateForPython_name_ValidIdentifier                                       testCaseName = "validation_CreateForPython_name_ValidIdentifier"
-	case_Functions_validation_CreateForPython_RuntimeVersion_ValidateValueSet                            testCaseName = "validation_CreateForPython_RuntimeVersion_ValidateValueSet"
-	case_Functions_validation_CreateForPython_Handler_ValidateValueSet                                   testCaseName = "validation_CreateForPython_Handler_ValidateValueSet"
-	case_Functions_validation_CreateForPython_opts_ConflictingFields                                     testCaseName = "validation_CreateForPython_opts_ConflictingFields"
-	case_Functions_validation_CreateForPython_Arguments_ArgDataType_ValidateValueSet                     testCaseName = "validation_CreateForPython_Arguments_ArgDataType_ValidateValueSet"
-	case_Functions_validation_CreateForPython_opts_Returns_ExactlyOneValueSet_NoneSet                    testCaseName = "validation_CreateForPython_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Functions_validation_CreateForPython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet             testCaseName = "validation_CreateForPython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Functions_validation_CreateForPython_Returns_ResultDataType_ResultDataType_ValidateValueSet     testCaseName = "validation_CreateForPython_Returns_ResultDataType_ResultDataType_ValidateValueSet"
-	case_Functions_validation_CreateForPython_Returns_Table_Columns_ColumnDataType_ValidateValueSet      testCaseName = "validation_CreateForPython_Returns_Table_Columns_ColumnDataType_ValidateValueSet"
-	case_Functions_validation_CreateForPython_ExternalAccessIntegrations_ValidIdentifier                 testCaseName = "validation_CreateForPython_ExternalAccessIntegrations_ValidIdentifier"
-	case_Functions_sql_CreateForPython_basic                                                             testCaseName = "sql_CreateForPython_basic"
-	case_Functions_sql_CreateForPython_all                                                               testCaseName = "sql_CreateForPython_all"
-	case_Functions_validation_CreateForScala_name_ValidIdentifier                                        testCaseName = "validation_CreateForScala_name_ValidIdentifier"
-	case_Functions_validation_CreateForScala_Handler_ValidateValueSet                                    testCaseName = "validation_CreateForScala_Handler_ValidateValueSet"
-	case_Functions_validation_CreateForScala_opts_ConflictingFields                                      testCaseName = "validation_CreateForScala_opts_ConflictingFields"
-	case_Functions_validation_CreateForScala_ResultDataType_ValidateValueSet                             testCaseName = "validation_CreateForScala_ResultDataType_ValidateValueSet"
-	case_Functions_validation_CreateForScala_Arguments_ArgDataType_ValidateValueSet                      testCaseName = "validation_CreateForScala_Arguments_ArgDataType_ValidateValueSet"
-	case_Functions_validation_CreateForScala_ExternalAccessIntegrations_ValidIdentifier                  testCaseName = "validation_CreateForScala_ExternalAccessIntegrations_ValidIdentifier"
-	case_Functions_sql_CreateForScala_basic                                                              testCaseName = "sql_CreateForScala_basic"
-	case_Functions_sql_CreateForScala_all                                                                testCaseName = "sql_CreateForScala_all"
-	case_Functions_validation_CreateForSQL_FunctionDefinition_ValidateValueSet                           testCaseName = "validation_CreateForSQL_FunctionDefinition_ValidateValueSet"
-	case_Functions_validation_CreateForSQL_name_ValidIdentifier                                          testCaseName = "validation_CreateForSQL_name_ValidIdentifier"
-	case_Functions_validation_CreateForSQL_opts_ConflictingFields                                        testCaseName = "validation_CreateForSQL_opts_ConflictingFields"
-	case_Functions_validation_CreateForSQL_Arguments_ArgDataType_ValidateValueSet                        testCaseName = "validation_CreateForSQL_Arguments_ArgDataType_ValidateValueSet"
-	case_Functions_validation_CreateForSQL_opts_Returns_ExactlyOneValueSet_NoneSet                       testCaseName = "validation_CreateForSQL_opts_Returns_ExactlyOneValueSet_NoneSet"
-	case_Functions_validation_CreateForSQL_opts_Returns_ExactlyOneValueSet_MoreThanOneSet                testCaseName = "validation_CreateForSQL_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Functions_validation_CreateForSQL_Returns_ResultDataType_ResultDataType_ValidateValueSet        testCaseName = "validation_CreateForSQL_Returns_ResultDataType_ResultDataType_ValidateValueSet"
-	case_Functions_validation_CreateForSQL_Returns_Table_Columns_ColumnDataType_ValidateValueSet         testCaseName = "validation_CreateForSQL_Returns_Table_Columns_ColumnDataType_ValidateValueSet"
-	case_Functions_sql_CreateForSQL_basic                                                                testCaseName = "sql_CreateForSQL_basic"
-	case_Functions_sql_CreateForSQL_all                                                                  testCaseName = "sql_CreateForSQL_all"
-	case_Functions_validation_Alter_name_ValidIdentifier                                                 testCaseName = "validation_Alter_name_ValidIdentifier"
-	case_Functions_validation_Alter_RenameTo_ValidIdentifierIfSet                                        testCaseName = "validation_Alter_RenameTo_ValidIdentifierIfSet"
-	case_Functions_validation_Alter_opts_ExactlyOneValueSet_NoneSet                                      testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
-	case_Functions_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet                               testCaseName = "validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet"
-	case_Functions_validation_Alter_opts_Set_AtLeastOneValueSet                                          testCaseName = "validation_Alter_opts_Set_AtLeastOneValueSet"
-	case_Functions_validation_Alter_Set_ExternalAccessIntegrations_ValidIdentifier                       testCaseName = "validation_Alter_Set_ExternalAccessIntegrations_ValidIdentifier"
-	case_Functions_validation_Alter_opts_Unset_AtLeastOneValueSet                                        testCaseName = "validation_Alter_opts_Unset_AtLeastOneValueSet"
-	case_Functions_validation_Alter_SetTags_ValidIdentifier                                              testCaseName = "validation_Alter_SetTags_ValidIdentifier"
-	case_Functions_sql_Alter_RenameTo                                                                    testCaseName = "sql_Alter_RenameTo"
-	case_Functions_sql_Alter_Set                                                                         testCaseName = "sql_Alter_Set"
-	case_Functions_sql_Alter_Unset                                                                       testCaseName = "sql_Alter_Unset"
-	case_Functions_sql_Alter_SetSecure                                                                   testCaseName = "sql_Alter_SetSecure"
-	case_Functions_sql_Alter_UnsetSecure                                                                 testCaseName = "sql_Alter_UnsetSecure"
-	case_Functions_sql_Alter_SetTags                                                                     testCaseName = "sql_Alter_SetTags"
-	case_Functions_sql_Alter_UnsetTags                                                                   testCaseName = "sql_Alter_UnsetTags"
-	case_Functions_validation_Drop_name_ValidIdentifier                                                  testCaseName = "validation_Drop_name_ValidIdentifier"
-	case_Functions_sql_Drop_basic                                                                        testCaseName = "sql_Drop_basic"
-	case_Functions_sql_Drop_all                                                                          testCaseName = "sql_Drop_all"
-	case_Functions_sql_Show_basic                                                                        testCaseName = "sql_Show_basic"
-	case_Functions_sql_Show_all                                                                          testCaseName = "sql_Show_all"
-	case_Functions_sql_Show_Like                                                                         testCaseName = "sql_Show_Like"
-	case_Functions_sql_Show_In                                                                           testCaseName = "sql_Show_In"
-	case_Functions_validation_Describe_name_ValidIdentifier                                              testCaseName = "validation_Describe_name_ValidIdentifier"
-	case_Functions_sql_Describe_basic                                                                    testCaseName = "sql_Describe_basic"
+	case_Functions_validation_CreateJava_name_ValidIdentifier                                 testCaseName = "validation_CreateJava_name_ValidIdentifier"
+	case_Functions_validation_CreateJava_opts_ConflictingFields                               testCaseName = "validation_CreateJava_opts_ConflictingFields"
+	case_Functions_validation_CreateJava_opts_Returns_ExactlyOneValueSet_NoneSet              testCaseName = "validation_CreateJava_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Functions_validation_CreateJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet       testCaseName = "validation_CreateJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Functions_validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields        testCaseName = "validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields"
+	case_Functions_validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier           testCaseName = "validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier"
+	case_Functions_sql_CreateJava_basic                                                       testCaseName = "sql_CreateJava_basic"
+	case_Functions_sql_CreateJava_all                                                         testCaseName = "sql_CreateJava_all"
+	case_Functions_validation_CreateJavascript_name_ValidIdentifier                           testCaseName = "validation_CreateJavascript_name_ValidIdentifier"
+	case_Functions_validation_CreateJavascript_opts_ConflictingFields                         testCaseName = "validation_CreateJavascript_opts_ConflictingFields"
+	case_Functions_validation_CreateJavascript_opts_Returns_ExactlyOneValueSet_NoneSet        testCaseName = "validation_CreateJavascript_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Functions_validation_CreateJavascript_opts_Returns_ExactlyOneValueSet_MoreThanOneSet testCaseName = "validation_CreateJavascript_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Functions_validation_CreateJavascript_opts_Returns_ResultDataType_ConflictingFields  testCaseName = "validation_CreateJavascript_opts_Returns_ResultDataType_ConflictingFields"
+	case_Functions_sql_CreateJavascript_basic                                                 testCaseName = "sql_CreateJavascript_basic"
+	case_Functions_sql_CreateJavascript_all                                                   testCaseName = "sql_CreateJavascript_all"
+	case_Functions_validation_CreatePython_ArtifactRepository_ValidIdentifierIfSet            testCaseName = "validation_CreatePython_ArtifactRepository_ValidIdentifierIfSet"
+	case_Functions_validation_CreatePython_name_ValidIdentifier                               testCaseName = "validation_CreatePython_name_ValidIdentifier"
+	case_Functions_validation_CreatePython_opts_ConflictingFields                             testCaseName = "validation_CreatePython_opts_ConflictingFields"
+	case_Functions_validation_CreatePython_opts_Returns_ExactlyOneValueSet_NoneSet            testCaseName = "validation_CreatePython_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Functions_validation_CreatePython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet     testCaseName = "validation_CreatePython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Functions_validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields      testCaseName = "validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields"
+	case_Functions_validation_CreatePython_ExternalAccessIntegrations_ValidIdentifier         testCaseName = "validation_CreatePython_ExternalAccessIntegrations_ValidIdentifier"
+	case_Functions_sql_CreatePython_basic                                                     testCaseName = "sql_CreatePython_basic"
+	case_Functions_sql_CreatePython_all                                                       testCaseName = "sql_CreatePython_all"
+	case_Functions_validation_CreateScala_name_ValidIdentifier                                testCaseName = "validation_CreateScala_name_ValidIdentifier"
+	case_Functions_validation_CreateScala_opts_ConflictingFields                              testCaseName = "validation_CreateScala_opts_ConflictingFields"
+	case_Functions_validation_CreateScala_opts_Returns_ConflictingFields                      testCaseName = "validation_CreateScala_opts_Returns_ConflictingFields"
+	case_Functions_validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier          testCaseName = "validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier"
+	case_Functions_sql_CreateScala_basic                                                      testCaseName = "sql_CreateScala_basic"
+	case_Functions_sql_CreateScala_all                                                        testCaseName = "sql_CreateScala_all"
+	case_Functions_validation_CreateSql_name_ValidIdentifier                                  testCaseName = "validation_CreateSql_name_ValidIdentifier"
+	case_Functions_validation_CreateSql_opts_ConflictingFields                                testCaseName = "validation_CreateSql_opts_ConflictingFields"
+	case_Functions_validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet               testCaseName = "validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet"
+	case_Functions_validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet        testCaseName = "validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
+	case_Functions_validation_CreateSql_opts_Returns_ResultDataType_ConflictingFields         testCaseName = "validation_CreateSql_opts_Returns_ResultDataType_ConflictingFields"
+	case_Functions_sql_CreateSql_basic                                                        testCaseName = "sql_CreateSql_basic"
+	case_Functions_sql_CreateSql_all                                                          testCaseName = "sql_CreateSql_all"
+	case_Functions_validation_Alter_name_ValidIdentifier                                      testCaseName = "validation_Alter_name_ValidIdentifier"
+	case_Functions_validation_Alter_RenameTo_ValidIdentifierIfSet                             testCaseName = "validation_Alter_RenameTo_ValidIdentifierIfSet"
+	case_Functions_validation_Alter_opts_ExactlyOneValueSet_NoneSet                           testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
+	case_Functions_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet                    testCaseName = "validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet"
+	case_Functions_validation_Alter_opts_Set_AtLeastOneValueSet                               testCaseName = "validation_Alter_opts_Set_AtLeastOneValueSet"
+	case_Functions_validation_Alter_Set_ExternalAccessIntegrations_ValidIdentifier            testCaseName = "validation_Alter_Set_ExternalAccessIntegrations_ValidIdentifier"
+	case_Functions_validation_Alter_opts_Unset_AtLeastOneValueSet                             testCaseName = "validation_Alter_opts_Unset_AtLeastOneValueSet"
+	case_Functions_validation_Alter_SetTags_ValidIdentifier                                   testCaseName = "validation_Alter_SetTags_ValidIdentifier"
+	case_Functions_sql_Alter_RenameTo                                                         testCaseName = "sql_Alter_RenameTo"
+	case_Functions_sql_Alter_Set                                                              testCaseName = "sql_Alter_Set"
+	case_Functions_sql_Alter_Unset                                                            testCaseName = "sql_Alter_Unset"
+	case_Functions_sql_Alter_SetSecure                                                        testCaseName = "sql_Alter_SetSecure"
+	case_Functions_sql_Alter_UnsetSecure                                                      testCaseName = "sql_Alter_UnsetSecure"
+	case_Functions_sql_Alter_SetTags                                                          testCaseName = "sql_Alter_SetTags"
+	case_Functions_sql_Alter_UnsetTags                                                        testCaseName = "sql_Alter_UnsetTags"
+	case_Functions_validation_Drop_name_ValidIdentifier                                       testCaseName = "validation_Drop_name_ValidIdentifier"
+	case_Functions_sql_Drop_basic                                                             testCaseName = "sql_Drop_basic"
+	case_Functions_sql_Drop_all                                                               testCaseName = "sql_Drop_all"
+	case_Functions_sql_Show_basic                                                             testCaseName = "sql_Show_basic"
+	case_Functions_sql_Show_all                                                               testCaseName = "sql_Show_all"
+	case_Functions_sql_Show_Like                                                              testCaseName = "sql_Show_Like"
+	case_Functions_sql_Show_In                                                                testCaseName = "sql_Show_In"
+	case_Functions_validation_Describe_name_ValidIdentifier                                   testCaseName = "validation_Describe_name_ValidIdentifier"
+	case_Functions_sql_Describe_basic                                                         testCaseName = "sql_Describe_basic"
 )
 
 type FunctionsTestsContext struct {
-	CreateForJava       *sdkTestCtx[*CreateForJavaFunctionOptions]
-	CreateForJavascript *sdkTestCtx[*CreateForJavascriptFunctionOptions]
-	CreateForPython     *sdkTestCtx[*CreateForPythonFunctionOptions]
-	CreateForScala      *sdkTestCtx[*CreateForScalaFunctionOptions]
-	CreateForSQL        *sdkTestCtx[*CreateForSQLFunctionOptions]
-	Alter               *sdkTestCtx[*AlterFunctionOptions]
-	Drop                *sdkTestCtx[*DropFunctionOptions]
-	Show                *sdkTestCtx[*ShowFunctionOptions]
-	Describe            *sdkTestCtx[*DescribeFunctionOptions]
+	CreateJava       *sdkTestCtx[*CreateJavaFunctionOptions]
+	CreateJavascript *sdkTestCtx[*CreateJavascriptFunctionOptions]
+	CreatePython     *sdkTestCtx[*CreatePythonFunctionOptions]
+	CreateScala      *sdkTestCtx[*CreateScalaFunctionOptions]
+	CreateSql        *sdkTestCtx[*CreateSqlFunctionOptions]
+	Alter            *sdkTestCtx[*AlterFunctionOptions]
+	Drop             *sdkTestCtx[*DropFunctionOptions]
+	Show             *sdkTestCtx[*ShowFunctionOptions]
+	Describe         *sdkTestCtx[*DescribeFunctionOptions]
 }
 
 var functionsTests = FunctionsTestsContext{
-	CreateForJava: newSdkTestCtx[*CreateForJavaFunctionOptions](
-		"Functions", "CreateForJava",
+	CreateJava: newSdkTestCtx[*CreateJavaFunctionOptions](
+		"Functions", "CreateJava",
 	).
-		withDefaultOpts(func() *CreateForJavaFunctionOptions {
-			return &CreateForJavaFunctionOptions{
+		withDefaultOpts(func() *CreateJavaFunctionOptions {
+			return &CreateJavaFunctionOptions{
 				name: functionsTestIdSchemaObjectIdentifier,
 			}
 		}).
 		withValidationCases(
-			validationCase[*CreateForJavaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJava_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForJavaFunctionOptions", "name"),
-				DefaultModify: func(opts *CreateForJavaFunctionOptions) {
+			validationCase[*CreateJavaFunctionOptions]{
+				Name:        case_Functions_validation_CreateJava_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateJavaFunctionOptions", "name"),
+				DefaultModify: func(opts *CreateJavaFunctionOptions) {
 					opts.name = emptySchemaObjectIdentifier
 				},
 			},
-			validationCase[*CreateForJavaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJava_Handler_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaFunctionOptions", "Handler"),
-				DefaultModify: func(opts *CreateForJavaFunctionOptions) {
-					opts.Handler = ""
-				},
-			},
-			validationCase[*CreateForJavaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJava_opts_ConflictingFields,
-				ExpectedErr: errOneOf("CreateForJavaFunctionOptions", "OrReplace", "IfNotExists"),
-				DefaultModify: func(opts *CreateForJavaFunctionOptions) {
+			validationCase[*CreateJavaFunctionOptions]{
+				Name:        case_Functions_validation_CreateJava_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateJavaFunctionOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateJavaFunctionOptions) {
 					opts.OrReplace = new(true)
 					opts.IfNotExists = new(true)
 				},
 			},
-			validationCase[*CreateForJavaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJava_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaFunctionOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateForJavaFunctionOptions) {
-					opts.Arguments = []FunctionArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
-				},
-			},
-			validationCase[*CreateForJavaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJava_opts_Returns_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("CreateForJavaFunctionOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForJavaFunctionOptions) {
+			validationCase[*CreateJavaFunctionOptions]{
+				Name:        case_Functions_validation_CreateJava_opts_Returns_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("CreateJavaFunctionOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreateJavaFunctionOptions) {
 					opts.Returns.ResultDataType = nil
 					opts.Returns.Table = nil
 				},
 			},
-			validationCase[*CreateForJavaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("CreateForJavaFunctionOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForJavaFunctionOptions) {
+			validationCase[*CreateJavaFunctionOptions]{
+				Name:        case_Functions_validation_CreateJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("CreateJavaFunctionOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreateJavaFunctionOptions) {
 					opts.Returns.ResultDataType = &FunctionReturnsResultDataType{}
 					opts.Returns.Table = &FunctionReturnsTable{}
 				},
 			},
-			validationCase[*CreateForJavaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJava_Returns_ResultDataType_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaFunctionOptions.Returns.ResultDataType", "ResultDataType"),
-				DefaultModify: func(opts *CreateForJavaFunctionOptions) {
+			validationCase[*CreateJavaFunctionOptions]{
+				Name:        case_Functions_validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields,
+				ExpectedErr: errOneOf("CreateJavaFunctionOptions.Returns.ResultDataType", "Null", "NotNull"),
+				DefaultModify: func(opts *CreateJavaFunctionOptions) {
 					opts.Returns.ResultDataType = &FunctionReturnsResultDataType{}
-					opts.Returns.ResultDataType.ResultDataType = nil
+					opts.Returns.ResultDataType.Null = new(true)
+					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
-			validationCase[*CreateForJavaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJava_Returns_Table_Columns_ColumnDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavaFunctionOptions.Returns.Table.Columns[0]", "ColumnDataType"),
-				DefaultModify: func(opts *CreateForJavaFunctionOptions) {
-					opts.Returns.Table = &FunctionReturnsTable{}
-					opts.Returns.Table.Columns = []FunctionColumn{{}}
-					opts.Returns.Table.Columns[0].ColumnDataType = nil
-				},
-			},
-			validationCase[*CreateForJavaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJava_ExternalAccessIntegrations_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForJavaFunctionOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
-				DefaultModify: func(opts *CreateForJavaFunctionOptions) {
+			validationCase[*CreateJavaFunctionOptions]{
+				Name:        case_Functions_validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateJavaFunctionOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
+				DefaultModify: func(opts *CreateJavaFunctionOptions) {
 					opts.ExternalAccessIntegrations = []AccountObjectIdentifier{emptyAccountObjectIdentifier}
 				},
 			},
 		).
 		withSqlCases(
-			sqlCase[*CreateForJavaFunctionOptions]{
-				Name:           case_Functions_sql_CreateForJava_basic,
+			sqlCase[*CreateJavaFunctionOptions]{
+				Name:           case_Functions_sql_CreateJava_basic,
 				NoModifyNeeded: true,
 			},
-			sqlCase[*CreateForJavaFunctionOptions]{
-				Name: case_Functions_sql_CreateForJava_all,
+			sqlCase[*CreateJavaFunctionOptions]{
+				Name: case_Functions_sql_CreateJava_all,
 			},
 		),
-	CreateForJavascript: newSdkTestCtx[*CreateForJavascriptFunctionOptions](
-		"Functions", "CreateForJavascript",
+	CreateJavascript: newSdkTestCtx[*CreateJavascriptFunctionOptions](
+		"Functions", "CreateJavascript",
 	).
-		withDefaultOpts(func() *CreateForJavascriptFunctionOptions {
-			return &CreateForJavascriptFunctionOptions{
+		withDefaultOpts(func() *CreateJavascriptFunctionOptions {
+			return &CreateJavascriptFunctionOptions{
 				name: functionsTestIdSchemaObjectIdentifier,
 			}
 		}).
 		withValidationCases(
-			validationCase[*CreateForJavascriptFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJavascript_FunctionDefinition_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavascriptFunctionOptions", "FunctionDefinition"),
-				DefaultModify: func(opts *CreateForJavascriptFunctionOptions) {
-					opts.FunctionDefinition = ""
-				},
-			},
-			validationCase[*CreateForJavascriptFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJavascript_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForJavascriptFunctionOptions", "name"),
-				DefaultModify: func(opts *CreateForJavascriptFunctionOptions) {
+			validationCase[*CreateJavascriptFunctionOptions]{
+				Name:        case_Functions_validation_CreateJavascript_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateJavascriptFunctionOptions", "name"),
+				DefaultModify: func(opts *CreateJavascriptFunctionOptions) {
 					opts.name = emptySchemaObjectIdentifier
 				},
 			},
-			validationCase[*CreateForJavascriptFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJavascript_opts_ConflictingFields,
-				ExpectedErr: errOneOf("CreateForJavascriptFunctionOptions", "OrReplace", "IfNotExists"),
-				DefaultModify: func(opts *CreateForJavascriptFunctionOptions) {
+			validationCase[*CreateJavascriptFunctionOptions]{
+				Name:        case_Functions_validation_CreateJavascript_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateJavascriptFunctionOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateJavascriptFunctionOptions) {
 					opts.OrReplace = new(true)
 					opts.IfNotExists = new(true)
 				},
 			},
-			validationCase[*CreateForJavascriptFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJavascript_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavascriptFunctionOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateForJavascriptFunctionOptions) {
-					opts.Arguments = []FunctionArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
-				},
-			},
-			validationCase[*CreateForJavascriptFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJavascript_opts_Returns_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("CreateForJavascriptFunctionOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForJavascriptFunctionOptions) {
+			validationCase[*CreateJavascriptFunctionOptions]{
+				Name:        case_Functions_validation_CreateJavascript_opts_Returns_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("CreateJavascriptFunctionOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreateJavascriptFunctionOptions) {
 					opts.Returns.ResultDataType = nil
 					opts.Returns.Table = nil
 				},
 			},
-			validationCase[*CreateForJavascriptFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJavascript_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("CreateForJavascriptFunctionOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForJavascriptFunctionOptions) {
+			validationCase[*CreateJavascriptFunctionOptions]{
+				Name:        case_Functions_validation_CreateJavascript_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("CreateJavascriptFunctionOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreateJavascriptFunctionOptions) {
 					opts.Returns.ResultDataType = &FunctionReturnsResultDataType{}
 					opts.Returns.Table = &FunctionReturnsTable{}
 				},
 			},
-			validationCase[*CreateForJavascriptFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJavascript_Returns_ResultDataType_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavascriptFunctionOptions.Returns.ResultDataType", "ResultDataType"),
-				DefaultModify: func(opts *CreateForJavascriptFunctionOptions) {
+			validationCase[*CreateJavascriptFunctionOptions]{
+				Name:        case_Functions_validation_CreateJavascript_opts_Returns_ResultDataType_ConflictingFields,
+				ExpectedErr: errOneOf("CreateJavascriptFunctionOptions.Returns.ResultDataType", "Null", "NotNull"),
+				DefaultModify: func(opts *CreateJavascriptFunctionOptions) {
 					opts.Returns.ResultDataType = &FunctionReturnsResultDataType{}
-					opts.Returns.ResultDataType.ResultDataType = nil
-				},
-			},
-			validationCase[*CreateForJavascriptFunctionOptions]{
-				Name:        case_Functions_validation_CreateForJavascript_Returns_Table_Columns_ColumnDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForJavascriptFunctionOptions.Returns.Table.Columns[0]", "ColumnDataType"),
-				DefaultModify: func(opts *CreateForJavascriptFunctionOptions) {
-					opts.Returns.Table = &FunctionReturnsTable{}
-					opts.Returns.Table.Columns = []FunctionColumn{{}}
-					opts.Returns.Table.Columns[0].ColumnDataType = nil
+					opts.Returns.ResultDataType.Null = new(true)
+					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
 		).
 		withSqlCases(
-			sqlCase[*CreateForJavascriptFunctionOptions]{
-				Name:           case_Functions_sql_CreateForJavascript_basic,
+			sqlCase[*CreateJavascriptFunctionOptions]{
+				Name:           case_Functions_sql_CreateJavascript_basic,
 				NoModifyNeeded: true,
 			},
-			sqlCase[*CreateForJavascriptFunctionOptions]{
-				Name: case_Functions_sql_CreateForJavascript_all,
+			sqlCase[*CreateJavascriptFunctionOptions]{
+				Name: case_Functions_sql_CreateJavascript_all,
 			},
 		),
-	CreateForPython: newSdkTestCtx[*CreateForPythonFunctionOptions](
-		"Functions", "CreateForPython",
+	CreatePython: newSdkTestCtx[*CreatePythonFunctionOptions](
+		"Functions", "CreatePython",
 	).
-		withDefaultOpts(func() *CreateForPythonFunctionOptions {
-			return &CreateForPythonFunctionOptions{
+		withDefaultOpts(func() *CreatePythonFunctionOptions {
+			return &CreatePythonFunctionOptions{
 				name: functionsTestIdSchemaObjectIdentifier,
 			}
 		}).
 		withValidationCases(
-			validationCase[*CreateForPythonFunctionOptions]{
-				Name:        case_Functions_validation_CreateForPython_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForPythonFunctionOptions", "name"),
-				DefaultModify: func(opts *CreateForPythonFunctionOptions) {
+			validationCase[*CreatePythonFunctionOptions]{
+				Name:        case_Functions_validation_CreatePython_ArtifactRepository_ValidIdentifierIfSet,
+				ExpectedErr: errInvalidIdentifier("CreatePythonFunctionOptions", "ArtifactRepository"),
+				DefaultModify: func(opts *CreatePythonFunctionOptions) {
+					opts.ArtifactRepository = new(emptySchemaObjectIdentifier)
+				},
+			},
+			validationCase[*CreatePythonFunctionOptions]{
+				Name:        case_Functions_validation_CreatePython_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreatePythonFunctionOptions", "name"),
+				DefaultModify: func(opts *CreatePythonFunctionOptions) {
 					opts.name = emptySchemaObjectIdentifier
 				},
 			},
-			validationCase[*CreateForPythonFunctionOptions]{
-				Name:        case_Functions_validation_CreateForPython_RuntimeVersion_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForPythonFunctionOptions", "RuntimeVersion"),
-				DefaultModify: func(opts *CreateForPythonFunctionOptions) {
-					opts.RuntimeVersion = ""
-				},
-			},
-			validationCase[*CreateForPythonFunctionOptions]{
-				Name:        case_Functions_validation_CreateForPython_Handler_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForPythonFunctionOptions", "Handler"),
-				DefaultModify: func(opts *CreateForPythonFunctionOptions) {
-					opts.Handler = ""
-				},
-			},
-			validationCase[*CreateForPythonFunctionOptions]{
-				Name:        case_Functions_validation_CreateForPython_opts_ConflictingFields,
-				ExpectedErr: errOneOf("CreateForPythonFunctionOptions", "OrReplace", "IfNotExists"),
-				DefaultModify: func(opts *CreateForPythonFunctionOptions) {
+			validationCase[*CreatePythonFunctionOptions]{
+				Name:        case_Functions_validation_CreatePython_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreatePythonFunctionOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreatePythonFunctionOptions) {
 					opts.OrReplace = new(true)
 					opts.IfNotExists = new(true)
 				},
 			},
-			validationCase[*CreateForPythonFunctionOptions]{
-				Name:        case_Functions_validation_CreateForPython_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForPythonFunctionOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateForPythonFunctionOptions) {
-					opts.Arguments = []FunctionArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
-				},
-			},
-			validationCase[*CreateForPythonFunctionOptions]{
-				Name:        case_Functions_validation_CreateForPython_opts_Returns_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("CreateForPythonFunctionOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForPythonFunctionOptions) {
+			validationCase[*CreatePythonFunctionOptions]{
+				Name:        case_Functions_validation_CreatePython_opts_Returns_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("CreatePythonFunctionOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreatePythonFunctionOptions) {
 					opts.Returns.ResultDataType = nil
 					opts.Returns.Table = nil
 				},
 			},
-			validationCase[*CreateForPythonFunctionOptions]{
-				Name:        case_Functions_validation_CreateForPython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("CreateForPythonFunctionOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForPythonFunctionOptions) {
+			validationCase[*CreatePythonFunctionOptions]{
+				Name:        case_Functions_validation_CreatePython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("CreatePythonFunctionOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreatePythonFunctionOptions) {
 					opts.Returns.ResultDataType = &FunctionReturnsResultDataType{}
 					opts.Returns.Table = &FunctionReturnsTable{}
 				},
 			},
-			validationCase[*CreateForPythonFunctionOptions]{
-				Name:        case_Functions_validation_CreateForPython_Returns_ResultDataType_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForPythonFunctionOptions.Returns.ResultDataType", "ResultDataType"),
-				DefaultModify: func(opts *CreateForPythonFunctionOptions) {
+			validationCase[*CreatePythonFunctionOptions]{
+				Name:        case_Functions_validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields,
+				ExpectedErr: errOneOf("CreatePythonFunctionOptions.Returns.ResultDataType", "Null", "NotNull"),
+				DefaultModify: func(opts *CreatePythonFunctionOptions) {
 					opts.Returns.ResultDataType = &FunctionReturnsResultDataType{}
-					opts.Returns.ResultDataType.ResultDataType = nil
+					opts.Returns.ResultDataType.Null = new(true)
+					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
-			validationCase[*CreateForPythonFunctionOptions]{
-				Name:        case_Functions_validation_CreateForPython_Returns_Table_Columns_ColumnDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForPythonFunctionOptions.Returns.Table.Columns[0]", "ColumnDataType"),
-				DefaultModify: func(opts *CreateForPythonFunctionOptions) {
-					opts.Returns.Table = &FunctionReturnsTable{}
-					opts.Returns.Table.Columns = []FunctionColumn{{}}
-					opts.Returns.Table.Columns[0].ColumnDataType = nil
-				},
-			},
-			validationCase[*CreateForPythonFunctionOptions]{
-				Name:        case_Functions_validation_CreateForPython_ExternalAccessIntegrations_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForPythonFunctionOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
-				DefaultModify: func(opts *CreateForPythonFunctionOptions) {
+			validationCase[*CreatePythonFunctionOptions]{
+				Name:        case_Functions_validation_CreatePython_ExternalAccessIntegrations_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreatePythonFunctionOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
+				DefaultModify: func(opts *CreatePythonFunctionOptions) {
 					opts.ExternalAccessIntegrations = []AccountObjectIdentifier{emptyAccountObjectIdentifier}
 				},
 			},
 		).
 		withSqlCases(
-			sqlCase[*CreateForPythonFunctionOptions]{
-				Name:           case_Functions_sql_CreateForPython_basic,
+			sqlCase[*CreatePythonFunctionOptions]{
+				Name:           case_Functions_sql_CreatePython_basic,
 				NoModifyNeeded: true,
 			},
-			sqlCase[*CreateForPythonFunctionOptions]{
-				Name: case_Functions_sql_CreateForPython_all,
+			sqlCase[*CreatePythonFunctionOptions]{
+				Name: case_Functions_sql_CreatePython_all,
 			},
 		),
-	CreateForScala: newSdkTestCtx[*CreateForScalaFunctionOptions](
-		"Functions", "CreateForScala",
+	CreateScala: newSdkTestCtx[*CreateScalaFunctionOptions](
+		"Functions", "CreateScala",
 	).
-		withDefaultOpts(func() *CreateForScalaFunctionOptions {
-			return &CreateForScalaFunctionOptions{
+		withDefaultOpts(func() *CreateScalaFunctionOptions {
+			return &CreateScalaFunctionOptions{
 				name: functionsTestIdSchemaObjectIdentifier,
 			}
 		}).
 		withValidationCases(
-			validationCase[*CreateForScalaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForScala_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForScalaFunctionOptions", "name"),
-				DefaultModify: func(opts *CreateForScalaFunctionOptions) {
+			validationCase[*CreateScalaFunctionOptions]{
+				Name:        case_Functions_validation_CreateScala_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateScalaFunctionOptions", "name"),
+				DefaultModify: func(opts *CreateScalaFunctionOptions) {
 					opts.name = emptySchemaObjectIdentifier
 				},
 			},
-			validationCase[*CreateForScalaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForScala_Handler_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForScalaFunctionOptions", "Handler"),
-				DefaultModify: func(opts *CreateForScalaFunctionOptions) {
-					opts.Handler = ""
-				},
-			},
-			validationCase[*CreateForScalaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForScala_opts_ConflictingFields,
-				ExpectedErr: errOneOf("CreateForScalaFunctionOptions", "OrReplace", "IfNotExists"),
-				DefaultModify: func(opts *CreateForScalaFunctionOptions) {
+			validationCase[*CreateScalaFunctionOptions]{
+				Name:        case_Functions_validation_CreateScala_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateScalaFunctionOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateScalaFunctionOptions) {
 					opts.OrReplace = new(true)
 					opts.IfNotExists = new(true)
 				},
 			},
-			validationCase[*CreateForScalaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForScala_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForScalaFunctionOptions", "ResultDataType"),
-				DefaultModify: func(opts *CreateForScalaFunctionOptions) {
-					opts.ResultDataType = nil
+			validationCase[*CreateScalaFunctionOptions]{
+				Name:        case_Functions_validation_CreateScala_opts_Returns_ConflictingFields,
+				ExpectedErr: errOneOf("CreateScalaFunctionOptions.Returns", "Null", "NotNull"),
+				DefaultModify: func(opts *CreateScalaFunctionOptions) {
+					opts.Returns.Null = new(true)
+					opts.Returns.NotNull = new(true)
 				},
 			},
-			validationCase[*CreateForScalaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForScala_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForScalaFunctionOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateForScalaFunctionOptions) {
-					opts.Arguments = []FunctionArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
-				},
-			},
-			validationCase[*CreateForScalaFunctionOptions]{
-				Name:        case_Functions_validation_CreateForScala_ExternalAccessIntegrations_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForScalaFunctionOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
-				DefaultModify: func(opts *CreateForScalaFunctionOptions) {
+			validationCase[*CreateScalaFunctionOptions]{
+				Name:        case_Functions_validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateScalaFunctionOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
+				DefaultModify: func(opts *CreateScalaFunctionOptions) {
 					opts.ExternalAccessIntegrations = []AccountObjectIdentifier{emptyAccountObjectIdentifier}
 				},
 			},
 		).
 		withSqlCases(
-			sqlCase[*CreateForScalaFunctionOptions]{
-				Name:           case_Functions_sql_CreateForScala_basic,
+			sqlCase[*CreateScalaFunctionOptions]{
+				Name:           case_Functions_sql_CreateScala_basic,
 				NoModifyNeeded: true,
 			},
-			sqlCase[*CreateForScalaFunctionOptions]{
-				Name: case_Functions_sql_CreateForScala_all,
+			sqlCase[*CreateScalaFunctionOptions]{
+				Name: case_Functions_sql_CreateScala_all,
 			},
 		),
-	CreateForSQL: newSdkTestCtx[*CreateForSQLFunctionOptions](
-		"Functions", "CreateForSQL",
+	CreateSql: newSdkTestCtx[*CreateSqlFunctionOptions](
+		"Functions", "CreateSql",
 	).
-		withDefaultOpts(func() *CreateForSQLFunctionOptions {
-			return &CreateForSQLFunctionOptions{
+		withDefaultOpts(func() *CreateSqlFunctionOptions {
+			return &CreateSqlFunctionOptions{
 				name: functionsTestIdSchemaObjectIdentifier,
 			}
 		}).
 		withValidationCases(
-			validationCase[*CreateForSQLFunctionOptions]{
-				Name:        case_Functions_validation_CreateForSQL_FunctionDefinition_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForSQLFunctionOptions", "FunctionDefinition"),
-				DefaultModify: func(opts *CreateForSQLFunctionOptions) {
-					opts.FunctionDefinition = ""
-				},
-			},
-			validationCase[*CreateForSQLFunctionOptions]{
-				Name:        case_Functions_validation_CreateForSQL_name_ValidIdentifier,
-				ExpectedErr: errInvalidIdentifier("CreateForSQLFunctionOptions", "name"),
-				DefaultModify: func(opts *CreateForSQLFunctionOptions) {
+			validationCase[*CreateSqlFunctionOptions]{
+				Name:        case_Functions_validation_CreateSql_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateSqlFunctionOptions", "name"),
+				DefaultModify: func(opts *CreateSqlFunctionOptions) {
 					opts.name = emptySchemaObjectIdentifier
 				},
 			},
-			validationCase[*CreateForSQLFunctionOptions]{
-				Name:        case_Functions_validation_CreateForSQL_opts_ConflictingFields,
-				ExpectedErr: errOneOf("CreateForSQLFunctionOptions", "OrReplace", "IfNotExists"),
-				DefaultModify: func(opts *CreateForSQLFunctionOptions) {
+			validationCase[*CreateSqlFunctionOptions]{
+				Name:        case_Functions_validation_CreateSql_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateSqlFunctionOptions", "OrReplace", "IfNotExists"),
+				DefaultModify: func(opts *CreateSqlFunctionOptions) {
 					opts.OrReplace = new(true)
 					opts.IfNotExists = new(true)
 				},
 			},
-			validationCase[*CreateForSQLFunctionOptions]{
-				Name:        case_Functions_validation_CreateForSQL_Arguments_ArgDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForSQLFunctionOptions.Arguments[0]", "ArgDataType"),
-				DefaultModify: func(opts *CreateForSQLFunctionOptions) {
-					opts.Arguments = []FunctionArgument{{}}
-					opts.Arguments[0].ArgDataType = nil
-				},
-			},
-			validationCase[*CreateForSQLFunctionOptions]{
-				Name:        case_Functions_validation_CreateForSQL_opts_Returns_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("CreateForSQLFunctionOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForSQLFunctionOptions) {
+			validationCase[*CreateSqlFunctionOptions]{
+				Name:        case_Functions_validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("CreateSqlFunctionOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreateSqlFunctionOptions) {
 					opts.Returns.ResultDataType = nil
 					opts.Returns.Table = nil
 				},
 			},
-			validationCase[*CreateForSQLFunctionOptions]{
-				Name:        case_Functions_validation_CreateForSQL_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("CreateForSQLFunctionOptions.Returns", "ResultDataType", "Table"),
-				DefaultModify: func(opts *CreateForSQLFunctionOptions) {
+			validationCase[*CreateSqlFunctionOptions]{
+				Name:        case_Functions_validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("CreateSqlFunctionOptions.Returns", "ResultDataType", "Table"),
+				DefaultModify: func(opts *CreateSqlFunctionOptions) {
 					opts.Returns.ResultDataType = &FunctionReturnsResultDataType{}
 					opts.Returns.Table = &FunctionReturnsTable{}
 				},
 			},
-			validationCase[*CreateForSQLFunctionOptions]{
-				Name:        case_Functions_validation_CreateForSQL_Returns_ResultDataType_ResultDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForSQLFunctionOptions.Returns.ResultDataType", "ResultDataType"),
-				DefaultModify: func(opts *CreateForSQLFunctionOptions) {
+			validationCase[*CreateSqlFunctionOptions]{
+				Name:        case_Functions_validation_CreateSql_opts_Returns_ResultDataType_ConflictingFields,
+				ExpectedErr: errOneOf("CreateSqlFunctionOptions.Returns.ResultDataType", "Null", "NotNull"),
+				DefaultModify: func(opts *CreateSqlFunctionOptions) {
 					opts.Returns.ResultDataType = &FunctionReturnsResultDataType{}
-					opts.Returns.ResultDataType.ResultDataType = nil
-				},
-			},
-			validationCase[*CreateForSQLFunctionOptions]{
-				Name:        case_Functions_validation_CreateForSQL_Returns_Table_Columns_ColumnDataType_ValidateValueSet,
-				ExpectedErr: errNotSet("CreateForSQLFunctionOptions.Returns.Table.Columns[0]", "ColumnDataType"),
-				DefaultModify: func(opts *CreateForSQLFunctionOptions) {
-					opts.Returns.Table = &FunctionReturnsTable{}
-					opts.Returns.Table.Columns = []FunctionColumn{{}}
-					opts.Returns.Table.Columns[0].ColumnDataType = nil
+					opts.Returns.ResultDataType.Null = new(true)
+					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
 		).
 		withSqlCases(
-			sqlCase[*CreateForSQLFunctionOptions]{
-				Name:           case_Functions_sql_CreateForSQL_basic,
+			sqlCase[*CreateSqlFunctionOptions]{
+				Name:           case_Functions_sql_CreateSql_basic,
 				NoModifyNeeded: true,
 			},
-			sqlCase[*CreateForSQLFunctionOptions]{
-				Name: case_Functions_sql_CreateForSQL_all,
+			sqlCase[*CreateSqlFunctionOptions]{
+				Name: case_Functions_sql_CreateSql_all,
 			},
 		),
 	Alter: newSdkTestCtx[*AlterFunctionOptions](
@@ -703,29 +583,29 @@ var functionsTests = FunctionsTestsContext{
 		),
 }
 
-func TestFunctions_CreateForJava(t *testing.T) {
-	functionsTests.CreateForJava.RunValidationCases(t)
-	functionsTests.CreateForJava.RunSqlCases(t)
+func TestFunctions_CreateJava(t *testing.T) {
+	functionsTests.CreateJava.RunValidationCases(t)
+	functionsTests.CreateJava.RunSqlCases(t)
 }
 
-func TestFunctions_CreateForJavascript(t *testing.T) {
-	functionsTests.CreateForJavascript.RunValidationCases(t)
-	functionsTests.CreateForJavascript.RunSqlCases(t)
+func TestFunctions_CreateJavascript(t *testing.T) {
+	functionsTests.CreateJavascript.RunValidationCases(t)
+	functionsTests.CreateJavascript.RunSqlCases(t)
 }
 
-func TestFunctions_CreateForPython(t *testing.T) {
-	functionsTests.CreateForPython.RunValidationCases(t)
-	functionsTests.CreateForPython.RunSqlCases(t)
+func TestFunctions_CreatePython(t *testing.T) {
+	functionsTests.CreatePython.RunValidationCases(t)
+	functionsTests.CreatePython.RunSqlCases(t)
 }
 
-func TestFunctions_CreateForScala(t *testing.T) {
-	functionsTests.CreateForScala.RunValidationCases(t)
-	functionsTests.CreateForScala.RunSqlCases(t)
+func TestFunctions_CreateScala(t *testing.T) {
+	functionsTests.CreateScala.RunValidationCases(t)
+	functionsTests.CreateScala.RunSqlCases(t)
 }
 
-func TestFunctions_CreateForSQL(t *testing.T) {
-	functionsTests.CreateForSQL.RunValidationCases(t)
-	functionsTests.CreateForSQL.RunSqlCases(t)
+func TestFunctions_CreateSql(t *testing.T) {
+	functionsTests.CreateSql.RunValidationCases(t)
+	functionsTests.CreateSql.RunSqlCases(t)
 }
 
 func TestFunctions_Alter(t *testing.T) {

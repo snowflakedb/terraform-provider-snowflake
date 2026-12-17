@@ -9,136 +9,96 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 )
 
-func NewCreateForJavaFunctionRequest(
+func NewCreateJavaFunctionRequest(
 	name SchemaObjectIdentifier,
 	returns FunctionReturnsRequest,
 	handler string,
-) *CreateForJavaFunctionRequest {
-	s := CreateForJavaFunctionRequest{}
+) *CreateJavaFunctionRequest {
+	s := CreateJavaFunctionRequest{}
 	s.name = name
 	s.Returns = returns
 	s.Handler = handler
 	return &s
 }
 
-func (s *CreateForJavaFunctionRequest) WithOrReplace(orReplace bool) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithOrReplace(orReplace bool) *CreateJavaFunctionRequest {
 	s.OrReplace = &orReplace
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithTemporary(temporary bool) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithTemporary(temporary bool) *CreateJavaFunctionRequest {
 	s.Temporary = &temporary
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithSecure(secure bool) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithSecure(secure bool) *CreateJavaFunctionRequest {
 	s.Secure = &secure
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithIfNotExists(ifNotExists bool) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithIfNotExists(ifNotExists bool) *CreateJavaFunctionRequest {
 	s.IfNotExists = &ifNotExists
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithArguments(arguments []FunctionArgumentRequest) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithArguments(arguments []FunctionArgumentRequest) *CreateJavaFunctionRequest {
 	s.Arguments = arguments
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithCopyGrants(copyGrants bool) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithCopyGrants(copyGrants bool) *CreateJavaFunctionRequest {
 	s.CopyGrants = &copyGrants
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithReturnNullValues(returnNullValues ReturnNullValues) *CreateForJavaFunctionRequest {
-	s.ReturnNullValues = &returnNullValues
-	return s
-}
-
-func (s *CreateForJavaFunctionRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateJavaFunctionRequest {
 	s.NullInputBehavior = &nullInputBehavior
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateJavaFunctionRequest {
 	s.ReturnResultsBehavior = &returnResultsBehavior
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithRuntimeVersion(runtimeVersion string) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithRuntimeVersion(runtimeVersion string) *CreateJavaFunctionRequest {
 	s.RuntimeVersion = &runtimeVersion
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithComment(comment string) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithComment(comment string) *CreateJavaFunctionRequest {
 	s.Comment = &comment
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithImports(imports []FunctionImportRequest) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithImports(imports []string) *CreateJavaFunctionRequest {
 	s.Imports = imports
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithPackages(packages []FunctionPackageRequest) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithPackages(packages []string) *CreateJavaFunctionRequest {
 	s.Packages = packages
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithExternalAccessIntegrations(externalAccessIntegrations []AccountObjectIdentifier) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithExternalAccessIntegrations(externalAccessIntegrations []AccountObjectIdentifier) *CreateJavaFunctionRequest {
 	s.ExternalAccessIntegrations = externalAccessIntegrations
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithSecrets(secrets []SecretReference) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithSecrets(secrets []SecretReference) *CreateJavaFunctionRequest {
 	s.Secrets = secrets
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithTargetPath(targetPath string) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithTargetPath(targetPath string) *CreateJavaFunctionRequest {
 	s.TargetPath = &targetPath
 	return s
 }
 
-func (s *CreateForJavaFunctionRequest) WithEnableConsoleOutput(enableConsoleOutput bool) *CreateForJavaFunctionRequest {
-	s.EnableConsoleOutput = &enableConsoleOutput
-	return s
-}
-
-func (s *CreateForJavaFunctionRequest) WithLogLevel(logLevel LogLevel) *CreateForJavaFunctionRequest {
-	s.LogLevel = &logLevel
-	return s
-}
-
-func (s *CreateForJavaFunctionRequest) WithMetricLevel(metricLevel MetricLevel) *CreateForJavaFunctionRequest {
-	s.MetricLevel = &metricLevel
-	return s
-}
-
-func (s *CreateForJavaFunctionRequest) WithTraceLevel(traceLevel TraceLevel) *CreateForJavaFunctionRequest {
-	s.TraceLevel = &traceLevel
-	return s
-}
-
-func (s *CreateForJavaFunctionRequest) WithFunctionDefinition(functionDefinition string) *CreateForJavaFunctionRequest {
+func (s *CreateJavaFunctionRequest) WithFunctionDefinition(functionDefinition string) *CreateJavaFunctionRequest {
 	s.FunctionDefinition = &functionDefinition
 	return s
-}
-
-func (s *CreateForJavaFunctionRequest) SetParameterFromRaw(key string, value string) error {
-	switch strings.ToUpper(key) {
-	case "ENABLE_CONSOLE_OUTPUT":
-		return assignParsedParameter(value, strconv.ParseBool, &s.EnableConsoleOutput)
-	case "LOG_LEVEL":
-		return assignParsedEnumParameter(value, ToLogLevel, &s.LogLevel)
-	case "METRIC_LEVEL":
-		return assignParsedEnumParameter(value, ToMetricLevel, &s.MetricLevel)
-	case "TRACE_LEVEL":
-		return assignParsedEnumParameter(value, ToTraceLevel, &s.TraceLevel)
-	default:
-		return ErrParameterNotSupported
-	}
 }
 
 func NewFunctionArgumentRequest(
@@ -179,6 +139,16 @@ func NewFunctionReturnsResultDataTypeRequest(
 	return &s
 }
 
+func (s *FunctionReturnsResultDataTypeRequest) WithNull(null bool) *FunctionReturnsResultDataTypeRequest {
+	s.Null = &null
+	return s
+}
+
+func (s *FunctionReturnsResultDataTypeRequest) WithNotNull(notNull bool) *FunctionReturnsResultDataTypeRequest {
+	s.NotNull = &notNull
+	return s
+}
+
 func NewFunctionReturnsTableRequest() *FunctionReturnsTableRequest {
 	s := FunctionReturnsTableRequest{}
 	return &s
@@ -199,130 +169,70 @@ func NewFunctionColumnRequest(
 	return &s
 }
 
-func NewFunctionImportRequest() *FunctionImportRequest {
-	s := FunctionImportRequest{}
-	return &s
-}
-
-func (s *FunctionImportRequest) WithFunctionImport(functionImport string) *FunctionImportRequest {
-	s.FunctionImport = functionImport
-	return s
-}
-
-func NewFunctionPackageRequest() *FunctionPackageRequest {
-	s := FunctionPackageRequest{}
-	return &s
-}
-
-func (s *FunctionPackageRequest) WithFunctionPackage(functionPackage string) *FunctionPackageRequest {
-	s.FunctionPackage = functionPackage
-	return s
-}
-
-func NewCreateForJavascriptFunctionRequest(
+func NewCreateJavascriptFunctionRequest(
 	name SchemaObjectIdentifier,
 	returns FunctionReturnsRequest,
 	functionDefinition string,
-) *CreateForJavascriptFunctionRequest {
-	s := CreateForJavascriptFunctionRequest{}
+) *CreateJavascriptFunctionRequest {
+	s := CreateJavascriptFunctionRequest{}
 	s.name = name
 	s.Returns = returns
 	s.FunctionDefinition = functionDefinition
 	return &s
 }
 
-func (s *CreateForJavascriptFunctionRequest) WithOrReplace(orReplace bool) *CreateForJavascriptFunctionRequest {
+func (s *CreateJavascriptFunctionRequest) WithOrReplace(orReplace bool) *CreateJavascriptFunctionRequest {
 	s.OrReplace = &orReplace
 	return s
 }
 
-func (s *CreateForJavascriptFunctionRequest) WithTemporary(temporary bool) *CreateForJavascriptFunctionRequest {
+func (s *CreateJavascriptFunctionRequest) WithTemporary(temporary bool) *CreateJavascriptFunctionRequest {
 	s.Temporary = &temporary
 	return s
 }
 
-func (s *CreateForJavascriptFunctionRequest) WithSecure(secure bool) *CreateForJavascriptFunctionRequest {
+func (s *CreateJavascriptFunctionRequest) WithSecure(secure bool) *CreateJavascriptFunctionRequest {
 	s.Secure = &secure
 	return s
 }
 
-func (s *CreateForJavascriptFunctionRequest) WithIfNotExists(ifNotExists bool) *CreateForJavascriptFunctionRequest {
+func (s *CreateJavascriptFunctionRequest) WithIfNotExists(ifNotExists bool) *CreateJavascriptFunctionRequest {
 	s.IfNotExists = &ifNotExists
 	return s
 }
 
-func (s *CreateForJavascriptFunctionRequest) WithArguments(arguments []FunctionArgumentRequest) *CreateForJavascriptFunctionRequest {
+func (s *CreateJavascriptFunctionRequest) WithArguments(arguments []FunctionArgumentRequest) *CreateJavascriptFunctionRequest {
 	s.Arguments = arguments
 	return s
 }
 
-func (s *CreateForJavascriptFunctionRequest) WithCopyGrants(copyGrants bool) *CreateForJavascriptFunctionRequest {
+func (s *CreateJavascriptFunctionRequest) WithCopyGrants(copyGrants bool) *CreateJavascriptFunctionRequest {
 	s.CopyGrants = &copyGrants
 	return s
 }
 
-func (s *CreateForJavascriptFunctionRequest) WithReturnNullValues(returnNullValues ReturnNullValues) *CreateForJavascriptFunctionRequest {
-	s.ReturnNullValues = &returnNullValues
-	return s
-}
-
-func (s *CreateForJavascriptFunctionRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateForJavascriptFunctionRequest {
+func (s *CreateJavascriptFunctionRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateJavascriptFunctionRequest {
 	s.NullInputBehavior = &nullInputBehavior
 	return s
 }
 
-func (s *CreateForJavascriptFunctionRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateForJavascriptFunctionRequest {
+func (s *CreateJavascriptFunctionRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateJavascriptFunctionRequest {
 	s.ReturnResultsBehavior = &returnResultsBehavior
 	return s
 }
 
-func (s *CreateForJavascriptFunctionRequest) WithComment(comment string) *CreateForJavascriptFunctionRequest {
+func (s *CreateJavascriptFunctionRequest) WithComment(comment string) *CreateJavascriptFunctionRequest {
 	s.Comment = &comment
 	return s
 }
 
-func (s *CreateForJavascriptFunctionRequest) WithEnableConsoleOutput(enableConsoleOutput bool) *CreateForJavascriptFunctionRequest {
-	s.EnableConsoleOutput = &enableConsoleOutput
-	return s
-}
-
-func (s *CreateForJavascriptFunctionRequest) WithLogLevel(logLevel LogLevel) *CreateForJavascriptFunctionRequest {
-	s.LogLevel = &logLevel
-	return s
-}
-
-func (s *CreateForJavascriptFunctionRequest) WithMetricLevel(metricLevel MetricLevel) *CreateForJavascriptFunctionRequest {
-	s.MetricLevel = &metricLevel
-	return s
-}
-
-func (s *CreateForJavascriptFunctionRequest) WithTraceLevel(traceLevel TraceLevel) *CreateForJavascriptFunctionRequest {
-	s.TraceLevel = &traceLevel
-	return s
-}
-
-func (s *CreateForJavascriptFunctionRequest) SetParameterFromRaw(key string, value string) error {
-	switch strings.ToUpper(key) {
-	case "ENABLE_CONSOLE_OUTPUT":
-		return assignParsedParameter(value, strconv.ParseBool, &s.EnableConsoleOutput)
-	case "LOG_LEVEL":
-		return assignParsedEnumParameter(value, ToLogLevel, &s.LogLevel)
-	case "METRIC_LEVEL":
-		return assignParsedEnumParameter(value, ToMetricLevel, &s.MetricLevel)
-	case "TRACE_LEVEL":
-		return assignParsedEnumParameter(value, ToTraceLevel, &s.TraceLevel)
-	default:
-		return ErrParameterNotSupported
-	}
-}
-
-func NewCreateForPythonFunctionRequest(
+func NewCreatePythonFunctionRequest(
 	name SchemaObjectIdentifier,
 	returns FunctionReturnsRequest,
 	runtimeVersion string,
 	handler string,
-) *CreateForPythonFunctionRequest {
-	s := CreateForPythonFunctionRequest{}
+) *CreatePythonFunctionRequest {
+	s := CreatePythonFunctionRequest{}
 	s.name = name
 	s.Returns = returns
 	s.RuntimeVersion = runtimeVersion
@@ -330,345 +240,248 @@ func NewCreateForPythonFunctionRequest(
 	return &s
 }
 
-func (s *CreateForPythonFunctionRequest) WithOrReplace(orReplace bool) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithOrReplace(orReplace bool) *CreatePythonFunctionRequest {
 	s.OrReplace = &orReplace
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithTemporary(temporary bool) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithTemporary(temporary bool) *CreatePythonFunctionRequest {
 	s.Temporary = &temporary
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithSecure(secure bool) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithSecure(secure bool) *CreatePythonFunctionRequest {
 	s.Secure = &secure
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithAggregate(aggregate bool) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithAggregate(aggregate bool) *CreatePythonFunctionRequest {
 	s.Aggregate = &aggregate
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithIfNotExists(ifNotExists bool) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithIfNotExists(ifNotExists bool) *CreatePythonFunctionRequest {
 	s.IfNotExists = &ifNotExists
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithArguments(arguments []FunctionArgumentRequest) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithArguments(arguments []FunctionArgumentRequest) *CreatePythonFunctionRequest {
 	s.Arguments = arguments
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithCopyGrants(copyGrants bool) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithCopyGrants(copyGrants bool) *CreatePythonFunctionRequest {
 	s.CopyGrants = &copyGrants
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithReturnNullValues(returnNullValues ReturnNullValues) *CreateForPythonFunctionRequest {
-	s.ReturnNullValues = &returnNullValues
-	return s
-}
-
-func (s *CreateForPythonFunctionRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreatePythonFunctionRequest {
 	s.NullInputBehavior = &nullInputBehavior
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreatePythonFunctionRequest {
 	s.ReturnResultsBehavior = &returnResultsBehavior
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithComment(comment string) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithComment(comment string) *CreatePythonFunctionRequest {
 	s.Comment = &comment
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithImports(imports []FunctionImportRequest) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithImports(imports []string) *CreatePythonFunctionRequest {
 	s.Imports = imports
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithPackages(packages []FunctionPackageRequest) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithPackages(packages []string) *CreatePythonFunctionRequest {
 	s.Packages = packages
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithExternalAccessIntegrations(externalAccessIntegrations []AccountObjectIdentifier) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithArtifactRepository(artifactRepository SchemaObjectIdentifier) *CreatePythonFunctionRequest {
+	s.ArtifactRepository = &artifactRepository
+	return s
+}
+
+func (s *CreatePythonFunctionRequest) WithExternalAccessIntegrations(externalAccessIntegrations []AccountObjectIdentifier) *CreatePythonFunctionRequest {
 	s.ExternalAccessIntegrations = externalAccessIntegrations
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithSecrets(secrets []SecretReference) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithSecrets(secrets []SecretReference) *CreatePythonFunctionRequest {
 	s.Secrets = secrets
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) WithEnableConsoleOutput(enableConsoleOutput bool) *CreateForPythonFunctionRequest {
-	s.EnableConsoleOutput = &enableConsoleOutput
-	return s
-}
-
-func (s *CreateForPythonFunctionRequest) WithLogLevel(logLevel LogLevel) *CreateForPythonFunctionRequest {
-	s.LogLevel = &logLevel
-	return s
-}
-
-func (s *CreateForPythonFunctionRequest) WithMetricLevel(metricLevel MetricLevel) *CreateForPythonFunctionRequest {
-	s.MetricLevel = &metricLevel
-	return s
-}
-
-func (s *CreateForPythonFunctionRequest) WithTraceLevel(traceLevel TraceLevel) *CreateForPythonFunctionRequest {
-	s.TraceLevel = &traceLevel
-	return s
-}
-
-func (s *CreateForPythonFunctionRequest) WithFunctionDefinition(functionDefinition string) *CreateForPythonFunctionRequest {
+func (s *CreatePythonFunctionRequest) WithFunctionDefinition(functionDefinition string) *CreatePythonFunctionRequest {
 	s.FunctionDefinition = &functionDefinition
 	return s
 }
 
-func (s *CreateForPythonFunctionRequest) SetParameterFromRaw(key string, value string) error {
-	switch strings.ToUpper(key) {
-	case "ENABLE_CONSOLE_OUTPUT":
-		return assignParsedParameter(value, strconv.ParseBool, &s.EnableConsoleOutput)
-	case "LOG_LEVEL":
-		return assignParsedEnumParameter(value, ToLogLevel, &s.LogLevel)
-	case "METRIC_LEVEL":
-		return assignParsedEnumParameter(value, ToMetricLevel, &s.MetricLevel)
-	case "TRACE_LEVEL":
-		return assignParsedEnumParameter(value, ToTraceLevel, &s.TraceLevel)
-	default:
-		return ErrParameterNotSupported
-	}
-}
-
-func NewCreateForScalaFunctionRequest(
+func NewCreateScalaFunctionRequest(
 	name SchemaObjectIdentifier,
-	resultDataType datatypes.DataType,
+	returns FunctionScalaReturnsRequest,
 	runtimeVersion string,
 	handler string,
-) *CreateForScalaFunctionRequest {
-	s := CreateForScalaFunctionRequest{}
+) *CreateScalaFunctionRequest {
+	s := CreateScalaFunctionRequest{}
 	s.name = name
-	s.ResultDataType = resultDataType
+	s.Returns = returns
 	s.RuntimeVersion = runtimeVersion
 	s.Handler = handler
 	return &s
 }
 
-func (s *CreateForScalaFunctionRequest) WithOrReplace(orReplace bool) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithOrReplace(orReplace bool) *CreateScalaFunctionRequest {
 	s.OrReplace = &orReplace
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithTemporary(temporary bool) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithTemporary(temporary bool) *CreateScalaFunctionRequest {
 	s.Temporary = &temporary
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithSecure(secure bool) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithSecure(secure bool) *CreateScalaFunctionRequest {
 	s.Secure = &secure
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithIfNotExists(ifNotExists bool) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithIfNotExists(ifNotExists bool) *CreateScalaFunctionRequest {
 	s.IfNotExists = &ifNotExists
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithArguments(arguments []FunctionArgumentRequest) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithArguments(arguments []FunctionArgumentRequest) *CreateScalaFunctionRequest {
 	s.Arguments = arguments
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithCopyGrants(copyGrants bool) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithCopyGrants(copyGrants bool) *CreateScalaFunctionRequest {
 	s.CopyGrants = &copyGrants
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithReturnNullValues(returnNullValues ReturnNullValues) *CreateForScalaFunctionRequest {
-	s.ReturnNullValues = &returnNullValues
-	return s
-}
-
-func (s *CreateForScalaFunctionRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithNullInputBehavior(nullInputBehavior NullInputBehavior) *CreateScalaFunctionRequest {
 	s.NullInputBehavior = &nullInputBehavior
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateScalaFunctionRequest {
 	s.ReturnResultsBehavior = &returnResultsBehavior
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithComment(comment string) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithComment(comment string) *CreateScalaFunctionRequest {
 	s.Comment = &comment
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithImports(imports []FunctionImportRequest) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithImports(imports []string) *CreateScalaFunctionRequest {
 	s.Imports = imports
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithPackages(packages []FunctionPackageRequest) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithPackages(packages []string) *CreateScalaFunctionRequest {
 	s.Packages = packages
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithExternalAccessIntegrations(externalAccessIntegrations []AccountObjectIdentifier) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithExternalAccessIntegrations(externalAccessIntegrations []AccountObjectIdentifier) *CreateScalaFunctionRequest {
 	s.ExternalAccessIntegrations = externalAccessIntegrations
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithSecrets(secrets []SecretReference) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithSecrets(secrets []SecretReference) *CreateScalaFunctionRequest {
 	s.Secrets = secrets
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithTargetPath(targetPath string) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithTargetPath(targetPath string) *CreateScalaFunctionRequest {
 	s.TargetPath = &targetPath
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) WithEnableConsoleOutput(enableConsoleOutput bool) *CreateForScalaFunctionRequest {
-	s.EnableConsoleOutput = &enableConsoleOutput
-	return s
-}
-
-func (s *CreateForScalaFunctionRequest) WithLogLevel(logLevel LogLevel) *CreateForScalaFunctionRequest {
-	s.LogLevel = &logLevel
-	return s
-}
-
-func (s *CreateForScalaFunctionRequest) WithMetricLevel(metricLevel MetricLevel) *CreateForScalaFunctionRequest {
-	s.MetricLevel = &metricLevel
-	return s
-}
-
-func (s *CreateForScalaFunctionRequest) WithTraceLevel(traceLevel TraceLevel) *CreateForScalaFunctionRequest {
-	s.TraceLevel = &traceLevel
-	return s
-}
-
-func (s *CreateForScalaFunctionRequest) WithFunctionDefinition(functionDefinition string) *CreateForScalaFunctionRequest {
+func (s *CreateScalaFunctionRequest) WithFunctionDefinition(functionDefinition string) *CreateScalaFunctionRequest {
 	s.FunctionDefinition = &functionDefinition
 	return s
 }
 
-func (s *CreateForScalaFunctionRequest) SetParameterFromRaw(key string, value string) error {
-	switch strings.ToUpper(key) {
-	case "ENABLE_CONSOLE_OUTPUT":
-		return assignParsedParameter(value, strconv.ParseBool, &s.EnableConsoleOutput)
-	case "LOG_LEVEL":
-		return assignParsedEnumParameter(value, ToLogLevel, &s.LogLevel)
-	case "METRIC_LEVEL":
-		return assignParsedEnumParameter(value, ToMetricLevel, &s.MetricLevel)
-	case "TRACE_LEVEL":
-		return assignParsedEnumParameter(value, ToTraceLevel, &s.TraceLevel)
-	default:
-		return ErrParameterNotSupported
-	}
+func NewFunctionScalaReturnsRequest(
+	resultDataType datatypes.DataType,
+) *FunctionScalaReturnsRequest {
+	s := FunctionScalaReturnsRequest{}
+	s.ResultDataType = resultDataType
+	return &s
 }
 
-func NewCreateForSQLFunctionRequest(
+func (s *FunctionScalaReturnsRequest) WithNull(null bool) *FunctionScalaReturnsRequest {
+	s.Null = &null
+	return s
+}
+
+func (s *FunctionScalaReturnsRequest) WithNotNull(notNull bool) *FunctionScalaReturnsRequest {
+	s.NotNull = &notNull
+	return s
+}
+
+func NewCreateSqlFunctionRequest(
 	name SchemaObjectIdentifier,
 	returns FunctionReturnsRequest,
 	functionDefinition string,
-) *CreateForSQLFunctionRequest {
-	s := CreateForSQLFunctionRequest{}
+) *CreateSqlFunctionRequest {
+	s := CreateSqlFunctionRequest{}
 	s.name = name
 	s.Returns = returns
 	s.FunctionDefinition = functionDefinition
 	return &s
 }
 
-func (s *CreateForSQLFunctionRequest) WithOrReplace(orReplace bool) *CreateForSQLFunctionRequest {
+func (s *CreateSqlFunctionRequest) WithOrReplace(orReplace bool) *CreateSqlFunctionRequest {
 	s.OrReplace = &orReplace
 	return s
 }
 
-func (s *CreateForSQLFunctionRequest) WithTemporary(temporary bool) *CreateForSQLFunctionRequest {
+func (s *CreateSqlFunctionRequest) WithTemporary(temporary bool) *CreateSqlFunctionRequest {
 	s.Temporary = &temporary
 	return s
 }
 
-func (s *CreateForSQLFunctionRequest) WithSecure(secure bool) *CreateForSQLFunctionRequest {
+func (s *CreateSqlFunctionRequest) WithSecure(secure bool) *CreateSqlFunctionRequest {
 	s.Secure = &secure
 	return s
 }
 
-func (s *CreateForSQLFunctionRequest) WithIfNotExists(ifNotExists bool) *CreateForSQLFunctionRequest {
+func (s *CreateSqlFunctionRequest) WithIfNotExists(ifNotExists bool) *CreateSqlFunctionRequest {
 	s.IfNotExists = &ifNotExists
 	return s
 }
 
-func (s *CreateForSQLFunctionRequest) WithArguments(arguments []FunctionArgumentRequest) *CreateForSQLFunctionRequest {
+func (s *CreateSqlFunctionRequest) WithArguments(arguments []FunctionArgumentRequest) *CreateSqlFunctionRequest {
 	s.Arguments = arguments
 	return s
 }
 
-func (s *CreateForSQLFunctionRequest) WithCopyGrants(copyGrants bool) *CreateForSQLFunctionRequest {
+func (s *CreateSqlFunctionRequest) WithCopyGrants(copyGrants bool) *CreateSqlFunctionRequest {
 	s.CopyGrants = &copyGrants
 	return s
 }
 
-func (s *CreateForSQLFunctionRequest) WithReturnNullValues(returnNullValues ReturnNullValues) *CreateForSQLFunctionRequest {
-	s.ReturnNullValues = &returnNullValues
-	return s
-}
-
-func (s *CreateForSQLFunctionRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateForSQLFunctionRequest {
+func (s *CreateSqlFunctionRequest) WithReturnResultsBehavior(returnResultsBehavior ReturnResultsBehavior) *CreateSqlFunctionRequest {
 	s.ReturnResultsBehavior = &returnResultsBehavior
 	return s
 }
 
-func (s *CreateForSQLFunctionRequest) WithMemoizable(memoizable bool) *CreateForSQLFunctionRequest {
+func (s *CreateSqlFunctionRequest) WithMemoizable(memoizable bool) *CreateSqlFunctionRequest {
 	s.Memoizable = &memoizable
 	return s
 }
 
-func (s *CreateForSQLFunctionRequest) WithComment(comment string) *CreateForSQLFunctionRequest {
+func (s *CreateSqlFunctionRequest) WithComment(comment string) *CreateSqlFunctionRequest {
 	s.Comment = &comment
 	return s
-}
-
-func (s *CreateForSQLFunctionRequest) WithEnableConsoleOutput(enableConsoleOutput bool) *CreateForSQLFunctionRequest {
-	s.EnableConsoleOutput = &enableConsoleOutput
-	return s
-}
-
-func (s *CreateForSQLFunctionRequest) WithLogLevel(logLevel LogLevel) *CreateForSQLFunctionRequest {
-	s.LogLevel = &logLevel
-	return s
-}
-
-func (s *CreateForSQLFunctionRequest) WithMetricLevel(metricLevel MetricLevel) *CreateForSQLFunctionRequest {
-	s.MetricLevel = &metricLevel
-	return s
-}
-
-func (s *CreateForSQLFunctionRequest) WithTraceLevel(traceLevel TraceLevel) *CreateForSQLFunctionRequest {
-	s.TraceLevel = &traceLevel
-	return s
-}
-
-func (s *CreateForSQLFunctionRequest) SetParameterFromRaw(key string, value string) error {
-	switch strings.ToUpper(key) {
-	case "ENABLE_CONSOLE_OUTPUT":
-		return assignParsedParameter(value, strconv.ParseBool, &s.EnableConsoleOutput)
-	case "LOG_LEVEL":
-		return assignParsedEnumParameter(value, ToLogLevel, &s.LogLevel)
-	case "METRIC_LEVEL":
-		return assignParsedEnumParameter(value, ToMetricLevel, &s.MetricLevel)
-	case "TRACE_LEVEL":
-		return assignParsedEnumParameter(value, ToTraceLevel, &s.TraceLevel)
-	default:
-		return ErrParameterNotSupported
-	}
 }
 
 func NewAlterFunctionRequest(
