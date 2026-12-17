@@ -87,6 +87,10 @@ func (m *mockOrganizationAccounts) Alter(ctx context.Context, request *sdk.Alter
 	return nil
 }
 
+func (m *mockOrganizationAccounts) ShowContracts(ctx context.Context) ([]sdk.OrganizationContract, error) {
+	return nil, nil
+}
+
 func (m *mockOrganizationAccounts) ShowParameters(ctx context.Context) ([]*sdk.Parameter, error) {
 	return nil, nil
 }

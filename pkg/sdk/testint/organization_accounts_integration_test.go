@@ -156,3 +156,22 @@ func TestInt_OrganizationAccount_SelfAlter(t *testing.T) {
 		),
 	)
 }
+
+func TestInt_OrganizationAccount_ShowContracts(t *testing.T) {
+	testClientHelper().EnsureValidNonProdOrganizationAccountIsUsed(t)
+
+	client := testClient(t)
+	ctx := testContext(t)
+
+	contracts, err := client.OrganizationAccounts.ShowContracts(ctx)
+	require.NoError(t, err)
+	require.NotEmpty(t, contracts)
+
+	for _, contract := range contracts {
+		assert.Positive(t, contract.ContractNumber)
+		assert.NotEmpty(t, contract.AgreementType)
+		assert.NotEmpty(t, contract.ContractStartDate)
+		assert.NotEmpty(t, contract.ContractEndDate)
+		assert.NotEmpty(t, contract.Currency)
+	}
+}

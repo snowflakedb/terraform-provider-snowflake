@@ -8,6 +8,7 @@ var (
 	_ validatable = new(CreateOrganizationAccountOptions)
 	_ validatable = new(AlterOrganizationAccountOptions)
 	_ validatable = new(ShowOrganizationAccountOptions)
+	_ validatable = new(ShowContractsOrganizationAccountOptions)
 )
 
 func (opts *CreateOrganizationAccountOptions) validate() error {
@@ -78,6 +79,14 @@ func (opts *AlterOrganizationAccountOptions) validate() error {
 }
 
 func (opts *ShowOrganizationAccountOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	return JoinErrors(errs...)
+}
+
+func (opts *ShowContractsOrganizationAccountOptions) validate() error {
 	if opts == nil {
 		return ErrNilOptions
 	}

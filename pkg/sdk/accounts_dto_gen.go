@@ -25,6 +25,7 @@ type CreateAccountRequest struct {
 	Region                   *string
 	Comment                  *string
 	ConsumptionBillingEntity *string
+	ContractNumber           *int
 	Polaris                  *bool
 }
 
@@ -48,6 +49,7 @@ type AccountSetRequest struct {
 	AuthenticationPolicySet  *AccountAuthenticationPolicySetRequest
 	FeaturePolicySet         *AccountFeaturePolicySetRequest
 	ConsumptionBillingEntity *string
+	ContractNumber           *int
 	OrgAdmin                 *bool
 	Force                    *bool
 }

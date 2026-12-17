@@ -89,9 +89,10 @@ func accountSet() *g.QueryStruct {
 		OptionalQueryStructField("AuthenticationPolicySet", accountAuthenticationPolicySet(), g.KeywordOptions()).
 		OptionalQueryStructField("FeaturePolicySet", accountFeaturePolicySet(), g.KeywordOptions()).
 		OptionalTextAssignment("CONSUMPTION_BILLING_ENTITY", g.ParameterOptions().DoubleQuotes()).
+		OptionalNumberAssignment("CONTRACT_NUMBER", g.ParameterOptions().SingleQuotes()).
 		OptionalAssignmentWithFieldName("IS_ORG_ADMIN", "bool", g.ParameterOptions(), "OrgAdmin").
 		OptionalSQL("FORCE").
-		WithValidation(g.ExactlyOneValueSet, "Parameters", "ResourceMonitor", "PackagesPolicy", "PasswordPolicy", "SessionPolicySet", "AuthenticationPolicySet", "FeaturePolicySet", "OrgAdmin", "ConsumptionBillingEntity").
+		WithValidation(g.ExactlyOneValueSet, "Parameters", "ResourceMonitor", "PackagesPolicy", "PasswordPolicy", "SessionPolicySet", "AuthenticationPolicySet", "FeaturePolicySet", "OrgAdmin", "ConsumptionBillingEntity", "ContractNumber").
 		WithAdditionalValidations()
 }
 
@@ -105,6 +106,9 @@ func accountUnset() *g.QueryStruct {
 		OptionalQueryStructField("SessionPolicyUnset", accountSessionPolicyUnset(), g.KeywordOptions()).
 		OptionalSQL("RESOURCE_MONITOR").
 		OptionalSQL("CONSUMPTION_BILLING_ENTITY").
+		// ContractNumber is intentionally omitted as it's noop operation in Snowflake (as there's no default for contract number).
+		// The only time when there is a default contract number is when there is only one contract in the organization available.
+		// Otherwise, it's required to have it explicitly set.
 		WithValidation(g.ExactlyOneValueSet, "Parameters", "PackagesPolicy", "PasswordPolicy", "SessionPolicyUnset", "AuthenticationPolicyUnset", "ResourceMonitor", "FeaturePolicyUnset", "ConsumptionBillingEntity").
 		WithAdditionalValidations()
 }
@@ -138,7 +142,8 @@ var accountPairs = g.StructPair("accountDBRow", "Account").
 	OptionalTime("restored_on").
 	OptionalText("moved_to_organization").
 	OptionalText("moved_on").
-	OptionalTime("organization_URL_expiration_on", g.WithDbFieldName("OrganizationUrlExpirationOn"), g.WithPlainFieldName("OrganizationUrlExpirationOn"))
+	OptionalTime("organization_URL_expiration_on", g.WithDbFieldName("OrganizationUrlExpirationOn"), g.WithPlainFieldName("OrganizationUrlExpirationOn")).
+	OptionalNumber("contract_number")
 
 var accountsDef = g.NewInterface(
 	"Accounts",
@@ -163,9 +168,11 @@ var accountsDef = g.NewInterface(
 		OptionalTextAssignment("REGION", g.ParameterOptions().SingleQuotes()).
 		OptionalComment().
 		OptionalTextAssignment("CONSUMPTION_BILLING_ENTITY", g.ParameterOptions().DoubleQuotes()).
+		OptionalNumberAssignment("CONTRACT_NUMBER", g.ParameterOptions().SingleQuotes()).
 		OptionalBooleanAssignment("POLARIS", g.ParameterOptions()).
 		WithValidation(g.ValidIdentifier, "name").
 		WithValidation(g.AtLeastOneValueSet, "AdminPassword", "AdminRsaPublicKey").
+		WithValidation(g.ConflictingFields, "ConsumptionBillingEntity", "ContractNumber").
 		WithAdditionalValidations(),
 ).AlterOperation(
 	"https://docs.snowflake.com/en/sql-reference/sql/alter-account",

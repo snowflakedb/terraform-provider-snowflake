@@ -730,3 +730,28 @@ func (a *AccountAssert) HasNoOrganizationUrlExpirationOn() *AccountAssert {
 	})
 	return a
 }
+
+func (a *AccountAssert) HasContractNumber(expected int) *AccountAssert {
+	a.AddAssertion(func(t *testing.T, o *sdk.Account) error {
+		t.Helper()
+		if o.ContractNumber == nil {
+			return fmt.Errorf("expected contract number to have value; got: nil")
+		}
+		if *o.ContractNumber != expected {
+			return fmt.Errorf("expected contract number: %v; got: %v", expected, *o.ContractNumber)
+		}
+		return nil
+	})
+	return a
+}
+
+func (a *AccountAssert) HasNoContractNumber() *AccountAssert {
+	a.AddAssertion(func(t *testing.T, o *sdk.Account) error {
+		t.Helper()
+		if o.ContractNumber != nil {
+			return fmt.Errorf("expected contract number to be nil; got: %v", *o.ContractNumber)
+		}
+		return nil
+	})
+	return a
+}

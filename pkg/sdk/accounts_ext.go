@@ -40,7 +40,7 @@ func (opts *AccountUnset) additionalValidations() error {
 func (opts *AlterAccountOptions) additionalValidations() error {
 	var errs []error
 	if valueSet(opts.Set) {
-		if valueSet(opts.Set.ConsumptionBillingEntity) {
+		if anyValueSet(opts.Set.ConsumptionBillingEntity, opts.Set.ContractNumber) {
 			if !valueSet(opts.Name) || !ValidObjectIdentifier(opts.Name) {
 				errs = append(errs, errInvalidIdentifier("AlterAccountOptions", "Name"))
 			}

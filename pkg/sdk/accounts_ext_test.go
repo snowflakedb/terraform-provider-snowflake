@@ -67,6 +67,14 @@ func init() {
 			},
 			`CREATE ACCOUNT %s ADMIN_NAME = 'someadmin' ADMIN_PASSWORD = '%s' FIRST_NAME = 'Ad' LAST_NAME = 'Min' EMAIL = 'admin@example.com' MUST_CHANGE_PASSWORD = false EDITION = BUSINESS_CRITICAL REGION_GROUP = 'groupid' REGION = 'regionid' COMMENT = 'Test account'`,
 			id.FullyQualifiedName(), adminPassword,
+		).
+		withAdditionalSqlCasef(
+			"sql_Create_contractNumber",
+			func(opts *CreateAccountOptions) {
+				opts.ContractNumber = new(12345)
+			},
+			`CREATE ACCOUNT %s ADMIN_NAME = 'someadmin' ADMIN_PASSWORD = '%s' EMAIL = 'admin@example.com' EDITION = BUSINESS_CRITICAL CONTRACT_NUMBER = '12345'`,
+			id.FullyQualifiedName(), adminPassword,
 		)
 
 	accountsTests.Alter.
@@ -97,6 +105,13 @@ func init() {
 			"validation_Alter_Set_ConsumptionBillingEntity_requiresName",
 			func(opts *AlterAccountOptions) {
 				opts.Set = &AccountSet{ConsumptionBillingEntity: new("be-name")}
+			},
+			errInvalidIdentifier("AlterAccountOptions", "Name"),
+		).
+		withAdditionalValidationCase(
+			"validation_Alter_Set_ContractNumber_requiresName",
+			func(opts *AlterAccountOptions) {
+				opts.Set = &AccountSet{ContractNumber: new(12345)}
 			},
 			errInvalidIdentifier("AlterAccountOptions", "Name"),
 		).
@@ -302,6 +317,14 @@ func init() {
 				opts.Set = &AccountSet{ConsumptionBillingEntity: new("my_consumption_billing_entity")}
 			},
 			`ALTER ACCOUNT %s SET CONSUMPTION_BILLING_ENTITY = "my_consumption_billing_entity"`, id.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Alter_Set_ContractNumber",
+			func(opts *AlterAccountOptions) {
+				opts.Name = &id
+				opts.Set = &AccountSet{ContractNumber: new(12345)}
+			},
+			`ALTER ACCOUNT %s SET CONTRACT_NUMBER = '12345'`, id.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
 			"sql_Alter_Set_OrgAdmin",

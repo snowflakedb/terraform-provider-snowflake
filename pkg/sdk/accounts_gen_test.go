@@ -15,6 +15,7 @@ var accountsTestIdAccountObjectIdentifier = randomAccountObjectIdentifier()
 const (
 	case_Accounts_validation_Create_name_ValidIdentifier                                  testCaseName = "validation_Create_name_ValidIdentifier"
 	case_Accounts_validation_Create_opts_AtLeastOneValueSet                               testCaseName = "validation_Create_opts_AtLeastOneValueSet"
+	case_Accounts_validation_Create_opts_ConflictingFields                                testCaseName = "validation_Create_opts_ConflictingFields"
 	case_Accounts_sql_Create_basic                                                        testCaseName = "sql_Create_basic"
 	case_Accounts_sql_Create_all                                                          testCaseName = "sql_Create_all"
 	case_Accounts_validation_Alter_opts_ExactlyOneValueSet_NoneSet                        testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
@@ -80,6 +81,14 @@ var accountsTests = AccountsTestsContext{
 					opts.AdminRsaPublicKey = nil
 				},
 			},
+			validationCase[*CreateAccountOptions]{
+				Name:        case_Accounts_validation_Create_opts_ConflictingFields,
+				ExpectedErr: errOneOf("CreateAccountOptions", "ConsumptionBillingEntity", "ContractNumber"),
+				DefaultModify: func(opts *CreateAccountOptions) {
+					opts.ConsumptionBillingEntity = new("foo")
+					opts.ContractNumber = new(1)
+				},
+			},
 		).
 		withSqlCases(
 			sqlCase[*CreateAccountOptions]{
@@ -128,7 +137,7 @@ var accountsTests = AccountsTestsContext{
 			},
 			validationCase[*AlterAccountOptions]{
 				Name:        case_Accounts_validation_Alter_opts_Set_ExactlyOneValueSet_NoneSet,
-				ExpectedErr: errExactlyOneOf("AlterAccountOptions.Set", "Parameters", "ResourceMonitor", "PackagesPolicy", "PasswordPolicy", "SessionPolicySet", "AuthenticationPolicySet", "FeaturePolicySet", "OrgAdmin", "ConsumptionBillingEntity"),
+				ExpectedErr: errExactlyOneOf("AlterAccountOptions.Set", "Parameters", "ResourceMonitor", "PackagesPolicy", "PasswordPolicy", "SessionPolicySet", "AuthenticationPolicySet", "FeaturePolicySet", "OrgAdmin", "ConsumptionBillingEntity", "ContractNumber"),
 				DefaultModify: func(opts *AlterAccountOptions) {
 					opts.Set = &AccountSet{}
 					opts.Set.Parameters = nil
@@ -140,11 +149,12 @@ var accountsTests = AccountsTestsContext{
 					opts.Set.FeaturePolicySet = nil
 					opts.Set.OrgAdmin = nil
 					opts.Set.ConsumptionBillingEntity = nil
+					opts.Set.ContractNumber = nil
 				},
 			},
 			validationCase[*AlterAccountOptions]{
 				Name:        case_Accounts_validation_Alter_opts_Set_ExactlyOneValueSet_MoreThanOneSet,
-				ExpectedErr: errExactlyOneOf("AlterAccountOptions.Set", "Parameters", "ResourceMonitor", "PackagesPolicy", "PasswordPolicy", "SessionPolicySet", "AuthenticationPolicySet", "FeaturePolicySet", "OrgAdmin", "ConsumptionBillingEntity"),
+				ExpectedErr: errExactlyOneOf("AlterAccountOptions.Set", "Parameters", "ResourceMonitor", "PackagesPolicy", "PasswordPolicy", "SessionPolicySet", "AuthenticationPolicySet", "FeaturePolicySet", "OrgAdmin", "ConsumptionBillingEntity", "ContractNumber"),
 				DefaultModify: func(opts *AlterAccountOptions) {
 					opts.Set = &AccountSet{}
 					opts.Set.Parameters = &AccountParameters{}

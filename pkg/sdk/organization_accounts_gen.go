@@ -13,6 +13,7 @@ type OrganizationAccounts interface {
 	Show(ctx context.Context, request *ShowOrganizationAccountRequest) ([]OrganizationAccount, error)
 	ShowByID(ctx context.Context, id AccountObjectIdentifier) (*OrganizationAccount, error)
 	ShowByIDSafely(ctx context.Context, id AccountObjectIdentifier) (*OrganizationAccount, error)
+	ShowContracts(ctx context.Context) ([]OrganizationContract, error)
 	ShowParameters(ctx context.Context) ([]*Parameter, error)
 	ShowParametersDetails(ctx context.Context) (*AccountParametersDetails, error)
 	UnsetAllParameters(ctx context.Context) error
@@ -137,4 +138,28 @@ type OrganizationAccount struct {
 
 func (v *OrganizationAccount) ObjectType() ObjectType {
 	return ObjectTypeAccount
+}
+
+// ShowContractsOrganizationAccountOptions is based on https://docs.snowflake.com/en/sql-reference/sql/show-organization-contracts.
+type ShowContractsOrganizationAccountOptions struct {
+	show                  bool `ddl:"static" sql:"SHOW"`
+	organizationContracts bool `ddl:"static" sql:"ORGANIZATION CONTRACTS"`
+}
+
+type organizationContractDbRow struct {
+	ContractNumber             int            `db:"contract_number"`
+	AgreementType              string         `db:"agreement_type"`
+	ContractStartDate          string         `db:"contract_start_date"`
+	ContractEndDate            string         `db:"contract_end_date"`
+	Currency                   string         `db:"currency"`
+	AllowedCrossCloudProviders sql.NullString `db:"allowed_cross_cloud_providers"`
+}
+
+type OrganizationContract struct {
+	ContractNumber             int
+	AgreementType              string
+	ContractStartDate          string
+	ContractEndDate            string
+	Currency                   string
+	AllowedCrossCloudProviders *string
 }

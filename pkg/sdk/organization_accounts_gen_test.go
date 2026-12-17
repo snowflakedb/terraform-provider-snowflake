@@ -40,12 +40,15 @@ const (
 	case_OrganizationAccounts_sql_Show_basic                                                testCaseName = "sql_Show_basic"
 	case_OrganizationAccounts_sql_Show_all                                                  testCaseName = "sql_Show_all"
 	case_OrganizationAccounts_sql_Show_Like                                                 testCaseName = "sql_Show_Like"
+	case_OrganizationAccounts_sql_ShowContracts_basic                                       testCaseName = "sql_ShowContracts_basic"
+	case_OrganizationAccounts_sql_ShowContracts_all                                         testCaseName = "sql_ShowContracts_all"
 )
 
 type OrganizationAccountsTestsContext struct {
-	Create *sdkTestCtx[*CreateOrganizationAccountOptions]
-	Alter  *sdkTestCtx[*AlterOrganizationAccountOptions]
-	Show   *sdkTestCtx[*ShowOrganizationAccountOptions]
+	Create        *sdkTestCtx[*CreateOrganizationAccountOptions]
+	Alter         *sdkTestCtx[*AlterOrganizationAccountOptions]
+	Show          *sdkTestCtx[*ShowOrganizationAccountOptions]
+	ShowContracts *sdkTestCtx[*ShowContractsOrganizationAccountOptions]
 }
 
 var organizationAccountsTests = OrganizationAccountsTestsContext{
@@ -538,6 +541,22 @@ var organizationAccountsTests = OrganizationAccountsTestsContext{
 				Name: case_OrganizationAccounts_sql_Show_Like,
 			},
 		),
+	ShowContracts: newSdkTestCtx[*ShowContractsOrganizationAccountOptions](
+		"OrganizationAccounts", "ShowContracts",
+	).
+		withDefaultOpts(func() *ShowContractsOrganizationAccountOptions {
+			return &ShowContractsOrganizationAccountOptions{}
+		}).
+		withValidationCases().
+		withSqlCases(
+			sqlCase[*ShowContractsOrganizationAccountOptions]{
+				Name:           case_OrganizationAccounts_sql_ShowContracts_basic,
+				NoModifyNeeded: true,
+			},
+			sqlCase[*ShowContractsOrganizationAccountOptions]{
+				Name: case_OrganizationAccounts_sql_ShowContracts_all,
+			},
+		),
 }
 
 func TestOrganizationAccounts_Create(t *testing.T) {
@@ -553,4 +572,9 @@ func TestOrganizationAccounts_Alter(t *testing.T) {
 func TestOrganizationAccounts_Show(t *testing.T) {
 	organizationAccountsTests.Show.RunValidationCases(t)
 	organizationAccountsTests.Show.RunSqlCases(t)
+}
+
+func TestOrganizationAccounts_ShowContracts(t *testing.T) {
+	organizationAccountsTests.ShowContracts.RunValidationCases(t)
+	organizationAccountsTests.ShowContracts.RunSqlCases(t)
 }

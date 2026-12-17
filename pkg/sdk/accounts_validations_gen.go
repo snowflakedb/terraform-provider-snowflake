@@ -23,6 +23,9 @@ func (opts *CreateAccountOptions) validate() error {
 	if !anyValueSet(opts.AdminPassword, opts.AdminRsaPublicKey) {
 		errs = append(errs, errAtLeastOneOf("CreateAccountOptions", "AdminPassword", "AdminRsaPublicKey"))
 	}
+	if everyValueSet(opts.ConsumptionBillingEntity, opts.ContractNumber) {
+		errs = append(errs, errOneOf("CreateAccountOptions", "ConsumptionBillingEntity", "ContractNumber"))
+	}
 	errs = append(errs, opts.additionalValidations())
 	return JoinErrors(errs...)
 }
@@ -40,8 +43,8 @@ func (opts *AlterAccountOptions) validate() error {
 	}
 	errs = append(errs, opts.additionalValidations())
 	if valueSet(opts.Set) {
-		if !exactlyOneValueSet(opts.Set.Parameters, opts.Set.ResourceMonitor, opts.Set.PackagesPolicy, opts.Set.PasswordPolicy, opts.Set.SessionPolicySet, opts.Set.AuthenticationPolicySet, opts.Set.FeaturePolicySet, opts.Set.OrgAdmin, opts.Set.ConsumptionBillingEntity) {
-			errs = append(errs, errExactlyOneOf("AlterAccountOptions.Set", "Parameters", "ResourceMonitor", "PackagesPolicy", "PasswordPolicy", "SessionPolicySet", "AuthenticationPolicySet", "FeaturePolicySet", "OrgAdmin", "ConsumptionBillingEntity"))
+		if !exactlyOneValueSet(opts.Set.Parameters, opts.Set.ResourceMonitor, opts.Set.PackagesPolicy, opts.Set.PasswordPolicy, opts.Set.SessionPolicySet, opts.Set.AuthenticationPolicySet, opts.Set.FeaturePolicySet, opts.Set.OrgAdmin, opts.Set.ConsumptionBillingEntity, opts.Set.ContractNumber) {
+			errs = append(errs, errExactlyOneOf("AlterAccountOptions.Set", "Parameters", "ResourceMonitor", "PackagesPolicy", "PasswordPolicy", "SessionPolicySet", "AuthenticationPolicySet", "FeaturePolicySet", "OrgAdmin", "ConsumptionBillingEntity", "ContractNumber"))
 		}
 		errs = append(errs, opts.Set.additionalValidations())
 		if valueSet(opts.Set.Parameters) {

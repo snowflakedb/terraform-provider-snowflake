@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/objectparametersassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers"
@@ -337,6 +338,57 @@ func TestInt_Account(t *testing.T) {
 		acc, err = client.Accounts.ShowByID(ctx, account.ID())
 		require.NoError(t, err)
 		require.Equal(t, defaultConsumptionBillingEntity, *acc.ConsumptionBillingEntityName)
+	})
+
+	t.Run("create: with contract number", func(t *testing.T) {
+		contractNumbers := collections.Map(testClientHelper().Account.ShowOrganizationContracts(t), func(c sdk.OrganizationContract) int { return c.ContractNumber })
+		require.NotEmpty(t, contractNumbers)
+		contractNumber := contractNumbers[len(contractNumbers)-1]
+
+		id := sdk.NewAccountObjectIdentifier(random.AccountName())
+		publicKey, _ := random.GenerateRSAPublicKey(t)
+
+		_, accountCleanup := testClientHelper().Account.CreateWithRequest(t, id, sdk.NewCreateAccountRequest(id, random.AdminName(), random.Email()).
+			WithAdminRsaPublicKey(publicKey).
+			WithEdition(sdk.AccountEditionStandard).
+			WithContractNumber(contractNumber))
+		t.Cleanup(accountCleanup)
+
+		assertContractNumberEventually(t, id, contractNumber)
+	})
+
+	t.Run("alter: set contract number", func(t *testing.T) {
+		contractNumbers := collections.Map(testClientHelper().Account.ShowOrganizationContracts(t), func(c sdk.OrganizationContract) int { return c.ContractNumber })
+		if len(contractNumbers) < 2 {
+			t.Skip("The organization has less than two contracts, so the contract number cannot be changed")
+		}
+		// Snowflake assigns the first contract to the account by default.
+		defaultContractNumber := contractNumbers[0]
+		otherContractNumber := contractNumbers[1]
+
+		account, accountCleanup := testClientHelper().Account.Create(t)
+		t.Cleanup(accountCleanup)
+		assertContractNumberEventually(t, account.ID(), defaultContractNumber)
+
+		// Every change is awaited before the next one, because Snowflake applies them with a delay and quick consecutive changes can be lost.
+		for _, contractNumber := range []int{otherContractNumber, defaultContractNumber} {
+			err := client.Accounts.Alter(ctx, sdk.NewAlterAccountRequest().
+				WithName(account.ID()).
+				WithSet(*sdk.NewAccountSetRequest().WithContractNumber(contractNumber)))
+			require.NoError(t, err)
+
+			assertContractNumberEventually(t, account.ID(), contractNumber)
+		}
+	})
+
+	t.Run("alter: set not existing contract number", func(t *testing.T) {
+		account, accountCleanup := testClientHelper().Account.Create(t)
+		t.Cleanup(accountCleanup)
+
+		err := client.Accounts.Alter(ctx, sdk.NewAlterAccountRequest().
+			WithName(account.ID()).
+			WithSet(*sdk.NewAccountSetRequest().WithContractNumber(0)))
+		require.ErrorContains(t, err, "invalid value '0' for property 'CONTRACT_NUMBER'")
 	})
 
 	t.Run("alter: drop url when there's no old url", func(t *testing.T) {
@@ -853,4 +905,15 @@ func TestInt_Account_SelfAlter(t *testing.T) {
 
 		assertThatNoPolicyIsSetOnAccount(t)
 	})
+}
+
+// assertContractNumberEventually waits for the contract number in SHOW ACCOUNTS, because Snowflake applies it with a few seconds delay.
+func assertContractNumberEventually(t *testing.T, id sdk.AccountObjectIdentifier, expected int) {
+	t.Helper()
+	require.EventuallyWithT(t, func(c *assert.CollectT) {
+		account, err := testClientHelper().Account.Show(t, id)
+		require.NoError(c, err)
+		require.NotNil(c, account.ContractNumber)
+		assert.Equal(c, expected, *account.ContractNumber)
+	}, time.Minute, 2*time.Second)
 }

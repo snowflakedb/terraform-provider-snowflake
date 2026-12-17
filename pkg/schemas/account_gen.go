@@ -125,6 +125,7 @@ var ShowAccountSchema = map[string]*schema.Schema{
 		Type:     schema.TypeString,
 		Computed: true,
 	},
+	// contract_number is skipped and won't be generated
 }
 
 var _ = ShowAccountSchema
@@ -208,6 +209,7 @@ func AccountToSchema(account *sdk.Account) map[string]any {
 	if account.OrganizationUrlExpirationOn != nil {
 		accountSchema["organization_url_expiration_on"] = (*account.OrganizationUrlExpirationOn).String()
 	}
+	// contract_number is skipped and won't be generated
 	return accountSchema
 }
 

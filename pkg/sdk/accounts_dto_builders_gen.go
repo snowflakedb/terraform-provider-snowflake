@@ -74,6 +74,11 @@ func (s *CreateAccountRequest) WithConsumptionBillingEntity(consumptionBillingEn
 	return s
 }
 
+func (s *CreateAccountRequest) WithContractNumber(contractNumber int) *CreateAccountRequest {
+	s.ContractNumber = &contractNumber
+	return s
+}
+
 func (s *CreateAccountRequest) WithPolaris(polaris bool) *CreateAccountRequest {
 	s.Polaris = &polaris
 	return s
@@ -166,6 +171,11 @@ func (s *AccountSetRequest) WithFeaturePolicySet(featurePolicySet AccountFeature
 
 func (s *AccountSetRequest) WithConsumptionBillingEntity(consumptionBillingEntity string) *AccountSetRequest {
 	s.ConsumptionBillingEntity = &consumptionBillingEntity
+	return s
+}
+
+func (s *AccountSetRequest) WithContractNumber(contractNumber int) *AccountSetRequest {
+	s.ContractNumber = &contractNumber
 	return s
 }
 

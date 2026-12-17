@@ -428,6 +428,18 @@ func init() {
 			id.FullyQualifiedName(),
 		)
 
+	organizationAccountsTests.ShowContracts.
+		withExpectedSqlf(
+			case_OrganizationAccounts_sql_ShowContracts_basic,
+			`SHOW ORGANIZATION CONTRACTS`,
+		).
+		// SHOW ORGANIZATION CONTRACTS has no options, so the generated "all" case has nothing to modify.
+		withModifyAndExpectedSqlf(
+			case_OrganizationAccounts_sql_ShowContracts_all,
+			func(opts *ShowContractsOrganizationAccountOptions) {},
+			`SHOW ORGANIZATION CONTRACTS`,
+		)
+
 	organizationAccountsTests.Show.
 		withExpectedSqlf(
 			case_OrganizationAccounts_sql_Show_basic,

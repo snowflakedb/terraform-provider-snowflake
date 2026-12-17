@@ -112,6 +112,24 @@ var organizationAccountsDef = g.NewInterface(
 			SQL("ORGANIZATION ACCOUNTS").
 			OptionalLike(),
 	).
+	// SHOW ORGANIZATION CONTRACTS requires the MANAGE ORGANIZATION ACCOUNTS (or MANAGE ACCOUNTS) privilege.
+	// ORGADMIN and GLOBALORGADMIN have it, and so does ACCOUNTADMIN in the organization account, but ACCOUNTADMIN in a regular account does not.
+	CustomShowOperationWithPairedStructsAndOpts(
+		"ShowContracts",
+		g.ShowMappingKindSlice,
+		"https://docs.snowflake.com/en/sql-reference/sql/show-organization-contracts",
+		g.StructPair("organizationContractDbRow", "OrganizationContract").
+			Number("contract_number").
+			Text("agreement_type").
+			Text("contract_start_date").
+			Text("contract_end_date").
+			Text("currency").
+			OptionalText("allowed_cross_cloud_providers"),
+		g.NewQueryStruct("ShowOrganizationContracts").
+			Show().
+			SQL("ORGANIZATION CONTRACTS"),
+		[]g.CustomOperationOption{g.WithNoRequest()},
+	).
 	WithCustomInterfaceMethod("ShowParameters", "", nil, "[]*Parameter", "error").
 	WithCustomInterfaceMethod("ShowParametersDetails", "", nil, "*AccountParametersDetails", "error").
 	WithCustomInterfaceMethod("UnsetAllParameters", "", nil, "error").

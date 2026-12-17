@@ -211,6 +211,11 @@ func (a *AccountShowOutputAssert) HasOrganizationUrlExpirationOn(expected time.T
 	return a
 }
 
+func (a *AccountShowOutputAssert) HasContractNumber(expected int) *AccountShowOutputAssert {
+	a.IntValueSet("contract_number", expected)
+	return a
+}
+
 ////////////////////////////////
 // Attribute not empty checks //
 ////////////////////////////////
@@ -366,5 +371,10 @@ func (a *AccountShowOutputAssert) HasNoMovedOn() *AccountShowOutputAssert {
 
 func (a *AccountShowOutputAssert) HasNoOrganizationUrlExpirationOn() *AccountShowOutputAssert {
 	a.ValueNotSet("organization_url_expiration_on")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasNoContractNumber() *AccountShowOutputAssert {
+	a.ValueNotSet("contract_number")
 	return a
 }

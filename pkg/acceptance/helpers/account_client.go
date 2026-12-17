@@ -131,6 +131,17 @@ func (c *AccountClient) ShowRegions(t *testing.T) []Region {
 	return regions
 }
 
+// ShowOrganizationContracts returns the contracts of the organization (SHOW ORGANIZATION CONTRACTS) using the ORGADMIN role.
+func (c *AccountClient) ShowOrganizationContracts(t *testing.T) []sdk.OrganizationContract {
+	t.Helper()
+	revertRole := c.UseOrgadmin(t)
+	defer revertRole()
+
+	contracts, err := c.context.client.OrganizationAccounts.ShowContracts(context.Background())
+	require.NoError(t, err)
+	return contracts
+}
+
 func (c *AccountClient) Show(t *testing.T, id sdk.AccountObjectIdentifier) (*sdk.Account, error) {
 	t.Helper()
 	return c.client().ShowByID(context.Background(), id)

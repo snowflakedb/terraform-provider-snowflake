@@ -9,8 +9,9 @@ import (
 )
 
 var (
-	_ OrganizationAccounts                = (*organizationAccounts)(nil)
-	_ convertibleRow[OrganizationAccount] = new(organizationAccountDbRow)
+	_ OrganizationAccounts                 = (*organizationAccounts)(nil)
+	_ convertibleRow[OrganizationAccount]  = new(organizationAccountDbRow)
+	_ convertibleRow[OrganizationContract] = new(organizationContractDbRow)
 )
 
 type organizationAccounts struct {
@@ -48,6 +49,15 @@ func (v *organizationAccounts) ShowByID(ctx context.Context, id AccountObjectIde
 
 func (v *organizationAccounts) ShowByIDSafely(ctx context.Context, id AccountObjectIdentifier) (*OrganizationAccount, error) {
 	return SafeShowById(v.client, v.ShowByID, ctx, id)
+}
+
+func (v *organizationAccounts) ShowContracts(ctx context.Context) ([]OrganizationContract, error) {
+	opts := &ShowContractsOrganizationAccountOptions{}
+	dbRows, err := validateAndQuery[organizationContractDbRow](v.client, ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return convertRows[organizationContractDbRow, OrganizationContract](dbRows)
 }
 
 func (r *CreateOrganizationAccountRequest) toOpts() *CreateOrganizationAccountOptions {
@@ -138,5 +148,17 @@ func (r organizationAccountDbRow) convert() (*OrganizationAccount, error) {
 	mapNullString(&result.OrganizationOldUrl, r.OrganizationOldUrl)
 	mapNullString(&result.OrganizationOldUrlSavedOn, r.OrganizationOldUrlSavedOn)
 	mapNullString(&result.OrganizationOldUrlLastUsed, r.OrganizationOldUrlLastUsed)
+	return result, nil
+}
+
+func (r organizationContractDbRow) convert() (*OrganizationContract, error) {
+	result := &OrganizationContract{
+		ContractNumber:    r.ContractNumber,
+		AgreementType:     r.AgreementType,
+		ContractStartDate: r.ContractStartDate,
+		ContractEndDate:   r.ContractEndDate,
+		Currency:          r.Currency,
+	}
+	mapNullString(&result.AllowedCrossCloudProviders, r.AllowedCrossCloudProviders)
 	return result, nil
 }

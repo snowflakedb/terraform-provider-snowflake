@@ -82,6 +82,7 @@ func (r *CreateAccountRequest) toOpts() *CreateAccountOptions {
 		Region:                   r.Region,
 		Comment:                  r.Comment,
 		ConsumptionBillingEntity: r.ConsumptionBillingEntity,
+		ContractNumber:           r.ContractNumber,
 		Polaris:                  r.Polaris,
 	}
 	return opts
@@ -101,6 +102,7 @@ func (r *AlterAccountRequest) toOpts() *AlterAccountOptions {
 			PackagesPolicy:           r.Set.PackagesPolicy,
 			PasswordPolicy:           r.Set.PasswordPolicy,
 			ConsumptionBillingEntity: r.Set.ConsumptionBillingEntity,
+			ContractNumber:           r.Set.ContractNumber,
 			OrgAdmin:                 r.Set.OrgAdmin,
 			Force:                    r.Set.Force,
 		}
@@ -221,6 +223,7 @@ func (r accountDBRow) convert() (*Account, error) {
 	mapNullString(&result.MovedToOrganization, r.MovedToOrganization)
 	mapNullString(&result.MovedOn, r.MovedOn)
 	mapNullTime(&result.OrganizationUrlExpirationOn, r.OrganizationUrlExpirationOn)
+	mapNullInt(&result.ContractNumber, r.ContractNumber)
 	if err := r.additionalConvert(result); err != nil {
 		return nil, err
 	}

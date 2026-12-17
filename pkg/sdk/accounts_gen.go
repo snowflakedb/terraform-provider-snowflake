@@ -196,6 +196,7 @@ type CreateAccountOptions struct {
 	Region                   *string                 `ddl:"parameter,single_quotes" sql:"REGION"`
 	Comment                  *string                 `ddl:"parameter,single_quotes" sql:"COMMENT"`
 	ConsumptionBillingEntity *string                 `ddl:"parameter,double_quotes" sql:"CONSUMPTION_BILLING_ENTITY"`
+	ContractNumber           *int                    `ddl:"parameter,single_quotes" sql:"CONTRACT_NUMBER"`
 	Polaris                  *bool                   `ddl:"parameter" sql:"POLARIS"`
 }
 
@@ -222,6 +223,7 @@ type AccountSet struct {
 	AuthenticationPolicySet  *AccountAuthenticationPolicySet `ddl:"keyword"`
 	FeaturePolicySet         *AccountFeaturePolicySet        `ddl:"keyword"`
 	ConsumptionBillingEntity *string                         `ddl:"parameter,double_quotes" sql:"CONSUMPTION_BILLING_ENTITY"`
+	ContractNumber           *int                            `ddl:"parameter,single_quotes" sql:"CONTRACT_NUMBER"`
 	OrgAdmin                 *bool                           `ddl:"parameter" sql:"IS_ORG_ADMIN"`
 	Force                    *bool                           `ddl:"keyword" sql:"FORCE"`
 }
@@ -626,6 +628,7 @@ type accountDBRow struct {
 	MovedToOrganization                  sql.NullString `db:"moved_to_organization"`
 	MovedOn                              sql.NullString `db:"moved_on"`
 	OrganizationUrlExpirationOn          sql.NullTime   `db:"organization_URL_expiration_on"`
+	ContractNumber                       sql.NullInt64  `db:"contract_number"`
 }
 
 type Account struct {
@@ -658,6 +661,7 @@ type Account struct {
 	MovedToOrganization                  *string
 	MovedOn                              *string
 	OrganizationUrlExpirationOn          *time.Time
+	ContractNumber                       *int
 }
 
 func (v *Account) ObjectType() ObjectType {
