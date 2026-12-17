@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -105,4 +106,35 @@ func (m *MaskingPoliciesModel) WithMaskingPoliciesValue(value tfconfig.Variable)
 func (m *MaskingPoliciesModel) WithWithDescribeValue(value tfconfig.Variable) *MaskingPoliciesModel {
 	m.WithDescribe = value
 	return m
+}
+
+func (m *MaskingPoliciesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *MaskingPoliciesModel {
+	return m.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (m *MaskingPoliciesModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *MaskingPoliciesModel {
+	return m.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (m *MaskingPoliciesModel) WithInAccount() *MaskingPoliciesModel {
+	return m.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
+}
+
+func (m *MaskingPoliciesModel) WithLimit(rows int) *MaskingPoliciesModel {
+	return m.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (m *MaskingPoliciesModel) WithRowsAndFrom(rows int, from string) *MaskingPoliciesModel {
+	return m.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

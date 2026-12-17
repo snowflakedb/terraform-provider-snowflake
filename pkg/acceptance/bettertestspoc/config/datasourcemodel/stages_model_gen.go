@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -97,4 +98,10 @@ func (s *StagesModel) WithStagesValue(value tfconfig.Variable) *StagesModel {
 func (s *StagesModel) WithWithDescribeValue(value tfconfig.Variable) *StagesModel {
 	s.WithDescribe = value
 	return s
+}
+
+func (s *StagesModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *StagesModel {
+	return s.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
 }

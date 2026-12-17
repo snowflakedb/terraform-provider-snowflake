@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -105,4 +106,22 @@ func (r *RowAccessPoliciesModel) WithRowAccessPoliciesValue(value tfconfig.Varia
 func (r *RowAccessPoliciesModel) WithWithDescribeValue(value tfconfig.Variable) *RowAccessPoliciesModel {
 	r.WithDescribe = value
 	return r
+}
+
+func (r *RowAccessPoliciesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *RowAccessPoliciesModel {
+	return r.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (r *RowAccessPoliciesModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *RowAccessPoliciesModel {
+	return r.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (r *RowAccessPoliciesModel) WithInAccount() *RowAccessPoliciesModel {
+	return r.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
 }

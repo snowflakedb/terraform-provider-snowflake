@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -105,4 +106,26 @@ func (s *StreamlitsModel) WithStreamlitsValue(value tfconfig.Variable) *Streamli
 func (s *StreamlitsModel) WithWithDescribeValue(value tfconfig.Variable) *StreamlitsModel {
 	s.WithDescribe = value
 	return s
+}
+
+func (s *StreamlitsModel) WithEmptyIn() *StreamlitsModel {
+	return s.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (s *StreamlitsModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *StreamlitsModel {
+	return s.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (s *StreamlitsModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *StreamlitsModel {
+	return s.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (s *StreamlitsModel) WithInAccount() *StreamlitsModel {
+	return s.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
 }

@@ -6,24 +6,10 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
-func (i *ServicesModel) WithEmptyIn() *ServicesModel {
-	return i.WithInValue(
-		tfconfig.ObjectVariable(map[string]tfconfig.Variable{}),
-	)
-}
-
 func (i *ServicesModel) WithInComputePool(computePoolId sdk.AccountObjectIdentifier) *ServicesModel {
 	return i.WithInValue(
 		tfconfig.ObjectVariable(map[string]tfconfig.Variable{
 			"compute_pool": tfconfig.StringVariable(computePoolId.Name()),
-		}),
-	)
-}
-
-func (i *ServicesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *ServicesModel {
-	return i.WithInValue(
-		tfconfig.ObjectVariable(map[string]tfconfig.Variable{
-			"database": tfconfig.StringVariable(databaseId.Name()),
 		}),
 	)
 }

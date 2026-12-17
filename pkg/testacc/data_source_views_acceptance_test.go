@@ -174,7 +174,7 @@ func TestAcc_Views_BasicUseCase_DifferentFiltering(t *testing.T) {
 		WithDependsOn(viewModel1.ResourceReference(), viewModel2.ResourceReference(), viewModel3.ResourceReference())
 	dsLimit := datasourcemodel.Views("test").
 		WithLike(prefix+"%").
-		WithLimitRowsAndFrom(1, "").
+		WithRowsAndFrom(1, "").
 		WithDependsOn(viewModel1.ResourceReference(), viewModel2.ResourceReference(), viewModel3.ResourceReference())
 
 	resource.Test(t, resource.TestCase{

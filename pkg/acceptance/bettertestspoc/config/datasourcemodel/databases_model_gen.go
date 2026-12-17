@@ -120,3 +120,16 @@ func (d *DatabasesModel) WithWithParametersValue(value tfconfig.Variable) *Datab
 	d.WithParameters = value
 	return d
 }
+
+func (d *DatabasesModel) WithLimit(rows int) *DatabasesModel {
+	return d.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (d *DatabasesModel) WithRowsAndFrom(rows int, from string) *DatabasesModel {
+	return d.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
+}

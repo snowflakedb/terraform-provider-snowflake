@@ -120,3 +120,9 @@ func (o *OpenflowDeploymentsModel) WithWithParametersValue(value tfconfig.Variab
 	o.WithParameters = value
 	return o
 }
+
+func (o *OpenflowDeploymentsModel) WithLimit(rows int) *OpenflowDeploymentsModel {
+	return o.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}

@@ -211,3 +211,38 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.Views().Schema,
 	},
 }
+
+// legacyFilterHelpers are the block filter helpers that the legacy data source model builders get; the ssot-defined ones
+// derive them from their filters. An object leaves this list when it moves to ssot.
+var legacyFilterHelpers = map[string][]FilterHelper{
+	"CortexAgents":                 {FilterEmptyIn, FilterInDatabase, FilterInSchema, FilterRowsAndFrom},
+	"DatabaseRoles":                {FilterLimit, FilterRowsAndFrom},
+	"Databases":                    {FilterLimit, FilterRowsAndFrom},
+	"FileFormats":                  {FilterInDatabase, FilterInSchema},
+	"GitRepositories":              {FilterEmptyIn, FilterInDatabase, FilterRowsAndFrom},
+	"HybridTables":                 {FilterEmptyIn, FilterInDatabase, FilterInSchema, FilterRowsAndFrom},
+	"IcebergTables":                {FilterEmptyIn, FilterInDatabase, FilterInSchema, FilterLimit},
+	"ImageRepositories":            {FilterEmptyIn, FilterInDatabase},
+	"Listings":                     {FilterLimit, FilterRowsAndFrom},
+	"MaskingPolicies":              {FilterInDatabase, FilterInSchema, FilterInAccount, FilterLimit, FilterRowsAndFrom},
+	"McpServers":                   {FilterEmptyIn, FilterInDatabase, FilterInSchema},
+	"NetworkRules":                 {FilterInDatabase, FilterInSchema, FilterInAccount, FilterLimit, FilterRowsAndFrom},
+	"OpenflowConnectorDefinitions": {FilterLimit},
+	"OpenflowConnectors":           {FilterInDatabase, FilterInSchema, FilterInAccount, FilterLimit},
+	"OpenflowDeployments":          {FilterLimit},
+	"OpenflowRuntimes":             {FilterInDatabase, FilterInSchema, FilterInAccount, FilterLimit},
+	"PasswordPolicies":             {FilterEmptyIn, FilterInDatabase, FilterInSchema, FilterEmptyOn, FilterOnAccount, FilterOnUser, FilterRowsAndFrom},
+	"RowAccessPolicies":            {FilterInDatabase, FilterInSchema, FilterInAccount},
+	"Secrets":                      {FilterInDatabase, FilterInSchema, FilterInAccount},
+	"SemanticViews":                {FilterEmptyIn, FilterInDatabase, FilterRowsAndFrom},
+	"Services":                     {FilterEmptyIn, FilterInDatabase},
+	"SessionPolicies":              {FilterEmptyIn, FilterInDatabase, FilterInSchema, FilterEmptyOn, FilterOnAccount, FilterOnUser, FilterRowsAndFrom},
+	"Stages":                       {FilterInSchema},
+	"StorageLifecyclePolicies":     {FilterEmptyIn, FilterInDatabase, FilterInSchema},
+	"Streamlits":                   {FilterEmptyIn, FilterInDatabase, FilterInSchema, FilterInAccount},
+	"Streams":                      {FilterInDatabase},
+	"Tags":                         {FilterInDatabase, FilterInSchema, FilterInAccount},
+	"Tasks":                        {FilterInDatabase, FilterInSchema, FilterInAccount, FilterLimit, FilterRowsAndFrom},
+	"Users":                        {FilterRowsAndFrom},
+	"Views":                        {FilterInDatabase, FilterInSchema, FilterRowsAndFrom},
+}

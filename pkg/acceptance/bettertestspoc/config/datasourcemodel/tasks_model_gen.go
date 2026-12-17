@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -127,4 +128,35 @@ func (t *TasksModel) WithTasksValue(value tfconfig.Variable) *TasksModel {
 func (t *TasksModel) WithWithParametersValue(value tfconfig.Variable) *TasksModel {
 	t.WithParameters = value
 	return t
+}
+
+func (t *TasksModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *TasksModel {
+	return t.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (t *TasksModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *TasksModel {
+	return t.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (t *TasksModel) WithInAccount() *TasksModel {
+	return t.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
+}
+
+func (t *TasksModel) WithLimit(rows int) *TasksModel {
+	return t.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (t *TasksModel) WithRowsAndFrom(rows int, from string) *TasksModel {
+	return t.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

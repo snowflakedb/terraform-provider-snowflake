@@ -87,3 +87,9 @@ func (o *OpenflowConnectorDefinitionsModel) WithOpenflowConnectorDefinitionsValu
 	o.OpenflowConnectorDefinitions = value
 	return o
 }
+
+func (o *OpenflowConnectorDefinitionsModel) WithLimit(rows int) *OpenflowConnectorDefinitionsModel {
+	return o.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}

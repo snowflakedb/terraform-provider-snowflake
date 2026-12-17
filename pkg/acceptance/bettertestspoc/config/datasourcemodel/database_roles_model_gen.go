@@ -103,3 +103,16 @@ func (d *DatabaseRolesModel) WithLimitValue(value tfconfig.Variable) *DatabaseRo
 	d.Limit = value
 	return d
 }
+
+func (d *DatabaseRolesModel) WithLimit(rows int) *DatabaseRolesModel {
+	return d.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (d *DatabaseRolesModel) WithRowsAndFrom(rows int, from string) *DatabaseRolesModel {
+	return d.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
+}

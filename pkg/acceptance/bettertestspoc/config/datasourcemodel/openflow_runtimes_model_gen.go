@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -116,4 +117,28 @@ func (o *OpenflowRuntimesModel) WithStartsWithValue(value tfconfig.Variable) *Op
 func (o *OpenflowRuntimesModel) WithWithDescribeValue(value tfconfig.Variable) *OpenflowRuntimesModel {
 	o.WithDescribe = value
 	return o
+}
+
+func (o *OpenflowRuntimesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *OpenflowRuntimesModel {
+	return o.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (o *OpenflowRuntimesModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *OpenflowRuntimesModel {
+	return o.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (o *OpenflowRuntimesModel) WithInAccount() *OpenflowRuntimesModel {
+	return o.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
+}
+
+func (o *OpenflowRuntimesModel) WithLimit(rows int) *OpenflowRuntimesModel {
+	return o.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
 }

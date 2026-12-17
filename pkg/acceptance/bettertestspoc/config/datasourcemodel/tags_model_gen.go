@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -86,4 +87,22 @@ func (t *TagsModel) WithLikeValue(value tfconfig.Variable) *TagsModel {
 func (t *TagsModel) WithTagsValue(value tfconfig.Variable) *TagsModel {
 	t.Tags = value
 	return t
+}
+
+func (t *TagsModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *TagsModel {
+	return t.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (t *TagsModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *TagsModel {
+	return t.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (t *TagsModel) WithInAccount() *TagsModel {
+	return t.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"account": tfconfig.BoolVariable(true),
+	}))
 }

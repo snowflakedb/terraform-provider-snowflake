@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -127,4 +128,26 @@ func (i *IcebergTablesModel) WithWithDescribeValue(value tfconfig.Variable) *Ice
 func (i *IcebergTablesModel) WithWithParametersValue(value tfconfig.Variable) *IcebergTablesModel {
 	i.WithParameters = value
 	return i
+}
+
+func (i *IcebergTablesModel) WithEmptyIn() *IcebergTablesModel {
+	return i.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (i *IcebergTablesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *IcebergTablesModel {
+	return i.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (i *IcebergTablesModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *IcebergTablesModel {
+	return i.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (i *IcebergTablesModel) WithLimit(rows int) *IcebergTablesModel {
+	return i.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
 }

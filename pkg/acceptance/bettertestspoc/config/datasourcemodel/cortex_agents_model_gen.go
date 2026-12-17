@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -116,4 +117,27 @@ func (c *CortexAgentsModel) WithStartsWithValue(value tfconfig.Variable) *Cortex
 func (c *CortexAgentsModel) WithWithDescribeValue(value tfconfig.Variable) *CortexAgentsModel {
 	c.WithDescribe = value
 	return c
+}
+
+func (c *CortexAgentsModel) WithEmptyIn() *CortexAgentsModel {
+	return c.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (c *CortexAgentsModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *CortexAgentsModel {
+	return c.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (c *CortexAgentsModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *CortexAgentsModel {
+	return c.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (c *CortexAgentsModel) WithRowsAndFrom(rows int, from string) *CortexAgentsModel {
+	return c.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

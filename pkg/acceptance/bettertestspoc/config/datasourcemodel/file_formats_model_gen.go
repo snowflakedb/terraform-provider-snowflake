@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -97,4 +98,16 @@ func (f *FileFormatsModel) WithLikeValue(value tfconfig.Variable) *FileFormatsMo
 func (f *FileFormatsModel) WithWithDescribeValue(value tfconfig.Variable) *FileFormatsModel {
 	f.WithDescribe = value
 	return f
+}
+
+func (f *FileFormatsModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *FileFormatsModel {
+	return f.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (f *FileFormatsModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *FileFormatsModel {
+	return f.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
 }

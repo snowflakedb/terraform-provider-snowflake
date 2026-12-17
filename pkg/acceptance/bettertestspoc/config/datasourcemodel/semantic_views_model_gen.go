@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -105,4 +106,21 @@ func (s *SemanticViewsModel) WithSemanticViewsValue(value tfconfig.Variable) *Se
 func (s *SemanticViewsModel) WithStartsWithValue(value tfconfig.Variable) *SemanticViewsModel {
 	s.StartsWith = value
 	return s
+}
+
+func (s *SemanticViewsModel) WithEmptyIn() *SemanticViewsModel {
+	return s.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (s *SemanticViewsModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *SemanticViewsModel {
+	return s.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (s *SemanticViewsModel) WithRowsAndFrom(rows int, from string) *SemanticViewsModel {
+	return s.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

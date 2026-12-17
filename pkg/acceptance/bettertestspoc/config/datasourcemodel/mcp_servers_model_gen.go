@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -97,4 +98,20 @@ func (m *McpServersModel) WithMcpServersValue(value tfconfig.Variable) *McpServe
 func (m *McpServersModel) WithWithDescribeValue(value tfconfig.Variable) *McpServersModel {
 	m.WithDescribe = value
 	return m
+}
+
+func (m *McpServersModel) WithEmptyIn() *McpServersModel {
+	return m.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (m *McpServersModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *McpServersModel {
+	return m.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (m *McpServersModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *McpServersModel {
+	return m.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
 }

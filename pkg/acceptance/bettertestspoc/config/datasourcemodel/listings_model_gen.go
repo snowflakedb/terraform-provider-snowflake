@@ -109,3 +109,16 @@ func (l *ListingsModel) WithWithDescribeValue(value tfconfig.Variable) *Listings
 	l.WithDescribe = value
 	return l
 }
+
+func (l *ListingsModel) WithLimit(rows int) *ListingsModel {
+	return l.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+	}))
+}
+
+func (l *ListingsModel) WithRowsAndFrom(rows int, from string) *ListingsModel {
+	return l.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
+}

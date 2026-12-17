@@ -51,7 +51,7 @@ func TestAcc_Tasks_BasicUseCase_DifferentFiltering(t *testing.T) {
 
 	tasksLimitRows := datasourcemodel.Tasks("test").
 		WithWithParameters(false).
-		WithLimitRows(1).
+		WithLimit(1).
 		WithInDatabase(rootTaskId.DatabaseId())
 
 	tasksRootOnlyLikePrefix := datasourcemodel.Tasks("test").

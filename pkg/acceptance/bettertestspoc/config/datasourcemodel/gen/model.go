@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"fmt"
 	"log"
 
 	resourcemodelgen "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model/gen"
@@ -22,10 +23,26 @@ func (m DatasourceModel) ObjectName() string { return m.Name }
 // DatasourceModelBuilderModels are the models of the ssot-defined data sources that opt in with WithDataSourceModel(), and of the
 // legacy ones that are not ssot-defined yet. It fails when a data source is in both.
 func DatasourceModelBuilderModels() []DatasourceModel {
-	legacy := collections.Map(GetDatasourceSchemaDetails(), func(details genhelpers.ResourceSchemaDetails) DatasourceModel {
-		return DatasourceModel{ResourceConfigBuilderModel: resourcemodelgen.ModelFromResourceSchemaDetails(details, nil, log.Default())}
+	return mergeModels(legacyModels(GetDatasourceSchemaDetails(), legacyFilterHelpers), ssotModels())
+}
+
+// legacyModels attach the filter helpers listed for the object. A listed object that has no data source panics, so that
+// the list does not outlive the legacy definition.
+func legacyModels(details []genhelpers.ResourceSchemaDetails, filterHelpers map[string][]FilterHelper) []DatasourceModel {
+	known := make(map[string]struct{}, len(details))
+	models := collections.Map(details, func(details genhelpers.ResourceSchemaDetails) DatasourceModel {
+		known[details.Name] = struct{}{}
+		return DatasourceModel{
+			ResourceConfigBuilderModel: resourcemodelgen.ModelFromResourceSchemaDetails(details, nil, log.Default()),
+			FilterHelpers:              filterHelpers[details.Name],
+		}
 	})
-	return mergeModels(legacy, ssotModels())
+	for name := range filterHelpers {
+		if _, ok := known[name]; !ok {
+			panic(fmt.Sprintf("filter helpers are listed for %q, which is not a legacy data source model builder", name))
+		}
+	}
+	return models
 }
 
 func mergeModels(legacy, adapted []DatasourceModel) []DatasourceModel {

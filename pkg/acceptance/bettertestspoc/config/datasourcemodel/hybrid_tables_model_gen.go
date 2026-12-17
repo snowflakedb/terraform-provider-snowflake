@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -149,4 +150,27 @@ func (h *HybridTablesModel) WithWithKeysValue(value tfconfig.Variable) *HybridTa
 func (h *HybridTablesModel) WithWithParametersValue(value tfconfig.Variable) *HybridTablesModel {
 	h.WithParameters = value
 	return h
+}
+
+func (h *HybridTablesModel) WithEmptyIn() *HybridTablesModel {
+	return h.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (h *HybridTablesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *HybridTablesModel {
+	return h.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (h *HybridTablesModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *HybridTablesModel {
+	return h.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (h *HybridTablesModel) WithRowsAndFrom(rows int, from string) *HybridTablesModel {
+	return h.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -86,4 +87,14 @@ func (i *ImageRepositoriesModel) WithInValue(value tfconfig.Variable) *ImageRepo
 func (i *ImageRepositoriesModel) WithLikeValue(value tfconfig.Variable) *ImageRepositoriesModel {
 	i.Like = value
 	return i
+}
+
+func (i *ImageRepositoriesModel) WithEmptyIn() *ImageRepositoriesModel {
+	return i.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{}))
+}
+
+func (i *ImageRepositoriesModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *ImageRepositoriesModel {
+	return i.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
 }

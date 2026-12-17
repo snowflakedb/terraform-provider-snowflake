@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/datasources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -116,4 +117,23 @@ func (v *ViewsModel) WithViewsValue(value tfconfig.Variable) *ViewsModel {
 func (v *ViewsModel) WithWithDescribeValue(value tfconfig.Variable) *ViewsModel {
 	v.WithDescribe = value
 	return v
+}
+
+func (v *ViewsModel) WithInDatabase(databaseId sdk.AccountObjectIdentifier) *ViewsModel {
+	return v.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"database": tfconfig.StringVariable(databaseId.Name()),
+	}))
+}
+
+func (v *ViewsModel) WithInSchema(schemaId sdk.DatabaseObjectIdentifier) *ViewsModel {
+	return v.WithInValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"schema": tfconfig.StringVariable(schemaId.FullyQualifiedName()),
+	}))
+}
+
+func (v *ViewsModel) WithRowsAndFrom(rows int, from string) *ViewsModel {
+	return v.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
 }

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	resourcemodelgen "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model/gen"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/stretchr/testify/require"
@@ -65,4 +66,18 @@ func Test_mergeModels(t *testing.T) {
 
 	require.Len(t, mergeModels(legacy[:1], adapted), 2)
 	require.Panics(t, func() { mergeModels(legacy, adapted) }, "an object that moved to ssot is removed from the legacy ones")
+}
+
+func Test_legacyModels(t *testing.T) {
+	details := []genhelpers.ResourceSchemaDetails{{Name: "Gadgets"}, {Name: "Widgets"}}
+
+	t.Run("the listed helpers go to their object", func(t *testing.T) {
+		models := legacyModels(details, map[string][]FilterHelper{"Widgets": {FilterInDatabase, FilterLimit}})
+
+		require.Empty(t, models[0].FilterHelpers)
+		require.Equal(t, []string{"InDatabase", "Limit"}, helperNames(models[1].FilterHelpers))
+	})
+	t.Run("an object that is not a legacy one panics", func(t *testing.T) {
+		require.Panics(t, func() { legacyModels(details, map[string][]FilterHelper{"Sprockets": {FilterLimit}}) })
+	})
 }

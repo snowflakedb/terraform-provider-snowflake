@@ -41,12 +41,12 @@ func TestAcc_DatabaseRoles_BasicUseCase_DifferentFiltering(t *testing.T) {
 		WithDependsOn(databaseRoleModel1.ResourceReference(), databaseRoleModel2.ResourceReference(), databaseRoleModel3.ResourceReference())
 
 	datasourceModelLimitRows := datasourcemodel.DatabaseRoles("test", databaseRoleId1.DatabaseName()).
-		WithRows(1).
+		WithLimit(1).
 		WithDependsOn(databaseRoleModel1.ResourceReference(), databaseRoleModel2.ResourceReference(), databaseRoleModel3.ResourceReference())
 
 	datasourceModelLikePrefixWithLimit := datasourcemodel.DatabaseRoles("test", databaseRoleId1.DatabaseName()).
 		WithLike(prefix+"%").
-		WithRows(1).
+		WithLimit(1).
 		WithDependsOn(databaseRoleModel1.ResourceReference(), databaseRoleModel2.ResourceReference(), databaseRoleModel3.ResourceReference())
 
 	datasourceModelLimitRowsFrom := datasourcemodel.DatabaseRoles("test", databaseRoleId1.DatabaseName()).

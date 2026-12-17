@@ -42,7 +42,7 @@ func TestAcc_NetworkRules_BasicUseCase_DifferentFiltering(t *testing.T) {
 	limitOne := datasourcemodel.NetworkRules("test").
 		WithLike(prefix + "%").
 		WithInSchema(id1.SchemaId()).
-		WithRows(1)
+		WithLimit(1)
 	inDatabase := datasourcemodel.NetworkRules("test").
 		WithInDatabase(id1.DatabaseId())
 

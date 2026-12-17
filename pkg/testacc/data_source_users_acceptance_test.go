@@ -48,7 +48,7 @@ func TestAcc_Users_BasicUseCase_DifferentFiltering(t *testing.T) {
 	usersModelLimitRowsAndFrom := datasourcemodel.Users("test").
 		WithWithDescribe(false).
 		WithWithParameters(false).
-		WithLimitRowsAndFrom(1, prefix).
+		WithRowsAndFrom(1, prefix).
 		WithDependsOn(userModel.ResourceReference(), user2Model.ResourceReference(), user3Model.ResourceReference())
 
 	resource.Test(t, resource.TestCase{

@@ -120,3 +120,10 @@ func (u *UsersModel) WithWithParametersValue(value tfconfig.Variable) *UsersMode
 	u.WithParameters = value
 	return u
 }
+
+func (u *UsersModel) WithRowsAndFrom(rows int, from string) *UsersModel {
+	return u.WithLimitValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+		"rows": tfconfig.IntegerVariable(rows),
+		"from": tfconfig.StringVariable(from),
+	}))
+}
