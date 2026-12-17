@@ -218,6 +218,146 @@ func (t *TableShowOutputAssert) HasCreatedOnNotEmpty() *TableShowOutputAssert {
 	return t
 }
 
+func (t *TableShowOutputAssert) HasNameNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("name")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasSchemaNameNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("schema_name")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasDatabaseNameNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("database_name")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasKindNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("kind")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasCommentNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("comment")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasClusterByNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("cluster_by")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasRowsNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("rows")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasBytesNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("bytes")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasOwnerNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("owner")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasRetentionTimeNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("retention_time")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasDroppedOnNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("dropped_on")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasAutomaticClusteringNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("automatic_clustering")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasChangeTrackingNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("change_tracking")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasSearchOptimizationNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("search_optimization")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasSearchOptimizationProgressNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("search_optimization_progress")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasSearchOptimizationBytesNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("search_optimization_bytes")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasIsExternalNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("is_external")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasEnableSchemaEvolutionNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("enable_schema_evolution")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasOwnerRoleTypeNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("owner_role_type")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasIsEventNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("is_event")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasIsHybridNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("is_hybrid")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasIsIcebergNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("is_iceberg")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasIsDynamicNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("is_dynamic")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasIsImmutableNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("is_immutable")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasIsInteractiveNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("is_interactive")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasRowTimestampNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("row_timestamp")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasErrorLoggingNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("error_logging")
+	return t
+}
+
+func (t *TableShowOutputAssert) HasBudgetNotEmpty() *TableShowOutputAssert {
+	t.ValuePresent("budget")
+	return t
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

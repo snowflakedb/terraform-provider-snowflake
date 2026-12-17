@@ -109,12 +109,10 @@ end;;
 						HasKind("").
 						HasReserved("").
 						HasDatabaseName(id.DatabaseName()).
-						HasSchemaName(id.SchemaName()),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "views.0.show_output.0.owner")),
-					resourceshowoutputassert.ViewsDatasourceShowOutput(t, dataSourceModel.DatasourceReference()).
-						HasComment(comment),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "views.0.show_output.0.text")),
-					resourceshowoutputassert.ViewsDatasourceShowOutput(t, dataSourceModel.DatasourceReference()).
+						HasSchemaName(id.SchemaName()).
+						HasOwnerNotEmpty().
+						HasComment(comment).
+						HasTextNotEmpty().
 						HasIsSecure(true).
 						HasIsMaterialized(false).
 						HasOwnerRoleType("ROLE").

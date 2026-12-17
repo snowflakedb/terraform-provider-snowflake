@@ -80,6 +80,55 @@ func (s *StorageIntegrationAwsDescribeOutputAssert) HasExternalId(expected strin
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *StorageIntegrationAwsDescribeOutputAssert) HasIdNotEmpty() *StorageIntegrationAwsDescribeOutputAssert {
+	s.ValuePresent("id")
+	return s
+}
+
+func (s *StorageIntegrationAwsDescribeOutputAssert) HasEnabledNotEmpty() *StorageIntegrationAwsDescribeOutputAssert {
+	s.ValuePresent("enabled")
+	return s
+}
+
+func (s *StorageIntegrationAwsDescribeOutputAssert) HasProviderNotEmpty() *StorageIntegrationAwsDescribeOutputAssert {
+	s.ValuePresent("provider")
+	return s
+}
+
+func (s *StorageIntegrationAwsDescribeOutputAssert) HasCommentNotEmpty() *StorageIntegrationAwsDescribeOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *StorageIntegrationAwsDescribeOutputAssert) HasUsePrivatelinkEndpointNotEmpty() *StorageIntegrationAwsDescribeOutputAssert {
+	s.ValuePresent("use_privatelink_endpoint")
+	return s
+}
+
+func (s *StorageIntegrationAwsDescribeOutputAssert) HasIamUserArnNotEmpty() *StorageIntegrationAwsDescribeOutputAssert {
+	s.ValuePresent("iam_user_arn")
+	return s
+}
+
+func (s *StorageIntegrationAwsDescribeOutputAssert) HasRoleArnNotEmpty() *StorageIntegrationAwsDescribeOutputAssert {
+	s.ValuePresent("role_arn")
+	return s
+}
+
+func (s *StorageIntegrationAwsDescribeOutputAssert) HasObjectAclNotEmpty() *StorageIntegrationAwsDescribeOutputAssert {
+	s.ValuePresent("object_acl")
+	return s
+}
+
+func (s *StorageIntegrationAwsDescribeOutputAssert) HasExternalIdNotEmpty() *StorageIntegrationAwsDescribeOutputAssert {
+	s.ValuePresent("external_id")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

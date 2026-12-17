@@ -319,8 +319,7 @@ func TestAcc_NotificationIntegrations_OutboundGcpPubsub_GcpAccount(t *testing.T)
 				ProtoV6ProviderFactories: gcpAccountProviderFactory,
 				Config:                   config.FromModels(t, providerModel, gcp, dataSource),
 				Check: assertThatGcpAccount(t,
-					assert.Check(resource.TestCheckResourceAttr(dataSource.DatasourceReference(), "notification_integrations.#", "1")),
-					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutput(t, dataSource.DatasourceReference()).
+					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, dataSource.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasType("QUEUE - GCP_PUBSUB").
 						HasEnabled(true).
@@ -330,8 +329,8 @@ func TestAcc_NotificationIntegrations_OutboundGcpPubsub_GcpAccount(t *testing.T)
 						HasDirection(sdk.NotificationIntegrationDirectionOutbound).
 						// DESCRIBE of a GCP Pub/Sub integration has no NOTIFICATION_PROVIDER, so the provider is empty in the union output (the type is in show_output).
 						HasNotificationProvider("").
-						HasGcpPubsubTopicName(outboundGcpPubsubTopicName),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSource.DatasourceReference(), "notification_integrations.0.describe_output.0.gcp_pubsub_service_account")),
+						HasGcpPubsubTopicName(outboundGcpPubsubTopicName).
+						HasGcpPubsubServiceAccountNotEmpty(),
 				),
 			},
 		},
@@ -358,8 +357,7 @@ func TestAcc_NotificationIntegrations_OutboundAzureEventGrid_AzureAccount(t *tes
 				ProtoV6ProviderFactories: azureAccountProviderFactory,
 				Config:                   config.FromModels(t, providerModel, azure, dataSource),
 				Check: assertThatAzureAccount(t,
-					assert.Check(resource.TestCheckResourceAttr(dataSource.DatasourceReference(), "notification_integrations.#", "1")),
-					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutput(t, dataSource.DatasourceReference()).
+					resourceshowoutputassert.NotificationIntegrationsDatasourceShowOutputWithCount(t, dataSource.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasType("QUEUE - AZURE_EVENT_GRID").
 						HasEnabled(true).
@@ -368,9 +366,9 @@ func TestAcc_NotificationIntegrations_OutboundAzureEventGrid_AzureAccount(t *tes
 						HasId(id).
 						HasDirection(sdk.NotificationIntegrationDirectionOutbound).
 						HasNotificationProvider(sdk.NotificationIntegrationNotificationProviderAzureEventGrid).
-						HasAzureEventGridTopicEndpoint(outboundAzureEventGridTopicEndpoint),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSource.DatasourceReference(), "notification_integrations.0.describe_output.0.azure_consent_url")),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSource.DatasourceReference(), "notification_integrations.0.describe_output.0.azure_multi_tenant_app_name")),
+						HasAzureEventGridTopicEndpoint(outboundAzureEventGridTopicEndpoint).
+						HasAzureConsentUrlNotEmpty().
+						HasAzureMultiTenantAppNameNotEmpty(),
 				),
 			},
 		},

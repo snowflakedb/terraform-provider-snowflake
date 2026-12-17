@@ -144,6 +144,90 @@ func (p *PasswordPolicyDescribeOutputAssert) HasPasswordHistory(expected int) *P
 	return p
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (p *PasswordPolicyDescribeOutputAssert) HasNameNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasDatabaseNameNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("database_name")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasSchemaNameNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("schema_name")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasOwnerNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("owner")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasCommentNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("comment")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasPasswordMinLengthNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("password_min_length")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasPasswordMaxLengthNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("password_max_length")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasPasswordMinUpperCaseCharsNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("password_min_upper_case_chars")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasPasswordMinLowerCaseCharsNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("password_min_lower_case_chars")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasPasswordMinNumericCharsNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("password_min_numeric_chars")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasPasswordMinSpecialCharsNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("password_min_special_chars")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasPasswordMinAgeDaysNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("password_min_age_days")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasPasswordMaxAgeDaysNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("password_max_age_days")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasPasswordMaxRetriesNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("password_max_retries")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasPasswordLockoutTimeMinsNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("password_lockout_time_mins")
+	return p
+}
+
+func (p *PasswordPolicyDescribeOutputAssert) HasPasswordHistoryNotEmpty() *PasswordPolicyDescribeOutputAssert {
+	p.ValuePresent("password_history")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

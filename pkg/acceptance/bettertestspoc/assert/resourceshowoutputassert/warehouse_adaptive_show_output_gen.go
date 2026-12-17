@@ -145,13 +145,108 @@ func (w *WarehouseAdaptiveShowOutputAssert) HasQueryThroughputMultiplier(expecte
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (w *WarehouseAdaptiveShowOutputAssert) HasNameNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("name")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasStateNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("state")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasTypeNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("type")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasRunningNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("running")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasQueuedNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("queued")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasIsDefaultNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("is_default")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasIsCurrentNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("is_current")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasAutoResumeNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("auto_resume")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasAvailableNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("available")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasProvisioningNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("provisioning")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasQuiescingNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("quiescing")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasOtherNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("other")
+	return w
+}
+
 func (w *WarehouseAdaptiveShowOutputAssert) HasCreatedOnNotEmpty() *WarehouseAdaptiveShowOutputAssert {
 	w.ValuePresent("created_on")
 	return w
 }
 
+func (w *WarehouseAdaptiveShowOutputAssert) HasResumedOnNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("resumed_on")
+	return w
+}
+
 func (w *WarehouseAdaptiveShowOutputAssert) HasUpdatedOnNotEmpty() *WarehouseAdaptiveShowOutputAssert {
 	w.ValuePresent("updated_on")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasOwnerNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("owner")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasCommentNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("comment")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasResourceMonitorNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("resource_monitor")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasOwnerRoleTypeNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("owner_role_type")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasMaxQueryPerformanceLevelNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("max_query_performance_level")
+	return w
+}
+
+func (w *WarehouseAdaptiveShowOutputAssert) HasQueryThroughputMultiplierNotEmpty() *WarehouseAdaptiveShowOutputAssert {
+	w.ValuePresent("query_throughput_multiplier")
 	return w
 }
 

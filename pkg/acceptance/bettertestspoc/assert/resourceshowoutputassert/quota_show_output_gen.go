@@ -84,6 +84,41 @@ func (q *QuotaShowOutputAssert) HasCreatedOnNotEmpty() *QuotaShowOutputAssert {
 	return q
 }
 
+func (q *QuotaShowOutputAssert) HasNameNotEmpty() *QuotaShowOutputAssert {
+	q.ValuePresent("name")
+	return q
+}
+
+func (q *QuotaShowOutputAssert) HasDatabaseNameNotEmpty() *QuotaShowOutputAssert {
+	q.ValuePresent("database_name")
+	return q
+}
+
+func (q *QuotaShowOutputAssert) HasSchemaNameNotEmpty() *QuotaShowOutputAssert {
+	q.ValuePresent("schema_name")
+	return q
+}
+
+func (q *QuotaShowOutputAssert) HasCurrentVersionNotEmpty() *QuotaShowOutputAssert {
+	q.ValuePresent("current_version")
+	return q
+}
+
+func (q *QuotaShowOutputAssert) HasCommentNotEmpty() *QuotaShowOutputAssert {
+	q.ValuePresent("comment")
+	return q
+}
+
+func (q *QuotaShowOutputAssert) HasOwnerNotEmpty() *QuotaShowOutputAssert {
+	q.ValuePresent("owner")
+	return q
+}
+
+func (q *QuotaShowOutputAssert) HasOwnerRoleTypeNotEmpty() *QuotaShowOutputAssert {
+	q.ValuePresent("owner_role_type")
+	return q
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

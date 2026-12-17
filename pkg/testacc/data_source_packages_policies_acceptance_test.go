@@ -40,7 +40,7 @@ func TestAcc_PackagesPolicies_BasicUseCase(t *testing.T) {
 		WithInDatabase(id.DatabaseId()).
 		WithDependsOn(policyModel.ResourceReference())
 
-	showOutputAssertions := resourceshowoutputassert.PackagesPoliciesDatasourceShowOutput(t, packagesPoliciesModel.DatasourceReference()).
+	showOutputAssertions := resourceshowoutputassert.PackagesPoliciesDatasourceShowOutputWithCount(t, packagesPoliciesModel.DatasourceReference(), 1).
 		HasCreatedOnNotEmpty().
 		HasName(id.Name()).
 		HasDatabaseName(id.DatabaseName()).
@@ -62,7 +62,6 @@ func TestAcc_PackagesPolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, policyModel, packagesPoliciesModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(packagesPoliciesModel.DatasourceReference(), "packages_policies.#", "1")),
 					showOutputAssertions,
 					resourceshowoutputassert.PackagesPoliciesDatasourceDescribeOutput(t, packagesPoliciesModel.DatasourceReference()).
 						HasCreatedOnNotEmpty().
@@ -79,9 +78,8 @@ func TestAcc_PackagesPolicies_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, policyModel, packagesPoliciesModelWithoutDescribe),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(packagesPoliciesModelWithoutDescribe.DatasourceReference(), "packages_policies.#", "1")),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(packagesPoliciesModelWithoutDescribe.DatasourceReference(), "packages_policies.0.describe_output.#", "0")),
+					resourceshowoutputassert.PackagesPoliciesDatasourceDescribeOutput(t, packagesPoliciesModelWithoutDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},
@@ -147,60 +145,73 @@ func TestAcc_PackagesPolicies_Filtering(t *testing.T) {
 				Config: accconfig.FromModels(t, model1, model2, model3, likeFirst),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttr(likeFirst.DatasourceReference(), "packages_policies.#", "1")),
-					resourceshowoutputassert.PackagesPoliciesDatasourceShowOutput(t, likeFirst.DatasourceReference()).
+					resourceshowoutputassert.PackagesPoliciesDatasourceShowOutputWithCount(t, likeFirst.DatasourceReference(), 1).
 						HasName(id1.Name()),
 				),
 			},
 			// Filter by a LIKE prefix in the database, and check that every item holds its own describe output.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefix),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "id", "packages_policies_read"),
-					resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "packages_policies.#", "3"),
-					resource.TestCheckResourceAttrPair(
+				Check: assertThat(
+					t,
+					assert.Check(resource.TestCheckResourceAttr(likePrefix.DatasourceReference(), "id", "packages_policies_read")),
+					resourceshowoutputassert.PackagesPoliciesDatasourceShowOutputWithCount(t, likePrefix.DatasourceReference(), 3),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "packages_policies.0.show_output.0.name",
 						likePrefix.DatasourceReference(), "packages_policies.0.describe_output.0.name",
-					),
-					resource.TestCheckResourceAttrPair(
+					)),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "packages_policies.1.show_output.0.name",
 						likePrefix.DatasourceReference(), "packages_policies.1.describe_output.0.name",
-					),
-					resource.TestCheckResourceAttrPair(
+					)),
+					assert.Check(resource.TestCheckResourceAttrPair(
 						likePrefix.DatasourceReference(), "packages_policies.2.show_output.0.name",
 						likePrefix.DatasourceReference(), "packages_policies.2.describe_output.0.name",
-					),
+					)),
 				),
 			},
 			// Filter by the same prefix without DESCRIBE, and check that no item has describe output.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likePrefixWithoutDescribe),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "packages_policies.#", "3"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "packages_policies.0.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "packages_policies.1.describe_output.#", "0"),
-					resource.TestCheckResourceAttr(likePrefixWithoutDescribe.DatasourceReference(), "packages_policies.2.describe_output.#", "0"),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PackagesPoliciesDatasourceShowOutputWithCount(t, likePrefixWithoutDescribe.DatasourceReference(), 3),
+					resourceshowoutputassert.PackagesPoliciesDatasourceDescribeOutput(t, likePrefixWithoutDescribe.DatasourceReference()).IsAbsent(),
+					resourceshowoutputassert.PackagesPoliciesDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 1).IsAbsent(),
+					resourceshowoutputassert.PackagesPoliciesDatasourceDescribeOutputOnIdx(t, likePrefixWithoutDescribe.DatasourceReference(), 2).IsAbsent(),
 				),
 			},
 			// Filter by the prefix in the other case, because LIKE is case-insensitive.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, likeOtherCase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(likeOtherCase.DatasourceReference(), "packages_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PackagesPoliciesDatasourceShowOutputWithCount(t, likeOtherCase.DatasourceReference(), 3),
+				),
 			},
 			// Filter by the prefix in the whole account.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inAccount),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inAccount.DatasourceReference(), "packages_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PackagesPoliciesDatasourceShowOutputWithCount(t, inAccount.DatasourceReference(), 3),
+				),
 			},
 			// Filter by STARTS WITH in one schema, which leaves out the policy in the second schema.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inSchema),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inSchema.DatasourceReference(), "packages_policies.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PackagesPoliciesDatasourceShowOutputWithCount(t, inSchema.DatasourceReference(), 2),
+				),
 			},
 			// Filter by STARTS WITH in the database, which includes both schemas.
 			{
 				Config: accconfig.FromModels(t, model1, model2, model3, inDatabase),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(inDatabase.DatasourceReference(), "packages_policies.#", "3")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PackagesPoliciesDatasourceShowOutputWithCount(t, inDatabase.DatasourceReference(), 3),
+				),
 			},
 		},
 	})
@@ -246,17 +257,26 @@ func TestAcc_PackagesPolicies_Limit(t *testing.T) {
 			// Limit the result to one policy out of two.
 			{
 				Config: accconfig.FromModels(t, model1, model2, withLimit),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(withLimit.DatasourceReference(), "packages_policies.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PackagesPoliciesDatasourceShowOutputWithCount(t, withLimit.DatasourceReference(), 1),
+				),
 			},
 			// Use a limit that is higher than the number of policies.
 			{
 				Config: accconfig.FromModels(t, model1, model2, withLimitAboveCount),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(withLimitAboveCount.DatasourceReference(), "packages_policies.#", "2")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PackagesPoliciesDatasourceShowOutputWithCount(t, withLimitAboveCount.DatasourceReference(), 2),
+				),
 			},
 			// Set limit.from, which Snowflake ignores.
 			{
 				Config: accconfig.FromModels(t, model1, model2, withLimitFrom),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(withLimitFrom.DatasourceReference(), "packages_policies.#", "1")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PackagesPoliciesDatasourceShowOutputWithCount(t, withLimitFrom.DatasourceReference(), 1),
+				),
 			},
 		},
 	})
@@ -294,7 +314,10 @@ func TestAcc_PackagesPolicies_EmptyResult(t *testing.T) {
 			// Filter by a name that no policy has, and check that the result is empty.
 			{
 				Config: accconfig.FromModels(t, packagesPoliciesModel),
-				Check:  resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(packagesPoliciesModel.DatasourceReference(), "packages_policies.#", "0")),
+				Check: assertThat(
+					t,
+					resourceshowoutputassert.PackagesPoliciesDatasourceShowOutputWithCount(t, packagesPoliciesModel.DatasourceReference(), 0),
+				),
 			},
 		},
 	})

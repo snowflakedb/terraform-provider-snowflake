@@ -119,6 +119,46 @@ func (s *StorageLifecyclePolicyShowOutputAssert) HasCreatedOnNotEmpty() *Storage
 	return s
 }
 
+func (s *StorageLifecyclePolicyShowOutputAssert) HasNameNotEmpty() *StorageLifecyclePolicyShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *StorageLifecyclePolicyShowOutputAssert) HasDatabaseNameNotEmpty() *StorageLifecyclePolicyShowOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *StorageLifecyclePolicyShowOutputAssert) HasSchemaNameNotEmpty() *StorageLifecyclePolicyShowOutputAssert {
+	s.ValuePresent("schema_name")
+	return s
+}
+
+func (s *StorageLifecyclePolicyShowOutputAssert) HasKindNotEmpty() *StorageLifecyclePolicyShowOutputAssert {
+	s.ValuePresent("kind")
+	return s
+}
+
+func (s *StorageLifecyclePolicyShowOutputAssert) HasOwnerNotEmpty() *StorageLifecyclePolicyShowOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *StorageLifecyclePolicyShowOutputAssert) HasCommentNotEmpty() *StorageLifecyclePolicyShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *StorageLifecyclePolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *StorageLifecyclePolicyShowOutputAssert {
+	s.ValuePresent("owner_role_type")
+	return s
+}
+
+func (s *StorageLifecyclePolicyShowOutputAssert) HasOptionsNotEmpty() *StorageLifecyclePolicyShowOutputAssert {
+	s.ValuePresent("options")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

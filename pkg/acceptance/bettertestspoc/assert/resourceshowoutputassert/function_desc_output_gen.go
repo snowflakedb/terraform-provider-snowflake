@@ -120,6 +120,95 @@ func (f *FunctionDescribeOutputAssert) HasReturnNotNull(expected bool) *Function
 	return f
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (f *FunctionDescribeOutputAssert) HasIdNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("id")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasSignatureNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("signature")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasReturnsNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("returns")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasLanguageNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("language")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasBodyNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("body")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasNullHandlingNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("null_handling")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasVolatilityNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("volatility")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasExternalAccessIntegrationsNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("external_access_integrations")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasSecretsNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("secrets")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasImportsNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("imports")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasHandlerNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("handler")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasRuntimeVersionNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("runtime_version")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasPackagesNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("packages")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasTargetPathNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("target_path")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasInstalledPackagesNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("installed_packages")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasIsAggregateNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("is_aggregate")
+	return f
+}
+
+func (f *FunctionDescribeOutputAssert) HasReturnNotNullNotEmpty() *FunctionDescribeOutputAssert {
+	f.ValuePresent("return_not_null")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

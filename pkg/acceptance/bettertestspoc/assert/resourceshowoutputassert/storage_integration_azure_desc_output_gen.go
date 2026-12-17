@@ -75,6 +75,50 @@ func (s *StorageIntegrationAzureDescribeOutputAssert) HasMultiTenantAppName(expe
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *StorageIntegrationAzureDescribeOutputAssert) HasIdNotEmpty() *StorageIntegrationAzureDescribeOutputAssert {
+	s.ValuePresent("id")
+	return s
+}
+
+func (s *StorageIntegrationAzureDescribeOutputAssert) HasEnabledNotEmpty() *StorageIntegrationAzureDescribeOutputAssert {
+	s.ValuePresent("enabled")
+	return s
+}
+
+func (s *StorageIntegrationAzureDescribeOutputAssert) HasProviderNotEmpty() *StorageIntegrationAzureDescribeOutputAssert {
+	s.ValuePresent("provider")
+	return s
+}
+
+func (s *StorageIntegrationAzureDescribeOutputAssert) HasCommentNotEmpty() *StorageIntegrationAzureDescribeOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *StorageIntegrationAzureDescribeOutputAssert) HasUsePrivatelinkEndpointNotEmpty() *StorageIntegrationAzureDescribeOutputAssert {
+	s.ValuePresent("use_privatelink_endpoint")
+	return s
+}
+
+func (s *StorageIntegrationAzureDescribeOutputAssert) HasTenantIdNotEmpty() *StorageIntegrationAzureDescribeOutputAssert {
+	s.ValuePresent("tenant_id")
+	return s
+}
+
+func (s *StorageIntegrationAzureDescribeOutputAssert) HasConsentUrlNotEmpty() *StorageIntegrationAzureDescribeOutputAssert {
+	s.ValuePresent("consent_url")
+	return s
+}
+
+func (s *StorageIntegrationAzureDescribeOutputAssert) HasMultiTenantAppNameNotEmpty() *StorageIntegrationAzureDescribeOutputAssert {
+	s.ValuePresent("multi_tenant_app_name")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

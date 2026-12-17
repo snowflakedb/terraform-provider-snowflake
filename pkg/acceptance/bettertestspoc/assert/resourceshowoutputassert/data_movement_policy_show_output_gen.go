@@ -119,6 +119,46 @@ func (d *DataMovementPolicyShowOutputAssert) HasCreatedOnNotEmpty() *DataMovemen
 	return d
 }
 
+func (d *DataMovementPolicyShowOutputAssert) HasNameNotEmpty() *DataMovementPolicyShowOutputAssert {
+	d.ValuePresent("name")
+	return d
+}
+
+func (d *DataMovementPolicyShowOutputAssert) HasDatabaseNameNotEmpty() *DataMovementPolicyShowOutputAssert {
+	d.ValuePresent("database_name")
+	return d
+}
+
+func (d *DataMovementPolicyShowOutputAssert) HasSchemaNameNotEmpty() *DataMovementPolicyShowOutputAssert {
+	d.ValuePresent("schema_name")
+	return d
+}
+
+func (d *DataMovementPolicyShowOutputAssert) HasKindNotEmpty() *DataMovementPolicyShowOutputAssert {
+	d.ValuePresent("kind")
+	return d
+}
+
+func (d *DataMovementPolicyShowOutputAssert) HasOwnerNotEmpty() *DataMovementPolicyShowOutputAssert {
+	d.ValuePresent("owner")
+	return d
+}
+
+func (d *DataMovementPolicyShowOutputAssert) HasCommentNotEmpty() *DataMovementPolicyShowOutputAssert {
+	d.ValuePresent("comment")
+	return d
+}
+
+func (d *DataMovementPolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *DataMovementPolicyShowOutputAssert {
+	d.ValuePresent("owner_role_type")
+	return d
+}
+
+func (d *DataMovementPolicyShowOutputAssert) HasOptionsNotEmpty() *DataMovementPolicyShowOutputAssert {
+	d.ValuePresent("options")
+	return d
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

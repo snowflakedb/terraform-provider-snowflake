@@ -175,6 +175,120 @@ func (n *NotificationIntegrationDescribeOutputAssert) HasGcpPubsubServiceAccount
 	return n
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasIdNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("id")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasEnabledNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("enabled")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasDirectionNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("direction")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasNotificationProviderNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("notification_provider")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasCommentNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("comment")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasDefaultSubjectNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("default_subject")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasWebhookUrlNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("webhook_url")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasWebhookSecretNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("webhook_secret")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasWebhookBodyTemplateNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("webhook_body_template")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasAzureStorageQueuePrimaryUriNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("azure_storage_queue_primary_uri")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasUsePrivatelinkEndpointNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("use_privatelink_endpoint")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasGcpPubsubSubscriptionNameNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("gcp_pubsub_subscription_name")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasGcpPubsubTopicNameNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("gcp_pubsub_topic_name")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasAwsSnsTopicArnNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("aws_sns_topic_arn")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasAwsSnsRoleArnNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("aws_sns_role_arn")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasAzureEventGridTopicEndpointNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("azure_event_grid_topic_endpoint")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasActiveNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("active")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasAwsSnsIamUserArnNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("aws_sns_iam_user_arn")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasAwsSnsExternalIdNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("aws_sns_external_id")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasAzureConsentUrlNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("azure_consent_url")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasAzureMultiTenantAppNameNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("azure_multi_tenant_app_name")
+	return n
+}
+
+func (n *NotificationIntegrationDescribeOutputAssert) HasGcpPubsubServiceAccountNotEmpty() *NotificationIntegrationDescribeOutputAssert {
+	n.ValuePresent("gcp_pubsub_service_account")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

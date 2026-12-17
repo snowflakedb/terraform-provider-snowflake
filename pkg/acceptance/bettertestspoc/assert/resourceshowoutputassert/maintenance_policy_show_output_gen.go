@@ -124,6 +124,51 @@ func (m *MaintenancePolicyShowOutputAssert) HasCreatedOnNotEmpty() *MaintenanceP
 	return m
 }
 
+func (m *MaintenancePolicyShowOutputAssert) HasNameNotEmpty() *MaintenancePolicyShowOutputAssert {
+	m.ValuePresent("name")
+	return m
+}
+
+func (m *MaintenancePolicyShowOutputAssert) HasDatabaseNameNotEmpty() *MaintenancePolicyShowOutputAssert {
+	m.ValuePresent("database_name")
+	return m
+}
+
+func (m *MaintenancePolicyShowOutputAssert) HasSchemaNameNotEmpty() *MaintenancePolicyShowOutputAssert {
+	m.ValuePresent("schema_name")
+	return m
+}
+
+func (m *MaintenancePolicyShowOutputAssert) HasKindNotEmpty() *MaintenancePolicyShowOutputAssert {
+	m.ValuePresent("kind")
+	return m
+}
+
+func (m *MaintenancePolicyShowOutputAssert) HasOwnerNotEmpty() *MaintenancePolicyShowOutputAssert {
+	m.ValuePresent("owner")
+	return m
+}
+
+func (m *MaintenancePolicyShowOutputAssert) HasCommentNotEmpty() *MaintenancePolicyShowOutputAssert {
+	m.ValuePresent("comment")
+	return m
+}
+
+func (m *MaintenancePolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *MaintenancePolicyShowOutputAssert {
+	m.ValuePresent("owner_role_type")
+	return m
+}
+
+func (m *MaintenancePolicyShowOutputAssert) HasOptionsNotEmpty() *MaintenancePolicyShowOutputAssert {
+	m.ValuePresent("options")
+	return m
+}
+
+func (m *MaintenancePolicyShowOutputAssert) HasSetOnNotEmpty() *MaintenancePolicyShowOutputAssert {
+	m.ValuePresent("set_on")
+	return m
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

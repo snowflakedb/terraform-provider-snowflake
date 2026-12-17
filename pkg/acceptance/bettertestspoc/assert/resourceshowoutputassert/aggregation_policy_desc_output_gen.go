@@ -84,6 +84,30 @@ func (a *AggregationPolicyDescribeOutputAssert) HasBody(expected string) *Aggreg
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *AggregationPolicyDescribeOutputAssert) HasNameNotEmpty() *AggregationPolicyDescribeOutputAssert {
+	a.ValuePresent("name")
+	return a
+}
+
+func (a *AggregationPolicyDescribeOutputAssert) HasSignatureNotEmpty() *AggregationPolicyDescribeOutputAssert {
+	a.ValuePresent("signature")
+	return a
+}
+
+func (a *AggregationPolicyDescribeOutputAssert) HasReturnTypeNotEmpty() *AggregationPolicyDescribeOutputAssert {
+	a.ValuePresent("return_type")
+	return a
+}
+
+func (a *AggregationPolicyDescribeOutputAssert) HasBodyNotEmpty() *AggregationPolicyDescribeOutputAssert {
+	a.ValuePresent("body")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

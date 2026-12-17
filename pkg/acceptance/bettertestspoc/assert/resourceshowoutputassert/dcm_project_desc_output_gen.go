@@ -114,8 +114,48 @@ func (d *DcmProjectDescribeOutputAssert) HasLastExecutedDeploymentTime(expected 
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (d *DcmProjectDescribeOutputAssert) HasNameNotEmpty() *DcmProjectDescribeOutputAssert {
+	d.ValuePresent("name")
+	return d
+}
+
 func (d *DcmProjectDescribeOutputAssert) HasCreatedOnNotEmpty() *DcmProjectDescribeOutputAssert {
 	d.ValuePresent("created_on")
+	return d
+}
+
+func (d *DcmProjectDescribeOutputAssert) HasOwnerNotEmpty() *DcmProjectDescribeOutputAssert {
+	d.ValuePresent("owner")
+	return d
+}
+
+func (d *DcmProjectDescribeOutputAssert) HasCommentNotEmpty() *DcmProjectDescribeOutputAssert {
+	d.ValuePresent("comment")
+	return d
+}
+
+func (d *DcmProjectDescribeOutputAssert) HasLastExecutedDeploymentNameNotEmpty() *DcmProjectDescribeOutputAssert {
+	d.ValuePresent("last_executed_deployment_name")
+	return d
+}
+
+func (d *DcmProjectDescribeOutputAssert) HasLastExecutedDeploymentAliasNotEmpty() *DcmProjectDescribeOutputAssert {
+	d.ValuePresent("last_executed_deployment_alias")
+	return d
+}
+
+func (d *DcmProjectDescribeOutputAssert) HasLastExecutedDeploymentPathNotEmpty() *DcmProjectDescribeOutputAssert {
+	d.ValuePresent("last_executed_deployment_path")
+	return d
+}
+
+func (d *DcmProjectDescribeOutputAssert) HasLastExecutedSourcePathNotEmpty() *DcmProjectDescribeOutputAssert {
+	d.ValuePresent("last_executed_source_path")
+	return d
+}
+
+func (d *DcmProjectDescribeOutputAssert) HasLastExecutedDeploymentTimeNotEmpty() *DcmProjectDescribeOutputAssert {
+	d.ValuePresent("last_executed_deployment_time")
 	return d
 }
 

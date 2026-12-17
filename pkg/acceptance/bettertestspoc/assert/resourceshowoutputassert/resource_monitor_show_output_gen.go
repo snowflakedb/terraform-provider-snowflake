@@ -135,8 +135,68 @@ func (r *ResourceMonitorShowOutputAssert) HasComment(expected string) *ResourceM
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (r *ResourceMonitorShowOutputAssert) HasNameNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("name")
+	return r
+}
+
+func (r *ResourceMonitorShowOutputAssert) HasCreditQuotaNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("credit_quota")
+	return r
+}
+
+func (r *ResourceMonitorShowOutputAssert) HasUsedCreditsNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("used_credits")
+	return r
+}
+
+func (r *ResourceMonitorShowOutputAssert) HasRemainingCreditsNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("remaining_credits")
+	return r
+}
+
+func (r *ResourceMonitorShowOutputAssert) HasLevelNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("level")
+	return r
+}
+
+func (r *ResourceMonitorShowOutputAssert) HasFrequencyNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("frequency")
+	return r
+}
+
+func (r *ResourceMonitorShowOutputAssert) HasStartTimeNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("start_time")
+	return r
+}
+
+func (r *ResourceMonitorShowOutputAssert) HasEndTimeNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("end_time")
+	return r
+}
+
+func (r *ResourceMonitorShowOutputAssert) HasSuspendAtNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("suspend_at")
+	return r
+}
+
+func (r *ResourceMonitorShowOutputAssert) HasSuspendImmediatelyAtNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("suspend_immediately_at")
+	return r
+}
+
 func (r *ResourceMonitorShowOutputAssert) HasCreatedOnNotEmpty() *ResourceMonitorShowOutputAssert {
 	r.ValuePresent("created_on")
+	return r
+}
+
+func (r *ResourceMonitorShowOutputAssert) HasOwnerNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("owner")
+	return r
+}
+
+func (r *ResourceMonitorShowOutputAssert) HasCommentNotEmpty() *ResourceMonitorShowOutputAssert {
+	r.ValuePresent("comment")
 	return r
 }
 

@@ -94,6 +94,40 @@ func (s *StorageLifecyclePolicyDescribeOutputAssert) HasArchiveTier(expected str
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *StorageLifecyclePolicyDescribeOutputAssert) HasNameNotEmpty() *StorageLifecyclePolicyDescribeOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *StorageLifecyclePolicyDescribeOutputAssert) HasDatabaseNameNotEmpty() *StorageLifecyclePolicyDescribeOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *StorageLifecyclePolicyDescribeOutputAssert) HasSchemaNameNotEmpty() *StorageLifecyclePolicyDescribeOutputAssert {
+	s.ValuePresent("schema_name")
+	return s
+}
+
+func (s *StorageLifecyclePolicyDescribeOutputAssert) HasBodyNotEmpty() *StorageLifecyclePolicyDescribeOutputAssert {
+	s.ValuePresent("body")
+	return s
+}
+
+func (s *StorageLifecyclePolicyDescribeOutputAssert) HasArchiveForDaysNotEmpty() *StorageLifecyclePolicyDescribeOutputAssert {
+	s.ValuePresent("archive_for_days")
+	return s
+}
+
+func (s *StorageLifecyclePolicyDescribeOutputAssert) HasArchiveTierNotEmpty() *StorageLifecyclePolicyDescribeOutputAssert {
+	s.ValuePresent("archive_tier")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

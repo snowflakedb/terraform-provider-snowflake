@@ -80,6 +80,100 @@ func (p *ProcedureDescribeOutputAssert) HasExecuteAs(expected sdk.ExecuteAs) *Pr
 	return p
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (p *ProcedureDescribeOutputAssert) HasIdNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("id")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasSignatureNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("signature")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasReturnsNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("returns")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasLanguageNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("language")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasNullHandlingNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("null_handling")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasBodyNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("body")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasVolatilityNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("volatility")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasExternalAccessIntegrationsNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("external_access_integrations")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasSecretsNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("secrets")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasImportsNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("imports")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasHandlerNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("handler")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasRuntimeVersionNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("runtime_version")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasPackagesNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("packages")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasTargetPathNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("target_path")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasInstalledPackagesNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("installed_packages")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasExecuteAsNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("execute_as")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasReturnNotNullNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("return_not_null")
+	return p
+}
+
+func (p *ProcedureDescribeOutputAssert) HasSnowparkVersionNotEmpty() *ProcedureDescribeOutputAssert {
+	p.ValuePresent("snowpark_version")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

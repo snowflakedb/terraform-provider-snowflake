@@ -70,6 +70,15 @@ func (q *QuotaDescribeOutputAssert) HasId(expected sdk.SchemaObjectIdentifier) *
 	return q
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (q *QuotaDescribeOutputAssert) HasIdNotEmpty() *QuotaDescribeOutputAssert {
+	q.ValuePresent("id")
+	return q
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

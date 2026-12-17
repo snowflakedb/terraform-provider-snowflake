@@ -5,28 +5,8 @@ func (a *AccountShowOutputAssert) HasAccountUrlNotEmpty() *AccountShowOutputAsse
 	return a
 }
 
-func (a *AccountShowOutputAssert) HasAccountLocatorNotEmpty() *AccountShowOutputAssert {
-	a.ValuePresent("account_locator")
-	return a
-}
-
-func (a *AccountShowOutputAssert) HasAccountLocatorUrlNotEmpty() *AccountShowOutputAssert {
-	a.ValuePresent("account_locator_url")
-	return a
-}
-
-func (a *AccountShowOutputAssert) HasConsumptionBillingEntityNameNotEmpty() *AccountShowOutputAssert {
-	a.ValuePresent("consumption_billing_entity_name")
-	return a
-}
-
 func (a *AccountShowOutputAssert) HasOrganizationOldUrlEmpty() *AccountShowOutputAssert {
 	a.StringValueSet("organization_old_url", "")
-	return a
-}
-
-func (a *AccountShowOutputAssert) HasMarketplaceProviderBillingEntityNameNotEmpty() *AccountShowOutputAssert {
-	a.ValuePresent("marketplace_provider_billing_entity_name")
 	return a
 }
 

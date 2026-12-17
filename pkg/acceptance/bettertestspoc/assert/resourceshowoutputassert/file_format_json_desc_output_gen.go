@@ -120,6 +120,95 @@ func (f *FileFormatJsonDescribeOutputAssert) HasSkipByteOrderMark(expected bool)
 	return f
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (f *FileFormatJsonDescribeOutputAssert) HasIdNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("id")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasTypeNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("type")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasCompressionNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("compression")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasDateFormatNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("date_format")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasTimeFormatNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("time_format")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasTimestampFormatNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("timestamp_format")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasBinaryFormatNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("binary_format")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasTrimSpaceNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("trim_space")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasMultiLineNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("multi_line")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasFileExtensionNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("file_extension")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasEnableOctalNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("enable_octal")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasAllowDuplicateNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("allow_duplicate")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasStripOuterArrayNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("strip_outer_array")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasStripNullValuesNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("strip_null_values")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasReplaceInvalidCharactersNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("replace_invalid_characters")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasIgnoreUtf8ErrorsNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("ignore_utf8_errors")
+	return f
+}
+
+func (f *FileFormatJsonDescribeOutputAssert) HasSkipByteOrderMarkNotEmpty() *FileFormatJsonDescribeOutputAssert {
+	f.ValuePresent("skip_byte_order_mark")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

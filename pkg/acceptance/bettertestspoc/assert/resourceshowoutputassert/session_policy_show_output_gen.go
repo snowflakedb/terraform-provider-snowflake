@@ -118,6 +118,46 @@ func (s *SessionPolicyShowOutputAssert) HasCreatedOnNotEmpty() *SessionPolicySho
 	return s
 }
 
+func (s *SessionPolicyShowOutputAssert) HasNameNotEmpty() *SessionPolicyShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *SessionPolicyShowOutputAssert) HasDatabaseNameNotEmpty() *SessionPolicyShowOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *SessionPolicyShowOutputAssert) HasSchemaNameNotEmpty() *SessionPolicyShowOutputAssert {
+	s.ValuePresent("schema_name")
+	return s
+}
+
+func (s *SessionPolicyShowOutputAssert) HasKindNotEmpty() *SessionPolicyShowOutputAssert {
+	s.ValuePresent("kind")
+	return s
+}
+
+func (s *SessionPolicyShowOutputAssert) HasOwnerNotEmpty() *SessionPolicyShowOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *SessionPolicyShowOutputAssert) HasCommentNotEmpty() *SessionPolicyShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *SessionPolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *SessionPolicyShowOutputAssert {
+	s.ValuePresent("owner_role_type")
+	return s
+}
+
+func (s *SessionPolicyShowOutputAssert) HasOptionsNotEmpty() *SessionPolicyShowOutputAssert {
+	s.ValuePresent("options")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -214,8 +214,148 @@ func (u *UserShowOutputAssert) HasHasWorkloadIdentity(expected bool) *UserShowOu
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (u *UserShowOutputAssert) HasNameNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("name")
+	return u
+}
+
 func (u *UserShowOutputAssert) HasCreatedOnNotEmpty() *UserShowOutputAssert {
 	u.ValuePresent("created_on")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasLoginNameNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("login_name")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasDisplayNameNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("display_name")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasFirstNameNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("first_name")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasLastNameNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("last_name")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasEmailNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("email")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasMinsToUnlockNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("mins_to_unlock")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasDaysToExpiryNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("days_to_expiry")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasCommentNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("comment")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasDisabledNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("disabled")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasMustChangePasswordNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("must_change_password")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasSnowflakeLockNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("snowflake_lock")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasDefaultWarehouseNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("default_warehouse")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasDefaultNamespaceNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("default_namespace")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasDefaultRoleNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("default_role")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasDefaultSecondaryRolesNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("default_secondary_roles")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasExtAuthnDuoNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("ext_authn_duo")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasExtAuthnUidNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("ext_authn_uid")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasMinsToBypassMfaNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("mins_to_bypass_mfa")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasOwnerNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("owner")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasLastSuccessLoginNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("last_success_login")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasExpiresAtTimeNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("expires_at_time")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasLockedUntilTimeNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("locked_until_time")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasHasPasswordNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("has_password")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasHasRsaPublicKeyNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("has_rsa_public_key")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasTypeNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("type")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasHasMfaNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("has_mfa")
+	return u
+}
+
+func (u *UserShowOutputAssert) HasHasWorkloadIdentityNotEmpty() *UserShowOutputAssert {
+	u.ValuePresent("has_workload_identity")
 	return u
 }
 

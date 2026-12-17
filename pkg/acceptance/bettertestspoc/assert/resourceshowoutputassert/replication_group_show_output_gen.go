@@ -160,8 +160,93 @@ func (r *ReplicationGroupShowOutputAssert) HasIsPrimaryReadOnly(expected bool) *
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (r *ReplicationGroupShowOutputAssert) HasRegionGroupNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("region_group")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasSnowflakeRegionNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("snowflake_region")
+	return r
+}
+
 func (r *ReplicationGroupShowOutputAssert) HasCreatedOnNotEmpty() *ReplicationGroupShowOutputAssert {
 	r.ValuePresent("created_on")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasAccountNameNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("account_name")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasNameNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("name")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasTypeNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("type")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasCommentNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("comment")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasIsPrimaryNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("is_primary")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasPrimaryNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("primary")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasOrganizationNameNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("organization_name")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasAccountLocatorNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("account_locator")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasReplicationScheduleNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("replication_schedule")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasSecondaryStateNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("secondary_state")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasNextScheduledRefreshNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("next_scheduled_refresh")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasOwnerNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("owner")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasIsListingAutoFulfillmentGroupNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("is_listing_auto_fulfillment_group")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasErrorIntegrationNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("error_integration")
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasIsPrimaryReadOnlyNotEmpty() *ReplicationGroupShowOutputAssert {
+	r.ValuePresent("is_primary_read_only")
 	return r
 }
 

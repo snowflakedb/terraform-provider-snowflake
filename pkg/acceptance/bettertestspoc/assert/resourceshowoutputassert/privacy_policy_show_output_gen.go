@@ -119,6 +119,46 @@ func (p *PrivacyPolicyShowOutputAssert) HasCreatedOnNotEmpty() *PrivacyPolicySho
 	return p
 }
 
+func (p *PrivacyPolicyShowOutputAssert) HasNameNotEmpty() *PrivacyPolicyShowOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *PrivacyPolicyShowOutputAssert) HasDatabaseNameNotEmpty() *PrivacyPolicyShowOutputAssert {
+	p.ValuePresent("database_name")
+	return p
+}
+
+func (p *PrivacyPolicyShowOutputAssert) HasSchemaNameNotEmpty() *PrivacyPolicyShowOutputAssert {
+	p.ValuePresent("schema_name")
+	return p
+}
+
+func (p *PrivacyPolicyShowOutputAssert) HasKindNotEmpty() *PrivacyPolicyShowOutputAssert {
+	p.ValuePresent("kind")
+	return p
+}
+
+func (p *PrivacyPolicyShowOutputAssert) HasOwnerNotEmpty() *PrivacyPolicyShowOutputAssert {
+	p.ValuePresent("owner")
+	return p
+}
+
+func (p *PrivacyPolicyShowOutputAssert) HasCommentNotEmpty() *PrivacyPolicyShowOutputAssert {
+	p.ValuePresent("comment")
+	return p
+}
+
+func (p *PrivacyPolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *PrivacyPolicyShowOutputAssert {
+	p.ValuePresent("owner_role_type")
+	return p
+}
+
+func (p *PrivacyPolicyShowOutputAssert) HasOptionsNotEmpty() *PrivacyPolicyShowOutputAssert {
+	p.ValuePresent("options")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

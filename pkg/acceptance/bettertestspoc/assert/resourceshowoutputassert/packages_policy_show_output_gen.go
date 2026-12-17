@@ -119,6 +119,46 @@ func (p *PackagesPolicyShowOutputAssert) HasCreatedOnNotEmpty() *PackagesPolicyS
 	return p
 }
 
+func (p *PackagesPolicyShowOutputAssert) HasNameNotEmpty() *PackagesPolicyShowOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *PackagesPolicyShowOutputAssert) HasDatabaseNameNotEmpty() *PackagesPolicyShowOutputAssert {
+	p.ValuePresent("database_name")
+	return p
+}
+
+func (p *PackagesPolicyShowOutputAssert) HasSchemaNameNotEmpty() *PackagesPolicyShowOutputAssert {
+	p.ValuePresent("schema_name")
+	return p
+}
+
+func (p *PackagesPolicyShowOutputAssert) HasKindNotEmpty() *PackagesPolicyShowOutputAssert {
+	p.ValuePresent("kind")
+	return p
+}
+
+func (p *PackagesPolicyShowOutputAssert) HasOwnerNotEmpty() *PackagesPolicyShowOutputAssert {
+	p.ValuePresent("owner")
+	return p
+}
+
+func (p *PackagesPolicyShowOutputAssert) HasCommentNotEmpty() *PackagesPolicyShowOutputAssert {
+	p.ValuePresent("comment")
+	return p
+}
+
+func (p *PackagesPolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *PackagesPolicyShowOutputAssert {
+	p.ValuePresent("owner_role_type")
+	return p
+}
+
+func (p *PackagesPolicyShowOutputAssert) HasOptionsNotEmpty() *PackagesPolicyShowOutputAssert {
+	p.ValuePresent("options")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -10,68 +10,8 @@ func (w *WarehouseShowOutputAssert) HasGenerationEmpty() *WarehouseShowOutputAss
 	return w
 }
 
-func (w *WarehouseShowOutputAssert) HasStateNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("state")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasStartedClustersNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("started_clusters")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasRunningNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("running")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasQueuedNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("queued")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasAvailableNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("available")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasProvisioningNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("provisioning")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasQuiescingNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("quiescing")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasOtherNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("other")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasResumedOnNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("resumed_on")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasOwnerNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("owner")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasOwnerRoleTypeNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("owner_role_type")
-	return w
-}
-
 func (w *WarehouseShowOutputAssert) HasResourceMonitorEmpty() *WarehouseShowOutputAssert {
 	w.StringValueSet("resource_monitor", "")
-	return w
-}
-
-func (w *WarehouseShowOutputAssert) HasGenerationNotEmpty() *WarehouseShowOutputAssert {
-	w.ValuePresent("generation")
 	return w
 }
 

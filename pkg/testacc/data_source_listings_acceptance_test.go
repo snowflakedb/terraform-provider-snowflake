@@ -5,7 +5,6 @@ package testacc
 import (
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -144,15 +143,14 @@ func TestAcc_Listings_CompleteUseCase(t *testing.T) {
 						HasTitle(title).
 						HasDescription("description").
 						HasCreatedOnNotEmpty().
-						HasUpdatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttrSet(listingsModel.DatasourceReference(), "listings.0.describe_output.0.owner")),
-					assert.Check(resource.TestCheckResourceAttrSet(listingsModel.DatasourceReference(), "listings.0.describe_output.0.owner_role_type")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.state", "PUBLISHED")),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.share", share.ID().Name())),
-					assert.Check(resource.TestCheckResourceAttr(listingsModel.DatasourceReference(), "listings.0.describe_output.0.application_package", "")),
-					assert.Check(resource.TestCheckResourceAttrSet(listingsModel.DatasourceReference(), "listings.0.describe_output.0.manifest_yaml")),
-					assert.Check(resource.TestCheckResourceAttrSet(listingsModel.DatasourceReference(), "listings.0.describe_output.0.listing_terms")),
-					resourceshowoutputassert.ListingsDatasourceDescribeOutput(t, listingsModel.DatasourceReference()).
+						HasUpdatedOnNotEmpty().
+						HasOwnerNotEmpty().
+						HasOwnerRoleTypeNotEmpty().
+						HasState(sdk.ListingStatePublished).
+						HasShare(share.ID()).
+						HasApplicationPackageEmpty().
+						HasManifestYamlNotEmpty().
+						HasListingTermsNotEmpty().
 						HasBusinessNeeds("").
 						HasUsageExamples("").
 						HasDataAttributes("").
@@ -161,9 +159,8 @@ func TestAcc_Listings_CompleteUseCase(t *testing.T) {
 						HasProfile("").
 						HasCustomizedContactInfo("").
 						HasDataDictionary("").
-						HasDataPreview(""),
-					assert.Check(resource.TestCheckResourceAttrSet(listingsModel.DatasourceReference(), "listings.0.describe_output.0.published_on")),
-					resourceshowoutputassert.ListingsDatasourceDescribeOutput(t, listingsModel.DatasourceReference()).
+						HasDataPreview("").
+						HasPublishedOnNotEmpty().
 						HasComment(comment).
 						HasRevisions("PUBLISHED").
 						HasTargetAccounts("").

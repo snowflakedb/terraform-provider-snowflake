@@ -75,6 +75,20 @@ func (f *FileFormatAllDescribeOutputAssert) HasType(expected sdk.FileFormatType)
 	return f
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (f *FileFormatAllDescribeOutputAssert) HasIdNotEmpty() *FileFormatAllDescribeOutputAssert {
+	f.ValuePresent("id")
+	return f
+}
+
+func (f *FileFormatAllDescribeOutputAssert) HasTypeNotEmpty() *FileFormatAllDescribeOutputAssert {
+	f.ValuePresent("type")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

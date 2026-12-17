@@ -118,6 +118,46 @@ func (r *RowAccessPolicyShowOutputAssert) HasCreatedOnNotEmpty() *RowAccessPolic
 	return r
 }
 
+func (r *RowAccessPolicyShowOutputAssert) HasNameNotEmpty() *RowAccessPolicyShowOutputAssert {
+	r.ValuePresent("name")
+	return r
+}
+
+func (r *RowAccessPolicyShowOutputAssert) HasDatabaseNameNotEmpty() *RowAccessPolicyShowOutputAssert {
+	r.ValuePresent("database_name")
+	return r
+}
+
+func (r *RowAccessPolicyShowOutputAssert) HasSchemaNameNotEmpty() *RowAccessPolicyShowOutputAssert {
+	r.ValuePresent("schema_name")
+	return r
+}
+
+func (r *RowAccessPolicyShowOutputAssert) HasKindNotEmpty() *RowAccessPolicyShowOutputAssert {
+	r.ValuePresent("kind")
+	return r
+}
+
+func (r *RowAccessPolicyShowOutputAssert) HasOwnerNotEmpty() *RowAccessPolicyShowOutputAssert {
+	r.ValuePresent("owner")
+	return r
+}
+
+func (r *RowAccessPolicyShowOutputAssert) HasCommentNotEmpty() *RowAccessPolicyShowOutputAssert {
+	r.ValuePresent("comment")
+	return r
+}
+
+func (r *RowAccessPolicyShowOutputAssert) HasOptionsNotEmpty() *RowAccessPolicyShowOutputAssert {
+	r.ValuePresent("options")
+	return r
+}
+
+func (r *RowAccessPolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *RowAccessPolicyShowOutputAssert {
+	r.ValuePresent("owner_role_type")
+	return r
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

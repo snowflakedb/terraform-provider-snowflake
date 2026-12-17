@@ -130,6 +130,56 @@ func (g *GitRepositoryShowOutputAssert) HasCreatedOnNotEmpty() *GitRepositorySho
 	return g
 }
 
+func (g *GitRepositoryShowOutputAssert) HasNameNotEmpty() *GitRepositoryShowOutputAssert {
+	g.ValuePresent("name")
+	return g
+}
+
+func (g *GitRepositoryShowOutputAssert) HasDatabaseNameNotEmpty() *GitRepositoryShowOutputAssert {
+	g.ValuePresent("database_name")
+	return g
+}
+
+func (g *GitRepositoryShowOutputAssert) HasSchemaNameNotEmpty() *GitRepositoryShowOutputAssert {
+	g.ValuePresent("schema_name")
+	return g
+}
+
+func (g *GitRepositoryShowOutputAssert) HasOriginNotEmpty() *GitRepositoryShowOutputAssert {
+	g.ValuePresent("origin")
+	return g
+}
+
+func (g *GitRepositoryShowOutputAssert) HasApiIntegrationNotEmpty() *GitRepositoryShowOutputAssert {
+	g.ValuePresent("api_integration")
+	return g
+}
+
+func (g *GitRepositoryShowOutputAssert) HasGitCredentialsNotEmpty() *GitRepositoryShowOutputAssert {
+	g.ValuePresent("git_credentials")
+	return g
+}
+
+func (g *GitRepositoryShowOutputAssert) HasOwnerNotEmpty() *GitRepositoryShowOutputAssert {
+	g.ValuePresent("owner")
+	return g
+}
+
+func (g *GitRepositoryShowOutputAssert) HasOwnerRoleTypeNotEmpty() *GitRepositoryShowOutputAssert {
+	g.ValuePresent("owner_role_type")
+	return g
+}
+
+func (g *GitRepositoryShowOutputAssert) HasCommentNotEmpty() *GitRepositoryShowOutputAssert {
+	g.ValuePresent("comment")
+	return g
+}
+
+func (g *GitRepositoryShowOutputAssert) HasLastFetchedAtNotEmpty() *GitRepositoryShowOutputAssert {
+	g.ValuePresent("last_fetched_at")
+	return g
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

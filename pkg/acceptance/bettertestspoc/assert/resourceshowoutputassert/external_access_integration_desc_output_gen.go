@@ -50,6 +50,25 @@ func (e *ExternalAccessIntegrationDescribeOutputAssert) HasComment(expected stri
 	return e
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (e *ExternalAccessIntegrationDescribeOutputAssert) HasIdNotEmpty() *ExternalAccessIntegrationDescribeOutputAssert {
+	e.ValuePresent("id")
+	return e
+}
+
+func (e *ExternalAccessIntegrationDescribeOutputAssert) HasEnabledNotEmpty() *ExternalAccessIntegrationDescribeOutputAssert {
+	e.ValuePresent("enabled")
+	return e
+}
+
+func (e *ExternalAccessIntegrationDescribeOutputAssert) HasCommentNotEmpty() *ExternalAccessIntegrationDescribeOutputAssert {
+	e.ValuePresent("comment")
+	return e
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

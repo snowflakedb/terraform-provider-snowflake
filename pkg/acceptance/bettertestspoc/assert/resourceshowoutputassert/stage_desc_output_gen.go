@@ -75,6 +75,20 @@ func (s *StageDescribeOutputAssert) HasFileFormatName(expected sdk.SchemaObjectI
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *StageDescribeOutputAssert) HasIdNotEmpty() *StageDescribeOutputAssert {
+	s.ValuePresent("id")
+	return s
+}
+
+func (s *StageDescribeOutputAssert) HasFileFormatNameNotEmpty() *StageDescribeOutputAssert {
+	s.ValuePresent("file_format_name")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

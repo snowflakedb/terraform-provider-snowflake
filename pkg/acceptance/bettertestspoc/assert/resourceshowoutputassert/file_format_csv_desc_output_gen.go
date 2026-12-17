@@ -155,6 +155,130 @@ func (f *FileFormatCsvDescribeOutputAssert) HasMultiLine(expected bool) *FileFor
 	return f
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (f *FileFormatCsvDescribeOutputAssert) HasIdNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("id")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasTypeNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("type")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasCompressionNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("compression")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasRecordDelimiterNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("record_delimiter")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasFieldDelimiterNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("field_delimiter")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasFileExtensionNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("file_extension")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasSkipHeaderNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("skip_header")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasParseHeaderNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("parse_header")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasSkipBlankLinesNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("skip_blank_lines")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasDateFormatNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("date_format")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasTimeFormatNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("time_format")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasTimestampFormatNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("timestamp_format")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasBinaryFormatNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("binary_format")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasEscapeNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("escape")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasEscapeUnenclosedFieldNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("escape_unenclosed_field")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasTrimSpaceNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("trim_space")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasFieldOptionallyEnclosedByNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("field_optionally_enclosed_by")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasErrorOnColumnCountMismatchNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("error_on_column_count_mismatch")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasValidateUtf8NotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("validate_utf8")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasReplaceInvalidCharactersNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("replace_invalid_characters")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasEmptyFieldAsNullNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("empty_field_as_null")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasSkipByteOrderMarkNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("skip_byte_order_mark")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasEncodingNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("encoding")
+	return f
+}
+
+func (f *FileFormatCsvDescribeOutputAssert) HasMultiLineNotEmpty() *FileFormatCsvDescribeOutputAssert {
+	f.ValuePresent("multi_line")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

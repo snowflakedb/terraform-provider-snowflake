@@ -104,6 +104,31 @@ func (c *CortexAgentShowOutputAssert) HasCreatedOnNotEmpty() *CortexAgentShowOut
 	return c
 }
 
+func (c *CortexAgentShowOutputAssert) HasNameNotEmpty() *CortexAgentShowOutputAssert {
+	c.ValuePresent("name")
+	return c
+}
+
+func (c *CortexAgentShowOutputAssert) HasDatabaseNameNotEmpty() *CortexAgentShowOutputAssert {
+	c.ValuePresent("database_name")
+	return c
+}
+
+func (c *CortexAgentShowOutputAssert) HasSchemaNameNotEmpty() *CortexAgentShowOutputAssert {
+	c.ValuePresent("schema_name")
+	return c
+}
+
+func (c *CortexAgentShowOutputAssert) HasOwnerNotEmpty() *CortexAgentShowOutputAssert {
+	c.ValuePresent("owner")
+	return c
+}
+
+func (c *CortexAgentShowOutputAssert) HasCommentNotEmpty() *CortexAgentShowOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -119,6 +119,46 @@ func (p *ProjectionPolicyShowOutputAssert) HasCreatedOnNotEmpty() *ProjectionPol
 	return p
 }
 
+func (p *ProjectionPolicyShowOutputAssert) HasNameNotEmpty() *ProjectionPolicyShowOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *ProjectionPolicyShowOutputAssert) HasDatabaseNameNotEmpty() *ProjectionPolicyShowOutputAssert {
+	p.ValuePresent("database_name")
+	return p
+}
+
+func (p *ProjectionPolicyShowOutputAssert) HasSchemaNameNotEmpty() *ProjectionPolicyShowOutputAssert {
+	p.ValuePresent("schema_name")
+	return p
+}
+
+func (p *ProjectionPolicyShowOutputAssert) HasKindNotEmpty() *ProjectionPolicyShowOutputAssert {
+	p.ValuePresent("kind")
+	return p
+}
+
+func (p *ProjectionPolicyShowOutputAssert) HasOwnerNotEmpty() *ProjectionPolicyShowOutputAssert {
+	p.ValuePresent("owner")
+	return p
+}
+
+func (p *ProjectionPolicyShowOutputAssert) HasCommentNotEmpty() *ProjectionPolicyShowOutputAssert {
+	p.ValuePresent("comment")
+	return p
+}
+
+func (p *ProjectionPolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *ProjectionPolicyShowOutputAssert {
+	p.ValuePresent("owner_role_type")
+	return p
+}
+
+func (p *ProjectionPolicyShowOutputAssert) HasOptionsNotEmpty() *ProjectionPolicyShowOutputAssert {
+	p.ValuePresent("options")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

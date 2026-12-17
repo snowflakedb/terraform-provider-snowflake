@@ -175,13 +175,108 @@ func (c *ComputePoolDescribeOutputAssert) HasStatusMessage(expected string) *Com
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (c *ComputePoolDescribeOutputAssert) HasNameNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("name")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasStateNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("state")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasMinNodesNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("min_nodes")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasMaxNodesNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("max_nodes")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasInstanceFamilyNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("instance_family")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasNumServicesNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("num_services")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasNumJobsNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("num_jobs")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasAutoSuspendSecsNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("auto_suspend_secs")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasAutoResumeNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("auto_resume")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasActiveNodesNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("active_nodes")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasIdleNodesNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("idle_nodes")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasTargetNodesNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("target_nodes")
+	return c
+}
+
 func (c *ComputePoolDescribeOutputAssert) HasCreatedOnNotEmpty() *ComputePoolDescribeOutputAssert {
 	c.ValuePresent("created_on")
 	return c
 }
 
+func (c *ComputePoolDescribeOutputAssert) HasResumedOnNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("resumed_on")
+	return c
+}
+
 func (c *ComputePoolDescribeOutputAssert) HasUpdatedOnNotEmpty() *ComputePoolDescribeOutputAssert {
 	c.ValuePresent("updated_on")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasOwnerNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("owner")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasCommentNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasIsExclusiveNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("is_exclusive")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasApplicationNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("application")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasErrorCodeNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("error_code")
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasStatusMessageNotEmpty() *ComputePoolDescribeOutputAssert {
+	c.ValuePresent("status_message")
 	return c
 }
 

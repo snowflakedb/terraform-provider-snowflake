@@ -103,6 +103,31 @@ func (m *MaintenancePolicyDescribeOutputAssert) HasCreatedOnNotEmpty() *Maintena
 	return m
 }
 
+func (m *MaintenancePolicyDescribeOutputAssert) HasNameNotEmpty() *MaintenancePolicyDescribeOutputAssert {
+	m.ValuePresent("name")
+	return m
+}
+
+func (m *MaintenancePolicyDescribeOutputAssert) HasOwnerNotEmpty() *MaintenancePolicyDescribeOutputAssert {
+	m.ValuePresent("owner")
+	return m
+}
+
+func (m *MaintenancePolicyDescribeOutputAssert) HasOwnerRoleTypeNotEmpty() *MaintenancePolicyDescribeOutputAssert {
+	m.ValuePresent("owner_role_type")
+	return m
+}
+
+func (m *MaintenancePolicyDescribeOutputAssert) HasCommentNotEmpty() *MaintenancePolicyDescribeOutputAssert {
+	m.ValuePresent("comment")
+	return m
+}
+
+func (m *MaintenancePolicyDescribeOutputAssert) HasScheduleNotEmpty() *MaintenancePolicyDescribeOutputAssert {
+	m.ValuePresent("schedule")
+	return m
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

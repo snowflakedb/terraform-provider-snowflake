@@ -60,6 +60,35 @@ func (n *NotificationIntegrationInboundMultiQueueDescribeOutputAssert) HasActive
 	return n
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (n *NotificationIntegrationInboundMultiQueueDescribeOutputAssert) HasIdNotEmpty() *NotificationIntegrationInboundMultiQueueDescribeOutputAssert {
+	n.ValuePresent("id")
+	return n
+}
+
+func (n *NotificationIntegrationInboundMultiQueueDescribeOutputAssert) HasEnabledNotEmpty() *NotificationIntegrationInboundMultiQueueDescribeOutputAssert {
+	n.ValuePresent("enabled")
+	return n
+}
+
+func (n *NotificationIntegrationInboundMultiQueueDescribeOutputAssert) HasDirectionNotEmpty() *NotificationIntegrationInboundMultiQueueDescribeOutputAssert {
+	n.ValuePresent("direction")
+	return n
+}
+
+func (n *NotificationIntegrationInboundMultiQueueDescribeOutputAssert) HasCommentNotEmpty() *NotificationIntegrationInboundMultiQueueDescribeOutputAssert {
+	n.ValuePresent("comment")
+	return n
+}
+
+func (n *NotificationIntegrationInboundMultiQueueDescribeOutputAssert) HasActiveNotEmpty() *NotificationIntegrationInboundMultiQueueDescribeOutputAssert {
+	n.ValuePresent("active")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

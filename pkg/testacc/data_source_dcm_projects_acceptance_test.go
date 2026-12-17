@@ -74,8 +74,9 @@ func TestAcc_DcmProjects_BasicUseCase(t *testing.T) {
 						HasLastExecutedDeploymentAlias("").
 						HasLastExecutedDeploymentPath("").
 						HasLastExecutedSourcePath(""),
-					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModel.DatasourceReference(), "dcm_projects.0.parameters.0.log_level.0.value", string(sdk.LogLevelDebug))),
-					assert.Check(resource.TestCheckResourceAttr(dcmProjectsModel.DatasourceReference(), "dcm_projects.0.parameters.0.log_level.0.level", string(sdk.ParameterTypeDcmProject))),
+					resourceparametersassert.DcmProjectsDatasourceParameters(t, dcmProjectsModel.DatasourceReference()).
+						HasLogLevel(sdk.LogLevelDebug).
+						HasLogLevelLevel(sdk.ParameterTypeDcmProject),
 				),
 			},
 			{
@@ -336,9 +337,10 @@ func TestAcc_DcmProjects_Deployed(t *testing.T) {
 				Config: accconfig.FromModels(t, projectModel, dcmProjectsModel),
 				Check: assertThat(
 					t,
-					assert.Check(resource.TestCheckResourceAttrSet(dcmProjectsModel.DatasourceReference(), "dcm_projects.0.show_output.0.last_executed_deployment_time")),
-					assert.Check(resource.TestCheckResourceAttrSet(dcmProjectsModel.DatasourceReference(), "dcm_projects.0.describe_output.0.last_executed_deployment_time")),
+					resourceshowoutputassert.DcmProjectsDatasourceShowOutput(t, dcmProjectsModel.DatasourceReference()).
+						HasLastExecutedDeploymentTimeNotEmpty(),
 					resourceshowoutputassert.DcmProjectsDatasourceDescribeOutputWithCount(t, dcmProjectsModel.DatasourceReference(), 1).
+						HasLastExecutedDeploymentTimeNotEmpty().
 						HasLastExecutedDeploymentName("DEPLOYMENT$1").
 						HasLastExecutedDeploymentAlias(alias).
 						HasLastExecutedSourcePath(from),

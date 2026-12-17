@@ -129,6 +129,56 @@ func (s *SecretDescribeOutputAssert) HasCreatedOnNotEmpty() *SecretDescribeOutpu
 	return s
 }
 
+func (s *SecretDescribeOutputAssert) HasNameNotEmpty() *SecretDescribeOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *SecretDescribeOutputAssert) HasSchemaNameNotEmpty() *SecretDescribeOutputAssert {
+	s.ValuePresent("schema_name")
+	return s
+}
+
+func (s *SecretDescribeOutputAssert) HasDatabaseNameNotEmpty() *SecretDescribeOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *SecretDescribeOutputAssert) HasOwnerNotEmpty() *SecretDescribeOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *SecretDescribeOutputAssert) HasCommentNotEmpty() *SecretDescribeOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *SecretDescribeOutputAssert) HasSecretTypeNotEmpty() *SecretDescribeOutputAssert {
+	s.ValuePresent("secret_type")
+	return s
+}
+
+func (s *SecretDescribeOutputAssert) HasUsernameNotEmpty() *SecretDescribeOutputAssert {
+	s.ValuePresent("username")
+	return s
+}
+
+func (s *SecretDescribeOutputAssert) HasOauthAccessTokenExpiryTimeNotEmpty() *SecretDescribeOutputAssert {
+	s.ValuePresent("oauth_access_token_expiry_time")
+	return s
+}
+
+func (s *SecretDescribeOutputAssert) HasOauthRefreshTokenExpiryTimeNotEmpty() *SecretDescribeOutputAssert {
+	s.ValuePresent("oauth_refresh_token_expiry_time")
+	return s
+}
+
+func (s *SecretDescribeOutputAssert) HasIntegrationNameNotEmpty() *SecretDescribeOutputAssert {
+	s.ValuePresent("integration_name")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

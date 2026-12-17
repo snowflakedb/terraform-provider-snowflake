@@ -99,37 +99,32 @@ func TestAcc_Services_CompleteUseCase(t *testing.T) {
 						HasStatus(sdk.ServiceStatusPending).
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()).
-						HasOwner(snowflakeroles.Accountadmin.Name()),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.compute_pool", computePool.ID().Name())),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.spec")),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.dns_name")),
-					assert.Check(resource.TestCheckResourceAttrWith(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.current_instances", customassert.BetweenFunc(0, 1))),
-					assert.Check(resource.TestCheckResourceAttrWith(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.target_instances", customassert.BetweenFunc(0, 1))),
-					resourceshowoutputassert.ServicesDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComputePool(computePool.ID()).
+						HasSpecNotEmpty().
+						HasDnsNameNotEmpty().
 						HasMinReadyInstances(1).
 						HasMinInstances(1).
 						HasMaxInstances(2).
-						HasAutoResume(true),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.external_access_integrations.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.external_access_integrations.0", externalAccessIntegrationId.Name())),
-					resourceshowoutputassert.ServicesDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasAutoResume(true).
 						HasCreatedOnNotEmpty().
-						HasUpdatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.resumed_on", "")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.suspended_on", "")),
-					resourceshowoutputassert.ServicesDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasUpdatedOnNotEmpty().
+						HasResumedOnEmpty().
+						HasSuspendedOnEmpty().
 						HasAutoSuspendSecs(6767).
 						HasComment(comment).
-						HasOwnerRoleType("ROLE"),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.query_warehouse", testClient().Ids.WarehouseId().Name())),
-					resourceshowoutputassert.ServicesDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasOwnerRoleType("ROLE").
+						HasQueryWarehouse(testClient().Ids.WarehouseId()).
 						HasIsJob(false).
-						HasIsAsyncJob(false),
-					assert.Check(resource.TestCheckResourceAttrSet(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.spec_digest")),
-					resourceshowoutputassert.ServicesDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasIsAsyncJob(false).
+						HasSpecDigestNotEmpty().
 						HasIsUpgrading(false).
 						HasManagingObjectDomain("").
 						HasManagingObjectName(""),
+					assert.Check(resource.TestCheckResourceAttrWith(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.current_instances", customassert.BetweenFunc(0, 1))),
+					assert.Check(resource.TestCheckResourceAttrWith(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.target_instances", customassert.BetweenFunc(0, 1))),
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.external_access_integrations.#", "1")),
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "services.0.describe_output.0.external_access_integrations.0", externalAccessIntegrationId.Name())),
 				),
 			},
 			{

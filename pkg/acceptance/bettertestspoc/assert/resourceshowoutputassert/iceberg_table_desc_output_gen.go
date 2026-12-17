@@ -140,6 +140,85 @@ func (i *IcebergTableDescribeOutputAssert) HasWriteDefault(expected string) *Ice
 	return i
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (i *IcebergTableDescribeOutputAssert) HasNameNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("name")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasDataTypeRawNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("data_type_raw")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasSourceIcebergTypeNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("source_iceberg_type")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasKindNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("kind")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasIsNullableNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("is_nullable")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasDefaultNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("default")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasPrimaryKeyNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("primary_key")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasUniqueKeyNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("unique_key")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasCheckNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("check")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasExpressionNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("expression")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasCommentNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("comment")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasPolicyNameNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("policy_name")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasPrivacyDomainNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("privacy_domain")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasNameMappingNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("name_mapping")
+	return i
+}
+
+func (i *IcebergTableDescribeOutputAssert) HasWriteDefaultNotEmpty() *IcebergTableDescribeOutputAssert {
+	i.ValuePresent("write_default")
+	return i
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

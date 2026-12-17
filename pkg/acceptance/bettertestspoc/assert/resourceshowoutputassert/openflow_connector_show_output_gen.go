@@ -160,6 +160,81 @@ func (o *OpenflowConnectorShowOutputAssert) HasConnectorUrl(expected string) *Op
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (o *OpenflowConnectorShowOutputAssert) HasNameNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("name")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasStatusNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("status")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasRuntimeNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("runtime")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasConnectorDefinitionNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("connector_definition")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasDisplayNameNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("display_name")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasDatabaseNameNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("database_name")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasSchemaNameNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("schema_name")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasOwnerNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("owner")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasDefaultVersionNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("default_version")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasDefaultVersionNameNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("default_version_name")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasDefaultVersionAliasNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("default_version_alias")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasDefaultVersionLocationUriNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("default_version_location_uri")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasDefaultVersionSourceLocationUriNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("default_version_source_location_uri")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasLiveVersionLocationUriNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("live_version_location_uri")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasCommentNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("comment")
+	return o
+}
+
 func (o *OpenflowConnectorShowOutputAssert) HasCreatedOnNotEmpty() *OpenflowConnectorShowOutputAssert {
 	o.ValuePresent("created_on")
 	return o
@@ -167,6 +242,11 @@ func (o *OpenflowConnectorShowOutputAssert) HasCreatedOnNotEmpty() *OpenflowConn
 
 func (o *OpenflowConnectorShowOutputAssert) HasUpdatedOnNotEmpty() *OpenflowConnectorShowOutputAssert {
 	o.ValuePresent("updated_on")
+	return o
+}
+
+func (o *OpenflowConnectorShowOutputAssert) HasConnectorUrlNotEmpty() *OpenflowConnectorShowOutputAssert {
+	o.ValuePresent("connector_url")
 	return o
 }
 

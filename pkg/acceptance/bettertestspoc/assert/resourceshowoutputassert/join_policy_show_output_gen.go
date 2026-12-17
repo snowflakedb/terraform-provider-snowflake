@@ -119,6 +119,46 @@ func (j *JoinPolicyShowOutputAssert) HasCreatedOnNotEmpty() *JoinPolicyShowOutpu
 	return j
 }
 
+func (j *JoinPolicyShowOutputAssert) HasNameNotEmpty() *JoinPolicyShowOutputAssert {
+	j.ValuePresent("name")
+	return j
+}
+
+func (j *JoinPolicyShowOutputAssert) HasDatabaseNameNotEmpty() *JoinPolicyShowOutputAssert {
+	j.ValuePresent("database_name")
+	return j
+}
+
+func (j *JoinPolicyShowOutputAssert) HasSchemaNameNotEmpty() *JoinPolicyShowOutputAssert {
+	j.ValuePresent("schema_name")
+	return j
+}
+
+func (j *JoinPolicyShowOutputAssert) HasKindNotEmpty() *JoinPolicyShowOutputAssert {
+	j.ValuePresent("kind")
+	return j
+}
+
+func (j *JoinPolicyShowOutputAssert) HasOwnerNotEmpty() *JoinPolicyShowOutputAssert {
+	j.ValuePresent("owner")
+	return j
+}
+
+func (j *JoinPolicyShowOutputAssert) HasCommentNotEmpty() *JoinPolicyShowOutputAssert {
+	j.ValuePresent("comment")
+	return j
+}
+
+func (j *JoinPolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *JoinPolicyShowOutputAssert {
+	j.ValuePresent("owner_role_type")
+	return j
+}
+
+func (j *JoinPolicyShowOutputAssert) HasOptionsNotEmpty() *JoinPolicyShowOutputAssert {
+	j.ValuePresent("options")
+	return j
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

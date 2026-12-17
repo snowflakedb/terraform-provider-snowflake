@@ -65,6 +65,40 @@ func (s *StorageIntegrationGcsDescribeOutputAssert) HasServiceAccount(expected s
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *StorageIntegrationGcsDescribeOutputAssert) HasIdNotEmpty() *StorageIntegrationGcsDescribeOutputAssert {
+	s.ValuePresent("id")
+	return s
+}
+
+func (s *StorageIntegrationGcsDescribeOutputAssert) HasEnabledNotEmpty() *StorageIntegrationGcsDescribeOutputAssert {
+	s.ValuePresent("enabled")
+	return s
+}
+
+func (s *StorageIntegrationGcsDescribeOutputAssert) HasProviderNotEmpty() *StorageIntegrationGcsDescribeOutputAssert {
+	s.ValuePresent("provider")
+	return s
+}
+
+func (s *StorageIntegrationGcsDescribeOutputAssert) HasCommentNotEmpty() *StorageIntegrationGcsDescribeOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *StorageIntegrationGcsDescribeOutputAssert) HasUsePrivatelinkEndpointNotEmpty() *StorageIntegrationGcsDescribeOutputAssert {
+	s.ValuePresent("use_privatelink_endpoint")
+	return s
+}
+
+func (s *StorageIntegrationGcsDescribeOutputAssert) HasServiceAccountNotEmpty() *StorageIntegrationGcsDescribeOutputAssert {
+	s.ValuePresent("service_account")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

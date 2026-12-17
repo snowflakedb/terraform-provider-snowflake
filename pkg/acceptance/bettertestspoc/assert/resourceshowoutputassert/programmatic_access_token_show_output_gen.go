@@ -120,8 +120,53 @@ func (p *ProgrammaticAccessTokenShowOutputAssert) HasRotatedTo(expected string) 
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (p *ProgrammaticAccessTokenShowOutputAssert) HasNameNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *ProgrammaticAccessTokenShowOutputAssert) HasUserNameNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
+	p.ValuePresent("user_name")
+	return p
+}
+
+func (p *ProgrammaticAccessTokenShowOutputAssert) HasRoleRestrictionNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
+	p.ValuePresent("role_restriction")
+	return p
+}
+
+func (p *ProgrammaticAccessTokenShowOutputAssert) HasExpiresAtNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
+	p.ValuePresent("expires_at")
+	return p
+}
+
+func (p *ProgrammaticAccessTokenShowOutputAssert) HasStatusNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
+	p.ValuePresent("status")
+	return p
+}
+
+func (p *ProgrammaticAccessTokenShowOutputAssert) HasCommentNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
+	p.ValuePresent("comment")
+	return p
+}
+
 func (p *ProgrammaticAccessTokenShowOutputAssert) HasCreatedOnNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
 	p.ValuePresent("created_on")
+	return p
+}
+
+func (p *ProgrammaticAccessTokenShowOutputAssert) HasCreatedByNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
+	p.ValuePresent("created_by")
+	return p
+}
+
+func (p *ProgrammaticAccessTokenShowOutputAssert) HasMinsToBypassNetworkPolicyRequirementNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
+	p.ValuePresent("mins_to_bypass_network_policy_requirement")
+	return p
+}
+
+func (p *ProgrammaticAccessTokenShowOutputAssert) HasRotatedToNotEmpty() *ProgrammaticAccessTokenShowOutputAssert {
+	p.ValuePresent("rotated_to")
 	return p
 }
 

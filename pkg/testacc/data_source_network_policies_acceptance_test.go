@@ -6,7 +6,6 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -129,11 +128,11 @@ func TestAcc_NetworkPolicies_CompleteUseCase(t *testing.T) {
 						HasEntriesInAllowedNetworkRules(2).
 						HasEntriesInBlockedNetworkRules(2).
 						HasComment(comment),
-					resourceshowoutputassert.NetworkPoliciesDatasourceDescribeOutput(t, withDescribe.DatasourceReference()),
-					assert.Check(resource.TestCheckResourceAttrSet(withDescribe.DatasourceReference(), "network_policies.0.describe_output.0.allowed_ip_list")),
-					assert.Check(resource.TestCheckResourceAttrSet(withDescribe.DatasourceReference(), "network_policies.0.describe_output.0.blocked_ip_list")),
-					assert.Check(resource.TestCheckResourceAttrSet(withDescribe.DatasourceReference(), "network_policies.0.describe_output.0.allowed_network_rule_list")),
-					assert.Check(resource.TestCheckResourceAttrSet(withDescribe.DatasourceReference(), "network_policies.0.describe_output.0.blocked_network_rule_list")),
+					resourceshowoutputassert.NetworkPoliciesDatasourceDescribeOutput(t, withDescribe.DatasourceReference()).
+						HasAllowedIpListNotEmpty().
+						HasBlockedIpListNotEmpty().
+						HasAllowedNetworkRuleListNotEmpty().
+						HasBlockedNetworkRuleListNotEmpty(),
 				),
 			},
 		},

@@ -31,6 +31,36 @@ func ImportedOpenflowDeploymentResourceParameters(t *testing.T, id string) *Open
 	return &resourceParameterAssert
 }
 
+func OpenflowDeploymentsDatasourceParameters(t *testing.T, name string) *OpenflowDeploymentResourceParametersAssert {
+	t.Helper()
+
+	return OpenflowDeploymentsDatasourceParametersOnIdx(t, name, 0)
+}
+
+func OpenflowDeploymentsDatasourceParametersOnIdx(t *testing.T, name string, idx int) *OpenflowDeploymentResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := OpenflowDeploymentResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssert(name, "openflow_deployments", idx),
+	}
+	return &resourceParameterAssert
+}
+
+func OpenflowDeploymentsDatasourceParametersWithCount(t *testing.T, name string, count int) *OpenflowDeploymentResourceParametersAssert {
+	t.Helper()
+
+	return OpenflowDeploymentsDatasourceParametersOnIdxWithCount(t, name, 0, count)
+}
+
+func OpenflowDeploymentsDatasourceParametersOnIdxWithCount(t *testing.T, name string, idx int, count int) *OpenflowDeploymentResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := OpenflowDeploymentResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssertWithCount(name, "openflow_deployments", idx, count),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

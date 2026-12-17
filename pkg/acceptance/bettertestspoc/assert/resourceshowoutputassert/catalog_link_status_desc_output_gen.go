@@ -55,6 +55,30 @@ func (c *CatalogLinkStatusDescribeOutputAssert) HasLastLinkAttemptStartTime(expe
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CatalogLinkStatusDescribeOutputAssert) HasExecutionStateNotEmpty() *CatalogLinkStatusDescribeOutputAssert {
+	c.ValuePresent("execution_state")
+	return c
+}
+
+func (c *CatalogLinkStatusDescribeOutputAssert) HasFailedExecutionStateReasonNotEmpty() *CatalogLinkStatusDescribeOutputAssert {
+	c.ValuePresent("failed_execution_state_reason")
+	return c
+}
+
+func (c *CatalogLinkStatusDescribeOutputAssert) HasFailedExecutionStateErrorCodeNotEmpty() *CatalogLinkStatusDescribeOutputAssert {
+	c.ValuePresent("failed_execution_state_error_code")
+	return c
+}
+
+func (c *CatalogLinkStatusDescribeOutputAssert) HasLastLinkAttemptStartTimeNotEmpty() *CatalogLinkStatusDescribeOutputAssert {
+	c.ValuePresent("last_link_attempt_start_time")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -89,6 +89,35 @@ func (r *RowAccessPolicyDescriptionDescribeOutputAssert) HasSchemaName(expected 
 	return r
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (r *RowAccessPolicyDescriptionDescribeOutputAssert) HasNameNotEmpty() *RowAccessPolicyDescriptionDescribeOutputAssert {
+	r.ValuePresent("name")
+	return r
+}
+
+func (r *RowAccessPolicyDescriptionDescribeOutputAssert) HasReturnTypeNotEmpty() *RowAccessPolicyDescriptionDescribeOutputAssert {
+	r.ValuePresent("return_type")
+	return r
+}
+
+func (r *RowAccessPolicyDescriptionDescribeOutputAssert) HasBodyNotEmpty() *RowAccessPolicyDescriptionDescribeOutputAssert {
+	r.ValuePresent("body")
+	return r
+}
+
+func (r *RowAccessPolicyDescriptionDescribeOutputAssert) HasDatabaseNameNotEmpty() *RowAccessPolicyDescriptionDescribeOutputAssert {
+	r.ValuePresent("database_name")
+	return r
+}
+
+func (r *RowAccessPolicyDescriptionDescribeOutputAssert) HasSchemaNameNotEmpty() *RowAccessPolicyDescriptionDescribeOutputAssert {
+	r.ValuePresent("schema_name")
+	return r
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

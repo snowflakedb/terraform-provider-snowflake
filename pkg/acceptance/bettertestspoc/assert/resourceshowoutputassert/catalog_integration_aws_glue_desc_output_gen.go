@@ -95,6 +95,70 @@ func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasGlueAwsExternalId(exp
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasIdNotEmpty() *CatalogIntegrationAwsGlueDescribeOutputAssert {
+	c.ValuePresent("id")
+	return c
+}
+
+func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasCatalogSourceNotEmpty() *CatalogIntegrationAwsGlueDescribeOutputAssert {
+	c.ValuePresent("catalog_source")
+	return c
+}
+
+func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasTableFormatNotEmpty() *CatalogIntegrationAwsGlueDescribeOutputAssert {
+	c.ValuePresent("table_format")
+	return c
+}
+
+func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasEnabledNotEmpty() *CatalogIntegrationAwsGlueDescribeOutputAssert {
+	c.ValuePresent("enabled")
+	return c
+}
+
+func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasRefreshIntervalSecondsNotEmpty() *CatalogIntegrationAwsGlueDescribeOutputAssert {
+	c.ValuePresent("refresh_interval_seconds")
+	return c
+}
+
+func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasCommentNotEmpty() *CatalogIntegrationAwsGlueDescribeOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
+func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasGlueAwsRoleArnNotEmpty() *CatalogIntegrationAwsGlueDescribeOutputAssert {
+	c.ValuePresent("glue_aws_role_arn")
+	return c
+}
+
+func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasGlueCatalogIdNotEmpty() *CatalogIntegrationAwsGlueDescribeOutputAssert {
+	c.ValuePresent("glue_catalog_id")
+	return c
+}
+
+func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasGlueRegionNotEmpty() *CatalogIntegrationAwsGlueDescribeOutputAssert {
+	c.ValuePresent("glue_region")
+	return c
+}
+
+func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasCatalogNamespaceNotEmpty() *CatalogIntegrationAwsGlueDescribeOutputAssert {
+	c.ValuePresent("catalog_namespace")
+	return c
+}
+
+func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasGlueAwsIamUserArnNotEmpty() *CatalogIntegrationAwsGlueDescribeOutputAssert {
+	c.ValuePresent("glue_aws_iam_user_arn")
+	return c
+}
+
+func (c *CatalogIntegrationAwsGlueDescribeOutputAssert) HasGlueAwsExternalIdNotEmpty() *CatalogIntegrationAwsGlueDescribeOutputAssert {
+	c.ValuePresent("glue_aws_external_id")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

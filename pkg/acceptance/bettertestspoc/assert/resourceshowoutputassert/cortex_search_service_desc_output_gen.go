@@ -133,6 +133,91 @@ func (c *CortexSearchServiceDescribeOutputAssert) HasCreatedOnNotEmpty() *Cortex
 	return c
 }
 
+func (c *CortexSearchServiceDescribeOutputAssert) HasNameNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("name")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasDatabaseNameNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("database_name")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasSchemaNameNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("schema_name")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasTargetLagNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("target_lag")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasWarehouseNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("warehouse")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasSearchColumnNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("search_column")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasDefinitionNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("definition")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasCommentNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasServiceQueryUrlNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("service_query_url")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasDataTimestampNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("data_timestamp")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasSourceDataNumRowsNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("source_data_num_rows")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasIndexingStateNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("indexing_state")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasIndexingErrorNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("indexing_error")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasServingStateNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("serving_state")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasEmbeddingModelNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("embedding_model")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasScoringProfileCountNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("scoring_profile_count")
+	return c
+}
+
+func (c *CortexSearchServiceDescribeOutputAssert) HasFullIndexBuildIntervalDaysNotEmpty() *CortexSearchServiceDescribeOutputAssert {
+	c.ValuePresent("full_index_build_interval_days")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -17,18 +17,3 @@ func (a *ApiIntegrationAllDescribeOutputAssert) HasBlockedPrefixes(expected ...s
 	}
 	return a
 }
-
-func (a *ApiIntegrationAllDescribeOutputAssert) HasApiAwsIamUserArnNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
-	a.ValuePresent("api_aws_iam_user_arn")
-	return a
-}
-
-func (a *ApiIntegrationAllDescribeOutputAssert) HasApiAwsExternalIdNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
-	a.ValuePresent("api_aws_external_id")
-	return a
-}
-
-func (a *ApiIntegrationAllDescribeOutputAssert) HasGoogleApiServiceAccountNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
-	a.ValuePresent("google_api_service_account")
-	return a
-}

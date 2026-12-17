@@ -55,6 +55,30 @@ func (f *FileFormatOrcDescribeOutputAssert) HasReplaceInvalidCharacters(expected
 	return f
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (f *FileFormatOrcDescribeOutputAssert) HasIdNotEmpty() *FileFormatOrcDescribeOutputAssert {
+	f.ValuePresent("id")
+	return f
+}
+
+func (f *FileFormatOrcDescribeOutputAssert) HasTypeNotEmpty() *FileFormatOrcDescribeOutputAssert {
+	f.ValuePresent("type")
+	return f
+}
+
+func (f *FileFormatOrcDescribeOutputAssert) HasTrimSpaceNotEmpty() *FileFormatOrcDescribeOutputAssert {
+	f.ValuePresent("trim_space")
+	return f
+}
+
+func (f *FileFormatOrcDescribeOutputAssert) HasReplaceInvalidCharactersNotEmpty() *FileFormatOrcDescribeOutputAssert {
+	f.ValuePresent("replace_invalid_characters")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

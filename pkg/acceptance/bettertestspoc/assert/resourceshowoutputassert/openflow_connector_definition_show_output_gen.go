@@ -99,6 +99,45 @@ func (o *OpenflowConnectorDefinitionShowOutputAssert) HasMaxNodeCount(expected i
 	return o
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (o *OpenflowConnectorDefinitionShowOutputAssert) HasNameNotEmpty() *OpenflowConnectorDefinitionShowOutputAssert {
+	o.ValuePresent("name")
+	return o
+}
+
+func (o *OpenflowConnectorDefinitionShowOutputAssert) HasProviderNotEmpty() *OpenflowConnectorDefinitionShowOutputAssert {
+	o.ValuePresent("provider")
+	return o
+}
+
+func (o *OpenflowConnectorDefinitionShowOutputAssert) HasVersionNotEmpty() *OpenflowConnectorDefinitionShowOutputAssert {
+	o.ValuePresent("version")
+	return o
+}
+
+func (o *OpenflowConnectorDefinitionShowOutputAssert) HasDescriptionNotEmpty() *OpenflowConnectorDefinitionShowOutputAssert {
+	o.ValuePresent("description")
+	return o
+}
+
+func (o *OpenflowConnectorDefinitionShowOutputAssert) HasDisplayNameNotEmpty() *OpenflowConnectorDefinitionShowOutputAssert {
+	o.ValuePresent("display_name")
+	return o
+}
+
+func (o *OpenflowConnectorDefinitionShowOutputAssert) HasMinRuntimeNodeTypeNotEmpty() *OpenflowConnectorDefinitionShowOutputAssert {
+	o.ValuePresent("min_runtime_node_type")
+	return o
+}
+
+func (o *OpenflowConnectorDefinitionShowOutputAssert) HasMaxNodeCountNotEmpty() *OpenflowConnectorDefinitionShowOutputAssert {
+	o.ValuePresent("max_node_count")
+	return o
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

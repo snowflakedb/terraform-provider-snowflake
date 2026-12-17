@@ -75,6 +75,50 @@ func (a *ApiIntegrationAwsDescribeOutputAssert) HasComment(expected string) *Api
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *ApiIntegrationAwsDescribeOutputAssert) HasIdNotEmpty() *ApiIntegrationAwsDescribeOutputAssert {
+	a.ValuePresent("id")
+	return a
+}
+
+func (a *ApiIntegrationAwsDescribeOutputAssert) HasEnabledNotEmpty() *ApiIntegrationAwsDescribeOutputAssert {
+	a.ValuePresent("enabled")
+	return a
+}
+
+func (a *ApiIntegrationAwsDescribeOutputAssert) HasApiKeyNotEmpty() *ApiIntegrationAwsDescribeOutputAssert {
+	a.ValuePresent("api_key")
+	return a
+}
+
+func (a *ApiIntegrationAwsDescribeOutputAssert) HasApiProviderNotEmpty() *ApiIntegrationAwsDescribeOutputAssert {
+	a.ValuePresent("api_provider")
+	return a
+}
+
+func (a *ApiIntegrationAwsDescribeOutputAssert) HasApiAwsRoleArnNotEmpty() *ApiIntegrationAwsDescribeOutputAssert {
+	a.ValuePresent("api_aws_role_arn")
+	return a
+}
+
+func (a *ApiIntegrationAwsDescribeOutputAssert) HasApiAwsIamUserArnNotEmpty() *ApiIntegrationAwsDescribeOutputAssert {
+	a.ValuePresent("api_aws_iam_user_arn")
+	return a
+}
+
+func (a *ApiIntegrationAwsDescribeOutputAssert) HasApiAwsExternalIdNotEmpty() *ApiIntegrationAwsDescribeOutputAssert {
+	a.ValuePresent("api_aws_external_id")
+	return a
+}
+
+func (a *ApiIntegrationAwsDescribeOutputAssert) HasCommentNotEmpty() *ApiIntegrationAwsDescribeOutputAssert {
+	a.ValuePresent("comment")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

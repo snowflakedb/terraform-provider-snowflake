@@ -39,6 +39,15 @@ func (s *SemanticViewDescribeOutputAssert) HasComment(expected string) *Semantic
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *SemanticViewDescribeOutputAssert) HasCommentNotEmpty() *SemanticViewDescribeOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

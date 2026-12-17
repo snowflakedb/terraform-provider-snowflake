@@ -170,6 +170,96 @@ func (i *IcebergTableShowOutputAssert) HasCreatedOnNotEmpty() *IcebergTableShowO
 	return i
 }
 
+func (i *IcebergTableShowOutputAssert) HasNameNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("name")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasDatabaseNameNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("database_name")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasSchemaNameNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("schema_name")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasOwnerNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("owner")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasExternalVolumeNameNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("external_volume_name")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasCatalogNameNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("catalog_name")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasIcebergTableTypeNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("iceberg_table_type")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasCatalogTableNameNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("catalog_table_name")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasCatalogNamespaceNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("catalog_namespace")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasBaseLocationNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("base_location")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasCanWriteMetadataNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("can_write_metadata")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasCommentNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("comment")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasNameMappingNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("name_mapping")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasOwnerRoleTypeNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("owner_role_type")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasCatalogSyncNameNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("catalog_sync_name")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasPartitionSpecsRawNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("partition_specs_raw")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasCurrentPartitionSpecIdNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("current_partition_spec_id")
+	return i
+}
+
+func (i *IcebergTableShowOutputAssert) HasIcebergTableFormatVersionNotEmpty() *IcebergTableShowOutputAssert {
+	i.ValuePresent("iceberg_table_format_version")
+	return i
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -120,6 +120,46 @@ func (d *DataMovementRuleDescribeOutputAssert) HasCreatedOnNotEmpty() *DataMovem
 	return d
 }
 
+func (d *DataMovementRuleDescribeOutputAssert) HasNameNotEmpty() *DataMovementRuleDescribeOutputAssert {
+	d.ValuePresent("name")
+	return d
+}
+
+func (d *DataMovementRuleDescribeOutputAssert) HasDatabaseNameNotEmpty() *DataMovementRuleDescribeOutputAssert {
+	d.ValuePresent("database_name")
+	return d
+}
+
+func (d *DataMovementRuleDescribeOutputAssert) HasSchemaNameNotEmpty() *DataMovementRuleDescribeOutputAssert {
+	d.ValuePresent("schema_name")
+	return d
+}
+
+func (d *DataMovementRuleDescribeOutputAssert) HasOwnerNotEmpty() *DataMovementRuleDescribeOutputAssert {
+	d.ValuePresent("owner")
+	return d
+}
+
+func (d *DataMovementRuleDescribeOutputAssert) HasCommentNotEmpty() *DataMovementRuleDescribeOutputAssert {
+	d.ValuePresent("comment")
+	return d
+}
+
+func (d *DataMovementRuleDescribeOutputAssert) HasTypeNotEmpty() *DataMovementRuleDescribeOutputAssert {
+	d.ValuePresent("type")
+	return d
+}
+
+func (d *DataMovementRuleDescribeOutputAssert) HasMaxRowsSignatureNotEmpty() *DataMovementRuleDescribeOutputAssert {
+	d.ValuePresent("max_rows_signature")
+	return d
+}
+
+func (d *DataMovementRuleDescribeOutputAssert) HasMaxRowsBodyNotEmpty() *DataMovementRuleDescribeOutputAssert {
+	d.ValuePresent("max_rows_body")
+	return d
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

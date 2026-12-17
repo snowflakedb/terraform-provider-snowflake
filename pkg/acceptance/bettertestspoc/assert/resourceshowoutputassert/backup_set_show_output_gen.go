@@ -150,6 +150,76 @@ func (b *BackupSetShowOutputAssert) HasCreatedOnNotEmpty() *BackupSetShowOutputA
 	return b
 }
 
+func (b *BackupSetShowOutputAssert) HasNameNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("name")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasDatabaseNameNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("database_name")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasSchemaNameNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("schema_name")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasObjectKindNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("object_kind")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasObjectNameNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("object_name")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasObjectDatabaseNameNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("object_database_name")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasObjectSchemaNameNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("object_schema_name")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasBackupPolicyNameNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("backup_policy_name")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasBackupPolicyDatabaseNameNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("backup_policy_database_name")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasBackupPolicySchemaNameNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("backup_policy_schema_name")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasBackupPolicyStateNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("backup_policy_state")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasOwnerRoleNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("owner_role")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasOwnerRoleTypeNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("owner_role_type")
+	return b
+}
+
+func (b *BackupSetShowOutputAssert) HasCommentNotEmpty() *BackupSetShowOutputAssert {
+	b.ValuePresent("comment")
+	return b
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -170,8 +170,103 @@ func (f *FailoverGroupShowOutputAssert) HasIsPrimaryReadOnly(expected bool) *Fai
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (f *FailoverGroupShowOutputAssert) HasRegionGroupNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("region_group")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasSnowflakeRegionNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("snowflake_region")
+	return f
+}
+
 func (f *FailoverGroupShowOutputAssert) HasCreatedOnNotEmpty() *FailoverGroupShowOutputAssert {
 	f.ValuePresent("created_on")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasAccountNameNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("account_name")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasNameNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("name")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasTypeNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("type")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasCommentNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("comment")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasIsPrimaryNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("is_primary")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasPrimaryNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("primary")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasOrganizationNameNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("organization_name")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasAccountLocatorNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("account_locator")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasReplicationScheduleNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("replication_schedule")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasSecondaryStateNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("secondary_state")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasNextScheduledRefreshNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("next_scheduled_refresh")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasOwnerNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("owner")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasIsListingAutoFulfillmentGroupNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("is_listing_auto_fulfillment_group")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasIsOptimizedRefreshEnabledNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("is_optimized_refresh_enabled")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasRpoAssuranceNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("rpo_assurance")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasErrorIntegrationNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("error_integration")
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasIsPrimaryReadOnlyNotEmpty() *FailoverGroupShowOutputAssert {
+	f.ValuePresent("is_primary_read_only")
 	return f
 }
 

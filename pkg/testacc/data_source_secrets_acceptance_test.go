@@ -269,11 +269,10 @@ func TestAcc_Secrets_CompleteUseCase(t *testing.T) {
 						HasComment(comment).
 						HasSecretType(string(sdk.SecretTypeOAuth2)),
 					resourceshowoutputassert.SecretsDatasourceDescribeOutput(t, authCodeSecretWithDescribe.DatasourceReference()).
-						HasSecretType(string(sdk.SecretTypeOAuth2)),
-					assert.Check(resource.TestCheckResourceAttr(authCodeSecretWithDescribe.DatasourceReference(), "secrets.0.describe_output.0.oauth_scopes.#", "0")),
-					assert.Check(resource.TestCheckResourceAttrSet(authCodeSecretWithDescribe.DatasourceReference(), "secrets.0.describe_output.0.oauth_refresh_token_expiry_time")),
-					resourceshowoutputassert.SecretsDatasourceDescribeOutput(t, authCodeSecretWithDescribe.DatasourceReference()).
+						HasSecretType(string(sdk.SecretTypeOAuth2)).
+						HasOauthRefreshTokenExpiryTimeNotEmpty().
 						HasComment(comment),
+					assert.Check(resource.TestCheckResourceAttr(authCodeSecretWithDescribe.DatasourceReference(), "secrets.0.describe_output.0.oauth_scopes.#", "0")),
 				),
 			},
 		},

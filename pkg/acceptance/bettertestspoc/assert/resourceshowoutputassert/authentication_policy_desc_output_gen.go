@@ -85,6 +85,30 @@ func (a *AuthenticationPolicyDescribeOutputAssert) HasComment(expected string) *
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *AuthenticationPolicyDescribeOutputAssert) HasNameNotEmpty() *AuthenticationPolicyDescribeOutputAssert {
+	a.ValuePresent("name")
+	return a
+}
+
+func (a *AuthenticationPolicyDescribeOutputAssert) HasOwnerNotEmpty() *AuthenticationPolicyDescribeOutputAssert {
+	a.ValuePresent("owner")
+	return a
+}
+
+func (a *AuthenticationPolicyDescribeOutputAssert) HasMfaEnrollmentNotEmpty() *AuthenticationPolicyDescribeOutputAssert {
+	a.ValuePresent("mfa_enrollment")
+	return a
+}
+
+func (a *AuthenticationPolicyDescribeOutputAssert) HasCommentNotEmpty() *AuthenticationPolicyDescribeOutputAssert {
+	a.ValuePresent("comment")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

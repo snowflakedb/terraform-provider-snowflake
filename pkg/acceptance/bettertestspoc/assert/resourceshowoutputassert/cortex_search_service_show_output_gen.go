@@ -94,6 +94,51 @@ func (c *CortexSearchServiceShowOutputAssert) HasCreatedOnNotEmpty() *CortexSear
 	return c
 }
 
+func (c *CortexSearchServiceShowOutputAssert) HasNameNotEmpty() *CortexSearchServiceShowOutputAssert {
+	c.ValuePresent("name")
+	return c
+}
+
+func (c *CortexSearchServiceShowOutputAssert) HasDatabaseNameNotEmpty() *CortexSearchServiceShowOutputAssert {
+	c.ValuePresent("database_name")
+	return c
+}
+
+func (c *CortexSearchServiceShowOutputAssert) HasSchemaNameNotEmpty() *CortexSearchServiceShowOutputAssert {
+	c.ValuePresent("schema_name")
+	return c
+}
+
+func (c *CortexSearchServiceShowOutputAssert) HasWarehouseNotEmpty() *CortexSearchServiceShowOutputAssert {
+	c.ValuePresent("warehouse")
+	return c
+}
+
+func (c *CortexSearchServiceShowOutputAssert) HasTargetLagNotEmpty() *CortexSearchServiceShowOutputAssert {
+	c.ValuePresent("target_lag")
+	return c
+}
+
+func (c *CortexSearchServiceShowOutputAssert) HasDefinitionNotEmpty() *CortexSearchServiceShowOutputAssert {
+	c.ValuePresent("definition")
+	return c
+}
+
+func (c *CortexSearchServiceShowOutputAssert) HasSearchColumnNotEmpty() *CortexSearchServiceShowOutputAssert {
+	c.ValuePresent("search_column")
+	return c
+}
+
+func (c *CortexSearchServiceShowOutputAssert) HasScoringProfileCountNotEmpty() *CortexSearchServiceShowOutputAssert {
+	c.ValuePresent("scoring_profile_count")
+	return c
+}
+
+func (c *CortexSearchServiceShowOutputAssert) HasCommentNotEmpty() *CortexSearchServiceShowOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

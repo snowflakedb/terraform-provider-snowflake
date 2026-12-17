@@ -103,6 +103,31 @@ func (f *FeaturePolicyDescribeOutputAssert) HasCreatedOnNotEmpty() *FeaturePolic
 	return f
 }
 
+func (f *FeaturePolicyDescribeOutputAssert) HasNameNotEmpty() *FeaturePolicyDescribeOutputAssert {
+	f.ValuePresent("name")
+	return f
+}
+
+func (f *FeaturePolicyDescribeOutputAssert) HasOwnerNotEmpty() *FeaturePolicyDescribeOutputAssert {
+	f.ValuePresent("owner")
+	return f
+}
+
+func (f *FeaturePolicyDescribeOutputAssert) HasOwnerRoleTypeNotEmpty() *FeaturePolicyDescribeOutputAssert {
+	f.ValuePresent("owner_role_type")
+	return f
+}
+
+func (f *FeaturePolicyDescribeOutputAssert) HasCommentNotEmpty() *FeaturePolicyDescribeOutputAssert {
+	f.ValuePresent("comment")
+	return f
+}
+
+func (f *FeaturePolicyDescribeOutputAssert) HasPolicyDefinitionNotEmpty() *FeaturePolicyDescribeOutputAssert {
+	f.ValuePresent("policy_definition")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

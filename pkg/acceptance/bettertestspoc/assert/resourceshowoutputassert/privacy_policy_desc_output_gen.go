@@ -84,6 +84,30 @@ func (p *PrivacyPolicyDescribeOutputAssert) HasBody(expected string) *PrivacyPol
 	return p
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (p *PrivacyPolicyDescribeOutputAssert) HasNameNotEmpty() *PrivacyPolicyDescribeOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *PrivacyPolicyDescribeOutputAssert) HasSignatureNotEmpty() *PrivacyPolicyDescribeOutputAssert {
+	p.ValuePresent("signature")
+	return p
+}
+
+func (p *PrivacyPolicyDescribeOutputAssert) HasReturnTypeNotEmpty() *PrivacyPolicyDescribeOutputAssert {
+	p.ValuePresent("return_type")
+	return p
+}
+
+func (p *PrivacyPolicyDescribeOutputAssert) HasBodyNotEmpty() *PrivacyPolicyDescribeOutputAssert {
+	p.ValuePresent("body")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

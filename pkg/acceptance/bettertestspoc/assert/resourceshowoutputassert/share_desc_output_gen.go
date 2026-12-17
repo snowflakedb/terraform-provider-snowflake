@@ -81,6 +81,25 @@ func (s *ShareDescribeOutputAssert) HasSharedOn(expected time.Time) *ShareDescri
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *ShareDescribeOutputAssert) HasKindNotEmpty() *ShareDescribeOutputAssert {
+	s.ValuePresent("kind")
+	return s
+}
+
+func (s *ShareDescribeOutputAssert) HasNameNotEmpty() *ShareDescribeOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *ShareDescribeOutputAssert) HasSharedOnNotEmpty() *ShareDescribeOutputAssert {
+	s.ValuePresent("shared_on")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -5,7 +5,7 @@ package testacc
 import (
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceparametersassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -97,8 +97,9 @@ func TestAcc_OpenflowDeployments_BasicUseCase_DifferentFiltering(t *testing.T) {
 						HasOwner(currentRole.Name()).
 						HasComment(comment).
 						HasKeyNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttr(dsLikeExact.DatasourceReference(), "openflow_deployments.0.parameters.0.event_table.0.value", accountEventTable)),
-					assert.Check(resource.TestCheckResourceAttr(dsLikeExact.DatasourceReference(), "openflow_deployments.0.parameters.0.event_table.0.level", string(sdk.ParameterTypeSnowflakeDefault))),
+					resourceparametersassert.OpenflowDeploymentsDatasourceParameters(t, dsLikeExact.DatasourceReference()).
+						HasEventTable(accountEventTable).
+						HasEventTableLevel(sdk.ParameterTypeSnowflakeDefault),
 				),
 			},
 			// 2. like matching nothing
@@ -126,7 +127,7 @@ func TestAcc_OpenflowDeployments_BasicUseCase_DifferentFiltering(t *testing.T) {
 					t,
 					resourceshowoutputassert.OpenflowDeploymentsDatasourceShowOutputWithCount(t, dsWithoutParameters.DatasourceReference(), 1).
 						HasName(id.Name()),
-					assert.Check(resource.TestCheckResourceAttr(dsWithoutParameters.DatasourceReference(), "openflow_deployments.0.parameters.#", "0")),
+					resourceparametersassert.OpenflowDeploymentsDatasourceParameters(t, dsWithoutParameters.DatasourceReference()).IsAbsent(),
 				),
 			},
 			// 5. starts_with on the full name, which is unique, so it returns exactly this deployment

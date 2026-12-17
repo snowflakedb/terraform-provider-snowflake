@@ -75,6 +75,50 @@ func (n *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert) HasA
 	return n
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (n *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert) HasIdNotEmpty() *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert {
+	n.ValuePresent("id")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert) HasEnabledNotEmpty() *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert {
+	n.ValuePresent("enabled")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert) HasDirectionNotEmpty() *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert {
+	n.ValuePresent("direction")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert) HasNotificationProviderNotEmpty() *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert {
+	n.ValuePresent("notification_provider")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert) HasCommentNotEmpty() *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert {
+	n.ValuePresent("comment")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert) HasAzureEventGridTopicEndpointNotEmpty() *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert {
+	n.ValuePresent("azure_event_grid_topic_endpoint")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert) HasAzureConsentUrlNotEmpty() *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert {
+	n.ValuePresent("azure_consent_url")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert) HasAzureMultiTenantAppNameNotEmpty() *NotificationIntegrationOutboundAzureEventGridDescribeOutputAssert {
+	n.ValuePresent("azure_multi_tenant_app_name")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

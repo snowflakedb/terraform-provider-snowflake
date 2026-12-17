@@ -114,6 +114,41 @@ func (s *SecretShowOutputAssert) HasCreatedOnNotEmpty() *SecretShowOutputAssert 
 	return s
 }
 
+func (s *SecretShowOutputAssert) HasNameNotEmpty() *SecretShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *SecretShowOutputAssert) HasSchemaNameNotEmpty() *SecretShowOutputAssert {
+	s.ValuePresent("schema_name")
+	return s
+}
+
+func (s *SecretShowOutputAssert) HasDatabaseNameNotEmpty() *SecretShowOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *SecretShowOutputAssert) HasOwnerNotEmpty() *SecretShowOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *SecretShowOutputAssert) HasCommentNotEmpty() *SecretShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *SecretShowOutputAssert) HasSecretTypeNotEmpty() *SecretShowOutputAssert {
+	s.ValuePresent("secret_type")
+	return s
+}
+
+func (s *SecretShowOutputAssert) HasOwnerRoleTypeNotEmpty() *SecretShowOutputAssert {
+	s.ValuePresent("owner_role_type")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

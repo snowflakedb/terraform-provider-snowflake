@@ -164,6 +164,21 @@ func (d *DbtProjectShowOutputAssert) HasDefaultVersionSourceLocationUri(expected
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (d *DbtProjectShowOutputAssert) HasNameNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("name")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasDatabaseNameNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("database_name")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasSchemaNameNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("schema_name")
+	return d
+}
+
 func (d *DbtProjectShowOutputAssert) HasCreatedOnNotEmpty() *DbtProjectShowOutputAssert {
 	d.ValuePresent("created_on")
 	return d
@@ -171,6 +186,76 @@ func (d *DbtProjectShowOutputAssert) HasCreatedOnNotEmpty() *DbtProjectShowOutpu
 
 func (d *DbtProjectShowOutputAssert) HasUpdatedOnNotEmpty() *DbtProjectShowOutputAssert {
 	d.ValuePresent("updated_on")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasOwnerNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("owner")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasCommentNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("comment")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasDbtVersionNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("dbt_version")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasDbtSnowflakeVersionNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("dbt_snowflake_version")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasDefaultTargetNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("default_target")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasDefaultEnvironmentNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("default_environment")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasDefaultWritebackNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("default_writeback")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasAutoCompileNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("auto_compile")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasLastDeployedFromNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("last_deployed_from")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasDefaultVersionNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("default_version")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasDefaultVersionNameNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("default_version_name")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasDefaultVersionAliasNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("default_version_alias")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasDefaultVersionLocationUriNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("default_version_location_uri")
+	return d
+}
+
+func (d *DbtProjectShowOutputAssert) HasDefaultVersionSourceLocationUriNotEmpty() *DbtProjectShowOutputAssert {
+	d.ValuePresent("default_version_source_location_uri")
 	return d
 }
 

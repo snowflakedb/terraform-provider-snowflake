@@ -64,6 +64,21 @@ func (s *SnowflakeIntelligenceShowOutputAssert) HasCreatedOnNotEmpty() *Snowflak
 	return s
 }
 
+func (s *SnowflakeIntelligenceShowOutputAssert) HasNameNotEmpty() *SnowflakeIntelligenceShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *SnowflakeIntelligenceShowOutputAssert) HasOwnerNotEmpty() *SnowflakeIntelligenceShowOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *SnowflakeIntelligenceShowOutputAssert) HasCommentNotEmpty() *SnowflakeIntelligenceShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

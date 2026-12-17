@@ -60,6 +60,35 @@ func (n *NotificationIntegrationEmailDescribeOutputAssert) HasDefaultSubject(exp
 	return n
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (n *NotificationIntegrationEmailDescribeOutputAssert) HasIdNotEmpty() *NotificationIntegrationEmailDescribeOutputAssert {
+	n.ValuePresent("id")
+	return n
+}
+
+func (n *NotificationIntegrationEmailDescribeOutputAssert) HasEnabledNotEmpty() *NotificationIntegrationEmailDescribeOutputAssert {
+	n.ValuePresent("enabled")
+	return n
+}
+
+func (n *NotificationIntegrationEmailDescribeOutputAssert) HasDirectionNotEmpty() *NotificationIntegrationEmailDescribeOutputAssert {
+	n.ValuePresent("direction")
+	return n
+}
+
+func (n *NotificationIntegrationEmailDescribeOutputAssert) HasCommentNotEmpty() *NotificationIntegrationEmailDescribeOutputAssert {
+	n.ValuePresent("comment")
+	return n
+}
+
+func (n *NotificationIntegrationEmailDescribeOutputAssert) HasDefaultSubjectNotEmpty() *NotificationIntegrationEmailDescribeOutputAssert {
+	n.ValuePresent("default_subject")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -8,13 +8,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 )
 
-// fieldsWithGeneratedNotEmptyAssertion is a allowlist of (SDK struct) field names for which Has<Field>NotEmpty assertion is generated.
-// Only scalar fields (not slices and not sdk structs) are taken into consideration.
-var fieldsWithGeneratedNotEmptyAssertion = []string{
-	"CreatedOn",
-	"UpdatedOn",
-}
-
 type ResourceShowOutputAssertionsModel struct {
 	Name             string
 	DataSourceName   string
@@ -40,7 +33,7 @@ type ResourceShowOutputAssertionModel struct {
 	Mapper           genhelpers.Mapper
 	IsSdkStruct      bool
 	SkipGeneration   bool
-	// GenerateNotEmpty is true for whitelisted fields (see fieldsWithGeneratedNotEmptyAssertion).
+	// GenerateNotEmpty is true for the scalar fields: not a slice and not an SDK struct.
 	GenerateNotEmpty bool
 }
 
@@ -121,6 +114,6 @@ func MapToResourceShowOutputAssertion(field genhelpers.Field) ResourceShowOutput
 		AssertionCreator: assertionCreator,
 		Mapper:           mapper,
 		IsSdkStruct:      isSdkStruct,
-		GenerateNotEmpty: !isSdkStruct && !genhelpers.IsTypeSlice(field.ConcreteType) && slices.Contains(fieldsWithGeneratedNotEmptyAssertion, field.Name),
+		GenerateNotEmpty: !isSdkStruct && !genhelpers.IsTypeSlice(field.ConcreteType),
 	}
 }

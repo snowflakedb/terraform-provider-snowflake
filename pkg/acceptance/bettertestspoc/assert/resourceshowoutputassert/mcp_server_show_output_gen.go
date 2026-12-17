@@ -104,6 +104,31 @@ func (m *McpServerShowOutputAssert) HasCreatedOnNotEmpty() *McpServerShowOutputA
 	return m
 }
 
+func (m *McpServerShowOutputAssert) HasNameNotEmpty() *McpServerShowOutputAssert {
+	m.ValuePresent("name")
+	return m
+}
+
+func (m *McpServerShowOutputAssert) HasDatabaseNameNotEmpty() *McpServerShowOutputAssert {
+	m.ValuePresent("database_name")
+	return m
+}
+
+func (m *McpServerShowOutputAssert) HasSchemaNameNotEmpty() *McpServerShowOutputAssert {
+	m.ValuePresent("schema_name")
+	return m
+}
+
+func (m *McpServerShowOutputAssert) HasOwnerNotEmpty() *McpServerShowOutputAssert {
+	m.ValuePresent("owner")
+	return m
+}
+
+func (m *McpServerShowOutputAssert) HasCommentNotEmpty() *McpServerShowOutputAssert {
+	m.ValuePresent("comment")
+	return m
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -123,6 +123,51 @@ func (s *StreamlitShowOutputAssert) HasCreatedOnNotEmpty() *StreamlitShowOutputA
 	return s
 }
 
+func (s *StreamlitShowOutputAssert) HasNameNotEmpty() *StreamlitShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *StreamlitShowOutputAssert) HasDatabaseNameNotEmpty() *StreamlitShowOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *StreamlitShowOutputAssert) HasSchemaNameNotEmpty() *StreamlitShowOutputAssert {
+	s.ValuePresent("schema_name")
+	return s
+}
+
+func (s *StreamlitShowOutputAssert) HasTitleNotEmpty() *StreamlitShowOutputAssert {
+	s.ValuePresent("title")
+	return s
+}
+
+func (s *StreamlitShowOutputAssert) HasOwnerNotEmpty() *StreamlitShowOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *StreamlitShowOutputAssert) HasCommentNotEmpty() *StreamlitShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *StreamlitShowOutputAssert) HasQueryWarehouseNotEmpty() *StreamlitShowOutputAssert {
+	s.ValuePresent("query_warehouse")
+	return s
+}
+
+func (s *StreamlitShowOutputAssert) HasUrlIdNotEmpty() *StreamlitShowOutputAssert {
+	s.ValuePresent("url_id")
+	return s
+}
+
+func (s *StreamlitShowOutputAssert) HasOwnerRoleTypeNotEmpty() *StreamlitShowOutputAssert {
+	s.ValuePresent("owner_role_type")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -179,6 +179,106 @@ func (t *TaskShowOutputAssert) HasCreatedOnNotEmpty() *TaskShowOutputAssert {
 	return t
 }
 
+func (t *TaskShowOutputAssert) HasNameNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("name")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasIdNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("id")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasDatabaseNameNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("database_name")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasSchemaNameNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("schema_name")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasOwnerNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("owner")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasCommentNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("comment")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasWarehouseNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("warehouse")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasScheduleNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("schedule")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasStateNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("state")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasDefinitionNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("definition")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasConditionNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("condition")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasAllowOverlappingExecutionNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("allow_overlapping_execution")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasErrorIntegrationNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("error_integration")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasLastCommittedOnNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("last_committed_on")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasLastSuspendedOnNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("last_suspended_on")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasOwnerRoleTypeNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("owner_role_type")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasConfigNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("config")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasBudgetNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("budget")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasLastSuspendedReasonNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("last_suspended_reason")
+	return t
+}
+
+func (t *TaskShowOutputAssert) HasExecuteAsUserNotEmpty() *TaskShowOutputAssert {
+	t.ValuePresent("execute_as_user")
+	return t
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

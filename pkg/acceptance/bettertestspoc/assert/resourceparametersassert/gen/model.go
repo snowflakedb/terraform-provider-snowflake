@@ -26,11 +26,13 @@ type ResourceParameterAssertionModel struct {
 }
 
 var dataSourceParametersMapping = map[string]string{
-	"Account":     "Accounts",
-	"Database":    "Databases",
-	"HybridTable": "HybridTables",
-	"Task":        "Tasks",
-	"User":        "Users",
+	"Account":            "Accounts",
+	"Database":           "Databases",
+	"HybridTable":        "HybridTables",
+	"IcebergTable":       "IcebergTables",
+	"OpenflowDeployment": "OpenflowDeployments",
+	"Task":               "Tasks",
+	"User":               "Users",
 }
 
 func ModelFromSnowflakeObjectParameters(snowflakeObjectParameters objectparametersassertgen.SnowflakeObjectParameters, preamble *genhelpers.PreambleModel, _ *log.Logger) ResourceParametersAssertionsModel {

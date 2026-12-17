@@ -114,6 +114,81 @@ func (p *ProcedureShowOutputAssert) HasCreatedOnNotEmpty() *ProcedureShowOutputA
 	return p
 }
 
+func (p *ProcedureShowOutputAssert) HasNameNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasSchemaNameNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("schema_name")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasIsBuiltinNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("is_builtin")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasIsAggregateNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("is_aggregate")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasIsAnsiNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("is_ansi")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasMinNumArgumentsNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("min_num_arguments")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasMaxNumArgumentsNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("max_num_arguments")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasDescriptionNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("description")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasCatalogNameNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("catalog_name")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasIsTableFunctionNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("is_table_function")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasValidForClusteringNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("valid_for_clustering")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasIsSecureNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("is_secure")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasSecretsNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("secrets")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasExternalAccessIntegrationsNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("external_access_integrations")
+	return p
+}
+
+func (p *ProcedureShowOutputAssert) HasReturnTypeRawNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("return_type_raw")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

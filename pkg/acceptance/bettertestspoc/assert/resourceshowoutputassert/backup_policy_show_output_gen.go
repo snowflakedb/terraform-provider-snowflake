@@ -124,6 +124,51 @@ func (b *BackupPolicyShowOutputAssert) HasCreatedOnNotEmpty() *BackupPolicyShowO
 	return b
 }
 
+func (b *BackupPolicyShowOutputAssert) HasNameNotEmpty() *BackupPolicyShowOutputAssert {
+	b.ValuePresent("name")
+	return b
+}
+
+func (b *BackupPolicyShowOutputAssert) HasDatabaseNameNotEmpty() *BackupPolicyShowOutputAssert {
+	b.ValuePresent("database_name")
+	return b
+}
+
+func (b *BackupPolicyShowOutputAssert) HasSchemaNameNotEmpty() *BackupPolicyShowOutputAssert {
+	b.ValuePresent("schema_name")
+	return b
+}
+
+func (b *BackupPolicyShowOutputAssert) HasOwnerNotEmpty() *BackupPolicyShowOutputAssert {
+	b.ValuePresent("owner")
+	return b
+}
+
+func (b *BackupPolicyShowOutputAssert) HasCommentNotEmpty() *BackupPolicyShowOutputAssert {
+	b.ValuePresent("comment")
+	return b
+}
+
+func (b *BackupPolicyShowOutputAssert) HasScheduleNotEmpty() *BackupPolicyShowOutputAssert {
+	b.ValuePresent("schedule")
+	return b
+}
+
+func (b *BackupPolicyShowOutputAssert) HasExpireAfterDaysNotEmpty() *BackupPolicyShowOutputAssert {
+	b.ValuePresent("expire_after_days")
+	return b
+}
+
+func (b *BackupPolicyShowOutputAssert) HasHasRetentionLockNotEmpty() *BackupPolicyShowOutputAssert {
+	b.ValuePresent("has_retention_lock")
+	return b
+}
+
+func (b *BackupPolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *BackupPolicyShowOutputAssert {
+	b.ValuePresent("owner_role_type")
+	return b
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

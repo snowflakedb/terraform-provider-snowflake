@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceparametersassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/datasourcemodel"
@@ -57,11 +58,10 @@ func TestAcc_IcebergTables_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, datasourceModel),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.IcebergTablesDatasourceDescribeOutputWithCount(t, datasourceModel.DatasourceReference(), 1),
-					assert.Check(resource.TestCheckResourceAttr(datasourceModel.DatasourceReference(), "iceberg_tables.0.parameters.#", "1")),
-					showOutputAssertions,
-					resourceshowoutputassert.IcebergTablesDatasourceDescribeOutput(t, datasourceModel.DatasourceReference()).
+					resourceshowoutputassert.IcebergTablesDatasourceDescribeOutputWithCount(t, datasourceModel.DatasourceReference(), 1).
 						HasName("ID"),
+					resourceparametersassert.IcebergTablesDatasourceParameters(t, datasourceModel.DatasourceReference()),
+					showOutputAssertions,
 				),
 			},
 			{
@@ -77,7 +77,7 @@ func TestAcc_IcebergTables_BasicUseCase(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, datasourceModelWithoutParameters.DatasourceReference(), 1),
-					assert.Check(resource.TestCheckResourceAttr(datasourceModelWithoutParameters.DatasourceReference(), "iceberg_tables.0.parameters.#", "0")),
+					resourceparametersassert.IcebergTablesDatasourceParameters(t, datasourceModelWithoutParameters.DatasourceReference()).IsAbsent(),
 				),
 			},
 		},
@@ -200,7 +200,7 @@ func TestAcc_IcebergTables_PartitionSpecsUnavailable_migrateFromVersion_2_25_0(t
 				Check: assertThat(
 					t,
 					// A table with unavailable partition specs does not fail the read of the other tables.
-					assert.Check(resource.TestCheckResourceAttr(allTablesModel.DatasourceReference(), "iceberg_tables.#", "2")),
+					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, allTablesModel.DatasourceReference(), 2),
 					resourceshowoutputassert.IcebergTablesDatasourceShowOutputWithCount(t, clashingTableModel.DatasourceReference(), 1).
 						HasName(clashingId.Name()).
 						HasCurrentPartitionSpecId(-1),

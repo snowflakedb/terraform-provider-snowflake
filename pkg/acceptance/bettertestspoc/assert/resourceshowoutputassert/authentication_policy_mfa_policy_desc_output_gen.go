@@ -40,6 +40,15 @@ func (a *AuthenticationPolicyMfaPolicyDescribeOutputAssert) HasEnforceMfaOnExter
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *AuthenticationPolicyMfaPolicyDescribeOutputAssert) HasEnforceMfaOnExternalAuthenticationNotEmpty() *AuthenticationPolicyMfaPolicyDescribeOutputAssert {
+	a.ValuePresent("enforce_mfa_on_external_authentication")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -149,6 +149,21 @@ func (p *PostgresInstanceDescribeOutputAssert) HasHasAnyRunningOperations(expect
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (p *PostgresInstanceDescribeOutputAssert) HasNameNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasOwnerNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("owner")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasOwnerRoleTypeNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("owner_role_type")
+	return p
+}
+
 func (p *PostgresInstanceDescribeOutputAssert) HasCreatedOnNotEmpty() *PostgresInstanceDescribeOutputAssert {
 	p.ValuePresent("created_on")
 	return p
@@ -156,6 +171,91 @@ func (p *PostgresInstanceDescribeOutputAssert) HasCreatedOnNotEmpty() *PostgresI
 
 func (p *PostgresInstanceDescribeOutputAssert) HasUpdatedOnNotEmpty() *PostgresInstanceDescribeOutputAssert {
 	p.ValuePresent("updated_on")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasTypeNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("type")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasHostNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("host")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasOriginNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("origin")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasPrivatelinkServiceIdentifierNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("privatelink_service_identifier")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasComputeFamilyNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("compute_family")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasStorageSizeGbNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("storage_size_gb")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasPostgresVersionNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("postgres_version")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasHighAvailabilityNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("high_availability")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasAuthenticationAuthorityNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("authentication_authority")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasStateNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("state")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasRetentionTimeNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("retention_time")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasMaintenanceWindowStartNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("maintenance_window_start")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasCommentNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("comment")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasNetworkPolicyNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("network_policy")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasPostgresSettingsNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("postgres_settings")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasStorageIntegrationNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("storage_integration")
+	return p
+}
+
+func (p *PostgresInstanceDescribeOutputAssert) HasHasAnyRunningOperationsNotEmpty() *PostgresInstanceDescribeOutputAssert {
+	p.ValuePresent("has_any_running_operations")
 	return p
 }
 

@@ -110,6 +110,85 @@ func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasComment(expected stri
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasIdNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("id")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasEnabledNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("enabled")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasApiProviderNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("api_provider")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasUserAuthTypeNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("user_auth_type")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasOauthGrantNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("oauth_grant")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasOauthClientIdNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("oauth_client_id")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasOauthClientAuthMethodNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("oauth_client_auth_method")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasOauthTokenEndpointNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("oauth_token_endpoint")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasOauthAuthorizationEndpointNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("oauth_authorization_endpoint")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasOauthAccessTokenValidityNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("oauth_access_token_validity")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasOauthRefreshTokenValidityNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("oauth_refresh_token_validity")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasOauthUsernameNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("oauth_username")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasOauthAssertionIssuerNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("oauth_assertion_issuer")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasOauthResourceUrlNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("oauth_resource_url")
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasCommentNotEmpty() *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.ValuePresent("comment")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

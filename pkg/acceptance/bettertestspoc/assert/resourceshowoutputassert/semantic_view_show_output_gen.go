@@ -114,6 +114,41 @@ func (s *SemanticViewShowOutputAssert) HasCreatedOnNotEmpty() *SemanticViewShowO
 	return s
 }
 
+func (s *SemanticViewShowOutputAssert) HasNameNotEmpty() *SemanticViewShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *SemanticViewShowOutputAssert) HasDatabaseNameNotEmpty() *SemanticViewShowOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *SemanticViewShowOutputAssert) HasSchemaNameNotEmpty() *SemanticViewShowOutputAssert {
+	s.ValuePresent("schema_name")
+	return s
+}
+
+func (s *SemanticViewShowOutputAssert) HasCommentNotEmpty() *SemanticViewShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *SemanticViewShowOutputAssert) HasOwnerNotEmpty() *SemanticViewShowOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *SemanticViewShowOutputAssert) HasOwnerRoleTypeNotEmpty() *SemanticViewShowOutputAssert {
+	s.ValuePresent("owner_role_type")
+	return s
+}
+
+func (s *SemanticViewShowOutputAssert) HasExtensionNotEmpty() *SemanticViewShowOutputAssert {
+	s.ValuePresent("extension")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

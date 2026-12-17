@@ -6,11 +6,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
-func (c *CatalogIntegrationIcebergRestDescribeOutputAssert) HasApiAwsIamUserArnNotEmpty() *CatalogIntegrationIcebergRestDescribeOutputAssert {
-	c.ValuePresent("api_aws_iam_user_arn")
-	return c
-}
-
 func (c *CatalogIntegrationIcebergRestDescribeOutputAssert) HasRestConfigCatalogUri(expected string) *CatalogIntegrationIcebergRestDescribeOutputAssert {
 	c.StringValueSet("rest_config.0.catalog_uri", expected)
 	return c

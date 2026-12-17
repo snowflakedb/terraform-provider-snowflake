@@ -75,6 +75,50 @@ func (f *FileFormatParquetDescribeOutputAssert) HasReplaceInvalidCharacters(expe
 	return f
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (f *FileFormatParquetDescribeOutputAssert) HasIdNotEmpty() *FileFormatParquetDescribeOutputAssert {
+	f.ValuePresent("id")
+	return f
+}
+
+func (f *FileFormatParquetDescribeOutputAssert) HasTypeNotEmpty() *FileFormatParquetDescribeOutputAssert {
+	f.ValuePresent("type")
+	return f
+}
+
+func (f *FileFormatParquetDescribeOutputAssert) HasCompressionNotEmpty() *FileFormatParquetDescribeOutputAssert {
+	f.ValuePresent("compression")
+	return f
+}
+
+func (f *FileFormatParquetDescribeOutputAssert) HasBinaryAsTextNotEmpty() *FileFormatParquetDescribeOutputAssert {
+	f.ValuePresent("binary_as_text")
+	return f
+}
+
+func (f *FileFormatParquetDescribeOutputAssert) HasUseLogicalTypeNotEmpty() *FileFormatParquetDescribeOutputAssert {
+	f.ValuePresent("use_logical_type")
+	return f
+}
+
+func (f *FileFormatParquetDescribeOutputAssert) HasTrimSpaceNotEmpty() *FileFormatParquetDescribeOutputAssert {
+	f.ValuePresent("trim_space")
+	return f
+}
+
+func (f *FileFormatParquetDescribeOutputAssert) HasUseVectorizedScannerNotEmpty() *FileFormatParquetDescribeOutputAssert {
+	f.ValuePresent("use_vectorized_scanner")
+	return f
+}
+
+func (f *FileFormatParquetDescribeOutputAssert) HasReplaceInvalidCharactersNotEmpty() *FileFormatParquetDescribeOutputAssert {
+	f.ValuePresent("replace_invalid_characters")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

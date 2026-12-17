@@ -99,6 +99,31 @@ func (s *StorageIntegrationShowOutputAssert) HasCreatedOn(expected time.Time) *S
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (s *StorageIntegrationShowOutputAssert) HasNameNotEmpty() *StorageIntegrationShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *StorageIntegrationShowOutputAssert) HasStorageTypeNotEmpty() *StorageIntegrationShowOutputAssert {
+	s.ValuePresent("storage_type")
+	return s
+}
+
+func (s *StorageIntegrationShowOutputAssert) HasCategoryNotEmpty() *StorageIntegrationShowOutputAssert {
+	s.ValuePresent("category")
+	return s
+}
+
+func (s *StorageIntegrationShowOutputAssert) HasEnabledNotEmpty() *StorageIntegrationShowOutputAssert {
+	s.ValuePresent("enabled")
+	return s
+}
+
+func (s *StorageIntegrationShowOutputAssert) HasCommentNotEmpty() *StorageIntegrationShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
 func (s *StorageIntegrationShowOutputAssert) HasCreatedOnNotEmpty() *StorageIntegrationShowOutputAssert {
 	s.ValuePresent("created_on")
 	return s

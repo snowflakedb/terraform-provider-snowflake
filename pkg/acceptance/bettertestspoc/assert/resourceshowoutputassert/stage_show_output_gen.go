@@ -155,6 +155,81 @@ func (s *StageShowOutputAssert) HasCreatedOnNotEmpty() *StageShowOutputAssert {
 	return s
 }
 
+func (s *StageShowOutputAssert) HasNameNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasDatabaseNameNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasSchemaNameNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("schema_name")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasUrlNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("url")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasHasCredentialsNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("has_credentials")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasHasEncryptionKeyNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("has_encryption_key")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasOwnerNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasCommentNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasRegionNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("region")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasTypeNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("type")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasCloudNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("cloud")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasStorageIntegrationNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("storage_integration")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasEndpointNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("endpoint")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasOwnerRoleTypeNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("owner_role_type")
+	return s
+}
+
+func (s *StageShowOutputAssert) HasDirectoryEnabledNotEmpty() *StageShowOutputAssert {
+	s.ValuePresent("directory_enabled")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

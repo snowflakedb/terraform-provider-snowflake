@@ -31,6 +31,36 @@ func ImportedIcebergTableResourceParameters(t *testing.T, id string) *IcebergTab
 	return &resourceParameterAssert
 }
 
+func IcebergTablesDatasourceParameters(t *testing.T, name string) *IcebergTableResourceParametersAssert {
+	t.Helper()
+
+	return IcebergTablesDatasourceParametersOnIdx(t, name, 0)
+}
+
+func IcebergTablesDatasourceParametersOnIdx(t *testing.T, name string, idx int) *IcebergTableResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := IcebergTableResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssert(name, "iceberg_tables", idx),
+	}
+	return &resourceParameterAssert
+}
+
+func IcebergTablesDatasourceParametersWithCount(t *testing.T, name string, count int) *IcebergTableResourceParametersAssert {
+	t.Helper()
+
+	return IcebergTablesDatasourceParametersOnIdxWithCount(t, name, 0, count)
+}
+
+func IcebergTablesDatasourceParametersOnIdxWithCount(t *testing.T, name string, idx int, count int) *IcebergTableResourceParametersAssert {
+	t.Helper()
+
+	resourceParameterAssert := IcebergTableResourceParametersAssert{
+		ResourceAssert: assert.NewDatasourceParametersAssertWithCount(name, "iceberg_tables", idx, count),
+	}
+	return &resourceParameterAssert
+}
+
 ////////////////////////////
 // Parameter value checks //
 ////////////////////////////

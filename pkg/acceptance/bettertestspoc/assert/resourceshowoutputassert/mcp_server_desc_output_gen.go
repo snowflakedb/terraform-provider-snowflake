@@ -104,6 +104,36 @@ func (m *McpServerDescribeOutputAssert) HasCreatedOn(expected time.Time) *McpSer
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (m *McpServerDescribeOutputAssert) HasNameNotEmpty() *McpServerDescribeOutputAssert {
+	m.ValuePresent("name")
+	return m
+}
+
+func (m *McpServerDescribeOutputAssert) HasDatabaseNameNotEmpty() *McpServerDescribeOutputAssert {
+	m.ValuePresent("database_name")
+	return m
+}
+
+func (m *McpServerDescribeOutputAssert) HasSchemaNameNotEmpty() *McpServerDescribeOutputAssert {
+	m.ValuePresent("schema_name")
+	return m
+}
+
+func (m *McpServerDescribeOutputAssert) HasOwnerNotEmpty() *McpServerDescribeOutputAssert {
+	m.ValuePresent("owner")
+	return m
+}
+
+func (m *McpServerDescribeOutputAssert) HasCommentNotEmpty() *McpServerDescribeOutputAssert {
+	m.ValuePresent("comment")
+	return m
+}
+
+func (m *McpServerDescribeOutputAssert) HasServerSpecNotEmpty() *McpServerDescribeOutputAssert {
+	m.ValuePresent("server_spec")
+	return m
+}
+
 func (m *McpServerDescribeOutputAssert) HasCreatedOnNotEmpty() *McpServerDescribeOutputAssert {
 	m.ValuePresent("created_on")
 	return m

@@ -89,6 +89,16 @@ func (w *WarehouseDescribeOutputAssert) HasCreatedOnNotEmpty() *WarehouseDescrib
 	return w
 }
 
+func (w *WarehouseDescribeOutputAssert) HasNameNotEmpty() *WarehouseDescribeOutputAssert {
+	w.ValuePresent("name")
+	return w
+}
+
+func (w *WarehouseDescribeOutputAssert) HasKindNotEmpty() *WarehouseDescribeOutputAssert {
+	w.ValuePresent("kind")
+	return w
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

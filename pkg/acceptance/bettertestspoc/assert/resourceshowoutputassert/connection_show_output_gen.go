@@ -95,8 +95,58 @@ func (c *ConnectionShowOutputAssert) HasAccountLocator(expected string) *Connect
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (c *ConnectionShowOutputAssert) HasRegionGroupNotEmpty() *ConnectionShowOutputAssert {
+	c.ValuePresent("region_group")
+	return c
+}
+
+func (c *ConnectionShowOutputAssert) HasSnowflakeRegionNotEmpty() *ConnectionShowOutputAssert {
+	c.ValuePresent("snowflake_region")
+	return c
+}
+
 func (c *ConnectionShowOutputAssert) HasCreatedOnNotEmpty() *ConnectionShowOutputAssert {
 	c.ValuePresent("created_on")
+	return c
+}
+
+func (c *ConnectionShowOutputAssert) HasAccountNameNotEmpty() *ConnectionShowOutputAssert {
+	c.ValuePresent("account_name")
+	return c
+}
+
+func (c *ConnectionShowOutputAssert) HasNameNotEmpty() *ConnectionShowOutputAssert {
+	c.ValuePresent("name")
+	return c
+}
+
+func (c *ConnectionShowOutputAssert) HasCommentNotEmpty() *ConnectionShowOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
+func (c *ConnectionShowOutputAssert) HasIsPrimaryNotEmpty() *ConnectionShowOutputAssert {
+	c.ValuePresent("is_primary")
+	return c
+}
+
+func (c *ConnectionShowOutputAssert) HasPrimaryNotEmpty() *ConnectionShowOutputAssert {
+	c.ValuePresent("primary")
+	return c
+}
+
+func (c *ConnectionShowOutputAssert) HasConnectionUrlNotEmpty() *ConnectionShowOutputAssert {
+	c.ValuePresent("connection_url")
+	return c
+}
+
+func (c *ConnectionShowOutputAssert) HasOrganizationNameNotEmpty() *ConnectionShowOutputAssert {
+	c.ValuePresent("organization_name")
+	return c
+}
+
+func (c *ConnectionShowOutputAssert) HasAccountLocatorNotEmpty() *ConnectionShowOutputAssert {
+	c.ValuePresent("account_locator")
 	return c
 }
 

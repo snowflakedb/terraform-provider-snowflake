@@ -364,6 +364,26 @@ func (l *ListingDescribeOutputAssert) HasLegacyUniformListingLocators(expected s
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (l *ListingDescribeOutputAssert) HasGlobalNameNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("global_name")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasNameNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("name")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasOwnerNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("owner")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasOwnerRoleTypeNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("owner_role_type")
+	return l
+}
+
 func (l *ListingDescribeOutputAssert) HasCreatedOnNotEmpty() *ListingDescribeOutputAssert {
 	l.ValuePresent("created_on")
 	return l
@@ -371,6 +391,271 @@ func (l *ListingDescribeOutputAssert) HasCreatedOnNotEmpty() *ListingDescribeOut
 
 func (l *ListingDescribeOutputAssert) HasUpdatedOnNotEmpty() *ListingDescribeOutputAssert {
 	l.ValuePresent("updated_on")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasPublishedOnNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("published_on")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasTitleNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("title")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasSubtitleNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("subtitle")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasDescriptionNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("description")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasListingTermsNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("listing_terms")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasStateNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("state")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasShareNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("share")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasApplicationPackageNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("application_package")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasBusinessNeedsNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("business_needs")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasUsageExamplesNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("usage_examples")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasDataAttributesNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("data_attributes")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasCategoriesNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("categories")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasResourcesNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("resources")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasProfileNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("profile")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasCustomizedContactInfoNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("customized_contact_info")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasDataDictionaryNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("data_dictionary")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasDataPreviewNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("data_preview")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasCommentNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("comment")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasRevisionsNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("revisions")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasTargetAccountsNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("target_accounts")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasRegionsNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("regions")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasRefreshScheduleNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("refresh_schedule")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasRefreshTypeNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("refresh_type")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasReviewStateNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("review_state")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasRejectionReasonNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("rejection_reason")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasUnpublishedByAdminReasonsNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("unpublished_by_admin_reasons")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasIsMonetizedNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("is_monetized")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasIsApplicationNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("is_application")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasIsTargetedNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("is_targeted")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasIsLimitedTrialNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("is_limited_trial")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasIsByRequestNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("is_by_request")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasLimitedTrialPlanNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("limited_trial_plan")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasRetriedOnNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("retried_on")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasScheduledDropTimeNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("scheduled_drop_time")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasManifestYamlNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("manifest_yaml")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasDistributionNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("distribution")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasIsMountlessQueryableNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("is_mountless_queryable")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasOrganizationProfileNameNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("organization_profile_name")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasUniformListingLocatorNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("uniform_listing_locator")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasTrialDetailsNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("trial_details")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasApproverContactNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("approver_contact")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasSupportContactNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("support_contact")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasLiveVersionUriNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("live_version_uri")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasLastCommittedVersionUriNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("last_committed_version_uri")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasLastCommittedVersionNameNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("last_committed_version_name")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasLastCommittedVersionAliasNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("last_committed_version_alias")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasPublishedVersionUriNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("published_version_uri")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasPublishedVersionNameNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("published_version_name")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasPublishedVersionAliasNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("published_version_alias")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasIsShareNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("is_share")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasRequestApprovalTypeNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("request_approval_type")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasMonetizationDisplayOrderNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("monetization_display_order")
+	return l
+}
+
+func (l *ListingDescribeOutputAssert) HasLegacyUniformListingLocatorsNotEmpty() *ListingDescribeOutputAssert {
+	l.ValuePresent("legacy_uniform_listing_locators")
 	return l
 }
 

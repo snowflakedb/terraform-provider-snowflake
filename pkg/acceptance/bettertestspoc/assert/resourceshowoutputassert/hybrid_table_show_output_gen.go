@@ -119,6 +119,46 @@ func (h *HybridTableShowOutputAssert) HasCreatedOnNotEmpty() *HybridTableShowOut
 	return h
 }
 
+func (h *HybridTableShowOutputAssert) HasNameNotEmpty() *HybridTableShowOutputAssert {
+	h.ValuePresent("name")
+	return h
+}
+
+func (h *HybridTableShowOutputAssert) HasDatabaseNameNotEmpty() *HybridTableShowOutputAssert {
+	h.ValuePresent("database_name")
+	return h
+}
+
+func (h *HybridTableShowOutputAssert) HasSchemaNameNotEmpty() *HybridTableShowOutputAssert {
+	h.ValuePresent("schema_name")
+	return h
+}
+
+func (h *HybridTableShowOutputAssert) HasOwnerNotEmpty() *HybridTableShowOutputAssert {
+	h.ValuePresent("owner")
+	return h
+}
+
+func (h *HybridTableShowOutputAssert) HasRowsNotEmpty() *HybridTableShowOutputAssert {
+	h.ValuePresent("rows")
+	return h
+}
+
+func (h *HybridTableShowOutputAssert) HasBytesNotEmpty() *HybridTableShowOutputAssert {
+	h.ValuePresent("bytes")
+	return h
+}
+
+func (h *HybridTableShowOutputAssert) HasCommentNotEmpty() *HybridTableShowOutputAssert {
+	h.ValuePresent("comment")
+	return h
+}
+
+func (h *HybridTableShowOutputAssert) HasOwnerRoleTypeNotEmpty() *HybridTableShowOutputAssert {
+	h.ValuePresent("owner_role_type")
+	return h
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

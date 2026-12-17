@@ -70,6 +70,45 @@ func (c *CatalogIntegrationOpenCatalogDescribeOutputAssert) HasCatalogNamespace(
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CatalogIntegrationOpenCatalogDescribeOutputAssert) HasIdNotEmpty() *CatalogIntegrationOpenCatalogDescribeOutputAssert {
+	c.ValuePresent("id")
+	return c
+}
+
+func (c *CatalogIntegrationOpenCatalogDescribeOutputAssert) HasCatalogSourceNotEmpty() *CatalogIntegrationOpenCatalogDescribeOutputAssert {
+	c.ValuePresent("catalog_source")
+	return c
+}
+
+func (c *CatalogIntegrationOpenCatalogDescribeOutputAssert) HasTableFormatNotEmpty() *CatalogIntegrationOpenCatalogDescribeOutputAssert {
+	c.ValuePresent("table_format")
+	return c
+}
+
+func (c *CatalogIntegrationOpenCatalogDescribeOutputAssert) HasEnabledNotEmpty() *CatalogIntegrationOpenCatalogDescribeOutputAssert {
+	c.ValuePresent("enabled")
+	return c
+}
+
+func (c *CatalogIntegrationOpenCatalogDescribeOutputAssert) HasRefreshIntervalSecondsNotEmpty() *CatalogIntegrationOpenCatalogDescribeOutputAssert {
+	c.ValuePresent("refresh_interval_seconds")
+	return c
+}
+
+func (c *CatalogIntegrationOpenCatalogDescribeOutputAssert) HasCommentNotEmpty() *CatalogIntegrationOpenCatalogDescribeOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
+func (c *CatalogIntegrationOpenCatalogDescribeOutputAssert) HasCatalogNamespaceNotEmpty() *CatalogIntegrationOpenCatalogDescribeOutputAssert {
+	c.ValuePresent("catalog_namespace")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

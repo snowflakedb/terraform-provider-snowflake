@@ -45,6 +45,20 @@ func (a *AuthenticationPolicyClientPolicyDescribeOutputAssert) HasMinimumVersion
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *AuthenticationPolicyClientPolicyDescribeOutputAssert) HasClientTypeNotEmpty() *AuthenticationPolicyClientPolicyDescribeOutputAssert {
+	a.ValuePresent("client_type")
+	return a
+}
+
+func (a *AuthenticationPolicyClientPolicyDescribeOutputAssert) HasMinimumVersionNotEmpty() *AuthenticationPolicyClientPolicyDescribeOutputAssert {
+	a.ValuePresent("minimum_version")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

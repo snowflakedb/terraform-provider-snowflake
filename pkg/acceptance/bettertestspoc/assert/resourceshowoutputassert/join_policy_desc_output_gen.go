@@ -84,6 +84,30 @@ func (j *JoinPolicyDescribeOutputAssert) HasBody(expected string) *JoinPolicyDes
 	return j
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (j *JoinPolicyDescribeOutputAssert) HasNameNotEmpty() *JoinPolicyDescribeOutputAssert {
+	j.ValuePresent("name")
+	return j
+}
+
+func (j *JoinPolicyDescribeOutputAssert) HasSignatureNotEmpty() *JoinPolicyDescribeOutputAssert {
+	j.ValuePresent("signature")
+	return j
+}
+
+func (j *JoinPolicyDescribeOutputAssert) HasReturnTypeNotEmpty() *JoinPolicyDescribeOutputAssert {
+	j.ValuePresent("return_type")
+	return j
+}
+
+func (j *JoinPolicyDescribeOutputAssert) HasBodyNotEmpty() *JoinPolicyDescribeOutputAssert {
+	j.ValuePresent("body")
+	return j
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

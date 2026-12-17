@@ -140,6 +140,85 @@ func (o *OpenflowRuntimeDescribeOutputAssert) HasNodeTypeTier(expected sdk.Openf
 	return o
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasIdNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("id")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasNameNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("name")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasStatusNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("status")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasDeploymentNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("deployment")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasMinNodesNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("min_nodes")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasMaxNodesNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("max_nodes")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasNodeTypeNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("node_type")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasDisplayNameNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("display_name")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasInitiallySuspendedNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("initially_suspended")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasExecuteAsRoleNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("execute_as_role")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasKeyNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("key")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasOwnerNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("owner")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasCommentNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("comment")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasServerUrlNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("server_url")
+	return o
+}
+
+func (o *OpenflowRuntimeDescribeOutputAssert) HasNodeTypeTierNotEmpty() *OpenflowRuntimeDescribeOutputAssert {
+	o.ValuePresent("node_type_tier")
+	return o
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

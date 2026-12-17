@@ -99,6 +99,31 @@ func (a *ApiIntegrationShowOutputAssert) HasCreatedOn(expected time.Time) *ApiIn
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (a *ApiIntegrationShowOutputAssert) HasNameNotEmpty() *ApiIntegrationShowOutputAssert {
+	a.ValuePresent("name")
+	return a
+}
+
+func (a *ApiIntegrationShowOutputAssert) HasApiTypeNotEmpty() *ApiIntegrationShowOutputAssert {
+	a.ValuePresent("api_type")
+	return a
+}
+
+func (a *ApiIntegrationShowOutputAssert) HasCategoryNotEmpty() *ApiIntegrationShowOutputAssert {
+	a.ValuePresent("category")
+	return a
+}
+
+func (a *ApiIntegrationShowOutputAssert) HasEnabledNotEmpty() *ApiIntegrationShowOutputAssert {
+	a.ValuePresent("enabled")
+	return a
+}
+
+func (a *ApiIntegrationShowOutputAssert) HasCommentNotEmpty() *ApiIntegrationShowOutputAssert {
+	a.ValuePresent("comment")
+	return a
+}
+
 func (a *ApiIntegrationShowOutputAssert) HasCreatedOnNotEmpty() *ApiIntegrationShowOutputAssert {
 	a.ValuePresent("created_on")
 	return a

@@ -70,6 +70,45 @@ func (n *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert) HasGcpPub
 	return n
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (n *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert) HasIdNotEmpty() *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert {
+	n.ValuePresent("id")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert) HasEnabledNotEmpty() *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert {
+	n.ValuePresent("enabled")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert) HasDirectionNotEmpty() *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert {
+	n.ValuePresent("direction")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert) HasNotificationProviderNotEmpty() *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert {
+	n.ValuePresent("notification_provider")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert) HasCommentNotEmpty() *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert {
+	n.ValuePresent("comment")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert) HasGcpPubsubTopicNameNotEmpty() *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert {
+	n.ValuePresent("gcp_pubsub_topic_name")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert) HasGcpPubsubServiceAccountNotEmpty() *NotificationIntegrationOutboundGcpPubsubDescribeOutputAssert {
+	n.ValuePresent("gcp_pubsub_service_account")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

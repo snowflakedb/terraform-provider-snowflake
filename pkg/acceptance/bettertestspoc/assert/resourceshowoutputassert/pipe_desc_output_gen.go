@@ -144,6 +144,71 @@ func (p *PipeDescribeOutputAssert) HasCreatedOnNotEmpty() *PipeDescribeOutputAss
 	return p
 }
 
+func (p *PipeDescribeOutputAssert) HasNameNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *PipeDescribeOutputAssert) HasDatabaseNameNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("database_name")
+	return p
+}
+
+func (p *PipeDescribeOutputAssert) HasSchemaNameNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("schema_name")
+	return p
+}
+
+func (p *PipeDescribeOutputAssert) HasDefinitionNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("definition")
+	return p
+}
+
+func (p *PipeDescribeOutputAssert) HasOwnerNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("owner")
+	return p
+}
+
+func (p *PipeDescribeOutputAssert) HasNotificationChannelNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("notification_channel")
+	return p
+}
+
+func (p *PipeDescribeOutputAssert) HasCommentNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("comment")
+	return p
+}
+
+func (p *PipeDescribeOutputAssert) HasIntegrationNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("integration")
+	return p
+}
+
+func (p *PipeDescribeOutputAssert) HasPatternNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("pattern")
+	return p
+}
+
+func (p *PipeDescribeOutputAssert) HasErrorIntegrationNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("error_integration")
+	return p
+}
+
+func (p *PipeDescribeOutputAssert) HasOwnerRoleTypeNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("owner_role_type")
+	return p
+}
+
+func (p *PipeDescribeOutputAssert) HasInvalidReasonNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("invalid_reason")
+	return p
+}
+
+func (p *PipeDescribeOutputAssert) HasKindNotEmpty() *PipeDescribeOutputAssert {
+	p.ValuePresent("kind")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

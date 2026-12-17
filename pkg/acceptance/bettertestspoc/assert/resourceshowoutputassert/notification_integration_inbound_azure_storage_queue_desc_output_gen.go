@@ -80,6 +80,55 @@ func (n *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert) Ha
 	return n
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (n *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert) HasIdNotEmpty() *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert {
+	n.ValuePresent("id")
+	return n
+}
+
+func (n *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert) HasEnabledNotEmpty() *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert {
+	n.ValuePresent("enabled")
+	return n
+}
+
+func (n *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert) HasDirectionNotEmpty() *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert {
+	n.ValuePresent("direction")
+	return n
+}
+
+func (n *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert) HasNotificationProviderNotEmpty() *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert {
+	n.ValuePresent("notification_provider")
+	return n
+}
+
+func (n *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert) HasCommentNotEmpty() *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert {
+	n.ValuePresent("comment")
+	return n
+}
+
+func (n *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert) HasAzureStorageQueuePrimaryUriNotEmpty() *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert {
+	n.ValuePresent("azure_storage_queue_primary_uri")
+	return n
+}
+
+func (n *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert) HasUsePrivatelinkEndpointNotEmpty() *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert {
+	n.ValuePresent("use_privatelink_endpoint")
+	return n
+}
+
+func (n *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert) HasAzureConsentUrlNotEmpty() *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert {
+	n.ValuePresent("azure_consent_url")
+	return n
+}
+
+func (n *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert) HasAzureMultiTenantAppNameNotEmpty() *NotificationIntegrationInboundAzureStorageQueueDescribeOutputAssert {
+	n.ValuePresent("azure_multi_tenant_app_name")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -119,6 +119,46 @@ func (a *AuthenticationPolicyShowOutputAssert) HasCreatedOnNotEmpty() *Authentic
 	return a
 }
 
+func (a *AuthenticationPolicyShowOutputAssert) HasNameNotEmpty() *AuthenticationPolicyShowOutputAssert {
+	a.ValuePresent("name")
+	return a
+}
+
+func (a *AuthenticationPolicyShowOutputAssert) HasCommentNotEmpty() *AuthenticationPolicyShowOutputAssert {
+	a.ValuePresent("comment")
+	return a
+}
+
+func (a *AuthenticationPolicyShowOutputAssert) HasDatabaseNameNotEmpty() *AuthenticationPolicyShowOutputAssert {
+	a.ValuePresent("database_name")
+	return a
+}
+
+func (a *AuthenticationPolicyShowOutputAssert) HasSchemaNameNotEmpty() *AuthenticationPolicyShowOutputAssert {
+	a.ValuePresent("schema_name")
+	return a
+}
+
+func (a *AuthenticationPolicyShowOutputAssert) HasKindNotEmpty() *AuthenticationPolicyShowOutputAssert {
+	a.ValuePresent("kind")
+	return a
+}
+
+func (a *AuthenticationPolicyShowOutputAssert) HasOwnerNotEmpty() *AuthenticationPolicyShowOutputAssert {
+	a.ValuePresent("owner")
+	return a
+}
+
+func (a *AuthenticationPolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *AuthenticationPolicyShowOutputAssert {
+	a.ValuePresent("owner_role_type")
+	return a
+}
+
+func (a *AuthenticationPolicyShowOutputAssert) HasOptionsNotEmpty() *AuthenticationPolicyShowOutputAssert {
+	a.ValuePresent("options")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

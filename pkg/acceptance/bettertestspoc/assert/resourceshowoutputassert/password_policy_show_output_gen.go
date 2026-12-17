@@ -119,6 +119,46 @@ func (p *PasswordPolicyShowOutputAssert) HasCreatedOnNotEmpty() *PasswordPolicyS
 	return p
 }
 
+func (p *PasswordPolicyShowOutputAssert) HasNameNotEmpty() *PasswordPolicyShowOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *PasswordPolicyShowOutputAssert) HasDatabaseNameNotEmpty() *PasswordPolicyShowOutputAssert {
+	p.ValuePresent("database_name")
+	return p
+}
+
+func (p *PasswordPolicyShowOutputAssert) HasSchemaNameNotEmpty() *PasswordPolicyShowOutputAssert {
+	p.ValuePresent("schema_name")
+	return p
+}
+
+func (p *PasswordPolicyShowOutputAssert) HasKindNotEmpty() *PasswordPolicyShowOutputAssert {
+	p.ValuePresent("kind")
+	return p
+}
+
+func (p *PasswordPolicyShowOutputAssert) HasOwnerNotEmpty() *PasswordPolicyShowOutputAssert {
+	p.ValuePresent("owner")
+	return p
+}
+
+func (p *PasswordPolicyShowOutputAssert) HasCommentNotEmpty() *PasswordPolicyShowOutputAssert {
+	p.ValuePresent("comment")
+	return p
+}
+
+func (p *PasswordPolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *PasswordPolicyShowOutputAssert {
+	p.ValuePresent("owner_role_type")
+	return p
+}
+
+func (p *PasswordPolicyShowOutputAssert) HasOptionsNotEmpty() *PasswordPolicyShowOutputAssert {
+	p.ValuePresent("options")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

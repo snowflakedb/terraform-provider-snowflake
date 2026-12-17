@@ -89,6 +89,16 @@ func (s *SchemaDescribeOutputAssert) HasCreatedOnNotEmpty() *SchemaDescribeOutpu
 	return s
 }
 
+func (s *SchemaDescribeOutputAssert) HasNameNotEmpty() *SchemaDescribeOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *SchemaDescribeOutputAssert) HasKindNotEmpty() *SchemaDescribeOutputAssert {
+	s.ValuePresent("kind")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

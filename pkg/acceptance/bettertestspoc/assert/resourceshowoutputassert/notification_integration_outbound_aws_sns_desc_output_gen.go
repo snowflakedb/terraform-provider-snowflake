@@ -80,6 +80,55 @@ func (n *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert) HasAwsSnsExt
 	return n
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (n *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert) HasIdNotEmpty() *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert {
+	n.ValuePresent("id")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert) HasEnabledNotEmpty() *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert {
+	n.ValuePresent("enabled")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert) HasDirectionNotEmpty() *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert {
+	n.ValuePresent("direction")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert) HasNotificationProviderNotEmpty() *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert {
+	n.ValuePresent("notification_provider")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert) HasCommentNotEmpty() *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert {
+	n.ValuePresent("comment")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert) HasAwsSnsTopicArnNotEmpty() *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert {
+	n.ValuePresent("aws_sns_topic_arn")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert) HasAwsSnsRoleArnNotEmpty() *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert {
+	n.ValuePresent("aws_sns_role_arn")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert) HasAwsSnsIamUserArnNotEmpty() *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert {
+	n.ValuePresent("aws_sns_iam_user_arn")
+	return n
+}
+
+func (n *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert) HasAwsSnsExternalIdNotEmpty() *NotificationIntegrationOutboundAwsSnsDescribeOutputAssert {
+	n.ValuePresent("aws_sns_external_id")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

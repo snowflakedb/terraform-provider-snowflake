@@ -104,6 +104,31 @@ func (c *CodeBundleShowOutputAssert) HasCreatedOnNotEmpty() *CodeBundleShowOutpu
 	return c
 }
 
+func (c *CodeBundleShowOutputAssert) HasNameNotEmpty() *CodeBundleShowOutputAssert {
+	c.ValuePresent("name")
+	return c
+}
+
+func (c *CodeBundleShowOutputAssert) HasDatabaseNameNotEmpty() *CodeBundleShowOutputAssert {
+	c.ValuePresent("database_name")
+	return c
+}
+
+func (c *CodeBundleShowOutputAssert) HasSchemaNameNotEmpty() *CodeBundleShowOutputAssert {
+	c.ValuePresent("schema_name")
+	return c
+}
+
+func (c *CodeBundleShowOutputAssert) HasOwnerNotEmpty() *CodeBundleShowOutputAssert {
+	c.ValuePresent("owner")
+	return c
+}
+
+func (c *CodeBundleShowOutputAssert) HasCommentNotEmpty() *CodeBundleShowOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

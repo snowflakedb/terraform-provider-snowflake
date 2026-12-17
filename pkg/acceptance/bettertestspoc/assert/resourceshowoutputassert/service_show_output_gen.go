@@ -205,6 +205,71 @@ func (s *ServiceShowOutputAssert) HasManagingObjectName(expected string) *Servic
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (s *ServiceShowOutputAssert) HasNameNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasStatusNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("status")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasDatabaseNameNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasSchemaNameNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("schema_name")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasOwnerNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasComputePoolNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("compute_pool")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasDnsNameNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("dns_name")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasCurrentInstancesNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("current_instances")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasTargetInstancesNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("target_instances")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasMinReadyInstancesNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("min_ready_instances")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasMinInstancesNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("min_instances")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasMaxInstancesNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("max_instances")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasAutoResumeNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("auto_resume")
+	return s
+}
+
 func (s *ServiceShowOutputAssert) HasCreatedOnNotEmpty() *ServiceShowOutputAssert {
 	s.ValuePresent("created_on")
 	return s
@@ -212,6 +277,66 @@ func (s *ServiceShowOutputAssert) HasCreatedOnNotEmpty() *ServiceShowOutputAsser
 
 func (s *ServiceShowOutputAssert) HasUpdatedOnNotEmpty() *ServiceShowOutputAssert {
 	s.ValuePresent("updated_on")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasResumedOnNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("resumed_on")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasSuspendedOnNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("suspended_on")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasAutoSuspendSecsNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("auto_suspend_secs")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasCommentNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasOwnerRoleTypeNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("owner_role_type")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasQueryWarehouseNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("query_warehouse")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasIsJobNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("is_job")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasIsAsyncJobNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("is_async_job")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasSpecDigestNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("spec_digest")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasIsUpgradingNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("is_upgrading")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasManagingObjectDomainNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("managing_object_domain")
+	return s
+}
+
+func (s *ServiceShowOutputAssert) HasManagingObjectNameNotEmpty() *ServiceShowOutputAssert {
+	s.ValuePresent("managing_object_name")
 	return s
 }
 

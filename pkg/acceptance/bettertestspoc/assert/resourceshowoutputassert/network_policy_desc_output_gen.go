@@ -84,6 +84,30 @@ func (n *NetworkPolicyDescribeOutputAssert) HasBlockedNetworkRuleList(expected s
 	return n
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (n *NetworkPolicyDescribeOutputAssert) HasAllowedIpListNotEmpty() *NetworkPolicyDescribeOutputAssert {
+	n.ValuePresent("allowed_ip_list")
+	return n
+}
+
+func (n *NetworkPolicyDescribeOutputAssert) HasBlockedIpListNotEmpty() *NetworkPolicyDescribeOutputAssert {
+	n.ValuePresent("blocked_ip_list")
+	return n
+}
+
+func (n *NetworkPolicyDescribeOutputAssert) HasAllowedNetworkRuleListNotEmpty() *NetworkPolicyDescribeOutputAssert {
+	n.ValuePresent("allowed_network_rule_list")
+	return n
+}
+
+func (n *NetworkPolicyDescribeOutputAssert) HasBlockedNetworkRuleListNotEmpty() *NetworkPolicyDescribeOutputAssert {
+	n.ValuePresent("blocked_network_rule_list")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

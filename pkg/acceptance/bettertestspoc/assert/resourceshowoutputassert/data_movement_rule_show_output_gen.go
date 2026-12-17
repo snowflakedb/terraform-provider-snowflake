@@ -115,6 +115,41 @@ func (d *DataMovementRuleShowOutputAssert) HasCreatedOnNotEmpty() *DataMovementR
 	return d
 }
 
+func (d *DataMovementRuleShowOutputAssert) HasNameNotEmpty() *DataMovementRuleShowOutputAssert {
+	d.ValuePresent("name")
+	return d
+}
+
+func (d *DataMovementRuleShowOutputAssert) HasDatabaseNameNotEmpty() *DataMovementRuleShowOutputAssert {
+	d.ValuePresent("database_name")
+	return d
+}
+
+func (d *DataMovementRuleShowOutputAssert) HasSchemaNameNotEmpty() *DataMovementRuleShowOutputAssert {
+	d.ValuePresent("schema_name")
+	return d
+}
+
+func (d *DataMovementRuleShowOutputAssert) HasCommentNotEmpty() *DataMovementRuleShowOutputAssert {
+	d.ValuePresent("comment")
+	return d
+}
+
+func (d *DataMovementRuleShowOutputAssert) HasTypeNotEmpty() *DataMovementRuleShowOutputAssert {
+	d.ValuePresent("type")
+	return d
+}
+
+func (d *DataMovementRuleShowOutputAssert) HasOwnerNotEmpty() *DataMovementRuleShowOutputAssert {
+	d.ValuePresent("owner")
+	return d
+}
+
+func (d *DataMovementRuleShowOutputAssert) HasOwnerRoleTypeNotEmpty() *DataMovementRuleShowOutputAssert {
+	d.ValuePresent("owner_role_type")
+	return d
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

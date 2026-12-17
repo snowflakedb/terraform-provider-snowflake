@@ -130,6 +130,75 @@ func (s *StorageIntegrationAllDescribeOutputAssert) HasServiceAccount(expected s
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasIdNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("id")
+	return s
+}
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasEnabledNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("enabled")
+	return s
+}
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasProviderNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("provider")
+	return s
+}
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasCommentNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasUsePrivatelinkEndpointNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("use_privatelink_endpoint")
+	return s
+}
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasIamUserArnNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("iam_user_arn")
+	return s
+}
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasRoleArnNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("role_arn")
+	return s
+}
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasObjectAclNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("object_acl")
+	return s
+}
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasExternalIdNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("external_id")
+	return s
+}
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasTenantIdNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("tenant_id")
+	return s
+}
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasConsentUrlNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("consent_url")
+	return s
+}
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasMultiTenantAppNameNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("multi_tenant_app_name")
+	return s
+}
+
+func (s *StorageIntegrationAllDescribeOutputAssert) HasServiceAccountNotEmpty() *StorageIntegrationAllDescribeOutputAssert {
+	s.ValuePresent("service_account")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

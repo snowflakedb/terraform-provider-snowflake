@@ -135,6 +135,61 @@ func (a *AlertShowOutputAssert) HasCreatedOnNotEmpty() *AlertShowOutputAssert {
 	return a
 }
 
+func (a *AlertShowOutputAssert) HasNameNotEmpty() *AlertShowOutputAssert {
+	a.ValuePresent("name")
+	return a
+}
+
+func (a *AlertShowOutputAssert) HasDatabaseNameNotEmpty() *AlertShowOutputAssert {
+	a.ValuePresent("database_name")
+	return a
+}
+
+func (a *AlertShowOutputAssert) HasSchemaNameNotEmpty() *AlertShowOutputAssert {
+	a.ValuePresent("schema_name")
+	return a
+}
+
+func (a *AlertShowOutputAssert) HasOwnerNotEmpty() *AlertShowOutputAssert {
+	a.ValuePresent("owner")
+	return a
+}
+
+func (a *AlertShowOutputAssert) HasCommentNotEmpty() *AlertShowOutputAssert {
+	a.ValuePresent("comment")
+	return a
+}
+
+func (a *AlertShowOutputAssert) HasWarehouseNotEmpty() *AlertShowOutputAssert {
+	a.ValuePresent("warehouse")
+	return a
+}
+
+func (a *AlertShowOutputAssert) HasScheduleNotEmpty() *AlertShowOutputAssert {
+	a.ValuePresent("schedule")
+	return a
+}
+
+func (a *AlertShowOutputAssert) HasStateNotEmpty() *AlertShowOutputAssert {
+	a.ValuePresent("state")
+	return a
+}
+
+func (a *AlertShowOutputAssert) HasConditionNotEmpty() *AlertShowOutputAssert {
+	a.ValuePresent("condition")
+	return a
+}
+
+func (a *AlertShowOutputAssert) HasActionNotEmpty() *AlertShowOutputAssert {
+	a.ValuePresent("action")
+	return a
+}
+
+func (a *AlertShowOutputAssert) HasOwnerRoleTypeNotEmpty() *AlertShowOutputAssert {
+	a.ValuePresent("owner_role_type")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -120,6 +120,65 @@ func (o *OpenflowDeploymentDescribeOutputAssert) HasComment(expected string) *Op
 	return o
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (o *OpenflowDeploymentDescribeOutputAssert) HasNameNotEmpty() *OpenflowDeploymentDescribeOutputAssert {
+	o.ValuePresent("name")
+	return o
+}
+
+func (o *OpenflowDeploymentDescribeOutputAssert) HasTypeNotEmpty() *OpenflowDeploymentDescribeOutputAssert {
+	o.ValuePresent("type")
+	return o
+}
+
+func (o *OpenflowDeploymentDescribeOutputAssert) HasStatusNotEmpty() *OpenflowDeploymentDescribeOutputAssert {
+	o.ValuePresent("status")
+	return o
+}
+
+func (o *OpenflowDeploymentDescribeOutputAssert) HasVpcTypeNotEmpty() *OpenflowDeploymentDescribeOutputAssert {
+	o.ValuePresent("vpc_type")
+	return o
+}
+
+func (o *OpenflowDeploymentDescribeOutputAssert) HasDisplayNameNotEmpty() *OpenflowDeploymentDescribeOutputAssert {
+	o.ValuePresent("display_name")
+	return o
+}
+
+func (o *OpenflowDeploymentDescribeOutputAssert) HasUsePrivateLinkNotEmpty() *OpenflowDeploymentDescribeOutputAssert {
+	o.ValuePresent("use_private_link")
+	return o
+}
+
+func (o *OpenflowDeploymentDescribeOutputAssert) HasUseUserAuthOverPrivateLinkNotEmpty() *OpenflowDeploymentDescribeOutputAssert {
+	o.ValuePresent("use_user_auth_over_private_link")
+	return o
+}
+
+func (o *OpenflowDeploymentDescribeOutputAssert) HasCustomIngressHostnameNotEmpty() *OpenflowDeploymentDescribeOutputAssert {
+	o.ValuePresent("custom_ingress_hostname")
+	return o
+}
+
+func (o *OpenflowDeploymentDescribeOutputAssert) HasKeyNotEmpty() *OpenflowDeploymentDescribeOutputAssert {
+	o.ValuePresent("key")
+	return o
+}
+
+func (o *OpenflowDeploymentDescribeOutputAssert) HasOwnerNotEmpty() *OpenflowDeploymentDescribeOutputAssert {
+	o.ValuePresent("owner")
+	return o
+}
+
+func (o *OpenflowDeploymentDescribeOutputAssert) HasCommentNotEmpty() *OpenflowDeploymentDescribeOutputAssert {
+	o.ValuePresent("comment")
+	return o
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

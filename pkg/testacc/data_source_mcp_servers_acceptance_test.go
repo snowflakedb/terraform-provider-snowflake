@@ -38,14 +38,13 @@ func TestAcc_McpServers_BasicUseCase(t *testing.T) {
 				Config: accconfig.FromModels(t, datasourceModel),
 				Check: assertThat(
 					t,
-					resourceshowoutputassert.McpServersDatasourceDescribeOutputWithCount(t, datasourceModel.DatasourceReference(), 1),
-					resourceshowoutputassert.McpServersDatasourceShowOutput(t, datasourceModel.DatasourceReference()).
+					resourceshowoutputassert.McpServersDatasourceDescribeOutputWithCount(t, datasourceModel.DatasourceReference(), 1).
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()).
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasComment(""),
-					resourceshowoutputassert.McpServersDatasourceDescribeOutput(t, datasourceModel.DatasourceReference()).
+					resourceshowoutputassert.McpServersDatasourceShowOutput(t, datasourceModel.DatasourceReference()).
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()).

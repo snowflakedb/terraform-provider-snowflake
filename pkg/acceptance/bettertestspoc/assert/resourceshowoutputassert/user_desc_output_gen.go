@@ -234,6 +234,180 @@ func (u *UserDescribeOutputAssert) HasHasWorkloadIdentity(expected bool) *UserDe
 	return u
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (u *UserDescribeOutputAssert) HasNameNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("name")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasCommentNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("comment")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasDisplayNameNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("display_name")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasTypeNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("type")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasLoginNameNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("login_name")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasFirstNameNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("first_name")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasMiddleNameNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("middle_name")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasLastNameNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("last_name")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasEmailNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("email")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasMustChangePasswordNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("must_change_password")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasDisabledNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("disabled")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasSnowflakeLockNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("snowflake_lock")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasSnowflakeSupportNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("snowflake_support")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasDaysToExpiryNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("days_to_expiry")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasMinsToUnlockNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("mins_to_unlock")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasDefaultWarehouseNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("default_warehouse")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasDefaultNamespaceNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("default_namespace")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasDefaultRoleNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("default_role")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasDefaultSecondaryRolesNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("default_secondary_roles")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasExtAuthnDuoNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("ext_authn_duo")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasExtAuthnUidNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("ext_authn_uid")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasMinsToBypassMfaNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("mins_to_bypass_mfa")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasMinsToBypassNetworkPolicyNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("mins_to_bypass_network_policy")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasRsaPublicKeyNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("rsa_public_key")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasRsaPublicKeyFpNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("rsa_public_key_fp")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasRsaPublicKeyLastSetTimeNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("rsa_public_key_last_set_time")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasRsaPublicKey2NotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("rsa_public_key2")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasRsaPublicKey2FpNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("rsa_public_key2_fp")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasRsaPublicKey2LastSetTimeNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("rsa_public_key2_last_set_time")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasPasswordLastSetTimeNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("password_last_set_time")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasCustomLandingPageUrlNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("custom_landing_page_url")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasCustomLandingPageUrlFlushNextUiLoadNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("custom_landing_page_url_flush_next_ui_load")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasHasMfaNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("has_mfa")
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasHasWorkloadIdentityNotEmpty() *UserDescribeOutputAssert {
+	u.ValuePresent("has_workload_identity")
+	return u
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -139,6 +139,106 @@ func (f *FunctionShowOutputAssert) HasCreatedOnNotEmpty() *FunctionShowOutputAss
 	return f
 }
 
+func (f *FunctionShowOutputAssert) HasNameNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("name")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasSchemaNameNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("schema_name")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasIsBuiltinNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("is_builtin")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasIsAggregateNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("is_aggregate")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasIsAnsiNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("is_ansi")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasMinNumArgumentsNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("min_num_arguments")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasMaxNumArgumentsNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("max_num_arguments")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasArgumentsRawNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("arguments_raw")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasReturnTypeRawNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("return_type_raw")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasDescriptionNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("description")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasCatalogNameNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("catalog_name")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasIsTableFunctionNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("is_table_function")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasValidForClusteringNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("valid_for_clustering")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasIsSecureNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("is_secure")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasSecretsNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("secrets")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasExternalAccessIntegrationsNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("external_access_integrations")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasIsExternalFunctionNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("is_external_function")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasLanguageNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("language")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasIsMemoizableNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("is_memoizable")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasIsDataMetricNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("is_data_metric")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

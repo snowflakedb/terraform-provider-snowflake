@@ -174,8 +174,108 @@ func (c *CodeBundleDescribeOutputAssert) HasContainerName(expected string) *Code
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (c *CodeBundleDescribeOutputAssert) HasNameNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("name")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasCommentNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasDefaultVersionNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("default_version")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasDefaultVersionNameNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("default_version_name")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasDefaultVersionAliasNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("default_version_alias")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasDefaultVersionLocationUriNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("default_version_location_uri")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasDefaultVersionSourceLocationUriNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("default_version_source_location_uri")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasDefaultVersionGitCommitHashNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("default_version_git_commit_hash")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasLastVersionNameNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("last_version_name")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasLastVersionAliasNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("last_version_alias")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasLastVersionLocationUriNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("last_version_location_uri")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasLastVersionSourceLocationUriNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("last_version_source_location_uri")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasLastVersionGitCommitHashNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("last_version_git_commit_hash")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasLiveVersionLocationUriNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("live_version_location_uri")
+	return c
+}
+
 func (c *CodeBundleDescribeOutputAssert) HasCreatedOnNotEmpty() *CodeBundleDescribeOutputAssert {
 	c.ValuePresent("created_on")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasOwnerRoleNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("owner_role")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasOwnerRoleTypeNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("owner_role_type")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasContainerTypeNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("container_type")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasContainerDatabaseNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("container_database")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasContainerSchemaNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("container_schema")
+	return c
+}
+
+func (c *CodeBundleDescribeOutputAssert) HasContainerNameNotEmpty() *CodeBundleDescribeOutputAssert {
+	c.ValuePresent("container_name")
 	return c
 }
 

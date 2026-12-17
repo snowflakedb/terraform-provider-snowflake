@@ -125,6 +125,51 @@ func (i *ImageRepositoryShowOutputAssert) HasCreatedOnNotEmpty() *ImageRepositor
 	return i
 }
 
+func (i *ImageRepositoryShowOutputAssert) HasNameNotEmpty() *ImageRepositoryShowOutputAssert {
+	i.ValuePresent("name")
+	return i
+}
+
+func (i *ImageRepositoryShowOutputAssert) HasDatabaseNameNotEmpty() *ImageRepositoryShowOutputAssert {
+	i.ValuePresent("database_name")
+	return i
+}
+
+func (i *ImageRepositoryShowOutputAssert) HasSchemaNameNotEmpty() *ImageRepositoryShowOutputAssert {
+	i.ValuePresent("schema_name")
+	return i
+}
+
+func (i *ImageRepositoryShowOutputAssert) HasRepositoryUrlNotEmpty() *ImageRepositoryShowOutputAssert {
+	i.ValuePresent("repository_url")
+	return i
+}
+
+func (i *ImageRepositoryShowOutputAssert) HasOwnerNotEmpty() *ImageRepositoryShowOutputAssert {
+	i.ValuePresent("owner")
+	return i
+}
+
+func (i *ImageRepositoryShowOutputAssert) HasOwnerRoleTypeNotEmpty() *ImageRepositoryShowOutputAssert {
+	i.ValuePresent("owner_role_type")
+	return i
+}
+
+func (i *ImageRepositoryShowOutputAssert) HasCommentNotEmpty() *ImageRepositoryShowOutputAssert {
+	i.ValuePresent("comment")
+	return i
+}
+
+func (i *ImageRepositoryShowOutputAssert) HasEncryptionNotEmpty() *ImageRepositoryShowOutputAssert {
+	i.ValuePresent("encryption")
+	return i
+}
+
+func (i *ImageRepositoryShowOutputAssert) HasPrivatelinkRepositoryUrlNotEmpty() *ImageRepositoryShowOutputAssert {
+	i.ValuePresent("privatelink_repository_url")
+	return i
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

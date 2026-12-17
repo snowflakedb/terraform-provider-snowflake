@@ -81,11 +81,7 @@ func TestAcc_ComputePools_CompleteUseCase(t *testing.T) {
 						HasState(sdk.ComputePoolStateSuspended).
 						HasMinNodes(1).
 						HasMaxNodes(2).
-						HasInstanceFamily(sdk.ComputePoolInstanceFamilyCpuX64S),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.backup_instance_families.#", "2")),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.backup_instance_families.0", string(firstBackupFamily))),
-					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.backup_instance_families.1", string(secondBackupFamily))),
-					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasInstanceFamily(sdk.ComputePoolInstanceFamilyCpuX64S).
 						HasNumServices(0).
 						HasNumJobs(0).
 						HasAutoSuspendSecs(6767).
@@ -98,11 +94,13 @@ func TestAcc_ComputePools_CompleteUseCase(t *testing.T) {
 						HasUpdatedOnNotEmpty().
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasComment(comment).
-						HasIsExclusive(true),
-					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
+						HasIsExclusive(true).
 						HasApplication(application.ID()).
 						HasErrorCode("").
 						HasStatusMessage(""),
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.backup_instance_families.#", "2")),
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.backup_instance_families.0", string(firstBackupFamily))),
+					assert.Check(resource.TestCheckResourceAttr(dataSourceModel.DatasourceReference(), "compute_pools.0.describe_output.0.backup_instance_families.1", string(secondBackupFamily))),
 				),
 			},
 			{

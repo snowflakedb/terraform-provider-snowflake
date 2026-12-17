@@ -145,6 +145,71 @@ func (s *StreamShowOutputAssert) HasCreatedOnNotEmpty() *StreamShowOutputAssert 
 	return s
 }
 
+func (s *StreamShowOutputAssert) HasNameNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *StreamShowOutputAssert) HasDatabaseNameNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *StreamShowOutputAssert) HasSchemaNameNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("schema_name")
+	return s
+}
+
+func (s *StreamShowOutputAssert) HasOwnerNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *StreamShowOutputAssert) HasCommentNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *StreamShowOutputAssert) HasTableNameNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("table_name")
+	return s
+}
+
+func (s *StreamShowOutputAssert) HasSourceTypeNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("source_type")
+	return s
+}
+
+func (s *StreamShowOutputAssert) HasTypeNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("type")
+	return s
+}
+
+func (s *StreamShowOutputAssert) HasStaleNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("stale")
+	return s
+}
+
+func (s *StreamShowOutputAssert) HasModeNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("mode")
+	return s
+}
+
+func (s *StreamShowOutputAssert) HasStaleAfterNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("stale_after")
+	return s
+}
+
+func (s *StreamShowOutputAssert) HasInvalidReasonNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("invalid_reason")
+	return s
+}
+
+func (s *StreamShowOutputAssert) HasOwnerRoleTypeNotEmpty() *StreamShowOutputAssert {
+	s.ValuePresent("owner_role_type")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

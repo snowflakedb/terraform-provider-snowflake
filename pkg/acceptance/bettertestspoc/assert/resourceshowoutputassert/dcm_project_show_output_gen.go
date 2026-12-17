@@ -114,6 +114,41 @@ func (d *DcmProjectShowOutputAssert) HasCreatedOnNotEmpty() *DcmProjectShowOutpu
 	return d
 }
 
+func (d *DcmProjectShowOutputAssert) HasNameNotEmpty() *DcmProjectShowOutputAssert {
+	d.ValuePresent("name")
+	return d
+}
+
+func (d *DcmProjectShowOutputAssert) HasDatabaseNameNotEmpty() *DcmProjectShowOutputAssert {
+	d.ValuePresent("database_name")
+	return d
+}
+
+func (d *DcmProjectShowOutputAssert) HasSchemaNameNotEmpty() *DcmProjectShowOutputAssert {
+	d.ValuePresent("schema_name")
+	return d
+}
+
+func (d *DcmProjectShowOutputAssert) HasCommentNotEmpty() *DcmProjectShowOutputAssert {
+	d.ValuePresent("comment")
+	return d
+}
+
+func (d *DcmProjectShowOutputAssert) HasOwnerNotEmpty() *DcmProjectShowOutputAssert {
+	d.ValuePresent("owner")
+	return d
+}
+
+func (d *DcmProjectShowOutputAssert) HasKindNotEmpty() *DcmProjectShowOutputAssert {
+	d.ValuePresent("kind")
+	return d
+}
+
+func (d *DcmProjectShowOutputAssert) HasLastExecutedDeploymentTimeNotEmpty() *DcmProjectShowOutputAssert {
+	d.ValuePresent("last_executed_deployment_time")
+	return d
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

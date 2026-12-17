@@ -125,6 +125,51 @@ func (s *ShareShowOutputAssert) HasCreatedOnNotEmpty() *ShareShowOutputAssert {
 	return s
 }
 
+func (s *ShareShowOutputAssert) HasKindNotEmpty() *ShareShowOutputAssert {
+	s.ValuePresent("kind")
+	return s
+}
+
+func (s *ShareShowOutputAssert) HasOwnerAccountNotEmpty() *ShareShowOutputAssert {
+	s.ValuePresent("owner_account")
+	return s
+}
+
+func (s *ShareShowOutputAssert) HasNameNotEmpty() *ShareShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *ShareShowOutputAssert) HasDatabaseNameNotEmpty() *ShareShowOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *ShareShowOutputAssert) HasOwnerNotEmpty() *ShareShowOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *ShareShowOutputAssert) HasCommentNotEmpty() *ShareShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *ShareShowOutputAssert) HasListingGlobalNameNotEmpty() *ShareShowOutputAssert {
+	s.ValuePresent("listing_global_name")
+	return s
+}
+
+func (s *ShareShowOutputAssert) HasSecureObjectsOnlyNotEmpty() *ShareShowOutputAssert {
+	s.ValuePresent("secure_objects_only")
+	return s
+}
+
+func (s *ShareShowOutputAssert) HasToTotalNotEmpty() *ShareShowOutputAssert {
+	s.ValuePresent("to_total")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

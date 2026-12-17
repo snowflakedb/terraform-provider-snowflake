@@ -1,10 +1,5 @@
 package resourceshowoutputassert
 
-func (c *ComputePoolShowOutputAssert) HasResumedOnNotEmpty() *ComputePoolShowOutputAssert {
-	c.ValuePresent("resumed_on")
-	return c
-}
-
 func (c *ComputePoolShowOutputAssert) HasApplicationEmpty() *ComputePoolShowOutputAssert {
 	c.StringValueSet("application", "")
 	return c

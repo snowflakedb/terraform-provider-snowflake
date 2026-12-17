@@ -65,6 +65,40 @@ func (c *CatalogIntegrationObjectStorageDescribeOutputAssert) HasComment(expecte
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CatalogIntegrationObjectStorageDescribeOutputAssert) HasIdNotEmpty() *CatalogIntegrationObjectStorageDescribeOutputAssert {
+	c.ValuePresent("id")
+	return c
+}
+
+func (c *CatalogIntegrationObjectStorageDescribeOutputAssert) HasCatalogSourceNotEmpty() *CatalogIntegrationObjectStorageDescribeOutputAssert {
+	c.ValuePresent("catalog_source")
+	return c
+}
+
+func (c *CatalogIntegrationObjectStorageDescribeOutputAssert) HasTableFormatNotEmpty() *CatalogIntegrationObjectStorageDescribeOutputAssert {
+	c.ValuePresent("table_format")
+	return c
+}
+
+func (c *CatalogIntegrationObjectStorageDescribeOutputAssert) HasEnabledNotEmpty() *CatalogIntegrationObjectStorageDescribeOutputAssert {
+	c.ValuePresent("enabled")
+	return c
+}
+
+func (c *CatalogIntegrationObjectStorageDescribeOutputAssert) HasRefreshIntervalSecondsNotEmpty() *CatalogIntegrationObjectStorageDescribeOutputAssert {
+	c.ValuePresent("refresh_interval_seconds")
+	return c
+}
+
+func (c *CatalogIntegrationObjectStorageDescribeOutputAssert) HasCommentNotEmpty() *CatalogIntegrationObjectStorageDescribeOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

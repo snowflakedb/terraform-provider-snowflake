@@ -135,6 +135,61 @@ func (o *OpenflowDeploymentShowOutputAssert) HasUpdatedOn(expected time.Time) *O
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (o *OpenflowDeploymentShowOutputAssert) HasNameNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("name")
+	return o
+}
+
+func (o *OpenflowDeploymentShowOutputAssert) HasTypeNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("type")
+	return o
+}
+
+func (o *OpenflowDeploymentShowOutputAssert) HasStatusNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("status")
+	return o
+}
+
+func (o *OpenflowDeploymentShowOutputAssert) HasVpcTypeNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("vpc_type")
+	return o
+}
+
+func (o *OpenflowDeploymentShowOutputAssert) HasDisplayNameNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("display_name")
+	return o
+}
+
+func (o *OpenflowDeploymentShowOutputAssert) HasUsePrivateLinkNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("use_private_link")
+	return o
+}
+
+func (o *OpenflowDeploymentShowOutputAssert) HasUseUserAuthOverPrivateLinkNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("use_user_auth_over_private_link")
+	return o
+}
+
+func (o *OpenflowDeploymentShowOutputAssert) HasCustomIngressHostnameNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("custom_ingress_hostname")
+	return o
+}
+
+func (o *OpenflowDeploymentShowOutputAssert) HasKeyNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("key")
+	return o
+}
+
+func (o *OpenflowDeploymentShowOutputAssert) HasOwnerNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("owner")
+	return o
+}
+
+func (o *OpenflowDeploymentShowOutputAssert) HasCommentNotEmpty() *OpenflowDeploymentShowOutputAssert {
+	o.ValuePresent("comment")
+	return o
+}
+
 func (o *OpenflowDeploymentShowOutputAssert) HasCreatedOnNotEmpty() *OpenflowDeploymentShowOutputAssert {
 	o.ValuePresent("created_on")
 	return o

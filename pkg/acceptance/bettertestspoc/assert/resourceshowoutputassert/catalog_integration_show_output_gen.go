@@ -99,6 +99,31 @@ func (c *CatalogIntegrationShowOutputAssert) HasCreatedOn(expected time.Time) *C
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (c *CatalogIntegrationShowOutputAssert) HasNameNotEmpty() *CatalogIntegrationShowOutputAssert {
+	c.ValuePresent("name")
+	return c
+}
+
+func (c *CatalogIntegrationShowOutputAssert) HasEnabledNotEmpty() *CatalogIntegrationShowOutputAssert {
+	c.ValuePresent("enabled")
+	return c
+}
+
+func (c *CatalogIntegrationShowOutputAssert) HasTypeNotEmpty() *CatalogIntegrationShowOutputAssert {
+	c.ValuePresent("type")
+	return c
+}
+
+func (c *CatalogIntegrationShowOutputAssert) HasCategoryNotEmpty() *CatalogIntegrationShowOutputAssert {
+	c.ValuePresent("category")
+	return c
+}
+
+func (c *CatalogIntegrationShowOutputAssert) HasCommentNotEmpty() *CatalogIntegrationShowOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
 func (c *CatalogIntegrationShowOutputAssert) HasCreatedOnNotEmpty() *CatalogIntegrationShowOutputAssert {
 	c.ValuePresent("created_on")
 	return c

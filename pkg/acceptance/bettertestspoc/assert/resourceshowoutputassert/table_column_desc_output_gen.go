@@ -130,6 +130,75 @@ func (t *TableColumnDescribeOutputAssert) HasSchemaEvolutionRecord(expected stri
 	return t
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (t *TableColumnDescribeOutputAssert) HasNameNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("name")
+	return t
+}
+
+func (t *TableColumnDescribeOutputAssert) HasTypeRawNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("type_raw")
+	return t
+}
+
+func (t *TableColumnDescribeOutputAssert) HasKindNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("kind")
+	return t
+}
+
+func (t *TableColumnDescribeOutputAssert) HasNullNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("null")
+	return t
+}
+
+func (t *TableColumnDescribeOutputAssert) HasDefaultNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("default")
+	return t
+}
+
+func (t *TableColumnDescribeOutputAssert) HasPrimaryKeyNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("primary_key")
+	return t
+}
+
+func (t *TableColumnDescribeOutputAssert) HasUniqueKeyNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("unique_key")
+	return t
+}
+
+func (t *TableColumnDescribeOutputAssert) HasCheckNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("check")
+	return t
+}
+
+func (t *TableColumnDescribeOutputAssert) HasExpressionNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("expression")
+	return t
+}
+
+func (t *TableColumnDescribeOutputAssert) HasCommentNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("comment")
+	return t
+}
+
+func (t *TableColumnDescribeOutputAssert) HasPolicyNameNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("policy_name")
+	return t
+}
+
+func (t *TableColumnDescribeOutputAssert) HasCollationNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("collation")
+	return t
+}
+
+func (t *TableColumnDescribeOutputAssert) HasSchemaEvolutionRecordNotEmpty() *TableColumnDescribeOutputAssert {
+	t.ValuePresent("schema_evolution_record")
+	return t
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

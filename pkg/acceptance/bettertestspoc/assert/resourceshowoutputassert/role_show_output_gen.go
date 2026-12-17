@@ -129,6 +129,56 @@ func (r *RoleShowOutputAssert) HasCreatedOnNotEmpty() *RoleShowOutputAssert {
 	return r
 }
 
+func (r *RoleShowOutputAssert) HasNameNotEmpty() *RoleShowOutputAssert {
+	r.ValuePresent("name")
+	return r
+}
+
+func (r *RoleShowOutputAssert) HasIsDefaultNotEmpty() *RoleShowOutputAssert {
+	r.ValuePresent("is_default")
+	return r
+}
+
+func (r *RoleShowOutputAssert) HasIsCurrentNotEmpty() *RoleShowOutputAssert {
+	r.ValuePresent("is_current")
+	return r
+}
+
+func (r *RoleShowOutputAssert) HasIsInheritedNotEmpty() *RoleShowOutputAssert {
+	r.ValuePresent("is_inherited")
+	return r
+}
+
+func (r *RoleShowOutputAssert) HasIsFromOrganizationUserGroupNotEmpty() *RoleShowOutputAssert {
+	r.ValuePresent("is_from_organization_user_group")
+	return r
+}
+
+func (r *RoleShowOutputAssert) HasAssignedToUsersNotEmpty() *RoleShowOutputAssert {
+	r.ValuePresent("assigned_to_users")
+	return r
+}
+
+func (r *RoleShowOutputAssert) HasGrantedToRolesNotEmpty() *RoleShowOutputAssert {
+	r.ValuePresent("granted_to_roles")
+	return r
+}
+
+func (r *RoleShowOutputAssert) HasGrantedRolesNotEmpty() *RoleShowOutputAssert {
+	r.ValuePresent("granted_roles")
+	return r
+}
+
+func (r *RoleShowOutputAssert) HasOwnerNotEmpty() *RoleShowOutputAssert {
+	r.ValuePresent("owner")
+	return r
+}
+
+func (r *RoleShowOutputAssert) HasCommentNotEmpty() *RoleShowOutputAssert {
+	r.ValuePresent("comment")
+	return r
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

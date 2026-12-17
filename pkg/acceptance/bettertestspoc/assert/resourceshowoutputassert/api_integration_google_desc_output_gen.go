@@ -70,6 +70,45 @@ func (a *ApiIntegrationGoogleDescribeOutputAssert) HasComment(expected string) *
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *ApiIntegrationGoogleDescribeOutputAssert) HasIdNotEmpty() *ApiIntegrationGoogleDescribeOutputAssert {
+	a.ValuePresent("id")
+	return a
+}
+
+func (a *ApiIntegrationGoogleDescribeOutputAssert) HasEnabledNotEmpty() *ApiIntegrationGoogleDescribeOutputAssert {
+	a.ValuePresent("enabled")
+	return a
+}
+
+func (a *ApiIntegrationGoogleDescribeOutputAssert) HasApiKeyNotEmpty() *ApiIntegrationGoogleDescribeOutputAssert {
+	a.ValuePresent("api_key")
+	return a
+}
+
+func (a *ApiIntegrationGoogleDescribeOutputAssert) HasApiProviderNotEmpty() *ApiIntegrationGoogleDescribeOutputAssert {
+	a.ValuePresent("api_provider")
+	return a
+}
+
+func (a *ApiIntegrationGoogleDescribeOutputAssert) HasGoogleAudienceNotEmpty() *ApiIntegrationGoogleDescribeOutputAssert {
+	a.ValuePresent("google_audience")
+	return a
+}
+
+func (a *ApiIntegrationGoogleDescribeOutputAssert) HasGoogleApiServiceAccountNotEmpty() *ApiIntegrationGoogleDescribeOutputAssert {
+	a.ValuePresent("google_api_service_account")
+	return a
+}
+
+func (a *ApiIntegrationGoogleDescribeOutputAssert) HasCommentNotEmpty() *ApiIntegrationGoogleDescribeOutputAssert {
+	a.ValuePresent("comment")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

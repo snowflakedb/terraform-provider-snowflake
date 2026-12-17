@@ -69,6 +69,15 @@ func (d *DataMovementPolicyDescribeOutputAssert) HasComment(expected string) *Da
 	return d
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (d *DataMovementPolicyDescribeOutputAssert) HasCommentNotEmpty() *DataMovementPolicyDescribeOutputAssert {
+	d.ValuePresent("comment")
+	return d
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

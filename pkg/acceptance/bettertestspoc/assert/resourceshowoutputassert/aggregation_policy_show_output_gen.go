@@ -119,6 +119,46 @@ func (a *AggregationPolicyShowOutputAssert) HasCreatedOnNotEmpty() *AggregationP
 	return a
 }
 
+func (a *AggregationPolicyShowOutputAssert) HasNameNotEmpty() *AggregationPolicyShowOutputAssert {
+	a.ValuePresent("name")
+	return a
+}
+
+func (a *AggregationPolicyShowOutputAssert) HasDatabaseNameNotEmpty() *AggregationPolicyShowOutputAssert {
+	a.ValuePresent("database_name")
+	return a
+}
+
+func (a *AggregationPolicyShowOutputAssert) HasSchemaNameNotEmpty() *AggregationPolicyShowOutputAssert {
+	a.ValuePresent("schema_name")
+	return a
+}
+
+func (a *AggregationPolicyShowOutputAssert) HasKindNotEmpty() *AggregationPolicyShowOutputAssert {
+	a.ValuePresent("kind")
+	return a
+}
+
+func (a *AggregationPolicyShowOutputAssert) HasOwnerNotEmpty() *AggregationPolicyShowOutputAssert {
+	a.ValuePresent("owner")
+	return a
+}
+
+func (a *AggregationPolicyShowOutputAssert) HasCommentNotEmpty() *AggregationPolicyShowOutputAssert {
+	a.ValuePresent("comment")
+	return a
+}
+
+func (a *AggregationPolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *AggregationPolicyShowOutputAssert {
+	a.ValuePresent("owner_role_type")
+	return a
+}
+
+func (a *AggregationPolicyShowOutputAssert) HasOptionsNotEmpty() *AggregationPolicyShowOutputAssert {
+	a.ValuePresent("options")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

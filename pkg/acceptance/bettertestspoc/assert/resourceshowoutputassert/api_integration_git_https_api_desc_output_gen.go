@@ -120,6 +120,95 @@ func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasComment(expected stri
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasIdNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("id")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasEnabledNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("enabled")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasApiProviderNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("api_provider")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasAllowedAuthenticationSecretsNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("allowed_authentication_secrets")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasUserAuthTypeNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("user_auth_type")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasOauthGrantNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("oauth_grant")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasOauthClientIdNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("oauth_client_id")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasOauthClientAuthMethodNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("oauth_client_auth_method")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasOauthTokenEndpointNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("oauth_token_endpoint")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasOauthAuthorizationEndpointNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("oauth_authorization_endpoint")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasOauthAccessTokenValidityNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("oauth_access_token_validity")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasOauthRefreshTokenValidityNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("oauth_refresh_token_validity")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasOauthUsernameNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("oauth_username")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasOauthAssertionIssuerNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("oauth_assertion_issuer")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasOauthResourceUrlNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("oauth_resource_url")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasUsePrivatelinkEndpointNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("use_privatelink_endpoint")
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasCommentNotEmpty() *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.ValuePresent("comment")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

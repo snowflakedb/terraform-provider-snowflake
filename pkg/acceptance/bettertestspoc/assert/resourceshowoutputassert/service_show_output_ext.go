@@ -6,11 +6,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
-func (s *ServiceShowOutputAssert) HasDnsNameNotEmpty() *ServiceShowOutputAssert {
-	s.ValuePresent("dns_name")
-	return s
-}
-
 func (s *ServiceShowOutputAssert) HasExternalAccessIntegrations(expected ...sdk.AccountObjectIdentifier) *ServiceShowOutputAssert {
 	s.StringValueSet("external_access_integrations.#", fmt.Sprintf("%d", len(expected)))
 	for _, v := range expected {
@@ -26,11 +21,6 @@ func (s *ServiceShowOutputAssert) HasResumedOnEmpty() *ServiceShowOutputAssert {
 
 func (s *ServiceShowOutputAssert) HasSuspendedOnEmpty() *ServiceShowOutputAssert {
 	s.StringValueSet("suspended_on", "")
-	return s
-}
-
-func (s *ServiceShowOutputAssert) HasSpecDigestNotEmpty() *ServiceShowOutputAssert {
-	s.ValuePresent("spec_digest")
 	return s
 }
 

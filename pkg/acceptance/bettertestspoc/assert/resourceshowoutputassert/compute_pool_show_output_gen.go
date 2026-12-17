@@ -165,13 +165,98 @@ func (c *ComputePoolShowOutputAssert) HasApplication(expected sdk.AccountObjectI
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (c *ComputePoolShowOutputAssert) HasNameNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("name")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasStateNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("state")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasMinNodesNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("min_nodes")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasMaxNodesNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("max_nodes")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasInstanceFamilyNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("instance_family")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasNumServicesNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("num_services")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasNumJobsNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("num_jobs")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasAutoSuspendSecsNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("auto_suspend_secs")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasAutoResumeNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("auto_resume")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasActiveNodesNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("active_nodes")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasIdleNodesNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("idle_nodes")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasTargetNodesNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("target_nodes")
+	return c
+}
+
 func (c *ComputePoolShowOutputAssert) HasCreatedOnNotEmpty() *ComputePoolShowOutputAssert {
 	c.ValuePresent("created_on")
 	return c
 }
 
+func (c *ComputePoolShowOutputAssert) HasResumedOnNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("resumed_on")
+	return c
+}
+
 func (c *ComputePoolShowOutputAssert) HasUpdatedOnNotEmpty() *ComputePoolShowOutputAssert {
 	c.ValuePresent("updated_on")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasOwnerNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("owner")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasCommentNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasIsExclusiveNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("is_exclusive")
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasApplicationNotEmpty() *ComputePoolShowOutputAssert {
+	c.ValuePresent("application")
 	return c
 }
 

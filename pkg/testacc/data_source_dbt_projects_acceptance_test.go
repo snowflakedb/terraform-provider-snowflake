@@ -105,10 +105,11 @@ func TestAcc_DbtProjects_BasicUseCase(t *testing.T) {
 						HasDefaultVersionName("").
 						HasDefaultVersionAlias("").
 						HasDefaultVersionLocationUri(dbtProjectLocationUri(id)).
-						HasDefaultVersionSourceLocationUri(from),
+						HasDefaultVersionSourceLocationUri(from).
+						HasDbtSnowflakeVersionNotEmpty(),
 					// The Snowflake version of the project depends on the account, so only its presence is checked.
-					assert.Check(resource.TestCheckResourceAttrSet(dbtProjectsModel.DatasourceReference(), "dbt_projects.0.show_output.0.dbt_snowflake_version")),
-					assert.Check(resource.TestCheckResourceAttrSet(dbtProjectsModel.DatasourceReference(), "dbt_projects.0.describe_output.0.dbt_snowflake_version")),
+					resourceshowoutputassert.DbtProjectsDatasourceShowOutput(t, dbtProjectsModel.DatasourceReference()).
+						HasDbtSnowflakeVersionNotEmpty(),
 				),
 			},
 			{

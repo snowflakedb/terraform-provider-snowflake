@@ -150,6 +150,76 @@ func (o *OpenflowRuntimeShowOutputAssert) HasUpdatedOn(expected time.Time) *Open
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (o *OpenflowRuntimeShowOutputAssert) HasNameNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("name")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasStatusNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("status")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasDeploymentNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("deployment")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasMinNodesNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("min_nodes")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasMaxNodesNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("max_nodes")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasNodeTypeNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("node_type")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasDisplayNameNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("display_name")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasInitiallySuspendedNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("initially_suspended")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasDatabaseNameNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("database_name")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasSchemaNameNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("schema_name")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasExecuteAsRoleNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("execute_as_role")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasKeyNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("key")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasOwnerNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("owner")
+	return o
+}
+
+func (o *OpenflowRuntimeShowOutputAssert) HasCommentNotEmpty() *OpenflowRuntimeShowOutputAssert {
+	o.ValuePresent("comment")
+	return o
+}
+
 func (o *OpenflowRuntimeShowOutputAssert) HasCreatedOnNotEmpty() *OpenflowRuntimeShowOutputAssert {
 	o.ValuePresent("created_on")
 	return o

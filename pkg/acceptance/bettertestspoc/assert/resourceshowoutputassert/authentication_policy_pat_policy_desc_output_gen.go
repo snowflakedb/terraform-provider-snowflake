@@ -60,6 +60,35 @@ func (a *AuthenticationPolicyPatPolicyDescribeOutputAssert) HasNetworkPolicyEval
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *AuthenticationPolicyPatPolicyDescribeOutputAssert) HasDefaultExpiryInDaysNotEmpty() *AuthenticationPolicyPatPolicyDescribeOutputAssert {
+	a.ValuePresent("default_expiry_in_days")
+	return a
+}
+
+func (a *AuthenticationPolicyPatPolicyDescribeOutputAssert) HasMaxExpiryInDaysNotEmpty() *AuthenticationPolicyPatPolicyDescribeOutputAssert {
+	a.ValuePresent("max_expiry_in_days")
+	return a
+}
+
+func (a *AuthenticationPolicyPatPolicyDescribeOutputAssert) HasRequireRoleRestrictionForServiceUsersNotEmpty() *AuthenticationPolicyPatPolicyDescribeOutputAssert {
+	a.ValuePresent("require_role_restriction_for_service_users")
+	return a
+}
+
+func (a *AuthenticationPolicyPatPolicyDescribeOutputAssert) HasRequireRoleRestrictionForPersonUsersNotEmpty() *AuthenticationPolicyPatPolicyDescribeOutputAssert {
+	a.ValuePresent("require_role_restriction_for_person_users")
+	return a
+}
+
+func (a *AuthenticationPolicyPatPolicyDescribeOutputAssert) HasNetworkPolicyEvaluationNotEmpty() *AuthenticationPolicyPatPolicyDescribeOutputAssert {
+	a.ValuePresent("network_policy_evaluation")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

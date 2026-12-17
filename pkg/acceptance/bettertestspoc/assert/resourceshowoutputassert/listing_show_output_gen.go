@@ -200,6 +200,31 @@ func (l *ListingShowOutputAssert) HasDetailedTargetAccounts(expected string) *Li
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (l *ListingShowOutputAssert) HasGlobalNameNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("global_name")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasNameNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("name")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasTitleNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("title")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasSubtitleNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("subtitle")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasProfileNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("profile")
+	return l
+}
+
 func (l *ListingShowOutputAssert) HasCreatedOnNotEmpty() *ListingShowOutputAssert {
 	l.ValuePresent("created_on")
 	return l
@@ -207,6 +232,101 @@ func (l *ListingShowOutputAssert) HasCreatedOnNotEmpty() *ListingShowOutputAsser
 
 func (l *ListingShowOutputAssert) HasUpdatedOnNotEmpty() *ListingShowOutputAssert {
 	l.ValuePresent("updated_on")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasPublishedOnNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("published_on")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasStateNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("state")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasReviewStateNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("review_state")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasCommentNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("comment")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasOwnerNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("owner")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasOwnerRoleTypeNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("owner_role_type")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasRegionsNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("regions")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasTargetAccountsNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("target_accounts")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasIsMonetizedNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("is_monetized")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasIsApplicationNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("is_application")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasIsTargetedNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("is_targeted")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasIsLimitedTrialNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("is_limited_trial")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasIsByRequestNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("is_by_request")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasDistributionNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("distribution")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasIsMountlessQueryableNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("is_mountless_queryable")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasRejectedOnNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("rejected_on")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasOrganizationProfileNameNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("organization_profile_name")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasUniformListingLocatorNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("uniform_listing_locator")
+	return l
+}
+
+func (l *ListingShowOutputAssert) HasDetailedTargetAccountsNotEmpty() *ListingShowOutputAssert {
+	l.ValuePresent("detailed_target_accounts")
 	return l
 }
 

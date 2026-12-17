@@ -138,6 +138,66 @@ func (v *ViewShowOutputAssert) HasCreatedOnNotEmpty() *ViewShowOutputAssert {
 	return v
 }
 
+func (v *ViewShowOutputAssert) HasNameNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("name")
+	return v
+}
+
+func (v *ViewShowOutputAssert) HasKindNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("kind")
+	return v
+}
+
+func (v *ViewShowOutputAssert) HasReservedNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("reserved")
+	return v
+}
+
+func (v *ViewShowOutputAssert) HasDatabaseNameNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("database_name")
+	return v
+}
+
+func (v *ViewShowOutputAssert) HasSchemaNameNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("schema_name")
+	return v
+}
+
+func (v *ViewShowOutputAssert) HasOwnerNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("owner")
+	return v
+}
+
+func (v *ViewShowOutputAssert) HasCommentNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("comment")
+	return v
+}
+
+func (v *ViewShowOutputAssert) HasTextNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("text")
+	return v
+}
+
+func (v *ViewShowOutputAssert) HasIsSecureNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("is_secure")
+	return v
+}
+
+func (v *ViewShowOutputAssert) HasIsMaterializedNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("is_materialized")
+	return v
+}
+
+func (v *ViewShowOutputAssert) HasOwnerRoleTypeNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("owner_role_type")
+	return v
+}
+
+func (v *ViewShowOutputAssert) HasChangeTrackingNotEmpty() *ViewShowOutputAssert {
+	v.ValuePresent("change_tracking")
+	return v
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

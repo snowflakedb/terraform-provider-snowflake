@@ -200,6 +200,145 @@ func (a *ApiIntegrationAllDescribeOutputAssert) HasComment(expected string) *Api
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasIdNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("id")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasEnabledNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("enabled")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasApiKeyNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("api_key")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasApiProviderNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("api_provider")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasApiAwsRoleArnNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("api_aws_role_arn")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasApiAwsIamUserArnNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("api_aws_iam_user_arn")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasApiAwsExternalIdNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("api_aws_external_id")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasAzureTenantIdNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("azure_tenant_id")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasAzureAdApplicationIdNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("azure_ad_application_id")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasAzureMultiTenantAppNameNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("azure_multi_tenant_app_name")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasAzureConsentUrlNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("azure_consent_url")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasGoogleAudienceNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("google_audience")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasGoogleApiServiceAccountNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("google_api_service_account")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasAllowedAuthenticationSecretsNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("allowed_authentication_secrets")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasUserAuthTypeNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("user_auth_type")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasOauthGrantNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("oauth_grant")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasOauthClientIdNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("oauth_client_id")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasOauthClientAuthMethodNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("oauth_client_auth_method")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasOauthTokenEndpointNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("oauth_token_endpoint")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasOauthAuthorizationEndpointNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("oauth_authorization_endpoint")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasOauthAccessTokenValidityNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("oauth_access_token_validity")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasOauthRefreshTokenValidityNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("oauth_refresh_token_validity")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasOauthUsernameNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("oauth_username")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasOauthAssertionIssuerNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("oauth_assertion_issuer")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasOauthResourceUrlNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("oauth_resource_url")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasUsePrivatelinkEndpointNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("use_privatelink_endpoint")
+	return a
+}
+
+func (a *ApiIntegrationAllDescribeOutputAssert) HasCommentNotEmpty() *ApiIntegrationAllDescribeOutputAssert {
+	a.ValuePresent("comment")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

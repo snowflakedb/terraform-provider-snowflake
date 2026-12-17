@@ -105,8 +105,38 @@ func (n *NotificationIntegrationShowOutputAssert) HasDirection(expected sdk.Noti
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (n *NotificationIntegrationShowOutputAssert) HasNameNotEmpty() *NotificationIntegrationShowOutputAssert {
+	n.ValuePresent("name")
+	return n
+}
+
+func (n *NotificationIntegrationShowOutputAssert) HasTypeNotEmpty() *NotificationIntegrationShowOutputAssert {
+	n.ValuePresent("type")
+	return n
+}
+
+func (n *NotificationIntegrationShowOutputAssert) HasCategoryNotEmpty() *NotificationIntegrationShowOutputAssert {
+	n.ValuePresent("category")
+	return n
+}
+
+func (n *NotificationIntegrationShowOutputAssert) HasEnabledNotEmpty() *NotificationIntegrationShowOutputAssert {
+	n.ValuePresent("enabled")
+	return n
+}
+
+func (n *NotificationIntegrationShowOutputAssert) HasCommentNotEmpty() *NotificationIntegrationShowOutputAssert {
+	n.ValuePresent("comment")
+	return n
+}
+
 func (n *NotificationIntegrationShowOutputAssert) HasCreatedOnNotEmpty() *NotificationIntegrationShowOutputAssert {
 	n.ValuePresent("created_on")
+	return n
+}
+
+func (n *NotificationIntegrationShowOutputAssert) HasDirectionNotEmpty() *NotificationIntegrationShowOutputAssert {
+	n.ValuePresent("direction")
 	return n
 }
 

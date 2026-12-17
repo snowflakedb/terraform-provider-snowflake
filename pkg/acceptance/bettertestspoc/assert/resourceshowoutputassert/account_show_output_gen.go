@@ -220,8 +220,148 @@ func (a *AccountShowOutputAssert) HasContractNumber(expected int) *AccountShowOu
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (a *AccountShowOutputAssert) HasOrganizationNameNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("organization_name")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasAccountNameNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("account_name")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasRegionGroupNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("region_group")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasSnowflakeRegionNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("snowflake_region")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasEditionNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("edition")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasAccountURLNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("account_url")
+	return a
+}
+
 func (a *AccountShowOutputAssert) HasCreatedOnNotEmpty() *AccountShowOutputAssert {
 	a.ValuePresent("created_on")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasCommentNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("comment")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasAccountLocatorNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("account_locator")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasAccountLocatorUrlNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("account_locator_url")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasManagedAccountsNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("managed_accounts")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasConsumptionBillingEntityNameNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("consumption_billing_entity_name")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasMarketplaceConsumerBillingEntityNameNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("marketplace_consumer_billing_entity_name")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasMarketplaceProviderBillingEntityNameNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("marketplace_provider_billing_entity_name")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasOldAccountURLNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("old_account_url")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasIsOrgAdminNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("is_org_admin")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasAccountOldUrlSavedOnNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("account_old_url_saved_on")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasAccountOldUrlLastUsedNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("account_old_url_last_used")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasOrganizationOldUrlNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("organization_old_url")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasOrganizationOldUrlSavedOnNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("organization_old_url_saved_on")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasOrganizationOldUrlLastUsedNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("organization_old_url_last_used")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasIsEventsAccountNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("is_events_account")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasIsOrganizationAccountNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("is_organization_account")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasDroppedOnNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("dropped_on")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasScheduledDeletionTimeNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("scheduled_deletion_time")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasRestoredOnNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("restored_on")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasMovedToOrganizationNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("moved_to_organization")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasMovedOnNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("moved_on")
+	return a
+}
+
+func (a *AccountShowOutputAssert) HasOrganizationUrlExpirationOnNotEmpty() *AccountShowOutputAssert {
+	a.ValuePresent("organization_url_expiration_on")
 	return a
 }
 

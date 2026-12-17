@@ -109,6 +109,71 @@ func (s *SnowflakeIntelligenceDescribeOutputAssert) HasCreatedOn(expected time.T
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasNameNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasOwnerNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasBrandNameNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("brand_name")
+	return s
+}
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasVanityUrlNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("vanity_url")
+	return s
+}
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasWelcomeMessageNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("welcome_message")
+	return s
+}
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasIconLightPathNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("icon_light_path")
+	return s
+}
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasIconDarkPathNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("icon_dark_path")
+	return s
+}
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasLogoLightPathNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("logo_light_path")
+	return s
+}
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasLogoDarkPathNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("logo_dark_path")
+	return s
+}
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasFaviconPathNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("favicon_path")
+	return s
+}
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasAccentColorLightNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("accent_color_light")
+	return s
+}
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasAccentColorDarkNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("accent_color_dark")
+	return s
+}
+
+func (s *SnowflakeIntelligenceDescribeOutputAssert) HasCommentNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
 func (s *SnowflakeIntelligenceDescribeOutputAssert) HasCreatedOnNotEmpty() *SnowflakeIntelligenceDescribeOutputAssert {
 	s.ValuePresent("created_on")
 	return s

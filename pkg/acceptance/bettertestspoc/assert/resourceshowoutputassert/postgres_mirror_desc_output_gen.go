@@ -146,6 +146,120 @@ func (p *PostgresMirrorDescribeOutputAssert) HasPostgresStatus(expected string) 
 	return p
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (p *PostgresMirrorDescribeOutputAssert) HasNameNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasPostgresInstanceNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("postgres_instance")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasPostgresDatabaseNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("postgres_database")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasTargetDatabaseNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("target_database")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasStatusNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("status")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasRefreshIntervalNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("refresh_interval")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasTargetTableTypeNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("target_table_type")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasExternalVolumeNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("external_volume")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasWarehouseNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("warehouse")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasFeedOnlyNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("feed_only")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasLastOperationIdNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("last_operation_id")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasLastApplyTimeNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("last_apply_time")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasLastOperationTimeNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("last_operation_time")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasErrorMessageNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("error_message")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasCatalogIntegrationNameNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("catalog_integration_name")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasRecentQueryDurationsNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("recent_query_durations")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasApplyLagSecondsNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("apply_lag_seconds")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasApplyLagOperationsNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("apply_lag_operations")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasApplyLagBytesNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("apply_lag_bytes")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasLastAppliedCommitLsnNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("last_applied_commit_lsn")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasLastAppliedCommitTimeNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("last_applied_commit_time")
+	return p
+}
+
+func (p *PostgresMirrorDescribeOutputAssert) HasPostgresStatusNotEmpty() *PostgresMirrorDescribeOutputAssert {
+	p.ValuePresent("postgres_status")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

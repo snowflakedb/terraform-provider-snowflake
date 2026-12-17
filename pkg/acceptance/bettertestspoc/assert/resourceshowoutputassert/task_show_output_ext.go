@@ -17,26 +17,6 @@ func (t *TaskShowOutputAssert) HasExecuteAsUserEmpty() *TaskShowOutputAssert {
 	return t
 }
 
-func (t *TaskShowOutputAssert) HasIdNotEmpty() *TaskShowOutputAssert {
-	t.ValuePresent("id")
-	return t
-}
-
-func (t *TaskShowOutputAssert) HasOwnerNotEmpty() *TaskShowOutputAssert {
-	t.ValuePresent("owner")
-	return t
-}
-
-func (t *TaskShowOutputAssert) HasLastCommittedOnNotEmpty() *TaskShowOutputAssert {
-	t.ValuePresent("last_committed_on")
-	return t
-}
-
-func (t *TaskShowOutputAssert) HasLastSuspendedOnNotEmpty() *TaskShowOutputAssert {
-	t.ValuePresent("last_suspended_on")
-	return t
-}
-
 func (t *TaskShowOutputAssert) HasPredecessors(predecessors ...sdk.SchemaObjectIdentifier) *TaskShowOutputAssert {
 	t.StringValueSet("predecessors.#", strconv.Itoa(len(predecessors)))
 	for _, predecessor := range predecessors {

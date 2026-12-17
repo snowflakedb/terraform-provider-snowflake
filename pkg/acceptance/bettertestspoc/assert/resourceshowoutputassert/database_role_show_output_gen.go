@@ -133,6 +133,61 @@ func (d *DatabaseRoleShowOutputAssert) HasCreatedOnNotEmpty() *DatabaseRoleShowO
 	return d
 }
 
+func (d *DatabaseRoleShowOutputAssert) HasNameNotEmpty() *DatabaseRoleShowOutputAssert {
+	d.ValuePresent("name")
+	return d
+}
+
+func (d *DatabaseRoleShowOutputAssert) HasIsDefaultNotEmpty() *DatabaseRoleShowOutputAssert {
+	d.ValuePresent("is_default")
+	return d
+}
+
+func (d *DatabaseRoleShowOutputAssert) HasIsCurrentNotEmpty() *DatabaseRoleShowOutputAssert {
+	d.ValuePresent("is_current")
+	return d
+}
+
+func (d *DatabaseRoleShowOutputAssert) HasIsInheritedNotEmpty() *DatabaseRoleShowOutputAssert {
+	d.ValuePresent("is_inherited")
+	return d
+}
+
+func (d *DatabaseRoleShowOutputAssert) HasGrantedToRolesNotEmpty() *DatabaseRoleShowOutputAssert {
+	d.ValuePresent("granted_to_roles")
+	return d
+}
+
+func (d *DatabaseRoleShowOutputAssert) HasGrantedToDatabaseRolesNotEmpty() *DatabaseRoleShowOutputAssert {
+	d.ValuePresent("granted_to_database_roles")
+	return d
+}
+
+func (d *DatabaseRoleShowOutputAssert) HasGrantedDatabaseRolesNotEmpty() *DatabaseRoleShowOutputAssert {
+	d.ValuePresent("granted_database_roles")
+	return d
+}
+
+func (d *DatabaseRoleShowOutputAssert) HasOwnerNotEmpty() *DatabaseRoleShowOutputAssert {
+	d.ValuePresent("owner")
+	return d
+}
+
+func (d *DatabaseRoleShowOutputAssert) HasCommentNotEmpty() *DatabaseRoleShowOutputAssert {
+	d.ValuePresent("comment")
+	return d
+}
+
+func (d *DatabaseRoleShowOutputAssert) HasOwnerRoleTypeNotEmpty() *DatabaseRoleShowOutputAssert {
+	d.ValuePresent("owner_role_type")
+	return d
+}
+
+func (d *DatabaseRoleShowOutputAssert) HasDatabaseNameNotEmpty() *DatabaseRoleShowOutputAssert {
+	d.ValuePresent("database_name")
+	return d
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

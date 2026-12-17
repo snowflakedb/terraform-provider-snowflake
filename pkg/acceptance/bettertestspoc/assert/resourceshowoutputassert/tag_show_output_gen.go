@@ -120,6 +120,46 @@ func (t *TagShowOutputAssert) HasCreatedOnNotEmpty() *TagShowOutputAssert {
 	return t
 }
 
+func (t *TagShowOutputAssert) HasNameNotEmpty() *TagShowOutputAssert {
+	t.ValuePresent("name")
+	return t
+}
+
+func (t *TagShowOutputAssert) HasDatabaseNameNotEmpty() *TagShowOutputAssert {
+	t.ValuePresent("database_name")
+	return t
+}
+
+func (t *TagShowOutputAssert) HasSchemaNameNotEmpty() *TagShowOutputAssert {
+	t.ValuePresent("schema_name")
+	return t
+}
+
+func (t *TagShowOutputAssert) HasOwnerNotEmpty() *TagShowOutputAssert {
+	t.ValuePresent("owner")
+	return t
+}
+
+func (t *TagShowOutputAssert) HasCommentNotEmpty() *TagShowOutputAssert {
+	t.ValuePresent("comment")
+	return t
+}
+
+func (t *TagShowOutputAssert) HasOwnerRoleTypeNotEmpty() *TagShowOutputAssert {
+	t.ValuePresent("owner_role_type")
+	return t
+}
+
+func (t *TagShowOutputAssert) HasPropagateNotEmpty() *TagShowOutputAssert {
+	t.ValuePresent("propagate")
+	return t
+}
+
+func (t *TagShowOutputAssert) HasOnConflictNotEmpty() *TagShowOutputAssert {
+	t.ValuePresent("on_conflict")
+	return t
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

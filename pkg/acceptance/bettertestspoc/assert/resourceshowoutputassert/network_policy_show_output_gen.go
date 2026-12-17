@@ -109,6 +109,36 @@ func (n *NetworkPolicyShowOutputAssert) HasCreatedOnNotEmpty() *NetworkPolicySho
 	return n
 }
 
+func (n *NetworkPolicyShowOutputAssert) HasNameNotEmpty() *NetworkPolicyShowOutputAssert {
+	n.ValuePresent("name")
+	return n
+}
+
+func (n *NetworkPolicyShowOutputAssert) HasCommentNotEmpty() *NetworkPolicyShowOutputAssert {
+	n.ValuePresent("comment")
+	return n
+}
+
+func (n *NetworkPolicyShowOutputAssert) HasEntriesInAllowedIpListNotEmpty() *NetworkPolicyShowOutputAssert {
+	n.ValuePresent("entries_in_allowed_ip_list")
+	return n
+}
+
+func (n *NetworkPolicyShowOutputAssert) HasEntriesInBlockedIpListNotEmpty() *NetworkPolicyShowOutputAssert {
+	n.ValuePresent("entries_in_blocked_ip_list")
+	return n
+}
+
+func (n *NetworkPolicyShowOutputAssert) HasEntriesInAllowedNetworkRulesNotEmpty() *NetworkPolicyShowOutputAssert {
+	n.ValuePresent("entries_in_allowed_network_rules")
+	return n
+}
+
+func (n *NetworkPolicyShowOutputAssert) HasEntriesInBlockedNetworkRulesNotEmpty() *NetworkPolicyShowOutputAssert {
+	n.ValuePresent("entries_in_blocked_network_rules")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

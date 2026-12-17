@@ -140,6 +140,66 @@ func (d *DatabaseShowOutputAssert) HasCreatedOnNotEmpty() *DatabaseShowOutputAss
 	return d
 }
 
+func (d *DatabaseShowOutputAssert) HasNameNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("name")
+	return d
+}
+
+func (d *DatabaseShowOutputAssert) HasIsDefaultNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("is_default")
+	return d
+}
+
+func (d *DatabaseShowOutputAssert) HasIsCurrentNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("is_current")
+	return d
+}
+
+func (d *DatabaseShowOutputAssert) HasOwnerNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("owner")
+	return d
+}
+
+func (d *DatabaseShowOutputAssert) HasCommentNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("comment")
+	return d
+}
+
+func (d *DatabaseShowOutputAssert) HasOptionsNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("options")
+	return d
+}
+
+func (d *DatabaseShowOutputAssert) HasRetentionTimeNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("retention_time")
+	return d
+}
+
+func (d *DatabaseShowOutputAssert) HasResourceGroupNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("resource_group")
+	return d
+}
+
+func (d *DatabaseShowOutputAssert) HasDroppedOnNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("dropped_on")
+	return d
+}
+
+func (d *DatabaseShowOutputAssert) HasTransientNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("transient")
+	return d
+}
+
+func (d *DatabaseShowOutputAssert) HasKindNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("kind")
+	return d
+}
+
+func (d *DatabaseShowOutputAssert) HasOwnerRoleTypeNotEmpty() *DatabaseShowOutputAssert {
+	d.ValuePresent("owner_role_type")
+	return d
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -79,6 +79,25 @@ func (e *ExternalVolumeShowOutputAssert) HasComment(expected string) *ExternalVo
 	return e
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (e *ExternalVolumeShowOutputAssert) HasNameNotEmpty() *ExternalVolumeShowOutputAssert {
+	e.ValuePresent("name")
+	return e
+}
+
+func (e *ExternalVolumeShowOutputAssert) HasAllowWritesNotEmpty() *ExternalVolumeShowOutputAssert {
+	e.ValuePresent("allow_writes")
+	return e
+}
+
+func (e *ExternalVolumeShowOutputAssert) HasCommentNotEmpty() *ExternalVolumeShowOutputAssert {
+	e.ValuePresent("comment")
+	return e
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

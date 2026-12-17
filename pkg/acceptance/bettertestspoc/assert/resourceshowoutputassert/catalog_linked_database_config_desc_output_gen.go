@@ -80,6 +80,55 @@ func (c *CatalogLinkedDatabaseConfigDescribeOutputAssert) HasIsSuspended(expecte
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CatalogLinkedDatabaseConfigDescribeOutputAssert) HasCatalogIntegrationNotEmpty() *CatalogLinkedDatabaseConfigDescribeOutputAssert {
+	c.ValuePresent("catalog_integration")
+	return c
+}
+
+func (c *CatalogLinkedDatabaseConfigDescribeOutputAssert) HasCatalogNameNotEmpty() *CatalogLinkedDatabaseConfigDescribeOutputAssert {
+	c.ValuePresent("catalog_name")
+	return c
+}
+
+func (c *CatalogLinkedDatabaseConfigDescribeOutputAssert) HasExternalVolumeNotEmpty() *CatalogLinkedDatabaseConfigDescribeOutputAssert {
+	c.ValuePresent("external_volume")
+	return c
+}
+
+func (c *CatalogLinkedDatabaseConfigDescribeOutputAssert) HasSyncIntervalSecondsNotEmpty() *CatalogLinkedDatabaseConfigDescribeOutputAssert {
+	c.ValuePresent("sync_interval_seconds")
+	return c
+}
+
+func (c *CatalogLinkedDatabaseConfigDescribeOutputAssert) HasNamespaceModeNotEmpty() *CatalogLinkedDatabaseConfigDescribeOutputAssert {
+	c.ValuePresent("namespace_mode")
+	return c
+}
+
+func (c *CatalogLinkedDatabaseConfigDescribeOutputAssert) HasNamespaceFlattenDelimiterNotEmpty() *CatalogLinkedDatabaseConfigDescribeOutputAssert {
+	c.ValuePresent("namespace_flatten_delimiter")
+	return c
+}
+
+func (c *CatalogLinkedDatabaseConfigDescribeOutputAssert) HasAllowedWriteOperationsNotEmpty() *CatalogLinkedDatabaseConfigDescribeOutputAssert {
+	c.ValuePresent("allowed_write_operations")
+	return c
+}
+
+func (c *CatalogLinkedDatabaseConfigDescribeOutputAssert) HasCatalogCaseSensitivityNotEmpty() *CatalogLinkedDatabaseConfigDescribeOutputAssert {
+	c.ValuePresent("catalog_case_sensitivity")
+	return c
+}
+
+func (c *CatalogLinkedDatabaseConfigDescribeOutputAssert) HasIsSuspendedNotEmpty() *CatalogLinkedDatabaseConfigDescribeOutputAssert {
+	c.ValuePresent("is_suspended")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

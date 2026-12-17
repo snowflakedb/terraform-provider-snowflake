@@ -104,6 +104,31 @@ func (e *ExternalAccessIntegrationShowOutputAssert) HasCreatedOnNotEmpty() *Exte
 	return e
 }
 
+func (e *ExternalAccessIntegrationShowOutputAssert) HasNameNotEmpty() *ExternalAccessIntegrationShowOutputAssert {
+	e.ValuePresent("name")
+	return e
+}
+
+func (e *ExternalAccessIntegrationShowOutputAssert) HasTypeNotEmpty() *ExternalAccessIntegrationShowOutputAssert {
+	e.ValuePresent("type")
+	return e
+}
+
+func (e *ExternalAccessIntegrationShowOutputAssert) HasCategoryNotEmpty() *ExternalAccessIntegrationShowOutputAssert {
+	e.ValuePresent("category")
+	return e
+}
+
+func (e *ExternalAccessIntegrationShowOutputAssert) HasEnabledNotEmpty() *ExternalAccessIntegrationShowOutputAssert {
+	e.ValuePresent("enabled")
+	return e
+}
+
+func (e *ExternalAccessIntegrationShowOutputAssert) HasCommentNotEmpty() *ExternalAccessIntegrationShowOutputAssert {
+	e.ValuePresent("comment")
+	return e
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

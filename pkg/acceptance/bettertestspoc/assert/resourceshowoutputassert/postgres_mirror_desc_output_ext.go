@@ -11,8 +11,3 @@ func (p *PostgresMirrorDescribeOutputAssert) HasPostgresSchemas(expected ...stri
 	p.ListContainsExactlyStringValuesInOrder("postgres_schemas", expected...)
 	return p
 }
-
-func (p *PostgresMirrorDescribeOutputAssert) HasStatusNotEmpty() *PostgresMirrorDescribeOutputAssert {
-	p.ValuePresent("status")
-	return p
-}

@@ -75,6 +75,50 @@ func (c *CatalogIntegrationIcebergRestDescribeOutputAssert) HasApiAwsIamUserArn(
 	return c
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (c *CatalogIntegrationIcebergRestDescribeOutputAssert) HasIdNotEmpty() *CatalogIntegrationIcebergRestDescribeOutputAssert {
+	c.ValuePresent("id")
+	return c
+}
+
+func (c *CatalogIntegrationIcebergRestDescribeOutputAssert) HasCatalogSourceNotEmpty() *CatalogIntegrationIcebergRestDescribeOutputAssert {
+	c.ValuePresent("catalog_source")
+	return c
+}
+
+func (c *CatalogIntegrationIcebergRestDescribeOutputAssert) HasTableFormatNotEmpty() *CatalogIntegrationIcebergRestDescribeOutputAssert {
+	c.ValuePresent("table_format")
+	return c
+}
+
+func (c *CatalogIntegrationIcebergRestDescribeOutputAssert) HasEnabledNotEmpty() *CatalogIntegrationIcebergRestDescribeOutputAssert {
+	c.ValuePresent("enabled")
+	return c
+}
+
+func (c *CatalogIntegrationIcebergRestDescribeOutputAssert) HasRefreshIntervalSecondsNotEmpty() *CatalogIntegrationIcebergRestDescribeOutputAssert {
+	c.ValuePresent("refresh_interval_seconds")
+	return c
+}
+
+func (c *CatalogIntegrationIcebergRestDescribeOutputAssert) HasCommentNotEmpty() *CatalogIntegrationIcebergRestDescribeOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
+func (c *CatalogIntegrationIcebergRestDescribeOutputAssert) HasCatalogNamespaceNotEmpty() *CatalogIntegrationIcebergRestDescribeOutputAssert {
+	c.ValuePresent("catalog_namespace")
+	return c
+}
+
+func (c *CatalogIntegrationIcebergRestDescribeOutputAssert) HasApiAwsIamUserArnNotEmpty() *CatalogIntegrationIcebergRestDescribeOutputAssert {
+	c.ValuePresent("api_aws_iam_user_arn")
+	return c
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

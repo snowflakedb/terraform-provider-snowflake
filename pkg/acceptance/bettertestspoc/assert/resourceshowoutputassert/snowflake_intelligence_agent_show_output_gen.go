@@ -79,6 +79,36 @@ func (s *SnowflakeIntelligenceAgentShowOutputAssert) HasCreatedOnNotEmpty() *Sno
 	return s
 }
 
+func (s *SnowflakeIntelligenceAgentShowOutputAssert) HasNameNotEmpty() *SnowflakeIntelligenceAgentShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *SnowflakeIntelligenceAgentShowOutputAssert) HasDatabaseNameNotEmpty() *SnowflakeIntelligenceAgentShowOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *SnowflakeIntelligenceAgentShowOutputAssert) HasSchemaNameNotEmpty() *SnowflakeIntelligenceAgentShowOutputAssert {
+	s.ValuePresent("schema_name")
+	return s
+}
+
+func (s *SnowflakeIntelligenceAgentShowOutputAssert) HasOwnerNotEmpty() *SnowflakeIntelligenceAgentShowOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *SnowflakeIntelligenceAgentShowOutputAssert) HasCommentNotEmpty() *SnowflakeIntelligenceAgentShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *SnowflakeIntelligenceAgentShowOutputAssert) HasIsSecureNotEmpty() *SnowflakeIntelligenceAgentShowOutputAssert {
+	s.ValuePresent("is_secure")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -65,6 +65,40 @@ func (n *NotificationIntegrationWebhookDescribeOutputAssert) HasWebhookBodyTempl
 	return n
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (n *NotificationIntegrationWebhookDescribeOutputAssert) HasIdNotEmpty() *NotificationIntegrationWebhookDescribeOutputAssert {
+	n.ValuePresent("id")
+	return n
+}
+
+func (n *NotificationIntegrationWebhookDescribeOutputAssert) HasEnabledNotEmpty() *NotificationIntegrationWebhookDescribeOutputAssert {
+	n.ValuePresent("enabled")
+	return n
+}
+
+func (n *NotificationIntegrationWebhookDescribeOutputAssert) HasDirectionNotEmpty() *NotificationIntegrationWebhookDescribeOutputAssert {
+	n.ValuePresent("direction")
+	return n
+}
+
+func (n *NotificationIntegrationWebhookDescribeOutputAssert) HasCommentNotEmpty() *NotificationIntegrationWebhookDescribeOutputAssert {
+	n.ValuePresent("comment")
+	return n
+}
+
+func (n *NotificationIntegrationWebhookDescribeOutputAssert) HasWebhookSecretNotEmpty() *NotificationIntegrationWebhookDescribeOutputAssert {
+	n.ValuePresent("webhook_secret")
+	return n
+}
+
+func (n *NotificationIntegrationWebhookDescribeOutputAssert) HasWebhookBodyTemplateNotEmpty() *NotificationIntegrationWebhookDescribeOutputAssert {
+	n.ValuePresent("webhook_body_template")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

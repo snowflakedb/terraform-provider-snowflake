@@ -170,6 +170,115 @@ func (o *OpenflowConnectorDescribeOutputAssert) HasConnectorUrl(expected string)
 	return o
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasIdNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("id")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasNameNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("name")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasStatusNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("status")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasRuntimeNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("runtime")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasConnectorDefinitionNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("connector_definition")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasDisplayNameNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("display_name")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasOwnerNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("owner")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasCommentNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("comment")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasDefaultVersionNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("default_version")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasDefaultVersionNameNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("default_version_name")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasDefaultVersionAliasNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("default_version_alias")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasDefaultVersionLocationUriNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("default_version_location_uri")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasDefaultVersionSourceLocationUriNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("default_version_source_location_uri")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasDefaultVersionGitCommitHashNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("default_version_git_commit_hash")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasLastVersionNameNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("last_version_name")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasLastVersionAliasNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("last_version_alias")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasLastVersionLocationUriNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("last_version_location_uri")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasLastVersionSourceLocationUriNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("last_version_source_location_uri")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasLastVersionGitCommitHashNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("last_version_git_commit_hash")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasLiveVersionLocationUriNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("live_version_location_uri")
+	return o
+}
+
+func (o *OpenflowConnectorDescribeOutputAssert) HasConnectorUrlNotEmpty() *OpenflowConnectorDescribeOutputAssert {
+	o.ValuePresent("connector_url")
+	return o
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -60,6 +60,35 @@ func (f *FileFormatAvroDescribeOutputAssert) HasReplaceInvalidCharacters(expecte
 	return f
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (f *FileFormatAvroDescribeOutputAssert) HasIdNotEmpty() *FileFormatAvroDescribeOutputAssert {
+	f.ValuePresent("id")
+	return f
+}
+
+func (f *FileFormatAvroDescribeOutputAssert) HasTypeNotEmpty() *FileFormatAvroDescribeOutputAssert {
+	f.ValuePresent("type")
+	return f
+}
+
+func (f *FileFormatAvroDescribeOutputAssert) HasCompressionNotEmpty() *FileFormatAvroDescribeOutputAssert {
+	f.ValuePresent("compression")
+	return f
+}
+
+func (f *FileFormatAvroDescribeOutputAssert) HasTrimSpaceNotEmpty() *FileFormatAvroDescribeOutputAssert {
+	f.ValuePresent("trim_space")
+	return f
+}
+
+func (f *FileFormatAvroDescribeOutputAssert) HasReplaceInvalidCharactersNotEmpty() *FileFormatAvroDescribeOutputAssert {
+	f.ValuePresent("replace_invalid_characters")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

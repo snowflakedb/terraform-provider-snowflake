@@ -84,6 +84,30 @@ func (p *ProjectionPolicyDescribeOutputAssert) HasBody(expected string) *Project
 	return p
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (p *ProjectionPolicyDescribeOutputAssert) HasNameNotEmpty() *ProjectionPolicyDescribeOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *ProjectionPolicyDescribeOutputAssert) HasSignatureNotEmpty() *ProjectionPolicyDescribeOutputAssert {
+	p.ValuePresent("signature")
+	return p
+}
+
+func (p *ProjectionPolicyDescribeOutputAssert) HasReturnTypeNotEmpty() *ProjectionPolicyDescribeOutputAssert {
+	p.ValuePresent("return_type")
+	return p
+}
+
+func (p *ProjectionPolicyDescribeOutputAssert) HasBodyNotEmpty() *ProjectionPolicyDescribeOutputAssert {
+	p.ValuePresent("body")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

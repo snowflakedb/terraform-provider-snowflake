@@ -85,6 +85,60 @@ func (f *FileFormatXmlDescribeOutputAssert) HasSkipByteOrderMark(expected bool) 
 	return f
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (f *FileFormatXmlDescribeOutputAssert) HasIdNotEmpty() *FileFormatXmlDescribeOutputAssert {
+	f.ValuePresent("id")
+	return f
+}
+
+func (f *FileFormatXmlDescribeOutputAssert) HasTypeNotEmpty() *FileFormatXmlDescribeOutputAssert {
+	f.ValuePresent("type")
+	return f
+}
+
+func (f *FileFormatXmlDescribeOutputAssert) HasCompressionNotEmpty() *FileFormatXmlDescribeOutputAssert {
+	f.ValuePresent("compression")
+	return f
+}
+
+func (f *FileFormatXmlDescribeOutputAssert) HasIgnoreUtf8ErrorsNotEmpty() *FileFormatXmlDescribeOutputAssert {
+	f.ValuePresent("ignore_utf8_errors")
+	return f
+}
+
+func (f *FileFormatXmlDescribeOutputAssert) HasPreserveSpaceNotEmpty() *FileFormatXmlDescribeOutputAssert {
+	f.ValuePresent("preserve_space")
+	return f
+}
+
+func (f *FileFormatXmlDescribeOutputAssert) HasStripOuterElementNotEmpty() *FileFormatXmlDescribeOutputAssert {
+	f.ValuePresent("strip_outer_element")
+	return f
+}
+
+func (f *FileFormatXmlDescribeOutputAssert) HasDisableSnowflakeDataNotEmpty() *FileFormatXmlDescribeOutputAssert {
+	f.ValuePresent("disable_snowflake_data")
+	return f
+}
+
+func (f *FileFormatXmlDescribeOutputAssert) HasDisableAutoConvertNotEmpty() *FileFormatXmlDescribeOutputAssert {
+	f.ValuePresent("disable_auto_convert")
+	return f
+}
+
+func (f *FileFormatXmlDescribeOutputAssert) HasReplaceInvalidCharactersNotEmpty() *FileFormatXmlDescribeOutputAssert {
+	f.ValuePresent("replace_invalid_characters")
+	return f
+}
+
+func (f *FileFormatXmlDescribeOutputAssert) HasSkipByteOrderMarkNotEmpty() *FileFormatXmlDescribeOutputAssert {
+	f.ValuePresent("skip_byte_order_mark")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

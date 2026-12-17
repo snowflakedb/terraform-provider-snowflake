@@ -115,6 +115,41 @@ func (n *NetworkRuleDescribeOutputAssert) HasCreatedOnNotEmpty() *NetworkRuleDes
 	return n
 }
 
+func (n *NetworkRuleDescribeOutputAssert) HasNameNotEmpty() *NetworkRuleDescribeOutputAssert {
+	n.ValuePresent("name")
+	return n
+}
+
+func (n *NetworkRuleDescribeOutputAssert) HasDatabaseNameNotEmpty() *NetworkRuleDescribeOutputAssert {
+	n.ValuePresent("database_name")
+	return n
+}
+
+func (n *NetworkRuleDescribeOutputAssert) HasSchemaNameNotEmpty() *NetworkRuleDescribeOutputAssert {
+	n.ValuePresent("schema_name")
+	return n
+}
+
+func (n *NetworkRuleDescribeOutputAssert) HasOwnerNotEmpty() *NetworkRuleDescribeOutputAssert {
+	n.ValuePresent("owner")
+	return n
+}
+
+func (n *NetworkRuleDescribeOutputAssert) HasCommentNotEmpty() *NetworkRuleDescribeOutputAssert {
+	n.ValuePresent("comment")
+	return n
+}
+
+func (n *NetworkRuleDescribeOutputAssert) HasTypeNotEmpty() *NetworkRuleDescribeOutputAssert {
+	n.ValuePresent("type")
+	return n
+}
+
+func (n *NetworkRuleDescribeOutputAssert) HasModeNotEmpty() *NetworkRuleDescribeOutputAssert {
+	n.ValuePresent("mode")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

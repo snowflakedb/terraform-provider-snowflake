@@ -129,6 +129,56 @@ func (s *SchemaShowOutputAssert) HasCreatedOnNotEmpty() *SchemaShowOutputAssert 
 	return s
 }
 
+func (s *SchemaShowOutputAssert) HasDroppedOnNotEmpty() *SchemaShowOutputAssert {
+	s.ValuePresent("dropped_on")
+	return s
+}
+
+func (s *SchemaShowOutputAssert) HasNameNotEmpty() *SchemaShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *SchemaShowOutputAssert) HasIsDefaultNotEmpty() *SchemaShowOutputAssert {
+	s.ValuePresent("is_default")
+	return s
+}
+
+func (s *SchemaShowOutputAssert) HasIsCurrentNotEmpty() *SchemaShowOutputAssert {
+	s.ValuePresent("is_current")
+	return s
+}
+
+func (s *SchemaShowOutputAssert) HasDatabaseNameNotEmpty() *SchemaShowOutputAssert {
+	s.ValuePresent("database_name")
+	return s
+}
+
+func (s *SchemaShowOutputAssert) HasOwnerNotEmpty() *SchemaShowOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *SchemaShowOutputAssert) HasCommentNotEmpty() *SchemaShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *SchemaShowOutputAssert) HasOptionsNotEmpty() *SchemaShowOutputAssert {
+	s.ValuePresent("options")
+	return s
+}
+
+func (s *SchemaShowOutputAssert) HasRetentionTimeNotEmpty() *SchemaShowOutputAssert {
+	s.ValuePresent("retention_time")
+	return s
+}
+
+func (s *SchemaShowOutputAssert) HasOwnerRoleTypeNotEmpty() *SchemaShowOutputAssert {
+	s.ValuePresent("owner_role_type")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

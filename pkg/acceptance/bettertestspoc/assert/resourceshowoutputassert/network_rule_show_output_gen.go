@@ -125,6 +125,51 @@ func (n *NetworkRuleShowOutputAssert) HasCreatedOnNotEmpty() *NetworkRuleShowOut
 	return n
 }
 
+func (n *NetworkRuleShowOutputAssert) HasNameNotEmpty() *NetworkRuleShowOutputAssert {
+	n.ValuePresent("name")
+	return n
+}
+
+func (n *NetworkRuleShowOutputAssert) HasDatabaseNameNotEmpty() *NetworkRuleShowOutputAssert {
+	n.ValuePresent("database_name")
+	return n
+}
+
+func (n *NetworkRuleShowOutputAssert) HasSchemaNameNotEmpty() *NetworkRuleShowOutputAssert {
+	n.ValuePresent("schema_name")
+	return n
+}
+
+func (n *NetworkRuleShowOutputAssert) HasOwnerNotEmpty() *NetworkRuleShowOutputAssert {
+	n.ValuePresent("owner")
+	return n
+}
+
+func (n *NetworkRuleShowOutputAssert) HasCommentNotEmpty() *NetworkRuleShowOutputAssert {
+	n.ValuePresent("comment")
+	return n
+}
+
+func (n *NetworkRuleShowOutputAssert) HasTypeNotEmpty() *NetworkRuleShowOutputAssert {
+	n.ValuePresent("type")
+	return n
+}
+
+func (n *NetworkRuleShowOutputAssert) HasModeNotEmpty() *NetworkRuleShowOutputAssert {
+	n.ValuePresent("mode")
+	return n
+}
+
+func (n *NetworkRuleShowOutputAssert) HasEntriesInValueListNotEmpty() *NetworkRuleShowOutputAssert {
+	n.ValuePresent("entries_in_value_list")
+	return n
+}
+
+func (n *NetworkRuleShowOutputAssert) HasOwnerRoleTypeNotEmpty() *NetworkRuleShowOutputAssert {
+	n.ValuePresent("owner_role_type")
+	return n
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

@@ -39,6 +39,15 @@ func (a *AuthenticationPolicySecurityIntegrationsDescribeOutputAssert) HasAll(ex
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *AuthenticationPolicySecurityIntegrationsDescribeOutputAssert) HasAllNotEmpty() *AuthenticationPolicySecurityIntegrationsDescribeOutputAssert {
+	a.ValuePresent("all")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

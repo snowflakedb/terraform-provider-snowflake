@@ -235,36 +235,32 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 						HasFirstName("Jan").
 						HasMiddleName("Jakub").
 						HasLastName("Testowski").
-						HasEmail("fake@email.com"),
-					assert.Check(resource.TestCheckNoResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.password")),
-					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelPerson.DatasourceReference()).
+						HasEmail("fake@email.com").
 						HasMustChangePassword(true).
 						HasDisabled(false).
 						HasSnowflakeLock(false).
-						HasSnowflakeSupport(false),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.days_to_expiry")),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.mins_to_unlock")),
-					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelPerson.DatasourceReference()).
+						HasSnowflakeSupport(false).
+						HasDaysToExpiryNotEmpty().
+						HasMinsToUnlockNotEmpty().
 						HasDefaultWarehouse("some_warehouse").
 						HasDefaultNamespace("some.namespace").
 						HasDefaultRole("some_role").
 						HasDefaultSecondaryRoles(`["ALL"]`).
 						HasExtAuthnDuo(false).
-						HasExtAuthnUid(""),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.mins_to_bypass_mfa")),
-					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelPerson.DatasourceReference()).
+						HasExtAuthnUid("").
+						HasMinsToBypassMfaNotEmpty().
 						HasMinsToBypassNetworkPolicy(0).
 						HasRsaPublicKey(key1).
-						HasRsaPublicKeyFp("SHA256:"+key1Fp),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2", key2)),
-					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_fp", "SHA256:"+key2Fp)),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key_last_set_time")),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_last_set_time")),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.password_last_set_time")),
-					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelPerson.DatasourceReference()).
+						HasRsaPublicKeyFp("SHA256:"+key1Fp).
+						HasRsaPublicKeyLastSetTimeNotEmpty().
+						HasPasswordLastSetTimeNotEmpty().
 						HasCustomLandingPageUrl("").
 						HasCustomLandingPageUrlFlushNextUiLoad(false).
 						HasHasMfa(false),
+					assert.Check(resource.TestCheckNoResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.password")),
+					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2", key2)),
+					assert.Check(resource.TestCheckResourceAttr(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_fp", "SHA256:"+key2Fp)),
+					assert.Check(resource.TestCheckResourceAttrSet(usersModelPerson.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_last_set_time")),
 				),
 			},
 			//  Service user WITH additional outputs
@@ -295,16 +291,13 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 						HasFirstName("").
 						HasMiddleName("").
 						HasLastName("").
-						HasEmail("service@email.com"),
-					assert.Check(resource.TestCheckNoResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.password")),
-					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelService.DatasourceReference()).
+						HasEmail("service@email.com").
 						HasMustChangePassword(false).
 						HasDisabled(false).
 						HasSnowflakeLock(false).
-						HasSnowflakeSupport(false),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelService.DatasourceReference(), "users.0.describe_output.0.days_to_expiry")),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelService.DatasourceReference(), "users.0.describe_output.0.mins_to_unlock")),
-					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelService.DatasourceReference()).
+						HasSnowflakeSupport(false).
+						HasDaysToExpiryNotEmpty().
+						HasMinsToUnlockNotEmpty().
 						HasDefaultWarehouse("some_warehouse").
 						HasDefaultNamespace("some.namespace").
 						HasDefaultRole("some_role").
@@ -314,16 +307,16 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 						HasMinsToBypassMfa(0).
 						HasMinsToBypassNetworkPolicy(0).
 						HasRsaPublicKey(key1).
-						HasRsaPublicKeyFp("SHA256:"+key1Fp),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2", key2)),
-					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_fp", "SHA256:"+key2Fp)),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key_last_set_time")),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_last_set_time")),
-					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelService.DatasourceReference()).
+						HasRsaPublicKeyFp("SHA256:"+key1Fp).
+						HasRsaPublicKeyLastSetTimeNotEmpty().
 						HasPasswordLastSetTime("").
 						HasCustomLandingPageUrl("").
 						HasCustomLandingPageUrlFlushNextUiLoad(false).
 						HasHasMfa(false),
+					assert.Check(resource.TestCheckNoResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.password")),
+					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2", key2)),
+					assert.Check(resource.TestCheckResourceAttr(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_fp", "SHA256:"+key2Fp)),
+					assert.Check(resource.TestCheckResourceAttrSet(usersModelService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_last_set_time")),
 				),
 			},
 			//  Legacy service user WITH additional outputs
@@ -354,16 +347,13 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 						HasFirstName("").
 						HasMiddleName("").
 						HasLastName("").
-						HasEmail("legacy@email.com"),
-					assert.Check(resource.TestCheckNoResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.password")),
-					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelLegacyService.DatasourceReference()).
+						HasEmail("legacy@email.com").
 						HasMustChangePassword(true).
 						HasDisabled(false).
 						HasSnowflakeLock(false).
-						HasSnowflakeSupport(false),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.days_to_expiry")),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.mins_to_unlock")),
-					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelLegacyService.DatasourceReference()).
+						HasSnowflakeSupport(false).
+						HasDaysToExpiryNotEmpty().
+						HasMinsToUnlockNotEmpty().
 						HasDefaultWarehouse("some_warehouse").
 						HasDefaultNamespace("some.namespace").
 						HasDefaultRole("some_role").
@@ -373,16 +363,16 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 						HasMinsToBypassMfa(0).
 						HasMinsToBypassNetworkPolicy(0).
 						HasRsaPublicKey(key1).
-						HasRsaPublicKeyFp("SHA256:"+key1Fp),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2", key2)),
-					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_fp", "SHA256:"+key2Fp)),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key_last_set_time")),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_last_set_time")),
-					assert.Check(resource.TestCheckResourceAttrSet(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.password_last_set_time")),
-					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelLegacyService.DatasourceReference()).
+						HasRsaPublicKeyFp("SHA256:"+key1Fp).
+						HasRsaPublicKeyLastSetTimeNotEmpty().
+						HasPasswordLastSetTimeNotEmpty().
 						HasCustomLandingPageUrl("").
 						HasCustomLandingPageUrlFlushNextUiLoad(false).
 						HasHasMfa(false),
+					assert.Check(resource.TestCheckNoResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.password")),
+					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2", key2)),
+					assert.Check(resource.TestCheckResourceAttr(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_fp", "SHA256:"+key2Fp)),
+					assert.Check(resource.TestCheckResourceAttrSet(usersModelLegacyService.DatasourceReference(), "users.0.describe_output.0.rsa_public_key2_last_set_time")),
 				),
 			},
 		},

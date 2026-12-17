@@ -94,6 +94,21 @@ func (p *PackagesPolicyDescribeOutputAssert) HasCreatedOnNotEmpty() *PackagesPol
 	return p
 }
 
+func (p *PackagesPolicyDescribeOutputAssert) HasNameNotEmpty() *PackagesPolicyDescribeOutputAssert {
+	p.ValuePresent("name")
+	return p
+}
+
+func (p *PackagesPolicyDescribeOutputAssert) HasLanguageNotEmpty() *PackagesPolicyDescribeOutputAssert {
+	p.ValuePresent("language")
+	return p
+}
+
+func (p *PackagesPolicyDescribeOutputAssert) HasCommentNotEmpty() *PackagesPolicyDescribeOutputAssert {
+	p.ValuePresent("comment")
+	return p
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

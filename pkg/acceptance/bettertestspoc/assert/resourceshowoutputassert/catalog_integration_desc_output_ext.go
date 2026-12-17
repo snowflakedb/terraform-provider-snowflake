@@ -88,13 +88,3 @@ func (c *CatalogIntegrationDescribeOutputAssert) HasNoOAuthRestAuthenticationOau
 	c.StringValueSet("oauth_rest_authentication.0.oauth_allowed_scopes.#", "0")
 	return c
 }
-
-func (c *CatalogIntegrationDescribeOutputAssert) HasGlueAwsIamUserArnNotEmpty() *CatalogIntegrationDescribeOutputAssert {
-	c.ValuePresent("glue_aws_iam_user_arn")
-	return c
-}
-
-func (c *CatalogIntegrationDescribeOutputAssert) HasGlueAwsExternalIdNotEmpty() *CatalogIntegrationDescribeOutputAssert {
-	c.ValuePresent("glue_aws_external_id")
-	return c
-}

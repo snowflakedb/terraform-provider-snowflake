@@ -94,8 +94,58 @@ func (o *OpenflowConnectorVersionShowOutputAssert) HasGitCommitHash(expected str
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (o *OpenflowConnectorVersionShowOutputAssert) HasNameNotEmpty() *OpenflowConnectorVersionShowOutputAssert {
+	o.ValuePresent("name")
+	return o
+}
+
+func (o *OpenflowConnectorVersionShowOutputAssert) HasAliasNotEmpty() *OpenflowConnectorVersionShowOutputAssert {
+	o.ValuePresent("alias")
+	return o
+}
+
+func (o *OpenflowConnectorVersionShowOutputAssert) HasCommentNotEmpty() *OpenflowConnectorVersionShowOutputAssert {
+	o.ValuePresent("comment")
+	return o
+}
+
 func (o *OpenflowConnectorVersionShowOutputAssert) HasCreatedOnNotEmpty() *OpenflowConnectorVersionShowOutputAssert {
 	o.ValuePresent("created_on")
+	return o
+}
+
+func (o *OpenflowConnectorVersionShowOutputAssert) HasIsDefaultNotEmpty() *OpenflowConnectorVersionShowOutputAssert {
+	o.ValuePresent("is_default")
+	return o
+}
+
+func (o *OpenflowConnectorVersionShowOutputAssert) HasIsFirstNotEmpty() *OpenflowConnectorVersionShowOutputAssert {
+	o.ValuePresent("is_first")
+	return o
+}
+
+func (o *OpenflowConnectorVersionShowOutputAssert) HasIsLastNotEmpty() *OpenflowConnectorVersionShowOutputAssert {
+	o.ValuePresent("is_last")
+	return o
+}
+
+func (o *OpenflowConnectorVersionShowOutputAssert) HasIsLiveNotEmpty() *OpenflowConnectorVersionShowOutputAssert {
+	o.ValuePresent("is_live")
+	return o
+}
+
+func (o *OpenflowConnectorVersionShowOutputAssert) HasLocationUriNotEmpty() *OpenflowConnectorVersionShowOutputAssert {
+	o.ValuePresent("location_uri")
+	return o
+}
+
+func (o *OpenflowConnectorVersionShowOutputAssert) HasSourceLocationUriNotEmpty() *OpenflowConnectorVersionShowOutputAssert {
+	o.ValuePresent("source_location_uri")
+	return o
+}
+
+func (o *OpenflowConnectorVersionShowOutputAssert) HasGitCommitHashNotEmpty() *OpenflowConnectorVersionShowOutputAssert {
+	o.ValuePresent("git_commit_hash")
 	return o
 }
 

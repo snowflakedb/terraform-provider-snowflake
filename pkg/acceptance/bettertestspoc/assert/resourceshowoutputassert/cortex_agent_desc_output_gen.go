@@ -119,8 +119,53 @@ func (c *CortexAgentDescribeOutputAssert) HasAliases(expected string) *CortexAge
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (c *CortexAgentDescribeOutputAssert) HasNameNotEmpty() *CortexAgentDescribeOutputAssert {
+	c.ValuePresent("name")
+	return c
+}
+
+func (c *CortexAgentDescribeOutputAssert) HasDatabaseNameNotEmpty() *CortexAgentDescribeOutputAssert {
+	c.ValuePresent("database_name")
+	return c
+}
+
+func (c *CortexAgentDescribeOutputAssert) HasSchemaNameNotEmpty() *CortexAgentDescribeOutputAssert {
+	c.ValuePresent("schema_name")
+	return c
+}
+
+func (c *CortexAgentDescribeOutputAssert) HasOwnerNotEmpty() *CortexAgentDescribeOutputAssert {
+	c.ValuePresent("owner")
+	return c
+}
+
+func (c *CortexAgentDescribeOutputAssert) HasCommentNotEmpty() *CortexAgentDescribeOutputAssert {
+	c.ValuePresent("comment")
+	return c
+}
+
+func (c *CortexAgentDescribeOutputAssert) HasAgentSpecNotEmpty() *CortexAgentDescribeOutputAssert {
+	c.ValuePresent("agent_spec")
+	return c
+}
+
 func (c *CortexAgentDescribeOutputAssert) HasCreatedOnNotEmpty() *CortexAgentDescribeOutputAssert {
 	c.ValuePresent("created_on")
+	return c
+}
+
+func (c *CortexAgentDescribeOutputAssert) HasDefaultVersionNameNotEmpty() *CortexAgentDescribeOutputAssert {
+	c.ValuePresent("default_version_name")
+	return c
+}
+
+func (c *CortexAgentDescribeOutputAssert) HasVersionsNotEmpty() *CortexAgentDescribeOutputAssert {
+	c.ValuePresent("versions")
+	return c
+}
+
+func (c *CortexAgentDescribeOutputAssert) HasAliasesNotEmpty() *CortexAgentDescribeOutputAssert {
+	c.ValuePresent("aliases")
 	return c
 }
 

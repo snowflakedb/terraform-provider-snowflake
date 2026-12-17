@@ -8,7 +8,6 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceparametersassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
@@ -180,9 +179,8 @@ func TestAcc_Warehouses_CompleteUseCase(t *testing.T) {
 					commonShowAssert(t, warehousesModel.DatasourceReference()),
 
 					resourceshowoutputassert.WarehousesDatasourceDescribeOutput(t, warehousesModel.DatasourceReference()).
-						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttrSet(warehousesModel.DatasourceReference(), "warehouses.0.describe_output.0.name")),
-					resourceshowoutputassert.WarehousesDatasourceDescribeOutput(t, warehousesModel.DatasourceReference()).
+						HasCreatedOnNotEmpty().
+						HasNameNotEmpty().
 						HasKind("WAREHOUSE"),
 
 					resourceparametersassert.WarehousesDatasourceParameters(t, warehousesModel.DatasourceReference()).
@@ -269,9 +267,8 @@ func TestAcc_Warehouses_CompleteUseCase_AdaptiveWarehouse(t *testing.T) {
 					commonShowAssert(t, warehousesModel.DatasourceReference()),
 
 					resourceshowoutputassert.WarehousesDatasourceDescribeOutput(t, warehousesModel.DatasourceReference()).
-						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttrSet(warehousesModel.DatasourceReference(), "warehouses.0.describe_output.0.name")),
-					resourceshowoutputassert.WarehousesDatasourceDescribeOutput(t, warehousesModel.DatasourceReference()).
+						HasCreatedOnNotEmpty().
+						HasNameNotEmpty().
 						HasKind("WAREHOUSE"),
 
 					resourceparametersassert.WarehousesDatasourceParameters(t, warehousesModel.DatasourceReference()).
@@ -376,9 +373,8 @@ func TestAcc_Warehouses_CompleteUseCase_InteractiveWarehouse(t *testing.T) {
 					commonShowAssert(t, warehousesModel.DatasourceReference()),
 
 					resourceshowoutputassert.WarehousesDatasourceDescribeOutput(t, warehousesModel.DatasourceReference()).
-						HasCreatedOnNotEmpty(),
-					assert.Check(resource.TestCheckResourceAttrSet(warehousesModel.DatasourceReference(), "warehouses.0.describe_output.0.name")),
-					resourceshowoutputassert.WarehousesDatasourceDescribeOutput(t, warehousesModel.DatasourceReference()).
+						HasCreatedOnNotEmpty().
+						HasNameNotEmpty().
 						HasKind("WAREHOUSE"),
 
 					resourceparametersassert.WarehousesDatasourceParameters(t, warehousesModel.DatasourceReference()).

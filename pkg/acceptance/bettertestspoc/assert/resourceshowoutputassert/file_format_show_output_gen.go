@@ -120,6 +120,46 @@ func (f *FileFormatShowOutputAssert) HasCreatedOnNotEmpty() *FileFormatShowOutpu
 	return f
 }
 
+func (f *FileFormatShowOutputAssert) HasNameNotEmpty() *FileFormatShowOutputAssert {
+	f.ValuePresent("name")
+	return f
+}
+
+func (f *FileFormatShowOutputAssert) HasDatabaseNameNotEmpty() *FileFormatShowOutputAssert {
+	f.ValuePresent("database_name")
+	return f
+}
+
+func (f *FileFormatShowOutputAssert) HasSchemaNameNotEmpty() *FileFormatShowOutputAssert {
+	f.ValuePresent("schema_name")
+	return f
+}
+
+func (f *FileFormatShowOutputAssert) HasTypeNotEmpty() *FileFormatShowOutputAssert {
+	f.ValuePresent("type")
+	return f
+}
+
+func (f *FileFormatShowOutputAssert) HasOwnerNotEmpty() *FileFormatShowOutputAssert {
+	f.ValuePresent("owner")
+	return f
+}
+
+func (f *FileFormatShowOutputAssert) HasCommentNotEmpty() *FileFormatShowOutputAssert {
+	f.ValuePresent("comment")
+	return f
+}
+
+func (f *FileFormatShowOutputAssert) HasOwnerRoleTypeNotEmpty() *FileFormatShowOutputAssert {
+	f.ValuePresent("owner_role_type")
+	return f
+}
+
+func (f *FileFormatShowOutputAssert) HasFormatOptionsNotEmpty() *FileFormatShowOutputAssert {
+	f.ValuePresent("format_options")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

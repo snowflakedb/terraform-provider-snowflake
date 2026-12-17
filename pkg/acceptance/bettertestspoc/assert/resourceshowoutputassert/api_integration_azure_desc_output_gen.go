@@ -80,6 +80,55 @@ func (a *ApiIntegrationAzureDescribeOutputAssert) HasComment(expected string) *A
 	return a
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (a *ApiIntegrationAzureDescribeOutputAssert) HasIdNotEmpty() *ApiIntegrationAzureDescribeOutputAssert {
+	a.ValuePresent("id")
+	return a
+}
+
+func (a *ApiIntegrationAzureDescribeOutputAssert) HasEnabledNotEmpty() *ApiIntegrationAzureDescribeOutputAssert {
+	a.ValuePresent("enabled")
+	return a
+}
+
+func (a *ApiIntegrationAzureDescribeOutputAssert) HasApiKeyNotEmpty() *ApiIntegrationAzureDescribeOutputAssert {
+	a.ValuePresent("api_key")
+	return a
+}
+
+func (a *ApiIntegrationAzureDescribeOutputAssert) HasApiProviderNotEmpty() *ApiIntegrationAzureDescribeOutputAssert {
+	a.ValuePresent("api_provider")
+	return a
+}
+
+func (a *ApiIntegrationAzureDescribeOutputAssert) HasAzureTenantIdNotEmpty() *ApiIntegrationAzureDescribeOutputAssert {
+	a.ValuePresent("azure_tenant_id")
+	return a
+}
+
+func (a *ApiIntegrationAzureDescribeOutputAssert) HasAzureAdApplicationIdNotEmpty() *ApiIntegrationAzureDescribeOutputAssert {
+	a.ValuePresent("azure_ad_application_id")
+	return a
+}
+
+func (a *ApiIntegrationAzureDescribeOutputAssert) HasAzureMultiTenantAppNameNotEmpty() *ApiIntegrationAzureDescribeOutputAssert {
+	a.ValuePresent("azure_multi_tenant_app_name")
+	return a
+}
+
+func (a *ApiIntegrationAzureDescribeOutputAssert) HasAzureConsentUrlNotEmpty() *ApiIntegrationAzureDescribeOutputAssert {
+	a.ValuePresent("azure_consent_url")
+	return a
+}
+
+func (a *ApiIntegrationAzureDescribeOutputAssert) HasCommentNotEmpty() *ApiIntegrationAzureDescribeOutputAssert {
+	a.ValuePresent("comment")
+	return a
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

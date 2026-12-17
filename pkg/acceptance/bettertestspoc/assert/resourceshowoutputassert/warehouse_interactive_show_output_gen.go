@@ -160,13 +160,123 @@ func (w *WarehouseInteractiveShowOutputAssert) HasOwnerRoleType(expected string)
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (w *WarehouseInteractiveShowOutputAssert) HasNameNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("name")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasStateNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("state")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasTypeNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("type")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasSizeNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("size")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasMinClusterCountNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("min_cluster_count")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasMaxClusterCountNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("max_cluster_count")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasStartedClustersNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("started_clusters")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasRunningNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("running")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasQueuedNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("queued")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasIsDefaultNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("is_default")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasIsCurrentNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("is_current")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasAutoSuspendNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("auto_suspend")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasAutoResumeNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("auto_resume")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasAvailableNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("available")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasProvisioningNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("provisioning")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasQuiescingNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("quiescing")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasOtherNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("other")
+	return w
+}
+
 func (w *WarehouseInteractiveShowOutputAssert) HasCreatedOnNotEmpty() *WarehouseInteractiveShowOutputAssert {
 	w.ValuePresent("created_on")
 	return w
 }
 
+func (w *WarehouseInteractiveShowOutputAssert) HasResumedOnNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("resumed_on")
+	return w
+}
+
 func (w *WarehouseInteractiveShowOutputAssert) HasUpdatedOnNotEmpty() *WarehouseInteractiveShowOutputAssert {
 	w.ValuePresent("updated_on")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasOwnerNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("owner")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasCommentNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("comment")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasResourceMonitorNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("resource_monitor")
+	return w
+}
+
+func (w *WarehouseInteractiveShowOutputAssert) HasOwnerRoleTypeNotEmpty() *WarehouseInteractiveShowOutputAssert {
+	w.ValuePresent("owner_role_type")
 	return w
 }
 

@@ -99,6 +99,31 @@ func (s *SecurityIntegrationShowOutputAssert) HasCreatedOn(expected time.Time) *
 // Attribute not empty checks //
 ////////////////////////////////
 
+func (s *SecurityIntegrationShowOutputAssert) HasNameNotEmpty() *SecurityIntegrationShowOutputAssert {
+	s.ValuePresent("name")
+	return s
+}
+
+func (s *SecurityIntegrationShowOutputAssert) HasIntegrationTypeNotEmpty() *SecurityIntegrationShowOutputAssert {
+	s.ValuePresent("integration_type")
+	return s
+}
+
+func (s *SecurityIntegrationShowOutputAssert) HasCategoryNotEmpty() *SecurityIntegrationShowOutputAssert {
+	s.ValuePresent("category")
+	return s
+}
+
+func (s *SecurityIntegrationShowOutputAssert) HasEnabledNotEmpty() *SecurityIntegrationShowOutputAssert {
+	s.ValuePresent("enabled")
+	return s
+}
+
+func (s *SecurityIntegrationShowOutputAssert) HasCommentNotEmpty() *SecurityIntegrationShowOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
 func (s *SecurityIntegrationShowOutputAssert) HasCreatedOnNotEmpty() *SecurityIntegrationShowOutputAssert {
 	s.ValuePresent("created_on")
 	return s

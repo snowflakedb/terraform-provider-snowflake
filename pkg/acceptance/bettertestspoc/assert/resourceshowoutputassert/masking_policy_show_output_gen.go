@@ -119,6 +119,46 @@ func (m *MaskingPolicyShowOutputAssert) HasCreatedOnNotEmpty() *MaskingPolicySho
 	return m
 }
 
+func (m *MaskingPolicyShowOutputAssert) HasNameNotEmpty() *MaskingPolicyShowOutputAssert {
+	m.ValuePresent("name")
+	return m
+}
+
+func (m *MaskingPolicyShowOutputAssert) HasDatabaseNameNotEmpty() *MaskingPolicyShowOutputAssert {
+	m.ValuePresent("database_name")
+	return m
+}
+
+func (m *MaskingPolicyShowOutputAssert) HasSchemaNameNotEmpty() *MaskingPolicyShowOutputAssert {
+	m.ValuePresent("schema_name")
+	return m
+}
+
+func (m *MaskingPolicyShowOutputAssert) HasKindNotEmpty() *MaskingPolicyShowOutputAssert {
+	m.ValuePresent("kind")
+	return m
+}
+
+func (m *MaskingPolicyShowOutputAssert) HasOwnerNotEmpty() *MaskingPolicyShowOutputAssert {
+	m.ValuePresent("owner")
+	return m
+}
+
+func (m *MaskingPolicyShowOutputAssert) HasCommentNotEmpty() *MaskingPolicyShowOutputAssert {
+	m.ValuePresent("comment")
+	return m
+}
+
+func (m *MaskingPolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *MaskingPolicyShowOutputAssert {
+	m.ValuePresent("owner_role_type")
+	return m
+}
+
+func (m *MaskingPolicyShowOutputAssert) HasExemptOtherPoliciesNotEmpty() *MaskingPolicyShowOutputAssert {
+	m.ValuePresent("exempt_other_policies")
+	return m
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

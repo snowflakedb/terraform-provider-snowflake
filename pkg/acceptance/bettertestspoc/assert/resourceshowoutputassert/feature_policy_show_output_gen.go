@@ -119,6 +119,46 @@ func (f *FeaturePolicyShowOutputAssert) HasCreatedOnNotEmpty() *FeaturePolicySho
 	return f
 }
 
+func (f *FeaturePolicyShowOutputAssert) HasNameNotEmpty() *FeaturePolicyShowOutputAssert {
+	f.ValuePresent("name")
+	return f
+}
+
+func (f *FeaturePolicyShowOutputAssert) HasDatabaseNameNotEmpty() *FeaturePolicyShowOutputAssert {
+	f.ValuePresent("database_name")
+	return f
+}
+
+func (f *FeaturePolicyShowOutputAssert) HasSchemaNameNotEmpty() *FeaturePolicyShowOutputAssert {
+	f.ValuePresent("schema_name")
+	return f
+}
+
+func (f *FeaturePolicyShowOutputAssert) HasKindNotEmpty() *FeaturePolicyShowOutputAssert {
+	f.ValuePresent("kind")
+	return f
+}
+
+func (f *FeaturePolicyShowOutputAssert) HasOwnerNotEmpty() *FeaturePolicyShowOutputAssert {
+	f.ValuePresent("owner")
+	return f
+}
+
+func (f *FeaturePolicyShowOutputAssert) HasCommentNotEmpty() *FeaturePolicyShowOutputAssert {
+	f.ValuePresent("comment")
+	return f
+}
+
+func (f *FeaturePolicyShowOutputAssert) HasOwnerRoleTypeNotEmpty() *FeaturePolicyShowOutputAssert {
+	f.ValuePresent("owner_role_type")
+	return f
+}
+
+func (f *FeaturePolicyShowOutputAssert) HasOptionsNotEmpty() *FeaturePolicyShowOutputAssert {
+	f.ValuePresent("options")
+	return f
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

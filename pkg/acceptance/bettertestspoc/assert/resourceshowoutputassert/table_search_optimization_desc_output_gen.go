@@ -54,6 +54,30 @@ func (t *TableSearchOptimizationDescribeOutputAssert) HasActive(expected bool) *
 	return t
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (t *TableSearchOptimizationDescribeOutputAssert) HasExpressionIdNotEmpty() *TableSearchOptimizationDescribeOutputAssert {
+	t.ValuePresent("expression_id")
+	return t
+}
+
+func (t *TableSearchOptimizationDescribeOutputAssert) HasMethodNotEmpty() *TableSearchOptimizationDescribeOutputAssert {
+	t.ValuePresent("method")
+	return t
+}
+
+func (t *TableSearchOptimizationDescribeOutputAssert) HasTargetNotEmpty() *TableSearchOptimizationDescribeOutputAssert {
+	t.ValuePresent("target")
+	return t
+}
+
+func (t *TableSearchOptimizationDescribeOutputAssert) HasActiveNotEmpty() *TableSearchOptimizationDescribeOutputAssert {
+	t.ValuePresent("active")
+	return t
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////

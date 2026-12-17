@@ -95,6 +95,40 @@ func (s *SessionPolicyDescribeOutputAssert) HasSessionUiIdleTimeoutMins(expected
 	return s
 }
 
+////////////////////////////////
+// Attribute not empty checks //
+////////////////////////////////
+
+func (s *SessionPolicyDescribeOutputAssert) HasIdNotEmpty() *SessionPolicyDescribeOutputAssert {
+	s.ValuePresent("id")
+	return s
+}
+
+func (s *SessionPolicyDescribeOutputAssert) HasOwnerNotEmpty() *SessionPolicyDescribeOutputAssert {
+	s.ValuePresent("owner")
+	return s
+}
+
+func (s *SessionPolicyDescribeOutputAssert) HasOwnerRoleTypeNotEmpty() *SessionPolicyDescribeOutputAssert {
+	s.ValuePresent("owner_role_type")
+	return s
+}
+
+func (s *SessionPolicyDescribeOutputAssert) HasCommentNotEmpty() *SessionPolicyDescribeOutputAssert {
+	s.ValuePresent("comment")
+	return s
+}
+
+func (s *SessionPolicyDescribeOutputAssert) HasSessionIdleTimeoutMinsNotEmpty() *SessionPolicyDescribeOutputAssert {
+	s.ValuePresent("session_idle_timeout_mins")
+	return s
+}
+
+func (s *SessionPolicyDescribeOutputAssert) HasSessionUiIdleTimeoutMinsNotEmpty() *SessionPolicyDescribeOutputAssert {
+	s.ValuePresent("session_ui_idle_timeout_mins")
+	return s
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////
