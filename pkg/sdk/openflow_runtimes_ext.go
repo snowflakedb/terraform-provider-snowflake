@@ -109,6 +109,10 @@ func (r *CreateOpenflowRuntimeRequest) GetName() SchemaObjectIdentifier {
 	return r.name
 }
 
+func (r *AlterOpenflowRuntimeRequest) GetName() SchemaObjectIdentifier {
+	return r.name
+}
+
 // additionalConvert is required because OpenflowRuntimeDetails carries a plain-only Id field. There is
 // nothing to derive from the row: Id is set by the caller after Describe returns.
 func (r openflowRuntimeDetailsRow) additionalConvert(_ *OpenflowRuntimeDetails) error {

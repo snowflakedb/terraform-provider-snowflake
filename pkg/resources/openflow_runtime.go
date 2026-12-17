@@ -250,7 +250,7 @@ func CreateOpenflowRuntime(ctx context.Context, d *schema.ResourceData, meta any
 	d.SetId(helpers.EncodeResourceIdentifier(id))
 
 	if err := waitForOpenflowRuntimeActive(ctx, client, id, d.Timeout(schema.TimeoutCreate)); err != nil {
-		return diag.FromErr(err)
+		return diag.FromErr(fmt.Errorf("waiting after create operation: %w", err))
 	}
 	return ReadOpenflowRuntime(false)(ctx, d, meta)
 }
@@ -345,7 +345,7 @@ func UpdateOpenflowRuntime(ctx context.Context, d *schema.ResourceData, meta any
 	// ALTER is refused while the runtime is in a transient status, so an apply that lands while another
 	// change is still in flight has to let it settle first.
 	if err := waitForOpenflowRuntimeSettled(ctx, client, id, timeout); err != nil {
-		return diag.FromErr(err)
+		return diag.FromErr(fmt.Errorf("waiting before update operation: %w", err))
 	}
 
 	if diags := handleThreeLevelHierarchyRenameIfEnabled(
@@ -354,7 +354,10 @@ func UpdateOpenflowRuntime(ctx context.Context, d *schema.ResourceData, meta any
 			if err := client.OpenflowRuntimes.Alter(ctx, sdk.NewAlterOpenflowRuntimeRequest(currentId).WithRenameTo(targetId)); err != nil {
 				return err
 			}
-			return waitForOpenflowRuntimeUpdated(ctx, client, targetId, timeout)
+			if err := waitForOpenflowRuntimeUpdated(ctx, client, targetId, timeout); err != nil {
+				return fmt.Errorf("waiting after rename operation: %w", err)
+			}
+			return nil
 		},
 		client.OpenflowRuntimes.ShowByID,
 		sdk.ObjectTypeOpenflowRuntime,
@@ -368,7 +371,7 @@ func UpdateOpenflowRuntime(ctx context.Context, d *schema.ResourceData, meta any
 			return diag.FromErr(err)
 		}
 		if err := waitForOpenflowRuntimeUpdated(ctx, client, newId, timeout); err != nil {
-			return diag.FromErr(err)
+			return diag.FromErr(fmt.Errorf("waiting after rename operation: %w", err))
 		}
 		d.SetId(helpers.EncodeResourceIdentifier(newId))
 		id = newId
@@ -394,7 +397,7 @@ func UpdateOpenflowRuntime(ctx context.Context, d *schema.ResourceData, meta any
 			return diag.FromErr(err)
 		}
 		if err := waitForOpenflowRuntimeUpdated(ctx, client, id, timeout); err != nil {
-			return diag.FromErr(err)
+			return diag.FromErr(fmt.Errorf("waiting after set operation: %w", err))
 		}
 	}
 	if (*unset != sdk.OpenflowRuntimeUnsetRequest{}) {
@@ -402,7 +405,7 @@ func UpdateOpenflowRuntime(ctx context.Context, d *schema.ResourceData, meta any
 			return diag.FromErr(err)
 		}
 		if err := waitForOpenflowRuntimeUpdated(ctx, client, id, timeout); err != nil {
-			return diag.FromErr(err)
+			return diag.FromErr(fmt.Errorf("waiting after unset operation: %w", err))
 		}
 	}
 
@@ -433,7 +436,7 @@ func DeleteOpenflowRuntime(ctx context.Context, d *schema.ResourceData, meta any
 		// TERMINATE is refused while the runtime is still in a transient status, so a destroy that runs
 		// while a create or an update is in flight has to let it settle first.
 		if err := waitForOpenflowRuntimeSettled(ctx, client, id, timeout); err != nil {
-			return diag.FromErr(err)
+			return diag.FromErr(fmt.Errorf("waiting before terminate operation: %w", err))
 		}
 		if err := client.OpenflowRuntimes.Alter(ctx, sdk.NewAlterOpenflowRuntimeRequest(id).WithIfExists(true).WithTerminate(true)); err != nil {
 			return diag.FromErr(err)
@@ -442,7 +445,7 @@ func DeleteOpenflowRuntime(ctx context.Context, d *schema.ResourceData, meta any
 
 	// DROP is only permitted from DELETED.
 	if err := waitForOpenflowRuntimeTerminated(ctx, client, id, timeout); err != nil {
-		return diag.FromErr(err)
+		return diag.FromErr(fmt.Errorf("waiting after terminate operation: %w", err))
 	}
 	if err := client.OpenflowRuntimes.DropSafely(ctx, id); err != nil {
 		return diag.FromErr(err)

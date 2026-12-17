@@ -128,12 +128,19 @@ func (c *OpenflowRuntimeClient) Describe(t *testing.T, id sdk.SchemaObjectIdenti
 	return details, nil
 }
 
+// Alter runs the statement and waits for the runtime to leave the transient statuses, since ALTER is
+// asynchronous and a failed change would otherwise surface later as an error of the code under test.
+// It does not wait for a specific status, because the target depends on the statement and the runtime
+// (a SET leaves a suspended runtime SUSPENDED). It polls the runtime under its current name, so it does
+// not support RENAME TO.
 func (c *OpenflowRuntimeClient) Alter(t *testing.T, req *sdk.AlterOpenflowRuntimeRequest) {
 	t.Helper()
 	ctx := context.Background()
 
 	err := c.client().Alter(ctx, req)
 	require.NoError(t, err)
+
+	c.WaitUntilSettledOrFail(t, req.GetName(), OpenflowRuntimeActiveTimeout)
 }
 
 // WaitForStatus waits for the given status, bailing out on a terminal failure status. The ACTIVE timeout is
@@ -182,4 +189,15 @@ func (c *OpenflowRuntimeClient) WaitUntilSettled(t *testing.T, id sdk.SchemaObje
 	}
 	require.NoErrorf(t, err, "runtime %s did not settle within %v (last status %s)", id.FullyQualifiedName(), timeout, lastStatus)
 	return last
+}
+
+// WaitUntilSettledOrFail is WaitUntilSettled that also fails the test when the runtime settles in a failure
+// status. WaitUntilSettled does not, because teardown can still drop a failed runtime.
+func (c *OpenflowRuntimeClient) WaitUntilSettledOrFail(t *testing.T, id sdk.SchemaObjectIdentifier, timeout time.Duration) *sdk.OpenflowRuntime {
+	t.Helper()
+
+	runtime := c.WaitUntilSettled(t, id, timeout)
+	require.NotContainsf(t, sdk.OpenflowRuntimeFailureStatuses, runtime.Status,
+		"runtime %s settled in failure status %s", id.FullyQualifiedName(), runtime.Status)
+	return runtime
 }
