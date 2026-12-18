@@ -10,22 +10,22 @@ import (
 func Test_canUpdateViewWithCreateOrAlter(t *testing.T) {
 	base := func() map[string]any {
 		return map[string]any{
-			"database":            "db",
-			"schema":              "sch",
-			"name":                "v",
-			"statement":           "SELECT 1 AS a",
-			"use_create_or_alter": true,
+			"database":  "db",
+			"schema":    "sch",
+			"name":      "v",
+			"statement": "SELECT 1 AS a",
 		}
 	}
 
 	testCases := []struct {
-		name        string
-		modify      func(raw map[string]any)
-		changedKeys []string
-		expected    bool
+		name              string
+		experimentEnabled *bool
+		modify            func(raw map[string]any)
+		changedKeys       []string
+		expected          bool
 	}{
 		{
-			name:        "statement change with use_create_or_alter",
+			name:        "statement change with the experiment",
 			changedKeys: []string{"statement"},
 			expected:    true,
 		},
@@ -40,20 +40,10 @@ func Test_canUpdateViewWithCreateOrAlter(t *testing.T) {
 			expected:    true,
 		},
 		{
-			name: "use_create_or_alter not set",
-			modify: func(raw map[string]any) {
-				delete(raw, "use_create_or_alter")
-			},
-			changedKeys: []string{"statement"},
-			expected:    false,
-		},
-		{
-			name: "use_create_or_alter false",
-			modify: func(raw map[string]any) {
-				raw["use_create_or_alter"] = false
-			},
-			changedKeys: []string{"statement"},
-			expected:    false,
+			name:              "experiment not enabled",
+			experimentEnabled: new(false),
+			changedKeys:       []string{"statement"},
+			expected:          false,
 		},
 		{
 			name:        "is_temporary changed",
@@ -123,9 +113,13 @@ func Test_canUpdateViewWithCreateOrAlter(t *testing.T) {
 			if tc.modify != nil {
 				tc.modify(raw)
 			}
+			experimentEnabled := true
+			if tc.experimentEnabled != nil {
+				experimentEnabled = *tc.experimentEnabled
+			}
 			d := schema.TestResourceDataRaw(t, viewSchema, raw)
 
-			assert.Equal(t, tc.expected, canUpdateViewWithCreateOrAlter(d, tc.changedKeys))
+			assert.Equal(t, tc.expected, canUpdateViewWithCreateOrAlter(experimentEnabled, d, tc.changedKeys))
 		})
 	}
 }

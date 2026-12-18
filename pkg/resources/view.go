@@ -13,6 +13,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -49,11 +50,6 @@ var viewSchema = map[string]*schema.Schema{
 		Default:          false,
 		Description:      copyGrantsDescription("Retains the access permissions from the original view when a view is recreated using the OR REPLACE clause."),
 		DiffSuppressFunc: IgnoreAfterCreation,
-	},
-	"use_create_or_alter": {
-		Type:        schema.TypeBool,
-		Optional:    true,
-		Description: "When set to true, changes to `statement` and `column` are applied with `CREATE OR ALTER VIEW` instead of `CREATE OR REPLACE VIEW`. The provider still uses `CREATE OR REPLACE VIEW` when `is_temporary` or `is_recursive` is true or changes, when a column has a masking or projection policy, or when `data_metric_schedule` or `data_metric_function` is set. Reordering columns fails when this field is true. Check [docs](https://docs.snowflake.com/en/sql-reference/sql/create-view#create-or-alter-view).",
 	},
 	"is_secure": {
 		Type:             schema.TypeString,
@@ -715,8 +711,8 @@ func changedKeys(d *schema.ResourceData, keys ...string) []string {
 
 // canUpdateViewWithCreateOrAlter excludes the cases where CREATE OR ALTER VIEW can not reproduce the configuration:
 // it can not convert temporary views, can not set column policies, and was not verified for recursive views and data metric functions.
-func canUpdateViewWithCreateOrAlter(d *schema.ResourceData, changedKeys []string) bool {
-	if !d.Get("use_create_or_alter").(bool) {
+func canUpdateViewWithCreateOrAlter(experimentEnabled bool, d *schema.ResourceData, changedKeys []string) bool {
+	if !experimentEnabled {
 		return false
 	}
 	if slices.Contains(changedKeys, "is_temporary") || slices.Contains(changedKeys, "is_recursive") {
@@ -836,7 +832,8 @@ func UpdateView(ctx context.Context, d *schema.ResourceData, meta any) diag.Diag
 
 	// change on these fields can not be ForceNew because then view is dropped explicitly and copying grants does not have effect
 	if keys := changedKeys(d, "statement", "is_temporary", "is_recursive", "column"); len(keys) > 0 {
-		if !canUpdateViewWithCreateOrAlter(d, keys) {
+		createOrAlterEnabled := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ViewCreateOrAlter)
+		if !canUpdateViewWithCreateOrAlter(createOrAlterEnabled, d, keys) {
 			log.Printf("[DEBUG] Detected change on %q, recreating...", keys)
 			return CreateView(true)(ctx, d, meta)
 		}
