@@ -1999,6 +1999,7 @@ Read-Only:
 - `account_url` (String)
 - `comment` (String)
 - `consumption_billing_entity_name` (String)
+- `contract_number` (Number)
 - `created_on` (String)
 - `dropped_on` (String)
 - `edition` (String)

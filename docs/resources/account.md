@@ -65,6 +65,18 @@ resource "snowflake_account" "complete" {
   grace_period_in_days = 3
 }
 
+## Complete (with contract number)
+resource "snowflake_account" "with_contract_number" {
+  name                 = "ACCOUNT_NAME"
+  admin_name           = var.admin_name
+  admin_rsa_public_key = "<public_key>"
+  admin_user_type      = "SERVICE"
+  email                = var.email
+  edition              = "STANDARD"
+  grace_period_in_days = 3
+  contract_number      = 12345
+}
+
 variable "admin_name" {
   type      = string
   sensitive = true
@@ -112,7 +124,8 @@ variable "last_name" {
 - `admin_rsa_public_key` (String) Assigns a public key to the initial administrative user of the account. Either admin_password or admin_rsa_public_key has to be specified. External changes for this field won't be detected. In case you want to apply external changes, you can re-create the resource manually using "terraform taint".
 - `admin_user_type` (String) Used for setting the type of the first user that is assigned the ACCOUNTADMIN role during account creation. Valid options are: `PERSON` | `SERVICE` | `LEGACY_SERVICE` External changes for this field won't be detected. In case you want to apply external changes, you can re-create the resource manually using "terraform taint".
 - `comment` (String) Specifies a comment for the account.
-- `consumption_billing_entity` (String) Determines which billing entity is responsible for the account's consumption-based billing.
+- `consumption_billing_entity` (String, Deprecated) This field is deprecated. It will be removed in the next major release. Use `contract_number` instead. Determines which billing entity is responsible for the account's consumption-based billing..
+- `contract_number` (Number) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`-1`)) Specifies the contract number for the account (check `SHOW ORGANIZATION CONTRACTS`). Removing it from the configuration does not change the contract of the account, because Snowflake has no way to unset it. This field is mutually exclusive with deprecated `consumption_billing_entity` field.
 - `first_name` (String, Sensitive) First name of the initial administrative user of the account. This field cannot be used whenever admin_user_type is set to SERVICE. External changes for this field won't be detected. In case you want to apply external changes, you can re-create the resource manually using "terraform taint".
 - `is_org_admin` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Sets an account property that determines whether the ORGADMIN role is enabled in the account. Only an organization administrator (i.e. user with the ORGADMIN role) can set the property.
 - `last_name` (String, Sensitive) Last name of the initial administrative user of the account. This field cannot be used whenever admin_user_type is set to SERVICE. External changes for this field won't be detected. In case you want to apply external changes, you can re-create the resource manually using "terraform taint".
@@ -151,6 +164,7 @@ Read-Only:
 - `account_url` (String)
 - `comment` (String)
 - `consumption_billing_entity_name` (String)
+- `contract_number` (Number)
 - `created_on` (String)
 - `dropped_on` (String)
 - `edition` (String)

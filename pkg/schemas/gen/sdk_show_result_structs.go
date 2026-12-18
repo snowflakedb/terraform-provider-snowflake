@@ -45,8 +45,7 @@ type ShowResultSchemaDetails struct {
 }
 
 var SdkShowResultStructs = []ShowResultSchemaDef{
-	// SkipFields `contract_number`: exposed in show_output together with the resource support.
-	{ObjectStruct: sdk.Account{}, SkipFields: []string{"contract_number"}},
+	{ObjectStruct: sdk.Account{}},
 	{ObjectStruct: sdk.ApiIntegration{}},
 	{ObjectStruct: sdk.ApplicationPackage{}},
 	{ObjectStruct: sdk.ApplicationRole{}},

@@ -18,6 +18,7 @@ type AccountModel struct {
 	AdminUserType            tfconfig.Variable `json:"admin_user_type,omitempty"`
 	Comment                  tfconfig.Variable `json:"comment,omitempty"`
 	ConsumptionBillingEntity tfconfig.Variable `json:"consumption_billing_entity,omitempty"`
+	ContractNumber           tfconfig.Variable `json:"contract_number,omitempty"`
 	Edition                  tfconfig.Variable `json:"edition,omitempty"`
 	Email                    tfconfig.Variable `json:"email,omitempty"`
 	FirstName                tfconfig.Variable `json:"first_name,omitempty"`
@@ -142,6 +143,11 @@ func (a *AccountModel) WithConsumptionBillingEntity(consumptionBillingEntity str
 	return a
 }
 
+func (a *AccountModel) WithContractNumber(contractNumber int) *AccountModel {
+	a.ContractNumber = tfconfig.IntegerVariable(contractNumber)
+	return a
+}
+
 func (a *AccountModel) WithEdition(edition string) *AccountModel {
 	a.Edition = tfconfig.StringVariable(edition)
 	return a
@@ -228,6 +234,11 @@ func (a *AccountModel) WithCommentValue(value tfconfig.Variable) *AccountModel {
 
 func (a *AccountModel) WithConsumptionBillingEntityValue(value tfconfig.Variable) *AccountModel {
 	a.ConsumptionBillingEntity = value
+	return a
+}
+
+func (a *AccountModel) WithContractNumberValue(value tfconfig.Variable) *AccountModel {
+	a.ContractNumber = value
 	return a
 }
 

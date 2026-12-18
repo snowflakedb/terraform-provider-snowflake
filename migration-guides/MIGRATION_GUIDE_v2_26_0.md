@@ -28,6 +28,46 @@ resource "snowflake_pipe" "example" {
 
 State is upgraded automatically. The next refresh reads the name that Snowflake reports. If your configuration still uses another case, the next plan shows a change to that name, and applying it fails because Snowflake finds no integration with that name. Change the value to the exact name of the integration.
 
+### *(new feature)* snowflake_account: new `contract_number` field
+
+We have added the optional `contract_number` field (type `int`) to the [`snowflake_account`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/account) resource. It maps the account to one of the contracts of your organization. The number is also available as `contract_number` in the `show_output` of the resource and of the [`snowflake_accounts`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/accounts) data source (as returned by [`SHOW ACCOUNTS`](https://docs.snowflake.com/en/sql-reference/sql/show-accounts); it is empty when Snowflake does not return it for your account).
+
+#### Deprecation of `consumption_billing_entity`
+
+The `consumption_billing_entity` field has been deprecated in favor of `contract_number` and will be removed in the next major release.
+
+The two fields are mutually exclusive — setting both at the same time will result in a validation error.
+
+**Before (using the deprecated field):**
+
+```hcl
+resource "snowflake_account" "example" {
+  name                       = "MY_ACCOUNT"
+  admin_name                 = "admin"
+  admin_rsa_public_key       = "<public_key>"
+  email                      = "admin@example.com"
+  edition                    = "ENTERPRISE"
+  grace_period_in_days       = 3
+  consumption_billing_entity = "MY_BILLING_ENTITY"
+}
+```
+
+**After (using the new field):**
+
+```hcl
+resource "snowflake_account" "example" {
+  name                 = "MY_ACCOUNT"
+  admin_name           = "admin"
+  admin_rsa_public_key = "<public_key>"
+  email                = "admin@example.com"
+  edition              = "ENTERPRISE"
+  grace_period_in_days = 3
+  contract_number      = 12345
+}
+```
+
+Note: To see your organization's contracts, execute: `show organization contracts` SQL command with GLOBALORGADMIN or ORGADMIN role.
+
 ### *(new feature)* Packages policy resource and data source
 
 We have added a preview resource for managing [packages policies](https://docs.snowflake.com/en/developer-guide/udf/python/packages-policy) and a preview data source for listing them.

@@ -67,6 +67,11 @@ func (a *AccountResourceAssert) HasConsumptionBillingEntity(expected string) *Ac
 	return a
 }
 
+func (a *AccountResourceAssert) HasContractNumber(expected int) *AccountResourceAssert {
+	a.IntValueSet("contract_number", expected)
+	return a
+}
+
 func (a *AccountResourceAssert) HasEdition(expected string) *AccountResourceAssert {
 	a.StringValueSet("edition", expected)
 	return a
@@ -153,6 +158,11 @@ func (a *AccountResourceAssert) HasCommentString(expected string) *AccountResour
 
 func (a *AccountResourceAssert) HasConsumptionBillingEntityString(expected string) *AccountResourceAssert {
 	a.ValueSet("consumption_billing_entity", expected)
+	return a
+}
+
+func (a *AccountResourceAssert) HasContractNumberString(expected string) *AccountResourceAssert {
+	a.ValueSet("contract_number", expected)
 	return a
 }
 
@@ -245,6 +255,11 @@ func (a *AccountResourceAssert) HasNoConsumptionBillingEntity() *AccountResource
 	return a
 }
 
+func (a *AccountResourceAssert) HasNoContractNumber() *AccountResourceAssert {
+	a.ValueNotSet("contract_number")
+	return a
+}
+
 func (a *AccountResourceAssert) HasNoEdition() *AccountResourceAssert {
 	a.ValueNotSet("edition")
 	return a
@@ -324,6 +339,11 @@ func (a *AccountResourceAssert) HasConsumptionBillingEntityEmpty() *AccountResou
 	return a
 }
 
+func (a *AccountResourceAssert) HasContractNumberEmpty() *AccountResourceAssert {
+	a.ValueSet("contract_number", "")
+	return a
+}
+
 func (a *AccountResourceAssert) HasFirstNameEmpty() *AccountResourceAssert {
 	a.ValueSet("first_name", "")
 	return a
@@ -395,6 +415,11 @@ func (a *AccountResourceAssert) HasCommentNotEmpty() *AccountResourceAssert {
 
 func (a *AccountResourceAssert) HasConsumptionBillingEntityNotEmpty() *AccountResourceAssert {
 	a.ValuePresent("consumption_billing_entity")
+	return a
+}
+
+func (a *AccountResourceAssert) HasContractNumberNotEmpty() *AccountResourceAssert {
+	a.ValuePresent("contract_number")
 	return a
 }
 
