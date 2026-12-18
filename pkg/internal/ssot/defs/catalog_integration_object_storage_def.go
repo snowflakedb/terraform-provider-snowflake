@@ -52,11 +52,12 @@ var CatalogIntegrationObjectStorageAttrs = struct {
 	CreatedOn: ssot.Attribute{Name: "created_on", Type: ssot.AttrTime, Readonly: true},
 	Id:        ssot.Attribute{Name: "id", Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier", Readonly: true},
 	CatalogSource: ssot.Attribute{
-		Name:        "catalog_source",
-		Type:        ssot.AttrEnum,
-		Description: "Specifies the type of catalog source. This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens.",
-		Enum:        CatalogIntegrationCatalogSourceType,
-		FixedValue:  "OBJECT_STORE",
+		Name:         "catalog_source",
+		Type:         ssot.AttrEnum,
+		Description:  "Specifies the type of catalog source. This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens.",
+		Enum:         CatalogIntegrationCatalogSourceTypeSupported,
+		DescribeEnum: CatalogIntegrationCatalogSourceType,
+		FixedValue:   "OBJECT_STORE",
 	},
 }
 

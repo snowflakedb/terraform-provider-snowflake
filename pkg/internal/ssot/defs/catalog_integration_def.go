@@ -7,6 +7,13 @@ var CatalogIntegrationCatalogSourceType = ssot.NewEnum(
 	"GLUE", "OBJECT_STORE", "POLARIS", "ICEBERG_REST", "SAP_BDC",
 )
 
+// CatalogIntegrationCatalogSourceTypeSupported excludes SAP_BDC, which is only parsed from DESCRIBE: the provider cannot create it.
+// SdkType is CatalogIntegrationCatalogSourceType: it is the same type as the full enum.
+var CatalogIntegrationCatalogSourceTypeSupported = ssot.NewEnum(
+	"CatalogIntegrationCatalogSourceTypeSupported", "CatalogIntegrationCatalogSourceTypesSupported",
+	"GLUE", "OBJECT_STORE", "POLARIS", "ICEBERG_REST",
+).WithSdkType("CatalogIntegrationCatalogSourceType")
+
 var CatalogIntegrationTableFormat = ssot.NewEnum(
 	"CatalogIntegrationTableFormat", "CatalogIntegrationTableFormats",
 	"ICEBERG", "DELTA",
