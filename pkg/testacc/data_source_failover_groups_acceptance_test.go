@@ -173,7 +173,7 @@ func failoverGroupsShowOutput(
 			HasIsPrimary(true).
 			HasPrimary(sdk.NewExternalObjectIdentifier(sourceAccount, id)).
 			HasComment(comment).
-			HasObjectTypes("DATABASES").
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
 			HasNoAllowedIntegrationTypes().
 			HasReplicationSchedule(schedule).
 			HasSecondaryStateEmpty().

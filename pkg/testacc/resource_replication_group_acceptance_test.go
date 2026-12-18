@@ -512,14 +512,6 @@ func replicationGroupImportIgnores() []string {
 	}
 }
 
-func replicationGroupEnumStrings[T ~string](values []T) []string {
-	out := make([]string, len(values))
-	for i, value := range values {
-		out[i] = string(value)
-	}
-	return out
-}
-
 func replicationGroupIdentifierNames(values []sdk.AccountObjectIdentifier) []string {
 	out := make([]string, len(values))
 	for i, value := range values {

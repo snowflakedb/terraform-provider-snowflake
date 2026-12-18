@@ -174,3 +174,39 @@ func Test_showOutputDetailsFromSsot_dataSourceName(t *testing.T) {
 		require.Equal(t, "Widgets", showOutputDetailsFromSsot(withDataSource, ssot.ShowOutput).dataSourceDef.pluralName)
 	})
 }
+
+func Test_ShowOutputAssertionsFromSsot_enumCollections(t *testing.T) {
+	family := ssot.NewEnum("PoolFamily", "PoolFamilies", "SMALL")
+	families := ssot.Attribute{Name: "families", Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrEnum, Enum: family}}
+	sizes := ssot.Attribute{Name: "sizes", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrEnum, Enum: ssot.NewEnum("PoolSize", "PoolSizes", "SMALL")}}
+	names := ssot.Attribute{Name: "names", Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrString}}
+	skipped := ssot.Attribute{Name: "skipped", Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrEnum, Enum: family}}
+	obj := ssot.Object{
+		Name:   "Widget",
+		IdType: "AccountObjectIdentifier",
+		Generators: []ssot.GeneratorOption{
+			ssot.WithShowOutputAssert(ssot.ShowOutputShow(ssot.ShowOutputShowSkipFields(&skipped))),
+		},
+		Show: ssot.OutputSpec{Columns: []*ssot.Attribute{&families, &sizes, &names, &skipped}},
+	}
+
+	model := ShowOutputAssertionsFromSsot(obj, ssot.ShowOutput)
+	byName := map[string]ResourceShowOutputAssertionModel{}
+	for _, attr := range model.Attributes {
+		byName[attr.Name] = attr
+	}
+	require.Equal(t, "sdk.PoolFamily", byName["Families"].EnumCollectionType)
+	require.True(t, byName["Families"].EnumCollectionOrdered)
+	require.Equal(t, "sdk.PoolSize", byName["Sizes"].EnumCollectionType)
+	require.False(t, byName["Sizes"].EnumCollectionOrdered)
+	require.Empty(t, byName["Names"].EnumCollectionType)
+	require.Empty(t, byName["Skipped"].EnumCollectionType)
+
+	rendered := renderShowOutputAssertions(t, model)
+	require.Contains(t, rendered, "HasFamiliesEnum(expected ...sdk.PoolFamily)")
+	require.Contains(t, rendered, "ListContainsExactlyStringValuesInOrder(\"families\"")
+	require.Contains(t, rendered, "HasSizesEnum(expected ...sdk.PoolSize)")
+	require.Contains(t, rendered, "SetContainsExactlyStringValues(\"sizes\"")
+	require.NotContains(t, rendered, "HasNamesEnum")
+	require.NotContains(t, rendered, "HasSkippedEnum")
+}

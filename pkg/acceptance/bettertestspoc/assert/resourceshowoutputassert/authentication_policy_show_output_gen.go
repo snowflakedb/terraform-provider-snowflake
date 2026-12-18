@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type AuthenticationPolicyShowOutputAssert struct {
@@ -107,6 +109,13 @@ func (a *AuthenticationPolicyShowOutputAssert) HasOwnerRoleType(expected string)
 
 func (a *AuthenticationPolicyShowOutputAssert) HasOptions(expected string) *AuthenticationPolicyShowOutputAssert {
 	a.StringValueSet("options", expected)
+	return a
+}
+
+func (a *AuthenticationPolicyShowOutputAssert) HasTargetScopesEnum(expected ...sdk.AuthenticationPolicyTargetScope) *AuthenticationPolicyShowOutputAssert {
+	a.ListContainsExactlyStringValuesInOrder("target_scopes", collections.Map(expected, func(value sdk.AuthenticationPolicyTargetScope) string {
+		return string(value)
+	})...)
 	return a
 }
 

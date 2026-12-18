@@ -245,7 +245,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasComment(comment).
 						HasIsExclusive(true).
 						HasApplication(application.ID()).
-						HasBackupInstanceFamilies(string(firstBackupFamily), string(secondBackupFamily)),
+						HasBackupInstanceFamiliesEnum(firstBackupFamily, secondBackupFamily),
 				),
 			},
 			// import - complete
@@ -300,7 +300,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasComment(changedComment).
 						HasIsExclusive(true).
 						HasApplication(application.ID()).
-						HasBackupInstanceFamilies(string(secondBackupFamily), string(firstBackupFamily)),
+						HasBackupInstanceFamiliesEnum(secondBackupFamily, firstBackupFamily),
 				),
 			},
 			// change externally
@@ -355,7 +355,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasComment(changedComment).
 						HasIsExclusive(true).
 						HasApplication(application.ID()).
-						HasBackupInstanceFamilies(string(secondBackupFamily), string(firstBackupFamily)),
+						HasBackupInstanceFamiliesEnum(secondBackupFamily, firstBackupFamily),
 				),
 			},
 			// ignore_after_creation does not cause plans
@@ -543,7 +543,7 @@ func TestAcc_ComputePool_CompleteUseCase(t *testing.T) {
 						HasComment(comment).
 						HasIsExclusive(true).
 						HasApplication(application.ID()).
-						HasBackupInstanceFamilies(string(firstBackupFamily), string(secondBackupFamily)),
+						HasBackupInstanceFamiliesEnum(firstBackupFamily, secondBackupFamily),
 					resourceshowoutputassert.ComputePoolDescribeOutput(t, modelComplete.ResourceReference()).
 						HasName(id.Name()).
 						HasState(sdk.ComputePoolStateSuspended).
@@ -564,7 +564,7 @@ func TestAcc_ComputePool_CompleteUseCase(t *testing.T) {
 						HasComment(comment).
 						HasIsExclusive(true).
 						HasApplication(application.ID()).
-						HasBackupInstanceFamilies(string(firstBackupFamily), string(secondBackupFamily)).
+						HasBackupInstanceFamiliesEnum(firstBackupFamily, secondBackupFamily).
 						HasErrorCode("").
 						HasStatusMessage(""),
 				),

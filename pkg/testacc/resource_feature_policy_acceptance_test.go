@@ -94,7 +94,7 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 						HasComment(""),
 					resourceshowoutputassert.ImportedFeaturePolicyDescribeOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasName(id.Name()).
-						HasBlockedObjectTypesForCreation(sdk.FeaturePolicyObjectTypeTasks).
+						HasBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks).
 						HasPolicyDefinition(""),
 				),
 			},
@@ -129,7 +129,7 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 						HasName(id.Name()).
 						HasComment(comment),
 					resourceshowoutputassert.ImportedFeaturePolicyDescribeOutput(t, helpers.EncodeResourceIdentifier(id)).
-						HasBlockedObjectTypesForCreation(sdk.FeaturePolicyObjectTypeTables, sdk.FeaturePolicyObjectTypeViews).
+						HasBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTables, sdk.FeaturePolicyObjectTypeViews).
 						HasPolicyDefinition(describedPolicyDefinition),
 				),
 			},
@@ -239,7 +239,7 @@ func featurePolicyAssertions(t *testing.T, ref string, id sdk.SchemaObjectIdenti
 		HasOwner(snowflakeroles.Accountadmin.Name()).
 		HasOwnerRoleType("ROLE").
 		HasComment(comment).
-		HasBlockedObjectTypesForCreation(blockedObjectTypes...).
+		HasBlockedObjectTypesForCreationEnum(blockedObjectTypes...).
 		HasPolicyDefinition(describedPolicyDefinition)
 	showObject := objectassert.FeaturePolicy(t, id).
 		HasCreatedOnNotEmpty().

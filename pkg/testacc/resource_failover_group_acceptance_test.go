@@ -473,7 +473,7 @@ resource "snowflake_failover_group" "t" {
 			HasIsOptimizedRefreshEnabled(true).
 			HasRpoAssurance(false).
 			HasOwner(snowflakeroles.Accountadmin.Name()).
-			HasObjectTypes("DATABASES").
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
 			HasNoAllowedIntegrationTypes()
 		objectAssert := objectassert.FailoverGroup(t, id).
 			HasName(id.Name()).
@@ -594,7 +594,7 @@ func TestAcc_FailoverGroup_CompleteUseCase_ReplicationScheduleTransitions(t *tes
 		showOutputAssert := resourceshowoutputassert.FailoverGroupShowOutput(t, ref).
 			HasName(id.Name()).
 			HasIsPrimary(true).
-			HasObjectTypes("DATABASES").
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
 			HasIsOptimizedRefreshEnabled(optimizedRefreshInSnowflake).
 			HasRpoAssurance(rpoAssurance)
 		objectAssert := objectassert.FailoverGroup(t, id).
@@ -789,7 +789,7 @@ func TestAcc_FailoverGroup_BasicUseCase(t *testing.T) {
 			HasCreatedOnNotEmpty().
 			HasSnowflakeRegionNotEmpty().
 			HasAllowedAccounts(sourceAccount.Name(), targetAccount.Name()).
-			HasObjectTypes("ROLES").
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeRoles).
 			HasNoAllowedIntegrationTypes().
 			HasIsOptimizedRefreshEnabled(false).
 			HasRpoAssurance(false),
@@ -833,8 +833,8 @@ func TestAcc_FailoverGroup_BasicUseCase(t *testing.T) {
 			HasComment(comment).
 			HasReplicationSchedule("10 MINUTE").
 			HasErrorIntegration(errorIntegration.ID()).
-			HasObjectTypes(replicationGroupEnumStrings(objectTypes)...).
-			HasAllowedIntegrationTypes(replicationGroupEnumStrings(integrationTypes)...).
+			HasObjectTypesEnum(objectTypes...).
+			HasAllowedIntegrationTypesEnum(integrationTypes...).
 			HasIsOptimizedRefreshEnabled(true).
 			HasRpoAssurance(false),
 		objectassert.FailoverGroup(t, id).

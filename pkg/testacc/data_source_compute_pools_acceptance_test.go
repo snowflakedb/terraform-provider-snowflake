@@ -75,7 +75,7 @@ func TestAcc_ComputePools_CompleteUseCase(t *testing.T) {
 						HasComment(comment).
 						HasIsExclusive(true).
 						HasApplication(application.ID()).
-						HasBackupInstanceFamilies(string(firstBackupFamily), string(secondBackupFamily)),
+						HasBackupInstanceFamiliesEnum(firstBackupFamily, secondBackupFamily),
 					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutput(t, dataSourceModel.DatasourceReference()).
 						HasName(id.Name()).
 						HasState(sdk.ComputePoolStateSuspended).
@@ -127,7 +127,7 @@ func TestAcc_ComputePools_CompleteUseCase(t *testing.T) {
 						HasComment(comment).
 						HasIsExclusive(true).
 						HasApplication(application.ID()).
-						HasBackupInstanceFamilies(string(firstBackupFamily), string(secondBackupFamily)),
+						HasBackupInstanceFamiliesEnum(firstBackupFamily, secondBackupFamily),
 					resourceshowoutputassert.ComputePoolsDatasourceDescribeOutput(t, dataSourceModelWithoutOptionals.DatasourceReference()).IsAbsent(),
 				),
 			},

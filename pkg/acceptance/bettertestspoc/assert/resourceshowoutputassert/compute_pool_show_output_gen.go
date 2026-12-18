@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -158,6 +159,13 @@ func (c *ComputePoolShowOutputAssert) HasIsExclusive(expected bool) *ComputePool
 
 func (c *ComputePoolShowOutputAssert) HasApplication(expected sdk.AccountObjectIdentifier) *ComputePoolShowOutputAssert {
 	c.StringValueSet("application", expected.Name())
+	return c
+}
+
+func (c *ComputePoolShowOutputAssert) HasBackupInstanceFamiliesEnum(expected ...sdk.ComputePoolInstanceFamily) *ComputePoolShowOutputAssert {
+	c.ListContainsExactlyStringValuesInOrder("backup_instance_families", collections.Map(expected, func(value sdk.ComputePoolInstanceFamily) string {
+		return string(value)
+	})...)
 	return c
 }
 

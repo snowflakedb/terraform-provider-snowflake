@@ -175,7 +175,7 @@ func TestAcc_FeaturePolicies_CompleteUseCase(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions(""),
 					resourceshowoutputassert.FeaturePoliciesDatasourceDescribeOutput(t, featurePoliciesModel.DatasourceReference()).
-						HasBlockedObjectTypesForCreation(sdk.FeaturePolicyObjectTypeTasks, sdk.FeaturePolicyObjectTypeViews).
+						HasBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks, sdk.FeaturePolicyObjectTypeViews).
 						HasPolicyDefinition(acchelpers.FeaturePolicyNormalizedDefinition(t, policyDefinition)),
 				),
 			},

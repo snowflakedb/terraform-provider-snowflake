@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -168,6 +169,13 @@ func (c *ComputePoolDescribeOutputAssert) HasErrorCode(expected string) *Compute
 
 func (c *ComputePoolDescribeOutputAssert) HasStatusMessage(expected string) *ComputePoolDescribeOutputAssert {
 	c.StringValueSet("status_message", expected)
+	return c
+}
+
+func (c *ComputePoolDescribeOutputAssert) HasBackupInstanceFamiliesEnum(expected ...sdk.ComputePoolInstanceFamily) *ComputePoolDescribeOutputAssert {
+	c.ListContainsExactlyStringValuesInOrder("backup_instance_families", collections.Map(expected, func(value sdk.ComputePoolInstanceFamily) string {
+		return string(value)
+	})...)
 	return c
 }
 

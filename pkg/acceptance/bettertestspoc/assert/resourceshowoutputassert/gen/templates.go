@@ -27,6 +27,7 @@ var (
 		genhelpers.IsTypeSlice,
 		genhelpers.SnakeCase,
 		genhelpers.RunMapper,
+		genhelpers.SdkMethodSuffix,
 		strings.TrimSuffix,
 	)).Parse(assertionsTemplateContent)
 
