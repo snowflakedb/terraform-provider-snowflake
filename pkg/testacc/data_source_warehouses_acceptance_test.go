@@ -201,7 +201,7 @@ func TestAcc_Warehouses_CompleteUseCase_AdaptiveWarehouse(t *testing.T) {
 
 	warehouseModel := model.WarehouseAdaptive("test", id.Name()).
 		WithComment(comment).
-		WithMaxQueryPerformanceLevel(string(sdk.MaxQueryPerformanceLevelMedium)).
+		WithMaxQueryPerformanceLevelEnum(sdk.MaxQueryPerformanceLevelMedium).
 		WithQueryThroughputMultiplier(2).
 		WithStatementQueuedTimeoutInSeconds(300).
 		WithStatementTimeoutInSeconds(86400)
@@ -298,7 +298,7 @@ func TestAcc_Warehouses_CompleteUseCase_InteractiveWarehouse(t *testing.T) {
 
 	interactiveWarehouseModel := model.WarehouseInteractiveWithId(id).
 		WithInitiallySuspended(true).
-		WithWarehouseSize(string(sdk.WarehouseSizeSmall)).
+		WithWarehouseSizeEnum(sdk.WarehouseSizeSmall).
 		WithMinClusterCount(2).
 		WithMaxClusterCount(3).
 		WithAutoSuspend(98000).

@@ -20,7 +20,7 @@
     {{ end }}
     {{- if .SdkType }}{{/* TODO [next PRs]: migrate ssot-derived model generation to only the new methods. */}}
 
-        func ({{ $modelVar }} *{{ $modelName }}) With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ SdkMethodSuffix .SdkType }}({{ FirstLetterLowercase $attributeNameCamel }} {{ .SdkType }}) *{{ $modelName }} {
+        func ({{ $modelVar }} *{{ $modelName }}) With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ SdkMethodSuffix .SdkKind }}({{ FirstLetterLowercase $attributeNameCamel }} {{ .SdkType }}) *{{ $modelName }} {
             {{ $modelVar }}.{{ $attributeNameCamel }} = tfconfig.StringVariable({{ RunMapper (SdkValueMapper .SdkKind) (FirstLetterLowercase $attributeNameCamel) }})
             return {{ $modelVar }}
         }

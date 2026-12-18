@@ -127,7 +127,7 @@ func (d *DataMovementRuleModel) WithType(type_ string) *DataMovementRuleModel {
 	return d
 }
 
-func (d *DataMovementRuleModel) WithTypeSdk(type_ sdk.DataMovementRuleType) *DataMovementRuleModel {
+func (d *DataMovementRuleModel) WithTypeEnum(type_ sdk.DataMovementRuleType) *DataMovementRuleModel {
 	d.Type_ = tfconfig.StringVariable(string(type_))
 	return d
 }

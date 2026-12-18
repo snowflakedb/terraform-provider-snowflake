@@ -86,12 +86,16 @@ type SdkValueType struct {
 }
 
 // SdkMethodSuffix names the extra method that takes the real Go type.
-// The storage-type method stays. Go cannot overload it, so the real-type method needs its own suffix: Bool for a Go bool, Sdk for an SDK type.
-func SdkMethodSuffix(sdkType string) string {
-	if sdkType == "bool" {
+// The storage-type method stays. Go cannot overload it, so the real-type method needs its own suffix: Bool for a Go bool, Enum for an SDK enum, Sdk for any other SDK type.
+func SdkMethodSuffix(sdkKind string) string {
+	switch sdkKind {
+	case "bool":
 		return "Bool"
+	case "enum":
+		return "Enum"
+	default:
+		return "Sdk"
 	}
-	return "Sdk"
 }
 
 // SdkValueMapper selects the mapper that stores a richer value as the Terraform string.

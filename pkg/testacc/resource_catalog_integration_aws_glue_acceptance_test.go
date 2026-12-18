@@ -73,7 +73,7 @@ func TestAcc_CatalogIntegrationAwsGlue_BasicUseCase(t *testing.T) {
 	basicAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationAwsGlueResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeGlue)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeGlue).
 			HasEnabledString(r.BooleanFalse).
 			HasCommentEmpty().
 			HasNoRefreshIntervalSeconds().
@@ -106,7 +106,7 @@ func TestAcc_CatalogIntegrationAwsGlue_BasicUseCase(t *testing.T) {
 		[]assert.TestCheckFuncProvider{
 			resourceassert.CatalogIntegrationAwsGlueResource(t, ref).
 				HasName(id.Name()).
-				HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeGlue)).
+				HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeGlue).
 				HasEnabledString(r.BooleanFalse).
 				HasCommentEmpty().
 				HasRefreshIntervalSeconds(0).
@@ -121,7 +121,7 @@ func TestAcc_CatalogIntegrationAwsGlue_BasicUseCase(t *testing.T) {
 	alteredProperties := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationAwsGlueResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeGlue)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeGlue).
 			HasEnabledString(r.BooleanTrue).
 			HasComment(newComment).
 			HasRefreshIntervalSeconds(newRefreshIntervalSeconds).
@@ -153,7 +153,7 @@ func TestAcc_CatalogIntegrationAwsGlue_BasicUseCase(t *testing.T) {
 	completeAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationAwsGlueResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeGlue)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeGlue).
 			HasEnabledString(r.BooleanFalse).
 			HasComment(comment).
 			HasRefreshIntervalSeconds(refreshIntervalSeconds).
@@ -185,7 +185,7 @@ func TestAcc_CatalogIntegrationAwsGlue_BasicUseCase(t *testing.T) {
 	forceNewAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationAwsGlueResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeGlue)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeGlue).
 			HasEnabledString(r.BooleanFalse).
 			HasCommentEmpty().
 			HasNoRefreshIntervalSeconds().
@@ -217,7 +217,7 @@ func TestAcc_CatalogIntegrationAwsGlue_BasicUseCase(t *testing.T) {
 	moreForceNewAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationAwsGlueResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeGlue)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeGlue).
 			HasEnabledString(r.BooleanFalse).
 			HasCommentEmpty().
 			HasNoRefreshIntervalSeconds().
@@ -433,7 +433,7 @@ func TestAcc_CatalogIntegrationAwsGlue_CompleteUseCase(t *testing.T) {
 	completeAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationAwsGlueResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeGlue)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeGlue).
 			HasEnabledString(r.BooleanFalse).
 			HasComment(comment).
 			HasRefreshIntervalSeconds(refreshIntervalSeconds).

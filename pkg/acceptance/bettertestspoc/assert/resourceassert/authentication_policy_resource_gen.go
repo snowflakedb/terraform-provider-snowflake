@@ -80,7 +80,7 @@ func (a *AuthenticationPolicyResourceAssert) HasMfaEnrollment(expected string) *
 	return a
 }
 
-func (a *AuthenticationPolicyResourceAssert) HasMfaEnrollmentSdk(expected sdk.MfaEnrollmentOption) *AuthenticationPolicyResourceAssert {
+func (a *AuthenticationPolicyResourceAssert) HasMfaEnrollmentEnum(expected sdk.MfaEnrollmentOption) *AuthenticationPolicyResourceAssert {
 	a.StringValueSet("mfa_enrollment", string(expected))
 	return a
 }

@@ -43,13 +43,13 @@ func TestAcc_DcmProject_BasicUseCase(t *testing.T) {
 	basic := model.DcmProject("t", id.DatabaseName(), id.SchemaName(), id.Name())
 	withOptionals := model.DcmProject("t", id.DatabaseName(), id.SchemaName(), id.Name()).
 		WithComment(comment).
-		WithLogLevelSdk(logLevel)
+		WithLogLevelEnum(logLevel)
 	renamedWithOptionals := model.DcmProject("t", id.DatabaseName(), id.SchemaName(), renamedId.Name()).
 		WithComment(comment).
-		WithLogLevelSdk(logLevel)
+		WithLogLevelEnum(logLevel)
 	renamedBasic := model.DcmProject("t", id.DatabaseName(), id.SchemaName(), renamedId.Name())
 	renamedWithExplicitDefaultLogLevel := model.DcmProject("t", id.DatabaseName(), id.SchemaName(), renamedId.Name()).
-		WithLogLevelSdk(sdk.LogLevelOff)
+		WithLogLevelEnum(sdk.LogLevelOff)
 	ref := basic.ResourceReference()
 
 	assertBasic := dcmProjectAssertions(t, ref, id, "", sdk.LogLevelOff, "")

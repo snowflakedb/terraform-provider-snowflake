@@ -114,7 +114,7 @@ func (s *SchemaResourceAssert) HasLogEventLevel(expected string) *SchemaResource
 	return s
 }
 
-func (s *SchemaResourceAssert) HasLogEventLevelSdk(expected sdk.LogLevel) *SchemaResourceAssert {
+func (s *SchemaResourceAssert) HasLogEventLevelEnum(expected sdk.LogLevel) *SchemaResourceAssert {
 	s.StringValueSet("log_event_level", string(expected))
 	return s
 }
@@ -124,7 +124,7 @@ func (s *SchemaResourceAssert) HasLogLevel(expected string) *SchemaResourceAsser
 	return s
 }
 
-func (s *SchemaResourceAssert) HasLogLevelSdk(expected sdk.LogLevel) *SchemaResourceAssert {
+func (s *SchemaResourceAssert) HasLogLevelEnum(expected sdk.LogLevel) *SchemaResourceAssert {
 	s.StringValueSet("log_level", string(expected))
 	return s
 }
@@ -154,7 +154,7 @@ func (s *SchemaResourceAssert) HasStorageSerializationPolicy(expected string) *S
 	return s
 }
 
-func (s *SchemaResourceAssert) HasStorageSerializationPolicySdk(expected sdk.StorageSerializationPolicy) *SchemaResourceAssert {
+func (s *SchemaResourceAssert) HasStorageSerializationPolicyEnum(expected sdk.StorageSerializationPolicy) *SchemaResourceAssert {
 	s.StringValueSet("storage_serialization_policy", string(expected))
 	return s
 }
@@ -174,7 +174,7 @@ func (s *SchemaResourceAssert) HasTraceLevel(expected string) *SchemaResourceAss
 	return s
 }
 
-func (s *SchemaResourceAssert) HasTraceLevelSdk(expected sdk.TraceLevel) *SchemaResourceAssert {
+func (s *SchemaResourceAssert) HasTraceLevelEnum(expected sdk.TraceLevel) *SchemaResourceAssert {
 	s.StringValueSet("trace_level", string(expected))
 	return s
 }
@@ -184,7 +184,7 @@ func (s *SchemaResourceAssert) HasUserTaskManagedInitialWarehouseSize(expected s
 	return s
 }
 
-func (s *SchemaResourceAssert) HasUserTaskManagedInitialWarehouseSizeSdk(expected sdk.WarehouseSize) *SchemaResourceAssert {
+func (s *SchemaResourceAssert) HasUserTaskManagedInitialWarehouseSizeEnum(expected sdk.WarehouseSize) *SchemaResourceAssert {
 	s.StringValueSet("user_task_managed_initial_warehouse_size", string(expected))
 	return s
 }

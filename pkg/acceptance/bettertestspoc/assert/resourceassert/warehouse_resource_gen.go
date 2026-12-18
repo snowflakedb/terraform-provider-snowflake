@@ -79,7 +79,7 @@ func (w *WarehouseResourceAssert) HasGeneration(expected string) *WarehouseResou
 	return w
 }
 
-func (w *WarehouseResourceAssert) HasGenerationSdk(expected sdk.WarehouseGeneration) *WarehouseResourceAssert {
+func (w *WarehouseResourceAssert) HasGenerationEnum(expected sdk.WarehouseGeneration) *WarehouseResourceAssert {
 	w.StringValueSet("generation", string(expected))
 	return w
 }
@@ -114,7 +114,7 @@ func (w *WarehouseResourceAssert) HasResourceConstraint(expected string) *Wareho
 	return w
 }
 
-func (w *WarehouseResourceAssert) HasResourceConstraintSdk(expected sdk.WarehouseResourceConstraint) *WarehouseResourceAssert {
+func (w *WarehouseResourceAssert) HasResourceConstraintEnum(expected sdk.WarehouseResourceConstraint) *WarehouseResourceAssert {
 	w.StringValueSet("resource_constraint", string(expected))
 	return w
 }
@@ -134,7 +134,7 @@ func (w *WarehouseResourceAssert) HasScalingPolicy(expected string) *WarehouseRe
 	return w
 }
 
-func (w *WarehouseResourceAssert) HasScalingPolicySdk(expected sdk.ScalingPolicy) *WarehouseResourceAssert {
+func (w *WarehouseResourceAssert) HasScalingPolicyEnum(expected sdk.ScalingPolicy) *WarehouseResourceAssert {
 	w.StringValueSet("scaling_policy", string(expected))
 	return w
 }
@@ -154,7 +154,7 @@ func (w *WarehouseResourceAssert) HasWarehouseSize(expected string) *WarehouseRe
 	return w
 }
 
-func (w *WarehouseResourceAssert) HasWarehouseSizeSdk(expected sdk.WarehouseSize) *WarehouseResourceAssert {
+func (w *WarehouseResourceAssert) HasWarehouseSizeEnum(expected sdk.WarehouseSize) *WarehouseResourceAssert {
 	w.StringValueSet("warehouse_size", string(expected))
 	return w
 }
@@ -164,7 +164,7 @@ func (w *WarehouseResourceAssert) HasWarehouseType(expected string) *WarehouseRe
 	return w
 }
 
-func (w *WarehouseResourceAssert) HasWarehouseTypeSdk(expected sdk.WarehouseType) *WarehouseResourceAssert {
+func (w *WarehouseResourceAssert) HasWarehouseTypeEnum(expected sdk.WarehouseType) *WarehouseResourceAssert {
 	w.StringValueSet("warehouse_type", string(expected))
 	return w
 }

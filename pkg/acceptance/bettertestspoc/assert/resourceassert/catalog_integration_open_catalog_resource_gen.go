@@ -48,7 +48,7 @@ func (c *CatalogIntegrationOpenCatalogResourceAssert) HasCatalogSource(expected 
 	return c
 }
 
-func (c *CatalogIntegrationOpenCatalogResourceAssert) HasCatalogSourceSdk(expected sdk.CatalogIntegrationCatalogSourceType) *CatalogIntegrationOpenCatalogResourceAssert {
+func (c *CatalogIntegrationOpenCatalogResourceAssert) HasCatalogSourceEnum(expected sdk.CatalogIntegrationCatalogSourceType) *CatalogIntegrationOpenCatalogResourceAssert {
 	c.StringValueSet("catalog_source", string(expected))
 	return c
 }

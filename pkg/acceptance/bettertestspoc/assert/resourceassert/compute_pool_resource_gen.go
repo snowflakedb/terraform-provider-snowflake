@@ -94,7 +94,7 @@ func (c *ComputePoolResourceAssert) HasInstanceFamily(expected string) *ComputeP
 	return c
 }
 
-func (c *ComputePoolResourceAssert) HasInstanceFamilySdk(expected sdk.ComputePoolInstanceFamily) *ComputePoolResourceAssert {
+func (c *ComputePoolResourceAssert) HasInstanceFamilyEnum(expected sdk.ComputePoolInstanceFamily) *ComputePoolResourceAssert {
 	c.StringValueSet("instance_family", string(expected))
 	return c
 }

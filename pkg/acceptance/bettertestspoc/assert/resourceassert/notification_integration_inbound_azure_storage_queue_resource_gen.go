@@ -69,7 +69,7 @@ func (n *NotificationIntegrationInboundAzureStorageQueueResourceAssert) HasNotif
 	return n
 }
 
-func (n *NotificationIntegrationInboundAzureStorageQueueResourceAssert) HasNotificationProviderSdk(expected sdk.NotificationIntegrationNotificationProvider) *NotificationIntegrationInboundAzureStorageQueueResourceAssert {
+func (n *NotificationIntegrationInboundAzureStorageQueueResourceAssert) HasNotificationProviderEnum(expected sdk.NotificationIntegrationNotificationProvider) *NotificationIntegrationInboundAzureStorageQueueResourceAssert {
 	n.StringValueSet("notification_provider", string(expected))
 	return n
 }

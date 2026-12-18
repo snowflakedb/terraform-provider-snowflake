@@ -151,7 +151,7 @@ func TestAcc_NotificationIntegrationInboundMultiQueue_BasicUseCase(t *testing.T)
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasEnabled(enabled).
 			HasActive(active).
-			HasDirection(string(sdk.NotificationIntegrationDirectionInbound))
+			HasDirectionEnum(sdk.NotificationIntegrationDirectionInbound)
 		if comment == "" {
 			resourceAssert.HasCommentEmpty()
 		} else {

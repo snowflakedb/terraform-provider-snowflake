@@ -50,7 +50,7 @@ func (c *CatalogIntegrationIcebergRestResourceAssert) HasCatalogSource(expected 
 	return c
 }
 
-func (c *CatalogIntegrationIcebergRestResourceAssert) HasCatalogSourceSdk(expected sdk.CatalogIntegrationCatalogSourceType) *CatalogIntegrationIcebergRestResourceAssert {
+func (c *CatalogIntegrationIcebergRestResourceAssert) HasCatalogSourceEnum(expected sdk.CatalogIntegrationCatalogSourceType) *CatalogIntegrationIcebergRestResourceAssert {
 	c.StringValueSet("catalog_source", string(expected))
 	return c
 }

@@ -63,7 +63,7 @@ func (d *DcmProjectResourceAssert) HasLogLevel(expected string) *DcmProjectResou
 	return d
 }
 
-func (d *DcmProjectResourceAssert) HasLogLevelSdk(expected sdk.LogLevel) *DcmProjectResourceAssert {
+func (d *DcmProjectResourceAssert) HasLogLevelEnum(expected sdk.LogLevel) *DcmProjectResourceAssert {
 	d.StringValueSet("log_level", string(expected))
 	return d
 }

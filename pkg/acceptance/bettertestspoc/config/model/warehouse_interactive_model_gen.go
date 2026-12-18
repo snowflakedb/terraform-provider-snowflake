@@ -172,7 +172,7 @@ func (w *WarehouseInteractiveModel) WithWarehouseSize(warehouseSize string) *War
 	return w
 }
 
-func (w *WarehouseInteractiveModel) WithWarehouseSizeSdk(warehouseSize sdk.WarehouseSize) *WarehouseInteractiveModel {
+func (w *WarehouseInteractiveModel) WithWarehouseSizeEnum(warehouseSize sdk.WarehouseSize) *WarehouseInteractiveModel {
 	w.WarehouseSize = tfconfig.StringVariable(string(warehouseSize))
 	return w
 }

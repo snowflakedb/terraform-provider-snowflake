@@ -134,7 +134,7 @@ func (w *WarehouseModel) WithGeneration(generation string) *WarehouseModel {
 	return w
 }
 
-func (w *WarehouseModel) WithGenerationSdk(generation sdk.WarehouseGeneration) *WarehouseModel {
+func (w *WarehouseModel) WithGenerationEnum(generation sdk.WarehouseGeneration) *WarehouseModel {
 	w.Generation = tfconfig.StringVariable(string(generation))
 	return w
 }
@@ -169,7 +169,7 @@ func (w *WarehouseModel) WithResourceConstraint(resourceConstraint string) *Ware
 	return w
 }
 
-func (w *WarehouseModel) WithResourceConstraintSdk(resourceConstraint sdk.WarehouseResourceConstraint) *WarehouseModel {
+func (w *WarehouseModel) WithResourceConstraintEnum(resourceConstraint sdk.WarehouseResourceConstraint) *WarehouseModel {
 	w.ResourceConstraint = tfconfig.StringVariable(string(resourceConstraint))
 	return w
 }
@@ -189,7 +189,7 @@ func (w *WarehouseModel) WithScalingPolicy(scalingPolicy string) *WarehouseModel
 	return w
 }
 
-func (w *WarehouseModel) WithScalingPolicySdk(scalingPolicy sdk.ScalingPolicy) *WarehouseModel {
+func (w *WarehouseModel) WithScalingPolicyEnum(scalingPolicy sdk.ScalingPolicy) *WarehouseModel {
 	w.ScalingPolicy = tfconfig.StringVariable(string(scalingPolicy))
 	return w
 }
@@ -209,7 +209,7 @@ func (w *WarehouseModel) WithWarehouseSize(warehouseSize string) *WarehouseModel
 	return w
 }
 
-func (w *WarehouseModel) WithWarehouseSizeSdk(warehouseSize sdk.WarehouseSize) *WarehouseModel {
+func (w *WarehouseModel) WithWarehouseSizeEnum(warehouseSize sdk.WarehouseSize) *WarehouseModel {
 	w.WarehouseSize = tfconfig.StringVariable(string(warehouseSize))
 	return w
 }
@@ -219,7 +219,7 @@ func (w *WarehouseModel) WithWarehouseType(warehouseType string) *WarehouseModel
 	return w
 }
 
-func (w *WarehouseModel) WithWarehouseTypeSdk(warehouseType sdk.WarehouseType) *WarehouseModel {
+func (w *WarehouseModel) WithWarehouseTypeEnum(warehouseType sdk.WarehouseType) *WarehouseModel {
 	w.WarehouseType = tfconfig.StringVariable(string(warehouseType))
 	return w
 }

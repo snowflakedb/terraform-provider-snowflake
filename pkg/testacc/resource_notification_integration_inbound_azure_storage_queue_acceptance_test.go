@@ -60,7 +60,7 @@ func TestAcc_NotificationIntegrationInboundAzureStorageQueue_BasicUseCase(t *tes
 			HasAzureStorageQueuePrimaryUri(primaryUri).
 			HasAzureTenantId(tenantId).
 			HasUsePrivatelinkEndpoint(usePrivatelinkEndpoint).
-			HasNotificationProvider(string(sdk.NotificationIntegrationNotificationProviderAzureStorageQueue))
+			HasNotificationProviderEnum(sdk.NotificationIntegrationNotificationProviderAzureStorageQueue)
 		if comment == "" {
 			resourceAssert.HasCommentEmpty()
 		} else {

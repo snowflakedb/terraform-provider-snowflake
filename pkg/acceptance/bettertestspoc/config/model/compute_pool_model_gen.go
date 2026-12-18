@@ -150,7 +150,7 @@ func (c *ComputePoolModel) WithInstanceFamily(instanceFamily string) *ComputePoo
 	return c
 }
 
-func (c *ComputePoolModel) WithInstanceFamilySdk(instanceFamily sdk.ComputePoolInstanceFamily) *ComputePoolModel {
+func (c *ComputePoolModel) WithInstanceFamilyEnum(instanceFamily sdk.ComputePoolInstanceFamily) *ComputePoolModel {
 	c.InstanceFamily = tfconfig.StringVariable(string(instanceFamily))
 	return c
 }

@@ -48,7 +48,7 @@ func (n *NotificationIntegrationOutboundGcpPubsubResourceAssert) HasDirection(ex
 	return n
 }
 
-func (n *NotificationIntegrationOutboundGcpPubsubResourceAssert) HasDirectionSdk(expected sdk.NotificationIntegrationDirection) *NotificationIntegrationOutboundGcpPubsubResourceAssert {
+func (n *NotificationIntegrationOutboundGcpPubsubResourceAssert) HasDirectionEnum(expected sdk.NotificationIntegrationDirection) *NotificationIntegrationOutboundGcpPubsubResourceAssert {
 	n.StringValueSet("direction", string(expected))
 	return n
 }
@@ -73,7 +73,7 @@ func (n *NotificationIntegrationOutboundGcpPubsubResourceAssert) HasNotification
 	return n
 }
 
-func (n *NotificationIntegrationOutboundGcpPubsubResourceAssert) HasNotificationProviderSdk(expected sdk.NotificationIntegrationNotificationProvider) *NotificationIntegrationOutboundGcpPubsubResourceAssert {
+func (n *NotificationIntegrationOutboundGcpPubsubResourceAssert) HasNotificationProviderEnum(expected sdk.NotificationIntegrationNotificationProvider) *NotificationIntegrationOutboundGcpPubsubResourceAssert {
 	n.StringValueSet("notification_provider", string(expected))
 	return n
 }

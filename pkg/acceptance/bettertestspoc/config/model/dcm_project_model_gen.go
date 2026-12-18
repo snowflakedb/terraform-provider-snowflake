@@ -113,7 +113,7 @@ func (d *DcmProjectModel) WithLogLevel(logLevel string) *DcmProjectModel {
 	return d
 }
 
-func (d *DcmProjectModel) WithLogLevelSdk(logLevel sdk.LogLevel) *DcmProjectModel {
+func (d *DcmProjectModel) WithLogLevelEnum(logLevel sdk.LogLevel) *DcmProjectModel {
 	d.LogLevel = tfconfig.StringVariable(string(logLevel))
 	return d
 }

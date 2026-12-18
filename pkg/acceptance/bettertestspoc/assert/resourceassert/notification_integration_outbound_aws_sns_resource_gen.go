@@ -58,7 +58,7 @@ func (n *NotificationIntegrationOutboundAwsSnsResourceAssert) HasDirection(expec
 	return n
 }
 
-func (n *NotificationIntegrationOutboundAwsSnsResourceAssert) HasDirectionSdk(expected sdk.NotificationIntegrationDirection) *NotificationIntegrationOutboundAwsSnsResourceAssert {
+func (n *NotificationIntegrationOutboundAwsSnsResourceAssert) HasDirectionEnum(expected sdk.NotificationIntegrationDirection) *NotificationIntegrationOutboundAwsSnsResourceAssert {
 	n.StringValueSet("direction", string(expected))
 	return n
 }
@@ -78,7 +78,7 @@ func (n *NotificationIntegrationOutboundAwsSnsResourceAssert) HasNotificationPro
 	return n
 }
 
-func (n *NotificationIntegrationOutboundAwsSnsResourceAssert) HasNotificationProviderSdk(expected sdk.NotificationIntegrationNotificationProvider) *NotificationIntegrationOutboundAwsSnsResourceAssert {
+func (n *NotificationIntegrationOutboundAwsSnsResourceAssert) HasNotificationProviderEnum(expected sdk.NotificationIntegrationNotificationProvider) *NotificationIntegrationOutboundAwsSnsResourceAssert {
 	n.StringValueSet("notification_provider", string(expected))
 	return n
 }

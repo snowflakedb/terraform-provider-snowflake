@@ -125,7 +125,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_BasicUseCase(t *testing.T) {
 	basicAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationOpenCatalogResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypePolaris)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypePolaris).
 			HasEnabledString(r.BooleanFalse).
 			HasCommentEmpty().
 			HasNoRefreshIntervalSeconds().
@@ -170,7 +170,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_BasicUseCase(t *testing.T) {
 		[]assert.TestCheckFuncProvider{
 			resourceassert.CatalogIntegrationOpenCatalogResource(t, ref).
 				HasName(id.Name()).
-				HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypePolaris)).
+				HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypePolaris).
 				HasEnabledString(r.BooleanFalse).
 				HasCommentEmpty().
 				HasRefreshIntervalSeconds(0).
@@ -194,7 +194,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_BasicUseCase(t *testing.T) {
 	alteredProperties := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationOpenCatalogResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypePolaris)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypePolaris).
 			HasEnabledString(r.BooleanTrue).
 			HasComment(comment).
 			HasRefreshIntervalSeconds(refreshIntervalSeconds).
@@ -238,7 +238,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_BasicUseCase(t *testing.T) {
 	completeAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationOpenCatalogResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypePolaris)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypePolaris).
 			HasEnabledString(r.BooleanFalse).
 			HasComment(comment).
 			HasRefreshIntervalSeconds(refreshIntervalSeconds).
@@ -282,7 +282,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_BasicUseCase(t *testing.T) {
 	forceNewAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationOpenCatalogResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypePolaris)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypePolaris).
 			HasEnabledString(r.BooleanFalse).
 			HasComment(comment).
 			HasRefreshIntervalSeconds(refreshIntervalSeconds).
@@ -326,7 +326,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_BasicUseCase(t *testing.T) {
 	moreForceNewAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationOpenCatalogResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypePolaris)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypePolaris).
 			HasEnabledString(r.BooleanFalse).
 			HasComment(comment).
 			HasRefreshIntervalSeconds(refreshIntervalSeconds).
@@ -371,7 +371,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_BasicUseCase(t *testing.T) {
 		[]assert.TestCheckFuncProvider{
 			resourceassert.CatalogIntegrationOpenCatalogResource(t, ref).
 				HasName(id.Name()).
-				HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypePolaris)).
+				HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypePolaris).
 				HasEnabledString(r.BooleanFalse).
 				HasComment(comment).
 				HasRefreshIntervalSeconds(refreshIntervalSeconds).
@@ -395,7 +395,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_BasicUseCase(t *testing.T) {
 	evenMoreForceNewAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationOpenCatalogResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypePolaris)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypePolaris).
 			HasEnabledString(r.BooleanFalse).
 			HasComment(comment).
 			HasRefreshIntervalSeconds(refreshIntervalSeconds).
@@ -895,7 +895,7 @@ func TestAcc_CatalogIntegrationOpenCatalog_CompleteUseCase(t *testing.T) {
 					t,
 					resourceassert.CatalogIntegrationOpenCatalogResource(t, ref).
 						HasName(id.Name()).
-						HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypePolaris)).
+						HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypePolaris).
 						HasEnabledString(r.BooleanFalse).
 						HasComment(comment).
 						HasRefreshIntervalSeconds(refreshIntervalSeconds).

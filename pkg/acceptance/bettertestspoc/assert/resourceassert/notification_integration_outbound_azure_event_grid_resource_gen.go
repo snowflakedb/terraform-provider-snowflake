@@ -58,7 +58,7 @@ func (n *NotificationIntegrationOutboundAzureEventGridResourceAssert) HasDirecti
 	return n
 }
 
-func (n *NotificationIntegrationOutboundAzureEventGridResourceAssert) HasDirectionSdk(expected sdk.NotificationIntegrationDirection) *NotificationIntegrationOutboundAzureEventGridResourceAssert {
+func (n *NotificationIntegrationOutboundAzureEventGridResourceAssert) HasDirectionEnum(expected sdk.NotificationIntegrationDirection) *NotificationIntegrationOutboundAzureEventGridResourceAssert {
 	n.StringValueSet("direction", string(expected))
 	return n
 }
@@ -78,7 +78,7 @@ func (n *NotificationIntegrationOutboundAzureEventGridResourceAssert) HasNotific
 	return n
 }
 
-func (n *NotificationIntegrationOutboundAzureEventGridResourceAssert) HasNotificationProviderSdk(expected sdk.NotificationIntegrationNotificationProvider) *NotificationIntegrationOutboundAzureEventGridResourceAssert {
+func (n *NotificationIntegrationOutboundAzureEventGridResourceAssert) HasNotificationProviderEnum(expected sdk.NotificationIntegrationNotificationProvider) *NotificationIntegrationOutboundAzureEventGridResourceAssert {
 	n.StringValueSet("notification_provider", string(expected))
 	return n
 }

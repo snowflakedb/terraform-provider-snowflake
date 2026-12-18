@@ -26,7 +26,7 @@ func TestAcc_Pipes_BasicUseCase(t *testing.T) {
 
 	pipeModel := model.PipeWithId("test", id, statement).
 		WithComment(comment).
-		WithLogEventLevelSdk(sdk.LogLevelInfo)
+		WithLogEventLevelEnum(sdk.LogLevelInfo)
 
 	pipesModel := datasourcemodel.Pipes("test").
 		WithLike(id.Name()).

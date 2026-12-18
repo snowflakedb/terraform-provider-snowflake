@@ -124,7 +124,7 @@ func (w *WarehouseInteractiveResourceAssert) HasWarehouseSize(expected string) *
 	return w
 }
 
-func (w *WarehouseInteractiveResourceAssert) HasWarehouseSizeSdk(expected sdk.WarehouseSize) *WarehouseInteractiveResourceAssert {
+func (w *WarehouseInteractiveResourceAssert) HasWarehouseSizeEnum(expected sdk.WarehouseSize) *WarehouseInteractiveResourceAssert {
 	w.StringValueSet("warehouse_size", string(expected))
 	return w
 }

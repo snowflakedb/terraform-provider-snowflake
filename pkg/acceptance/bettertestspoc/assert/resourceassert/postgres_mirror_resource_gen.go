@@ -100,7 +100,7 @@ func (p *PostgresMirrorResourceAssert) HasTargetTableType(expected string) *Post
 	return p
 }
 
-func (p *PostgresMirrorResourceAssert) HasTargetTableTypeSdk(expected sdk.PostgresMirrorTargetTableType) *PostgresMirrorResourceAssert {
+func (p *PostgresMirrorResourceAssert) HasTargetTableTypeEnum(expected sdk.PostgresMirrorTargetTableType) *PostgresMirrorResourceAssert {
 	p.StringValueSet("target_table_type", string(expected))
 	return p
 }

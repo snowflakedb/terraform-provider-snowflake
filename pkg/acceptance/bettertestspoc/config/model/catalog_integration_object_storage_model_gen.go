@@ -113,7 +113,7 @@ func (c *CatalogIntegrationObjectStorageModel) WithTableFormat(tableFormat strin
 	return c
 }
 
-func (c *CatalogIntegrationObjectStorageModel) WithTableFormatSdk(tableFormat sdk.CatalogIntegrationTableFormat) *CatalogIntegrationObjectStorageModel {
+func (c *CatalogIntegrationObjectStorageModel) WithTableFormatEnum(tableFormat sdk.CatalogIntegrationTableFormat) *CatalogIntegrationObjectStorageModel {
 	c.TableFormat = tfconfig.StringVariable(string(tableFormat))
 	return c
 }

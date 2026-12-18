@@ -50,8 +50,8 @@ func TestAcc_NotificationIntegrationOutboundAwsSns_BasicUseCase(t *testing.T) {
 			HasEnabled(true).
 			HasAwsSnsTopicArn(outboundAwsSnsTopicArn).
 			HasAwsSnsRoleArn(outboundAwsSnsRoleArn).
-			HasDirection(string(sdk.NotificationIntegrationDirectionOutbound)).
-			HasNotificationProvider(string(sdk.NotificationIntegrationNotificationProviderAwsSns)).
+			HasDirectionEnum(sdk.NotificationIntegrationDirectionOutbound).
+			HasNotificationProviderEnum(sdk.NotificationIntegrationNotificationProviderAwsSns).
 			HasCommentEmpty(),
 		resourceshowoutputassert.NotificationIntegrationOutboundAwsSnsShowOutput(t, ref).
 			HasName(id.Name()).

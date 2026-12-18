@@ -39,14 +39,14 @@ func TestAcc_CatalogIntegrationObjectStorage_BasicUseCase(t *testing.T) {
 	newRefreshIntervalSeconds := random.IntRange(30, 86400)
 	externalRefreshIntervalSeconds := random.IntRange(30, 86400)
 
-	tableFormat := string(sdk.CatalogIntegrationTableFormatDelta)
-	basic := model.CatalogIntegrationObjectStorage("t", id.Name(), false, tableFormat)
+	tableFormat := sdk.CatalogIntegrationTableFormatDelta
+	basic := model.CatalogIntegrationObjectStorage("t", id.Name(), false, string(tableFormat))
 
-	altered := model.CatalogIntegrationObjectStorage("t", id.Name(), true, tableFormat).
+	altered := model.CatalogIntegrationObjectStorage("t", id.Name(), true, string(tableFormat)).
 		WithComment(newComment).
 		WithRefreshIntervalSeconds(newRefreshIntervalSeconds)
 
-	allAttributes := model.CatalogIntegrationObjectStorage("t", id.Name(), false, tableFormat).
+	allAttributes := model.CatalogIntegrationObjectStorage("t", id.Name(), false, string(tableFormat)).
 		WithComment(comment).
 		WithRefreshIntervalSeconds(refreshIntervalSeconds)
 
@@ -57,11 +57,11 @@ func TestAcc_CatalogIntegrationObjectStorage_BasicUseCase(t *testing.T) {
 	basicAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationObjectStorageResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeObjectStore)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeObjectStore).
 			HasEnabledString(r.BooleanFalse).
 			HasCommentEmpty().
 			HasNoRefreshIntervalSeconds().
-			HasTableFormat(tableFormat),
+			HasTableFormatEnum(tableFormat),
 		resourceshowoutputassert.CatalogIntegrationShowOutput(t, ref).
 			HasName(id.Name()).
 			HasType("CATALOG").
@@ -81,11 +81,11 @@ func TestAcc_CatalogIntegrationObjectStorage_BasicUseCase(t *testing.T) {
 		[]assert.TestCheckFuncProvider{
 			resourceassert.CatalogIntegrationObjectStorageResource(t, ref).
 				HasName(id.Name()).
-				HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeObjectStore)).
+				HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeObjectStore).
 				HasEnabledString(r.BooleanFalse).
 				HasCommentEmpty().
 				HasRefreshIntervalSeconds(0).
-				HasTableFormat(tableFormat),
+				HasTableFormatEnum(tableFormat),
 		},
 		basicAssertions[1:]...,
 	)
@@ -93,11 +93,11 @@ func TestAcc_CatalogIntegrationObjectStorage_BasicUseCase(t *testing.T) {
 	alteredProperties := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationObjectStorageResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeObjectStore)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeObjectStore).
 			HasEnabledString(r.BooleanTrue).
 			HasComment(newComment).
 			HasRefreshIntervalSeconds(newRefreshIntervalSeconds).
-			HasTableFormat(tableFormat),
+			HasTableFormatEnum(tableFormat),
 		resourceshowoutputassert.CatalogIntegrationShowOutput(t, ref).
 			HasName(id.Name()).
 			HasType("CATALOG").
@@ -116,11 +116,11 @@ func TestAcc_CatalogIntegrationObjectStorage_BasicUseCase(t *testing.T) {
 	completeAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationObjectStorageResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeObjectStore)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeObjectStore).
 			HasEnabledString(r.BooleanFalse).
 			HasComment(comment).
 			HasRefreshIntervalSeconds(refreshIntervalSeconds).
-			HasTableFormat(tableFormat),
+			HasTableFormatEnum(tableFormat),
 		resourceshowoutputassert.CatalogIntegrationShowOutput(t, ref).
 			HasName(id.Name()).
 			HasType("CATALOG").
@@ -139,11 +139,11 @@ func TestAcc_CatalogIntegrationObjectStorage_BasicUseCase(t *testing.T) {
 	forceNewAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationObjectStorageResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeObjectStore)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeObjectStore).
 			HasEnabledString(r.BooleanFalse).
 			HasCommentEmpty().
 			HasNoRefreshIntervalSeconds().
-			HasTableFormat(string(sdk.CatalogIntegrationTableFormatIceberg)),
+			HasTableFormatEnum(sdk.CatalogIntegrationTableFormatIceberg),
 		resourceshowoutputassert.CatalogIntegrationShowOutput(t, ref).
 			HasName(id.Name()).
 			HasType("CATALOG").
@@ -311,9 +311,9 @@ func TestAcc_CatalogIntegrationObjectStorage_CompleteUseCase(t *testing.T) {
 
 	comment := random.Comment()
 	refreshIntervalSeconds := random.IntRange(30, 86400)
-	tableFormat := string(sdk.CatalogIntegrationTableFormatDelta)
+	tableFormat := sdk.CatalogIntegrationTableFormatDelta
 
-	complete := model.CatalogIntegrationObjectStorage("t", id.Name(), false, tableFormat).
+	complete := model.CatalogIntegrationObjectStorage("t", id.Name(), false, string(tableFormat)).
 		WithComment(comment).
 		WithRefreshIntervalSeconds(refreshIntervalSeconds)
 
@@ -322,11 +322,11 @@ func TestAcc_CatalogIntegrationObjectStorage_CompleteUseCase(t *testing.T) {
 	completeAssertions := []assert.TestCheckFuncProvider{
 		resourceassert.CatalogIntegrationObjectStorageResource(t, ref).
 			HasName(id.Name()).
-			HasCatalogSource(string(sdk.CatalogIntegrationCatalogSourceTypeObjectStore)).
+			HasCatalogSourceEnum(sdk.CatalogIntegrationCatalogSourceTypeObjectStore).
 			HasEnabledString(r.BooleanFalse).
 			HasComment(comment).
 			HasRefreshIntervalSeconds(refreshIntervalSeconds).
-			HasTableFormat(tableFormat).
+			HasTableFormatEnum(tableFormat).
 			HasFullyQualifiedName(id.FullyQualifiedName()),
 		resourceshowoutputassert.CatalogIntegrationShowOutput(t, ref).
 			HasName(id.Name()).

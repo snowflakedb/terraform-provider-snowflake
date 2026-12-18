@@ -57,10 +57,6 @@ func (a *AuthenticationPolicyModel) WithSecurityIntegrations(securityIntegration
 	)
 }
 
-func (a *AuthenticationPolicyModel) WithMfaEnrollmentEnum(mfaEnrollment sdk.MfaEnrollmentOption) *AuthenticationPolicyModel {
-	return a.WithMfaEnrollmentValue(tfconfig.StringVariable(string(mfaEnrollment)))
-}
-
 func (a *AuthenticationPolicyModel) WithMfaPolicy(mfaPolicy sdk.AuthenticationPolicyMfaPolicyRequest) *AuthenticationPolicyModel {
 	m := make(map[string]tfconfig.Variable)
 	if mfaPolicy.EnforceMfaOnExternalAuthentication != nil {

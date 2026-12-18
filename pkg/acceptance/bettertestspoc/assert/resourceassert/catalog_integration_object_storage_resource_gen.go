@@ -43,7 +43,7 @@ func (c *CatalogIntegrationObjectStorageResourceAssert) HasCatalogSource(expecte
 	return c
 }
 
-func (c *CatalogIntegrationObjectStorageResourceAssert) HasCatalogSourceSdk(expected sdk.CatalogIntegrationCatalogSourceType) *CatalogIntegrationObjectStorageResourceAssert {
+func (c *CatalogIntegrationObjectStorageResourceAssert) HasCatalogSourceEnum(expected sdk.CatalogIntegrationCatalogSourceType) *CatalogIntegrationObjectStorageResourceAssert {
 	c.StringValueSet("catalog_source", string(expected))
 	return c
 }
@@ -73,7 +73,7 @@ func (c *CatalogIntegrationObjectStorageResourceAssert) HasTableFormat(expected 
 	return c
 }
 
-func (c *CatalogIntegrationObjectStorageResourceAssert) HasTableFormatSdk(expected sdk.CatalogIntegrationTableFormat) *CatalogIntegrationObjectStorageResourceAssert {
+func (c *CatalogIntegrationObjectStorageResourceAssert) HasTableFormatEnum(expected sdk.CatalogIntegrationTableFormat) *CatalogIntegrationObjectStorageResourceAssert {
 	c.StringValueSet("table_format", string(expected))
 	return c
 }

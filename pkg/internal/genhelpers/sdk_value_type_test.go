@@ -8,8 +8,8 @@ import (
 
 func Test_SdkMethodSuffix(t *testing.T) {
 	require.Equal(t, "Bool", SdkMethodSuffix("bool"))
-	require.Equal(t, "Sdk", SdkMethodSuffix("sdk.LogLevel"))
-	require.Equal(t, "Sdk", SdkMethodSuffix("sdk.AccountObjectIdentifier"))
+	require.Equal(t, "Enum", SdkMethodSuffix("enum"))
+	require.Equal(t, "Sdk", SdkMethodSuffix("identifier"))
 }
 
 func Test_SdkValueMapper(t *testing.T) {

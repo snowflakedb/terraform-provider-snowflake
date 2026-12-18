@@ -153,7 +153,7 @@ func (p *PipeModel) WithLogEventLevel(logEventLevel string) *PipeModel {
 	return p
 }
 
-func (p *PipeModel) WithLogEventLevelSdk(logEventLevel sdk.LogLevel) *PipeModel {
+func (p *PipeModel) WithLogEventLevelEnum(logEventLevel sdk.LogLevel) *PipeModel {
 	p.LogEventLevel = tfconfig.StringVariable(string(logEventLevel))
 	return p
 }

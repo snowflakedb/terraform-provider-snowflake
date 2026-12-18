@@ -154,7 +154,7 @@ func (p *PostgresMirrorModel) WithTargetTableType(targetTableType string) *Postg
 	return p
 }
 
-func (p *PostgresMirrorModel) WithTargetTableTypeSdk(targetTableType sdk.PostgresMirrorTargetTableType) *PostgresMirrorModel {
+func (p *PostgresMirrorModel) WithTargetTableTypeEnum(targetTableType sdk.PostgresMirrorTargetTableType) *PostgresMirrorModel {
 	p.TargetTableType = tfconfig.StringVariable(string(targetTableType))
 	return p
 }

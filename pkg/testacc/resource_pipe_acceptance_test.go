@@ -788,10 +788,10 @@ func TestAcc_Pipe_Parameters(t *testing.T) {
 
 	basic := model.PipeWithId("test", id, statement)
 	withParameters := model.PipeWithId("test", id, statement).
-		WithLogEventLevelSdk(sdk.LogLevelInfo).
+		WithLogEventLevelEnum(sdk.LogLevelInfo).
 		WithPipeExecutionPaused(true)
 	updatedParameters := model.PipeWithId("test", id, statement).
-		WithLogEventLevelSdk(sdk.LogLevelWarn).
+		WithLogEventLevelEnum(sdk.LogLevelWarn).
 		WithPipeExecutionPaused(false)
 	withPipeExecutionPausedFalse := model.PipeWithId("test", id, statement).
 		WithPipeExecutionPaused(false)
@@ -1043,7 +1043,7 @@ func TestAcc_Pipe_Streaming(t *testing.T) {
 	basic := model.PipeWithId("test", id, statement)
 	complete := model.PipeWithId("test", id, statement).
 		WithComment("streaming").
-		WithLogEventLevelSdk(sdk.LogLevelInfo).
+		WithLogEventLevelEnum(sdk.LogLevelInfo).
 		WithPipeExecutionPaused(true)
 	ref := basic.ResourceReference()
 

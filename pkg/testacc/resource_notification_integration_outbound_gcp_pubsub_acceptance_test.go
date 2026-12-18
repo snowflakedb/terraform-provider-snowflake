@@ -74,8 +74,8 @@ func TestAcc_NotificationIntegrationOutboundGcpPubsub_BasicUseCase(t *testing.T)
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasEnabled(enabled).
 			HasGcpPubsubTopicName(topic).
-			HasDirection(string(sdk.NotificationIntegrationDirectionOutbound)).
-			HasNotificationProvider(string(sdk.NotificationIntegrationNotificationProviderGcpPubsub))
+			HasDirectionEnum(sdk.NotificationIntegrationDirectionOutbound).
+			HasNotificationProviderEnum(sdk.NotificationIntegrationNotificationProviderGcpPubsub)
 		if comment == "" {
 			resourceAssert.HasCommentEmpty()
 		} else {

@@ -129,7 +129,7 @@ func (a *AuthenticationPolicyModel) WithMfaEnrollment(mfaEnrollment string) *Aut
 	return a
 }
 
-func (a *AuthenticationPolicyModel) WithMfaEnrollmentSdk(mfaEnrollment sdk.MfaEnrollmentOption) *AuthenticationPolicyModel {
+func (a *AuthenticationPolicyModel) WithMfaEnrollmentEnum(mfaEnrollment sdk.MfaEnrollmentOption) *AuthenticationPolicyModel {
 	a.MfaEnrollment = tfconfig.StringVariable(string(mfaEnrollment))
 	return a
 }

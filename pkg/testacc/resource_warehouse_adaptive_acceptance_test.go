@@ -48,7 +48,7 @@ func TestAcc_WarehouseAdaptive_BasicUseCase(t *testing.T) {
 	warehouseModelWithOptionals := model.WarehouseAdaptiveWithId(warehouseId).
 		WithComment(comment).
 		WithQueryThroughputMultiplier(2).
-		WithMaxQueryPerformanceLevel(string(sdk.MaxQueryPerformanceLevelLarge)).
+		WithMaxQueryPerformanceLevelEnum(sdk.MaxQueryPerformanceLevelLarge).
 		WithResourceMonitor(resourceMonitor.ID().Name()).
 		WithStatementQueuedTimeoutInSeconds(300).
 		WithStatementTimeoutInSeconds(86400)
@@ -57,7 +57,7 @@ func TestAcc_WarehouseAdaptive_BasicUseCase(t *testing.T) {
 	warehouseModelUpdated := model.WarehouseAdaptiveWithId(newWarehouseId).
 		WithComment(newComment).
 		WithQueryThroughputMultiplier(4).
-		WithMaxQueryPerformanceLevel(string(sdk.MaxQueryPerformanceLevelSmall)).
+		WithMaxQueryPerformanceLevelEnum(sdk.MaxQueryPerformanceLevelSmall).
 		WithResourceMonitor(newResourceMonitor.ID().Name()).
 		WithStatementQueuedTimeoutInSeconds(600).
 		WithStatementTimeoutInSeconds(43200)
@@ -258,7 +258,7 @@ func TestAcc_WarehouseAdaptive_CompleteUseCase(t *testing.T) {
 
 	warehouseModelComplete := model.WarehouseAdaptiveWithId(warehouseId).
 		WithComment(comment).
-		WithMaxQueryPerformanceLevel(string(sdk.MaxQueryPerformanceLevelLarge)).
+		WithMaxQueryPerformanceLevelEnum(sdk.MaxQueryPerformanceLevelLarge).
 		WithQueryThroughputMultiplier(3).
 		WithResourceMonitor(resourceMonitor.ID().Name()).
 		WithStatementQueuedTimeoutInSeconds(300).
@@ -358,7 +358,7 @@ func TestAcc_WarehouseAdaptive_BasicUseCase_Import(t *testing.T) {
 						HasFullyQualifiedName(id.FullyQualifiedName()).
 						HasWarehouseType(string(sdk.WarehouseTypeAdaptive)).
 						HasCommentEmpty().
-						HasMaxQueryPerformanceLevel(maxQueryPerformanceLevel).
+						HasMaxQueryPerformanceLevelEnum(*warehouse.MaxQueryPerformanceLevel).
 						HasQueryThroughputMultiplier(queryThroughputMultiplier).
 						HasResourceMonitorEmpty().
 						HasStatementQueuedTimeoutInSeconds(0).
@@ -436,7 +436,7 @@ func TestAcc_WarehouseAdaptive_MigrateFromStandardWarehouseInSingleApply(t *test
 	standardModel := model.Warehouse("test", id.Name()).
 		WithWarehouseSizeEnum(sdk.WarehouseSizeMedium)
 	adaptiveModel := model.WarehouseAdaptiveWithId(id).
-		WithMaxQueryPerformanceLevel(string(sdk.MaxQueryPerformanceLevelLarge))
+		WithMaxQueryPerformanceLevelEnum(sdk.MaxQueryPerformanceLevelLarge)
 
 	standardRef := standardModel.ResourceReference()
 	adaptiveRef := adaptiveModel.ResourceReference()

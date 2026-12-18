@@ -27,7 +27,7 @@ func TestAcc_DcmProjects_BasicUseCase(t *testing.T) {
 
 	projectModel := model.DcmProject("test", id.DatabaseName(), id.SchemaName(), id.Name()).
 		WithComment(comment).
-		WithLogLevelSdk(sdk.LogLevelDebug)
+		WithLogLevelEnum(sdk.LogLevelDebug)
 
 	dcmProjectsModel := datasourcemodel.DcmProjects("test").
 		WithLike(id.Name()).

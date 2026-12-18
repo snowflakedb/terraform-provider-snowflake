@@ -53,7 +53,7 @@ func (w *WarehouseAdaptiveResourceAssert) HasMaxQueryPerformanceLevel(expected s
 	return w
 }
 
-func (w *WarehouseAdaptiveResourceAssert) HasMaxQueryPerformanceLevelSdk(expected sdk.MaxQueryPerformanceLevel) *WarehouseAdaptiveResourceAssert {
+func (w *WarehouseAdaptiveResourceAssert) HasMaxQueryPerformanceLevelEnum(expected sdk.MaxQueryPerformanceLevel) *WarehouseAdaptiveResourceAssert {
 	w.StringValueSet("max_query_performance_level", string(expected))
 	return w
 }

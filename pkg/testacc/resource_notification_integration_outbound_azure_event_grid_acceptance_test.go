@@ -77,8 +77,8 @@ func TestAcc_NotificationIntegrationOutboundAzureEventGrid_BasicUseCase(t *testi
 			HasEnabled(enabled).
 			HasAzureEventGridTopicEndpoint(endpoint).
 			HasAzureTenantId(tenantId).
-			HasDirection(string(sdk.NotificationIntegrationDirectionOutbound)).
-			HasNotificationProvider(string(sdk.NotificationIntegrationNotificationProviderAzureEventGrid))
+			HasDirectionEnum(sdk.NotificationIntegrationDirectionOutbound).
+			HasNotificationProviderEnum(sdk.NotificationIntegrationNotificationProviderAzureEventGrid)
 		if comment == "" {
 			resourceAssert.HasCommentEmpty()
 		} else {

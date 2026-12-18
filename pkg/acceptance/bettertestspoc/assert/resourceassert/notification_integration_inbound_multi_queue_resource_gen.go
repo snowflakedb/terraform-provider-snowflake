@@ -53,7 +53,7 @@ func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasDirection(ex
 	return n
 }
 
-func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasDirectionSdk(expected sdk.NotificationIntegrationDirection) *NotificationIntegrationInboundMultiQueueResourceAssert {
+func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasDirectionEnum(expected sdk.NotificationIntegrationDirection) *NotificationIntegrationInboundMultiQueueResourceAssert {
 	n.StringValueSet("direction", string(expected))
 	return n
 }

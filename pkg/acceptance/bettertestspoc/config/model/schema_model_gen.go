@@ -180,7 +180,7 @@ func (s *SchemaModel) WithLogEventLevel(logEventLevel string) *SchemaModel {
 	return s
 }
 
-func (s *SchemaModel) WithLogEventLevelSdk(logEventLevel sdk.LogLevel) *SchemaModel {
+func (s *SchemaModel) WithLogEventLevelEnum(logEventLevel sdk.LogLevel) *SchemaModel {
 	s.LogEventLevel = tfconfig.StringVariable(string(logEventLevel))
 	return s
 }
@@ -190,7 +190,7 @@ func (s *SchemaModel) WithLogLevel(logLevel string) *SchemaModel {
 	return s
 }
 
-func (s *SchemaModel) WithLogLevelSdk(logLevel sdk.LogLevel) *SchemaModel {
+func (s *SchemaModel) WithLogLevelEnum(logLevel sdk.LogLevel) *SchemaModel {
 	s.LogLevel = tfconfig.StringVariable(string(logLevel))
 	return s
 }
@@ -220,7 +220,7 @@ func (s *SchemaModel) WithStorageSerializationPolicy(storageSerializationPolicy 
 	return s
 }
 
-func (s *SchemaModel) WithStorageSerializationPolicySdk(storageSerializationPolicy sdk.StorageSerializationPolicy) *SchemaModel {
+func (s *SchemaModel) WithStorageSerializationPolicyEnum(storageSerializationPolicy sdk.StorageSerializationPolicy) *SchemaModel {
 	s.StorageSerializationPolicy = tfconfig.StringVariable(string(storageSerializationPolicy))
 	return s
 }
@@ -240,7 +240,7 @@ func (s *SchemaModel) WithTraceLevel(traceLevel string) *SchemaModel {
 	return s
 }
 
-func (s *SchemaModel) WithTraceLevelSdk(traceLevel sdk.TraceLevel) *SchemaModel {
+func (s *SchemaModel) WithTraceLevelEnum(traceLevel sdk.TraceLevel) *SchemaModel {
 	s.TraceLevel = tfconfig.StringVariable(string(traceLevel))
 	return s
 }
@@ -250,7 +250,7 @@ func (s *SchemaModel) WithUserTaskManagedInitialWarehouseSize(userTaskManagedIni
 	return s
 }
 
-func (s *SchemaModel) WithUserTaskManagedInitialWarehouseSizeSdk(userTaskManagedInitialWarehouseSize sdk.WarehouseSize) *SchemaModel {
+func (s *SchemaModel) WithUserTaskManagedInitialWarehouseSizeEnum(userTaskManagedInitialWarehouseSize sdk.WarehouseSize) *SchemaModel {
 	s.UserTaskManagedInitialWarehouseSize = tfconfig.StringVariable(string(userTaskManagedInitialWarehouseSize))
 	return s
 }

@@ -163,7 +163,7 @@ func TestAcc_WarehouseInteractive_CompleteUseCase(t *testing.T) {
 	t.Cleanup(tableCleanup)
 
 	complete := model.WarehouseInteractiveWithId(warehouseId).
-		WithWarehouseSize(string(sdk.WarehouseSizeSmall)).
+		WithWarehouseSizeEnum(sdk.WarehouseSizeSmall).
 		WithMaxClusterCount(2).
 		WithMinClusterCount(1).
 		WithAutoSuspend(86400).
@@ -280,7 +280,7 @@ func TestAcc_WarehouseInteractive_BasicUseCase_Import(t *testing.T) {
 						HasName(id.Name()).
 						HasFullyQualifiedName(id.FullyQualifiedName()).
 						HasWarehouseType(string(sdk.WarehouseTypeInteractive)).
-						HasWarehouseSize(warehouseSize).
+						HasWarehouseSizeEnum(*warehouse.Size).
 						HasMaxClusterCount(maxClusterCount).
 						HasMinClusterCount(minClusterCount).
 						HasAutoSuspend(autoSuspend).
@@ -341,9 +341,9 @@ func TestAcc_WarehouseInteractive_WarehouseSize(t *testing.T) {
 	warehouseId := testClient().Ids.RandomAccountObjectIdentifier()
 
 	small := model.WarehouseInteractiveWithId(warehouseId).
-		WithWarehouseSize(string(sdk.WarehouseSizeSmall))
+		WithWarehouseSizeEnum(sdk.WarehouseSizeSmall)
 	medium := model.WarehouseInteractiveWithId(warehouseId).
-		WithWarehouseSize(string(sdk.WarehouseSizeMedium))
+		WithWarehouseSizeEnum(sdk.WarehouseSizeMedium)
 	noSize := model.WarehouseInteractiveWithId(warehouseId)
 
 	ref := small.ResourceReference()

@@ -97,7 +97,7 @@ func (w *WarehouseAdaptiveModel) WithMaxQueryPerformanceLevel(maxQueryPerformanc
 	return w
 }
 
-func (w *WarehouseAdaptiveModel) WithMaxQueryPerformanceLevelSdk(maxQueryPerformanceLevel sdk.MaxQueryPerformanceLevel) *WarehouseAdaptiveModel {
+func (w *WarehouseAdaptiveModel) WithMaxQueryPerformanceLevelEnum(maxQueryPerformanceLevel sdk.MaxQueryPerformanceLevel) *WarehouseAdaptiveModel {
 	w.MaxQueryPerformanceLevel = tfconfig.StringVariable(string(maxQueryPerformanceLevel))
 	return w
 }

@@ -93,7 +93,7 @@ func (p *PipeResourceAssert) HasLogEventLevel(expected string) *PipeResourceAsse
 	return p
 }
 
-func (p *PipeResourceAssert) HasLogEventLevelSdk(expected sdk.LogLevel) *PipeResourceAssert {
+func (p *PipeResourceAssert) HasLogEventLevelEnum(expected sdk.LogLevel) *PipeResourceAssert {
 	p.StringValueSet("log_event_level", string(expected))
 	return p
 }

@@ -68,7 +68,7 @@ func (d *DataMovementRuleResourceAssert) HasType(expected string) *DataMovementR
 	return d
 }
 
-func (d *DataMovementRuleResourceAssert) HasTypeSdk(expected sdk.DataMovementRuleType) *DataMovementRuleResourceAssert {
+func (d *DataMovementRuleResourceAssert) HasTypeEnum(expected sdk.DataMovementRuleType) *DataMovementRuleResourceAssert {
 	d.StringValueSet("type", string(expected))
 	return d
 }

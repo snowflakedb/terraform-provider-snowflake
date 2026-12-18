@@ -52,7 +52,7 @@ func TestAcc_PostgresMirror_BasicUseCase(t *testing.T) {
 		WithPostgresTables(helpers.PostgresMirrorFixtureTable1, helpers.PostgresMirrorFixtureMixedCaseTable).
 		WithPostgresSchemas(helpers.PostgresMirrorFixtureSchemaB).
 		WithRefreshIntervalSeconds(30).
-		WithTargetTableType(string(sdk.PostgresMirrorTargetTableTypeIceberg)).
+		WithTargetTableTypeEnum(sdk.PostgresMirrorTargetTableTypeIceberg).
 		WithWarehouse(warehouse.ID().Name()).
 		WithDropTargetDatabaseOnDestroy(true)
 
@@ -380,7 +380,7 @@ func TestAcc_PostgresMirror_DefaultTargetTableType(t *testing.T) {
 		return model.PostgresMirror("test", name, helpers.PostgresMirrorFixtureDatabase, instance, targetDatabase.Name()).
 			WithPostgresTables(helpers.PostgresMirrorFixtureTable1)
 	}
-	withDefaultTargetTableType := newModel().WithTargetTableType(string(sdk.PostgresMirrorTargetTableTypeSnowflake))
+	withDefaultTargetTableType := newModel().WithTargetTableTypeEnum(sdk.PostgresMirrorTargetTableTypeSnowflake)
 	withoutTargetTableType := newModel()
 
 	ref := withDefaultTargetTableType.ResourceReference()
@@ -546,7 +546,7 @@ func TestAcc_PostgresMirror_ExternalVolume(t *testing.T) {
 
 	iceberg := model.PostgresMirror("test", name, helpers.PostgresMirrorFixtureDatabase, instance, targetDatabase.Name()).
 		WithPostgresTables(helpers.PostgresMirrorFixtureTable1).
-		WithTargetTableType(string(sdk.PostgresMirrorTargetTableTypeIceberg)).
+		WithTargetTableTypeEnum(sdk.PostgresMirrorTargetTableTypeIceberg).
 		WithExternalVolumeSdk(externalVolumeId)
 	ref := iceberg.ResourceReference()
 
@@ -604,7 +604,7 @@ func TestAcc_PostgresMirror_ExternalVolumeWithoutIceberg(t *testing.T) {
 		WithExternalVolumeSdk(externalVolumeId)
 	withSnowflakeTargetTableType := model.PostgresMirror("test", name, helpers.PostgresMirrorFixtureDatabase, instance, targetDatabase.Name()).
 		WithPostgresTables(helpers.PostgresMirrorFixtureTable1).
-		WithTargetTableType(string(sdk.PostgresMirrorTargetTableTypeSnowflake)).
+		WithTargetTableTypeEnum(sdk.PostgresMirrorTargetTableTypeSnowflake).
 		WithExternalVolumeSdk(externalVolumeId)
 	// CREATE_MIRROR is a procedure, so the session needs a warehouse before Snowflake can reject the volume.
 	providerModel := providermodel.SnowflakeProvider().WithWarehouse(testClient().Ids.WarehouseId().FullyQualifiedName())
