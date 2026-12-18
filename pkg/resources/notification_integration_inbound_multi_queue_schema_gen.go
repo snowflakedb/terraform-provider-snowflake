@@ -15,6 +15,11 @@ var notificationIntegrationInboundMultiQueueAttributesSchema = notificationInteg
 		Required:    true,
 		Description: "Specifies whether the notification integration is enabled. `false` suspends it, and every integration between Snowflake and a third-party service that uses it fails until it is enabled again.",
 	},
+	"type": {
+		Type:        tfschema.TypeString,
+		Computed:    true,
+		Description: "Specifies the type of the notification integration. This field is used for checking the type of an imported integration.",
+	},
 	"direction": {
 		Type:        tfschema.TypeString,
 		Computed:    true,

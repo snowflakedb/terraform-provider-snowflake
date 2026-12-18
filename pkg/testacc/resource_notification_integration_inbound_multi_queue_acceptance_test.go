@@ -536,7 +536,7 @@ func TestAcc_NotificationIntegrationInboundMultiQueue_Import_AnotherType(t *test
 				ResourceName:             basic.ResourceReference(),
 				ImportState:              true,
 				ImportStateId:            resourcehelpers.EncodeResourceIdentifier(id),
-				ExpectError:              regexp.MustCompile(`invalid notification integration type, expected MULTI_QUEUE, got QUEUE - AWS_SNS`),
+				ExpectError:              regexp.MustCompile(`invalid type, expected MULTI_QUEUE, got QUEUE - AWS_SNS`),
 			},
 		},
 	})

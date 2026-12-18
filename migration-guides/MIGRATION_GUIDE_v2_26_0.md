@@ -76,6 +76,18 @@ The [`snowflake_system_get_privatelink_config`](https://registry.terraform.io/pr
 
 No changes are required for existing configurations.
 
+### *(improvement)* Import rejects an integration of another type with a uniform error
+
+Importing an integration of another type into a catalog or notification integration resource fails, as it did before. The check is now generated from the type that the resource always creates, so the error names the checked attribute and has the same form for these resources: `invalid <attribute>, expected <value>, got <value>`. This applies to:
+
+- [`snowflake_catalog_integration_aws_glue`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/catalog_integration_aws_glue) and [`snowflake_catalog_integration_object_storage`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/catalog_integration_object_storage): `invalid catalog_source, expected GLUE, got OBJECT_STORE` (it was `invalid catalog source type, expected GLUE, got OBJECT_STORE`);
+- [`snowflake_notification_integration_email`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_email), [`snowflake_notification_integration_webhook`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_webhook) and [`snowflake_notification_integration_inbound_multi_queue`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_inbound_multi_queue): `invalid type, expected EMAIL, got QUEUE - AWS_SNS` (it was `invalid notification integration type, expected EMAIL, got QUEUE - AWS_SNS`);
+- the queue notification integrations (Azure storage queue, GCP Pub/Sub inbound and outbound, AWS SNS, Azure Event Grid): `invalid direction, expected OUTBOUND, got INBOUND` or `invalid notification_provider, expected GCP_PUBSUB, got AWS_SNS`.
+
+`snowflake_notification_integration_inbound_multi_queue` also has a new computed `type` field with the value `MULTI_QUEUE`, set from the integration on every read. It is not configurable and does not change the plan.
+
+No configuration changes are required. Only a script that matches the old error text needs an update.
+
 ### *(improvement)* Optional attributes that Snowflake does not default are read from Snowflake
 
 Previously, the provider copied the configured value of some optional attributes back into the state and compared it with the `show_output`, even when Snowflake reports no value for them when they are omitted. The provider now reads these attributes from Snowflake on every refresh, so the state always shows the current value. This applies to:

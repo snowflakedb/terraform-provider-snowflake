@@ -79,6 +79,7 @@ resource "snowflake_notification_integration_inbound_multi_queue" "complete" {
 - `fully_qualified_name` (String) Fully qualified name of the resource. For more information, see [object name resolution](https://docs.snowflake.com/en/sql-reference/name-resolution).
 - `id` (String) The ID of this resource.
 - `show_output` (List of Object) Holds the output of `SHOW NOTIFICATION INTEGRATIONS` for the given notification integration. (see [below for nested schema](#nestedatt--show_output))
+- `type` (String) Specifies the type of the notification integration. This field is used for checking the type of an imported integration.
 
 <a id="nestedblock--queues"></a>
 ### Nested Schema for `queues`

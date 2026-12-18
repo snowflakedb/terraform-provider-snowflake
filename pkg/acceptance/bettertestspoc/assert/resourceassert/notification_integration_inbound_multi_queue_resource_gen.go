@@ -70,6 +70,11 @@ func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasFullyQualifi
 
 // typed assert for "queues" (type: Set) is not currently supported
 
+func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasType(expected string) *NotificationIntegrationInboundMultiQueueResourceAssert {
+	n.StringValueSet("type", expected)
+	return n
+}
+
 ///////////////////////////////////
 // Attribute value string checks //
 ///////////////////////////////////
@@ -101,6 +106,11 @@ func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasEnabledStrin
 
 func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasFullyQualifiedNameString(expected string) *NotificationIntegrationInboundMultiQueueResourceAssert {
 	n.ValueSet("fully_qualified_name", expected)
+	return n
+}
+
+func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasTypeString(expected string) *NotificationIntegrationInboundMultiQueueResourceAssert {
+	n.ValueSet("type", expected)
 	return n
 }
 
@@ -138,6 +148,11 @@ func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasNoFullyQuali
 	return n
 }
 
+func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasNoType() *NotificationIntegrationInboundMultiQueueResourceAssert {
+	n.ValueNotSet("type")
+	return n
+}
+
 ////////////////////////////
 // Attribute empty checks //
 ////////////////////////////
@@ -154,6 +169,11 @@ func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasDirectionEmp
 
 func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasFullyQualifiedNameEmpty() *NotificationIntegrationInboundMultiQueueResourceAssert {
 	n.ValueSet("fully_qualified_name", "")
+	return n
+}
+
+func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasTypeEmpty() *NotificationIntegrationInboundMultiQueueResourceAssert {
+	n.ValueSet("type", "")
 	return n
 }
 
@@ -188,5 +208,10 @@ func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasEnabledNotEm
 
 func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasFullyQualifiedNameNotEmpty() *NotificationIntegrationInboundMultiQueueResourceAssert {
 	n.ValuePresent("fully_qualified_name")
+	return n
+}
+
+func (n *NotificationIntegrationInboundMultiQueueResourceAssert) HasTypeNotEmpty() *NotificationIntegrationInboundMultiQueueResourceAssert {
+	n.ValuePresent("type")
 	return n
 }

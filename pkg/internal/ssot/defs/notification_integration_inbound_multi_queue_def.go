@@ -17,6 +17,14 @@ var notificationIntegrationMultiQueueQueue = struct {
 	AzureTenantId:               ssot.Attribute{Name: "azure_tenant_id", Type: ssot.AttrString, Required: true, ForceNew: true, Description: "Specifies the ID of the Microsoft Entra ID tenant."},
 }
 
+// notificationIntegrationInboundMultiQueueFixedType is the type that the resource always creates. SHOW reports it in the type column.
+var notificationIntegrationInboundMultiQueueFixedType = ssot.Attribute{
+	Name:        "type",
+	Type:        ssot.AttrString,
+	FixedValue:  "MULTI_QUEUE",
+	Description: "Specifies the type of the notification integration. This field is used for checking the type of an imported integration.",
+}
+
 var NotificationIntegrationInboundMultiQueueAttrs = struct {
 	Direction ssot.Attribute
 	Queues    ssot.Attribute
@@ -108,7 +116,7 @@ var NotificationIntegrationInboundMultiQueue = ssot.Object{
 		ssot.WithNewCreateRequest(ssot.ExtCall()),
 		ssot.WithApplyCreateOptionals(ssot.Generated()),
 		ssot.WithCreateInSdk(ssot.Generated()),
-		ssot.WithShowByIdInSdk(ssot.ExtCall()),
+		ssot.WithShowByIdInSdk(ssot.Generated()),
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithDescribeInSdk(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),
@@ -123,6 +131,7 @@ var NotificationIntegrationInboundMultiQueue = ssot.Object{
 	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
+		notificationIntegrationInboundMultiQueueFixedType,
 		NotificationIntegrationInboundMultiQueueAttrs.Direction,
 		NotificationIntegrationInboundMultiQueueAttrs.Queues,
 		NotificationIntegrationInboundMultiQueueAttrs.Active,

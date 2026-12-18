@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -41,9 +42,17 @@ func ImportNotificationIntegrationInboundMultiQueue(ctx context.Context, d *tfsc
 		return nil, err
 	}
 
-	_, err = notificationIntegrationInboundMultiQueueShowByIdInSdkExt(ctx, meta, id)
+	notificationIntegrationInboundMultiQueue, err := meta.(*provider.Context).Client.NotificationIntegrations.ShowByID(ctx, id)
 	if err != nil {
 		return nil, err
+	}
+
+	if notificationIntegrationInboundMultiQueue.Type != "MULTI_QUEUE" {
+		return nil, fmt.Errorf("invalid type, expected MULTI_QUEUE, got %s", notificationIntegrationInboundMultiQueue.Type)
+	}
+
+	if string(notificationIntegrationInboundMultiQueue.Direction) != "INBOUND" {
+		return nil, fmt.Errorf("invalid direction, expected INBOUND, got %s", string(notificationIntegrationInboundMultiQueue.Direction))
 	}
 
 	if err := errors.Join(
@@ -94,6 +103,7 @@ func ReadNotificationIntegrationInboundMultiQueueFunc(withExternalChangesMarking
 		}
 
 		if err = setStateToValuesFromConfig(d, notificationIntegrationInboundMultiQueueSchema, []string{
+			"type",
 			"direction",
 		}); err != nil {
 			return diag.FromErr(err)
@@ -131,7 +141,7 @@ func UpdateNotificationIntegrationInboundMultiQueue(ctx context.Context, d *tfsc
 }
 
 var notificationIntegrationInboundMultiQueueCustomizeDiff = TrackingCustomDiffWrapper(resources.NotificationIntegrationInboundMultiQueue, customdiff.All(
-	ComputedIfAnyAttributeChanged(notificationIntegrationInboundMultiQueueSchema, ShowOutputAttributeName, "name", "enabled", "comment", "direction"),
+	ComputedIfAnyAttributeChanged(notificationIntegrationInboundMultiQueueSchema, ShowOutputAttributeName, "name", "type", "enabled", "comment", "direction"),
 	ComputedIfAnyAttributeChanged(notificationIntegrationInboundMultiQueueSchema, DescribeOutputAttributeName, "enabled", "direction", "comment", "active"),
 	notificationIntegrationInboundMultiQueueValidateQueues,
 ))

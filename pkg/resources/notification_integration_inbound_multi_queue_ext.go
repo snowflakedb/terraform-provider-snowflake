@@ -7,7 +7,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -67,9 +66,10 @@ func notificationIntegrationInboundMultiQueueValidateQueues(_ context.Context, d
 // Request / mapping / Read-Update-Import helpers
 // =============================================================================
 
-// direction is fixed at creation, so it is only read. The queues are read from DESCRIBE, so an integration replaced outside of Terraform is recreated.
+// direction and type are fixed at creation, so they are only read. The queues are read from DESCRIBE, so an integration replaced outside of Terraform is recreated.
 func notificationIntegrationInboundMultiQueueAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
+		d.Set("type", obj.Type),
 		d.Set("direction", string(obj.Direction)),
 	)
 }
@@ -123,15 +123,3 @@ func notificationIntegrationInboundMultiQueueDescribeOutputSetExt(d *schema.Reso
 // =============================================================================
 // SDK incision points
 // =============================================================================
-
-// Describe plus the type guard, so that an integration of another type cannot be imported. Import does not call ShowByID.
-func notificationIntegrationInboundMultiQueueShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationInboundMultiQueueDetails, error) {
-	integration, err := meta.(*provider.Context).Client.NotificationIntegrations.ShowByID(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	if integration.Type != "MULTI_QUEUE" {
-		return nil, fmt.Errorf("invalid notification integration type, expected MULTI_QUEUE, got %s", integration.Type)
-	}
-	return meta.(*provider.Context).Client.NotificationIntegrations.DescribeInboundMultiQueueDetails(ctx, id)
-}
