@@ -220,6 +220,8 @@ func Test_shareDescRow_convert_names(t *testing.T) {
 		{name: "quoted database", kind: "DATABASE", rowName: `"my db"`, expected: NewAccountObjectIdentifier("my db")},
 		{name: "schema", kind: "SCHEMA", rowName: "DB.SCH", expected: NewDatabaseObjectIdentifier("DB", "SCH")},
 		{name: "schema with a dot", kind: "SCHEMA", rowName: `DB."A.B"`, expected: NewDatabaseObjectIdentifier("DB", "A.B")},
+		{name: "database role", kind: "DATABASE_ROLE", rowName: "DB.ROLE", expected: NewDatabaseObjectIdentifier("DB", "ROLE")},
+		{name: "database role with a dot", kind: "DATABASE_ROLE", rowName: `DB."A.B"`, expected: NewDatabaseObjectIdentifier("DB", "A.B")},
 		{name: "table", kind: "TABLE", rowName: "DB.SCH.T", expected: NewSchemaObjectIdentifier("DB", "SCH", "T")},
 		{name: "quoted parts", kind: "TABLE", rowName: `"DB"."A.B"."T.X"`, expected: NewSchemaObjectIdentifier("DB", "A.B", "T.X")},
 		{name: "table in a schema with a dot", kind: "TABLE", rowName: `DB."A.B".T`, expected: NewSchemaObjectIdentifier("DB", "A.B", "T")},
