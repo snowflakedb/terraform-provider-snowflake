@@ -97,6 +97,11 @@ func (v *ViewResourceAssert) HasStatement(expected string) *ViewResourceAssert {
 	return v
 }
 
+func (v *ViewResourceAssert) HasUseCreateOrAlter(expected bool) *ViewResourceAssert {
+	v.BoolValueSet("use_create_or_alter", expected)
+	return v
+}
+
 ///////////////////////////////////
 // Attribute value string checks //
 ///////////////////////////////////
@@ -156,6 +161,11 @@ func (v *ViewResourceAssert) HasStatementString(expected string) *ViewResourceAs
 	return v
 }
 
+func (v *ViewResourceAssert) HasUseCreateOrAlterString(expected string) *ViewResourceAssert {
+	v.ValueSet("use_create_or_alter", expected)
+	return v
+}
+
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////
@@ -212,6 +222,11 @@ func (v *ViewResourceAssert) HasNoIsTemporary() *ViewResourceAssert {
 
 func (v *ViewResourceAssert) HasNoStatement() *ViewResourceAssert {
 	v.ValueNotSet("statement")
+	return v
+}
+
+func (v *ViewResourceAssert) HasNoUseCreateOrAlter() *ViewResourceAssert {
+	v.ValueNotSet("use_create_or_alter")
 	return v
 }
 
@@ -279,6 +294,11 @@ func (v *ViewResourceAssert) HasRowAccessPolicyEmpty() *ViewResourceAssert {
 	return v
 }
 
+func (v *ViewResourceAssert) HasUseCreateOrAlterEmpty() *ViewResourceAssert {
+	v.ValueSet("use_create_or_alter", "")
+	return v
+}
+
 ///////////////////////////////
 // Attribute presence checks //
 ///////////////////////////////
@@ -335,5 +355,10 @@ func (v *ViewResourceAssert) HasIsTemporaryNotEmpty() *ViewResourceAssert {
 
 func (v *ViewResourceAssert) HasStatementNotEmpty() *ViewResourceAssert {
 	v.ValuePresent("statement")
+	return v
+}
+
+func (v *ViewResourceAssert) HasUseCreateOrAlterNotEmpty() *ViewResourceAssert {
+	v.ValuePresent("use_create_or_alter")
 	return v
 }

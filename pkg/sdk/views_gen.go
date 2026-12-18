@@ -11,6 +11,7 @@ import (
 
 type Views interface {
 	Create(ctx context.Context, request *CreateViewRequest) error
+	CreateOrAlter(ctx context.Context, request *CreateOrAlterViewRequest) error
 	Alter(ctx context.Context, request *AlterViewRequest) error
 	Drop(ctx context.Context, request *DropViewRequest) error
 	DropSafely(ctx context.Context, id SchemaObjectIdentifier) error
@@ -66,6 +67,24 @@ type ViewRowAccessPolicy struct {
 type ViewAggregationPolicy struct {
 	AggregationPolicy SchemaObjectIdentifier `ddl:"identifier" sql:"AGGREGATION POLICY"`
 	EntityKey         []Column               `ddl:"parameter,parentheses,no_equals" sql:"ENTITY KEY"`
+}
+
+// CreateOrAlterViewOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-view#create-or-alter-view.
+type CreateOrAlterViewOptions struct {
+	createOrAlter  bool                      `ddl:"static" sql:"CREATE OR ALTER"`
+	Secure         *bool                     `ddl:"keyword" sql:"SECURE"`
+	view           bool                      `ddl:"static" sql:"VIEW"`
+	name           SchemaObjectIdentifier    `ddl:"identifier"`
+	Columns        []ViewCreateOrAlterColumn `ddl:"list,parentheses"`
+	Comment        *string                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	ChangeTracking *bool                     `ddl:"parameter" sql:"CHANGE_TRACKING"`
+	as             bool                      `ddl:"static" sql:"AS"`
+	sql            string                    `ddl:"keyword,no_quotes"`
+}
+
+type ViewCreateOrAlterColumn struct {
+	Name    string  `ddl:"keyword,double_quotes"`
+	Comment *string `ddl:"parameter,single_quotes,no_equals" sql:"COMMENT"`
 }
 
 // AlterViewOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-view.

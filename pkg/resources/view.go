@@ -50,6 +50,11 @@ var viewSchema = map[string]*schema.Schema{
 		Description:      copyGrantsDescription("Retains the access permissions from the original view when a view is recreated using the OR REPLACE clause."),
 		DiffSuppressFunc: IgnoreAfterCreation,
 	},
+	"use_create_or_alter": {
+		Type:        schema.TypeBool,
+		Optional:    true,
+		Description: "When set to true, changes to `statement` and `column` are applied with `CREATE OR ALTER VIEW` instead of `CREATE OR REPLACE VIEW`. The provider still uses `CREATE OR REPLACE VIEW` when `is_temporary` or `is_recursive` is true or changes, when a column has a masking or projection policy, or when `data_metric_schedule` or `data_metric_function` is set. Reordering columns fails when this field is true. Check [docs](https://docs.snowflake.com/en/sql-reference/sql/create-view#create-or-alter-view).",
+	},
 	"is_secure": {
 		Type:             schema.TypeString,
 		Optional:         true,
@@ -708,6 +713,97 @@ func changedKeys(d *schema.ResourceData, keys ...string) []string {
 	return changed
 }
 
+// canUpdateViewWithCreateOrAlter excludes the cases where CREATE OR ALTER VIEW can not reproduce the configuration:
+// it can not convert temporary views, can not set column policies, and was not verified for recursive views and data metric functions.
+func canUpdateViewWithCreateOrAlter(d *schema.ResourceData, changedKeys []string) bool {
+	if !d.Get("use_create_or_alter").(bool) {
+		return false
+	}
+	if slices.Contains(changedKeys, "is_temporary") || slices.Contains(changedKeys, "is_recursive") {
+		return false
+	}
+	if d.Get("is_temporary").(string) == BooleanTrue || d.Get("is_recursive").(string) == BooleanTrue {
+		return false
+	}
+	if len(d.Get("data_metric_schedule").([]any)) > 0 || d.Get("data_metric_function").(*schema.Set).Len() > 0 {
+		return false
+	}
+	// Old columns are checked too, because CREATE OR ALTER VIEW keeps the existing policies instead of removing them.
+	oldColumns, newColumns := d.GetChange("column")
+	return !viewColumnsHavePolicy(oldColumns) && !viewColumnsHavePolicy(newColumns)
+}
+
+func viewColumnsHavePolicy(columnsRaw any) bool {
+	columns, ok := columnsRaw.([]any)
+	if !ok {
+		return false
+	}
+	for _, columnRaw := range columns {
+		column, ok := columnRaw.(map[string]any)
+		if !ok {
+			continue
+		}
+		if maskingPolicy, ok := column["masking_policy"].([]any); ok && len(maskingPolicy) > 0 {
+			return true
+		}
+		if projectionPolicy, ok := column["projection_policy"].([]any); ok && len(projectionPolicy) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func createOrAlterView(ctx context.Context, client *sdk.Client, d *schema.ResourceData, id sdk.SchemaObjectIdentifier) error {
+	view, err := client.Views.ShowByID(ctx, id)
+	if err != nil {
+		return err
+	}
+	req := sdk.NewCreateOrAlterViewRequest(id, d.Get("statement").(string))
+
+	// CREATE OR ALTER VIEW unsets the properties missing in the statement, so the current values are sent when the fields are not set in the config.
+	isSecure := view.IsSecure
+	if v := d.Get("is_secure").(string); v != BooleanDefault {
+		if isSecure, err = booleanStringToBool(v); err != nil {
+			return err
+		}
+	}
+	if isSecure {
+		req.WithSecure(true)
+	}
+
+	changeTracking := view.IsChangeTracking()
+	if v := d.Get("change_tracking").(string); v != BooleanDefault {
+		if changeTracking, err = booleanStringToBool(v); err != nil {
+			return err
+		}
+	}
+	req.WithChangeTracking(changeTracking)
+
+	if v := d.Get("comment").(string); len(v) > 0 {
+		req.WithComment(v)
+	}
+
+	// Read directly from the config for the same reason as in CreateView.
+	if len(d.GetRawConfig().AsValueMap()["column"].AsValueSlice()) > 0 {
+		columnsRaw := d.Get("column").([]any)
+		columns := make([]sdk.ViewCreateOrAlterColumnRequest, 0, len(columnsRaw))
+		for _, columnRaw := range columnsRaw {
+			column, ok := columnRaw.(map[string]any)
+			if !ok {
+				return fmt.Errorf("unable to extract column, non expected type of %T: %v", columnRaw, columnRaw)
+			}
+			columnReq := sdk.NewViewCreateOrAlterColumnRequest(column["column_name"].(string))
+			if comment, ok := column["comment"].(string); ok && len(comment) > 0 {
+				columnReq.WithComment(comment)
+			}
+			columns = append(columns, *columnReq)
+		}
+		req.WithColumns(columns)
+	}
+
+	return client.Views.CreateOrAlter(ctx, req)
+}
+
 func UpdateView(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*provider.Context).Client
 	id, err := sdk.ParseSchemaObjectIdentifier(d.Id())
@@ -740,8 +836,14 @@ func UpdateView(ctx context.Context, d *schema.ResourceData, meta any) diag.Diag
 
 	// change on these fields can not be ForceNew because then view is dropped explicitly and copying grants does not have effect
 	if keys := changedKeys(d, "statement", "is_temporary", "is_recursive", "column"); len(keys) > 0 {
-		log.Printf("[DEBUG] Detected change on %q, recreating...", keys)
-		return CreateView(true)(ctx, d, meta)
+		if !canUpdateViewWithCreateOrAlter(d, keys) {
+			log.Printf("[DEBUG] Detected change on %q, recreating...", keys)
+			return CreateView(true)(ctx, d, meta)
+		}
+		log.Printf("[DEBUG] Detected change on %q, altering with CREATE OR ALTER VIEW...", keys)
+		if err := createOrAlterView(ctx, client, d, id); err != nil {
+			return diag.FromErr(fmt.Errorf("error altering view %v with CREATE OR ALTER VIEW: %w", d.Id(), err))
+		}
 	}
 
 	if d.HasChange("comment") {

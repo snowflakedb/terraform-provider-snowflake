@@ -76,6 +76,14 @@ The [`snowflake_system_get_privatelink_config`](https://registry.terraform.io/pr
 
 No changes are required for existing configurations.
 
+### *(new feature)* `use_create_or_alter` in `snowflake_view`
+
+We have added the optional `use_create_or_alter` field to [`snowflake_view`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/view). When it is set to `true`, changes to `statement` and `column` are applied with [`CREATE OR ALTER VIEW`](https://docs.snowflake.com/en/sql-reference/sql/create-view#create-or-alter-view) instead of `CREATE OR REPLACE VIEW`. The field is not set by default, so existing configurations keep the current behavior.
+
+The provider still uses `CREATE OR REPLACE VIEW` when `is_temporary` or `is_recursive` is `true` or changes, when a column has a masking or projection policy, or when `data_metric_schedule` or `data_metric_function` is set. Reordering columns with `use_create_or_alter` set to `true` fails, because `CREATE OR ALTER VIEW` does not support it.
+
+Reference: [#5232](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5232).
+
 ### *(improvement)* Import rejects an integration of another type with a uniform error
 
 Importing an integration of another type into a catalog or notification integration resource fails, as it did before. The check is now generated from the type that the resource always creates, so the error names the checked attribute and has the same form for these resources: `invalid <attribute>, expected <value>, got <value>`. This applies to:

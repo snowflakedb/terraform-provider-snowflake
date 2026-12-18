@@ -24,6 +24,11 @@ func (v *views) Create(ctx context.Context, request *CreateViewRequest) error {
 	return validateAndExec(v.client, ctx, opts)
 }
 
+func (v *views) CreateOrAlter(ctx context.Context, request *CreateOrAlterViewRequest) error {
+	opts := request.toOpts()
+	return validateAndExec(v.client, ctx, opts)
+}
+
 func (v *views) Alter(ctx context.Context, request *AlterViewRequest) error {
 	opts := request.toOpts()
 	return validateAndExec(v.client, ctx, opts)
@@ -114,6 +119,27 @@ func (r *CreateViewRequest) toOpts() *CreateViewOptions {
 	}
 	if r.AggregationPolicy != nil {
 		opts.AggregationPolicy = r.AggregationPolicy.toOpts()
+	}
+	return opts
+}
+
+func (r *CreateOrAlterViewRequest) toOpts() *CreateOrAlterViewOptions {
+	opts := &CreateOrAlterViewOptions{
+		Secure:         r.Secure,
+		name:           r.name,
+		Comment:        r.Comment,
+		ChangeTracking: r.ChangeTracking,
+		sql:            r.sql,
+	}
+	if r.Columns != nil {
+		columns := make([]ViewCreateOrAlterColumn, len(r.Columns))
+		for i, v := range r.Columns {
+			columns[i] = ViewCreateOrAlterColumn{
+				Name:    v.Name,
+				Comment: v.Comment,
+			}
+		}
+		opts.Columns = columns
 	}
 	return opts
 }
