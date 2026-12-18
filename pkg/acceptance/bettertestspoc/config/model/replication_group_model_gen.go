@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -38,24 +39,24 @@ func ReplicationGroup(
 	resourceName string,
 	name string,
 	allowedAccounts []string,
-	objectTypes []string,
+	objectTypes []sdk.ReplicationGroupObjectType,
 ) *ReplicationGroupModel {
 	r := &ReplicationGroupModel{ResourceModelMeta: config.Meta(resourceName, resources.ReplicationGroup)}
 	r.WithName(name)
 	r.WithAllowedAccounts(allowedAccounts)
-	r.WithObjectTypes(objectTypes)
+	r.WithObjectTypesEnum(objectTypes...)
 	return r
 }
 
 func ReplicationGroupWithDefaultMeta(
 	name string,
 	allowedAccounts []string,
-	objectTypes []string,
+	objectTypes []sdk.ReplicationGroupObjectType,
 ) *ReplicationGroupModel {
 	r := &ReplicationGroupModel{ResourceModelMeta: config.DefaultMeta(resources.ReplicationGroup)}
 	r.WithName(name)
 	r.WithAllowedAccounts(allowedAccounts)
-	r.WithObjectTypes(objectTypes)
+	r.WithObjectTypesEnum(objectTypes...)
 	return r
 }
 
@@ -106,7 +107,16 @@ func (r *ReplicationGroupModel) WithName(name string) *ReplicationGroupModel {
 
 // allowed_external_volumes attribute type is not yet supported, so WithAllowedExternalVolumes can't be generated
 
-// allowed_integration_types attribute type is not yet supported, so WithAllowedIntegrationTypes can't be generated
+func (r *ReplicationGroupModel) WithAllowedIntegrationTypesEnum(allowedIntegrationTypes ...sdk.ReplicationGroupIntegrationType) *ReplicationGroupModel {
+	if len(allowedIntegrationTypes) == 0 {
+		r.AllowedIntegrationTypes = config.EmptyListVariable()
+		return r
+	}
+	r.AllowedIntegrationTypes = tfconfig.ListVariable(collections.Map(allowedIntegrationTypes, func(value sdk.ReplicationGroupIntegrationType) tfconfig.Variable {
+		return tfconfig.StringVariable(string(value))
+	})...)
+	return r
+}
 
 // allowed_shares attribute type is not yet supported, so WithAllowedShares can't be generated
 
@@ -135,7 +145,16 @@ func (r *ReplicationGroupModel) WithIgnoreEditionCheckBool(ignoreEditionCheck bo
 	return r
 }
 
-// object_types attribute type is not yet supported, so WithObjectTypes can't be generated
+func (r *ReplicationGroupModel) WithObjectTypesEnum(objectTypes ...sdk.ReplicationGroupObjectType) *ReplicationGroupModel {
+	if len(objectTypes) == 0 {
+		r.ObjectTypes = config.EmptyListVariable()
+		return r
+	}
+	r.ObjectTypes = tfconfig.ListVariable(collections.Map(objectTypes, func(value sdk.ReplicationGroupObjectType) tfconfig.Variable {
+		return tfconfig.StringVariable(string(value))
+	})...)
+	return r
+}
 
 func (r *ReplicationGroupModel) WithReplicationSchedule(replicationSchedule string) *ReplicationGroupModel {
 	r.ReplicationSchedule = tfconfig.StringVariable(replicationSchedule)

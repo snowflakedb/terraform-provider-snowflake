@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type FeaturePolicyResourceAssert struct {
@@ -49,6 +51,13 @@ func (f *FeaturePolicyResourceAssert) HasName(expected string) *FeaturePolicyRes
 
 func (f *FeaturePolicyResourceAssert) HasBlockedObjectTypesForCreation(expected ...string) *FeaturePolicyResourceAssert {
 	f.SetContainsExactlyStringValues("blocked_object_types_for_creation", expected...)
+	return f
+}
+
+func (f *FeaturePolicyResourceAssert) HasBlockedObjectTypesForCreationEnum(expected ...sdk.FeaturePolicyObjectType) *FeaturePolicyResourceAssert {
+	f.SetContainsExactlyStringValues("blocked_object_types_for_creation", collections.Map(expected, func(value sdk.FeaturePolicyObjectType) string {
+		return string(value)
+	})...)
 	return f
 }
 

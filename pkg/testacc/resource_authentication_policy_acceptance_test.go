@@ -176,9 +176,9 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 
 	completeModel := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
 		WithComment(comment).
-		WithAuthenticationMethods(sdk.AuthenticationMethodsOptionPassword).
+		WithAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionPassword).
 		WithMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequired).
-		WithClientTypes(sdk.ClientTypesOptionSnowflakeUi, sdk.ClientTypesOptionDrivers).
+		WithClientTypesEnum(sdk.ClientTypesOptionSnowflakeUi, sdk.ClientTypesOptionDrivers).
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().
 				WithEnforceMfaOnExternalAuthentication(sdk.EnforceMfaOnExternalAuthenticationOptionAll).
@@ -208,9 +208,9 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 
 	completeModelWithDifferentValues := model.AuthenticationPolicy("test", id2.DatabaseName(), id2.SchemaName(), id2.Name()).
 		WithComment(changedComment).
-		WithAuthenticationMethods(sdk.AuthenticationMethodsOptionSaml).
+		WithAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionSaml).
 		WithMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequiredPasswordOnly).
-		WithClientTypes(sdk.ClientTypesOptionSnowflakeCli, sdk.ClientTypesOptionDrivers).
+		WithClientTypesEnum(sdk.ClientTypesOptionSnowflakeCli, sdk.ClientTypesOptionDrivers).
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().
 				WithEnforceMfaOnExternalAuthentication(sdk.EnforceMfaOnExternalAuthenticationOptionNone).
@@ -538,9 +538,9 @@ func TestAcc_AuthenticationPolicy_CompleteUseCase(t *testing.T) {
 		WithNetworkPolicyEvaluation(sdk.NetworkPolicyEvaluationOptionNotEnforced)
 
 	completeModel := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithAuthenticationMethods(sdk.AuthenticationMethodsOptionPassword).
+		WithAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionPassword).
 		WithMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequired).
-		WithClientTypes(sdk.ClientTypesOptionSnowflakeUi, sdk.ClientTypesOptionDrivers).
+		WithClientTypesEnum(sdk.ClientTypesOptionSnowflakeUi, sdk.ClientTypesOptionDrivers).
 		WithSecurityIntegrations("ALL").
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().
@@ -740,11 +740,11 @@ func TestAcc_AuthenticationPolicy_enumSetCustomDiff(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 
 	modelWithEnumSets := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithAuthenticationMethods(sdk.AuthenticationMethodsOptionPassword).
-		WithClientTypes(sdk.ClientTypesOptionSnowflakeUi)
+		WithAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionPassword).
+		WithClientTypesEnum(sdk.ClientTypesOptionSnowflakeUi)
 	modelWithLowercaseEnumSets := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithAuthenticationMethods(acchelpers.EnumToLower(sdk.AuthenticationMethodsOptionPassword)).
-		WithClientTypes(acchelpers.EnumToLower(sdk.ClientTypesOptionSnowflakeUi))
+		WithAuthenticationMethodsEnum(acchelpers.EnumToLower(sdk.AuthenticationMethodsOptionPassword)).
+		WithClientTypesEnum(acchelpers.EnumToLower(sdk.ClientTypesOptionSnowflakeUi))
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -1012,11 +1012,11 @@ func TestAcc_AuthenticationPolicy_Validations(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 
 	modelInvalidAuthenticationMethods := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithAuthenticationMethods("invalid")
+		WithAuthenticationMethodsEnum("invalid")
 	modelInvalidMfaEnrollment := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
 		WithMfaEnrollmentEnum("invalid")
 	modelInvalidClientTypes := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithClientTypes("invalid")
+		WithClientTypesEnum("invalid")
 	modelInvalidEnforceMfaOnExternalAuthentication := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().
@@ -1052,7 +1052,7 @@ func TestAcc_AuthenticationPolicy_Validations(t *testing.T) {
 				}),
 		)
 	modelInvalidClientPolicyDriverType := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithClientTypes(sdk.ClientTypesOptionDrivers).
+		WithClientTypesEnum(sdk.ClientTypesOptionDrivers).
 		WithClientPolicyValue(tfconfig.SetVariable(
 			tfconfig.ObjectVariable(map[string]tfconfig.Variable{
 				"client_type":     tfconfig.StringVariable("invalid"),
@@ -1060,7 +1060,7 @@ func TestAcc_AuthenticationPolicy_Validations(t *testing.T) {
 			}),
 		))
 	modelClientPolicyIncompatibleClientTypes := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithClientTypes(sdk.ClientTypesOptionSnowflakeUi).
+		WithClientTypesEnum(sdk.ClientTypesOptionSnowflakeUi).
 		WithClientPolicy(
 			sdk.AuthenticationPolicyClientPolicyRequest{
 				ClientType: sdk.ClientPolicyDriverTypeGoDriver,

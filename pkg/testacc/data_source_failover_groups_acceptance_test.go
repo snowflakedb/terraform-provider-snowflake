@@ -42,7 +42,7 @@ func TestAcc_FailoverGroups_CompleteUseCase(t *testing.T) {
 	sourceAccount := testClient().Account.GetAccountIdentifier(t)
 	targetAccount := secondaryTestClient().Account.GetAccountIdentifier(t)
 
-	failoverGroupModel := model.FailoverGroup("t", id.Name(), []string{targetAccount.Name()}, []string{"DATABASES"}).
+	failoverGroupModel := model.FailoverGroup("t", id.Name(), []string{targetAccount.Name()}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).
 		WithAllowedDatabases([]string{database.ID().Name()}).
 		WithComment(comment).
 		WithReplicationSchedule(schedule)

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -40,24 +41,24 @@ func FailoverGroup(
 	resourceName string,
 	name string,
 	allowedAccounts []string,
-	objectTypes []string,
+	objectTypes []sdk.FailoverGroupObjectType,
 ) *FailoverGroupModel {
 	f := &FailoverGroupModel{ResourceModelMeta: config.Meta(resourceName, resources.FailoverGroup)}
 	f.WithName(name)
 	f.WithAllowedAccounts(allowedAccounts)
-	f.WithObjectTypes(objectTypes)
+	f.WithObjectTypesEnum(objectTypes...)
 	return f
 }
 
 func FailoverGroupWithDefaultMeta(
 	name string,
 	allowedAccounts []string,
-	objectTypes []string,
+	objectTypes []sdk.FailoverGroupObjectType,
 ) *FailoverGroupModel {
 	f := &FailoverGroupModel{ResourceModelMeta: config.DefaultMeta(resources.FailoverGroup)}
 	f.WithName(name)
 	f.WithAllowedAccounts(allowedAccounts)
-	f.WithObjectTypes(objectTypes)
+	f.WithObjectTypesEnum(objectTypes...)
 	return f
 }
 
@@ -108,7 +109,12 @@ func (f *FailoverGroupModel) WithName(name string) *FailoverGroupModel {
 
 // allowed_external_volumes attribute type is not yet supported, so WithAllowedExternalVolumes can't be generated
 
-// allowed_integration_types attribute type is not yet supported, so WithAllowedIntegrationTypes can't be generated
+func (f *FailoverGroupModel) WithAllowedIntegrationTypesEnum(allowedIntegrationTypes ...sdk.FailoverGroupIntegrationType) *FailoverGroupModel {
+	f.AllowedIntegrationTypes = tfconfig.SetVariable(collections.Map(allowedIntegrationTypes, func(value sdk.FailoverGroupIntegrationType) tfconfig.Variable {
+		return tfconfig.StringVariable(string(value))
+	})...)
+	return f
+}
 
 // allowed_shares attribute type is not yet supported, so WithAllowedShares can't be generated
 
@@ -132,7 +138,12 @@ func (f *FailoverGroupModel) WithIgnoreEditionCheck(ignoreEditionCheck bool) *Fa
 	return f
 }
 
-// object_types attribute type is not yet supported, so WithObjectTypes can't be generated
+func (f *FailoverGroupModel) WithObjectTypesEnum(objectTypes ...sdk.FailoverGroupObjectType) *FailoverGroupModel {
+	f.ObjectTypes = tfconfig.SetVariable(collections.Map(objectTypes, func(value sdk.FailoverGroupObjectType) tfconfig.Variable {
+		return tfconfig.StringVariable(string(value))
+	})...)
+	return f
+}
 
 func (f *FailoverGroupModel) WithOptimizedRefresh(optimizedRefresh bool) *FailoverGroupModel {
 	f.OptimizedRefresh = tfconfig.BoolVariable(optimizedRefresh)

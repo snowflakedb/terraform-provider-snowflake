@@ -144,7 +144,14 @@ func collectionField(obj Object, attr Attribute, storage AttributeType) Classifi
 	default:
 		panic(fmt.Sprintf("object %q: attribute %q has unsupported elem type %q", obj.Name, attr.Name, attr.Elem.Type))
 	}
-	return ClassifiedField{Name: attr.Name, Storage: storage, Elem: elem, Required: attr.Required}
+	field := ClassifiedField{Name: attr.Name, Storage: storage, Elem: elem, Required: attr.Required}
+	// TODO [next PRs]: type collections of identifiers and bools too. The model and assertion templates already map elements by SdkKind.
+	// Only string-backed elements work there, so int and float collections stay untyped.
+	if attr.Elem.Type == AttrEnum && attr.Elem.Enum != nil {
+		// For a collection, SdkValueType describes the element: Storage tells it is held as a list or a set of them.
+		field.SdkValueType = genhelpers.SdkValueType{SdkType: "sdk." + attr.Elem.Enum.sdkTypeName(), SdkKind: "enum"}
+	}
+	return field
 }
 
 func stringField(name string, required bool) ClassifiedField {

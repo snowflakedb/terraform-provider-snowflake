@@ -34,9 +34,9 @@ func TestAcc_FeaturePolicies_BasicUseCase_DifferentFiltering(t *testing.T) {
 		firstName, secondName = secondName, firstName
 	}
 
-	model1 := model.FeaturePolicyFromId("test1", id1).WithBlockedObjectTypesForCreation("TASKS")
-	model2 := model.FeaturePolicyFromId("test2", id2).WithBlockedObjectTypesForCreation("TASKS")
-	model3 := model.FeaturePolicyFromId("test3", id3).WithBlockedObjectTypesForCreation("TASKS")
+	model1 := model.FeaturePolicyFromId("test1", id1).WithBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks)
+	model2 := model.FeaturePolicyFromId("test2", id2).WithBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks)
+	model3 := model.FeaturePolicyFromId("test3", id3).WithBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks)
 	dependsOn := []string{model1.ResourceReference(), model2.ResourceReference(), model3.ResourceReference()}
 
 	likeFirst := datasourcemodel.FeaturePolicies("test").

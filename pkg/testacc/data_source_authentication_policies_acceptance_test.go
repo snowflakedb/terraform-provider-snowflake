@@ -24,9 +24,9 @@ func TestAcc_AuthenticationPolicies_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 
 	completeModel := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithAuthenticationMethods(sdk.AuthenticationMethodsOptionPassword).
+		WithAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionPassword).
 		WithMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequired).
-		WithClientTypes(sdk.ClientTypesOptionSnowflakeUi).
+		WithClientTypesEnum(sdk.ClientTypesOptionSnowflakeUi).
 		WithSecurityIntegrations("ALL").
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().

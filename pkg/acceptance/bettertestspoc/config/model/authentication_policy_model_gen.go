@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -111,18 +112,33 @@ func (a *AuthenticationPolicyModel) WithName(name string) *AuthenticationPolicyM
 	return a
 }
 
-// authentication_methods attribute type is not yet supported, so WithAuthenticationMethods can't be generated
+func (a *AuthenticationPolicyModel) WithAuthenticationMethodsEnum(authenticationMethods ...sdk.AuthenticationMethodsOption) *AuthenticationPolicyModel {
+	a.AuthenticationMethods = tfconfig.SetVariable(collections.Map(authenticationMethods, func(value sdk.AuthenticationMethodsOption) tfconfig.Variable {
+		return tfconfig.StringVariable(string(value))
+	})...)
+	return a
+}
 
 // client_policy attribute type is not yet supported, so WithClientPolicy can't be generated
 
-// client_types attribute type is not yet supported, so WithClientTypes can't be generated
+func (a *AuthenticationPolicyModel) WithClientTypesEnum(clientTypes ...sdk.ClientTypesOption) *AuthenticationPolicyModel {
+	a.ClientTypes = tfconfig.SetVariable(collections.Map(clientTypes, func(value sdk.ClientTypesOption) tfconfig.Variable {
+		return tfconfig.StringVariable(string(value))
+	})...)
+	return a
+}
 
 func (a *AuthenticationPolicyModel) WithComment(comment string) *AuthenticationPolicyModel {
 	a.Comment = tfconfig.StringVariable(comment)
 	return a
 }
 
-// mfa_authentication_methods attribute type is not yet supported, so WithMfaAuthenticationMethods can't be generated
+func (a *AuthenticationPolicyModel) WithMfaAuthenticationMethodsEnum(mfaAuthenticationMethods ...sdk.MfaAuthenticationMethodsOption) *AuthenticationPolicyModel {
+	a.MfaAuthenticationMethods = tfconfig.SetVariable(collections.Map(mfaAuthenticationMethods, func(value sdk.MfaAuthenticationMethodsOption) tfconfig.Variable {
+		return tfconfig.StringVariable(string(value))
+	})...)
+	return a
+}
 
 func (a *AuthenticationPolicyModel) WithMfaEnrollment(mfaEnrollment string) *AuthenticationPolicyModel {
 	a.MfaEnrollment = tfconfig.StringVariable(mfaEnrollment)

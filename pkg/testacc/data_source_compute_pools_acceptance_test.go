@@ -33,7 +33,7 @@ func TestAcc_ComputePools_CompleteUseCase(t *testing.T) {
 		WithAutoResume("true").
 		WithInitiallySuspended("true").
 		WithAutoSuspendSecs(6767).
-		WithBackupInstanceFamilies(firstBackupFamily, secondBackupFamily).
+		WithBackupInstanceFamiliesEnum(firstBackupFamily, secondBackupFamily).
 		WithComment(comment)
 
 	dataSourceModel := datasourcemodel.ComputePools("test").

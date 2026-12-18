@@ -45,7 +45,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 		WithAutoResume("true").
 		WithInitiallySuspended("true").
 		WithAutoSuspendSecs(6767).
-		WithBackupInstanceFamilies(firstBackupFamily, secondBackupFamily).
+		WithBackupInstanceFamiliesEnum(firstBackupFamily, secondBackupFamily).
 		WithComment(comment)
 
 	modelCompleteWithDifferentValues := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 4, 3).
@@ -53,7 +53,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 		WithAutoResume("true").
 		WithInitiallySuspended("true").
 		WithAutoSuspendSecs(2222).
-		WithBackupInstanceFamilies(secondBackupFamily, firstBackupFamily).
+		WithBackupInstanceFamiliesEnum(secondBackupFamily, firstBackupFamily).
 		WithComment(changedComment)
 
 	modelBasicWithApp := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 4, 3).
@@ -217,7 +217,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasAutoResumeString("true").
 						HasAutoSuspendSecsString("6767").
-						HasBackupInstanceFamilies(string(firstBackupFamily), string(secondBackupFamily)).
+						HasBackupInstanceFamiliesEnum(firstBackupFamily, secondBackupFamily).
 						HasCommentString(comment).
 						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString("true").
@@ -272,7 +272,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasAutoResumeString("true").
 						HasAutoSuspendSecsString("2222").
-						HasBackupInstanceFamilies(string(secondBackupFamily), string(firstBackupFamily)).
+						HasBackupInstanceFamiliesEnum(secondBackupFamily, firstBackupFamily).
 						HasCommentString(changedComment).
 						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString("true").
@@ -327,7 +327,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasAutoResumeString("true").
 						HasAutoSuspendSecsString("2222").
-						HasBackupInstanceFamilies(string(secondBackupFamily), string(firstBackupFamily)).
+						HasBackupInstanceFamiliesEnum(secondBackupFamily, firstBackupFamily).
 						HasCommentString(changedComment).
 						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString("true").
@@ -486,7 +486,7 @@ func TestAcc_ComputePool_CompleteUseCase(t *testing.T) {
 		WithAutoResume("true").
 		WithInitiallySuspended("true").
 		WithAutoSuspendSecs(6767).
-		WithBackupInstanceFamilies(firstBackupFamily, secondBackupFamily).
+		WithBackupInstanceFamiliesEnum(firstBackupFamily, secondBackupFamily).
 		WithComment(comment)
 
 	modelCompleteWithApplicationName := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 2, 1).
@@ -494,7 +494,7 @@ func TestAcc_ComputePool_CompleteUseCase(t *testing.T) {
 		WithAutoResume("true").
 		WithInitiallySuspended("true").
 		WithAutoSuspendSecs(6767).
-		WithBackupInstanceFamilies(firstBackupFamily, secondBackupFamily).
+		WithBackupInstanceFamiliesEnum(firstBackupFamily, secondBackupFamily).
 		WithComment(comment)
 
 	providerModelImportPermissiveMode := providermodel.SnowflakeProvider().
@@ -515,7 +515,7 @@ func TestAcc_ComputePool_CompleteUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasAutoResumeString("true").
 						HasAutoSuspendSecsString("6767").
-						HasBackupInstanceFamilies(string(firstBackupFamily), string(secondBackupFamily)).
+						HasBackupInstanceFamiliesEnum(firstBackupFamily, secondBackupFamily).
 						HasCommentString(comment).
 						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString("true").

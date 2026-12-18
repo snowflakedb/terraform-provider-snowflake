@@ -14,10 +14,20 @@
             return {{ $assertVar }}
         }{{ if .SdkType }}{{/* TODO [next PRs]: migrate ssot-derived assertion generation to only the new methods. */}}
 
+        {{/* Typed variant of the assertion above, only for attributes with an SDK type. For a list or a set, SdkType is the element type. */}}
+        {{ if .IsCollection }}
+        func ({{ $assertVar }} *{{ $assertName }}) Has{{ SnakeCaseToCamel .Name }}{{ SdkMethodSuffix .SdkKind }}(expected ...{{ .SdkType }}) *{{ $assertName }} {
+            {{ $assertVar }}.{{ .AssertionCreator }}("{{ .Name }}", collections.Map(expected, func(value {{ .SdkType }}) string {
+                return {{ RunMapper (SdkValueMapper .SdkKind) "value" }}
+            })...)
+            return {{ $assertVar }}
+        }
+        {{ else }}
         func ({{ $assertVar }} *{{ $assertName }}) Has{{ SnakeCaseToCamel .Name }}{{ SdkMethodSuffix .SdkKind }}(expected {{ .SdkType }}) *{{ $assertName }} {
             {{ $assertVar }}.StringValueSet("{{ .Name }}", {{ RunMapper (SdkValueMapper .SdkKind) "expected" }})
             return {{ $assertVar }}
         }
+        {{ end }}
         {{ end }}
 
     {{ else -}}

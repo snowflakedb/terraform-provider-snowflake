@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -59,6 +60,13 @@ func (r *ReplicationGroupResourceAssert) HasAllowedIntegrationTypes(expected ...
 	return r
 }
 
+func (r *ReplicationGroupResourceAssert) HasAllowedIntegrationTypesEnum(expected ...sdk.ReplicationGroupIntegrationType) *ReplicationGroupResourceAssert {
+	r.ListContainsExactlyStringValuesInOrder("allowed_integration_types", collections.Map(expected, func(value sdk.ReplicationGroupIntegrationType) string {
+		return string(value)
+	})...)
+	return r
+}
+
 func (r *ReplicationGroupResourceAssert) HasAllowedShares(expected ...string) *ReplicationGroupResourceAssert {
 	r.ListContainsExactlyStringValuesInOrder("allowed_shares", expected...)
 	return r
@@ -101,6 +109,13 @@ func (r *ReplicationGroupResourceAssert) HasIsPrimary(expected bool) *Replicatio
 
 func (r *ReplicationGroupResourceAssert) HasObjectTypes(expected ...string) *ReplicationGroupResourceAssert {
 	r.ListContainsExactlyStringValuesInOrder("object_types", expected...)
+	return r
+}
+
+func (r *ReplicationGroupResourceAssert) HasObjectTypesEnum(expected ...sdk.ReplicationGroupObjectType) *ReplicationGroupResourceAssert {
+	r.ListContainsExactlyStringValuesInOrder("object_types", collections.Map(expected, func(value sdk.ReplicationGroupObjectType) string {
+		return string(value)
+	})...)
 	return r
 }
 

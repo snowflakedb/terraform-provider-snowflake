@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -118,7 +119,16 @@ func (c *ComputePoolModel) WithAutoSuspendSecs(autoSuspendSecs int) *ComputePool
 	return c
 }
 
-// backup_instance_families attribute type is not yet supported, so WithBackupInstanceFamilies can't be generated
+func (c *ComputePoolModel) WithBackupInstanceFamiliesEnum(backupInstanceFamilies ...sdk.ComputePoolInstanceFamily) *ComputePoolModel {
+	if len(backupInstanceFamilies) == 0 {
+		c.BackupInstanceFamilies = config.EmptyListVariable()
+		return c
+	}
+	c.BackupInstanceFamilies = tfconfig.ListVariable(collections.Map(backupInstanceFamilies, func(value sdk.ComputePoolInstanceFamily) tfconfig.Variable {
+		return tfconfig.StringVariable(string(value))
+	})...)
+	return c
+}
 
 func (c *ComputePoolModel) WithComment(comment string) *ComputePoolModel {
 	c.Comment = tfconfig.StringVariable(comment)

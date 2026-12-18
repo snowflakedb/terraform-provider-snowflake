@@ -6,10 +6,6 @@ import (
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
-func (r *ReplicationGroupModel) WithObjectTypes(objectTypes []string) *ReplicationGroupModel {
-	return r.WithObjectTypesValue(replicationGroupStringList(objectTypes))
-}
-
 func (r *ReplicationGroupModel) WithAllowedAccounts(allowedAccounts []string) *ReplicationGroupModel {
 	return r.WithAllowedAccountsValue(replicationGroupStringSet(allowedAccounts))
 }
@@ -24,10 +20,6 @@ func (r *ReplicationGroupModel) WithAllowedExternalVolumes(allowedExternalVolume
 
 func (r *ReplicationGroupModel) WithAllowedShares(allowedShares []string) *ReplicationGroupModel {
 	return r.WithAllowedSharesValue(replicationGroupStringList(allowedShares))
-}
-
-func (r *ReplicationGroupModel) WithAllowedIntegrationTypes(allowedIntegrationTypes []string) *ReplicationGroupModel {
-	return r.WithAllowedIntegrationTypesValue(replicationGroupStringList(allowedIntegrationTypes))
 }
 
 func replicationGroupStringSet(values []string) tfconfig.Variable {

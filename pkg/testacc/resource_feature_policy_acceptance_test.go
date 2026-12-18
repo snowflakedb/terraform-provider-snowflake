@@ -41,7 +41,7 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 	describedExternalPolicyDefinition := acchelpers.FeaturePolicyNormalizedDefinition(t, externalPolicyDefinition)
 
 	basic := model.FeaturePolicyFromId("t", id).
-		WithBlockedObjectTypesForCreation("TASKS")
+		WithBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks)
 	withOptionals := model.FeaturePolicyFromId("t", id).
 		WithBlockedObjectTypesForCreation("TABLE", "views").
 		WithComment(comment).
@@ -85,7 +85,7 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasDatabaseString(id.DatabaseName()).
 						HasSchemaString(id.SchemaName()).
-						HasBlockedObjectTypesForCreation(string(sdk.FeaturePolicyObjectTypeTasks)).
+						HasBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks).
 						HasCommentEmpty().
 						HasPolicyDefinitionEmpty(),
 					resourceshowoutputassert.ImportedFeaturePolicyShowOutput(t, helpers.EncodeResourceIdentifier(id)).
@@ -122,7 +122,7 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 				ImportStateCheck: assertThatImport(t,
 					resourceassert.ImportedFeaturePolicyResource(t, helpers.EncodeResourceIdentifier(id)).
 						HasNameString(id.Name()).
-						HasBlockedObjectTypesForCreation(string(sdk.FeaturePolicyObjectTypeTables), string(sdk.FeaturePolicyObjectTypeViews)).
+						HasBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTables, sdk.FeaturePolicyObjectTypeViews).
 						HasCommentString(comment).
 						HasPolicyDefinitionString(describedPolicyDefinition),
 					resourceshowoutputassert.ImportedFeaturePolicyShowOutput(t, helpers.EncodeResourceIdentifier(id)).
@@ -273,8 +273,8 @@ func TestAcc_FeaturePolicy_Rename(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	renamedId := sdk.NewSchemaObjectIdentifier(id.DatabaseName(), id.SchemaName(), testClient().Ids.Alpha())
 
-	basic := model.FeaturePolicyFromId("t", id).WithBlockedObjectTypesForCreation("TASKS")
-	renamed := model.FeaturePolicyFromId("t", renamedId).WithBlockedObjectTypesForCreation("TASKS")
+	basic := model.FeaturePolicyFromId("t", id).WithBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks)
+	renamed := model.FeaturePolicyFromId("t", renamedId).WithBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks)
 	ref := basic.ResourceReference()
 	blockedObjectTypes := []sdk.FeaturePolicyObjectType{sdk.FeaturePolicyObjectTypeTasks}
 

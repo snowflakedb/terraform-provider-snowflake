@@ -6,36 +6,6 @@ import (
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
-func (a *AuthenticationPolicyModel) WithAuthenticationMethods(authenticationMethods ...sdk.AuthenticationMethodsOption) *AuthenticationPolicyModel {
-	return a.WithAuthenticationMethodsValue(
-		tfconfig.SetVariable(
-			collections.Map(authenticationMethods, func(authenticationMethod sdk.AuthenticationMethodsOption) tfconfig.Variable {
-				return tfconfig.StringVariable(string(authenticationMethod))
-			})...,
-		),
-	)
-}
-
-func (a *AuthenticationPolicyModel) WithMfaAuthenticationMethods(mfaAuthenticationMethods ...sdk.MfaAuthenticationMethodsOption) *AuthenticationPolicyModel {
-	return a.WithMfaAuthenticationMethodsValue(
-		tfconfig.SetVariable(
-			collections.Map(mfaAuthenticationMethods, func(mfaAuthenticationMethod sdk.MfaAuthenticationMethodsOption) tfconfig.Variable {
-				return tfconfig.StringVariable(string(mfaAuthenticationMethod))
-			})...,
-		),
-	)
-}
-
-func (a *AuthenticationPolicyModel) WithClientTypes(clientTypes ...sdk.ClientTypesOption) *AuthenticationPolicyModel {
-	return a.WithClientTypesValue(
-		tfconfig.SetVariable(
-			collections.Map(clientTypes, func(clientType sdk.ClientTypesOption) tfconfig.Variable {
-				return tfconfig.StringVariable(string(clientType))
-			})...,
-		),
-	)
-}
-
 func (a *AuthenticationPolicyModel) WithClientPolicy(entries ...sdk.AuthenticationPolicyClientPolicyRequest) *AuthenticationPolicyModel {
 	blocks := make([]tfconfig.Variable, len(entries))
 	for i, e := range entries {

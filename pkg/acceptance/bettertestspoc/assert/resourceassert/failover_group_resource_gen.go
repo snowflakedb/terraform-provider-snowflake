@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -58,6 +59,13 @@ func (f *FailoverGroupResourceAssert) HasAllowedIntegrationTypes(expected ...str
 	return f
 }
 
+func (f *FailoverGroupResourceAssert) HasAllowedIntegrationTypesEnum(expected ...sdk.FailoverGroupIntegrationType) *FailoverGroupResourceAssert {
+	f.SetContainsExactlyStringValues("allowed_integration_types", collections.Map(expected, func(value sdk.FailoverGroupIntegrationType) string {
+		return string(value)
+	})...)
+	return f
+}
+
 func (f *FailoverGroupResourceAssert) HasAllowedShares(expected ...string) *FailoverGroupResourceAssert {
 	f.SetContainsExactlyStringValues("allowed_shares", expected...)
 	return f
@@ -95,6 +103,13 @@ func (f *FailoverGroupResourceAssert) HasIsPrimary(expected bool) *FailoverGroup
 
 func (f *FailoverGroupResourceAssert) HasObjectTypes(expected ...string) *FailoverGroupResourceAssert {
 	f.SetContainsExactlyStringValues("object_types", expected...)
+	return f
+}
+
+func (f *FailoverGroupResourceAssert) HasObjectTypesEnum(expected ...sdk.FailoverGroupObjectType) *FailoverGroupResourceAssert {
+	f.SetContainsExactlyStringValues("object_types", collections.Map(expected, func(value sdk.FailoverGroupObjectType) string {
+		return string(value)
+	})...)
 	return f
 }
 

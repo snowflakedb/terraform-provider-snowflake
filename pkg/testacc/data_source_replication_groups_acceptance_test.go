@@ -51,19 +51,19 @@ func TestAcc_ReplicationGroups_CompleteUseCase(t *testing.T) {
 	allowedAccount := secondaryTestClient().Account.GetAccountIdentifier(t)
 	sourceAccount := testClient().Account.GetAccountIdentifier(t)
 	// SHOW returns these in its own order. The resource stores that order.
-	objectTypes := []string{
-		string(sdk.ReplicationGroupObjectTypeDatabases),
-		string(sdk.ReplicationGroupObjectTypeRoles),
-		string(sdk.ReplicationGroupObjectTypeExternalVolumes),
-		string(sdk.ReplicationGroupObjectTypeShares),
-		string(sdk.ReplicationGroupObjectTypeIntegrations),
+	objectTypes := []sdk.ReplicationGroupObjectType{
+		sdk.ReplicationGroupObjectTypeDatabases,
+		sdk.ReplicationGroupObjectTypeRoles,
+		sdk.ReplicationGroupObjectTypeExternalVolumes,
+		sdk.ReplicationGroupObjectTypeShares,
+		sdk.ReplicationGroupObjectTypeIntegrations,
 	}
-	integrationTypes := []string{
-		string(sdk.ReplicationGroupIntegrationTypeApiIntegrations),
-		string(sdk.ReplicationGroupIntegrationTypeExternalAccessIntegrations),
-		string(sdk.ReplicationGroupIntegrationTypeNotificationIntegrations),
-		string(sdk.ReplicationGroupIntegrationTypeSecurityIntegrations),
-		string(sdk.ReplicationGroupIntegrationTypeStorageIntegrations),
+	integrationTypes := []sdk.ReplicationGroupIntegrationType{
+		sdk.ReplicationGroupIntegrationTypeApiIntegrations,
+		sdk.ReplicationGroupIntegrationTypeExternalAccessIntegrations,
+		sdk.ReplicationGroupIntegrationTypeNotificationIntegrations,
+		sdk.ReplicationGroupIntegrationTypeSecurityIntegrations,
+		sdk.ReplicationGroupIntegrationTypeStorageIntegrations,
 	}
 
 	// CREATE has no COMMENT clause. The second config is what sends the ALTER.
@@ -73,7 +73,7 @@ func TestAcc_ReplicationGroups_CompleteUseCase(t *testing.T) {
 			WithAllowedDatabases([]string{database.ID().FullyQualifiedName(), database2.ID().FullyQualifiedName()}).
 			WithAllowedExternalVolumes([]string{externalVolume.FullyQualifiedName()}).
 			WithAllowedShares([]string{share.ID().FullyQualifiedName()}).
-			WithAllowedIntegrationTypes(integrationTypes).
+			WithAllowedIntegrationTypesEnum(integrationTypes...).
 			WithReplicationSchedule(schedule).
 			WithErrorIntegration(errorIntegration.ID().FullyQualifiedName())
 		if withComment {

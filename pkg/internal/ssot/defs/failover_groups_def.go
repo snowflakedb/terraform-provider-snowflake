@@ -422,7 +422,6 @@ var FailoverGroup = ssot.Object{
 		ssot.WithAllGenerators(
 			ssot.WithSchema(ssot.SchemaShow(ssot.SchemaShowManualFields(&FailoverGroupAttrs.ObjectTypes, &FailoverGroupAttrs.AllowedIntegrationTypes))),
 			ssot.WithModel(
-				ssot.ModelRequestType(&FailoverGroupAttrs.ObjectTypes, "[]string"),
 				ssot.ModelRequestType(&FailoverGroupAttrs.AllowedAccounts, "[]string"),
 			),
 		),

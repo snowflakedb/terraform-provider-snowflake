@@ -27,6 +27,12 @@ type ResourceConfigBuilderAttributeModel struct {
 	genhelpers.SdkValueType
 }
 
+// IsList reports a list attribute. Its SdkType is the type of one element.
+func (a ResourceConfigBuilderAttributeModel) IsList() bool { return a.OriginalType == schema.TypeList }
+
+// IsSet reports a set attribute. Its SdkType is the type of one element.
+func (a ResourceConfigBuilderAttributeModel) IsSet() bool { return a.OriginalType == schema.TypeSet }
+
 var excludedAttributeNames = []string{
 	resources.ShowOutputAttributeName,
 	resources.ParametersAttributeName,
