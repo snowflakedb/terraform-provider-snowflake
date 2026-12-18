@@ -221,7 +221,7 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 						HasSchemaString(id.SchemaName()).
 						HasCommentString(comment).
 						HasAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionPassword).
-						HasMfaEnrollmentString(string(sdk.MfaEnrollmentOptionRequired)).
+						HasMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequired).
 						HasClientTypesEnum(sdk.ClientTypesOptionSnowflakeUi, sdk.ClientTypesOptionDrivers).
 						HasSecurityIntegrations("ALL").
 						HasClientPolicyEntries(completeModelClientPolicy...).
@@ -262,7 +262,7 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 						HasSchemaString(id2.SchemaName()).
 						HasCommentString(changedComment).
 						HasAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionSaml).
-						HasMfaEnrollmentString(string(sdk.MfaEnrollmentOptionRequiredPasswordOnly)).
+						HasMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequiredPasswordOnly).
 						HasClientTypesEnum(sdk.ClientTypesOptionSnowflakeCli, sdk.ClientTypesOptionDrivers).
 						HasSecurityIntegrations(samlIntegration.ID().Name()).
 						HasClientPolicyEntries(differentModelClientPolicy...).
@@ -353,7 +353,7 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 						HasSchemaString(id2.SchemaName()).
 						HasCommentString(changedComment).
 						HasAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionSaml).
-						HasMfaEnrollmentString(string(sdk.MfaEnrollmentOptionRequiredPasswordOnly)).
+						HasMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequiredPasswordOnly).
 						HasClientTypesEnum(sdk.ClientTypesOptionSnowflakeCli, sdk.ClientTypesOptionDrivers).
 						HasSecurityIntegrations(samlIntegration.ID().Name()).
 						HasClientPolicyEntries(differentModelClientPolicy...).
@@ -500,7 +500,7 @@ func TestAcc_AuthenticationPolicy_CompleteUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasCommentString(comment).
 						HasAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionPassword).
-						HasMfaEnrollmentString(string(sdk.MfaEnrollmentOptionRequired)).
+						HasMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequired).
 						HasClientTypesEnum(sdk.ClientTypesOptionSnowflakeUi, sdk.ClientTypesOptionDrivers).
 						HasSecurityIntegrations("ALL").
 						HasClientPolicyEntries(completeModelClientPolicy...).

@@ -94,7 +94,7 @@ func TestAcc_WarehouseAdaptive_BasicUseCase(t *testing.T) {
 		resourceassert.WarehouseAdaptiveResource(t, ref).
 			HasNameString(warehouseId.Name()).
 			HasCommentString(comment).
-			HasMaxQueryPerformanceLevelString(string(sdk.MaxQueryPerformanceLevelLarge)).
+			HasMaxQueryPerformanceLevelEnum(sdk.MaxQueryPerformanceLevelLarge).
 			HasQueryThroughputMultiplier(2).
 			HasResourceMonitorString(resourceMonitor.ID().Name()).
 			HasStatementQueuedTimeoutInSeconds(300).
@@ -282,7 +282,7 @@ func TestAcc_WarehouseAdaptive_CompleteUseCase(t *testing.T) {
 					resourceassert.WarehouseAdaptiveResource(t, warehouseModelComplete.ResourceReference()).
 						HasNameString(warehouseId.Name()).
 						HasCommentString(comment).
-						HasMaxQueryPerformanceLevelString(string(sdk.MaxQueryPerformanceLevelLarge)).
+						HasMaxQueryPerformanceLevelEnum(sdk.MaxQueryPerformanceLevelLarge).
 						HasQueryThroughputMultiplier(3).
 						HasResourceMonitorString(resourceMonitor.ID().Name()).
 						HasStatementQueuedTimeoutInSeconds(300).
@@ -488,7 +488,7 @@ import {
 					t,
 					resourceassert.WarehouseAdaptiveResource(t, adaptiveRef).
 						HasWarehouseTypeString(string(sdk.WarehouseTypeAdaptive)).
-						HasMaxQueryPerformanceLevelString(string(sdk.MaxQueryPerformanceLevelLarge)),
+						HasMaxQueryPerformanceLevelEnum(sdk.MaxQueryPerformanceLevelLarge),
 					resourceshowoutputassert.WarehouseAdaptiveShowOutput(t, adaptiveRef).
 						HasType(sdk.WarehouseTypeAdaptive).
 						HasState(sdk.WarehouseStateEnabled),

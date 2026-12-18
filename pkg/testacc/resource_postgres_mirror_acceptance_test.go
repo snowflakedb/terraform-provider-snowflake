@@ -139,7 +139,7 @@ func TestAcc_PostgresMirror_BasicUseCase(t *testing.T) {
 			HasPostgresTables(helpers.PostgresMirrorFixtureTable1, helpers.PostgresMirrorFixtureMixedCaseTable).
 			HasPostgresSchemas(helpers.PostgresMirrorFixtureSchemaB).
 			HasRefreshIntervalSeconds(30).
-			HasTargetTableTypeString(string(sdk.PostgresMirrorTargetTableTypeIceberg)).
+			HasTargetTableTypeEnum(sdk.PostgresMirrorTargetTableTypeIceberg).
 			HasExternalVolumeEmpty().
 			HasWarehouseString(warehouse.ID().Name()).
 			HasDropTargetDatabaseOnDestroyString("true"),
@@ -320,7 +320,7 @@ func TestAcc_PostgresMirror_BasicUseCase_Import(t *testing.T) {
 						HasPostgresTables(helpers.PostgresMirrorFixtureTable1).
 						HasPostgresSchemasEmpty().
 						HasRefreshIntervalMinutes(10).
-						HasTargetTableTypeString(string(details.TargetTableType)).
+						HasTargetTableTypeEnum(details.TargetTableType).
 						HasExternalVolumeEmpty().
 						HasWarehouseEmpty().
 						HasDropTargetDatabaseOnDestroyString("true"),
@@ -397,7 +397,7 @@ func TestAcc_PostgresMirror_DefaultTargetTableType(t *testing.T) {
 				Config: config.FromModels(t, withDefaultTargetTableType),
 				Check: assertThat(t,
 					resourceassert.PostgresMirrorResource(t, ref).
-						HasTargetTableTypeString(string(sdk.PostgresMirrorTargetTableTypeSnowflake)),
+						HasTargetTableTypeEnum(sdk.PostgresMirrorTargetTableTypeSnowflake),
 				),
 			},
 			// Update - removing the explicit default replaces the mirror, because target_table_type is ForceNew and an omitted value is not compared with the Snowflake default
@@ -562,7 +562,7 @@ func TestAcc_PostgresMirror_ExternalVolume(t *testing.T) {
 				Config: config.FromModels(t, iceberg),
 				Check: assertThat(t,
 					resourceassert.PostgresMirrorResource(t, ref).
-						HasTargetTableTypeString(string(sdk.PostgresMirrorTargetTableTypeIceberg)).
+						HasTargetTableTypeEnum(sdk.PostgresMirrorTargetTableTypeIceberg).
 						HasExternalVolumeString(externalVolumeId.FullyQualifiedName()),
 					// Create sends the external volume quoted, and DESCRIBE_MIRROR returns it as sent.
 					resourceshowoutputassert.PostgresMirrorDescribeOutput(t, ref).

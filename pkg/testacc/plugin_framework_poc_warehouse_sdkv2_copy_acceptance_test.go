@@ -168,11 +168,11 @@ func TestAcc_TerraformPluginFrameworkPoc_WarehousePoc_BasicFlows(t *testing.T) {
 					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(warehouseId), "fully_qualified_name", warehouseId.FullyQualifiedName())),
 					resourceassert.ImportedWarehouseResource(t, helpers.EncodeResourceIdentifier(warehouseId)).
 						HasNameString(warehouseId.Name()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
-						HasWarehouseSizeString(string(sdk.WarehouseSizeXSmall)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
+						HasWarehouseSizeEnum(sdk.WarehouseSizeXSmall).
 						HasMaxClusterCountString("1").
 						HasMinClusterCountString("1").
-						HasScalingPolicyString(string(sdk.ScalingPolicyStandard)).
+						HasScalingPolicyEnum(sdk.ScalingPolicyStandard).
 						HasAutoSuspendString("600").
 						HasAutoResumeString("true").
 						HasResourceMonitorString("").
@@ -227,11 +227,11 @@ func TestAcc_TerraformPluginFrameworkPoc_WarehousePoc_BasicFlows(t *testing.T) {
 					t,
 					resourceassert.WarehouseResource(t, replaceResourceReference(warehouseModelRenamedFullWithoutParameters.ResourceReference())).
 						HasNameString(warehouseId2.Name()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
-						HasWarehouseSizeString(string(sdk.WarehouseSizeXSmall)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
+						HasWarehouseSizeEnum(sdk.WarehouseSizeXSmall).
 						HasMaxClusterCountString("1").
 						HasMinClusterCountString("1").
-						HasScalingPolicyString(string(sdk.ScalingPolicyStandard)).
+						HasScalingPolicyEnum(sdk.ScalingPolicyStandard).
 						HasAutoSuspendString("600").
 						HasAutoResumeString(r.BooleanTrue).
 						HasInitiallySuspendedString(r.BooleanFalse).
@@ -262,11 +262,11 @@ func TestAcc_TerraformPluginFrameworkPoc_WarehousePoc_BasicFlows(t *testing.T) {
 					// no changes in the attributes, only for parameters
 					resourceassert.WarehouseResource(t, replaceResourceReference(warehouseModel.ResourceReference())).
 						HasNameString(warehouseId2.Name()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
-						HasWarehouseSizeString(string(sdk.WarehouseSizeXSmall)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
+						HasWarehouseSizeEnum(sdk.WarehouseSizeXSmall).
 						HasMaxClusterCountString("1").
 						HasMinClusterCountString("1").
-						HasScalingPolicyString(string(sdk.ScalingPolicyStandard)).
+						HasScalingPolicyEnum(sdk.ScalingPolicyStandard).
 						HasAutoSuspendString("600").
 						HasAutoResumeString(r.BooleanTrue).
 						HasInitiallySuspendedString(r.BooleanFalse).
@@ -293,7 +293,7 @@ func TestAcc_TerraformPluginFrameworkPoc_WarehousePoc_BasicFlows(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, replaceResourceReference(warehouseModelRenamedFullWithParametersMediumSize.ResourceReference())).
-						HasWarehouseSizeString(string(sdk.WarehouseSizeMedium)),
+						HasWarehouseSizeEnum(sdk.WarehouseSizeMedium),
 					objectassert.Warehouse(t, warehouseId2).
 						HasSize(sdk.WarehouseSizeMedium),
 				),
@@ -321,11 +321,11 @@ func TestAcc_TerraformPluginFrameworkPoc_WarehousePoc_BasicFlows(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, replaceResourceReference(warehouseModelRenamedFullWithParametersMediumSize.ResourceReference())).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
-						HasWarehouseSizeString(string(sdk.WarehouseSizeMedium)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
+						HasWarehouseSizeEnum(sdk.WarehouseSizeMedium).
 						HasMaxClusterCountString("4").
 						HasMinClusterCountString("2").
-						HasScalingPolicyString(string(sdk.ScalingPolicyEconomy)).
+						HasScalingPolicyEnum(sdk.ScalingPolicyEconomy).
 						HasAutoSuspendString("1200").
 						HasAutoResumeString("false").
 						// TODO [SNOW-2298083]: change after IgnoreAfterCreation is added

@@ -27,9 +27,9 @@ func TestAcc_CatalogIntegrations_BasicUseCase_DifferentFiltering(t *testing.T) {
 	idTwo := testClient().Ids.RandomAccountObjectIdentifierWithPrefix(prefix)
 	idThree := testClient().Ids.RandomAccountObjectIdentifier()
 
-	model1 := model.CatalogIntegrationObjectStorage("test1", idOne.Name(), false, string(sdk.CatalogIntegrationTableFormatIceberg))
-	model2 := model.CatalogIntegrationObjectStorage("test2", idTwo.Name(), false, string(sdk.CatalogIntegrationTableFormatDelta))
-	model3 := model.CatalogIntegrationObjectStorage("test3", idThree.Name(), false, string(sdk.CatalogIntegrationTableFormatIceberg))
+	model1 := model.CatalogIntegrationObjectStorage("test1", idOne.Name(), false, sdk.CatalogIntegrationTableFormatIceberg)
+	model2 := model.CatalogIntegrationObjectStorage("test2", idTwo.Name(), false, sdk.CatalogIntegrationTableFormatDelta)
+	model3 := model.CatalogIntegrationObjectStorage("test3", idThree.Name(), false, sdk.CatalogIntegrationTableFormatIceberg)
 
 	catalogIntegrationsModelLikeFirst := datasourcemodel.CatalogIntegrations("test").
 		WithWithDescribe(false).
@@ -141,7 +141,7 @@ func TestAcc_CatalogIntegrations_CompleteUseCase(t *testing.T) {
 	icebergId := testClient().Ids.RandomAccountObjectIdentifierWithPrefix(prefix + "ice")
 
 	catalogIntegrationAwsGlue := model.CatalogIntegrationAwsGlue("w", glueId.Name(), false, glueAwsRoleArn, glueCatalogId)
-	catalogIntegrationObjectStorage := model.CatalogIntegrationObjectStorage("w", objectStorageId.Name(), true, string(sdk.CatalogIntegrationTableFormatIceberg))
+	catalogIntegrationObjectStorage := model.CatalogIntegrationObjectStorage("w", objectStorageId.Name(), true, sdk.CatalogIntegrationTableFormatIceberg)
 	catalogIntegrationOpenCatalog := model.CatalogIntegrationOpenCatalogVar("w", openCatalogId.Name(), false, basicRestAuth, basicRestConfig, oauthClientSecretVariableName).
 		WithComment(comment)
 	catalogIntegrationIcebergRestOAuth := model.CatalogIntegrationIcebergRestOAuth("w", icebergId.Name(), false, icebergRestConfig, basicIcebergRestAuth, oauthClientSecretVariableName).
@@ -316,7 +316,7 @@ func TestAcc_CatalogIntegrations_MultipleTypes(t *testing.T) {
 	idTwo := testClient().Ids.RandomAccountObjectIdentifierWithPrefix(prefix + "2")
 
 	catalogIntegrationAwsGlueModel := model.CatalogIntegrationAwsGlue("w", idOne.Name(), false, glueAwsRoleArn, glueCatalogId)
-	catalogIntegrationObjectStorageModel := model.CatalogIntegrationObjectStorage("w", idTwo.Name(), false, string(sdk.CatalogIntegrationTableFormatIceberg))
+	catalogIntegrationObjectStorageModel := model.CatalogIntegrationObjectStorage("w", idTwo.Name(), false, sdk.CatalogIntegrationTableFormatIceberg)
 
 	catalogIntegrationsModel := datasourcemodel.CatalogIntegrations("test").
 		WithLike(prefix+"%").

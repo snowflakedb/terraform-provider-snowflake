@@ -116,7 +116,7 @@ func TestAcc_DcmProject_BasicUseCase(t *testing.T) {
 					resourceassert.ImportedDcmProjectResource(t, helpers.EncodeResourceIdentifier(id)).
 						HasNameString(id.Name()).
 						HasCommentString(comment).
-						HasLogLevelString(string(logLevel)),
+						HasLogLevelEnum(logLevel),
 					resourceshowoutputassert.ImportedDcmProjectShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasName(id.Name()).
 						HasComment(comment),
@@ -299,7 +299,7 @@ func dcmProjectAssertions(t *testing.T, ref string, id sdk.SchemaObjectIdentifie
 	} else {
 		objectParametersAsserts.HasLogLevelLevel(logLevelType)
 	}
-	resourceAsserts.HasLogLevelString(string(logLevel))
+	resourceAsserts.HasLogLevelEnum(logLevel)
 
 	return []assert.TestCheckFuncProvider{
 		resourceAsserts,

@@ -16,6 +16,7 @@ var (
 		genhelpers.FirstLetter,
 		genhelpers.SnakeCaseToCamel,
 		genhelpers.RemoveForbiddenAttributeNameSuffix,
+		genhelpers.SdkMethodSuffix,
 	)).Parse(definitionTemplateContent)
 
 	//go:embed templates/marshal_json.tmpl

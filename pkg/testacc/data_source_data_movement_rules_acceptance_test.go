@@ -26,7 +26,7 @@ func TestAcc_DataMovementRules_BasicUseCase(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	comment := random.Comment()
 
-	ruleModel := model.DataMovementRule("test", id.DatabaseName(), id.SchemaName(), id.Name(), dataMovementRuleMaxRows, string(sdk.DataMovementRuleTypeCopyIntoExternalStage)).
+	ruleModel := model.DataMovementRule("test", id.DatabaseName(), id.SchemaName(), id.Name(), dataMovementRuleMaxRows, sdk.DataMovementRuleTypeCopyIntoExternalStage).
 		WithComment(comment)
 
 	dataMovementRulesModel := datasourcemodel.DataMovementRules("test").
@@ -103,7 +103,7 @@ func TestAcc_DataMovementRules_Filtering(t *testing.T) {
 		firstName, secondName = secondName, firstName
 	}
 
-	movementType := string(sdk.DataMovementRuleTypeCopyIntoExternalStage)
+	movementType := sdk.DataMovementRuleTypeCopyIntoExternalStage
 	model1 := model.DataMovementRule("test1", id1.DatabaseName(), id1.SchemaName(), id1.Name(), dataMovementRuleMaxRows, movementType)
 	model2 := model.DataMovementRule("test2", id2.DatabaseName(), id2.SchemaName(), id2.Name(), dataMovementRuleMaxRows, movementType)
 	model3 := model.DataMovementRule("test3", id3.DatabaseName(), id3.SchemaName(), id3.Name(), dataMovementRuleMaxRows, movementType)

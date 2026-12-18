@@ -31,24 +31,24 @@ func CatalogIntegrationObjectStorage(
 	resourceName string,
 	name string,
 	enabled bool,
-	tableFormat string,
+	tableFormat sdk.CatalogIntegrationTableFormat,
 ) *CatalogIntegrationObjectStorageModel {
 	c := &CatalogIntegrationObjectStorageModel{ResourceModelMeta: config.Meta(resourceName, resources.CatalogIntegrationObjectStorage)}
 	c.WithName(name)
 	c.WithEnabled(enabled)
-	c.WithTableFormat(tableFormat)
+	c.WithTableFormatEnum(tableFormat)
 	return c
 }
 
 func CatalogIntegrationObjectStorageWithDefaultMeta(
 	name string,
 	enabled bool,
-	tableFormat string,
+	tableFormat sdk.CatalogIntegrationTableFormat,
 ) *CatalogIntegrationObjectStorageModel {
 	c := &CatalogIntegrationObjectStorageModel{ResourceModelMeta: config.DefaultMeta(resources.CatalogIntegrationObjectStorage)}
 	c.WithName(name)
 	c.WithEnabled(enabled)
-	c.WithTableFormat(tableFormat)
+	c.WithTableFormatEnum(tableFormat)
 	return c
 }
 

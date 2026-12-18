@@ -41,13 +41,13 @@ func TestAcc_DataMovementRule_BasicUseCase(t *testing.T) {
 	)
 
 	// max_rows is updated in place with its own SET. comment is SET/UNSET and cannot share that SET.
-	basic := model.DataMovementRule("t", id.DatabaseName(), id.SchemaName(), id.Name(), maxRows, string(movementType))
-	withOptionals := model.DataMovementRule("t", id.DatabaseName(), id.SchemaName(), id.Name(), otherMaxRows, string(movementType)).
+	basic := model.DataMovementRule("t", id.DatabaseName(), id.SchemaName(), id.Name(), maxRows, movementType)
+	withOptionals := model.DataMovementRule("t", id.DatabaseName(), id.SchemaName(), id.Name(), otherMaxRows, movementType).
 		WithComment(comment)
-	commentUnset := model.DataMovementRule("t", id.DatabaseName(), id.SchemaName(), id.Name(), otherMaxRows, string(movementType))
-	withInternalType := model.DataMovementRule("t", id.DatabaseName(), id.SchemaName(), id.Name(), maxRows, string(internalMovementType))
-	withSnowsightType := model.DataMovementRule("t", id.DatabaseName(), id.SchemaName(), id.Name(), maxRows, string(snowsightType))
-	renamed := model.DataMovementRule("t", id.DatabaseName(), id.SchemaName(), renamedId.Name(), maxRows, string(snowsightType))
+	commentUnset := model.DataMovementRule("t", id.DatabaseName(), id.SchemaName(), id.Name(), otherMaxRows, movementType)
+	withInternalType := model.DataMovementRule("t", id.DatabaseName(), id.SchemaName(), id.Name(), maxRows, internalMovementType)
+	withSnowsightType := model.DataMovementRule("t", id.DatabaseName(), id.SchemaName(), id.Name(), maxRows, snowsightType)
+	renamed := model.DataMovementRule("t", id.DatabaseName(), id.SchemaName(), renamedId.Name(), maxRows, snowsightType)
 	ref := basic.ResourceReference()
 
 	assertBasic := dataMovementRuleAssertions(t, ref, id, movementType, maxRows, "")
@@ -82,7 +82,7 @@ func TestAcc_DataMovementRule_BasicUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasDatabaseString(id.DatabaseName()).
 						HasSchemaString(id.SchemaName()).
-						HasTypeString(string(movementType)).
+						HasTypeEnum(movementType).
 						HasMaxRowsString(maxRows).
 						HasCommentEmpty(),
 					resourceshowoutputassert.ImportedDataMovementRuleShowOutput(t, helpers.EncodeResourceIdentifier(id)).
@@ -137,7 +137,7 @@ func TestAcc_DataMovementRule_BasicUseCase(t *testing.T) {
 				ImportStateCheck: assertThatImport(t,
 					resourceassert.ImportedDataMovementRuleResource(t, helpers.EncodeResourceIdentifier(id)).
 						HasNameString(id.Name()).
-						HasTypeString(string(movementType)).
+						HasTypeEnum(movementType).
 						HasMaxRowsString(otherMaxRows).
 						HasCommentString(comment),
 					resourceshowoutputassert.ImportedDataMovementRuleShowOutput(t, helpers.EncodeResourceIdentifier(id)).
@@ -254,7 +254,7 @@ func dataMovementRuleAssertions(t *testing.T, ref string, id sdk.SchemaObjectIde
 		HasNameString(id.Name()).
 		HasDatabaseString(id.DatabaseName()).
 		HasSchemaString(id.SchemaName()).
-		HasTypeString(string(movementType)).
+		HasTypeEnum(movementType).
 		HasMaxRowsString(maxRows).
 		HasFullyQualifiedNameString(id.FullyQualifiedName())
 	showCheck := resourceshowoutputassert.DataMovementRuleShowOutput(t, ref).

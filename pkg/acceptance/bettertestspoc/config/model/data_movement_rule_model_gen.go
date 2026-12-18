@@ -34,14 +34,14 @@ func DataMovementRule(
 	schema string,
 	name string,
 	maxRows string,
-	type_ string,
+	type_ sdk.DataMovementRuleType,
 ) *DataMovementRuleModel {
 	d := &DataMovementRuleModel{ResourceModelMeta: config.Meta(resourceName, resources.DataMovementRule)}
 	d.WithDatabase(database)
 	d.WithSchema(schema)
 	d.WithName(name)
 	d.WithMaxRows(maxRows)
-	d.WithType(type_)
+	d.WithTypeEnum(type_)
 	return d
 }
 
@@ -50,14 +50,14 @@ func DataMovementRuleWithDefaultMeta(
 	schema string,
 	name string,
 	maxRows string,
-	type_ string,
+	type_ sdk.DataMovementRuleType,
 ) *DataMovementRuleModel {
 	d := &DataMovementRuleModel{ResourceModelMeta: config.DefaultMeta(resources.DataMovementRule)}
 	d.WithDatabase(database)
 	d.WithSchema(schema)
 	d.WithName(name)
 	d.WithMaxRows(maxRows)
-	d.WithType(type_)
+	d.WithTypeEnum(type_)
 	return d
 }
 

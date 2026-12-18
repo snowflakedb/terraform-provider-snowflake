@@ -38,9 +38,9 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 	comment, changedComment := random.Comment(), random.Comment()
 	firstBackupFamily, secondBackupFamily := sdk.ComputePoolInstanceFamilyCpuX64M, sdk.ComputePoolInstanceFamilyCpuX64L
 
-	modelBasic := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 2, 1)
+	modelBasic := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 2, 1)
 
-	modelComplete := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 2, 1).
+	modelComplete := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 2, 1).
 		WithForApplication(application.ID().FullyQualifiedName()).
 		WithAutoResume("true").
 		WithInitiallySuspended("true").
@@ -48,7 +48,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 		WithBackupInstanceFamilies(firstBackupFamily, secondBackupFamily).
 		WithComment(comment)
 
-	modelCompleteWithDifferentValues := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 4, 3).
+	modelCompleteWithDifferentValues := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 4, 3).
 		WithForApplication(application.ID().FullyQualifiedName()).
 		WithAutoResume("true").
 		WithInitiallySuspended("true").
@@ -56,10 +56,10 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 		WithBackupInstanceFamilies(secondBackupFamily, firstBackupFamily).
 		WithComment(changedComment)
 
-	modelBasicWithApp := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 4, 3).
+	modelBasicWithApp := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 4, 3).
 		WithInitiallySuspended("true").
 		WithForApplication(application.ID().FullyQualifiedName())
-	modelCompleteWithDifferentInstanceFamily := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64M), 4, 3).
+	modelCompleteWithDifferentInstanceFamily := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64M, 4, 3).
 		WithInitiallySuspended("true").
 		WithForApplication(application.ID().FullyQualifiedName())
 
@@ -86,7 +86,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasCommentString("").
 						HasForApplicationEmpty().
 						HasInitiallySuspendedString(r.BooleanDefault).
-						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
+						HasInstanceFamilyEnum(sdk.ComputePoolInstanceFamilyCpuX64S).
 						HasMaxNodesString("2").
 						HasMinNodesString("1").
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
@@ -151,7 +151,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasCommentString("").
 						HasForApplication("").
 						HasNoInitiallySuspended().
-						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
+						HasInstanceFamilyEnum(sdk.ComputePoolInstanceFamilyCpuX64S).
 						HasMaxNodesString("2").
 						HasMinNodesString("1").
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
@@ -221,7 +221,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasCommentString(comment).
 						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString("true").
-						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
+						HasInstanceFamilyEnum(sdk.ComputePoolInstanceFamilyCpuX64S).
 						HasMaxNodesString("2").
 						HasMinNodesString("1").
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
@@ -276,7 +276,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasCommentString(changedComment).
 						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString("true").
-						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
+						HasInstanceFamilyEnum(sdk.ComputePoolInstanceFamilyCpuX64S).
 						HasMaxNodesString("4").
 						HasMinNodesString("3").
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
@@ -331,7 +331,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasCommentString(changedComment).
 						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString("true").
-						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
+						HasInstanceFamilyEnum(sdk.ComputePoolInstanceFamilyCpuX64S).
 						HasMaxNodesString("4").
 						HasMinNodesString("3").
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
@@ -397,7 +397,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasCommentString("").
 						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString(r.BooleanTrue).
-						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
+						HasInstanceFamilyEnum(sdk.ComputePoolInstanceFamilyCpuX64S).
 						HasMaxNodesString("4").
 						HasMinNodesString("3").
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
@@ -443,7 +443,7 @@ func TestAcc_ComputePool_BasicUseCase(t *testing.T) {
 						HasCommentString("").
 						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString(r.BooleanTrue).
-						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64M)).
+						HasInstanceFamilyEnum(sdk.ComputePoolInstanceFamilyCpuX64M).
 						HasMaxNodesString("4").
 						HasMinNodesString("3").
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
@@ -481,7 +481,7 @@ func TestAcc_ComputePool_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 	firstBackupFamily, secondBackupFamily := sdk.ComputePoolInstanceFamilyCpuX64M, sdk.ComputePoolInstanceFamilyCpuX64L
 
-	modelComplete := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 2, 1).
+	modelComplete := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 2, 1).
 		WithForApplication(application.ID().FullyQualifiedName()).
 		WithAutoResume("true").
 		WithInitiallySuspended("true").
@@ -489,7 +489,7 @@ func TestAcc_ComputePool_CompleteUseCase(t *testing.T) {
 		WithBackupInstanceFamilies(firstBackupFamily, secondBackupFamily).
 		WithComment(comment)
 
-	modelCompleteWithApplicationName := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 2, 1).
+	modelCompleteWithApplicationName := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 2, 1).
 		WithForApplication(application.ID().Name()).
 		WithAutoResume("true").
 		WithInitiallySuspended("true").
@@ -519,7 +519,7 @@ func TestAcc_ComputePool_CompleteUseCase(t *testing.T) {
 						HasCommentString(comment).
 						HasForApplicationString(application.ID().Name()).
 						HasInitiallySuspendedString("true").
-						HasInstanceFamilyString(string(sdk.ComputePoolInstanceFamilyCpuX64S)).
+						HasInstanceFamilyEnum(sdk.ComputePoolInstanceFamilyCpuX64S).
 						HasMaxNodesString("2").
 						HasMinNodesString("1").
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
@@ -592,7 +592,7 @@ func TestAcc_ComputePool_CompleteUseCase(t *testing.T) {
 func TestAcc_ComputePool_BackupInstanceFamiliesNotSet_NoChangeOnRefresh(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 
-	modelBasic := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 1, 1).
+	modelBasic := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 1, 1).
 		WithInitiallySuspended("true")
 	providerModel := providermodel.SnowflakeProvider().
 		WithPreviewFeaturesEnabled(string(previewfeatures.ComputePoolResource))
@@ -643,16 +643,16 @@ func TestAcc_ComputePool_BackupInstanceFamiliesNotSet_NoChangeOnRefresh(t *testi
 func TestAcc_ComputePool_Validations(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 
-	modelInvalidMinNodes := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 2, 0)
-	modelInvalidMaxNodes := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 0, 2)
-	modelInvalidInstanceFamily := model.ComputePool("test", id.Name(), "invalid", 2, 1)
-	modelInvalidAutoResume := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 1, 1).
+	modelInvalidMinNodes := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 2, 0)
+	modelInvalidMaxNodes := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 0, 2)
+	modelInvalidInstanceFamily := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 2, 1).WithInstanceFamily("invalid")
+	modelInvalidAutoResume := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 1, 1).
 		WithAutoResume("invalid")
-	modelInvalidInitiallySuspended := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 1, 1).
+	modelInvalidInitiallySuspended := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 1, 1).
 		WithInitiallySuspended("invalid")
-	modelInvalidAutoSuspendSecs := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 1, 1).
+	modelInvalidAutoSuspendSecs := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 1, 1).
 		WithAutoSuspendSecs(-1)
-	modelInvalidBackupInstanceFamily := model.ComputePool("test", id.Name(), string(sdk.ComputePoolInstanceFamilyCpuX64S), 1, 1).
+	modelInvalidBackupInstanceFamily := model.ComputePool("test", id.Name(), sdk.ComputePoolInstanceFamilyCpuX64S, 1, 1).
 		WithBackupInstanceFamiliesValue(tfconfig.ListVariable(tfconfig.StringVariable("invalid")))
 
 	resource.Test(t, resource.TestCase{

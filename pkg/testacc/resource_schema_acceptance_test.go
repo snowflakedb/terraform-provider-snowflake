@@ -142,13 +142,13 @@ func TestAcc_Schema_BasicUseCase(t *testing.T) {
 			HasDefaultDdlCollationString("en_US").
 			HasDefaultNotebookComputePoolCpuString("CPU_X64_S").
 			HasDefaultNotebookComputePoolGpuString("GPU_NV_S").
-			HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyCompatible)).
-			HasLogLevelString(string(sdk.LogLevelInfo)).
-			HasLogEventLevelString(string(sdk.LogLevelInfo)).
-			HasTraceLevelString(string(sdk.TraceLevelPropagate)).
+			HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
+			HasLogLevelEnum(sdk.LogLevelInfo).
+			HasLogEventLevelEnum(sdk.LogLevelInfo).
+			HasTraceLevelEnum(sdk.TraceLevelPropagate).
 			HasSuspendTaskAfterNumFailuresString("20").
 			HasTaskAutoRetryAttemptsString("20").
-			HasUserTaskManagedInitialWarehouseSizeString(string(sdk.WarehouseSizeXLarge)).
+			HasUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeXLarge).
 			HasUserTaskTimeoutMsString("1200000").
 			HasUserTaskMinimumTriggerIntervalInSecondsString("120").
 			HasQuotedIdentifiersIgnoreCaseString("true").
@@ -354,13 +354,13 @@ func TestAcc_Schema_CompleteUseCase(t *testing.T) {
 						HasDefaultDdlCollationString("en_US").
 						HasDefaultNotebookComputePoolCpuString("CPU_X64_S").
 						HasDefaultNotebookComputePoolGpuString("GPU_NV_S").
-						HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyCompatible)).
-						HasLogLevelString(string(sdk.LogLevelInfo)).
-						HasLogEventLevelString(string(sdk.LogLevelInfo)).
-						HasTraceLevelString(string(sdk.TraceLevelPropagate)).
+						HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
+						HasLogLevelEnum(sdk.LogLevelInfo).
+						HasLogEventLevelEnum(sdk.LogLevelInfo).
+						HasTraceLevelEnum(sdk.TraceLevelPropagate).
 						HasSuspendTaskAfterNumFailuresString("20").
 						HasTaskAutoRetryAttemptsString("20").
-						HasUserTaskManagedInitialWarehouseSizeString(string(sdk.WarehouseSizeXLarge)).
+						HasUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeXLarge).
 						HasUserTaskTimeoutMsString("1200000").
 						HasUserTaskMinimumTriggerIntervalInSecondsString("120").
 						HasQuotedIdentifiersIgnoreCaseString("true").

@@ -36,13 +36,13 @@ type ComputePoolModel struct {
 func ComputePool(
 	resourceName string,
 	name string,
-	instanceFamily string,
+	instanceFamily sdk.ComputePoolInstanceFamily,
 	maxNodes int,
 	minNodes int,
 ) *ComputePoolModel {
 	c := &ComputePoolModel{ResourceModelMeta: config.Meta(resourceName, resources.ComputePool)}
 	c.WithName(name)
-	c.WithInstanceFamily(instanceFamily)
+	c.WithInstanceFamilyEnum(instanceFamily)
 	c.WithMaxNodes(maxNodes)
 	c.WithMinNodes(minNodes)
 	return c
@@ -50,13 +50,13 @@ func ComputePool(
 
 func ComputePoolWithDefaultMeta(
 	name string,
-	instanceFamily string,
+	instanceFamily sdk.ComputePoolInstanceFamily,
 	maxNodes int,
 	minNodes int,
 ) *ComputePoolModel {
 	c := &ComputePoolModel{ResourceModelMeta: config.DefaultMeta(resources.ComputePool)}
 	c.WithName(name)
-	c.WithInstanceFamily(instanceFamily)
+	c.WithInstanceFamilyEnum(instanceFamily)
 	c.WithMaxNodes(maxNodes)
 	c.WithMinNodes(minNodes)
 	return c

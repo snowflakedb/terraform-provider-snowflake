@@ -40,17 +40,17 @@ func TestAcc_CatalogIntegrationObjectStorage_BasicUseCase(t *testing.T) {
 	externalRefreshIntervalSeconds := random.IntRange(30, 86400)
 
 	tableFormat := sdk.CatalogIntegrationTableFormatDelta
-	basic := model.CatalogIntegrationObjectStorage("t", id.Name(), false, string(tableFormat))
+	basic := model.CatalogIntegrationObjectStorage("t", id.Name(), false, tableFormat)
 
-	altered := model.CatalogIntegrationObjectStorage("t", id.Name(), true, string(tableFormat)).
+	altered := model.CatalogIntegrationObjectStorage("t", id.Name(), true, tableFormat).
 		WithComment(newComment).
 		WithRefreshIntervalSeconds(newRefreshIntervalSeconds)
 
-	allAttributes := model.CatalogIntegrationObjectStorage("t", id.Name(), false, string(tableFormat)).
+	allAttributes := model.CatalogIntegrationObjectStorage("t", id.Name(), false, tableFormat).
 		WithComment(comment).
 		WithRefreshIntervalSeconds(refreshIntervalSeconds)
 
-	withChangedTableFormat := model.CatalogIntegrationObjectStorage("t", id.Name(), false, string(sdk.CatalogIntegrationTableFormatIceberg))
+	withChangedTableFormat := model.CatalogIntegrationObjectStorage("t", id.Name(), false, sdk.CatalogIntegrationTableFormatIceberg)
 
 	ref := basic.ResourceReference()
 
@@ -313,7 +313,7 @@ func TestAcc_CatalogIntegrationObjectStorage_CompleteUseCase(t *testing.T) {
 	refreshIntervalSeconds := random.IntRange(30, 86400)
 	tableFormat := sdk.CatalogIntegrationTableFormatDelta
 
-	complete := model.CatalogIntegrationObjectStorage("t", id.Name(), false, string(tableFormat)).
+	complete := model.CatalogIntegrationObjectStorage("t", id.Name(), false, tableFormat).
 		WithComment(comment).
 		WithRefreshIntervalSeconds(refreshIntervalSeconds)
 
@@ -403,7 +403,7 @@ func TestAcc_CatalogIntegrationObjectStorage_BasicUseCase_Import(t *testing.T) {
 	tableFormat := sdk.CatalogIntegrationTableFormatDelta
 	refreshIntervalSeconds := random.IntRange(31, 86400)
 
-	basicModel := model.CatalogIntegrationObjectStorage("t", id.Name(), false, string(tableFormat))
+	basicModel := model.CatalogIntegrationObjectStorage("t", id.Name(), false, tableFormat)
 	ref := basicModel.ResourceReference()
 
 	_, cleanup := testClient().CatalogIntegration.CreateObjectStorageFunc(t, sdk.NewCreateObjectStorageCatalogIntegrationRequest(id, tableFormat, false).
@@ -449,12 +449,12 @@ func TestAcc_CatalogIntegrationObjectStorage_BasicUseCase_Import(t *testing.T) {
 func TestAcc_CatalogIntegrationObjectStorage_Validations(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 
-	tableFormat := string(sdk.CatalogIntegrationTableFormatDelta)
+	tableFormat := sdk.CatalogIntegrationTableFormatDelta
 
 	refreshIntervalNonPositive := model.CatalogIntegrationObjectStorage("t", id.Name(), false, tableFormat).
 		WithRefreshIntervalSeconds(0)
 
-	invalidTableFormat := model.CatalogIntegrationObjectStorage("t", id.Name(), false, "INVALID")
+	invalidTableFormat := model.CatalogIntegrationObjectStorage("t", id.Name(), false, tableFormat).WithTableFormat("INVALID")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
@@ -486,7 +486,7 @@ func TestAcc_CatalogIntegrationObjectStorage_ImportValidation(t *testing.T) {
 		sdk.NewCreateAwsGlueCatalogIntegrationRequest(id, "arn:aws:iam::123456789012:role/sqsAccess", random.NumericN(15), false))
 	t.Cleanup(catalogIntegrationAwsGlueCleanup)
 
-	tableFormat := string(sdk.CatalogIntegrationTableFormatDelta)
+	tableFormat := sdk.CatalogIntegrationTableFormatDelta
 	catalogIntegrationObjectStorage := model.CatalogIntegrationObjectStorage("t", notificationIntegration.ID().Name(), false, tableFormat)
 	catalogIntegrationObjectStorage2 := model.CatalogIntegrationObjectStorage("t", catalogIntegrationAwsGlue.Name(), false, tableFormat)
 
@@ -520,7 +520,7 @@ func TestAcc_CatalogIntegrationObjectStorage_ImportValidation(t *testing.T) {
 func TestAcc_CatalogIntegrationObjectStorage_Import(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 
-	tableFormat := string(sdk.CatalogIntegrationTableFormatDelta)
+	tableFormat := sdk.CatalogIntegrationTableFormatDelta
 	comment := random.Comment()
 	refreshIntervalSeconds := random.IntRange(30, 86400)
 
@@ -539,8 +539,7 @@ func TestAcc_CatalogIntegrationObjectStorage_Import(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				PreConfig: func() {
-					tableFormatEnum, _ := sdk.ToCatalogIntegrationTableFormat(tableFormat)
-					createRequest := sdk.NewCreateObjectStorageCatalogIntegrationRequest(id, tableFormatEnum, false).
+					createRequest := sdk.NewCreateObjectStorageCatalogIntegrationRequest(id, tableFormat, false).
 						WithRefreshIntervalSeconds(refreshIntervalSeconds).
 						WithComment(comment)
 					testClient().CatalogIntegration.CreateObjectStorageFunc(t, createRequest)

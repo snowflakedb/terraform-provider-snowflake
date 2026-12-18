@@ -376,11 +376,11 @@ func TestAcc_Warehouse_BasicUseCase_Import(t *testing.T) {
 					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(resourceId, "fully_qualified_name", id.FullyQualifiedName())),
 					resourceassert.ImportedWarehouseResource(t, resourceId).
 						HasNameString(id.Name()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
-						HasWarehouseSizeString(string(sdk.WarehouseSizeXSmall)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
+						HasWarehouseSizeEnum(sdk.WarehouseSizeXSmall).
 						HasMaxClusterCountString("1").
 						HasMinClusterCountString("1").
-						HasScalingPolicyString(string(sdk.ScalingPolicyStandard)).
+						HasScalingPolicyEnum(sdk.ScalingPolicyStandard).
 						HasAutoSuspendString("600").
 						HasAutoResumeString("true").
 						HasResourceMonitorString("").
@@ -2375,9 +2375,9 @@ func TestAcc_Warehouse_ResourceConstraint(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimizedAndResourceConstraint.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
-						HasResourceConstraintString(string(sdk.WarehouseResourceConstraintMemory1X)),
+						HasResourceConstraintEnum(sdk.WarehouseResourceConstraintMemory1X),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimizedAndResourceConstraint.ResourceReference()).
 						HasType(sdk.WarehouseTypeSnowparkOptimized).
 						HasGenerationEmpty().
@@ -2393,9 +2393,9 @@ func TestAcc_Warehouse_ResourceConstraint(t *testing.T) {
 					t,
 					resourceassert.ImportedWarehouseResource(t, helpers.EncodeResourceIdentifier(id)).
 						HasNameString(id.Name()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
-						HasResourceConstraintString(string(sdk.WarehouseResourceConstraintMemory1X)),
+						HasResourceConstraintEnum(sdk.WarehouseResourceConstraintMemory1X),
 					resourceshowoutputassert.ImportedWarehouseShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasType(sdk.WarehouseTypeSnowparkOptimized).
 						HasGenerationEmpty().
@@ -2416,9 +2416,9 @@ func TestAcc_Warehouse_ResourceConstraint(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimizedAndResourceConstraint2.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
-						HasResourceConstraintString(string(sdk.WarehouseResourceConstraintMemory1Xx86)),
+						HasResourceConstraintEnum(sdk.WarehouseResourceConstraintMemory1Xx86),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimizedAndResourceConstraint2.ResourceReference()).
 						HasType(sdk.WarehouseTypeSnowparkOptimized).
 						HasGenerationEmpty().
@@ -2440,7 +2440,7 @@ func TestAcc_Warehouse_ResourceConstraint(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimized.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
 						HasResourceConstraintEmpty(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimized.ResourceReference()).
@@ -2463,7 +2463,7 @@ func TestAcc_Warehouse_ResourceConstraint(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimizedAndResourceConstraintLowercase.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
 						HasResourceConstraintString(strings.ToLower(string(sdk.WarehouseResourceConstraintMemory1X))),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimizedAndResourceConstraintLowercase.ResourceReference()).
@@ -2492,7 +2492,7 @@ func TestAcc_Warehouse_ResourceConstraint(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimized.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
 						HasResourceConstraintEmpty(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimized.ResourceReference()).
@@ -2522,7 +2522,7 @@ func TestAcc_Warehouse_ResourceConstraint(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimized.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
 						HasResourceConstraintEmpty(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimized.ResourceReference()).
@@ -2539,9 +2539,9 @@ func TestAcc_Warehouse_ResourceConstraint(t *testing.T) {
 					t,
 					resourceassert.ImportedWarehouseResource(t, helpers.EncodeResourceIdentifier(id)).
 						HasNameString(id.Name()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
-						HasResourceConstraintString(string(sdk.WarehouseResourceConstraintMemory16X)),
+						HasResourceConstraintEnum(sdk.WarehouseResourceConstraintMemory16X),
 					resourceshowoutputassert.ImportedWarehouseShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasType(sdk.WarehouseTypeSnowparkOptimized).
 						HasGenerationEmpty().
@@ -2586,9 +2586,9 @@ func TestAcc_Warehouse_Generation(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandardAndGeneration.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasNoResourceConstraint().
-						HasGenerationString(string(sdk.WarehouseGenerationStandardGen2)),
+						HasGenerationEnum(sdk.WarehouseGenerationStandardGen2),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandardAndGeneration.ResourceReference()).
 						HasType(sdk.WarehouseTypeStandard).
 						HasGeneration(sdk.WarehouseGenerationStandardGen2).
@@ -2604,9 +2604,9 @@ func TestAcc_Warehouse_Generation(t *testing.T) {
 					t,
 					resourceassert.ImportedWarehouseResource(t, helpers.EncodeResourceIdentifier(id)).
 						HasNameString(id.Name()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasNoResourceConstraint().
-						HasGenerationString(string(sdk.WarehouseGenerationStandardGen2)),
+						HasGenerationEnum(sdk.WarehouseGenerationStandardGen2),
 					resourceshowoutputassert.ImportedWarehouseShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasType(sdk.WarehouseTypeStandard).
 						HasGeneration(sdk.WarehouseGenerationStandardGen2).
@@ -2627,8 +2627,8 @@ func TestAcc_Warehouse_Generation(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandardAndGeneration1.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
-						HasGenerationString(string(sdk.WarehouseGenerationStandardGen1)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
+						HasGenerationEnum(sdk.WarehouseGenerationStandardGen1).
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandardAndGeneration1.ResourceReference()).
 						HasType(sdk.WarehouseTypeStandard).
@@ -2651,7 +2651,7 @@ func TestAcc_Warehouse_Generation(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandard.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasGenerationEmpty().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandard.ResourceReference()).
@@ -2674,8 +2674,8 @@ func TestAcc_Warehouse_Generation(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandardAndGeneration1.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
-						HasGenerationString(string(sdk.WarehouseGenerationStandardGen1)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
+						HasGenerationEnum(sdk.WarehouseGenerationStandardGen1).
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandardAndGeneration1.ResourceReference()).
 						HasType(sdk.WarehouseTypeStandard).
@@ -2703,7 +2703,7 @@ func TestAcc_Warehouse_Generation(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandard.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasGenerationEmpty().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandard.ResourceReference()).
@@ -2733,7 +2733,7 @@ func TestAcc_Warehouse_Generation(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandard.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasGenerationEmpty().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandard.ResourceReference()).
@@ -2750,8 +2750,8 @@ func TestAcc_Warehouse_Generation(t *testing.T) {
 					t,
 					resourceassert.ImportedWarehouseResource(t, helpers.EncodeResourceIdentifier(id)).
 						HasNameString(id.Name()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
-						HasGenerationString(string(sdk.WarehouseGenerationStandardGen2)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
+						HasGenerationEnum(sdk.WarehouseGenerationStandardGen2).
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.ImportedWarehouseShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasType(sdk.WarehouseTypeStandard).
@@ -2796,7 +2796,7 @@ func TestAcc_Warehouse_ResourceConstraint_MixedWarehouseTypes(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandard.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandard.ResourceReference()).
@@ -2817,7 +2817,7 @@ func TestAcc_Warehouse_ResourceConstraint_MixedWarehouseTypes(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandard.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandard.ResourceReference()).
@@ -2842,9 +2842,9 @@ func TestAcc_Warehouse_ResourceConstraint_MixedWarehouseTypes(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimizedAndResourceConstraint.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
-						HasResourceConstraintString(string(sdk.WarehouseResourceConstraintMemory1X)),
+						HasResourceConstraintEnum(sdk.WarehouseResourceConstraintMemory1X),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimizedAndResourceConstraint.ResourceReference()).
 						HasType(sdk.WarehouseTypeSnowparkOptimized).
 						HasGenerationEmpty().
@@ -2867,7 +2867,7 @@ func TestAcc_Warehouse_ResourceConstraint_MixedWarehouseTypes(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandard.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasNoGeneration().
 						HasResourceConstraintEmpty(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandard.ResourceReference()).
@@ -2899,7 +2899,7 @@ func TestAcc_Warehouse_ResourceConstraint_MixedWarehouseTypes(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandard.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasGenerationEmpty().
 						HasResourceConstraintEmpty(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandard.ResourceReference()).
@@ -2985,8 +2985,8 @@ func TestAcc_Warehouse_ResourceConstraint_MixedWarehouseTypes(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandardAndGeneration.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
-						HasGenerationString(string(sdk.WarehouseGenerationStandardGen1)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
+						HasGenerationEnum(sdk.WarehouseGenerationStandardGen1).
 						HasResourceConstraintEmpty(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandardAndGeneration.ResourceReference()).
 						HasType(sdk.WarehouseTypeStandard).
@@ -3010,7 +3010,7 @@ func TestAcc_Warehouse_ResourceConstraint_MixedWarehouseTypes(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimized.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasGenerationEmpty().
 						HasResourceConstraintEmpty(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimized.ResourceReference()).
@@ -3041,7 +3041,7 @@ func TestAcc_Warehouse_ResourceConstraint_MixedWarehouseTypes(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimized.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasGenerationEmpty().
 						HasResourceConstraintEmpty(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimized.ResourceReference()).
@@ -3108,7 +3108,7 @@ func TestAcc_Warehouse_ResourceConstraint_MigrateManuallySetResourceConstraint(t
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimized.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimized.ResourceReference()).
@@ -3128,7 +3128,7 @@ func TestAcc_Warehouse_ResourceConstraint_MigrateManuallySetResourceConstraint(t
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimizedAndResourceConstraint.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimizedAndResourceConstraint.ResourceReference()).
@@ -3164,7 +3164,7 @@ func TestAcc_Warehouse_Generation_MigrateManuallySetGeneration(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandard.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandard.ResourceReference()).
@@ -3184,7 +3184,7 @@ func TestAcc_Warehouse_Generation_MigrateManuallySetGeneration(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandardAndGeneration.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandardAndGeneration.ResourceReference()).
@@ -3216,7 +3216,7 @@ func TestAcc_Warehouse_ResourceConstraint_MigrateSnowparkOptimizedWithoutResourc
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimized.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimized.ResourceReference()).
@@ -3236,7 +3236,7 @@ func TestAcc_Warehouse_ResourceConstraint_MigrateSnowparkOptimizedWithoutResourc
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimized.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimized.ResourceReference()).
@@ -3268,7 +3268,7 @@ func TestAcc_Warehouse_ResourceConstraint_MigrateSnowparkOptimizedWithoutResourc
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimized.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimized.ResourceReference()).
@@ -3291,7 +3291,7 @@ func TestAcc_Warehouse_ResourceConstraint_MigrateSnowparkOptimizedWithoutResourc
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelSnowparkOptimized.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeSnowparkOptimized)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeSnowparkOptimized).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelSnowparkOptimized.ResourceReference()).
@@ -3324,7 +3324,7 @@ func TestAcc_Warehouse_Generation_MigrateStandardWithoutGeneration(t *testing.T)
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandard.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasNoResourceConstraint().
 						HasNoGeneration(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandard.ResourceReference()).
@@ -3344,7 +3344,7 @@ func TestAcc_Warehouse_Generation_MigrateStandardWithoutGeneration(t *testing.T)
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandard.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandard.ResourceReference()).
@@ -3377,7 +3377,7 @@ func TestAcc_Warehouse_Generation_MigrateStandardWithoutGeneration_UpdatedExtern
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandard.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandard.ResourceReference()).
@@ -3400,7 +3400,7 @@ func TestAcc_Warehouse_Generation_MigrateStandardWithoutGeneration_UpdatedExtern
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, warehouseModelStandard.ResourceReference()).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)).
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard).
 						HasNoGeneration().
 						HasNoResourceConstraint(),
 					resourceshowoutputassert.WarehouseShowOutput(t, warehouseModelStandard.ResourceReference()).
@@ -3477,7 +3477,7 @@ func TestAcc_Warehouse_ScalingPolicy_CaseDrift(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, ref).
-						HasScalingPolicyString(string(sdk.ScalingPolicyEconomy)),
+						HasScalingPolicyEnum(sdk.ScalingPolicyEconomy),
 					resourceshowoutputassert.WarehouseShowOutput(t, ref).
 						HasScalingPolicy(sdk.ScalingPolicyEconomy),
 				),
@@ -3493,7 +3493,7 @@ func TestAcc_Warehouse_ScalingPolicy_CaseDrift(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, ref).
-						HasScalingPolicyString(string(sdk.ScalingPolicyEconomy)),
+						HasScalingPolicyEnum(sdk.ScalingPolicyEconomy),
 					resourceshowoutputassert.WarehouseShowOutput(t, ref).
 						HasScalingPolicy(sdk.ScalingPolicyEconomy),
 				),
@@ -3520,7 +3520,7 @@ func TestAcc_Warehouse_ExternalTypeChange(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, ref).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)),
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard),
 					resourceshowoutputassert.WarehouseShowOutput(t, ref).
 						HasType(sdk.WarehouseTypeStandard),
 				),
@@ -3538,7 +3538,7 @@ func TestAcc_Warehouse_ExternalTypeChange(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseResource(t, ref).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)),
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard),
 					resourceshowoutputassert.WarehouseShowOutput(t, ref).
 						HasType(sdk.WarehouseTypeStandard),
 				),
@@ -3652,7 +3652,7 @@ func TestAcc_Warehouse_IdentifierWithDoubleQuotes(t *testing.T) {
 					resourceassert.WarehouseResource(t, ref).
 						HasName(id.Name()).
 						HasResourceMonitor(funnyString).
-						HasWarehouseTypeString(string(sdk.WarehouseTypeStandard)),
+						HasWarehouseTypeEnum(sdk.WarehouseTypeStandard),
 					resourceshowoutputassert.WarehouseShowOutput(t, ref).
 						HasName(id.Name()).
 						HasResourceMonitor(funnyId).

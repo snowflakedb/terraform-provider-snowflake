@@ -197,7 +197,7 @@ func TestAcc_WarehouseInteractive_CompleteUseCase(t *testing.T) {
 					resourceassert.WarehouseInteractiveResource(t, ref).
 						HasNameString(warehouseId.Name()).
 						HasWarehouseTypeString(string(sdk.WarehouseTypeInteractive)).
-						HasWarehouseSizeString(string(sdk.WarehouseSizeSmall)).
+						HasWarehouseSizeEnum(sdk.WarehouseSizeSmall).
 						HasMaxClusterCount(2).
 						HasMinClusterCount(1).
 						HasAutoSuspend(86400).
@@ -361,7 +361,7 @@ func TestAcc_WarehouseInteractive_WarehouseSize(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseInteractiveResource(t, ref).
-						HasWarehouseSizeString(string(sdk.WarehouseSizeSmall)),
+						HasWarehouseSizeEnum(sdk.WarehouseSizeSmall),
 				),
 			},
 			// changing the size updates in place: an interactive warehouse rejects an ALTER resize while
@@ -376,7 +376,7 @@ func TestAcc_WarehouseInteractive_WarehouseSize(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseInteractiveResource(t, ref).
-						HasWarehouseSizeString(string(sdk.WarehouseSizeMedium)),
+						HasWarehouseSizeEnum(sdk.WarehouseSizeMedium),
 				),
 			},
 			// removing the size recreates the warehouse: Snowflake has no UNSET WAREHOUSE_SIZE, so the
