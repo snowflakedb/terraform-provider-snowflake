@@ -3,7 +3,6 @@
 package testacc
 
 import (
-	"fmt"
 	"regexp"
 	"testing"
 
@@ -17,7 +16,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/importchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
@@ -31,6 +29,93 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 )
+
+// Expected values of the mfa_policy, pat_policy, and workload_identity_policy describe output attributes.
+// They are compared after parsing the raw DESCRIBE value with the SDK, so properties not modeled in the SDK
+// (e.g. ALLOWED_AWS_PARTITIONS, ALLOW_SUBJECT_WILDCARDS) do not break the tests when Snowflake adds or changes them.
+var (
+	describeMfaPolicyDefault = sdk.AuthenticationPolicyMfaPolicyDetails{
+		AllowedMethods:                     []sdk.MfaPolicyAllowedMethodsOption{sdk.MfaPolicyAllowedMethodsOptionAll},
+		EnforceMfaOnExternalAuthentication: sdk.EnforceMfaOnExternalAuthenticationOptionNone,
+	}
+	describeMfaPolicyComplete = sdk.AuthenticationPolicyMfaPolicyDetails{
+		AllowedMethods:                     []sdk.MfaPolicyAllowedMethodsOption{sdk.MfaPolicyAllowedMethodsOptionPasskey, sdk.MfaPolicyAllowedMethodsOptionDuo},
+		EnforceMfaOnExternalAuthentication: sdk.EnforceMfaOnExternalAuthenticationOptionAll,
+	}
+	describeMfaPolicyTotpDuo = sdk.AuthenticationPolicyMfaPolicyDetails{
+		AllowedMethods:                     []sdk.MfaPolicyAllowedMethodsOption{sdk.MfaPolicyAllowedMethodsOptionTotp, sdk.MfaPolicyAllowedMethodsOptionDuo},
+		EnforceMfaOnExternalAuthentication: sdk.EnforceMfaOnExternalAuthenticationOptionNone,
+	}
+	describeMfaPolicyTotp = sdk.AuthenticationPolicyMfaPolicyDetails{
+		AllowedMethods:                     []sdk.MfaPolicyAllowedMethodsOption{sdk.MfaPolicyAllowedMethodsOptionTotp},
+		EnforceMfaOnExternalAuthentication: sdk.EnforceMfaOnExternalAuthenticationOptionNone,
+	}
+
+	describePatPolicyDefault = sdk.AuthenticationPolicyPatPolicyDetails{
+		DefaultExpiryInDays:                   15,
+		MaxExpiryInDays:                       365,
+		NetworkPolicyEvaluation:               sdk.NetworkPolicyEvaluationOptionEnforcedRequired,
+		RequireRoleRestrictionForServiceUsers: true,
+		RequireRoleRestrictionForPersonUsers:  false,
+		BlockedRolesList:                      []sdk.AccountObjectIdentifier{},
+	}
+	describePatPolicyDefaultWithBlockedRoles = sdk.AuthenticationPolicyPatPolicyDetails{
+		DefaultExpiryInDays:                   15,
+		MaxExpiryInDays:                       365,
+		NetworkPolicyEvaluation:               sdk.NetworkPolicyEvaluationOptionEnforcedRequired,
+		RequireRoleRestrictionForServiceUsers: true,
+		RequireRoleRestrictionForPersonUsers:  false,
+		BlockedRolesList:                      []sdk.AccountObjectIdentifier{sdk.NewAccountObjectIdentifier("ACCOUNTADMIN"), sdk.NewAccountObjectIdentifier("SYSADMIN")},
+	}
+	describePatPolicyComplete = sdk.AuthenticationPolicyPatPolicyDetails{
+		DefaultExpiryInDays:                   1,
+		MaxExpiryInDays:                       30,
+		NetworkPolicyEvaluation:               sdk.NetworkPolicyEvaluationOptionNotEnforced,
+		RequireRoleRestrictionForServiceUsers: false,
+		RequireRoleRestrictionForPersonUsers:  true,
+		BlockedRolesList:                      []sdk.AccountObjectIdentifier{sdk.NewAccountObjectIdentifier("ACCOUNTADMIN"), sdk.NewAccountObjectIdentifier("SYSADMIN")},
+	}
+	describePatPolicyCompleteWithDifferentValues = sdk.AuthenticationPolicyPatPolicyDetails{
+		DefaultExpiryInDays:                   2,
+		MaxExpiryInDays:                       40,
+		NetworkPolicyEvaluation:               sdk.NetworkPolicyEvaluationOptionEnforcedNotRequired,
+		RequireRoleRestrictionForServiceUsers: true,
+		RequireRoleRestrictionForPersonUsers:  false,
+		BlockedRolesList:                      []sdk.AccountObjectIdentifier{sdk.NewAccountObjectIdentifier("SECURITYADMIN")},
+	}
+
+	describeWorkloadIdentityPolicyDefault = sdk.AuthenticationPolicyWorkloadIdentityPolicyDetails{
+		AllowedProviders:    []sdk.AllowedProviderOption{sdk.AllowedProviderOptionAll},
+		AllowedAwsAccounts:  []string{"ALL"},
+		AllowedAzureIssuers: []string{"ALL"},
+		AllowedOidcIssuers:  []string{"ALL"},
+	}
+	describeWorkloadIdentityPolicyComplete = sdk.AuthenticationPolicyWorkloadIdentityPolicyDetails{
+		AllowedProviders:    []sdk.AllowedProviderOption{sdk.AllowedProviderOptionAll},
+		AllowedAwsAccounts:  []string{"111122223333"},
+		AllowedAzureIssuers: []string{"https://login.microsoftonline.com/tenantid/v2.0"},
+		AllowedOidcIssuers:  []string{"https://example.com"},
+	}
+	describeWorkloadIdentityPolicyCompleteWithDifferentValues = sdk.AuthenticationPolicyWorkloadIdentityPolicyDetails{
+		AllowedProviders:    []sdk.AllowedProviderOption{sdk.AllowedProviderOptionAzure},
+		AllowedAwsAccounts:  []string{"444455556666"},
+		AllowedAzureIssuers: []string{"https://login.microsoftonline.com/tenantid/v3.0"},
+		AllowedOidcIssuers:  []string{"https://example2.com"},
+	}
+	describeWorkloadIdentityPolicyMultiple = sdk.AuthenticationPolicyWorkloadIdentityPolicyDetails{
+		AllowedProviders:    []sdk.AllowedProviderOption{sdk.AllowedProviderOptionAzure},
+		AllowedAwsAccounts:  []string{"111111111111", "222222222222"},
+		AllowedAzureIssuers: []string{"https://login.microsoftonline.com/one/v2.0", "https://login.microsoftonline.com/two/v2.0"},
+		AllowedOidcIssuers:  []string{"https://one.com", "https://two.com"},
+	}
+)
+
+func describePatPolicyCompleteWithQuotedRole(role sdk.AccountObjectIdentifier) sdk.AuthenticationPolicyPatPolicyDetails {
+	// DESCRIBE lists the role names unquoted.
+	details := describePatPolicyComplete
+	details.BlockedRolesList = []sdk.AccountObjectIdentifier{sdk.NewAccountObjectIdentifier("ACCOUNTADMIN"), sdk.NewAccountObjectIdentifier(role.Name())}
+	return details
+}
 
 func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
@@ -188,18 +273,18 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(basicModel.ResourceReference(), "describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(basicModel.ResourceReference(), "describe_output.0.name", id.Name())),
-					assert.Check(resource.TestCheckResourceAttr(basicModel.ResourceReference(), "describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.Check(resource.TestCheckResourceAttr(basicModel.ResourceReference(), "describe_output.0.comment", "null")),
-					assert.Check(resource.TestCheckResourceAttr(basicModel.ResourceReference(), "describe_output.0.authentication_methods", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(basicModel.ResourceReference(), "describe_output.0.client_types", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(basicModel.ResourceReference(), "describe_output.0.security_integrations", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(basicModel.ResourceReference(), "describe_output.0.mfa_enrollment", testClient().SnowflakeDefaults.DefaultMfaEnrollment(t))),
-					assert.Check(resource.TestCheckResourceAttr(basicModel.ResourceReference(), "describe_output.0.mfa_policy", "{ALLOWED_METHODS=[ALL], ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION=NONE}")),
-					assert.Check(resource.TestCheckResourceAttr(basicModel.ResourceReference(), "describe_output.0.pat_policy", "{DEFAULT_EXPIRY_IN_DAYS=15, MAX_EXPIRY_IN_DAYS=365, NETWORK_POLICY_EVALUATION=ENFORCED_REQUIRED, REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS=true, REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS=false, BLOCKED_ROLES_LIST=[]}")),
-					assert.Check(resource.TestCheckResourceAttr(basicModel.ResourceReference(), "describe_output.0.workload_identity_policy", "{ALLOWED_PROVIDERS=[ALL], ALLOWED_AWS_ACCOUNTS=[ALL], ALLOWED_AWS_PARTITIONS=[ALL], ALLOWED_AZURE_ISSUERS=[ALL], ALLOWED_OIDC_ISSUERS=[ALL]}")),
-					assert.Check(resource.TestCheckResourceAttr(basicModel.ResourceReference(), "describe_output.0.client_policy", "{}")),
+					resourceshowoutputassert.AuthenticationPolicyDescribeOutput(t, basicModel.ResourceReference()).
+						HasName(id.Name()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment("null").
+						HasAuthenticationMethods(sdk.AuthenticationMethodsOptionAll).
+						HasClientTypes(sdk.ClientTypesOptionAll).
+						HasSecurityIntegrations(sdk.AuthenticationPolicySecurityIntegrationsDetails{All: true}).
+						HasMfaEnrollment(sdk.MfaEnrollmentReadOption(testClient().SnowflakeDefaults.DefaultMfaEnrollment(t))).
+						HasMfaPolicy(describeMfaPolicyDefault).
+						HasPatPolicy(describePatPolicyDefault).
+						HasWorkloadIdentityPolicy(describeWorkloadIdentityPolicyDefault).
+						HasClientPolicy(),
 				),
 			},
 			// import - without optionals, permissive mode
@@ -237,17 +322,18 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.name", id.Name())),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.comment", comment)),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.authentication_methods", "[PASSWORD]")),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.client_types", "[DRIVERS, SNOWFLAKE_UI]")),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.security_integrations", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.mfa_enrollment", string(sdk.MfaEnrollmentReadOptionRequired))),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.mfa_policy", "{ALLOWED_METHODS=[PASSKEY, DUO], ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION=ALL}")),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.pat_policy", fmt.Sprintf("{DEFAULT_EXPIRY_IN_DAYS=1, MAX_EXPIRY_IN_DAYS=30, NETWORK_POLICY_EVALUATION=NOT_ENFORCED, REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS=false, REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS=true, BLOCKED_ROLES_LIST=[ACCOUNTADMIN, %s]}", quotedRole.ID().Name()))), assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.workload_identity_policy", "{ALLOWED_PROVIDERS=[ALL], ALLOWED_AWS_ACCOUNTS=[111122223333], ALLOWED_AWS_PARTITIONS=[ALL], ALLOWED_AZURE_ISSUERS=[https://login.microsoftonline.com/tenantid/v2.0], ALLOWED_OIDC_ISSUERS=[https://example.com]}")),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.client_policy", "{JDBC_DRIVER={MINIMUM_VERSION=3.25.0}, GO_DRIVER={MINIMUM_VERSION=1.14.1}}")),
+					resourceshowoutputassert.AuthenticationPolicyDescribeOutput(t, completeModel.ResourceReference()).
+						HasName(id.Name()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment(comment).
+						HasAuthenticationMethods(sdk.AuthenticationMethodsOptionPassword).
+						HasClientTypes(sdk.ClientTypesOptionDrivers, sdk.ClientTypesOptionSnowflakeUi).
+						HasSecurityIntegrations(sdk.AuthenticationPolicySecurityIntegrationsDetails{All: true}).
+						HasMfaEnrollment(sdk.MfaEnrollmentReadOptionRequired).
+						HasMfaPolicy(describeMfaPolicyComplete).
+						HasPatPolicy(describePatPolicyCompleteWithQuotedRole(quotedRole.ID())).
+						HasWorkloadIdentityPolicy(describeWorkloadIdentityPolicyComplete).
+						HasClientPolicy(sdk.AuthenticationPolicyClientPolicyDetails{ClientType: sdk.ClientPolicyDriverTypeJdbcDriver, MinimumVersion: "3.25.0"}, sdk.AuthenticationPolicyClientPolicyDetails{ClientType: sdk.ClientPolicyDriverTypeGoDriver, MinimumVersion: "1.14.1"}),
 				),
 			},
 			// alter
@@ -278,17 +364,18 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.name", id2.Name())),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.comment", changedComment)),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.authentication_methods", "[SAML]")),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.client_types", "[DRIVERS, SNOWFLAKE_CLI]")),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.security_integrations", fmt.Sprintf("[%s]", samlIntegration.ID().Name()))),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.mfa_enrollment", string(sdk.MfaEnrollmentReadOptionRequiredPasswordOnly))),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.mfa_policy", "{ALLOWED_METHODS=[TOTP], ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION=NONE}")),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.pat_policy", "{DEFAULT_EXPIRY_IN_DAYS=2, MAX_EXPIRY_IN_DAYS=40, NETWORK_POLICY_EVALUATION=ENFORCED_NOT_REQUIRED, REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS=true, REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS=false, BLOCKED_ROLES_LIST=[SECURITYADMIN]}")), assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.workload_identity_policy", "{ALLOWED_PROVIDERS=[AZURE], ALLOWED_AWS_ACCOUNTS=[444455556666], ALLOWED_AWS_PARTITIONS=[ALL], ALLOWED_AZURE_ISSUERS=[https://login.microsoftonline.com/tenantid/v3.0], ALLOWED_OIDC_ISSUERS=[https://example2.com]}")),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.client_policy", "{JDBC_DRIVER={MINIMUM_VERSION=4.0.0}, GO_DRIVER={MINIMUM_VERSION=1.14.1}}")),
+					resourceshowoutputassert.AuthenticationPolicyDescribeOutput(t, completeModelWithDifferentValues.ResourceReference()).
+						HasName(id2.Name()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment(changedComment).
+						HasAuthenticationMethods(sdk.AuthenticationMethodsOptionSaml).
+						HasClientTypes(sdk.ClientTypesOptionDrivers, sdk.ClientTypesOptionSnowflakeCli).
+						HasSecurityIntegrations(sdk.AuthenticationPolicySecurityIntegrationsDetails{SecurityIntegrations: []sdk.AccountObjectIdentifier{samlIntegration.ID()}}).
+						HasMfaEnrollment(sdk.MfaEnrollmentReadOptionRequiredPasswordOnly).
+						HasMfaPolicy(describeMfaPolicyTotp).
+						HasPatPolicy(describePatPolicyCompleteWithDifferentValues).
+						HasWorkloadIdentityPolicy(describeWorkloadIdentityPolicyCompleteWithDifferentValues).
+						HasClientPolicy(sdk.AuthenticationPolicyClientPolicyDetails{ClientType: sdk.ClientPolicyDriverTypeJdbcDriver, MinimumVersion: "4.0.0"}, sdk.AuthenticationPolicyClientPolicyDetails{ClientType: sdk.ClientPolicyDriverTypeGoDriver, MinimumVersion: "1.14.1"}),
 				),
 			},
 			// change externally
@@ -369,17 +456,18 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.name", id2.Name())),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.comment", changedComment)),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.authentication_methods", "[SAML]")),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.client_types", "[DRIVERS, SNOWFLAKE_CLI]")),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.security_integrations", fmt.Sprintf("[%s]", samlIntegration.ID().Name()))),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.mfa_enrollment", string(sdk.MfaEnrollmentReadOptionRequiredPasswordOnly))),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.mfa_policy", "{ALLOWED_METHODS=[TOTP], ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION=NONE}")),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.pat_policy", "{DEFAULT_EXPIRY_IN_DAYS=2, MAX_EXPIRY_IN_DAYS=40, NETWORK_POLICY_EVALUATION=ENFORCED_NOT_REQUIRED, REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS=true, REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS=false, BLOCKED_ROLES_LIST=[SECURITYADMIN]}")), assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.workload_identity_policy", "{ALLOWED_PROVIDERS=[AZURE], ALLOWED_AWS_ACCOUNTS=[444455556666], ALLOWED_AWS_PARTITIONS=[ALL], ALLOWED_AZURE_ISSUERS=[https://login.microsoftonline.com/tenantid/v3.0], ALLOWED_OIDC_ISSUERS=[https://example2.com]}")),
-					assert.Check(resource.TestCheckResourceAttr(completeModelWithDifferentValues.ResourceReference(), "describe_output.0.client_policy", "{JDBC_DRIVER={MINIMUM_VERSION=4.0.0}, GO_DRIVER={MINIMUM_VERSION=1.14.1}}")),
+					resourceshowoutputassert.AuthenticationPolicyDescribeOutput(t, completeModelWithDifferentValues.ResourceReference()).
+						HasName(id2.Name()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment(changedComment).
+						HasAuthenticationMethods(sdk.AuthenticationMethodsOptionSaml).
+						HasClientTypes(sdk.ClientTypesOptionDrivers, sdk.ClientTypesOptionSnowflakeCli).
+						HasSecurityIntegrations(sdk.AuthenticationPolicySecurityIntegrationsDetails{SecurityIntegrations: []sdk.AccountObjectIdentifier{samlIntegration.ID()}}).
+						HasMfaEnrollment(sdk.MfaEnrollmentReadOptionRequiredPasswordOnly).
+						HasMfaPolicy(describeMfaPolicyTotp).
+						HasPatPolicy(describePatPolicyCompleteWithDifferentValues).
+						HasWorkloadIdentityPolicy(describeWorkloadIdentityPolicyCompleteWithDifferentValues).
+						HasClientPolicy(sdk.AuthenticationPolicyClientPolicyDetails{ClientType: sdk.ClientPolicyDriverTypeJdbcDriver, MinimumVersion: "4.0.0"}, sdk.AuthenticationPolicyClientPolicyDetails{ClientType: sdk.ClientPolicyDriverTypeGoDriver, MinimumVersion: "1.14.1"}),
 				),
 			},
 			// unset
@@ -407,18 +495,18 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(basicModelWithDifferentName.ResourceReference(), "describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(basicModelWithDifferentName.ResourceReference(), "describe_output.0.name", id2.Name())),
-					assert.Check(resource.TestCheckResourceAttr(basicModelWithDifferentName.ResourceReference(), "describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.Check(resource.TestCheckResourceAttr(basicModelWithDifferentName.ResourceReference(), "describe_output.0.comment", "null")),
-					assert.Check(resource.TestCheckResourceAttr(basicModelWithDifferentName.ResourceReference(), "describe_output.0.authentication_methods", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(basicModelWithDifferentName.ResourceReference(), "describe_output.0.client_types", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(basicModelWithDifferentName.ResourceReference(), "describe_output.0.security_integrations", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(basicModelWithDifferentName.ResourceReference(), "describe_output.0.mfa_enrollment", testClient().SnowflakeDefaults.DefaultMfaEnrollment(t))),
-					assert.Check(resource.TestCheckResourceAttr(basicModelWithDifferentName.ResourceReference(), "describe_output.0.mfa_policy", "{ALLOWED_METHODS=[ALL], ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION=NONE}")),
-					assert.Check(resource.TestCheckResourceAttr(basicModelWithDifferentName.ResourceReference(), "describe_output.0.pat_policy", "{DEFAULT_EXPIRY_IN_DAYS=15, MAX_EXPIRY_IN_DAYS=365, NETWORK_POLICY_EVALUATION=ENFORCED_REQUIRED, REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS=true, REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS=false, BLOCKED_ROLES_LIST=[]}")),
-					assert.Check(resource.TestCheckResourceAttr(basicModelWithDifferentName.ResourceReference(), "describe_output.0.workload_identity_policy", "{ALLOWED_PROVIDERS=[ALL], ALLOWED_AWS_ACCOUNTS=[ALL], ALLOWED_AWS_PARTITIONS=[ALL], ALLOWED_AZURE_ISSUERS=[ALL], ALLOWED_OIDC_ISSUERS=[ALL]}")),
-					assert.Check(resource.TestCheckResourceAttr(basicModelWithDifferentName.ResourceReference(), "describe_output.0.client_policy", "{}")),
+					resourceshowoutputassert.AuthenticationPolicyDescribeOutput(t, basicModelWithDifferentName.ResourceReference()).
+						HasName(id2.Name()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment("null").
+						HasAuthenticationMethods(sdk.AuthenticationMethodsOptionAll).
+						HasClientTypes(sdk.ClientTypesOptionAll).
+						HasSecurityIntegrations(sdk.AuthenticationPolicySecurityIntegrationsDetails{All: true}).
+						HasMfaEnrollment(sdk.MfaEnrollmentReadOption(testClient().SnowflakeDefaults.DefaultMfaEnrollment(t))).
+						HasMfaPolicy(describeMfaPolicyDefault).
+						HasPatPolicy(describePatPolicyDefault).
+						HasWorkloadIdentityPolicy(describeWorkloadIdentityPolicyDefault).
+						HasClientPolicy(),
 				),
 			},
 		},
@@ -516,17 +604,18 @@ func TestAcc_AuthenticationPolicy_CompleteUseCase(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.name", id.Name())),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.comment", comment)),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.authentication_methods", "[PASSWORD]")),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.client_types", "[DRIVERS, SNOWFLAKE_UI]")),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.security_integrations", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.mfa_enrollment", string(sdk.MfaEnrollmentReadOptionRequired))),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.mfa_policy", "{ALLOWED_METHODS=[PASSKEY, DUO], ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION=ALL}")),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.pat_policy", "{DEFAULT_EXPIRY_IN_DAYS=1, MAX_EXPIRY_IN_DAYS=30, NETWORK_POLICY_EVALUATION=NOT_ENFORCED, REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS=false, REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS=true, BLOCKED_ROLES_LIST=[ACCOUNTADMIN, SYSADMIN]}")), assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.workload_identity_policy", "{ALLOWED_PROVIDERS=[ALL], ALLOWED_AWS_ACCOUNTS=[111122223333], ALLOWED_AWS_PARTITIONS=[ALL], ALLOWED_AZURE_ISSUERS=[https://login.microsoftonline.com/tenantid/v2.0], ALLOWED_OIDC_ISSUERS=[https://example.com]}")),
-					assert.Check(resource.TestCheckResourceAttr(completeModel.ResourceReference(), "describe_output.0.client_policy", "{JDBC_DRIVER={MINIMUM_VERSION=3.25.0}, GO_DRIVER={MINIMUM_VERSION=1.14.1}}")),
+					resourceshowoutputassert.AuthenticationPolicyDescribeOutput(t, completeModel.ResourceReference()).
+						HasName(id.Name()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment(comment).
+						HasAuthenticationMethods(sdk.AuthenticationMethodsOptionPassword).
+						HasClientTypes(sdk.ClientTypesOptionDrivers, sdk.ClientTypesOptionSnowflakeUi).
+						HasSecurityIntegrations(sdk.AuthenticationPolicySecurityIntegrationsDetails{All: true}).
+						HasMfaEnrollment(sdk.MfaEnrollmentReadOptionRequired).
+						HasMfaPolicy(describeMfaPolicyComplete).
+						HasPatPolicy(describePatPolicyComplete).
+						HasWorkloadIdentityPolicy(describeWorkloadIdentityPolicyComplete).
+						HasClientPolicy(sdk.AuthenticationPolicyClientPolicyDetails{ClientType: sdk.ClientPolicyDriverTypeJdbcDriver, MinimumVersion: "3.25.0"}, sdk.AuthenticationPolicyClientPolicyDetails{ClientType: sdk.ClientPolicyDriverTypeGoDriver, MinimumVersion: "1.14.1"}),
 				),
 			},
 			// import - complete
@@ -556,14 +645,14 @@ func TestAcc_AuthenticationPolicy_CompleteUseCase(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "describe_output.#", "1")),
-					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "describe_output.0.name", id.Name())),
-					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "describe_output.0.comment", comment)),
-					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "describe_output.0.authentication_methods", "[PASSWORD]")),
-					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "describe_output.0.client_types", "[DRIVERS, SNOWFLAKE_UI]")),
-					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "describe_output.0.security_integrations", "[ALL]")),
-					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "describe_output.0.mfa_enrollment", string(sdk.MfaEnrollmentReadOptionRequired))),
+					resourceshowoutputassert.ImportedAuthenticationPolicyDescribeOutput(t, helpers.EncodeResourceIdentifier(id)).
+						HasName(id.Name()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment(comment).
+						HasAuthenticationMethods(sdk.AuthenticationMethodsOptionPassword).
+						HasClientTypes(sdk.ClientTypesOptionDrivers, sdk.ClientTypesOptionSnowflakeUi).
+						HasSecurityIntegrations(sdk.AuthenticationPolicySecurityIntegrationsDetails{All: true}).
+						HasMfaEnrollment(sdk.MfaEnrollmentReadOptionRequired),
 				),
 			},
 			// import - complete, permissive mode
@@ -785,16 +874,17 @@ func TestAcc_AuthenticationPolicy_handlingLists(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.name", id.Name())),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.comment", "null")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.authentication_methods", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.client_types", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.security_integrations", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.mfa_enrollment", testClient().SnowflakeDefaults.DefaultMfaEnrollment(t))),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.mfa_policy", "{ALLOWED_METHODS=[TOTP, DUO], ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION=NONE}")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.pat_policy", "{DEFAULT_EXPIRY_IN_DAYS=15, MAX_EXPIRY_IN_DAYS=365, NETWORK_POLICY_EVALUATION=ENFORCED_REQUIRED, REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS=true, REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS=false, BLOCKED_ROLES_LIST=[ACCOUNTADMIN, SYSADMIN]}")), assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.workload_identity_policy", "{ALLOWED_PROVIDERS=[AZURE], ALLOWED_AWS_ACCOUNTS=[111111111111, 222222222222], ALLOWED_AWS_PARTITIONS=[ALL], ALLOWED_AZURE_ISSUERS=[https://login.microsoftonline.com/one/v2.0, https://login.microsoftonline.com/two/v2.0], ALLOWED_OIDC_ISSUERS=[https://one.com, https://two.com]}")),
+					resourceshowoutputassert.AuthenticationPolicyDescribeOutput(t, ref).
+						HasName(id.Name()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment("null").
+						HasAuthenticationMethods(sdk.AuthenticationMethodsOptionAll).
+						HasClientTypes(sdk.ClientTypesOptionAll).
+						HasSecurityIntegrations(sdk.AuthenticationPolicySecurityIntegrationsDetails{All: true}).
+						HasMfaEnrollment(sdk.MfaEnrollmentReadOption(testClient().SnowflakeDefaults.DefaultMfaEnrollment(t))).
+						HasMfaPolicy(describeMfaPolicyTotpDuo).
+						HasPatPolicy(describePatPolicyDefaultWithBlockedRoles).
+						HasWorkloadIdentityPolicy(describeWorkloadIdentityPolicyMultiple),
 				),
 			},
 			{
@@ -822,17 +912,17 @@ func TestAcc_AuthenticationPolicy_handlingLists(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.name", id.Name())),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.comment", "null")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.authentication_methods", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.client_types", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.security_integrations", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.mfa_enrollment", testClient().SnowflakeDefaults.DefaultMfaEnrollment(t))),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.mfa_policy", "{ALLOWED_METHODS=[ALL], ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION=NONE}")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.pat_policy", "{DEFAULT_EXPIRY_IN_DAYS=15, MAX_EXPIRY_IN_DAYS=365, NETWORK_POLICY_EVALUATION=ENFORCED_REQUIRED, REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS=true, REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS=false, BLOCKED_ROLES_LIST=[]}")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.workload_identity_policy", "{ALLOWED_PROVIDERS=[ALL], ALLOWED_AWS_ACCOUNTS=[ALL], ALLOWED_AWS_PARTITIONS=[ALL], ALLOWED_AZURE_ISSUERS=[ALL], ALLOWED_OIDC_ISSUERS=[ALL]}")),
+					resourceshowoutputassert.AuthenticationPolicyDescribeOutput(t, ref).
+						HasName(id.Name()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment("null").
+						HasAuthenticationMethods(sdk.AuthenticationMethodsOptionAll).
+						HasClientTypes(sdk.ClientTypesOptionAll).
+						HasSecurityIntegrations(sdk.AuthenticationPolicySecurityIntegrationsDetails{All: true}).
+						HasMfaEnrollment(sdk.MfaEnrollmentReadOption(testClient().SnowflakeDefaults.DefaultMfaEnrollment(t))).
+						HasMfaPolicy(describeMfaPolicyDefault).
+						HasPatPolicy(describePatPolicyDefault).
+						HasWorkloadIdentityPolicy(describeWorkloadIdentityPolicyDefault),
 				),
 			},
 			{
@@ -859,16 +949,17 @@ func TestAcc_AuthenticationPolicy_handlingLists(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.name", id.Name())),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.comment", "null")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.authentication_methods", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.client_types", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.security_integrations", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.mfa_enrollment", testClient().SnowflakeDefaults.DefaultMfaEnrollment(t))),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.mfa_policy", "{ALLOWED_METHODS=[TOTP, DUO], ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION=NONE}")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.pat_policy", "{DEFAULT_EXPIRY_IN_DAYS=15, MAX_EXPIRY_IN_DAYS=365, NETWORK_POLICY_EVALUATION=ENFORCED_REQUIRED, REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS=true, REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS=false, BLOCKED_ROLES_LIST=[ACCOUNTADMIN, SYSADMIN]}")), assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.workload_identity_policy", "{ALLOWED_PROVIDERS=[AZURE], ALLOWED_AWS_ACCOUNTS=[111111111111, 222222222222], ALLOWED_AWS_PARTITIONS=[ALL], ALLOWED_AZURE_ISSUERS=[https://login.microsoftonline.com/one/v2.0, https://login.microsoftonline.com/two/v2.0], ALLOWED_OIDC_ISSUERS=[https://one.com, https://two.com]}")),
+					resourceshowoutputassert.AuthenticationPolicyDescribeOutput(t, ref).
+						HasName(id.Name()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment("null").
+						HasAuthenticationMethods(sdk.AuthenticationMethodsOptionAll).
+						HasClientTypes(sdk.ClientTypesOptionAll).
+						HasSecurityIntegrations(sdk.AuthenticationPolicySecurityIntegrationsDetails{All: true}).
+						HasMfaEnrollment(sdk.MfaEnrollmentReadOption(testClient().SnowflakeDefaults.DefaultMfaEnrollment(t))).
+						HasMfaPolicy(describeMfaPolicyTotpDuo).
+						HasPatPolicy(describePatPolicyDefaultWithBlockedRoles).
+						HasWorkloadIdentityPolicy(describeWorkloadIdentityPolicyMultiple),
 				),
 			},
 			{
@@ -900,16 +991,17 @@ func TestAcc_AuthenticationPolicy_handlingLists(t *testing.T) {
 						HasOwnerRoleType("ROLE").
 						HasOptions("").
 						HasNoTargetScopes(),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.name", id.Name())),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.owner", snowflakeroles.Accountadmin.Name())),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.comment", "null")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.authentication_methods", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.client_types", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.security_integrations", "[ALL]")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.mfa_enrollment", testClient().SnowflakeDefaults.DefaultMfaEnrollment(t))),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.mfa_policy", "{ALLOWED_METHODS=[TOTP, DUO], ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION=NONE}")),
-					assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.pat_policy", "{DEFAULT_EXPIRY_IN_DAYS=15, MAX_EXPIRY_IN_DAYS=365, NETWORK_POLICY_EVALUATION=ENFORCED_REQUIRED, REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS=true, REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS=false, BLOCKED_ROLES_LIST=[ACCOUNTADMIN, SYSADMIN]}")), assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.0.workload_identity_policy", "{ALLOWED_PROVIDERS=[AZURE], ALLOWED_AWS_ACCOUNTS=[111111111111, 222222222222], ALLOWED_AWS_PARTITIONS=[ALL], ALLOWED_AZURE_ISSUERS=[https://login.microsoftonline.com/one/v2.0, https://login.microsoftonline.com/two/v2.0], ALLOWED_OIDC_ISSUERS=[https://one.com, https://two.com]}")),
+					resourceshowoutputassert.AuthenticationPolicyDescribeOutput(t, ref).
+						HasName(id.Name()).
+						HasOwner(snowflakeroles.Accountadmin.Name()).
+						HasComment("null").
+						HasAuthenticationMethods(sdk.AuthenticationMethodsOptionAll).
+						HasClientTypes(sdk.ClientTypesOptionAll).
+						HasSecurityIntegrations(sdk.AuthenticationPolicySecurityIntegrationsDetails{All: true}).
+						HasMfaEnrollment(sdk.MfaEnrollmentReadOption(testClient().SnowflakeDefaults.DefaultMfaEnrollment(t))).
+						HasMfaPolicy(describeMfaPolicyTotpDuo).
+						HasPatPolicy(describePatPolicyDefaultWithBlockedRoles).
+						HasWorkloadIdentityPolicy(describeWorkloadIdentityPolicyMultiple),
 				),
 			},
 		},
