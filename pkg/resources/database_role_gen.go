@@ -14,21 +14,22 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func DatabaseRole() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      databaseRoleSchema,
-		Description: databaseRoleDescriptionExt,
+		Description: "Resource used to manage database roles. For more information, check [database roles documentation](https://docs.snowflake.com/en/sql-reference/sql/create-database-role).",
 
-		CreateContext: databaseRoleCreateExt,
-		ReadContext:   databaseRoleReadExt,
-		UpdateContext: databaseRoleUpdateExt,
+		CreateContext: TrackingCreateWrapper(resources.DatabaseRole, CreateDatabaseRole),
+		ReadContext:   TrackingReadWrapper(resources.DatabaseRole, ReadDatabaseRoleFunc(true)),
+		UpdateContext: TrackingUpdateWrapper(resources.DatabaseRole, UpdateDatabaseRole),
 		DeleteContext: TrackingDeleteWrapper(resources.DatabaseRole, DeleteDatabaseRole),
-		Importer:      databaseRoleImporterExt,
+		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.DatabaseRole, ImportName[sdk.DatabaseObjectIdentifier])},
 
-		CustomizeDiff: databaseRoleCustomizeDiffExt,
+		CustomizeDiff: databaseRoleCustomizeDiff,
 		Timeouts:      defaultTimeouts,
 		SchemaVersion: 1,
 		// setting type to cty.EmptyObject is a bit hacky here but following https://developer.hashicorp.com/terraform/plugin/framework/migrating/resources/state-upgrade#sdkv2-1 would require lots of repetitive code; this should work with cty.EmptyObject
@@ -95,8 +96,13 @@ func UpdateDatabaseRole(ctx context.Context, d *tfschema.ResourceData, meta any)
 		return diag.FromErr(err)
 	}
 
-	if diags := databaseRoleHierarchyRenameExt(ctx, d, meta, &id); diags != nil {
-		return diags
+	if d.HasChange("name") {
+		newId := sdk.NewDatabaseObjectIdentifier(id.DatabaseName(), d.Get("name").(string))
+		if err := meta.(*provider.Context).Client.DatabaseRoles.Alter(ctx, sdk.NewAlterDatabaseRoleRequest(id).WithRenameTo(newId)); err != nil {
+			return diag.FromErr(err)
+		}
+		d.SetId(helpers.EncodeResourceIdentifier(newId))
+		id = newId
 	}
 	setUnset, err := databaseRoleApplySetUnset(d)
 	if err != nil {
@@ -114,6 +120,11 @@ func UpdateDatabaseRole(ctx context.Context, d *tfschema.ResourceData, meta any)
 	}
 	return ReadDatabaseRoleFunc(false)(ctx, d, meta)
 }
+
+var databaseRoleCustomizeDiff = TrackingCustomDiffWrapper(resources.DatabaseRole, customdiff.All(
+	ComputedIfAnyAttributeChanged(databaseRoleSchema, ShowOutputAttributeName, "name", "comment"),
+	ComputedIfAnyAttributeChanged(databaseRoleSchema, FullyQualifiedNameAttributeName, "database", "name"),
+))
 
 func databaseRoleParseIdFromConfig(d *tfschema.ResourceData) (sdk.DatabaseObjectIdentifier, error) {
 	return sdk.NewDatabaseObjectIdentifier(d.Get("database").(string), d.Get("name").(string)), nil

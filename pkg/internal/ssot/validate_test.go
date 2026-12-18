@@ -2452,9 +2452,27 @@ func Test_ValidateObject_constructor(t *testing.T) {
 		})
 	})
 
-	t.Run("generated constructor needs the show by id step", func(t *testing.T) {
-		require.PanicsWithValue(t, `object "Widget": WithConstructor(Generated()) needs ShowByIdInSdk, because it generates the importer`, func() {
+	t.Run("generated constructor without show by id uses ImportName", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			ValidateObject(Object{Name: "Widget", IdType: "SchemaObjectIdentifier", ResourceHooks: hooks(WithShowByIdInSdk(Omitted()), WithSetFieldsNotSetByRead(Omitted()))})
+		})
+	})
+
+	t.Run("generated constructor without show by id rejects SetFieldsNotSetByRead", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Widget": WithConstructor(Generated()) with ShowByIdInSdk omitted uses ImportName and requires WithSetFieldsNotSetByRead(Omitted())`, func() {
 			ValidateObject(Object{Name: "Widget", IdType: "SchemaObjectIdentifier", ResourceHooks: hooks(WithShowByIdInSdk(Omitted()))})
+		})
+	})
+
+	t.Run("generated constructor without show by id rejects unsupported ImportName IdType", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Widget": WithConstructor(Generated()) with ShowByIdInSdk omitted uses ImportName, which does not support IdType "SchemaObjectIdentifierWithArguments"`, func() {
+			ValidateObject(Object{Name: "Widget", IdType: "SchemaObjectIdentifierWithArguments", ResourceHooks: hooks(WithShowByIdInSdk(Omitted()), WithSetFieldsNotSetByRead(Omitted()))})
+		})
+	})
+
+	t.Run("generated database object rename requires ext identity schema", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Widget": generated HierarchyRename for DatabaseObjectIdentifier only renames name in place and needs WithIdentitySchema(ExtCall()) so database stays ForceNew`, func() {
+			ValidateObject(Object{Name: "Widget", IdType: "DatabaseObjectIdentifier", SupportsRenameTo: true, ResourceHooks: hooks(WithHierarchyRename(Generated()))})
 		})
 	})
 

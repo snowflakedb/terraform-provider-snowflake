@@ -1,6 +1,6 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/ -}}
 {{- if .Hooks.HierarchyRename.Generate -}}
-{{- if not (or (eq .IdType "AccountObjectIdentifier") (eq .IdType "SchemaObjectIdentifier")) -}}
+{{- if not (or (eq .IdType "AccountObjectIdentifier") (eq .IdType "DatabaseObjectIdentifier") (eq .IdType "SchemaObjectIdentifier")) -}}
 {{ Unimplemented "HierarchyRename" }}
 {{- end -}}
 {{- if .HierarchyRenameParents }}
@@ -19,7 +19,7 @@
 {{ end -}}
 {{- if .HierarchyRenameName }}
 	if d.HasChange("name") {
-		newId := {{ if eq .IdType "AccountObjectIdentifier" }}sdk.NewAccountObjectIdentifier(d.Get("name").(string)){{ else }}sdk.NewSchemaObjectIdentifierInSchema(id.SchemaId(), d.Get("name").(string)){{ end }}
+		newId := {{ if eq .IdType "AccountObjectIdentifier" }}sdk.NewAccountObjectIdentifier(d.Get("name").(string)){{ else if eq .IdType "DatabaseObjectIdentifier" }}sdk.NewDatabaseObjectIdentifier(id.DatabaseName(), d.Get("name").(string)){{ else }}sdk.NewSchemaObjectIdentifierInSchema(id.SchemaId(), d.Get("name").(string)){{ end }}
 		if err := meta.(*provider.Context).Client.{{ .NamePlural }}.Alter(ctx, sdk.NewAlter{{ .Name }}Request(id).WithRenameTo(newId)); err != nil {
 			return diag.FromErr(err)
 		}
