@@ -276,10 +276,15 @@ func Test_ImportGuards(t *testing.T) {
 		require.Contains(t, lifecycle, `if string(poolDetails.Kind) != "A" {`)
 	})
 
-	t.Run("a fixed attribute reported by SHOW has no generated guard", func(t *testing.T) {
+	t.Run("a fixed attribute reported by SHOW is compared with the SHOW row", func(t *testing.T) {
 		model := object([]*ssot.Attribute{&source}, nil, ssot.WithShowByIdInSdk(ssot.Generated()))
-		require.Empty(t, model.ImportGuards())
+		require.Equal(t, []ImportGuard{{Attribute: "source", Value: "GLUE", Actual: "pool.Source", FromShow: true}}, model.ImportGuards())
 		require.False(t, model.ImportNeedsDescribe())
+		require.False(t, model.ImportSkipsShow())
+		lifecycle := renderLifecycle(t, model)
+		require.Contains(t, lifecycle, "pool, err := meta.(*provider.Context).Client.Pools.ShowByID(ctx, id)")
+		require.Contains(t, lifecycle, `if pool.Source != "GLUE" {`)
+		require.NotContains(t, lifecycle, "Details, err :=")
 	})
 
 	t.Run("no guard when SHOW by id is an ext", func(t *testing.T) {

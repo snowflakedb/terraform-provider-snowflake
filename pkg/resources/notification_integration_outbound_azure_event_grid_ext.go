@@ -3,11 +3,9 @@ package resources
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"strings"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -48,15 +46,3 @@ func notificationIntegrationOutboundAzureEventGridHandleExternalChangesInDescrib
 // =============================================================================
 // SDK incision points
 // =============================================================================
-
-// Describe plus the type guard, so that an integration of another variant cannot be imported. Import does not call ShowByID.
-func notificationIntegrationOutboundAzureEventGridShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationOutboundAzureEventGridDetails, error) {
-	integration, err := meta.(*provider.Context).Client.NotificationIntegrations.ShowByID(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	if integration.Type != "QUEUE - AZURE_EVENT_GRID" || integration.Direction != sdk.NotificationIntegrationDirectionOutbound {
-		return nil, fmt.Errorf("invalid notification integration type, expected an outbound QUEUE - AZURE_EVENT_GRID, got %s (%s)", integration.Type, integration.Direction)
-	}
-	return meta.(*provider.Context).Client.NotificationIntegrations.DescribeOutboundAzureEventGridDetails(ctx, id)
-}

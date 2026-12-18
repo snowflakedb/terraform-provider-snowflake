@@ -3,11 +3,9 @@ package resources
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"strings"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -45,15 +43,3 @@ func notificationIntegrationInboundAzureStorageQueueHandleExternalChangesInDescr
 // =============================================================================
 // SDK incision points
 // =============================================================================
-
-// The type guard, so that an integration of another variant cannot be imported.
-func notificationIntegrationInboundAzureStorageQueueShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegration, error) {
-	integration, err := meta.(*provider.Context).Client.NotificationIntegrations.ShowByID(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	if integration.Type != "QUEUE - AZURE_STORAGE_QUEUE" {
-		return nil, fmt.Errorf("invalid notification integration type, expected QUEUE - AZURE_STORAGE_QUEUE, got %s", integration.Type)
-	}
-	return integration, nil
-}

@@ -3,10 +3,8 @@ package resources
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -32,15 +30,3 @@ func notificationIntegrationOutboundAwsSnsAfterSetConfigFieldsExt(_ context.Cont
 // =============================================================================
 // SDK incision points
 // =============================================================================
-
-// Describe plus the type guard, so that an integration of another variant cannot be imported. Import does not call ShowByID.
-func notificationIntegrationOutboundAwsSnsShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.NotificationIntegrationOutboundAwsSnsDetails, error) {
-	integration, err := meta.(*provider.Context).Client.NotificationIntegrations.ShowByID(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	if integration.Type != "QUEUE - AWS_SNS" || integration.Direction != sdk.NotificationIntegrationDirectionOutbound {
-		return nil, fmt.Errorf("invalid notification integration type, expected an outbound QUEUE - AWS_SNS, got %s (%s)", integration.Type, integration.Direction)
-	}
-	return meta.(*provider.Context).Client.NotificationIntegrations.DescribeOutboundAwsSnsDetails(ctx, id)
-}

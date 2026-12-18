@@ -5,6 +5,7 @@ package testacc
 import (
 	"errors"
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
@@ -240,6 +241,31 @@ func TestAcc_NotificationIntegrationOutboundGcpPubsub_BasicUseCase(t *testing.T)
 				},
 				Config: config.FromModels(t, providerModel, complete),
 				Check:  assertThatGcpAccount(t, assertComplete...),
+			},
+		},
+	})
+}
+
+func TestAcc_NotificationIntegrationOutboundGcpPubsub_Import_AnotherType(t *testing.T) {
+	// An integration of another type cannot be imported into this resource.
+	integration, cleanup := testClient().NotificationIntegration.CreateMinimalOutboundAwsSns(t, outboundAwsSnsTopicArn, outboundAwsSnsRoleArn)
+	t.Cleanup(cleanup)
+	id := integration.ID()
+
+	basic := model.NotificationIntegrationOutboundGcpPubsub("t", id.Name(), true, outboundGcpPubsubTopicName)
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   config.FromModels(t, basic),
+				ResourceName:             basic.ResourceReference(),
+				ImportState:              true,
+				ImportStateId:            resourcehelpers.EncodeResourceIdentifier(id),
+				ExpectError:              regexp.MustCompile(`invalid notification_provider, expected GCP_PUBSUB, got AWS_SNS`),
 			},
 		},
 	})

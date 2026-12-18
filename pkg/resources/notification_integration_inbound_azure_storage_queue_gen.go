@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -42,14 +43,12 @@ func ImportNotificationIntegrationInboundAzureStorageQueue(ctx context.Context, 
 		return nil, err
 	}
 
-	_, err = notificationIntegrationInboundAzureStorageQueueShowByIdInSdkExt(ctx, meta, id)
-	if err != nil {
-		return nil, err
-	}
-
 	notificationIntegrationInboundAzureStorageQueueDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeInboundAzureStorageQueueDetails(ctx, id)
 	if err != nil {
 		return nil, err
+	}
+	if string(notificationIntegrationInboundAzureStorageQueueDetails.NotificationProvider) != "AZURE_STORAGE_QUEUE" {
+		return nil, fmt.Errorf("invalid notification_provider, expected AZURE_STORAGE_QUEUE, got %s", string(notificationIntegrationInboundAzureStorageQueueDetails.NotificationProvider))
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)

@@ -3,6 +3,7 @@
 package testacc
 
 import (
+	"regexp"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
@@ -458,6 +459,31 @@ func TestAcc_NotificationIntegrationEmail_Regression_EmptyAllowedRecipients(t *t
 						HasNoAllowedRecipients().
 						HasNoDefaultRecipients(),
 				),
+			},
+		},
+	})
+}
+
+func TestAcc_NotificationIntegrationEmail_Import_AnotherType(t *testing.T) {
+	// An integration of another type cannot be imported into this resource.
+	integration, cleanup := testClient().NotificationIntegration.CreateMinimalOutboundAwsSns(t, outboundAwsSnsTopicArn, outboundAwsSnsRoleArn)
+	t.Cleanup(cleanup)
+	id := integration.ID()
+
+	basic := model.NotificationIntegrationEmail("t", id.Name(), true)
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   config.FromModels(t, basic),
+				ResourceName:             basic.ResourceReference(),
+				ImportState:              true,
+				ImportStateId:            resourcehelpers.EncodeResourceIdentifier(id),
+				ExpectError:              regexp.MustCompile(`invalid type, expected EMAIL, got QUEUE - AWS_SNS`),
 			},
 		},
 	})

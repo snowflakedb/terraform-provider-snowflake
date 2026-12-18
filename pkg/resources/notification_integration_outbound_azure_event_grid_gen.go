@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -41,9 +42,21 @@ func ImportNotificationIntegrationOutboundAzureEventGrid(ctx context.Context, d 
 		return nil, err
 	}
 
-	_, err = notificationIntegrationOutboundAzureEventGridShowByIdInSdkExt(ctx, meta, id)
+	notificationIntegrationOutboundAzureEventGrid, err := meta.(*provider.Context).Client.NotificationIntegrations.ShowByID(ctx, id)
 	if err != nil {
 		return nil, err
+	}
+
+	if string(notificationIntegrationOutboundAzureEventGrid.Direction) != "OUTBOUND" {
+		return nil, fmt.Errorf("invalid direction, expected OUTBOUND, got %s", string(notificationIntegrationOutboundAzureEventGrid.Direction))
+	}
+
+	notificationIntegrationOutboundAzureEventGridDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeOutboundAzureEventGridDetails(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if string(notificationIntegrationOutboundAzureEventGridDetails.NotificationProvider) != "AZURE_EVENT_GRID" {
+		return nil, fmt.Errorf("invalid notification_provider, expected AZURE_EVENT_GRID, got %s", string(notificationIntegrationOutboundAzureEventGridDetails.NotificationProvider))
 	}
 
 	if err := errors.Join(

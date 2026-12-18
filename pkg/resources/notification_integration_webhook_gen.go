@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -41,9 +42,13 @@ func ImportNotificationIntegrationWebhook(ctx context.Context, d *tfschema.Resou
 		return nil, err
 	}
 
-	_, err = notificationIntegrationWebhookShowByIdInSdkExt(ctx, meta, id)
+	notificationIntegrationWebhook, err := meta.(*provider.Context).Client.NotificationIntegrations.ShowByID(ctx, id)
 	if err != nil {
 		return nil, err
+	}
+
+	if notificationIntegrationWebhook.Type != "WEBHOOK" {
+		return nil, fmt.Errorf("invalid type, expected WEBHOOK, got %s", notificationIntegrationWebhook.Type)
 	}
 
 	if err := errors.Join(

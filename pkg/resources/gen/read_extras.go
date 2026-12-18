@@ -77,12 +77,12 @@ func (m ResourceModel) importsFrom(inShow bool) bool {
 
 // ImportShowRowIgnored is true when the generated SetFieldsNotSetByRead writes nothing from the SHOW row.
 func (m ResourceModel) ImportShowRowIgnored() bool {
-	return m.Hooks.SetFieldsNotSetByRead.Generate && !m.importsFrom(true)
+	return m.Hooks.SetFieldsNotSetByRead.Generate && !m.importsFrom(true) && len(m.ImportShowGuards()) == 0
 }
 
 // ImportNeedsDescribe is true when the generated import reads the DESCRIBE details: it writes an attribute from them or guards the variant with them.
 func (m ResourceModel) ImportNeedsDescribe() bool {
-	return m.importsFrom(false) || len(m.ImportGuards()) > 0
+	return m.importsFrom(false) || len(m.ImportDescribeGuards()) > 0
 }
 
 // ImportSkipsShow is true when the generated import needs only the DESCRIBE details, so SHOW would only repeat the existence check.
@@ -96,10 +96,41 @@ type ImportGuard struct {
 	Value     string
 	// Actual is the Go expression of the value that DESCRIBE reports.
 	Actual string
+	// FromShow is true when the value comes from the SHOW row, false when it comes from the DESCRIBE details.
+	FromShow bool
 }
 
-// ImportGuards are the checks of the generated import that a fixed attribute reported by DESCRIBE has the value that the
-// resource always creates. SHOW has no such guard yet: the ShowByIdInSdk ext keeps its own.
+// ImportShowGuards are the guards that read the SHOW row. They run before the DESCRIBE step, which may fail on another kind of object.
+func (m ResourceModel) ImportShowGuards() []ImportGuard {
+	return m.guardsOf(true)
+}
+
+// ImportDescribeGuards are the guards that read the DESCRIBE details.
+func (m ResourceModel) ImportDescribeGuards() []ImportGuard {
+	return m.guardsOf(false)
+}
+
+func (m ResourceModel) guardsOf(fromShow bool) []ImportGuard {
+	var guards []ImportGuard
+	for _, guard := range m.ImportGuards() {
+		if guard.FromShow == fromShow {
+			guards = append(guards, guard)
+		}
+	}
+	return guards
+}
+
+// guardColumn is the column that a guard reads. SHOW wins over DESCRIBE.
+func (m ResourceModel) guardColumn(name string) (ssot.Column, bool, bool) {
+	if col, ok := findColumn(m.ShowColumns, name); ok {
+		return col, true, true
+	}
+	col, ok := findColumn(m.DescribeColumns, name)
+	return col, false, ok
+}
+
+// ImportGuards are the checks of the generated import that a fixed attribute has the value that the resource always
+// creates, read from the SHOW row or, when SHOW has no such column, from the DESCRIBE details.
 func (m ResourceModel) ImportGuards() []ImportGuard {
 	if !m.Hooks.ShowByIdInSdk.Generate {
 		return nil
@@ -109,21 +140,25 @@ func (m ResourceModel) ImportGuards() []ImportGuard {
 		if attr.FixedValue == "" {
 			continue
 		}
-		if _, inShow := findColumn(m.ShowColumns, attr.Name); inShow {
-			continue
-		}
-		col, ok := findColumn(m.DescribeColumns, attr.Name)
+		col, fromShow, ok := m.guardColumn(attr.Name)
 		if !ok {
 			continue
 		}
 		if col.Attr.Type != ssot.AttrString && col.Attr.Type != ssot.AttrEnum {
 			panic(fmt.Sprintf("object %q: the import guard of %q supports only a string or an enum column, not %s", m.Name, attr.Name, col.Attr.Type))
 		}
-		actual := fmt.Sprintf("%sDetails.%s", m.Prefix(), col.GoName())
+		if col.Attr.OptionalInShow {
+			panic(fmt.Sprintf("object %q: the import guard of %q does not support an optional column", m.Name, attr.Name))
+		}
+		row := m.Prefix()
+		if !fromShow {
+			row += "Details"
+		}
+		actual := fmt.Sprintf("%s.%s", row, col.GoName())
 		if col.Attr.Type == ssot.AttrEnum {
 			actual = fmt.Sprintf("string(%s)", actual)
 		}
-		guards = append(guards, ImportGuard{Attribute: attr.Name, Value: attr.FixedValue, Actual: actual})
+		guards = append(guards, ImportGuard{Attribute: attr.Name, Value: attr.FixedValue, Actual: actual, FromShow: fromShow})
 	}
 	return guards
 }

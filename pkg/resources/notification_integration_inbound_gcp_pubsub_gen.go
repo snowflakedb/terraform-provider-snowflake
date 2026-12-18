@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -41,9 +42,21 @@ func ImportNotificationIntegrationInboundGcpPubsub(ctx context.Context, d *tfsch
 		return nil, err
 	}
 
-	_, err = notificationIntegrationInboundGcpPubsubShowByIdInSdkExt(ctx, meta, id)
+	notificationIntegrationInboundGcpPubsub, err := meta.(*provider.Context).Client.NotificationIntegrations.ShowByID(ctx, id)
 	if err != nil {
 		return nil, err
+	}
+
+	if string(notificationIntegrationInboundGcpPubsub.Direction) != "INBOUND" {
+		return nil, fmt.Errorf("invalid direction, expected INBOUND, got %s", string(notificationIntegrationInboundGcpPubsub.Direction))
+	}
+
+	notificationIntegrationInboundGcpPubsubDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeInboundGcpPubsubDetails(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if string(notificationIntegrationInboundGcpPubsubDetails.NotificationProvider) != "GCP_PUBSUB" {
+		return nil, fmt.Errorf("invalid notification_provider, expected GCP_PUBSUB, got %s", string(notificationIntegrationInboundGcpPubsubDetails.NotificationProvider))
 	}
 
 	if err := errors.Join(

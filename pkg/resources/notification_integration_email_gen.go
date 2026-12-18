@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -42,9 +43,13 @@ func ImportNotificationIntegrationEmail(ctx context.Context, d *tfschema.Resourc
 		return nil, err
 	}
 
-	_, err = notificationIntegrationEmailShowByIdInSdkExt(ctx, meta, id)
+	notificationIntegrationEmail, err := meta.(*provider.Context).Client.NotificationIntegrations.ShowByID(ctx, id)
 	if err != nil {
 		return nil, err
+	}
+
+	if notificationIntegrationEmail.Type != "EMAIL" {
+		return nil, fmt.Errorf("invalid type, expected EMAIL, got %s", notificationIntegrationEmail.Type)
 	}
 
 	notificationIntegrationEmailDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeEmailDetails(ctx, id)
