@@ -188,7 +188,7 @@ func featurePolicyApplyCreateOptionals(d *tfschema.ResourceData, request *sdk.Cr
 	return errors.Join(
 		setMappedValueCreateBuilder(d, "blocked_object_types_for_creation", request.WithBlockedObjectTypesForCreation, toFeaturePolicyBlockedObjectTypesForCreation),
 		stringAttributeCreateBuilder(d, "comment", request.WithComment),
-		attributeMappedValueCreateBuilder(d, "policy_definition", request.WithPolicyDefinition, toFeaturePolicyPolicyDefinition),
+		stringAttributeCreateBuilder(d, "policy_definition", request.WithPolicyDefinition),
 	)
 }
 

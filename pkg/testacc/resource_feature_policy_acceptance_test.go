@@ -50,7 +50,9 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 	reformatted := model.FeaturePolicyFromId("t", id).
 		WithBlockedObjectTypesForCreation("TABLE", "views").
 		WithComment(comment).
-		WithPolicyDefinitionMultiline("# reformatted\nblocked_creation_rules:\n    - {object_type: TABLE, block_when: \"$IS_TEMPORARY\"}")
+		WithPolicyDefinitionMultiline(`# reformatted
+blocked_creation_rules:
+    - {object_type: TABLE, block_when: "$IS_TEMPORARY"}`)
 	ref := basic.ResourceReference()
 
 	// After an apply, the state keeps the configured blocked object types instead of the ones Snowflake returns.
@@ -195,7 +197,7 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 							WithBlockedObjectTypesForCreation([]sdk.FeaturePolicyObjectTypeListItem{{Value: sdk.FeaturePolicyObjectTypeStages}}).
 							WithComment(externalComment)))
 					testClient().FeaturePolicy.Alter(t, sdk.NewAlterFeaturePolicyRequest(id).
-						WithSetPolicyDefinition(*sdk.NewFeaturePolicyAlterPolicyDefinitionRequest(*sdk.NewFeaturePolicyPolicyDefinitionRequest(externalPolicyDefinition))))
+						WithSetPolicyDefinition(*sdk.NewFeaturePolicyAlterPolicyDefinitionRequest(externalPolicyDefinition)))
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{

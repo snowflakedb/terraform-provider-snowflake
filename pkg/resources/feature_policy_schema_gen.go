@@ -32,7 +32,7 @@ var featurePolicyAttributesSchema = map[string]*tfschema.Schema{
 	"policy_definition": {
 		Type:             tfschema.TypeString,
 		Optional:         true,
-		DiffSuppressFunc: NormalizeAndCompare(sdk.NormalizeFeaturePolicyDefinition),
+		DiffSuppressFunc: NormalizeAndCompare(sdk.NormalizePolicyYamlDefinition),
 		AtLeastOneOf: []string{
 			"blocked_object_types_for_creation",
 			"policy_definition",

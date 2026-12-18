@@ -70,7 +70,7 @@ func TestInt_FeaturePolicies(t *testing.T) {
 	t.Run("create: policy definition only", func(t *testing.T) {
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifier()
 		err := client.FeaturePolicies.Create(ctx, sdk.NewCreateFeaturePolicyRequest(id).
-			WithPolicyDefinition(*sdk.NewFeaturePolicyPolicyDefinitionRequest(otherPolicyDefinition)))
+			WithPolicyDefinition(otherPolicyDefinition))
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().FeaturePolicy.DropFunc(t, id))
 
@@ -89,7 +89,7 @@ func TestInt_FeaturePolicies(t *testing.T) {
 			WithIfNotExists(true).
 			WithBlockedObjectTypesForCreation(blockedTypes(sdk.FeaturePolicyObjectTypeViews, sdk.FeaturePolicyObjectTypeTasks, sdk.FeaturePolicyObjectTypeAgents)).
 			WithComment(comment).
-			WithPolicyDefinition(*sdk.NewFeaturePolicyPolicyDefinitionRequest(policyDefinition)))
+			WithPolicyDefinition(policyDefinition))
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().FeaturePolicy.DropFunc(t, id))
 
@@ -268,7 +268,7 @@ func TestInt_FeaturePolicies(t *testing.T) {
 				WithComment(comment)))
 		require.NoError(t, err)
 		err = client.FeaturePolicies.Alter(ctx, sdk.NewAlterFeaturePolicyRequest(id).
-			WithSetPolicyDefinition(*sdk.NewFeaturePolicyAlterPolicyDefinitionRequest(*sdk.NewFeaturePolicyPolicyDefinitionRequest(policyDefinition))))
+			WithSetPolicyDefinition(*sdk.NewFeaturePolicyAlterPolicyDefinitionRequest(policyDefinition)))
 		require.NoError(t, err)
 		assertThatObject(t, objectassert.FeaturePolicy(t, id).
 			HasComment(comment),

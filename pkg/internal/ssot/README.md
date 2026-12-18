@@ -165,7 +165,7 @@ from the default, pass options to `ssot.Clause(...)` (which overlays the type de
 | Constructor | What it builds |
 |---|---|
 | `ssot.Clause(opts...)` | The attribute's type default with options overlaid. |
-| `ssot.StringParameter(opts...)`, `ssot.PlainParameter(opts...)`, `ssot.BoolKeyword(opts...)` | Parameter or bare-keyword clauses overriding the type default. |
+| `ssot.StringParameter(opts...)`, `ssot.PlainParameter(opts...)`, `ssot.BoolKeyword(opts...)` | Parameter or bare-keyword clauses overriding the type default. `ssot.StringParameter(ssot.Sql("AS"), ssot.NoEquals(), ssot.DoubleDollarQuotes())` writes `AS $$value$$`, with no space after the opening `$$`. |
 | `ssot.IdentifierKeyword(idType, opts...)` | An identifier value. |
 | `ssot.StaticSQL(field, sql)` | Fixed SQL text, such as `WAREHOUSE_TYPE = 'ADAPTIVE'`, used with `SqlOnly`. |
 | `ssot.ObjectParameter(opts...)`, `ssot.ListOfObjects(opts...)` | A nested struct (such as `REST_CONFIG = (...)`) or a list of nested structs. |

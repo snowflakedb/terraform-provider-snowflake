@@ -58,6 +58,7 @@ type TestClient struct {
 	HybridTable                  *HybridTableClient
 	IcebergTable                 *IcebergTableClient
 	ImageRepository              *ImageRepositoryClient
+	IngressPolicy                *IngressPolicyClient
 	InformationSchema            *InformationSchemaClient
 	JoinPolicy                   *JoinPolicyClient
 	Listing                      *ListingClient
@@ -181,6 +182,7 @@ func NewTestClient(
 		HybridTable:                  NewHybridTableClient(context, idsGenerator),
 		IcebergTable:                 NewIcebergTableClient(context, idsGenerator),
 		ImageRepository:              NewImageRepositoryClient(context, idsGenerator),
+		IngressPolicy:                NewIngressPolicyClient(context, idsGenerator),
 		InformationSchema:            NewInformationSchemaClient(context, idsGenerator),
 		JoinPolicy:                   NewJoinPolicyClient(context, idsGenerator),
 		Listing:                      NewListingClient(context, idsGenerator),

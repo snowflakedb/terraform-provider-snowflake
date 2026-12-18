@@ -61,6 +61,7 @@ type Client struct {
 	HybridTables                 HybridTables
 	IcebergTables                IcebergTables
 	ImageRepositories            ImageRepositories
+	IngressPolicies              IngressPolicies
 	JoinPolicies                 JoinPolicies
 	DcmProjects                  DcmProjects
 	DbtProjects                  DbtProjects
@@ -225,6 +226,7 @@ func (c *Client) initialize() {
 	c.HybridTables = &hybridTables{client: c}
 	c.IcebergTables = &icebergTables{client: c}
 	c.ImageRepositories = &imageRepositories{client: c}
+	c.IngressPolicies = &ingressPolicies{client: c}
 	c.JoinPolicies = &joinPolicies{client: c}
 	c.DcmProjects = &dcmProjects{client: c}
 	c.DbtProjects = &dbtProjects{client: c}

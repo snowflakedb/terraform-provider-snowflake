@@ -38,6 +38,8 @@ const (
 	SqlQuotesSingle SqlQuotes = "single_quotes"
 	SqlQuotesDouble SqlQuotes = "double_quotes"
 	SqlQuotesNo     SqlQuotes = "no_quotes"
+	// SqlQuotesDoubleDollar wraps a string in $$ with no space. It is valid on a string parameter.
+	SqlQuotesDoubleDollar SqlQuotes = "double_dollar_quotes"
 )
 
 // SqlParens is the parentheses ddl tag. Zero means no parentheses tag.
@@ -707,6 +709,12 @@ func NoQuotes() SqlClauseOption {
 
 func DoubleQuotes() SqlClauseOption {
 	return func(c *SqlClause) { c.Quotes = SqlQuotesDouble }
+}
+
+// DoubleDollarQuotes writes a string parameter between $$ with no space, so the first line of a multi-line value starts
+// right after the opening $$ (AS $$value$$).
+func DoubleDollarQuotes() SqlClauseOption {
+	return func(c *SqlClause) { c.Quotes = SqlQuotesDoubleDollar }
 }
 
 func SingleQuotes() SqlClauseOption {

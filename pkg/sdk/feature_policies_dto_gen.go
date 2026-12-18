@@ -16,11 +16,7 @@ type CreateFeaturePolicyRequest struct {
 	name                          SchemaObjectIdentifier // required
 	BlockedObjectTypesForCreation []FeaturePolicyObjectTypeListItem
 	Comment                       *string
-	PolicyDefinition              *FeaturePolicyPolicyDefinitionRequest
-}
-
-type FeaturePolicyPolicyDefinitionRequest struct {
-	PolicyDefinition string // required
+	PolicyDefinition              *string
 }
 
 type AlterFeaturePolicyRequest struct {
@@ -35,7 +31,7 @@ type AlterFeaturePolicyRequest struct {
 }
 
 type FeaturePolicyAlterPolicyDefinitionRequest struct {
-	PolicyDefinition FeaturePolicyPolicyDefinitionRequest // required
+	PolicyDefinition string // required
 }
 
 type FeaturePolicySetRequest struct {

@@ -507,6 +507,8 @@ func parameterOptionsFromClause(clause ssot.SqlClause, required bool) *Parameter
 		opts = opts.DoubleQuotes()
 	case ssot.SqlQuotesNo:
 		opts = opts.NoQuotes()
+	case ssot.SqlQuotesDoubleDollar:
+		opts = opts.DoubleDollarQuotes()
 	default:
 		panic(fmt.Sprintf("sql clause quotes %q", clause.Quotes))
 	}

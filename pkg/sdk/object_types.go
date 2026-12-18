@@ -90,6 +90,7 @@ const (
 	ObjectTypeDataMovementPolicy     ObjectType = "DATA MOVEMENT POLICY"
 	ObjectTypeMaintenancePolicy      ObjectType = "MAINTENANCE POLICY"
 	ObjectTypeFeaturePolicy          ObjectType = "FEATURE POLICY"
+	ObjectTypeIngressPolicy          ObjectType = "INGRESS POLICY"
 	ObjectTypeDataMetricFunction     ObjectType = "DATA METRIC FUNCTION"
 	ObjectTypeGitRepository          ObjectType = "GIT REPOSITORY"
 	ObjectTypeModel                  ObjectType = "MODEL"
@@ -222,6 +223,7 @@ var allObjectTypes = []ObjectType{
 	ObjectTypeDataMovementPolicy,
 	ObjectTypeMaintenancePolicy,
 	ObjectTypeFeaturePolicy,
+	ObjectTypeIngressPolicy,
 	ObjectTypeDataMetricFunction,
 	ObjectTypeGitRepository,
 	ObjectTypeModel,
@@ -352,6 +354,7 @@ func objectTypeSingularToPluralMap() map[ObjectType]PluralObjectType {
 		ObjectTypeDataMovementPolicy:          PluralObjectTypeDataMovementPolicies,
 		ObjectTypeMaintenancePolicy:           PluralObjectTypeMaintenancePolicies,
 		ObjectTypeFeaturePolicy:               PluralObjectTypeFeaturePolicies,
+		ObjectTypeIngressPolicy:               PluralObjectTypeIngressPolicies,
 		ObjectTypeDataMetricFunction:          PluralObjectTypeDataMetricFunctions,
 		ObjectTypeGitRepository:               PluralObjectTypeGitRepositories,
 		ObjectTypeModel:                       PluralObjectTypeModels,
@@ -496,6 +499,7 @@ const (
 	PluralObjectTypeDataMovementPolicies         PluralObjectType = "DATA MOVEMENT POLICIES"
 	PluralObjectTypeMaintenancePolicies          PluralObjectType = "MAINTENANCE POLICIES"
 	PluralObjectTypeFeaturePolicies              PluralObjectType = "FEATURE POLICIES"
+	PluralObjectTypeIngressPolicies              PluralObjectType = "INGRESS POLICIES"
 	PluralObjectTypeDataMetricFunctions          PluralObjectType = "DATA METRIC FUNCTIONS"
 	PluralObjectTypeGitRepositories              PluralObjectType = "GIT REPOSITORIES"
 	PluralObjectTypeModels                       PluralObjectType = "MODELS"
