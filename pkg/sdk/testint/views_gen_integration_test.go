@@ -240,6 +240,54 @@ func TestInt_Views(t *testing.T) {
 		assertViewWithOptions(t, view, request.GetName(), false, "")
 	})
 
+	t.Run("create or alter view: create", func(t *testing.T) {
+		id := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+
+		err := client.Views.CreateOrAlter(ctx, sdk.NewCreateOrAlterViewRequest(id, sql))
+		require.NoError(t, err)
+		t.Cleanup(cleanupViewProvider(id))
+
+		view, err := client.Views.ShowByID(ctx, id)
+		require.NoError(t, err)
+
+		assertView(t, view, id)
+	})
+
+	t.Run("create or alter view: alter", func(t *testing.T) {
+		request := createViewBasicRequest(t).WithComment("comment")
+		id := request.GetName()
+
+		view := createViewWithRequest(t, request)
+		createdOn := view.CreatedOn
+
+		otherSql := fmt.Sprintf("SELECT id FROM %s WHERE id > 0", table.ID().FullyQualifiedName())
+		err := client.Views.CreateOrAlter(ctx, sdk.NewCreateOrAlterViewRequest(id, otherSql).
+			WithSecure(true).
+			WithColumns([]sdk.ViewCreateOrAlterColumnRequest{
+				*sdk.NewViewCreateOrAlterColumnRequest("ID").WithComment("column comment"),
+			}).
+			WithChangeTracking(true),
+		)
+		require.NoError(t, err)
+
+		view, err = client.Views.ShowByID(ctx, id)
+		require.NoError(t, err)
+
+		// The view is altered in place, and the comment missing from the statement is unset.
+		assertThatObject(t, objectassert.ViewFromObject(t, view).
+			HasCreatedOn(createdOn).
+			HasComment("").
+			HasIsSecure(true).
+			HasChangeTracking("ON"))
+		assert.Contains(t, view.Text, "WHERE id > 0")
+
+		details, err := client.Views.Describe(ctx, id)
+		require.NoError(t, err)
+		require.Len(t, details, 1)
+		require.NotNil(t, details[0].Comment)
+		assert.Equal(t, "column comment", *details[0].Comment)
+	})
+
 	t.Run("create view: masking and projection policies", func(t *testing.T) {
 		maskingPolicy, maskingPolicyCleanup := testClientHelper().MaskingPolicy.CreateMaskingPolicyIdentity(t, testdatatypes.DataTypeNumber)
 		t.Cleanup(maskingPolicyCleanup)
