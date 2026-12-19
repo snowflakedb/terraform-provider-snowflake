@@ -6,6 +6,7 @@ import "fmt"
 
 var (
 	_ validatable = new(CreateViewOptions)
+	_ validatable = new(CreateOrAlterViewOptions)
 	_ validatable = new(AlterViewOptions)
 	_ validatable = new(DropViewOptions)
 	_ validatable = new(ShowViewOptions)
@@ -66,6 +67,17 @@ func (opts *CreateViewOptions) validate() error {
 				errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateViewOptions.Tag[%d]", tagIdx), "Name"))
 			}
 		}
+	}
+	return JoinErrors(errs...)
+}
+
+func (opts *CreateOrAlterViewOptions) validate() error {
+	if opts == nil {
+		return ErrNilOptions
+	}
+	var errs []error
+	if !ValidObjectIdentifier(opts.name) {
+		errs = append(errs, errInvalidIdentifier("CreateOrAlterViewOptions", "name"))
 	}
 	return JoinErrors(errs...)
 }

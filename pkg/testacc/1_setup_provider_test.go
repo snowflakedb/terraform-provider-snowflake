@@ -68,6 +68,7 @@ var (
 	importBooleanDefaultProviderFactory                               = providerFactoryUsingCache("ImportBooleanDefault")
 	importPermissiveModeProviderFactory                               = providerFactoryUsingCache("ImportPermissiveMode")
 	failoverGroupReadOnlyAutoSwitchProviderFactory                    = providerFactoryUsingCache("FailoverGroupReadOnlyAutoSwitch")
+	viewCreateOrAlterProviderFactory                                  = providerFactoryUsingCache("ViewCreateOrAlter")
 )
 
 // TODO [SNOW-2661409]: secondary account can have also a different configuration, so for now we need to be careful; let's add some hash check for the config or something else to mitigate

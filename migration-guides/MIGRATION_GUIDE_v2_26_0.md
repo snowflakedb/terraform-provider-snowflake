@@ -116,6 +116,22 @@ The [`snowflake_system_get_privatelink_config`](https://registry.terraform.io/pr
 
 No changes are required for existing configurations.
 
+### *(new feature)* Opt-in experiment: alter views with `CREATE OR ALTER VIEW`
+
+We have added the `VIEW_CREATE_OR_ALTER` opt-in experiment (`experimental_features_enabled = ["VIEW_CREATE_OR_ALTER"]`). With it, [`snowflake_view`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/view) applies changes to `statement` and `column` with [`CREATE OR ALTER VIEW`](https://docs.snowflake.com/en/sql-reference/sql/create-view#create-or-alter-view) instead of `CREATE OR REPLACE VIEW`.
+
+The provider still uses `CREATE OR REPLACE VIEW` when `is_temporary` or `is_recursive` is `true` or changes, when a column has a masking or projection policy, or when `data_metric_schedule` or `data_metric_function` is set. Reordering columns with the experiment enabled fails, because `CREATE OR ALTER VIEW` does not support it.
+
+```terraform
+provider "snowflake" {
+  experimental_features_enabled = ["VIEW_CREATE_OR_ALTER"]
+}
+```
+
+By default (experiment disabled), these changes recreate the view as before. No changes are required for existing configurations.
+
+Reference: [#5232](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5232).
+
 ### *(improvement)* Import rejects an integration of another type with a uniform error
 
 Importing an integration of another type into a catalog or notification integration resource fails, as it did before. The check is now generated from the type that the resource always creates, so the error names the checked attribute and has the same form for these resources: `invalid <attribute>, expected <value>, got <value>`. This applies to:

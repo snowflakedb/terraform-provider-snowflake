@@ -126,6 +126,13 @@ Snowflake rejects changes to `object_types`, `allowed_databases`, `allowed_exter
 
 When enabled, the plan passes. The provider leaves the read-only mode before the change and enters it again afterwards, in the same apply.
 
+#### VIEW_CREATE_OR_ALTER
+Changes how `snowflake_view` applies changes to `statement` and `column`. With this experiment, the provider alters the existing view with `CREATE OR ALTER VIEW` instead of recreating it with `CREATE OR REPLACE VIEW`.
+
+The provider still uses `CREATE OR REPLACE VIEW` when `is_temporary` or `is_recursive` is true or changes, when a column has a masking or projection policy, or when `data_metric_schedule` or `data_metric_function` is set. Reordering columns fails with this experiment, because `CREATE OR ALTER VIEW` does not support it.
+
+Without this experiment, these changes recreate the view with `CREATE OR REPLACE VIEW`.
+
 
 ### Experiments enabled by default
 
