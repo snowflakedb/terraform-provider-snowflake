@@ -1167,10 +1167,11 @@ var securityIntegrationsTests = SecurityIntegrationsTestsContext{
 			},
 			validationCase[*AlterSaml2SecurityIntegrationOptions]{
 				Name:        case_SecurityIntegrations_validation_AlterSaml2_opts_Set_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterSaml2SecurityIntegrationOptions.Set", "Enabled", "Saml2Issuer", "Saml2SsoUrl", "Saml2Provider", "Saml2X509Cert", "AllowedUserDomains", "AllowedEmailPatterns", "Saml2SpInitiatedLoginPageLabel", "Saml2EnableSpInitiated", "Saml2SnowflakeX509Cert", "Saml2SignRequest", "Saml2RequestedNameidFormat", "Saml2PostLogoutRedirectUrl", "Saml2ForceAuthn", "Saml2SnowflakeIssuerUrl", "Saml2SnowflakeAcsUrl", "Comment"),
+				ExpectedErr: errAtLeastOneOf("AlterSaml2SecurityIntegrationOptions.Set", "Enabled", "MetadataUrl", "Saml2Issuer", "Saml2SsoUrl", "Saml2Provider", "Saml2X509Cert", "AllowedUserDomains", "AllowedEmailPatterns", "Saml2SpInitiatedLoginPageLabel", "Saml2EnableSpInitiated", "Saml2SnowflakeX509Cert", "Saml2SignRequest", "Saml2RequestedNameidFormat", "Saml2PostLogoutRedirectUrl", "Saml2ForceAuthn", "Saml2SnowflakeIssuerUrl", "Saml2SnowflakeAcsUrl", "Comment"),
 				DefaultModify: func(opts *AlterSaml2SecurityIntegrationOptions) {
 					opts.Set = &Saml2IntegrationSet{}
 					opts.Set.Enabled = nil
+					opts.Set.MetadataUrl = nil
 					opts.Set.Saml2Issuer = nil
 					opts.Set.Saml2SsoUrl = nil
 					opts.Set.Saml2Provider = nil

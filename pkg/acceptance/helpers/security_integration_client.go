@@ -134,7 +134,11 @@ func (c *SecurityIntegrationClient) CreateOauthForCustomClients(t *testing.T) (*
 func (c *SecurityIntegrationClient) CreateSaml2(t *testing.T) (*sdk.SecurityIntegration, func()) {
 	t.Helper()
 	id := c.ids.RandomAccountObjectIdentifier()
-	return c.CreateSaml2WithRequest(t, sdk.NewCreateSaml2SecurityIntegrationRequest(id, c.ids.Alpha(), "https://example.com", "Custom", random.GenerateX509(t)))
+	return c.CreateSaml2WithRequest(t, sdk.NewCreateSaml2SecurityIntegrationRequest(id).
+		WithSaml2Issuer(c.ids.Alpha()).
+		WithSaml2SsoUrl("https://example.com").
+		WithSaml2Provider("Custom").
+		WithSaml2X509Cert(random.GenerateX509(t)))
 }
 
 func (c *SecurityIntegrationClient) CreateSaml2WithRequest(t *testing.T, request *sdk.CreateSaml2SecurityIntegrationRequest) (*sdk.SecurityIntegration, func()) {

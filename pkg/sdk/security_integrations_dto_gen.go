@@ -152,10 +152,11 @@ type CreateSaml2SecurityIntegrationRequest struct {
 	IfNotExists                    *bool
 	name                           AccountObjectIdentifier // required
 	Enabled                        *bool
-	Saml2Issuer                    string                                      // required
-	Saml2SsoUrl                    string                                      // required
-	Saml2Provider                  Saml2SecurityIntegrationSaml2ProviderOption // required
-	Saml2X509Cert                  string                                      // required
+	MetadataUrl                    *string
+	Saml2Issuer                    *string
+	Saml2SsoUrl                    *string
+	Saml2Provider                  *Saml2SecurityIntegrationSaml2ProviderOption
+	Saml2X509Cert                  *string
 	AllowedUserDomains             []UserDomain
 	AllowedEmailPatterns           []EmailPattern
 	Saml2SpInitiatedLoginPageLabel *string
@@ -367,6 +368,7 @@ type AlterSaml2SecurityIntegrationRequest struct {
 
 type Saml2IntegrationSetRequest struct {
 	Enabled                        *bool
+	MetadataUrl                    *string
 	Saml2Issuer                    *string
 	Saml2SsoUrl                    *string
 	Saml2Provider                  *Saml2SecurityIntegrationSaml2ProviderOption

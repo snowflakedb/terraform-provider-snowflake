@@ -447,17 +447,9 @@ func (s *PreAuthorizedRolesListRequest) WithPreAuthorizedRolesList(preAuthorized
 
 func NewCreateSaml2SecurityIntegrationRequest(
 	name AccountObjectIdentifier,
-	saml2Issuer string,
-	saml2SsoUrl string,
-	saml2Provider Saml2SecurityIntegrationSaml2ProviderOption,
-	saml2X509Cert string,
 ) *CreateSaml2SecurityIntegrationRequest {
 	s := CreateSaml2SecurityIntegrationRequest{}
 	s.name = name
-	s.Saml2Issuer = saml2Issuer
-	s.Saml2SsoUrl = saml2SsoUrl
-	s.Saml2Provider = saml2Provider
-	s.Saml2X509Cert = saml2X509Cert
 	return &s
 }
 
@@ -473,6 +465,31 @@ func (s *CreateSaml2SecurityIntegrationRequest) WithIfNotExists(ifNotExists bool
 
 func (s *CreateSaml2SecurityIntegrationRequest) WithEnabled(enabled bool) *CreateSaml2SecurityIntegrationRequest {
 	s.Enabled = &enabled
+	return s
+}
+
+func (s *CreateSaml2SecurityIntegrationRequest) WithMetadataUrl(metadataUrl string) *CreateSaml2SecurityIntegrationRequest {
+	s.MetadataUrl = &metadataUrl
+	return s
+}
+
+func (s *CreateSaml2SecurityIntegrationRequest) WithSaml2Issuer(saml2Issuer string) *CreateSaml2SecurityIntegrationRequest {
+	s.Saml2Issuer = &saml2Issuer
+	return s
+}
+
+func (s *CreateSaml2SecurityIntegrationRequest) WithSaml2SsoUrl(saml2SsoUrl string) *CreateSaml2SecurityIntegrationRequest {
+	s.Saml2SsoUrl = &saml2SsoUrl
+	return s
+}
+
+func (s *CreateSaml2SecurityIntegrationRequest) WithSaml2Provider(saml2Provider Saml2SecurityIntegrationSaml2ProviderOption) *CreateSaml2SecurityIntegrationRequest {
+	s.Saml2Provider = &saml2Provider
+	return s
+}
+
+func (s *CreateSaml2SecurityIntegrationRequest) WithSaml2X509Cert(saml2X509Cert string) *CreateSaml2SecurityIntegrationRequest {
+	s.Saml2X509Cert = &saml2X509Cert
 	return s
 }
 
@@ -1296,6 +1313,11 @@ func NewSaml2IntegrationSetRequest() *Saml2IntegrationSetRequest {
 
 func (s *Saml2IntegrationSetRequest) WithEnabled(enabled bool) *Saml2IntegrationSetRequest {
 	s.Enabled = &enabled
+	return s
+}
+
+func (s *Saml2IntegrationSetRequest) WithMetadataUrl(metadataUrl string) *Saml2IntegrationSetRequest {
+	s.MetadataUrl = &metadataUrl
 	return s
 }
 

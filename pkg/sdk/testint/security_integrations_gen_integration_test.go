@@ -4,6 +4,7 @@ package testint
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 
@@ -128,7 +129,11 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		t.Helper()
 		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
 		issuer := testClientHelper().Ids.Alpha()
-		saml2Req := sdk.NewCreateSaml2SecurityIntegrationRequest(id, issuer, "https://example.com", sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom, cert)
+		saml2Req := sdk.NewCreateSaml2SecurityIntegrationRequest(id).
+			WithSaml2Issuer(issuer).
+			WithSaml2SsoUrl("https://example.com").
+			WithSaml2Provider(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom).
+			WithSaml2X509Cert(cert)
 		if with != nil {
 			with(saml2Req)
 		}
@@ -1082,6 +1087,40 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 
 		setRequest := sdk.NewAlterSaml2SecurityIntegrationRequest(id).WithRefreshSaml2SnowflakePrivateKey(true)
 		err := client.SecurityIntegrations.AlterSaml2(ctx, setRequest)
+		require.NoError(t, err)
+	})
+
+	t.Run("CreateAndAlterSaml2WithMetadataUrl", func(t *testing.T) {
+		metadataUrl := os.Getenv("TEST_SF_TF_SAML2_METADATA_URL")
+		if metadataUrl == "" {
+			t.Skip("TEST_SF_TF_SAML2_METADATA_URL is not set")
+		}
+
+		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
+		req := sdk.NewCreateSaml2SecurityIntegrationRequest(id).
+			WithMetadataUrl(metadataUrl).
+			WithEnabled(true)
+		err := client.SecurityIntegrations.CreateSaml2(ctx, req)
+		require.NoError(t, err)
+		t.Cleanup(testClientHelper().SecurityIntegration.DropSecurityIntegrationFunc(t, id))
+
+		details, err := client.SecurityIntegrations.Describe(ctx, id)
+		require.NoError(t, err)
+		assert.Condition(t, func() bool {
+			for _, property := range details {
+				if property.Name == "SAML2_ISSUER" && property.Value != "" {
+					return true
+				}
+			}
+			return false
+		})
+
+		updatedMetadataUrl := os.Getenv("TEST_SF_TF_SAML2_METADATA_URL_UPDATED")
+		if updatedMetadataUrl == "" {
+			updatedMetadataUrl = metadataUrl
+		}
+		err = client.SecurityIntegrations.AlterSaml2(ctx, sdk.NewAlterSaml2SecurityIntegrationRequest(id).
+			WithSet(*sdk.NewSaml2IntegrationSetRequest().WithMetadataUrl(updatedMetadataUrl)))
 		require.NoError(t, err)
 	})
 

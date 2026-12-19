@@ -13,6 +13,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -34,28 +35,42 @@ var saml2IntegrationSchema = map[string]*schema.Schema{
 		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("enabled"),
 		Description:      booleanStringFieldDescription("Specifies whether this security integration is enabled or disabled."),
 	},
+	"metadata_url": {
+		Type:          schema.TypeString,
+		Optional:      true,
+		ConflictsWith: []string{"saml2_issuer", "saml2_sso_url", "saml2_provider", "saml2_x509_cert"},
+		Description:   "The metadata URL of the IdP. Snowflake uses this URL to retrieve IdP configuration, including certificates. This parameter is supported only for Okta and Microsoft Entra ID. Conflicts with `saml2_issuer`, `saml2_sso_url`, `saml2_provider`, and `saml2_x509_cert`. Snowflake does not return this value in `DESCRIBE INTEGRATION`, so the provider cannot detect external changes to it.",
+	},
 	"saml2_issuer": {
-		Type:        schema.TypeString,
-		Required:    true,
-		Description: "The string containing the IdP EntityID / Issuer.",
+		Type:          schema.TypeString,
+		Optional:      true,
+		Computed:      true,
+		ConflictsWith: []string{"metadata_url"},
+		Description:   "The string containing the IdP EntityID / Issuer. Required unless `metadata_url` is set. When `metadata_url` is set, Snowflake populates this value from the metadata.",
 	},
 	"saml2_sso_url": {
-		Type:        schema.TypeString,
-		Required:    true,
-		Description: "The string containing the IdP SSO URL, where the user should be redirected by Snowflake (the Service Provider) with a SAML AuthnRequest message.",
+		Type:          schema.TypeString,
+		Optional:      true,
+		Computed:      true,
+		ConflictsWith: []string{"metadata_url"},
+		Description:   "The string containing the IdP SSO URL, where the user should be redirected by Snowflake (the Service Provider) with a SAML AuthnRequest message. Required unless `metadata_url` is set. When `metadata_url` is set, Snowflake populates this value from the metadata.",
 	},
 	"saml2_provider": {
 		Type:             schema.TypeString,
-		Required:         true,
-		ValidateDiagFunc: sdkValidation(sdk.ToSaml2SecurityIntegrationSaml2ProviderOption),
+		Optional:         true,
+		Computed:         true,
+		ConflictsWith:    []string{"metadata_url"},
+		ValidateDiagFunc: validateSaml2ProviderOrEmpty,
 		DiffSuppressFunc: NormalizeAndCompare(sdk.ToSaml2SecurityIntegrationSaml2ProviderOption),
-		Description:      fmt.Sprintf("The string describing the IdP. Valid options are: %v.", possibleValuesListed(sdk.AllSaml2SecurityIntegrationSaml2ProviderOptions)),
+		Description:      fmt.Sprintf("The string describing the IdP. Valid options are: %v. Required unless `metadata_url` is set. When `metadata_url` is set, Snowflake populates this value from the metadata.", possibleValuesListed(sdk.AllSaml2SecurityIntegrationSaml2ProviderOptions)),
 	},
 	"saml2_x509_cert": {
-		Type:        schema.TypeString,
-		Required:    true,
-		Sensitive:   true,
-		Description: "The Base64 encoded IdP signing certificate on a single line without the leading -----BEGIN CERTIFICATE----- and ending -----END CERTIFICATE----- markers.",
+		Type:          schema.TypeString,
+		Optional:      true,
+		Computed:      true,
+		Sensitive:     true,
+		ConflictsWith: []string{"metadata_url"},
+		Description:   "The Base64 encoded IdP signing certificate on a single line without the leading -----BEGIN CERTIFICATE----- and ending -----END CERTIFICATE----- markers. Required unless `metadata_url` is set. When `metadata_url` is set, Snowflake populates this value from the metadata.",
 	},
 	"saml2_sp_initiated_login_page_label": {
 		Type:             schema.TypeString,
@@ -171,8 +186,10 @@ func SAML2Integration() *schema.Resource {
 			ForceNewIfChangeToEmptyString("saml2_snowflake_issuer_url"),
 			ForceNewIfChangeToEmptyString("saml2_snowflake_acs_url"),
 			ForceNewIfChangeToEmptyString("saml2_sp_initiated_login_page_label"),
+			forceNewIfSaml2MetadataUrlModeChanged(),
+			validateSaml2IdpConfiguration(),
 			ComputedIfAnyAttributeChanged(saml2IntegrationSchema, ShowOutputAttributeName, "enabled", "comment"),
-			ComputedIfAnyAttributeChanged(saml2IntegrationSchema, DescribeOutputAttributeName, "saml2_issuer", "saml2_sso_url", "saml2_provider",
+			ComputedIfAnyAttributeChanged(saml2IntegrationSchema, DescribeOutputAttributeName, "metadata_url", "saml2_issuer", "saml2_sso_url", "saml2_provider",
 				"saml2_sp_initiated_login_page_label", "saml2_enable_sp_initiated", "saml2_sign_request", "saml2_requtedted_nameid_format",
 				"saml2_post_logout_redirect_url", "saml2_force_authn", "saml2_snowflake_issuer_url", "saml2_snowflake_acs_url", "allowed_user_domains",
 				"allowed_email_patterns"),
@@ -333,6 +350,10 @@ func ImportSaml2Integration(ctx context.Context, d *schema.ResourceData, meta an
 		return nil, err
 	}
 
+	if err := setOptionalSaml2MetadataUrl(d, integrationProperties); err != nil {
+		return nil, err
+	}
+
 	return []*schema.ResourceData{d}, nil
 }
 
@@ -354,18 +375,19 @@ func CreateContextSAML2Integration(ctx context.Context, d *schema.ResourceData, 
 		return diag.FromErr(err)
 	}
 
-	samlProvider, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(d.Get("saml2_provider").(string))
-	if err != nil {
-		return diag.FromErr(err)
+	req := sdk.NewCreateSaml2SecurityIntegrationRequest(id)
+	if metadataUrl, ok := d.GetOk("metadata_url"); ok {
+		req.WithMetadataUrl(metadataUrl.(string))
+	} else {
+		samlProvider, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(d.Get("saml2_provider").(string))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+		req.WithSaml2Issuer(d.Get("saml2_issuer").(string)).
+			WithSaml2SsoUrl(d.Get("saml2_sso_url").(string)).
+			WithSaml2Provider(samlProvider).
+			WithSaml2X509Cert(d.Get("saml2_x509_cert").(string))
 	}
-
-	req := sdk.NewCreateSaml2SecurityIntegrationRequest(
-		id,
-		d.Get("saml2_issuer").(string),
-		d.Get("saml2_sso_url").(string),
-		samlProvider,
-		d.Get("saml2_x509_cert").(string),
-	)
 
 	if v := d.Get("enabled").(string); v != BooleanDefault {
 		parsed, err := booleanStringToBool(v)
@@ -529,6 +551,10 @@ func ReadContextSAML2Integration(withExternalChangesMarking bool) schema.ReadCon
 			return diag.FromErr(err)
 		}
 
+		if err := setOptionalSaml2MetadataUrl(d, integrationProperties); err != nil {
+			return diag.FromErr(err)
+		}
+
 		postLogoutRedirectUrl, err := collections.FindFirst(integrationProperties, func(property sdk.SecurityIntegrationProperty) bool {
 			return property.Name == "SAML2_POST_LOGOUT_REDIRECT_URL"
 		})
@@ -624,6 +650,7 @@ func ReadContextSAML2Integration(withExternalChangesMarking bool) schema.ReadCon
 
 		if err = setStateToValuesFromConfig(d, saml2IntegrationSchema, []string{
 			"enabled",
+			"metadata_url",
 			"saml2_enable_sp_initiated",
 			"saml2_sign_request",
 			"saml2_requested_nameid_format",
@@ -669,25 +696,33 @@ func UpdateContextSAML2Integration(ctx context.Context, d *schema.ResourceData, 
 		}
 	}
 
-	if d.HasChange("saml2_issuer") {
-		set.WithSaml2Issuer(d.Get("saml2_issuer").(string))
-	}
-
-	if d.HasChange("saml2_sso_url") {
-		set.WithSaml2SsoUrl(d.Get("saml2_sso_url").(string))
-	}
-
-	if d.HasChange("saml2_provider") {
-		valueRaw := d.Get("saml2_provider").(string)
-		value, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(valueRaw)
-		if err != nil {
-			return diag.FromErr(err)
+	if d.HasChange("metadata_url") {
+		if v, ok := d.GetOk("metadata_url"); ok {
+			set.WithMetadataUrl(v.(string))
 		}
-		set.WithSaml2Provider(value)
 	}
 
-	if d.HasChange("saml2_x509_cert") {
-		set.WithSaml2X509Cert(d.Get("saml2_x509_cert").(string))
+	if _, metadataUrlConfigured := d.GetOk("metadata_url"); !metadataUrlConfigured {
+		if d.HasChange("saml2_issuer") {
+			set.WithSaml2Issuer(d.Get("saml2_issuer").(string))
+		}
+
+		if d.HasChange("saml2_sso_url") {
+			set.WithSaml2SsoUrl(d.Get("saml2_sso_url").(string))
+		}
+
+		if d.HasChange("saml2_provider") {
+			valueRaw := d.Get("saml2_provider").(string)
+			value, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(valueRaw)
+			if err != nil {
+				return diag.FromErr(err)
+			}
+			set.WithSaml2Provider(value)
+		}
+
+		if d.HasChange("saml2_x509_cert") {
+			set.WithSaml2X509Cert(d.Get("saml2_x509_cert").(string))
+		}
 	}
 
 	if d.HasChange("saml2_sp_initiated_login_page_label") {
@@ -830,4 +865,56 @@ func DeleteContextSAM2LIntegration(ctx context.Context, d *schema.ResourceData, 
 
 	d.SetId("")
 	return nil
+}
+
+func validateSaml2ProviderOrEmpty(value any, path cty.Path) diag.Diagnostics {
+	if stringValue, ok := value.(string); ok && stringValue == "" {
+		return nil
+	}
+	return sdkValidation(sdk.ToSaml2SecurityIntegrationSaml2ProviderOption)(value, path)
+}
+
+func rawConfigString(d *schema.ResourceDiff, key string) string {
+	value, ok := d.GetRawConfig().AsValueMap()[key]
+	if !ok || value.IsNull() || !value.IsKnown() || value.Type() != cty.String {
+		return ""
+	}
+	return value.AsString()
+}
+
+func validateSaml2IdpConfiguration() schema.CustomizeDiffFunc {
+	return func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+		metadataUrl := rawConfigString(d, "metadata_url")
+		issuer := rawConfigString(d, "saml2_issuer")
+		ssoUrl := rawConfigString(d, "saml2_sso_url")
+		provider := rawConfigString(d, "saml2_provider")
+		cert := rawConfigString(d, "saml2_x509_cert")
+		manualSet := issuer != "" || ssoUrl != "" || provider != "" || cert != ""
+		if metadataUrl != "" && manualSet {
+			return fmt.Errorf("metadata_url cannot be set together with saml2_issuer, saml2_sso_url, saml2_provider, or saml2_x509_cert")
+		}
+		if metadataUrl == "" && (issuer == "" || ssoUrl == "" || provider == "" || cert == "") {
+			return fmt.Errorf("either metadata_url or all of saml2_issuer, saml2_sso_url, saml2_provider, and saml2_x509_cert must be set")
+		}
+		return nil
+	}
+}
+
+func forceNewIfSaml2MetadataUrlModeChanged() schema.CustomizeDiffFunc {
+	return customdiff.ForceNewIfChange("metadata_url", func(ctx context.Context, oldValue, newValue, meta any) bool {
+		oldMetadataUrl, _ := oldValue.(string)
+		newMetadataUrl, _ := newValue.(string)
+		return (oldMetadataUrl == "") != (newMetadataUrl == "")
+	})
+}
+
+func setOptionalSaml2MetadataUrl(d *schema.ResourceData, properties []sdk.SecurityIntegrationProperty) error {
+	metadataUrl, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool {
+		return property.Name == "METADATA_URL"
+	})
+	if err != nil {
+		log.Printf("[DEBUG] failed to find METADATA_URL in object properties, err = %v", err)
+		return nil
+	}
+	return d.Set("metadata_url", metadataUrl.Value)
 }
