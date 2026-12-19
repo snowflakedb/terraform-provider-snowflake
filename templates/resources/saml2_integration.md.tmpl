@@ -16,6 +16,8 @@ description: |-
 ~> **Missing fields** The `saml2_snowflake_x509_cert` and `saml2_x509_cert` fields are not present in the `describe_output` on purpose due to Terraform SDK limitations (more on that in the [migration guide](https://github.com/snowflakedb/terraform-provider-snowflake/blob/main/MIGRATION_GUIDE.md#removal-of-sensitive-fields)).
 This may have impact on detecting external changes for the `saml2_x509_cert` field. The `saml2_snowflake_x509_cert` field is also not present for user configuration and will be added in the future. Please use the [execute](./execute) resource as a workaround.
 
+~> **`metadata_url`** Use either `metadata_url` or all of `saml2_issuer`, `saml2_sso_url`, `saml2_provider`, and `saml2_x509_cert`. These two modes are mutually exclusive. `metadata_url` is supported only for Okta and Microsoft Entra ID. Snowflake does not return `METADATA_URL` in `DESCRIBE INTEGRATION`, so the provider cannot detect external changes to `metadata_url` and import cannot restore it from Snowflake. Keep `metadata_url` in the configuration after import. Switching between `metadata_url` and the manual IdP fields recreates the resource. `ALTER ... REFRESH METADATA_URL` is not supported yet.
+
 # {{.Name}} ({{.Type}})
 
 {{ .Description | trimspace }}

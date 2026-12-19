@@ -209,10 +209,11 @@ type CreateSaml2SecurityIntegrationOptions struct {
 	name                           AccountObjectIdentifier                                   `ddl:"identifier"`
 	integrationType                bool                                                      `ddl:"static" sql:"TYPE = SAML2"`
 	Enabled                        *bool                                                     `ddl:"parameter" sql:"ENABLED"`
-	Saml2Issuer                    string                                                    `ddl:"parameter,single_quotes" sql:"SAML2_ISSUER"`
-	Saml2SsoUrl                    string                                                    `ddl:"parameter,single_quotes" sql:"SAML2_SSO_URL"`
-	Saml2Provider                  Saml2SecurityIntegrationSaml2ProviderOption               `ddl:"parameter,single_quotes" sql:"SAML2_PROVIDER"`
-	Saml2X509Cert                  string                                                    `ddl:"parameter,single_quotes" sql:"SAML2_X509_CERT"`
+	MetadataUrl                    *string                                                   `ddl:"parameter,single_quotes" sql:"METADATA_URL"`
+	Saml2Issuer                    *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_ISSUER"`
+	Saml2SsoUrl                    *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_SSO_URL"`
+	Saml2Provider                  *Saml2SecurityIntegrationSaml2ProviderOption              `ddl:"parameter,single_quotes" sql:"SAML2_PROVIDER"`
+	Saml2X509Cert                  *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_X509_CERT"`
 	AllowedUserDomains             []UserDomain                                              `ddl:"parameter,parentheses" sql:"ALLOWED_USER_DOMAINS"`
 	AllowedEmailPatterns           []EmailPattern                                            `ddl:"parameter,parentheses" sql:"ALLOWED_EMAIL_PATTERNS"`
 	Saml2SpInitiatedLoginPageLabel *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_SP_INITIATED_LOGIN_PAGE_LABEL"`
@@ -457,6 +458,7 @@ type AlterSaml2SecurityIntegrationOptions struct {
 
 type Saml2IntegrationSet struct {
 	Enabled                        *bool                                                     `ddl:"parameter" sql:"ENABLED"`
+	MetadataUrl                    *string                                                   `ddl:"parameter,single_quotes" sql:"METADATA_URL"`
 	Saml2Issuer                    *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_ISSUER"`
 	Saml2SsoUrl                    *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_SSO_URL"`
 	Saml2Provider                  *Saml2SecurityIntegrationSaml2ProviderOption              `ddl:"parameter,single_quotes" sql:"SAML2_PROVIDER"`
@@ -562,6 +564,7 @@ type Saml2SecurityIntegrationDetails struct {
 	AllowedUserDomains             *SecurityIntegrationProperty
 	AllowedEmailPatterns           *SecurityIntegrationProperty
 	Comment                        *SecurityIntegrationProperty
+	MetadataUrl                    *SecurityIntegrationProperty
 }
 
 type OauthIntegrationForPartnerApplicationsDetails struct {

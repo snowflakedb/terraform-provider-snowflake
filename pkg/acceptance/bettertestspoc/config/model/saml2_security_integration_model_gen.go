@@ -17,6 +17,7 @@ type Saml2SecurityIntegrationModel struct {
 	Comment                        tfconfig.Variable `json:"comment,omitempty"`
 	Enabled                        tfconfig.Variable `json:"enabled,omitempty"`
 	FullyQualifiedName             tfconfig.Variable `json:"fully_qualified_name,omitempty"`
+	MetadataUrl                    tfconfig.Variable `json:"metadata_url,omitempty"`
 	Saml2EnableSpInitiated         tfconfig.Variable `json:"saml2_enable_sp_initiated,omitempty"`
 	Saml2ForceAuthn                tfconfig.Variable `json:"saml2_force_authn,omitempty"`
 	Saml2Issuer                    tfconfig.Variable `json:"saml2_issuer,omitempty"`
@@ -42,33 +43,17 @@ type Saml2SecurityIntegrationModel struct {
 func Saml2SecurityIntegration(
 	resourceName string,
 	name string,
-	saml2Issuer string,
-	saml2Provider string,
-	saml2SsoUrl string,
-	saml2X509Cert string,
 ) *Saml2SecurityIntegrationModel {
 	s := &Saml2SecurityIntegrationModel{ResourceModelMeta: config.Meta(resourceName, resources.Saml2SecurityIntegration)}
 	s.WithName(name)
-	s.WithSaml2Issuer(saml2Issuer)
-	s.WithSaml2Provider(saml2Provider)
-	s.WithSaml2SsoUrl(saml2SsoUrl)
-	s.WithSaml2X509Cert(saml2X509Cert)
 	return s
 }
 
 func Saml2SecurityIntegrationWithDefaultMeta(
 	name string,
-	saml2Issuer string,
-	saml2Provider string,
-	saml2SsoUrl string,
-	saml2X509Cert string,
 ) *Saml2SecurityIntegrationModel {
 	s := &Saml2SecurityIntegrationModel{ResourceModelMeta: config.DefaultMeta(resources.Saml2SecurityIntegration)}
 	s.WithName(name)
-	s.WithSaml2Issuer(saml2Issuer)
-	s.WithSaml2Provider(saml2Provider)
-	s.WithSaml2SsoUrl(saml2SsoUrl)
-	s.WithSaml2X509Cert(saml2X509Cert)
 	return s
 }
 
@@ -129,6 +114,11 @@ func (s *Saml2SecurityIntegrationModel) WithEnabled(enabled string) *Saml2Securi
 
 func (s *Saml2SecurityIntegrationModel) WithFullyQualifiedName(fullyQualifiedName string) *Saml2SecurityIntegrationModel {
 	s.FullyQualifiedName = tfconfig.StringVariable(fullyQualifiedName)
+	return s
+}
+
+func (s *Saml2SecurityIntegrationModel) WithMetadataUrl(metadataUrl string) *Saml2SecurityIntegrationModel {
+	s.MetadataUrl = tfconfig.StringVariable(metadataUrl)
 	return s
 }
 
@@ -223,6 +213,11 @@ func (s *Saml2SecurityIntegrationModel) WithEnabledValue(value tfconfig.Variable
 
 func (s *Saml2SecurityIntegrationModel) WithFullyQualifiedNameValue(value tfconfig.Variable) *Saml2SecurityIntegrationModel {
 	s.FullyQualifiedName = value
+	return s
+}
+
+func (s *Saml2SecurityIntegrationModel) WithMetadataUrlValue(value tfconfig.Variable) *Saml2SecurityIntegrationModel {
+	s.MetadataUrl = value
 	return s
 }
 

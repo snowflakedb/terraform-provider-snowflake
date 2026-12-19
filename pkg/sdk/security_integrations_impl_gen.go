@@ -304,6 +304,7 @@ func (r *CreateSaml2SecurityIntegrationRequest) toOpts() *CreateSaml2SecurityInt
 		IfNotExists:                    r.IfNotExists,
 		name:                           r.name,
 		Enabled:                        r.Enabled,
+		MetadataUrl:                    r.MetadataUrl,
 		Saml2Issuer:                    r.Saml2Issuer,
 		Saml2SsoUrl:                    r.Saml2SsoUrl,
 		Saml2Provider:                  r.Saml2Provider,
@@ -573,6 +574,7 @@ func (r *AlterSaml2SecurityIntegrationRequest) toOpts() *AlterSaml2SecurityInteg
 	if r.Set != nil {
 		opts.Set = &Saml2IntegrationSet{
 			Enabled:                        r.Set.Enabled,
+			MetadataUrl:                    r.Set.MetadataUrl,
 			Saml2Issuer:                    r.Set.Saml2Issuer,
 			Saml2SsoUrl:                    r.Set.Saml2SsoUrl,
 			Saml2Provider:                  r.Set.Saml2Provider,

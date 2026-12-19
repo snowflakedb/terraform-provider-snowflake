@@ -4,6 +4,7 @@ package testacc
 
 import (
 	"fmt"
+	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -1146,6 +1147,152 @@ func TestAcc_Saml2Integration_IdentifierQuotingDiffSuppression(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("snowflake_saml2_integration.test", "name", id.Name()),
 					resource.TestCheckResourceAttr("snowflake_saml2_integration.test", "id", id.Name()),
+				),
+			},
+		},
+	})
+}
+
+func saml2MetadataUrlFromEnv(t *testing.T) string {
+	t.Helper()
+	metadataUrl := os.Getenv("TEST_SF_TF_SAML2_METADATA_URL")
+	if metadataUrl == "" {
+		t.Skip("TEST_SF_TF_SAML2_METADATA_URL is not set")
+	}
+	return metadataUrl
+}
+
+func TestAcc_Saml2Integration_metadataUrlConflictsWithManualIdpParameters(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	issuer := testClient().Ids.Alpha()
+	cert := random.GenerateX509(t)
+	validUrl := "https://example.com"
+
+	temporaryVariableName := "saml2_x509_cert"
+	temporaryVariableModel, configVariables := accconfig.SecretStringVariableModelWithConfigVariables(temporaryVariableName, cert)
+
+	conflictModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom), validUrl, temporaryVariableName).
+		WithMetadataUrl("https://idp.example.com/metadata")
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:          accconfig.FromModels(t, conflictModel, temporaryVariableModel),
+				ConfigVariables: configVariables,
+				PlanOnly:        true,
+				ExpectError:     regexp.MustCompile(`conflicts with`),
+			},
+		},
+	})
+}
+
+func TestAcc_Saml2Integration_missingMetadataUrlAndManualIdpParameters(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	missingModel := model.Saml2SecurityIntegrationWithMetadataUrl("test", id.Name(), "https://idp.example.com/metadata")
+	missingModel.MetadataUrl = nil
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:      accconfig.FromModels(t, missingModel),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`either metadata_url or all of saml2_issuer, saml2_sso_url, saml2_provider, and saml2_x509_cert must be set`),
+			},
+		},
+	})
+}
+
+func TestAcc_Saml2Integration_metadataUrl(t *testing.T) {
+	metadataUrl := saml2MetadataUrlFromEnv(t)
+	updatedMetadataUrl := os.Getenv("TEST_SF_TF_SAML2_METADATA_URL_UPDATED")
+	if updatedMetadataUrl == "" {
+		updatedMetadataUrl = metadataUrl
+	}
+
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	issuer := testClient().Ids.Alpha()
+	cert := random.GenerateX509(t)
+	validUrl := "https://example.com"
+	acsURL := testClient().Context.ACSURL(t)
+	issuerURL := testClient().Context.IssuerURL(t)
+
+	temporaryVariableName := "saml2_x509_cert"
+	temporaryVariableModel, configVariables := accconfig.SecretStringVariableModelWithConfigVariables(temporaryVariableName, cert)
+
+	metadataModel := model.Saml2SecurityIntegrationWithMetadataUrl("test", id.Name(), metadataUrl).
+		WithEnabled(r.BooleanTrue).
+		WithSaml2EnableSpInitiated(r.BooleanTrue).
+		WithSaml2SnowflakeAcsUrl(acsURL).
+		WithSaml2SnowflakeIssuerUrl(issuerURL)
+	updatedMetadataModel := model.Saml2SecurityIntegrationWithMetadataUrl("test", id.Name(), updatedMetadataUrl).
+		WithEnabled(r.BooleanTrue).
+		WithSaml2EnableSpInitiated(r.BooleanTrue).
+		WithSaml2SnowflakeAcsUrl(acsURL).
+		WithSaml2SnowflakeIssuerUrl(issuerURL)
+	manualModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom), validUrl, temporaryVariableName)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Saml2SecurityIntegration),
+		Steps: []resource.TestStep{
+			{
+				Config: accconfig.FromModels(t, metadataModel),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(metadataModel.ResourceReference(), "name", id.Name()),
+					resource.TestCheckResourceAttr(metadataModel.ResourceReference(), "metadata_url", metadataUrl),
+					resource.TestCheckResourceAttr(metadataModel.ResourceReference(), "enabled", "true"),
+					resource.TestCheckResourceAttrSet(metadataModel.ResourceReference(), "saml2_issuer"),
+					resource.TestCheckResourceAttrSet(metadataModel.ResourceReference(), "saml2_sso_url"),
+					resource.TestCheckResourceAttrSet(metadataModel.ResourceReference(), "saml2_provider"),
+					resource.TestCheckResourceAttrSet(metadataModel.ResourceReference(), "saml2_x509_cert"),
+					resource.TestCheckResourceAttr(metadataModel.ResourceReference(), "describe_output.#", "1"),
+					resource.TestCheckResourceAttrSet(metadataModel.ResourceReference(), "describe_output.0.saml2_issuer.0.value"),
+					resource.TestCheckResourceAttrSet(metadataModel.ResourceReference(), "describe_output.0.saml2_sso_url.0.value"),
+				),
+			},
+			{
+				Config:            accconfig.FromModels(t, metadataModel),
+				ResourceName:      metadataModel.ResourceReference(),
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"metadata_url",
+				},
+			},
+			{
+				Config: accconfig.FromModels(t, updatedMetadataModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(updatedMetadataModel.ResourceReference(), plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(updatedMetadataModel.ResourceReference(), "metadata_url", updatedMetadataUrl),
+				),
+			},
+			{
+				Config:          accconfig.FromModels(t, manualModel, temporaryVariableModel),
+				ConfigVariables: configVariables,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(manualModel.ResourceReference(), plancheck.ResourceActionDestroyBeforeCreate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(manualModel.ResourceReference(), "saml2_issuer", issuer),
+					resource.TestCheckResourceAttr(manualModel.ResourceReference(), "saml2_sso_url", validUrl),
+					resource.TestCheckNoResourceAttr(manualModel.ResourceReference(), "metadata_url"),
 				),
 			},
 		},

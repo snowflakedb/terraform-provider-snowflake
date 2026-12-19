@@ -269,7 +269,7 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 		"saml2_post_logout_redirect_url", "saml2_force_authn", "saml2_snowflake_issuer_url",
 		"saml2_snowflake_acs_url", "saml2_snowflake_metadata", "saml2_digest_methods_used",
 		"saml2_signature_methods_used", "allowed_user_domains", "allowed_email_patterns", "comment",
-	}},
+	}, SkipFields: []string{"metadata_url"}},
 	// Nested DescribePropertyListSchema in ext (today’s public describe_output).
 	// TODO [v3]: flatten to typed scalars (enabled.0.value → enabled) via a details
 	// struct + DescribeScimDetails parse (API/storage-integration analog); native TypeList of the property row is not the end state.

@@ -102,7 +102,8 @@ var saml2SecurityIntegrationDetailsDef = g.PlainStruct("Saml2SecurityIntegration
 	OptionalField("Saml2SignatureMethodsUsed", "SecurityIntegrationProperty").
 	OptionalField("AllowedUserDomains", "SecurityIntegrationProperty").
 	OptionalField("AllowedEmailPatterns", "SecurityIntegrationProperty").
-	OptionalField("Comment", "SecurityIntegrationProperty")
+	OptionalField("Comment", "SecurityIntegrationProperty").
+	OptionalField("MetadataUrl", "SecurityIntegrationProperty")
 
 func oauthIntegrationDetailsFields(name string) *g.Plain {
 	return g.PlainStruct(name).
@@ -344,6 +345,7 @@ var oauthForCustomClientsIntegrationUnsetDef = g.NewQueryStruct("OauthForCustomC
 
 var saml2IntegrationSetDef = g.NewQueryStruct("Saml2IntegrationSet").
 	OptionalBooleanAssignment("ENABLED", g.ParameterOptions()).
+	OptionalTextAssignment("METADATA_URL", g.ParameterOptions().SingleQuotes()).
 	OptionalTextAssignment("SAML2_ISSUER", g.ParameterOptions().SingleQuotes()).
 	OptionalTextAssignment("SAML2_SSO_URL", g.ParameterOptions().SingleQuotes()).
 	OptionalEnumAssignment(
@@ -367,9 +369,10 @@ var saml2IntegrationSetDef = g.NewQueryStruct("Saml2IntegrationSet").
 	OptionalTextAssignment("SAML2_SNOWFLAKE_ISSUER_URL", g.ParameterOptions().SingleQuotes()).
 	OptionalTextAssignment("SAML2_SNOWFLAKE_ACS_URL", g.ParameterOptions().SingleQuotes()).
 	OptionalComment().
-	WithValidation(g.AtLeastOneValueSet, "Enabled", "Saml2Issuer", "Saml2SsoUrl", "Saml2Provider", "Saml2X509Cert", "AllowedUserDomains", "AllowedEmailPatterns",
+	WithValidation(g.AtLeastOneValueSet, "Enabled", "MetadataUrl", "Saml2Issuer", "Saml2SsoUrl", "Saml2Provider", "Saml2X509Cert", "AllowedUserDomains", "AllowedEmailPatterns",
 		"Saml2SpInitiatedLoginPageLabel", "Saml2EnableSpInitiated", "Saml2SnowflakeX509Cert", "Saml2SignRequest", "Saml2RequestedNameidFormat", "Saml2PostLogoutRedirectUrl",
-		"Saml2ForceAuthn", "Saml2SnowflakeIssuerUrl", "Saml2SnowflakeAcsUrl", "Comment")
+		"Saml2ForceAuthn", "Saml2SnowflakeIssuerUrl", "Saml2SnowflakeAcsUrl", "Comment").
+	WithAdditionalValidations()
 
 var saml2IntegrationUnsetDef = g.NewQueryStruct("Saml2IntegrationUnset").
 	OptionalSQL("SAML2_FORCE_AUTHN").
@@ -565,13 +568,14 @@ var securityIntegrationsDef = g.NewInterface(
 			return qs.
 				SQLWithCustomFieldName("integrationType", "TYPE = SAML2").
 				OptionalBooleanAssignment("ENABLED", g.ParameterOptions()).
-				TextAssignment("SAML2_ISSUER", g.ParameterOptions().Required().SingleQuotes()).
-				TextAssignment("SAML2_SSO_URL", g.ParameterOptions().Required().SingleQuotes()).
-				EnumAssignment(
+				OptionalTextAssignment("METADATA_URL", g.ParameterOptions().SingleQuotes()).
+				OptionalTextAssignment("SAML2_ISSUER", g.ParameterOptions().SingleQuotes()).
+				OptionalTextAssignment("SAML2_SSO_URL", g.ParameterOptions().SingleQuotes()).
+				OptionalEnumAssignment(
 					"SAML2_PROVIDER", Saml2SecurityIntegrationSaml2ProviderOptionEnumDef,
-					g.ParameterOptions().Required().SingleQuotes(),
+					g.ParameterOptions().SingleQuotes(),
 				).
-				TextAssignment("SAML2_X509_CERT", g.ParameterOptions().Required().SingleQuotes()).
+				OptionalTextAssignment("SAML2_X509_CERT", g.ParameterOptions().SingleQuotes()).
 				ListAssignment("ALLOWED_USER_DOMAINS", "UserDomain", g.ParameterOptions().Parentheses()).
 				ListAssignment("ALLOWED_EMAIL_PATTERNS", "EmailPattern", g.ParameterOptions().Parentheses()).
 				OptionalTextAssignment("SAML2_SP_INITIATED_LOGIN_PAGE_LABEL", g.ParameterOptions().SingleQuotes()).
@@ -587,7 +591,7 @@ var securityIntegrationsDef = g.NewInterface(
 				OptionalBooleanAssignment("SAML2_FORCE_AUTHN", g.ParameterOptions()).
 				OptionalTextAssignment("SAML2_SNOWFLAKE_ISSUER_URL", g.ParameterOptions().SingleQuotes()).
 				OptionalTextAssignment("SAML2_SNOWFLAKE_ACS_URL", g.ParameterOptions().SingleQuotes())
-		}),
+		}).WithAdditionalValidations(),
 		userDomainDef,
 		emailPatternDef,
 	).

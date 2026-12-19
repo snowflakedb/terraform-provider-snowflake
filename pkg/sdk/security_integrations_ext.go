@@ -19,6 +19,36 @@ func (opts *CreateScimSecurityIntegrationOptions) additionalValidations() error 
 	return nil
 }
 
+func (opts *CreateSaml2SecurityIntegrationOptions) additionalValidations() error {
+	return validateSaml2IdpParameters(opts.MetadataUrl, opts.Saml2Issuer, opts.Saml2SsoUrl, opts.Saml2Provider, opts.Saml2X509Cert, true)
+}
+
+func (opts *Saml2IntegrationSet) additionalValidations() error {
+	return validateSaml2IdpParameters(opts.MetadataUrl, opts.Saml2Issuer, opts.Saml2SsoUrl, opts.Saml2Provider, opts.Saml2X509Cert, false)
+}
+
+func validateSaml2IdpParameters(
+	metadataUrl *string,
+	saml2Issuer *string,
+	saml2SsoUrl *string,
+	saml2Provider *Saml2SecurityIntegrationSaml2ProviderOption,
+	saml2X509Cert *string,
+	requireIdpParameters bool,
+) error {
+	manualSet := saml2Issuer != nil || saml2SsoUrl != nil || saml2Provider != nil || saml2X509Cert != nil
+	if metadataUrl != nil && manualSet {
+		return NewError("MetadataUrl cannot be set together with Saml2Issuer, Saml2SsoUrl, Saml2Provider, or Saml2X509Cert")
+	}
+	if !requireIdpParameters {
+		return nil
+	}
+	manualComplete := saml2Issuer != nil && saml2SsoUrl != nil && saml2Provider != nil && saml2X509Cert != nil
+	if metadataUrl == nil && !manualComplete {
+		return NewError("Exactly one of MetadataUrl or all of Saml2Issuer, Saml2SsoUrl, Saml2Provider, and Saml2X509Cert must be set")
+	}
+	return nil
+}
+
 func (r *CreateApiAuthenticationWithClientCredentialsFlowSecurityIntegrationRequest) GetName() AccountObjectIdentifier {
 	return r.name
 }
@@ -134,6 +164,8 @@ func AsSaml2(properties []SecurityIntegrationProperty) *Saml2SecurityIntegration
 			details.AllowedEmailPatterns = &p
 		case "COMMENT":
 			details.Comment = &p
+		case "METADATA_URL":
+			details.MetadataUrl = &p
 		}
 	}
 	return details

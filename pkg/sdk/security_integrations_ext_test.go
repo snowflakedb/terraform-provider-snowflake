@@ -306,10 +306,10 @@ func init() {
 		withDefaultOpts(func() *CreateSaml2SecurityIntegrationOptions {
 			return &CreateSaml2SecurityIntegrationOptions{
 				name:          id,
-				Saml2Issuer:   "issuer",
-				Saml2SsoUrl:   "url",
-				Saml2Provider: "provider",
-				Saml2X509Cert: "cert",
+				Saml2Issuer:   new("issuer"),
+				Saml2SsoUrl:   new("url"),
+				Saml2Provider: new(Saml2SecurityIntegrationSaml2ProviderOption("provider")),
+				Saml2X509Cert: new("cert"),
 			}
 		}).
 		withExpectedSqlf(
@@ -348,6 +348,42 @@ func init() {
 			},
 			"CREATE OR REPLACE SECURITY INTEGRATION %s TYPE = SAML2 SAML2_ISSUER = 'issuer' SAML2_SSO_URL = 'url' SAML2_PROVIDER = 'provider' SAML2_X509_CERT = 'cert'",
 			id.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateSaml2_metadataUrl",
+			func(opts *CreateSaml2SecurityIntegrationOptions) {
+				opts.Saml2Issuer = nil
+				opts.Saml2SsoUrl = nil
+				opts.Saml2Provider = nil
+				opts.Saml2X509Cert = nil
+				opts.MetadataUrl = new("https://idp.example.com/metadata")
+			},
+			"CREATE SECURITY INTEGRATION %s TYPE = SAML2 METADATA_URL = 'https://idp.example.com/metadata'",
+			id.FullyQualifiedName(),
+		).
+		withAdditionalValidationCase(
+			"validation_CreateSaml2_metadataUrlConflictsWithManualIdpParameters",
+			func(opts *CreateSaml2SecurityIntegrationOptions) {
+				opts.MetadataUrl = new("https://idp.example.com/metadata")
+			},
+			NewError("MetadataUrl cannot be set together with Saml2Issuer, Saml2SsoUrl, Saml2Provider, or Saml2X509Cert"),
+		).
+		withAdditionalValidationCase(
+			"validation_CreateSaml2_missingMetadataUrlAndManualIdpParameters",
+			func(opts *CreateSaml2SecurityIntegrationOptions) {
+				opts.Saml2Issuer = nil
+				opts.Saml2SsoUrl = nil
+				opts.Saml2Provider = nil
+				opts.Saml2X509Cert = nil
+			},
+			NewError("Exactly one of MetadataUrl or all of Saml2Issuer, Saml2SsoUrl, Saml2Provider, and Saml2X509Cert must be set"),
+		).
+		withAdditionalValidationCase(
+			"validation_CreateSaml2_incompleteManualIdpParameters",
+			func(opts *CreateSaml2SecurityIntegrationOptions) {
+				opts.Saml2SsoUrl = nil
+			},
+			NewError("Exactly one of MetadataUrl or all of Saml2Issuer, Saml2SsoUrl, Saml2Provider, and Saml2X509Cert must be set"),
 		)
 
 	securityIntegrationsTests.CreateScim.
@@ -871,6 +907,26 @@ func init() {
 			"ALTER SECURITY INTEGRATION %s REFRESH SAML2_SNOWFLAKE_PRIVATE_KEY",
 			id.FullyQualifiedName(),
 		).
+		withAdditionalSqlCasef(
+			"sql_AlterSaml2_Set_metadataUrl",
+			func(opts *AlterSaml2SecurityIntegrationOptions) {
+				opts.Set = &Saml2IntegrationSet{
+					MetadataUrl: new("https://idp.example.com/metadata"),
+				}
+			},
+			"ALTER SECURITY INTEGRATION %s SET METADATA_URL = 'https://idp.example.com/metadata'",
+			id.FullyQualifiedName(),
+		).
+		withAdditionalValidationCase(
+			"validation_AlterSaml2_Set_metadataUrlConflictsWithManualIdpParameters",
+			func(opts *AlterSaml2SecurityIntegrationOptions) {
+				opts.Set = &Saml2IntegrationSet{
+					MetadataUrl: new("https://idp.example.com/metadata"),
+					Saml2Issuer: new("issuer"),
+				}
+			},
+			NewError("MetadataUrl cannot be set together with Saml2Issuer, Saml2SsoUrl, Saml2Provider, or Saml2X509Cert"),
+		).
 		withModifyAndExpectedSqlf(
 			case_SecurityIntegrations_sql_AlterSaml2_SetTags,
 			func(opts *AlterSaml2SecurityIntegrationOptions) {
@@ -1043,11 +1099,13 @@ func TestSecurityIntegrationDescribeProjections(t *testing.T) {
 	issuer := SecurityIntegrationProperty{Name: "SAML2_ISSUER", Type: "String", Value: "https://idp.example", Default: ""}
 	ssoUrl := SecurityIntegrationProperty{Name: "SAML2_SSO_URL", Type: "String", Value: "https://idp.example/sso", Default: ""}
 	domains := SecurityIntegrationProperty{Name: "ALLOWED_USER_DOMAINS", Type: "List", Value: "example.com", Default: ""}
-	saml2 := AsSaml2([]SecurityIntegrationProperty{issuer, ssoUrl, domains, comment, unknown})
+	metadataUrl := SecurityIntegrationProperty{Name: "METADATA_URL", Type: "String", Value: "https://idp.example.com/metadata", Default: ""}
+	saml2 := AsSaml2([]SecurityIntegrationProperty{issuer, ssoUrl, domains, comment, metadataUrl, unknown})
 	require.Equal(t, &issuer, saml2.Saml2Issuer)
 	require.Equal(t, &ssoUrl, saml2.Saml2SsoUrl)
 	require.Equal(t, &domains, saml2.AllowedUserDomains)
 	require.Equal(t, &comment, saml2.Comment)
+	require.Equal(t, &metadataUrl, saml2.MetadataUrl)
 	require.Nil(t, AsSaml2(nil))
 
 	clientType := SecurityIntegrationProperty{Name: "OAUTH_CLIENT_TYPE", Type: "String", Value: "LOOKER", Default: ""}

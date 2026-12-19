@@ -28,6 +28,22 @@ resource "snowflake_pipe" "example" {
 
 State is upgraded automatically. The next refresh reads the name that Snowflake reports. If your configuration still uses another case, the next plan shows a change to that name, and applying it fails because Snowflake finds no integration with that name. Change the value to the exact name of the integration.
 
+### *(new feature)* snowflake_saml2_integration: new `metadata_url` field
+
+We have added the optional `metadata_url` field to the [`snowflake_saml2_integration`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/saml2_integration) resource. It maps to [`METADATA_URL`](https://docs.snowflake.com/en/sql-reference/sql/create-security-integration-saml2) on a SAML2 security integration. Snowflake uses the URL to retrieve IdP configuration, including certificates. This parameter is supported only for Okta and Microsoft Entra ID.
+
+`metadata_url` is mutually exclusive with the manual IdP fields `saml2_issuer`, `saml2_sso_url`, `saml2_provider`, and `saml2_x509_cert`. Those four fields are now optional and computed, so existing configurations that set them continue to work. When `metadata_url` is set, Snowflake populates the four fields from the metadata.
+
+Snowflake does not return `METADATA_URL` in `DESCRIBE INTEGRATION`. After import, keep `metadata_url` in the configuration. Switching between `metadata_url` and the manual IdP fields recreates the resource. `ALTER ... REFRESH METADATA_URL` is not supported yet.
+
+```terraform
+resource "snowflake_saml2_integration" "saml_integration_metadata_url" {
+  name         = "saml_integration_metadata_url"
+  enabled      = true
+  metadata_url = "https://integrator-26580.okta.com/app/ex2kbcS30N697/sso/saml/metadata"
+}
+```
+
 ### *(new feature)* snowflake_account: new `contract_number` field
 
 We have added the optional `contract_number` field (type `int`) to the [`snowflake_account`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/account) resource. It maps the account to one of the contracts of your organization. The number is also available as `contract_number` in the `show_output` of the resource and of the [`snowflake_accounts`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/accounts) data source (as returned by [`SHOW ACCOUNTS`](https://docs.snowflake.com/en/sql-reference/sql/show-accounts); it is empty when Snowflake does not return it for your account).
