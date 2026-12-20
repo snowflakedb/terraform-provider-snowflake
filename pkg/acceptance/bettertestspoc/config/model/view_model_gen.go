@@ -27,7 +27,6 @@ type ViewModel struct {
 	IsTemporary        tfconfig.Variable `json:"is_temporary,omitempty"`
 	RowAccessPolicy    tfconfig.Variable `json:"row_access_policy,omitempty"`
 	Statement          tfconfig.Variable `json:"statement,omitempty"`
-	UseCreateOrAlter   tfconfig.Variable `json:"use_create_or_alter,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -168,11 +167,6 @@ func (v *ViewModel) WithStatement(statement string) *ViewModel {
 	return v
 }
 
-func (v *ViewModel) WithUseCreateOrAlter(useCreateOrAlter bool) *ViewModel {
-	v.UseCreateOrAlter = tfconfig.BoolVariable(useCreateOrAlter)
-	return v
-}
-
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////
@@ -254,10 +248,5 @@ func (v *ViewModel) WithRowAccessPolicyValue(value tfconfig.Variable) *ViewModel
 
 func (v *ViewModel) WithStatementValue(value tfconfig.Variable) *ViewModel {
 	v.Statement = value
-	return v
-}
-
-func (v *ViewModel) WithUseCreateOrAlterValue(value tfconfig.Variable) *ViewModel {
-	v.UseCreateOrAlter = value
 	return v
 }
