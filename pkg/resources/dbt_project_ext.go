@@ -13,7 +13,7 @@ import (
 
 // The attributes that Read writes only through the external changes are imported with the Snowflake value in enforcing mode and
 // with the unset value in permissive mode. FROM is required, so both modes import the source location of the live version.
-func dbtProjectAfterSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.SchemaObjectIdentifier, dbtProject *sdk.DbtProject, _ bool) error {
+func dbtProjectAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.SchemaObjectIdentifier, dbtProject *sdk.DbtProject, _ bool) error {
 	if dbtProject.DefaultVersionSourceLocationUri == nil {
 		return nil
 	}
@@ -45,19 +45,12 @@ func dbtProjectBeforeAlterExt(ctx context.Context, d *schema.ResourceData, meta 
 
 // The attributes that Snowflake defaults are compared with show_output, and the integrations are read from SHOW,
 // because the generated external changes do not handle a set.
-func dbtProjectHandleExternalChangesExt(d *schema.ResourceData, dbtProject *sdk.DbtProject, withExternalChangesMarking bool) error {
+func dbtProjectAfterHandleExternalChangesExt(d *schema.ResourceData, dbtProject *sdk.DbtProject, withExternalChangesMarking bool) error {
 	if !withExternalChangesMarking {
 		return nil
 	}
-	if err := dbtProjectHandleExternalChangesToFrom(d, dbtProject); err != nil {
-		return err
-	}
 	return errors.Join(
-		handleExternalChangesToObjectInShow(d,
-			outputMapping{"dbt_version", "dbt_version", dbtProject.DbtVersion, dbtProject.DbtVersion, nil},
-			outputMapping{"default_writeback", "default_writeback", dbtProject.DefaultWriteback, booleanStringFromBool(dbtProject.DefaultWriteback), nil},
-			outputMapping{"auto_compile", "auto_compile", dbtProject.AutoCompile, booleanStringFromBool(dbtProject.AutoCompile), nil},
-		),
+		dbtProjectHandleExternalChangesToFrom(d, dbtProject),
 		d.Set("external_access_integrations", collections.Map(dbtProject.ExternalAccessIntegrations, sdk.AccountObjectIdentifier.Name)),
 	)
 }

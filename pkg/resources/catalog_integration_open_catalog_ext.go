@@ -72,7 +72,7 @@ func catalogIntegrationOpenCatalogSetConfigFieldsExt(_ context.Context, d *schem
 	)
 }
 
-func catalogIntegrationOpenCatalogAfterSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.AccountObjectIdentifier, details *sdk.CatalogIntegrationOpenCatalogDetails, importPermissiveMode bool) error {
+func catalogIntegrationOpenCatalogAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.AccountObjectIdentifier, details *sdk.CatalogIntegrationOpenCatalogDetails, importPermissiveMode bool) error {
 	return errors.Join(
 		setOpenCatalogRestConfigInState(d, details, importPermissiveMode),
 		setOpenCatalogRestAuthInState(d, details, importPermissiveMode),

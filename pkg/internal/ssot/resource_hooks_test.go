@@ -24,6 +24,7 @@ func Test_DefaultResourceExtHooks_options(t *testing.T) {
 	require.Equal(t, Omitted(), hooks.AfterShowById)
 	require.Equal(t, Omitted(), hooks.AfterSetConfigFields)
 	require.Equal(t, Omitted(), hooks.AfterSetFieldsNotSetByRead)
+	require.Equal(t, Omitted(), hooks.AfterHandleExternalChanges)
 	require.Equal(t, ExtCall(), hooks.CustomizeDiff)
 	require.Equal(t, Generated(), DefaultResourceExtHooks(WithCustomizeDiff(Generated())).CustomizeDiff)
 }
@@ -142,5 +143,14 @@ func Test_DefaultResourceExtHooks_afterSetFieldsNotSetByRead(t *testing.T) {
 
 	require.Panics(t, func() {
 		DefaultResourceExtHooks(WithAfterSetFieldsNotSetByRead(ExtCall()))
+	})
+}
+
+func Test_DefaultResourceExtHooks_afterHandleExternalChanges(t *testing.T) {
+	hooks := DefaultResourceExtHooks(WithHandleExternalChanges(Generated()), WithAfterHandleExternalChanges(ExtCall()))
+	require.Equal(t, ExtCall(), hooks.AfterHandleExternalChanges)
+
+	require.Panics(t, func() {
+		DefaultResourceExtHooks(WithAfterHandleExternalChanges(ExtCall()))
 	})
 }

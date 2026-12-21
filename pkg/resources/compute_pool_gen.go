@@ -94,7 +94,7 @@ func ReadComputePoolFunc(withExternalChangesMarking bool) tfschema.ReadContextFu
 		if err != nil {
 			return diag.FromErr(err)
 		}
-		if err = computePoolHandleExternalChangesExt(d, computePool, withExternalChangesMarking); err != nil {
+		if err = computePoolHandleExternalChanges(d, computePool, withExternalChangesMarking); err != nil {
 			return diag.FromErr(err)
 		}
 
@@ -188,6 +188,16 @@ func computePoolApplySetUnset(d *tfschema.ResourceData) (*computePoolAlterReques
 		return nil, errs
 	}
 	return &computePoolAlterRequests{set: set, unset: unset}, nil
+}
+
+func computePoolHandleExternalChanges(d *tfschema.ResourceData, computePool *sdk.ComputePool, withExternalChangesMarking bool) error {
+	if !withExternalChangesMarking {
+		return nil
+	}
+	return handleExternalChangesToObjectInShow(d,
+		outputMapping{"auto_suspend_secs", "auto_suspend_secs", computePool.AutoSuspendSecs, computePool.AutoSuspendSecs, nil},
+		outputMapping{"auto_resume", "auto_resume", computePool.AutoResume, booleanStringFromBool(computePool.AutoResume), nil},
+	)
 }
 
 func DeleteComputePool(ctx context.Context, d *tfschema.ResourceData, meta any) diag.Diagnostics {

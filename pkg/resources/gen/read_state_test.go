@@ -343,7 +343,7 @@ func Test_AfterSetFieldsNotSetByRead(t *testing.T) {
 		require.True(t, model.ImportNeedsPermissiveMode())
 		lifecycle := renderLifecycle(t, model)
 		require.Contains(t, lifecycle, "pool, err := meta.(*provider.Context).Client.Pools.ShowByID(ctx, id)")
-		require.Contains(t, lifecycle, "poolAfterSetFieldsNotSetByReadExt(d, id, pool, importPermissiveMode),")
+		require.Contains(t, lifecycle, "poolAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, pool, importPermissiveMode),")
 	})
 
 	t.Run("no call without the hook", func(t *testing.T) {
@@ -368,7 +368,7 @@ func Test_AfterSetFieldsNotSetByRead(t *testing.T) {
 		require.True(t, model.ImportSkipsShow())
 		require.Equal(t, "poolDetails", model.ImportAfterArgument())
 		lifecycle := renderLifecycle(t, model)
-		require.Contains(t, lifecycle, "poolAfterSetFieldsNotSetByReadExt(d, id, poolDetails, importPermissiveMode),")
+		require.Contains(t, lifecycle, "poolAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, poolDetails, importPermissiveMode),")
 		require.NotContains(t, lifecycle, "ShowByID(ctx, id)")
 	})
 }

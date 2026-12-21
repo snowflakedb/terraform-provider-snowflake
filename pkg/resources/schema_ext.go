@@ -157,7 +157,7 @@ func schemaBeforeAlterExt(ctx context.Context, d *schema.ResourceData, meta any,
 	return nil
 }
 
-func schemaAfterSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.DatabaseObjectIdentifier, s *sdk.Schema, _ bool) error {
+func schemaAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.DatabaseObjectIdentifier, s *sdk.Schema, _ bool) error {
 	return errors.Join(
 		d.Set("comment", s.Comment),
 		d.Set("is_transient", booleanStringFromBool(s.IsTransient())),

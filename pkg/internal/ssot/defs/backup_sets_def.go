@@ -258,6 +258,8 @@ var BackupSet = ssot.Object{
 		ssot.WithApplyCreateOptionals(ssot.ExtCall()),
 		ssot.WithCreateInSdk(ssot.Generated()),
 		ssot.WithShowByIdInSdk(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithDescribeInSdk(ssot.Generated()),
 		ssot.WithDropSafelyInSdk(ssot.Generated()),

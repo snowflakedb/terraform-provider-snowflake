@@ -53,7 +53,7 @@ func ImportProjectionPolicy(ctx context.Context, d *tfschema.ResourceData, meta 
 		d.Set("name", id.Name()),
 		d.Set("database", id.DatabaseName()),
 		d.Set("schema", id.SchemaName()),
-		projectionPolicyAfterSetFieldsNotSetByReadExt(d, id, projectionPolicy, importPermissiveMode),
+		projectionPolicyAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, projectionPolicy, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

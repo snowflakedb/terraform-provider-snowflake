@@ -80,7 +80,7 @@ func catalogIntegrationIcebergRestAfterSetConfigFieldsExt(_ context.Context, d *
 	)
 }
 
-func catalogIntegrationIcebergRestAfterSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.AccountObjectIdentifier, details *sdk.CatalogIntegrationIcebergRestDetails, importPermissiveMode bool) error {
+func catalogIntegrationIcebergRestAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.AccountObjectIdentifier, details *sdk.CatalogIntegrationIcebergRestDetails, importPermissiveMode bool) error {
 	return errors.Join(
 		setIcebergRestConfigInState(d, details, importPermissiveMode),
 		setIcebergRestAuthInState(d, details, importPermissiveMode),

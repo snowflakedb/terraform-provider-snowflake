@@ -62,7 +62,7 @@ func ImportShare(ctx context.Context, d *tfschema.ResourceData, meta any) ([]*tf
 	if err := errors.Join(
 		d.Set("name", id.Name()),
 		importOptionalBooleanStringAttribute(d, "secure_objects_only", importPermissiveMode, share.SecureObjectsOnly),
-		shareAfterSetFieldsNotSetByReadExt(d, id, share, importPermissiveMode),
+		shareAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, share, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

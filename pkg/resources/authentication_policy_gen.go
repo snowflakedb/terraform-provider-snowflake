@@ -61,7 +61,7 @@ func ImportAuthenticationPolicy(ctx context.Context, d *tfschema.ResourceData, m
 		d.Set("name", id.Name()),
 		d.Set("database", id.DatabaseName()),
 		d.Set("schema", id.SchemaName()),
-		authenticationPolicyAfterSetFieldsNotSetByReadExt(d, id, authenticationPolicy, importPermissiveMode),
+		authenticationPolicyAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, authenticationPolicy, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

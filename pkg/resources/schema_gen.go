@@ -67,7 +67,7 @@ func ImportSchema(ctx context.Context, d *tfschema.ResourceData, meta any) ([]*t
 	if err := errors.Join(
 		d.Set("name", id.Name()),
 		d.Set("database", id.DatabaseName()),
-		schemaAfterSetFieldsNotSetByReadExt(d, id, schema, importPermissiveMode),
+		schemaAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, schema, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

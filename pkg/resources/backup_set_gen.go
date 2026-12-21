@@ -47,7 +47,13 @@ func ImportBackupSet(ctx context.Context, d *tfschema.ResourceData, meta any) ([
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := backupSetSetFieldsNotSetByReadExt(d, id, backupSet, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		d.Set("database", id.DatabaseName()),
+		d.Set("schema", id.SchemaName()),
+		backupSetAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, backupSet, importPermissiveMode),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

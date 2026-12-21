@@ -53,7 +53,7 @@ func ImportDataMovementPolicy(ctx context.Context, d *tfschema.ResourceData, met
 		d.Set("name", id.Name()),
 		d.Set("database", id.DatabaseName()),
 		d.Set("schema", id.SchemaName()),
-		dataMovementPolicyAfterSetFieldsNotSetByReadExt(d, id, dataMovementPolicy, importPermissiveMode),
+		dataMovementPolicyAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, dataMovementPolicy, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

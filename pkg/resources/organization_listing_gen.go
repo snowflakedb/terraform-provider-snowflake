@@ -48,7 +48,7 @@ func ImportOrganizationListing(ctx context.Context, d *tfschema.ResourceData, me
 
 	if err := errors.Join(
 		d.Set("name", id.Name()),
-		organizationListingAfterSetFieldsNotSetByReadExt(d, id, organizationListing, importPermissiveMode),
+		organizationListingAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, organizationListing, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

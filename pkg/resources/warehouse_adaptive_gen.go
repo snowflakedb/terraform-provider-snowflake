@@ -49,7 +49,7 @@ func ImportWarehouseAdaptive(ctx context.Context, d *tfschema.ResourceData, meta
 		d.Set("name", id.Name()),
 		importOptionalStringAttribute(d, "max_query_performance_level", importPermissiveMode, warehouseAdaptive.MaxQueryPerformanceLevel),
 		importOptionalIntWithIntDefaultAttribute(d, "query_throughput_multiplier", importPermissiveMode, warehouseAdaptive.QueryThroughputMultiplier),
-		warehouseAdaptiveAfterSetFieldsNotSetByReadExt(d, id, warehouseAdaptive, importPermissiveMode),
+		warehouseAdaptiveAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, warehouseAdaptive, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

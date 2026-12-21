@@ -45,15 +45,6 @@ func externalVolumeNewCreateRequestExt(d *schema.ResourceData, id sdk.AccountObj
 	return sdk.NewCreateExternalVolumeRequest(id, storageLocationRequests), nil
 }
 
-func externalVolumeHandleExternalChangesExt(d *schema.ResourceData, externalVolume *sdk.ExternalVolume, withExternalChangesMarking bool) error {
-	if !withExternalChangesMarking {
-		return nil
-	}
-	return handleExternalChangesToObjectInShow(d,
-		outputMapping{"allow_writes", "allow_writes", externalVolume.AllowWrites, booleanStringFromBool(externalVolume.AllowWrites), nil},
-	)
-}
-
 func externalVolumeSetDescribeOutputExt(d *schema.ResourceData, _ sdk.AccountObjectIdentifier, details *sdk.ExternalVolumeDetails, describeErr error, withExternalChangesMarking bool) error {
 	if describeErr != nil {
 		return describeErr

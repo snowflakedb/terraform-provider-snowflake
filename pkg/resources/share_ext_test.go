@@ -1,6 +1,7 @@
 package resources
 
 import (
+	"context"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -14,13 +15,13 @@ func Test_shareAfterSetFieldsNotSetByReadExt(t *testing.T) {
 
 	t.Run("outbound share", func(t *testing.T) {
 		d := schema.TestResourceDataRaw(t, shareSchema, map[string]any{})
-		err := shareAfterSetFieldsNotSetByReadExt(d, id, &sdk.Share{Kind: sdk.ShareKindOutbound}, false)
+		err := shareAfterSetFieldsNotSetByReadExt(context.Background(), d, nil, id, &sdk.Share{Kind: sdk.ShareKindOutbound}, false)
 		require.NoError(t, err)
 	})
 
 	t.Run("inbound share", func(t *testing.T) {
 		d := schema.TestResourceDataRaw(t, shareSchema, map[string]any{})
-		err := shareAfterSetFieldsNotSetByReadExt(d, id, &sdk.Share{Kind: sdk.ShareKindInbound}, false)
+		err := shareAfterSetFieldsNotSetByReadExt(context.Background(), d, nil, id, &sdk.Share{Kind: sdk.ShareKindInbound}, false)
 		require.ErrorContains(t, err, "invalid share kind, expected OUTBOUND, got INBOUND")
 	})
 }

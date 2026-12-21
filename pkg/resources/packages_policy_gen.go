@@ -53,7 +53,7 @@ func ImportPackagesPolicy(ctx context.Context, d *tfschema.ResourceData, meta an
 		d.Set("name", id.Name()),
 		d.Set("database", id.DatabaseName()),
 		d.Set("schema", id.SchemaName()),
-		packagesPolicyAfterSetFieldsNotSetByReadExt(d, id, packagesPolicy, importPermissiveMode),
+		packagesPolicyAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, packagesPolicy, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

@@ -173,6 +173,20 @@ func Test_lifecycle_afterShowById(t *testing.T) {
 	})
 }
 
+func Test_lifecycle_afterHandleExternalChanges(t *testing.T) {
+	t.Run("omitted", func(t *testing.T) {
+		require.Empty(t, renderTemplate(t, "afterHandleExternalChanges", lifecycleModel()))
+	})
+
+	t.Run("ext call", func(t *testing.T) {
+		model := lifecycleModel(withHooks(ssot.WithHandleExternalChanges(ssot.Generated()), ssot.WithAfterHandleExternalChanges(ssot.ExtCall())))
+		require.Equal(t, `if err = poolAfterHandleExternalChangesExt(d, pool, withExternalChangesMarking); err != nil {
+			return diag.FromErr(err)
+		}
+`, renderTemplate(t, "afterHandleExternalChanges", model))
+	})
+}
+
 func Test_lifecycle_importPermissiveMode(t *testing.T) {
 	got := renderLifecycle(t, lifecycleModel())
 	require.Contains(t, got, "importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)")

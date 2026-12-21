@@ -95,7 +95,7 @@ func warehouseAdaptiveHierarchyRenameExt(ctx context.Context, d *schema.Resource
 	return nil
 }
 
-func warehouseAdaptiveAfterSetFieldsNotSetByReadExt(_ *schema.ResourceData, id sdk.AccountObjectIdentifier, w *sdk.WarehouseAdaptive, _ bool) error {
+func warehouseAdaptiveAfterSetFieldsNotSetByReadExt(_ context.Context, _ *schema.ResourceData, _ any, id sdk.AccountObjectIdentifier, w *sdk.WarehouseAdaptive, _ bool) error {
 	// Warehouses of other types can be imported and converted to ADAPTIVE with an in-place ALTER during the next update.
 	// INTERACTIVE is the exception and Snowflake rejects it.
 	if w.Type == sdk.WarehouseTypeInteractive {

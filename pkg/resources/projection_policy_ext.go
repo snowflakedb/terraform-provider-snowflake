@@ -35,6 +35,6 @@ func projectionPolicySetDescribeOutputExt(d *schema.ResourceData, _ sdk.SchemaOb
 	return d.Set("body", details.Body)
 }
 
-func projectionPolicyAfterSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.SchemaObjectIdentifier, projectionPolicy *sdk.ProjectionPolicy, _ bool) error {
+func projectionPolicyAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.SchemaObjectIdentifier, projectionPolicy *sdk.ProjectionPolicy, _ bool) error {
 	return d.Set("comment", projectionPolicy.Comment)
 }

@@ -53,7 +53,7 @@ func ImportCatalogIntegrationOpenCatalog(ctx context.Context, d *tfschema.Resour
 	if err := errors.Join(
 		d.Set("name", id.Name()),
 		importIntAttribute(d, "refresh_interval_seconds", importPermissiveMode, catalogIntegrationOpenCatalogDetails.RefreshIntervalSeconds),
-		catalogIntegrationOpenCatalogAfterSetFieldsNotSetByReadExt(d, id, catalogIntegrationOpenCatalogDetails, importPermissiveMode),
+		catalogIntegrationOpenCatalogAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, catalogIntegrationOpenCatalogDetails, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

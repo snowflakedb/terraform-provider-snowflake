@@ -56,7 +56,7 @@ func ImportDbtProject(ctx context.Context, d *tfschema.ResourceData, meta any) (
 		importStringAttribute(d, "dbt_version", importPermissiveMode, dbtProject.DbtVersion),
 		importBooleanStringAttribute(d, "auto_compile", importPermissiveMode, dbtProject.AutoCompile),
 		importBooleanStringAttribute(d, "default_writeback", importPermissiveMode, dbtProject.DefaultWriteback),
-		dbtProjectAfterSetFieldsNotSetByReadExt(d, id, dbtProject, importPermissiveMode),
+		dbtProjectAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, dbtProject, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}
@@ -101,7 +101,11 @@ func ReadDbtProjectFunc(withExternalChangesMarking bool) tfschema.ReadContextFun
 		if err != nil {
 			return diag.FromErr(err)
 		}
-		if err = dbtProjectHandleExternalChangesExt(d, dbtProject, withExternalChangesMarking); err != nil {
+		if err = dbtProjectHandleExternalChanges(d, dbtProject, withExternalChangesMarking); err != nil {
+			return diag.FromErr(err)
+		}
+
+		if err = dbtProjectAfterHandleExternalChangesExt(d, dbtProject, withExternalChangesMarking); err != nil {
 			return diag.FromErr(err)
 		}
 
@@ -232,6 +236,17 @@ func dbtProjectApplySetUnset(d *tfschema.ResourceData) (*dbtProjectAlterRequests
 		return nil, errs
 	}
 	return &dbtProjectAlterRequests{set: set, unset: unset}, nil
+}
+
+func dbtProjectHandleExternalChanges(d *tfschema.ResourceData, dbtProject *sdk.DbtProject, withExternalChangesMarking bool) error {
+	if !withExternalChangesMarking {
+		return nil
+	}
+	return handleExternalChangesToObjectInShow(d,
+		outputMapping{"dbt_version", "dbt_version", dbtProject.DbtVersion, dbtProject.DbtVersion, nil},
+		outputMapping{"default_writeback", "default_writeback", dbtProject.DefaultWriteback, booleanStringFromBool(dbtProject.DefaultWriteback), nil},
+		outputMapping{"auto_compile", "auto_compile", dbtProject.AutoCompile, booleanStringFromBool(dbtProject.AutoCompile), nil},
+	)
 }
 
 func DeleteDbtProject(ctx context.Context, d *tfschema.ResourceData, meta any) diag.Diagnostics {

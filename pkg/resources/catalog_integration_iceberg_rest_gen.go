@@ -63,7 +63,7 @@ func ImportCatalogIntegrationIcebergRest(ctx context.Context, d *tfschema.Resour
 	if err := errors.Join(
 		d.Set("name", id.Name()),
 		importIntAttribute(d, "refresh_interval_seconds", importPermissiveMode, catalogIntegrationIcebergRestDetails.RefreshIntervalSeconds),
-		catalogIntegrationIcebergRestAfterSetFieldsNotSetByReadExt(d, id, catalogIntegrationIcebergRestDetails, importPermissiveMode),
+		catalogIntegrationIcebergRestAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, catalogIntegrationIcebergRestDetails, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

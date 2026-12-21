@@ -183,3 +183,45 @@ func Test_HandleExternalChanges_derivedOmitted(t *testing.T) {
 		require.Equal(t, ssot.ExtCall(), model.Hooks.HandleExternalChanges)
 	})
 }
+
+func Test_ShowExternalChanges_afterHook(t *testing.T) {
+	autoResume := ssot.Attribute{Name: "auto_resume", Type: ssot.AttrBool, HasSnowflakeDefault: true}
+	tables := ssot.Attribute{Name: "tables", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}}
+	object := func(hooks ...ssot.ResourceHookOption) ResourceModel {
+		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:          "Pool",
+			IdType:        "AccountObjectIdentifier",
+			Attributes:    []ssot.Attribute{autoResume, tables},
+			Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&autoResume, &tables}},
+			ResourceHooks: append([]ssot.ResourceHookOption{ssot.WithHandleExternalChanges(ssot.Generated())}, hooks...),
+		}}, nil, nil)
+	}
+
+	t.Run("the ext after the generated function handles the collections", func(t *testing.T) {
+		model := object(ssot.WithAfterHandleExternalChanges(ssot.ExtCall()))
+		require.Equal(t, []ExternalChangeMapping{
+			{OutputKey: "auto_resume", ConfigKey: "auto_resume", Compare: "pool.AutoResume", Set: `booleanStringFromBool(pool.AutoResume)`},
+		}, model.ShowExternalChanges().Mappings)
+	})
+
+	t.Run("a collection without the ext is not generated", func(t *testing.T) {
+		require.Panics(t, func() { object().ShowExternalChanges() })
+	})
+}
+
+func Test_ShowExternalChanges_list(t *testing.T) {
+	autoResume := ssot.Attribute{Name: "auto_resume", Type: ssot.AttrBool, HasSnowflakeDefault: true}
+	families := ssot.Attribute{Name: "backup_instance_families", Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrString}}
+	model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
+		Name:          "Pool",
+		IdType:        "AccountObjectIdentifier",
+		Attributes:    []ssot.Attribute{autoResume, families},
+		Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&autoResume, &families}},
+		ResourceHooks: []ssot.ResourceHookOption{ssot.WithHandleExternalChanges(ssot.Generated())},
+	}}, nil, nil)
+
+	// SetConfigFields writes a list from SHOW on every read, so there is nothing to compare.
+	require.Equal(t, []ExternalChangeMapping{
+		{OutputKey: "auto_resume", ConfigKey: "auto_resume", Compare: "pool.AutoResume", Set: `booleanStringFromBool(pool.AutoResume)`},
+	}, model.ShowExternalChanges().Mappings)
+}

@@ -72,7 +72,7 @@ func ImportTable(ctx context.Context, d *tfschema.ResourceData, meta any) ([]*tf
 		importBooleanStringAttribute(d, "enable_schema_evolution", importPermissiveMode, table.EnableSchemaEvolution),
 		importBooleanStringAttribute(d, "error_logging", importPermissiveMode, table.ErrorLogging),
 		importBooleanStringAttribute(d, "row_timestamp", importPermissiveMode, table.RowTimestamp),
-		tableAfterSetFieldsNotSetByReadExt(d, id, table, importPermissiveMode),
+		tableAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, table, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

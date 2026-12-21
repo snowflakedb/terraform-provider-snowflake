@@ -61,6 +61,7 @@ func Read{{ .Name }}Func(withExternalChangesMarking bool) tfschema.ReadContextFu
 {{ template "parametersDetailsFromRaw" . -}}
 {{ template "setParametersFields" . -}}
 {{ template "handleExternalChanges" . }}
+{{ template "afterHandleExternalChanges" . -}}
 {{ template "handleExternalChangesInDescribe" . }}
 {{ template "setStateToValuesFromConfig" . -}}
 		errs := errors.Join(
