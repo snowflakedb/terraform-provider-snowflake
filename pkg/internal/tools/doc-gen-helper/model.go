@@ -57,5 +57,9 @@ type Experiment struct {
 }
 
 func toExperimentModel(e experimentalfeatures.Experiment) Experiment {
-	return Experiment{string(e.Name()), e.Description()}
+	description := e.Description()
+	if e.Name() == experimentalfeatures.ImportPermissiveMode {
+		description += "\n\n" + importPermissiveModeSupportedNote()
+	}
+	return Experiment{string(e.Name()), description}
 }

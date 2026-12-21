@@ -269,6 +269,7 @@ var BackupSet = ssot.Object{
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
+	ImportPermissiveModeInExt: true,
 	Validations: []ssot.Validation{ssot.ExactlyOneOf(
 		BackupSetAttrs.ForTable,
 		BackupSetAttrs.ForDynamicTable,

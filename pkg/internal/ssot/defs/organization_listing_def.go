@@ -142,6 +142,7 @@ var OrganizationListing = ssot.Object{
 		ssot.WithBeforeAlter(ssot.ExtCall()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
+	ImportPermissiveModeInExt: true,
 	Attributes: []ssot.Attribute{
 		OrganizationListingAttrs.Manifest,
 		OrganizationListingAttrs.Share,

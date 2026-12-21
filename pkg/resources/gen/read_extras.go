@@ -2,7 +2,9 @@ package gen
 
 import (
 	"fmt"
+	"slices"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 )
 
@@ -187,6 +189,26 @@ func (m ResourceModel) ImportGuards() []ImportGuard {
 		guards = append(guards, ImportGuard{Attribute: attr.Name, Value: attr.FixedValue, Actual: actual, FromShow: fromShow})
 	}
 	return guards
+}
+
+// SupportsImportPermissiveMode is true when the resource has a mode-dependent import: the generated import writes an
+// attribute with a Snowflake default, or the import ext does (ImportPermissiveModeInExt).
+func (m ResourceModel) SupportsImportPermissiveMode() bool {
+	return len(m.ImportAttributeSets()) > 0 || m.ImportPermissiveModeInExt
+}
+
+// ImportPermissiveModeResources are the names of the resources of the definitions that support IMPORT_PERMISSIVE_MODE,
+// sorted. They are the ones that list it in the experiment documentation.
+func ImportPermissiveModeResources() []string {
+	var names []string
+	for _, object := range GetAllObjects() {
+		model := ModelFromInputObject(object, nil, nil)
+		if model.SupportsImportPermissiveMode() {
+			names = append(names, "snowflake_"+genhelpers.ToSnakeCase(model.Name))
+		}
+	}
+	slices.Sort(names)
+	return names
 }
 
 // ImportNeedsPermissiveMode is true when the import reads the experiment: the ext call, or an attribute written from SHOW or DESCRIBE.

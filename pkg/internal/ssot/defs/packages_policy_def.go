@@ -137,6 +137,7 @@ var PackagesPolicy = ssot.Object{
 		ssot.WithHandleExternalChangesInDescribe(ssot.ExtCall()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
+	ImportPermissiveModeInExt: true,
 	Attributes: []ssot.Attribute{
 		PackagesPolicyAttrs.Allowlist,
 		PackagesPolicyAttrs.Blocklist,

@@ -489,6 +489,7 @@ var AuthenticationPolicy = ssot.Object{
 		// TODO(SNOW-1818849): unassign policies before dropping. Generated Delete does not do that yet.
 		ssot.WithConstructor(ssot.Generated()),
 	},
+	ImportPermissiveModeInExt: true,
 	SchemaStateUpgraders: []ssot.StateUpgraderFunc{
 		"v2_9_0_AuthenticationPolicyStateUpgrader",
 	},

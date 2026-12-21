@@ -372,3 +372,27 @@ func Test_AfterSetFieldsNotSetByRead(t *testing.T) {
 		require.NotContains(t, lifecycle, "ShowByID(ctx, id)")
 	})
 }
+
+func Test_SupportsImportPermissiveMode(t *testing.T) {
+	withDefault := ssot.Attribute{Name: "enabled", Type: ssot.AttrBool, HasSnowflakeDefault: true}
+	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
+	object := func(attributes []ssot.Attribute, inExt bool) ResourceModel {
+		columns := make([]*ssot.Attribute, len(attributes))
+		for i := range attributes {
+			columns[i] = &attributes[i]
+		}
+		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:                      "Pool",
+			NamePlural:                "Pools",
+			IdType:                    "AccountObjectIdentifier",
+			Attributes:                attributes,
+			Show:                      ssot.OutputSpec{Columns: columns},
+			ImportPermissiveModeInExt: inExt,
+			ResourceHooks:             []ssot.ResourceHookOption{ssot.WithSetFieldsNotSetByRead(ssot.Generated())},
+		}}, nil, nil)
+	}
+
+	require.True(t, object([]ssot.Attribute{withDefault}, false).SupportsImportPermissiveMode())
+	require.False(t, object([]ssot.Attribute{comment}, false).SupportsImportPermissiveMode())
+	require.True(t, object([]ssot.Attribute{comment}, true).SupportsImportPermissiveMode())
+}
