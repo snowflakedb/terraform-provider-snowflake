@@ -137,7 +137,10 @@ equal to `Name`, and so on). `Test_DefinitionsOmitDefaultAttributeValues` fails 
 
 #### Lists and nested objects
 
-- **List or set of scalars:** `Type: AttrList` or `AttrSet`, with `Elem` set to the element attribute.
+- **List or set of scalars:** `Type: AttrList` or `AttrSet`, with `Elem` set to the element attribute. By default the
+  SDK field is a slice of the element type in parentheses: `[]string` or `[]<Enum>` with each item in single quotes, or
+  a slice of the identifier type. There is no per-item wrapper struct. For an unquoted list of enums, pass
+  `ssot.ListParameter(<Enum>.Name, ssot.NoQuotes())` or another explicit clause.
 - **Single nested block:** `Type: AttrObject` with `Children`. Terraform sees a list of at most one object.
 - **List or set of objects:** `Type: AttrList` or `AttrSet`, with `Elem: ssot.ObjectElem(children)`.
 - **Wrapped string:** A string whose SQL has fixed text around the value uses `ssot.WrapString(ssot.SQLBefore(field, sql), ssot.SQLAfter(field, sql))` (a keyword only in front stays `ssot.PlainParameter`).

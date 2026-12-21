@@ -66,9 +66,9 @@ func TestInt_ComputePools(t *testing.T) {
 			WithInitiallySuspended(true).
 			WithAutoSuspendSecs(6767).
 			WithComment(comment).
-			WithBackupInstanceFamilies([]sdk.ComputePoolInstanceFamilyListItem{
-				{Value: sdk.ComputePoolInstanceFamilyCpuX64M},
-				{Value: sdk.ComputePoolInstanceFamilyCpuX64S},
+			WithBackupInstanceFamilies([]sdk.ComputePoolInstanceFamily{
+				sdk.ComputePoolInstanceFamilyCpuX64M,
+				sdk.ComputePoolInstanceFamilyCpuX64S,
 			})
 
 		err := client.ComputePools.Create(ctx, request)
@@ -122,9 +122,9 @@ func TestInt_ComputePools(t *testing.T) {
 				WithMaxNodes(5).
 				WithAutoResume(true).
 				WithAutoSuspendSecs(3600).
-				WithBackupInstanceFamilies([]sdk.ComputePoolInstanceFamilyListItem{
-					{Value: sdk.ComputePoolInstanceFamilyCpuX64M},
-					{Value: sdk.ComputePoolInstanceFamilyCpuX64S},
+				WithBackupInstanceFamilies([]sdk.ComputePoolInstanceFamily{
+					sdk.ComputePoolInstanceFamilyCpuX64M,
+					sdk.ComputePoolInstanceFamilyCpuX64S,
 				}).
 				WithComment(comment),
 		))
@@ -166,8 +166,8 @@ func TestInt_ComputePools(t *testing.T) {
 		request := sdk.NewCreateComputePoolRequest(id, 1, 2, sdk.ComputePoolInstanceFamilyCpuX64Xs).
 			WithAutoSuspendSecs(6767).
 			WithAutoResume(false).
-			WithBackupInstanceFamilies([]sdk.ComputePoolInstanceFamilyListItem{
-				{Value: sdk.ComputePoolInstanceFamilyCpuX64S},
+			WithBackupInstanceFamilies([]sdk.ComputePoolInstanceFamily{
+				sdk.ComputePoolInstanceFamilyCpuX64S,
 			}).
 			WithComment(random.Comment())
 

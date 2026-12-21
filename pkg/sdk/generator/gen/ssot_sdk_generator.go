@@ -364,7 +364,6 @@ func dropQueryStructFromConfig(cfg ssot.SdkGenerator) *QueryStruct {
 // Clauses are Create, optional OR REPLACE, Create.KeywordsBefore, SQL, optional IF NOT EXISTS, Name, then Create.Clauses, then ValidIdentifier.
 // The name is obj.NameIdType(), which differs from the interface identifier for SchemaObjectIdentifierWithArguments.
 // helperStructs are extra query structs to emit beside the statement, such as a list-parameter item.
-// A list of enums adds its item query struct here. The struct name is the enum name plus ListItem, and its field is Value.
 func (i *Interface) CreateOperationFromObject(obj ssot.Object, helperStructs ...IntoField) *Interface {
 	if obj.VariantBase() != nil {
 		panic(fmt.Sprintf("object %q: a variant cannot enable SDK generation", obj.Name))
@@ -374,7 +373,7 @@ func (i *Interface) CreateOperationFromObject(obj ssot.Object, helperStructs ...
 		panic(fmt.Sprintf("object %q is not enabled for SDK CREATE generation", obj.Name))
 	}
 	i.checkStructShapes = true
-	return i.CreateOperation(cfg.CreateDoc, createQueryStructFromConfig(obj, cfg, nil), append(helperStructs, enumListItemStructs(obj)...)...)
+	return i.CreateOperation(cfg.CreateDoc, createQueryStructFromConfig(obj, cfg, nil), helperStructs...)
 }
 
 // CreateVariantOperationsFromObject emits each variant CREATE as a custom method.
@@ -397,7 +396,7 @@ func (i *Interface) CreateVariantOperationsFromObject(base ssot.Object) *Interfa
 		}
 		cfg := variant.VariantCreateConfig()
 		q := createQueryStructFromConfig(variant, cfg, nil)
-		i = i.CustomOperation(variant.VariantCreateMethod(base.Name), cfg.CreateDoc, q, enumListItemStructs(variant)...)
+		i = i.CustomOperation(variant.VariantCreateMethod(base.Name), cfg.CreateDoc, q)
 	}
 	return i
 }
@@ -885,7 +884,7 @@ func (i *Interface) AlterOperationFromObject(obj ssot.Object, helpers ...*QueryS
 		panic(fmt.Sprintf("object %q is not enabled for SDK ALTER generation", obj.Name))
 	}
 	i.checkStructShapes = true
-	return i.AlterOperation(cfg.AlterDoc, alterQueryStructFromConfig(obj, cfg, suppliedQueryStructs(helpers))).withEnumListItems(obj)
+	return i.AlterOperation(cfg.AlterDoc, alterQueryStructFromConfig(obj, cfg, suppliedQueryStructs(helpers)))
 }
 
 // AlterVariantOperationsFromObject emits each variant ALTER as a custom method.
@@ -909,67 +908,8 @@ func (i *Interface) AlterVariantOperationsFromObject(base ssot.Object) *Interfac
 		cfg := variant.VariantAlterConfig()
 		q := alterQueryStructFromConfig(variant, cfg, nil)
 		i = i.CustomOperation(variant.VariantAlterMethod(base.Name), cfg.AlterDoc, q)
-		i = i.withEnumListItems(variant)
 	}
 	return i
-}
-
-func (i *Interface) withEnumListItems(obj ssot.Object) *Interface {
-	if len(i.Operations) == 0 {
-		return i
-	}
-	i.Operations[len(i.Operations)-1].withHelperStructs(enumListItemFields(obj)...)
-	return i
-}
-
-func enumListItemQueryStructs(obj ssot.Object) []*QueryStruct {
-	// TODO [next PRs]: Move this shape into ssot as a description (struct name, field Value, the enum, single quotes, required). This function should only translate that description into a query struct. Do that together with more complex list items, not for this enum case alone.
-	seen := map[string]struct{}{}
-	var out []*QueryStruct
-	var addAttr func(attr *ssot.Attribute)
-	addAttr = func(attr *ssot.Attribute) {
-		if attr == nil {
-			return
-		}
-		if attr.IsEnumCollection() && attr.Elem.Enum != nil {
-			name := ssot.EnumListItemName(attr.Elem.Enum)
-			if _, ok := seen[name]; !ok {
-				seen[name] = struct{}{}
-				out = append(out, NewQueryStruct(name).Enum("Value", attr.Elem.Enum, KeywordOptions().SingleQuotes().Required()))
-			}
-		}
-		for i := range attr.Children {
-			addAttr(&attr.Children[i])
-		}
-	}
-	add := func(list []*ssot.Attribute) {
-		for _, attr := range list {
-			addAttr(attr)
-		}
-	}
-	add(obj.Create.KeywordsBefore)
-	add(obj.Create.Clauses)
-	add(obj.SetAttributes())
-	add(obj.UnsetAttributes())
-	return out
-}
-
-func enumListItemStructs(obj ssot.Object) []IntoField {
-	qs := enumListItemQueryStructs(obj)
-	out := make([]IntoField, len(qs))
-	for i := range qs {
-		out[i] = qs[i]
-	}
-	return out
-}
-
-func enumListItemFields(obj ssot.Object) []*Field {
-	qs := enumListItemQueryStructs(obj)
-	out := make([]*Field, len(qs))
-	for i := range qs {
-		out[i] = qs[i].IntoField()
-	}
-	return out
 }
 
 func alterQueryStructFromConfig(obj ssot.Object, cfg ssot.SdkGenerator, supplied map[string]*QueryStruct) *QueryStruct {

@@ -51,7 +51,7 @@ func (c *FeaturePolicyClient) Create(t *testing.T) (sdk.SchemaObjectIdentifier, 
 	t.Helper()
 	id := c.ids.RandomSchemaObjectIdentifier()
 	request := sdk.NewCreateFeaturePolicyRequest(id).
-		WithBlockedObjectTypesForCreation([]sdk.FeaturePolicyObjectTypeListItem{{Value: sdk.FeaturePolicyObjectTypeTasks}})
+		WithBlockedObjectTypesForCreation([]sdk.FeaturePolicyObjectType{sdk.FeaturePolicyObjectTypeTasks})
 	policy, cleanup := c.CreateWithRequest(t, request)
 	return policy.ID(), cleanup
 }

@@ -20,7 +20,7 @@ func (s *CreateFeaturePolicyRequest) WithIfNotExists(ifNotExists bool) *CreateFe
 	return s
 }
 
-func (s *CreateFeaturePolicyRequest) WithBlockedObjectTypesForCreation(blockedObjectTypesForCreation []FeaturePolicyObjectTypeListItem) *CreateFeaturePolicyRequest {
+func (s *CreateFeaturePolicyRequest) WithBlockedObjectTypesForCreation(blockedObjectTypesForCreation []FeaturePolicyObjectType) *CreateFeaturePolicyRequest {
 	s.BlockedObjectTypesForCreation = blockedObjectTypesForCreation
 	return s
 }
@@ -91,7 +91,7 @@ func NewFeaturePolicySetRequest() *FeaturePolicySetRequest {
 	return &s
 }
 
-func (s *FeaturePolicySetRequest) WithBlockedObjectTypesForCreation(blockedObjectTypesForCreation []FeaturePolicyObjectTypeListItem) *FeaturePolicySetRequest {
+func (s *FeaturePolicySetRequest) WithBlockedObjectTypesForCreation(blockedObjectTypesForCreation []FeaturePolicyObjectType) *FeaturePolicySetRequest {
 	s.BlockedObjectTypesForCreation = blockedObjectTypesForCreation
 	return s
 }

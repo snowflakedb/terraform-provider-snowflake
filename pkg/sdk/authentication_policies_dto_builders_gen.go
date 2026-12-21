@@ -20,7 +20,7 @@ func (s *CreateAuthenticationPolicyRequest) WithIfNotExists(ifNotExists bool) *C
 	return s
 }
 
-func (s *CreateAuthenticationPolicyRequest) WithAuthenticationMethods(authenticationMethods []AuthenticationMethodsOptionListItem) *CreateAuthenticationPolicyRequest {
+func (s *CreateAuthenticationPolicyRequest) WithAuthenticationMethods(authenticationMethods []AuthenticationMethodsOption) *CreateAuthenticationPolicyRequest {
 	s.AuthenticationMethods = authenticationMethods
 	return s
 }
@@ -35,7 +35,7 @@ func (s *CreateAuthenticationPolicyRequest) WithMfaPolicy(mfaPolicy Authenticati
 	return s
 }
 
-func (s *CreateAuthenticationPolicyRequest) WithClientTypes(clientTypes []ClientTypesOptionListItem) *CreateAuthenticationPolicyRequest {
+func (s *CreateAuthenticationPolicyRequest) WithClientTypes(clientTypes []ClientTypesOption) *CreateAuthenticationPolicyRequest {
 	s.ClientTypes = clientTypes
 	return s
 }
@@ -75,7 +75,7 @@ func (s *AuthenticationPolicyMfaPolicyRequest) WithEnforceMfaOnExternalAuthentic
 	return s
 }
 
-func (s *AuthenticationPolicyMfaPolicyRequest) WithAllowedMethods(allowedMethods []MfaPolicyAllowedMethodsOptionListItem) *AuthenticationPolicyMfaPolicyRequest {
+func (s *AuthenticationPolicyMfaPolicyRequest) WithAllowedMethods(allowedMethods []MfaPolicyAllowedMethodsOption) *AuthenticationPolicyMfaPolicyRequest {
 	s.AllowedMethods = allowedMethods
 	return s
 }
@@ -153,7 +153,7 @@ func NewAuthenticationPolicyWorkloadIdentityPolicyRequest() *AuthenticationPolic
 	return &s
 }
 
-func (s *AuthenticationPolicyWorkloadIdentityPolicyRequest) WithAllowedProviders(allowedProviders []AllowedProviderOptionListItem) *AuthenticationPolicyWorkloadIdentityPolicyRequest {
+func (s *AuthenticationPolicyWorkloadIdentityPolicyRequest) WithAllowedProviders(allowedProviders []AllowedProviderOption) *AuthenticationPolicyWorkloadIdentityPolicyRequest {
 	s.AllowedProviders = allowedProviders
 	return s
 }
@@ -206,7 +206,7 @@ func NewAuthenticationPolicySetRequest() *AuthenticationPolicySetRequest {
 	return &s
 }
 
-func (s *AuthenticationPolicySetRequest) WithAuthenticationMethods(authenticationMethods []AuthenticationMethodsOptionListItem) *AuthenticationPolicySetRequest {
+func (s *AuthenticationPolicySetRequest) WithAuthenticationMethods(authenticationMethods []AuthenticationMethodsOption) *AuthenticationPolicySetRequest {
 	s.AuthenticationMethods = authenticationMethods
 	return s
 }
@@ -221,7 +221,7 @@ func (s *AuthenticationPolicySetRequest) WithMfaPolicy(mfaPolicy AuthenticationP
 	return s
 }
 
-func (s *AuthenticationPolicySetRequest) WithClientTypes(clientTypes []ClientTypesOptionListItem) *AuthenticationPolicySetRequest {
+func (s *AuthenticationPolicySetRequest) WithClientTypes(clientTypes []ClientTypesOption) *AuthenticationPolicySetRequest {
 	s.ClientTypes = clientTypes
 	return s
 }

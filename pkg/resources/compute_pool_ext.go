@@ -40,10 +40,6 @@ func computePoolOutputMappingsExt(computePool *sdk.ComputePool) []outputMapping 
 // Pre-existing mappers
 // =============================================================================
 
-func toComputePoolBackupInstanceFamilies(value any) (sdk.ComputePoolInstanceFamilyListItem, error) {
-	instanceFamily, err := sdk.ToComputePoolInstanceFamily(value.(string))
-	if err != nil {
-		return sdk.ComputePoolInstanceFamilyListItem{}, err
-	}
-	return sdk.ComputePoolInstanceFamilyListItem{Value: instanceFamily}, nil
+func toComputePoolBackupInstanceFamilies(value any) (sdk.ComputePoolInstanceFamily, error) {
+	return sdk.ToComputePoolInstanceFamily(value.(string))
 }

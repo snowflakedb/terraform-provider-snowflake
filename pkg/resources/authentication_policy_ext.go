@@ -98,37 +98,23 @@ func authenticationPolicyDescribeInSdkExt(ctx context.Context, meta any, id sdk.
 // Pre-existing mappers
 // =============================================================================
 
-func toAuthenticationPolicyAuthenticationMethods(v any) (sdk.AuthenticationMethodsOptionListItem, error) {
-	option, err := sdk.ToAuthenticationMethodsOption(v.(string))
-	if err != nil {
-		return sdk.AuthenticationMethodsOptionListItem{}, err
-	}
-	return sdk.AuthenticationMethodsOptionListItem{Value: option}, nil
+func toAuthenticationPolicyAuthenticationMethods(v any) (sdk.AuthenticationMethodsOption, error) {
+	return sdk.ToAuthenticationMethodsOption(v.(string))
 }
 
-func toAuthenticationPolicyClientTypes(v any) (sdk.ClientTypesOptionListItem, error) {
-	option, err := sdk.ToClientTypesOption(v.(string))
-	if err != nil {
-		return sdk.ClientTypesOptionListItem{}, err
-	}
-	return sdk.ClientTypesOptionListItem{Value: option}, nil
+func toAuthenticationPolicyClientTypes(v any) (sdk.ClientTypesOption, error) {
+	return sdk.ToClientTypesOption(v.(string))
 }
 
 func applyMfaPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.AuthenticationPolicyMfaPolicyRequest) error {
 	return errors.Join(
 		attributeMappedValueUpdateSetOnlyFallback(d, prefix+"enforce_mfa_on_external_authentication", &req.EnforceMfaOnExternalAuthentication, sdk.ToEnforceMfaOnExternalAuthenticationOption, sdk.EnforceMfaOnExternalAuthenticationOptionNone),
-		setValueUpdateFallback(d, prefix+"allowed_methods", &req.AllowedMethods, toAuthenticationPolicyMfaPolicyAllowedMethods, []sdk.MfaPolicyAllowedMethodsOptionListItem{{
-			Value: sdk.MfaPolicyAllowedMethodsOptionAll,
-		}}),
+		setValueUpdateFallback(d, prefix+"allowed_methods", &req.AllowedMethods, toAuthenticationPolicyMfaPolicyAllowedMethods, []sdk.MfaPolicyAllowedMethodsOption{sdk.MfaPolicyAllowedMethodsOptionAll}),
 	)
 }
 
-func toAuthenticationPolicyMfaPolicyAllowedMethods(v any) (sdk.MfaPolicyAllowedMethodsOptionListItem, error) {
-	option, err := sdk.ToMfaPolicyAllowedMethodsOption(v.(string))
-	if err != nil {
-		return sdk.MfaPolicyAllowedMethodsOptionListItem{}, err
-	}
-	return sdk.MfaPolicyAllowedMethodsOptionListItem{Value: option}, nil
+func toAuthenticationPolicyMfaPolicyAllowedMethods(v any) (sdk.MfaPolicyAllowedMethodsOption, error) {
+	return sdk.ToMfaPolicyAllowedMethodsOption(v.(string))
 }
 
 func applyPatPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.AuthenticationPolicyPatPolicyRequest) error {
@@ -144,21 +130,15 @@ func applyPatPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.Authen
 
 func applyWorkloadIdentityPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.AuthenticationPolicyWorkloadIdentityPolicyRequest) error {
 	return errors.Join(
-		setValueUpdateFallback(d, prefix+"allowed_providers", &req.AllowedProviders, toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders, []sdk.AllowedProviderOptionListItem{{
-			Value: sdk.AllowedProviderOptionAll,
-		}}),
+		setValueUpdateFallback(d, prefix+"allowed_providers", &req.AllowedProviders, toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders, []sdk.AllowedProviderOption{sdk.AllowedProviderOptionAll}),
 		stringSetUpdateFallback(d, prefix+"allowed_aws_accounts", &req.AllowedAwsAccounts, []string{"ALL"}),
 		stringSetUpdateFallback(d, prefix+"allowed_azure_issuers", &req.AllowedAzureIssuers, []string{"ALL"}),
 		stringSetUpdateFallback(d, prefix+"allowed_oidc_issuers", &req.AllowedOidcIssuers, []string{"ALL"}),
 	)
 }
 
-func toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders(v any) (sdk.AllowedProviderOptionListItem, error) {
-	option, err := sdk.ToAllowedProviderOption(v.(string))
-	if err != nil {
-		return sdk.AllowedProviderOptionListItem{}, err
-	}
-	return sdk.AllowedProviderOptionListItem{Value: option}, nil
+func toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders(v any) (sdk.AllowedProviderOption, error) {
+	return sdk.ToAllowedProviderOption(v.(string))
 }
 
 func toAuthenticationPolicyPatPolicyBlockedRolesList(v any) (string, error) {

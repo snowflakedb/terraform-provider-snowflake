@@ -1300,7 +1300,7 @@ func Test_CreateOperationFromObject_beforeObject(t *testing.T) {
 	})
 }
 
-func Test_CreateOperationFromObject_enumListItem(t *testing.T) {
+func Test_CreateOperationFromObject_enumList(t *testing.T) {
 	family := ssot.NewEnum("WidgetFamily", "WidgetFamilies", "SMALL")
 	items := ssot.Attribute{
 		Name: "items",
@@ -1316,7 +1316,6 @@ func Test_CreateOperationFromObject_enumListItem(t *testing.T) {
 			ssot.SdkCreateWithoutIfNotExists(),
 		))},
 	}
-	item := NewQueryStruct("WidgetFamilyListItem").Enum("Value", family, KeywordOptions().SingleQuotes().Required())
 	got := NewInterface("Widgets", "Widget", "AccountObjectIdentifier").CreateOperationFromObject(obj)
 	want := NewInterface("Widgets", "Widget", "AccountObjectIdentifier").CreateOperation(
 		"https://docs.snowflake.com/en/sql-reference/sql/create-widget",
@@ -1324,9 +1323,38 @@ func Test_CreateOperationFromObject_enumListItem(t *testing.T) {
 			Create().
 			SQL("WIDGET").
 			Name().
-			ListAssignment("ITEMS", "WidgetFamilyListItem", ParameterOptions().Parentheses()).
+			ListAssignment("ITEMS", "WidgetFamily", ParameterOptions().SingleQuotes().Parentheses()).
 			WithValidation(ValidIdentifier, "name"),
-		item,
+	)
+	requireSameOperations(t, want, got)
+}
+
+func Test_CreateOperationFromObject_enumListWithExplicitClause(t *testing.T) {
+	family := ssot.NewEnum("WidgetFamily", "WidgetFamilies", "SMALL")
+	items := ssot.Attribute{
+		Name:      "items",
+		Type:      ssot.AttrList,
+		Elem:      &ssot.Attribute{Type: ssot.AttrEnum, Enum: family},
+		CreateSql: ssot.ListParameter(family.Name, ssot.NoParentheses()),
+	}
+	obj := ssot.Object{
+		Name:       "Widget",
+		Attributes: []ssot.Attribute{items},
+		Create:     ssot.CreateSpec{Clauses: []*ssot.Attribute{&items}},
+		Generators: []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkCreate(
+			ssot.SdkCreateWithoutOrReplace(),
+			ssot.SdkCreateWithoutIfNotExists(),
+		))},
+	}
+	got := NewInterface("Widgets", "Widget", "AccountObjectIdentifier").CreateOperationFromObject(obj)
+	want := NewInterface("Widgets", "Widget", "AccountObjectIdentifier").CreateOperation(
+		"https://docs.snowflake.com/en/sql-reference/sql/create-widget",
+		NewQueryStruct("CreateWidget").
+			Create().
+			SQL("WIDGET").
+			Name().
+			ListAssignment("ITEMS", "WidgetFamily", ParameterOptions().NoParentheses()).
+			WithValidation(ValidIdentifier, "name"),
 	)
 	requireSameOperations(t, want, got)
 }

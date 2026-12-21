@@ -194,7 +194,7 @@ blocked_creation_rules:
 				PreConfig: func() {
 					testClient().FeaturePolicy.Alter(t, sdk.NewAlterFeaturePolicyRequest(id).
 						WithSet(*sdk.NewFeaturePolicySetRequest().
-							WithBlockedObjectTypesForCreation([]sdk.FeaturePolicyObjectTypeListItem{{Value: sdk.FeaturePolicyObjectTypeStages}}).
+							WithBlockedObjectTypesForCreation([]sdk.FeaturePolicyObjectType{sdk.FeaturePolicyObjectTypeStages}).
 							WithComment(externalComment)))
 					testClient().FeaturePolicy.Alter(t, sdk.NewAlterFeaturePolicyRequest(id).
 						WithSetPolicyDefinition(*sdk.NewFeaturePolicyAlterPolicyDefinitionRequest(externalPolicyDefinition)))

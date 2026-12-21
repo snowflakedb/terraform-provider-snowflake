@@ -14,7 +14,7 @@ type CreateFeaturePolicyRequest struct {
 	OrReplace                     *bool
 	IfNotExists                   *bool
 	name                          SchemaObjectIdentifier // required
-	BlockedObjectTypesForCreation []FeaturePolicyObjectTypeListItem
+	BlockedObjectTypesForCreation []FeaturePolicyObjectType
 	Comment                       *string
 	PolicyDefinition              *string
 }
@@ -35,7 +35,7 @@ type FeaturePolicyAlterPolicyDefinitionRequest struct {
 }
 
 type FeaturePolicySetRequest struct {
-	BlockedObjectTypesForCreation []FeaturePolicyObjectTypeListItem
+	BlockedObjectTypesForCreation []FeaturePolicyObjectType
 	Comment                       *string
 }
 

@@ -15,8 +15,8 @@ func init() {
 
 	mfaPolicy := &AuthenticationPolicyMfaPolicy{
 		EnforceMfaOnExternalAuthentication: new(EnforceMfaOnExternalAuthenticationOptionAll),
-		AllowedMethods: []MfaPolicyAllowedMethodsOptionListItem{
-			{Value: MfaPolicyAllowedMethodsOptionPasskey},
+		AllowedMethods: []MfaPolicyAllowedMethodsOption{
+			MfaPolicyAllowedMethodsOptionPasskey,
 		},
 	}
 	patPolicy := &AuthenticationPolicyPatPolicy{
@@ -31,14 +31,14 @@ func init() {
 		NetworkPolicyEvaluation: new(NetworkPolicyEvaluationOptionEnforcedRequired),
 	}
 	workloadIdentityPolicy := &AuthenticationPolicyWorkloadIdentityPolicy{
-		AllowedProviders:    []AllowedProviderOptionListItem{{Value: AllowedProviderOptionAll}},
+		AllowedProviders:    []AllowedProviderOption{AllowedProviderOptionAll},
 		AllowedAwsAccounts:  []string{"1234567890"},
 		AllowedAzureIssuers: []string{"https://login.microsoftonline.com/1234567890/v2.0"},
 		AllowedOidcIssuers:  []string{"https://oidc.example.com"},
 	}
-	clientTypes := []ClientTypesOptionListItem{
-		{Value: ClientTypesOptionDrivers},
-		{Value: ClientTypesOptionSnowsql},
+	clientTypes := []ClientTypesOption{
+		ClientTypesOptionDrivers,
+		ClientTypesOptionSnowsql,
 	}
 	clientPolicy := []AuthenticationPolicyClientPolicy{
 		{ClientType: ClientPolicyDriverTypeGoDriver, Params: AuthenticationPolicyClientPolicyParams{MinimumVersion: "1.14.1"}},
@@ -73,7 +73,7 @@ func init() {
 		withModifyAndExpectedSqlf(
 			case_AuthenticationPolicies_sql_Create_basic,
 			func(opts *CreateAuthenticationPolicyOptions) {
-				opts.AuthenticationMethods = []AuthenticationMethodsOptionListItem{{Value: AuthenticationMethodsOptionAll}}
+				opts.AuthenticationMethods = []AuthenticationMethodsOption{AuthenticationMethodsOptionAll}
 				opts.Comment = new("some comment")
 			},
 			"CREATE AUTHENTICATION POLICY %s AUTHENTICATION_METHODS = ('ALL') COMMENT = 'some comment'",
@@ -83,9 +83,9 @@ func init() {
 			case_AuthenticationPolicies_sql_Create_all,
 			func(opts *CreateAuthenticationPolicyOptions) {
 				opts.IfNotExists = new(true)
-				opts.AuthenticationMethods = []AuthenticationMethodsOptionListItem{
-					{Value: AuthenticationMethodsOptionSaml},
-					{Value: AuthenticationMethodsOptionPassword},
+				opts.AuthenticationMethods = []AuthenticationMethodsOption{
+					AuthenticationMethodsOptionSaml,
+					AuthenticationMethodsOptionPassword,
 				}
 				opts.MfaEnrollment = new(MfaEnrollmentOptionOptional)
 				opts.MfaPolicy = mfaPolicy
@@ -134,7 +134,7 @@ func init() {
 			case_AuthenticationPolicies_sql_Alter_Set,
 			func(opts *AlterAuthenticationPolicyOptions) {
 				opts.Set = &AuthenticationPolicySet{
-					AuthenticationMethods: []AuthenticationMethodsOptionListItem{{Value: AuthenticationMethodsOptionSaml}},
+					AuthenticationMethods: []AuthenticationMethodsOption{AuthenticationMethodsOptionSaml},
 				}
 			},
 			"ALTER AUTHENTICATION POLICY %s SET AUTHENTICATION_METHODS = ('SAML')", id.FullyQualifiedName(),
@@ -144,8 +144,8 @@ func init() {
 			func(opts *AlterAuthenticationPolicyOptions) {
 				opts.IfExists = new(true)
 				opts.Set = &AuthenticationPolicySet{
-					AuthenticationMethods: []AuthenticationMethodsOptionListItem{
-						{Value: AuthenticationMethodsOptionSaml},
+					AuthenticationMethods: []AuthenticationMethodsOption{
+						AuthenticationMethodsOptionSaml,
 					},
 					MfaEnrollment:          new(MfaEnrollmentOptionOptional),
 					MfaPolicy:              mfaPolicy,

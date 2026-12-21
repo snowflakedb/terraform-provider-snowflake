@@ -384,10 +384,9 @@ func Test_CreateOperationFromObject_singleBlockWithEnumSetsAndAtLeastOne(t *test
 	}
 	nested := NewQueryStruct("WidgetPolicy").
 		OptionalNumberAssignment("LIMIT", ParameterOptions()).
-		ListAssignment("FAMILIES", "WidgetFamilyListItem", ParameterOptions().Parentheses()).
+		ListAssignment("FAMILIES", "WidgetFamily", ParameterOptions().SingleQuotes().Parentheses()).
 		ListAssignment("NAMES", "string", ParameterOptions().SingleQuotes().Parentheses()).
 		WithValidation(AtLeastOneValueSet, "Limit", "Families", "Names")
-	item := NewQueryStruct("WidgetFamilyListItem").Enum("Value", family, KeywordOptions().SingleQuotes().Required())
 	got := NewInterface("Widgets", "Widget", "AccountObjectIdentifier").CreateOperationFromObject(obj)
 	want := NewInterface("Widgets", "Widget", "AccountObjectIdentifier").CreateOperation(
 		"https://docs.snowflake.com/en/sql-reference/sql/create-widget",
@@ -397,7 +396,6 @@ func Test_CreateOperationFromObject_singleBlockWithEnumSetsAndAtLeastOne(t *test
 			Name().
 			OptionalQueryStructField("Policy", nested, ListOptions().SQL("POLICY =").Parentheses().NoComma()).
 			WithValidation(ValidIdentifier, "name"),
-		item,
 	)
 	requireSameOperations(t, want, got)
 }

@@ -773,6 +773,16 @@ func TestBuilder_arrayLiterals(t *testing.T) {
 		assert.Equal(t, "KEY = ('a', 'b')", sql)
 	})
 
+	t.Run("quotes on a parameter list of a named string type apply to each element", func(t *testing.T) {
+		type namedString string
+		s := &struct {
+			values []namedString `ddl:"parameter,single_quotes,parentheses" sql:"KEY"`
+		}{values: []namedString{"A", "B"}}
+		sql, err := structToSQL(s)
+		require.NoError(t, err)
+		assert.Equal(t, "KEY = ('A', 'B')", sql)
+	})
+
 	t.Run("parameter list elements are escaped", func(t *testing.T) {
 		s := &struct {
 			values []string `ddl:"parameter,parentheses,single_quotes" sql:"KEY"`

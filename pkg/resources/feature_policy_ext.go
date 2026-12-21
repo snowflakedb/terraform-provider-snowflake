@@ -44,10 +44,6 @@ func featurePolicyBeforeAlterExt(ctx context.Context, d *schema.ResourceData, me
 	return nil
 }
 
-func toFeaturePolicyBlockedObjectTypesForCreation(v any) (sdk.FeaturePolicyObjectTypeListItem, error) {
-	objectType, err := sdk.ToFeaturePolicyObjectType(v.(string))
-	if err != nil {
-		return sdk.FeaturePolicyObjectTypeListItem{}, err
-	}
-	return sdk.FeaturePolicyObjectTypeListItem{Value: objectType}, nil
+func toFeaturePolicyBlockedObjectTypesForCreation(v any) (sdk.FeaturePolicyObjectType, error) {
+	return sdk.ToFeaturePolicyObjectType(v.(string))
 }

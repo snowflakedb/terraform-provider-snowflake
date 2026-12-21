@@ -102,23 +102,31 @@ func Test_EffectiveSqlClause_defaults(t *testing.T) {
 	require.False(t, count.UnsetSql.Present)
 }
 
-func Test_EnumListItemName(t *testing.T) {
+func Test_SqlClause_enumListDefault(t *testing.T) {
 	family := NewEnum("WidgetFamily", "WidgetFamilies", "SMALL")
 	items := Attribute{
 		Name: "items",
 		Type: AttrList,
 		Elem: &Attribute{Type: AttrEnum, Enum: family},
 	}
-	require.Equal(t, "WidgetFamilyListItem", EnumListItemName(family))
-	require.Equal(t, ListParameter("WidgetFamilyListItem"), items.EffectiveSqlClause(ClauseCreate))
-	require.Equal(t, ListParameter("WidgetFamilyListItem"), items.EffectiveSqlClause(ClauseSet))
+	require.Equal(t, ListParameter("WidgetFamily", SingleQuotes()), items.EffectiveSqlClause(ClauseCreate))
+	require.Equal(t, ListParameter("WidgetFamily", SingleQuotes()), items.EffectiveSqlClause(ClauseSet))
+	require.Equal(t, "parameter,single_quotes,parentheses", items.EffectiveSqlClause(ClauseCreate).Ddl())
 
 	set := Attribute{
 		Name: "families",
 		Type: AttrSet,
 		Elem: &Attribute{Type: AttrEnum, Enum: family},
 	}
-	require.Equal(t, ListParameter("WidgetFamilyListItem"), set.EffectiveSqlClause(ClauseCreate))
+	require.Equal(t, ListParameter("WidgetFamily", SingleQuotes()), set.EffectiveSqlClause(ClauseCreate))
+
+	unquoted := Attribute{
+		Name:      "families",
+		Type:      AttrList,
+		Elem:      &Attribute{Type: AttrEnum, Enum: family},
+		CreateSql: ListParameter("WidgetFamily", NoParentheses()),
+	}
+	require.Equal(t, ListParameter("WidgetFamily", NoParentheses()), unquoted.EffectiveSqlClause(ClauseCreate))
 }
 
 func Test_SqlClause_arrowEqualsAndValueKeyword(t *testing.T) {

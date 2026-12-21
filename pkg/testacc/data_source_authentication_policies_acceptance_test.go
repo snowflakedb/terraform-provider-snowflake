@@ -33,9 +33,9 @@ func TestAcc_AuthenticationPolicies_CompleteUseCase(t *testing.T) {
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().
 				WithEnforceMfaOnExternalAuthentication(sdk.EnforceMfaOnExternalAuthenticationOptionAll).
-				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOptionListItem{
-					{Value: sdk.MfaPolicyAllowedMethodsOptionPasskey},
-					{Value: sdk.MfaPolicyAllowedMethodsOptionDuo},
+				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOption{
+					sdk.MfaPolicyAllowedMethodsOptionPasskey,
+					sdk.MfaPolicyAllowedMethodsOptionDuo,
 				}),
 		).
 		WithPatPolicy(
@@ -52,8 +52,8 @@ func TestAcc_AuthenticationPolicies_CompleteUseCase(t *testing.T) {
 		).
 		WithWorkloadIdentityPolicy(
 			*sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest().
-				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
-					{Value: sdk.AllowedProviderOptionAll},
+				WithAllowedProviders([]sdk.AllowedProviderOption{
+					sdk.AllowedProviderOptionAll,
 				}).
 				WithAllowedAwsAccounts([]string{
 					"111122223333",

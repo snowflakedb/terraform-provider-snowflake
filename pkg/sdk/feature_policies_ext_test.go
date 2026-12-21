@@ -16,9 +16,9 @@ func init() {
 	comment := "some comment"
 	tag1 := NewAccountObjectIdentifier("tag1")
 	tag2 := NewAccountObjectIdentifier("tag2")
-	blockedTypes := []FeaturePolicyObjectTypeListItem{
-		{Value: FeaturePolicyObjectTypeTasks},
-		{Value: FeaturePolicyObjectTypeTables},
+	blockedTypes := []FeaturePolicyObjectType{
+		FeaturePolicyObjectTypeTasks,
+		FeaturePolicyObjectTypeTables,
 	}
 
 	featurePoliciesTests.Create.

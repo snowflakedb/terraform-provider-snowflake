@@ -29,9 +29,8 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 // database and schema IN. ObjectTypeReplicationGroup, its plural, and the
 // singular-to-plural map already exist in pkg/sdk/object_types.go.
 //
-// OBJECT_TYPES and ALLOWED_INTEGRATION_TYPES are unquoted keywords. The list
-// item struct is the enum type, not the quoted <Enum>ListItem helper an enum
-// element also causes the generator to emit.
+// OBJECT_TYPES and ALLOWED_INTEGRATION_TYPES are unquoted keywords, so their
+// clauses replace the single-quoted default of a list of enums.
 
 // ReplicationGroupObjectType is the OBJECT_TYPES list on the create and alter pages.
 // It is not PluralObjectType. That type has no ACCOUNT PARAMETERS value; the failover
