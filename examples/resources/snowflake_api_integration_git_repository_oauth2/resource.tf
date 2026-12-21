@@ -20,8 +20,11 @@ resource "snowflake_api_integration_git_repository_oauth2" "complete" {
   oauth_refresh_token_validity = 86400
   oauth_allowed_scopes         = ["read_repository"]
   oauth_username               = "my-git-user"
+  use_privatelink_endpoint     = "true"
+  tls_trusted_certificates     = ["my_db.my_schema.my_ca_secret"]
   api_allowed_prefixes         = ["https://gitlab.com/my-org/"]
   api_blocked_prefixes         = ["https://gitlab.com/my-org/private-repo/"]
   enabled                      = true
   comment                      = "Example Git Repository OAuth2 integration"
 }
+

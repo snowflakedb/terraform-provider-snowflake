@@ -81,6 +81,8 @@ func (d *ApiIntegrationGitHttpsApiDetails) AsOauth2() *ApiIntegrationGitReposito
 		OauthRefreshTokenValidity:  d.OauthRefreshTokenValidity,
 		OauthAllowedScopes:         d.OauthAllowedScopes,
 		OauthUsername:              d.OauthUsername,
+		UsePrivatelinkEndpoint:     d.UsePrivatelinkEndpoint,
+		TlsTrustedCertificates:     d.TlsTrustedCertificates,
 		AllowedPrefixes:            d.AllowedPrefixes,
 		BlockedPrefixes:            d.BlockedPrefixes,
 		Comment:                    d.Comment,

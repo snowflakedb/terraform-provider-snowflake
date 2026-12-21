@@ -29,6 +29,7 @@ const (
 	case_ApiIntegrations_validation_Create_opts_GitHttpsApiTokenBasedProviderParams_AllowedAuthenticationSecrets_ExactlyOneValueSet_NoneSet         testCaseName = "validation_Create_opts_GitHttpsApiTokenBasedProviderParams_AllowedAuthenticationSecrets_ExactlyOneValueSet_NoneSet"
 	case_ApiIntegrations_validation_Create_opts_GitHttpsApiTokenBasedProviderParams_AllowedAuthenticationSecrets_ExactlyOneValueSet_MoreThanOneSet  testCaseName = "validation_Create_opts_GitHttpsApiTokenBasedProviderParams_AllowedAuthenticationSecrets_ExactlyOneValueSet_MoreThanOneSet"
 	case_ApiIntegrations_validation_Create_GitHttpsApiTokenBasedProviderParams_AllowedAuthenticationSecrets_AllowedList_ValidIdentifier             testCaseName = "validation_Create_GitHttpsApiTokenBasedProviderParams_AllowedAuthenticationSecrets_AllowedList_ValidIdentifier"
+	case_ApiIntegrations_validation_Create_GitHttpsApiOAuth2ProviderParams_TlsTrustedCertificates_ValidIdentifier                                   testCaseName = "validation_Create_GitHttpsApiOAuth2ProviderParams_TlsTrustedCertificates_ValidIdentifier"
 	case_ApiIntegrations_validation_Create_opts_GitHttpsApiPrivateLinkProviderParams_AllowedAuthenticationSecrets_ExactlyOneValueSet_NoneSet        testCaseName = "validation_Create_opts_GitHttpsApiPrivateLinkProviderParams_AllowedAuthenticationSecrets_ExactlyOneValueSet_NoneSet"
 	case_ApiIntegrations_validation_Create_opts_GitHttpsApiPrivateLinkProviderParams_AllowedAuthenticationSecrets_ExactlyOneValueSet_MoreThanOneSet testCaseName = "validation_Create_opts_GitHttpsApiPrivateLinkProviderParams_AllowedAuthenticationSecrets_ExactlyOneValueSet_MoreThanOneSet"
 	case_ApiIntegrations_validation_Create_GitHttpsApiPrivateLinkProviderParams_AllowedAuthenticationSecrets_AllowedList_ValidIdentifier            testCaseName = "validation_Create_GitHttpsApiPrivateLinkProviderParams_AllowedAuthenticationSecrets_AllowedList_ValidIdentifier"
@@ -53,12 +54,15 @@ const (
 	case_ApiIntegrations_validation_Alter_opts_Set_GitHttpsApiPrivateLinkParams_AllowedAuthenticationSecrets_ExactlyOneValueSet_MoreThanOneSet      testCaseName = "validation_Alter_opts_Set_GitHttpsApiPrivateLinkParams_AllowedAuthenticationSecrets_ExactlyOneValueSet_MoreThanOneSet"
 	case_ApiIntegrations_validation_Alter_Set_GitHttpsApiPrivateLinkParams_AllowedAuthenticationSecrets_AllowedList_ValidIdentifier                 testCaseName = "validation_Alter_Set_GitHttpsApiPrivateLinkParams_AllowedAuthenticationSecrets_AllowedList_ValidIdentifier"
 	case_ApiIntegrations_validation_Alter_Set_GitHttpsApiPrivateLinkParams_TlsTrustedCertificates_ValidIdentifier                                   testCaseName = "validation_Alter_Set_GitHttpsApiPrivateLinkParams_TlsTrustedCertificates_ValidIdentifier"
+	case_ApiIntegrations_validation_Alter_opts_Set_GitHttpsApiOAuth2Params_AtLeastOneValueSet                                                       testCaseName = "validation_Alter_opts_Set_GitHttpsApiOAuth2Params_AtLeastOneValueSet"
+	case_ApiIntegrations_validation_Alter_Set_GitHttpsApiOAuth2Params_TlsTrustedCertificates_ValidIdentifier                                        testCaseName = "validation_Alter_Set_GitHttpsApiOAuth2Params_TlsTrustedCertificates_ValidIdentifier"
 	case_ApiIntegrations_validation_Alter_opts_Unset_MoreThanOneValueSet_MoreThanOneSet                                                             testCaseName = "validation_Alter_opts_Unset_MoreThanOneValueSet_MoreThanOneSet"
 	case_ApiIntegrations_validation_Alter_opts_Unset_AtLeastOneValueSet                                                                             testCaseName = "validation_Alter_opts_Unset_AtLeastOneValueSet"
 	case_ApiIntegrations_validation_Alter_opts_Unset_AwsParams_AtLeastOneValueSet                                                                   testCaseName = "validation_Alter_opts_Unset_AwsParams_AtLeastOneValueSet"
 	case_ApiIntegrations_validation_Alter_opts_Unset_AzureParams_AtLeastOneValueSet                                                                 testCaseName = "validation_Alter_opts_Unset_AzureParams_AtLeastOneValueSet"
 	case_ApiIntegrations_validation_Alter_opts_Unset_GitHttpsApiTokenBasedParams_AtLeastOneValueSet                                                 testCaseName = "validation_Alter_opts_Unset_GitHttpsApiTokenBasedParams_AtLeastOneValueSet"
 	case_ApiIntegrations_validation_Alter_opts_Unset_GitHttpsApiPrivateLinkParams_AtLeastOneValueSet                                                testCaseName = "validation_Alter_opts_Unset_GitHttpsApiPrivateLinkParams_AtLeastOneValueSet"
+	case_ApiIntegrations_validation_Alter_opts_Unset_GitHttpsApiOAuth2Params_AtLeastOneValueSet                                                     testCaseName = "validation_Alter_opts_Unset_GitHttpsApiOAuth2Params_AtLeastOneValueSet"
 	case_ApiIntegrations_validation_Alter_SetTags_ValidIdentifier                                                                                   testCaseName = "validation_Alter_SetTags_ValidIdentifier"
 	case_ApiIntegrations_sql_Alter_Set                                                                                                              testCaseName = "sql_Alter_Set"
 	case_ApiIntegrations_sql_Alter_Unset                                                                                                            testCaseName = "sql_Alter_Unset"
@@ -177,6 +181,14 @@ var apiIntegrationsTests = ApiIntegrationsTestsContext{
 				},
 			},
 			validationCase[*CreateApiIntegrationOptions]{
+				Name:        case_ApiIntegrations_validation_Create_GitHttpsApiOAuth2ProviderParams_TlsTrustedCertificates_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateApiIntegrationOptions.GitHttpsApiOAuth2ProviderParams.TlsTrustedCertificates[0]", "TlsTrustedCertificates"),
+				DefaultModify: func(opts *CreateApiIntegrationOptions) {
+					opts.GitHttpsApiOAuth2ProviderParams = &GitHttpsApiOAuth2Params{}
+					opts.GitHttpsApiOAuth2ProviderParams.TlsTrustedCertificates = []SchemaObjectIdentifier{emptySchemaObjectIdentifier}
+				},
+			},
+			validationCase[*CreateApiIntegrationOptions]{
 				Name:        case_ApiIntegrations_validation_Create_opts_GitHttpsApiPrivateLinkProviderParams_AllowedAuthenticationSecrets_ExactlyOneValueSet_NoneSet,
 				ExpectedErr: errExactlyOneOf("CreateApiIntegrationOptions.GitHttpsApiPrivateLinkProviderParams.AllowedAuthenticationSecrets", "AllSecrets", "NoSecrets", "AllowedList"),
 				DefaultModify: func(opts *CreateApiIntegrationOptions) {
@@ -268,7 +280,7 @@ var apiIntegrationsTests = ApiIntegrationsTestsContext{
 			},
 			validationCase[*AlterApiIntegrationOptions]{
 				Name:        case_ApiIntegrations_validation_Alter_opts_Set_MoreThanOneValueSet_MoreThanOneSet,
-				ExpectedErr: errMoreThanOneOf("AlterApiIntegrationOptions.Set", "AwsParams", "AzureParams", "GoogleParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "ExternalMcpOAuth2Params"),
+				ExpectedErr: errMoreThanOneOf("AlterApiIntegrationOptions.Set", "AwsParams", "AzureParams", "GoogleParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "GitHttpsApiOAuth2Params", "ExternalMcpOAuth2Params"),
 				DefaultModify: func(opts *AlterApiIntegrationOptions) {
 					opts.Set = &ApiIntegrationSet{}
 					opts.Set.AwsParams = &SetAwsApiParams{}
@@ -277,7 +289,7 @@ var apiIntegrationsTests = ApiIntegrationsTestsContext{
 			},
 			validationCase[*AlterApiIntegrationOptions]{
 				Name:        case_ApiIntegrations_validation_Alter_opts_Set_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterApiIntegrationOptions.Set", "AwsParams", "AzureParams", "GoogleParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "ExternalMcpOAuth2Params", "Enabled", "ApiAllowedPrefixes", "ApiBlockedPrefixes", "Comment"),
+				ExpectedErr: errAtLeastOneOf("AlterApiIntegrationOptions.Set", "AwsParams", "AzureParams", "GoogleParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "GitHttpsApiOAuth2Params", "ExternalMcpOAuth2Params", "Enabled", "ApiAllowedPrefixes", "ApiBlockedPrefixes", "Comment"),
 				DefaultModify: func(opts *AlterApiIntegrationOptions) {
 					opts.Set = &ApiIntegrationSet{}
 					opts.Set.AwsParams = nil
@@ -285,6 +297,7 @@ var apiIntegrationsTests = ApiIntegrationsTestsContext{
 					opts.Set.GoogleParams = nil
 					opts.Set.GitHttpsApiTokenBasedParams = nil
 					opts.Set.GitHttpsApiPrivateLinkParams = nil
+					opts.Set.GitHttpsApiOAuth2Params = nil
 					opts.Set.ExternalMcpOAuth2Params = nil
 					opts.Set.Enabled = nil
 					opts.Set.ApiAllowedPrefixes = nil
@@ -409,8 +422,27 @@ var apiIntegrationsTests = ApiIntegrationsTestsContext{
 				},
 			},
 			validationCase[*AlterApiIntegrationOptions]{
+				Name:        case_ApiIntegrations_validation_Alter_opts_Set_GitHttpsApiOAuth2Params_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterApiIntegrationOptions.Set.GitHttpsApiOAuth2Params", "UsePrivatelinkEndpoint", "TlsTrustedCertificates"),
+				DefaultModify: func(opts *AlterApiIntegrationOptions) {
+					opts.Set = &ApiIntegrationSet{}
+					opts.Set.GitHttpsApiOAuth2Params = &SetGitHttpsApiOAuth2Params{}
+					opts.Set.GitHttpsApiOAuth2Params.UsePrivatelinkEndpoint = nil
+					opts.Set.GitHttpsApiOAuth2Params.TlsTrustedCertificates = nil
+				},
+			},
+			validationCase[*AlterApiIntegrationOptions]{
+				Name:        case_ApiIntegrations_validation_Alter_Set_GitHttpsApiOAuth2Params_TlsTrustedCertificates_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("AlterApiIntegrationOptions.Set.GitHttpsApiOAuth2Params.TlsTrustedCertificates[0]", "TlsTrustedCertificates"),
+				DefaultModify: func(opts *AlterApiIntegrationOptions) {
+					opts.Set = &ApiIntegrationSet{}
+					opts.Set.GitHttpsApiOAuth2Params = &SetGitHttpsApiOAuth2Params{}
+					opts.Set.GitHttpsApiOAuth2Params.TlsTrustedCertificates = []SchemaObjectIdentifier{emptySchemaObjectIdentifier}
+				},
+			},
+			validationCase[*AlterApiIntegrationOptions]{
 				Name:        case_ApiIntegrations_validation_Alter_opts_Unset_MoreThanOneValueSet_MoreThanOneSet,
-				ExpectedErr: errMoreThanOneOf("AlterApiIntegrationOptions.Unset", "AwsParams", "AzureParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams"),
+				ExpectedErr: errMoreThanOneOf("AlterApiIntegrationOptions.Unset", "AwsParams", "AzureParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "GitHttpsApiOAuth2Params"),
 				DefaultModify: func(opts *AlterApiIntegrationOptions) {
 					opts.Unset = &ApiIntegrationUnset{}
 					opts.Unset.AwsParams = &UnsetAwsApiParams{}
@@ -419,13 +451,14 @@ var apiIntegrationsTests = ApiIntegrationsTestsContext{
 			},
 			validationCase[*AlterApiIntegrationOptions]{
 				Name:        case_ApiIntegrations_validation_Alter_opts_Unset_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterApiIntegrationOptions.Unset", "AwsParams", "AzureParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "Enabled", "ApiBlockedPrefixes", "Comment"),
+				ExpectedErr: errAtLeastOneOf("AlterApiIntegrationOptions.Unset", "AwsParams", "AzureParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "GitHttpsApiOAuth2Params", "Enabled", "ApiBlockedPrefixes", "Comment"),
 				DefaultModify: func(opts *AlterApiIntegrationOptions) {
 					opts.Unset = &ApiIntegrationUnset{}
 					opts.Unset.AwsParams = nil
 					opts.Unset.AzureParams = nil
 					opts.Unset.GitHttpsApiTokenBasedParams = nil
 					opts.Unset.GitHttpsApiPrivateLinkParams = nil
+					opts.Unset.GitHttpsApiOAuth2Params = nil
 					opts.Unset.Enabled = nil
 					opts.Unset.ApiBlockedPrefixes = nil
 					opts.Unset.Comment = nil
@@ -467,6 +500,16 @@ var apiIntegrationsTests = ApiIntegrationsTestsContext{
 					opts.Unset.GitHttpsApiPrivateLinkParams.AllowedAuthenticationSecrets = nil
 					opts.Unset.GitHttpsApiPrivateLinkParams.TlsTrustedCertificates = nil
 					opts.Unset.GitHttpsApiPrivateLinkParams.UsePrivatelinkEndpoint = nil
+				},
+			},
+			validationCase[*AlterApiIntegrationOptions]{
+				Name:        case_ApiIntegrations_validation_Alter_opts_Unset_GitHttpsApiOAuth2Params_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterApiIntegrationOptions.Unset.GitHttpsApiOAuth2Params", "TlsTrustedCertificates", "UsePrivatelinkEndpoint"),
+				DefaultModify: func(opts *AlterApiIntegrationOptions) {
+					opts.Unset = &ApiIntegrationUnset{}
+					opts.Unset.GitHttpsApiOAuth2Params = &UnsetGitHttpsApiOAuth2Params{}
+					opts.Unset.GitHttpsApiOAuth2Params.TlsTrustedCertificates = nil
+					opts.Unset.GitHttpsApiOAuth2Params.UsePrivatelinkEndpoint = nil
 				},
 			},
 			validationCase[*AlterApiIntegrationOptions]{

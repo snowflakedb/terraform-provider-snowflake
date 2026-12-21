@@ -483,6 +483,42 @@ func TestInt_ApiIntegrations(t *testing.T) {
 		)
 	})
 
+	t.Run("create: git https api with OAuth2 auth and private link", func(t *testing.T) {
+		certSecretId := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+		_, certSecretCleanup := testClientHelper().Secret.CreateWithGenericString(t, certSecretId, random.GenerateX509(t))
+		t.Cleanup(certSecretCleanup)
+
+		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
+		auth := sdk.NewOAuth2GitUserAuthenticationRequest(oauthAuthorizationEndpoint, oauthTokenEndpoint, oauthClientId, oauthClientSecret)
+
+		err := client.ApiIntegrations.Create(
+			ctx, sdk.NewCreateApiIntegrationRequest(id, []sdk.ApiIntegrationEndpointPrefix{{Path: gitPrefix}}, true).
+				WithGitHttpsApiOAuth2ProviderParams(
+					*sdk.NewGitHttpsApiOAuth2ParamsRequest(*auth).
+						WithUsePrivatelinkEndpoint(true).
+						WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}),
+				),
+		)
+		require.NoError(t, err)
+		t.Cleanup(testClientHelper().ApiIntegration.DropApiIntegrationFunc(t, id))
+
+		assertThatObject(
+			t, objectassert.ApiIntegrationGitHttpsApiDetails(t, id).
+				HasEnabled(true).
+				HasApiProviderType(sdk.ApiIntegrationGitApiProviderTypeGitHttpsApi).
+				HasUsePrivatelinkEndpoint(true).
+				HasTlsTrustedCertificates(fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())).
+				HasAllowedPrefixes(gitPrefix).
+				HasNoBlockedPrefixes().
+				HasComment("").
+				HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2).
+				HasOauthGrant("AUTHORIZATION_CODE").
+				HasOauthClientId(oauthClientId).
+				HasOauthTokenEndpoint(oauthTokenEndpoint).
+				HasOauthAuthorizationEndpoint(oauthAuthorizationEndpoint),
+		)
+	})
+
 	t.Run("create: git https api with private link", func(t *testing.T) {
 		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
 
@@ -851,6 +887,10 @@ func TestInt_ApiIntegrations(t *testing.T) {
 	})
 
 	t.Run("alter set: git oauth2", func(t *testing.T) {
+		certSecretId := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+		_, certSecretCleanup := testClientHelper().Secret.CreateWithGenericString(t, certSecretId, random.GenerateX509(t))
+		t.Cleanup(certSecretCleanup)
+
 		integration, integrationCleanup := testClientHelper().ApiIntegration.CreateGitOAuth2(t)
 		t.Cleanup(integrationCleanup)
 
@@ -860,15 +900,20 @@ func TestInt_ApiIntegrations(t *testing.T) {
 					WithEnabled(true).
 					WithApiAllowedPrefixes([]sdk.ApiIntegrationEndpointPrefix{{Path: gitOtherPrefix}}).
 					WithApiBlockedPrefixes([]sdk.ApiIntegrationEndpointPrefix{{Path: gitPrefix}}).
-					WithComment("changed comment")),
+					WithComment("changed comment").
+					WithGitHttpsApiOAuth2Params(
+						*sdk.NewSetGitHttpsApiOAuth2ParamsRequest().
+							WithUsePrivatelinkEndpoint(true).
+							WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}),
+					)),
 		)
 		require.NoError(t, err)
 
 		assertThatObject(
 			t, objectassert.ApiIntegrationGitHttpsApiDetails(t, integration.ID()).
 				HasEnabled(true).
-				HasUsePrivatelinkEndpoint(false).
-				HasNoTlsTrustedCertificates().
+				HasUsePrivatelinkEndpoint(true).
+				HasTlsTrustedCertificates(fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())).
 				HasAllowedPrefixes(gitOtherPrefix).
 				HasBlockedPrefixes(gitPrefix).
 				HasComment("changed comment").
@@ -1082,6 +1127,48 @@ func TestInt_ApiIntegrations(t *testing.T) {
 				HasAllowedPrefixes(gitPrefix).
 				HasNoUserAuthType().
 				HasAllowedAuthenticationSecrets("ALL"),
+		)
+	})
+
+	t.Run("alter unset: git oauth2 - use_privatelink_endpoint, tls_trusted_certificates", func(t *testing.T) {
+		certSecretId := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+		_, certSecretCleanup := testClientHelper().Secret.CreateWithGenericString(t, certSecretId, random.GenerateX509(t))
+		t.Cleanup(certSecretCleanup)
+
+		integration, integrationCleanup := testClientHelper().ApiIntegration.CreateGitOAuth2(t)
+		t.Cleanup(integrationCleanup)
+
+		err := client.ApiIntegrations.Alter(
+			ctx, sdk.NewAlterApiIntegrationRequest(integration.ID()).
+				WithSet(*sdk.NewApiIntegrationSetRequest().
+					WithGitHttpsApiOAuth2Params(
+						*sdk.NewSetGitHttpsApiOAuth2ParamsRequest().
+							WithUsePrivatelinkEndpoint(true).
+							WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}),
+					)),
+		)
+		require.NoError(t, err)
+
+		assertThatObject(
+			t, objectassert.ApiIntegrationGitHttpsApiDetails(t, integration.ID()).
+				HasUsePrivatelinkEndpoint(true).
+				HasTlsTrustedCertificates(fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())),
+		)
+
+		err = client.ApiIntegrations.Alter(
+			ctx, sdk.NewAlterApiIntegrationRequest(integration.ID()).
+				WithUnset(*sdk.NewApiIntegrationUnsetRequest().
+					WithGitHttpsApiOAuth2Params(*sdk.NewUnsetGitHttpsApiOAuth2ParamsRequest().
+						WithUsePrivatelinkEndpoint(true).
+						WithTlsTrustedCertificates(true))),
+		)
+		require.NoError(t, err)
+
+		assertThatObject(
+			t, objectassert.ApiIntegrationGitHttpsApiDetails(t, integration.ID()).
+				HasUsePrivatelinkEndpoint(false).
+				HasNoTlsTrustedCertificates().
+				HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2),
 		)
 	})
 

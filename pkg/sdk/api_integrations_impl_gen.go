@@ -115,7 +115,10 @@ func (r *CreateApiIntegrationRequest) toOpts() *CreateApiIntegrationOptions {
 		opts.GitHttpsApiGithubAppProviderParams.ApiUserAuthentication = GithubAppUserAuthentication{}
 	}
 	if r.GitHttpsApiOAuth2ProviderParams != nil {
-		opts.GitHttpsApiOAuth2ProviderParams = &GitHttpsApiOAuth2Params{}
+		opts.GitHttpsApiOAuth2ProviderParams = &GitHttpsApiOAuth2Params{
+			UsePrivatelinkEndpoint: r.GitHttpsApiOAuth2ProviderParams.UsePrivatelinkEndpoint,
+			TlsTrustedCertificates: r.GitHttpsApiOAuth2ProviderParams.TlsTrustedCertificates,
+		}
 		opts.GitHttpsApiOAuth2ProviderParams.ApiUserAuthentication = OAuth2GitUserAuthentication{
 			OauthAuthorizationEndpoint: r.GitHttpsApiOAuth2ProviderParams.ApiUserAuthentication.OauthAuthorizationEndpoint,
 			OauthTokenEndpoint:         r.GitHttpsApiOAuth2ProviderParams.ApiUserAuthentication.OauthTokenEndpoint,
@@ -216,6 +219,12 @@ func (r *AlterApiIntegrationRequest) toOpts() *AlterApiIntegrationOptions {
 				}
 			}
 		}
+		if r.Set.GitHttpsApiOAuth2Params != nil {
+			opts.Set.GitHttpsApiOAuth2Params = &SetGitHttpsApiOAuth2Params{
+				UsePrivatelinkEndpoint: r.Set.GitHttpsApiOAuth2Params.UsePrivatelinkEndpoint,
+				TlsTrustedCertificates: r.Set.GitHttpsApiOAuth2Params.TlsTrustedCertificates,
+			}
+		}
 		if r.Set.ExternalMcpOAuth2Params != nil {
 			opts.Set.ExternalMcpOAuth2Params = &SetExternalMcpOAuth2Params{}
 			opts.Set.ExternalMcpOAuth2Params.ApiUserAuthentication = OAuth2McpUserAuthentication{
@@ -255,6 +264,12 @@ func (r *AlterApiIntegrationRequest) toOpts() *AlterApiIntegrationOptions {
 				AllowedAuthenticationSecrets: r.Unset.GitHttpsApiPrivateLinkParams.AllowedAuthenticationSecrets,
 				TlsTrustedCertificates:       r.Unset.GitHttpsApiPrivateLinkParams.TlsTrustedCertificates,
 				UsePrivatelinkEndpoint:       r.Unset.GitHttpsApiPrivateLinkParams.UsePrivatelinkEndpoint,
+			}
+		}
+		if r.Unset.GitHttpsApiOAuth2Params != nil {
+			opts.Unset.GitHttpsApiOAuth2Params = &UnsetGitHttpsApiOAuth2Params{
+				TlsTrustedCertificates: r.Unset.GitHttpsApiOAuth2Params.TlsTrustedCertificates,
+				UsePrivatelinkEndpoint: r.Unset.GitHttpsApiOAuth2Params.UsePrivatelinkEndpoint,
 			}
 		}
 	}

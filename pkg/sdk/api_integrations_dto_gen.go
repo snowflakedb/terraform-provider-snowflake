@@ -62,7 +62,9 @@ type GitHttpsApiGithubAppParamsRequest struct {
 type GithubAppUserAuthenticationRequest struct{}
 
 type GitHttpsApiOAuth2ParamsRequest struct {
-	ApiUserAuthentication OAuth2GitUserAuthenticationRequest // required
+	ApiUserAuthentication  OAuth2GitUserAuthenticationRequest // required
+	UsePrivatelinkEndpoint *bool
+	TlsTrustedCertificates []SchemaObjectIdentifier
 }
 
 type OAuth2GitUserAuthenticationRequest struct {
@@ -119,6 +121,7 @@ type ApiIntegrationSetRequest struct {
 	GoogleParams                 *SetGoogleApiParamsRequest
 	GitHttpsApiTokenBasedParams  *SetGitHttpsApiTokenBasedParamsRequest
 	GitHttpsApiPrivateLinkParams *SetGitHttpsApiPrivateLinkParamsRequest
+	GitHttpsApiOAuth2Params      *SetGitHttpsApiOAuth2ParamsRequest
 	ExternalMcpOAuth2Params      *SetExternalMcpOAuth2ParamsRequest
 	Enabled                      *bool
 	ApiAllowedPrefixes           []ApiIntegrationEndpointPrefix
@@ -151,6 +154,11 @@ type SetGitHttpsApiPrivateLinkParamsRequest struct {
 	TlsTrustedCertificates       []SchemaObjectIdentifier
 }
 
+type SetGitHttpsApiOAuth2ParamsRequest struct {
+	UsePrivatelinkEndpoint *bool
+	TlsTrustedCertificates []SchemaObjectIdentifier
+}
+
 type SetExternalMcpOAuth2ParamsRequest struct {
 	ApiUserAuthentication OAuth2McpUserAuthenticationRequest // required
 }
@@ -160,6 +168,7 @@ type ApiIntegrationUnsetRequest struct {
 	AzureParams                  *UnsetAzureApiParamsRequest
 	GitHttpsApiTokenBasedParams  *UnsetGitHttpsApiTokenBasedParamsRequest
 	GitHttpsApiPrivateLinkParams *UnsetGitHttpsApiPrivateLinkParamsRequest
+	GitHttpsApiOAuth2Params      *UnsetGitHttpsApiOAuth2ParamsRequest
 	Enabled                      *bool
 	ApiBlockedPrefixes           *bool
 	Comment                      *bool
@@ -181,6 +190,11 @@ type UnsetGitHttpsApiPrivateLinkParamsRequest struct {
 	AllowedAuthenticationSecrets *bool
 	TlsTrustedCertificates       *bool
 	UsePrivatelinkEndpoint       *bool
+}
+
+type UnsetGitHttpsApiOAuth2ParamsRequest struct {
+	TlsTrustedCertificates *bool
+	UsePrivatelinkEndpoint *bool
 }
 
 type DropApiIntegrationRequest struct {

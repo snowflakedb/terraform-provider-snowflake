@@ -3,6 +3,7 @@
 package testacc
 
 import (
+	"fmt"
 	"regexp"
 	"testing"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	r "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfjson "github.com/hashicorp/terraform-json"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -139,7 +141,7 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_BasicUseCase(t *testing.T) {
 				ResourceName:            ref,
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"oauth_client_secret"},
+				ImportStateVerifyIgnore: []string{"oauth_client_secret", "use_privatelink_endpoint"},
 			},
 			// Update - set optionals
 			{
@@ -157,7 +159,7 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_BasicUseCase(t *testing.T) {
 				ResourceName:            ref,
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"oauth_client_secret"},
+				ImportStateVerifyIgnore: []string{"oauth_client_secret", "use_privatelink_endpoint"},
 			},
 			// Update - unset optionals
 			{
@@ -568,6 +570,152 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_Validations(t *testing.T) {
 				Config:      config.FromModels(t, emptyUsername),
 				PlanOnly:    true,
 				ExpectError: regexp.MustCompile(`expected "oauth_username" to not be an empty string`),
+			},
+		},
+	})
+}
+
+func TestAcc_ApiIntegrationGitRepositoryOauth2_PrivateLink(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+
+	basic := model.ApiIntegrationGitRepositoryOauth2("t", id.Name(), []string{gitAllowedPrefix}, true, gitOauth2AuthorizationEndpoint, gitOauth2ClientId, gitOauth2ClientSecret, gitOauth2TokenEndpoint)
+	certSecretId := testClient().Ids.RandomSchemaObjectIdentifier()
+	_, cleanupCert := testClient().Secret.CreateWithGenericString(t, certSecretId, random.GenerateX509(t))
+	t.Cleanup(cleanupCert)
+
+	withPrivateLink := model.ApiIntegrationGitRepositoryOauth2("t", id.Name(), []string{gitAllowedPrefix}, true, gitOauth2AuthorizationEndpoint, gitOauth2ClientId, gitOauth2ClientSecret, gitOauth2TokenEndpoint).
+		WithUsePrivatelinkEndpoint(r.BooleanTrue)
+	withPrivateLinkAndTls := model.ApiIntegrationGitRepositoryOauth2("t", id.Name(), []string{gitAllowedPrefix}, true, gitOauth2AuthorizationEndpoint, gitOauth2ClientId, gitOauth2ClientSecret, gitOauth2TokenEndpoint).
+		WithUsePrivatelinkEndpoint(r.BooleanTrue).
+		WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId})
+
+	ref := basic.ResourceReference()
+	tlsDescribeName := fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.ApiIntegrationGitRepositoryOauth2),
+		Steps: []resource.TestStep{
+			{
+				Config: config.FromModels(t, basic),
+				Check: assertThat(t,
+					resourceassert.ApiIntegrationGitRepositoryOauth2Resource(t, ref).
+						HasUsePrivatelinkEndpointString(r.BooleanDefault).
+						HasTlsTrustedCertificatesEmpty(),
+					objectassert.ApiIntegrationGitHttpsApiDetails(t, id).
+						HasUsePrivatelinkEndpoint(false).
+						HasNoTlsTrustedCertificates().
+						HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2),
+				),
+			},
+			{
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+					},
+				},
+				Config: config.FromModels(t, withPrivateLink),
+				Check: assertThat(t,
+					resourceassert.ApiIntegrationGitRepositoryOauth2Resource(t, ref).
+						HasUsePrivatelinkEndpointString(r.BooleanTrue).
+						HasTlsTrustedCertificatesEmpty(),
+					objectassert.ApiIntegrationGitHttpsApiDetails(t, id).
+						HasUsePrivatelinkEndpoint(true).
+						HasNoTlsTrustedCertificates().
+						HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2),
+				),
+			},
+			// Update - set tls_trusted_certificates
+			{
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+					},
+				},
+				Config: config.FromModels(t, withPrivateLinkAndTls),
+				Check: assertThat(t,
+					resourceassert.ApiIntegrationGitRepositoryOauth2Resource(t, ref).
+						HasUsePrivatelinkEndpointString(r.BooleanTrue).
+						HasTlsTrustedCertificates(certSecretId.FullyQualifiedName()),
+					resourceshowoutputassert.ApiIntegrationGitHttpsApiDescribeOutput(t, ref).
+						HasUsePrivatelinkEndpoint(true).
+						HasTlsTrustedCertificates(tlsDescribeName),
+					objectassert.ApiIntegrationGitHttpsApiDetails(t, id).
+						HasUsePrivatelinkEndpoint(true).
+						HasTlsTrustedCertificates(tlsDescribeName).
+						HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2),
+				),
+			},
+			// Import - with private link and tls_trusted_certificates
+			{
+				Config:                  config.FromModels(t, withPrivateLinkAndTls),
+				ResourceName:            ref,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"oauth_client_secret"},
+			},
+			// Update - unset tls_trusted_certificates, keep use_privatelink_endpoint
+			{
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+					},
+				},
+				Config: config.FromModels(t, withPrivateLink),
+				Check: assertThat(t,
+					resourceassert.ApiIntegrationGitRepositoryOauth2Resource(t, ref).
+						HasUsePrivatelinkEndpointString(r.BooleanTrue).
+						HasTlsTrustedCertificatesEmpty(),
+					resourceshowoutputassert.ApiIntegrationGitHttpsApiDescribeOutput(t, ref).
+						HasUsePrivatelinkEndpoint(true).
+						HasNoTlsTrustedCertificates(),
+					objectassert.ApiIntegrationGitHttpsApiDetails(t, id).
+						HasUsePrivatelinkEndpoint(true).
+						HasNoTlsTrustedCertificates().
+						HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2),
+				),
+			},
+			// Update - unset use_privatelink_endpoint
+			{
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+						planchecks.ExpectChange(ref, "use_privatelink_endpoint", tfjson.ActionUpdate, sdk.String(r.BooleanTrue), sdk.String(r.BooleanDefault)),
+					},
+				},
+				Config: config.FromModels(t, basic),
+				Check: assertThat(t,
+					resourceassert.ApiIntegrationGitRepositoryOauth2Resource(t, ref).
+						HasUsePrivatelinkEndpointString(r.BooleanDefault).
+						HasTlsTrustedCertificatesEmpty(),
+					objectassert.ApiIntegrationGitHttpsApiDetails(t, id).
+						HasUsePrivatelinkEndpoint(false).
+						HasNoTlsTrustedCertificates(),
+				),
+			},
+			// Detect external change
+			{
+				PreConfig: func() {
+					testClient().ApiIntegration.Alter(t, sdk.NewAlterApiIntegrationRequest(id).
+						WithSet(*sdk.NewApiIntegrationSetRequest().
+							WithGitHttpsApiOAuth2Params(*sdk.NewSetGitHttpsApiOAuth2ParamsRequest().WithUsePrivatelinkEndpoint(true))))
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+						planchecks.ExpectChange(ref, "use_privatelink_endpoint", tfjson.ActionUpdate, sdk.String(r.BooleanTrue), sdk.String(r.BooleanDefault)),
+					},
+				},
+				Config: config.FromModels(t, basic),
+				Check: assertThat(t,
+					resourceassert.ApiIntegrationGitRepositoryOauth2Resource(t, ref).
+						HasUsePrivatelinkEndpointString(r.BooleanDefault),
+					objectassert.ApiIntegrationGitHttpsApiDetails(t, id).
+						HasUsePrivatelinkEndpoint(false),
+				),
 			},
 		},
 	})

@@ -190,6 +190,8 @@ func init() {
 				}
 				opts.ApiAllowedPrefixes = []ApiIntegrationEndpointPrefix{{Path: gitAllowedPrefix}}
 				opts.ApiBlockedPrefixes = []ApiIntegrationEndpointPrefix{{Path: awsAllowedPrefix}}
+				opts.GitHttpsApiOAuth2ProviderParams.UsePrivatelinkEndpoint = new(true)
+				opts.GitHttpsApiOAuth2ProviderParams.TlsTrustedCertificates = []SchemaObjectIdentifier{cert}
 				opts.Enabled = false
 				opts.Comment = new("some comment")
 			},
@@ -207,11 +209,13 @@ func init() {
 					"OAUTH_ALLOWED_SCOPES = ('read_api', 'https://app.vssps.visualstudio.com/vso.code_write')",
 					"OAUTH_USERNAME = 'user@example.com'",
 				}, " ") + ")",
+				"USE_PRIVATELINK_ENDPOINT = true",
+				"TLS_TRUSTED_CERTIFICATES = (%s)",
 				"API_ALLOWED_PREFIXES = ('%s')",
 				"API_BLOCKED_PREFIXES = ('%s')",
 				"ENABLED = false",
 				"COMMENT = 'some comment'",
-			}, " "), id.FullyQualifiedName(), oauthAuthorizationEndpoint, oauthTokenEndpoint, oauthClientId, oauthClientSecret, gitAllowedPrefix, awsAllowedPrefix,
+			}, " "), id.FullyQualifiedName(), oauthAuthorizationEndpoint, oauthTokenEndpoint, oauthClientId, oauthClientSecret, cert.FullyQualifiedName(), gitAllowedPrefix, awsAllowedPrefix,
 		).
 		withAdditionalSqlCasef(
 			"sql_Create_git_private_link",
@@ -472,6 +476,22 @@ func init() {
 			}, " "), id.FullyQualifiedName(), cert.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
+			"sql_Alter_set_git_oauth2",
+			func(opts *AlterApiIntegrationOptions) {
+				opts.Set = &ApiIntegrationSet{
+					GitHttpsApiOAuth2Params: &SetGitHttpsApiOAuth2Params{
+						UsePrivatelinkEndpoint: new(true),
+						TlsTrustedCertificates: []SchemaObjectIdentifier{cert},
+					},
+				}
+			},
+			strings.Join([]string{
+				"ALTER API INTEGRATION %s SET",
+				"USE_PRIVATELINK_ENDPOINT = true",
+				"TLS_TRUSTED_CERTIFICATES = (%s)",
+			}, " "), id.FullyQualifiedName(), cert.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
 			"sql_Alter_set_mcp_oauth2",
 			func(opts *AlterApiIntegrationOptions) {
 				opts.Set = &ApiIntegrationSet{
@@ -536,6 +556,18 @@ func init() {
 				}
 			},
 			"ALTER API INTEGRATION %s UNSET ALLOWED_AUTHENTICATION_SECRETS, TLS_TRUSTED_CERTIFICATES, USE_PRIVATELINK_ENDPOINT", id.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Alter_unset_git_oauth2",
+			func(opts *AlterApiIntegrationOptions) {
+				opts.Unset = &ApiIntegrationUnset{
+					GitHttpsApiOAuth2Params: &UnsetGitHttpsApiOAuth2Params{
+						TlsTrustedCertificates: new(true),
+						UsePrivatelinkEndpoint: new(true),
+					},
+				}
+			},
+			"ALTER API INTEGRATION %s UNSET TLS_TRUSTED_CERTIFICATES, USE_PRIVATELINK_ENDPOINT", id.FullyQualifiedName(),
 		)
 
 	apiIntegrationsTests.Drop.
@@ -609,6 +641,8 @@ func TestApiIntegrationDescribeProjections(t *testing.T) {
 	require.Equal(t, git.OauthClientId, oauth2.OauthClientId)
 	require.Equal(t, git.OauthAllowedScopes, oauth2.OauthAllowedScopes)
 	require.Equal(t, git.OauthUsername, oauth2.OauthUsername)
+	require.Equal(t, git.UsePrivatelinkEndpoint, oauth2.UsePrivatelinkEndpoint)
+	require.Equal(t, git.TlsTrustedCertificates, oauth2.TlsTrustedCertificates)
 	require.Nil(t, (*ApiIntegrationGitHttpsApiDetails)(nil).AsOauth2())
 
 	privateLink := git.AsPrivateLink()

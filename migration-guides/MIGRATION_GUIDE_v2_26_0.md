@@ -116,6 +116,18 @@ The [`snowflake_system_get_privatelink_config`](https://registry.terraform.io/pr
 
 No changes are required for existing configurations.
 
+### *(new feature)* `use_privatelink_endpoint` and `tls_trusted_certificates` on `snowflake_api_integration_git_repository_oauth2`
+
+We added optional [`use_privatelink_endpoint`](https://docs.snowflake.com/en/sql-reference/sql/create-api-integration) and `tls_trusted_certificates` fields to the stable [`snowflake_api_integration_git_repository_oauth2`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_oauth2) resource.
+
+They map to parent-level `USE_PRIVATELINK_ENDPOINT` and `TLS_TRUSTED_CERTIFICATES` on `CREATE` / `ALTER API INTEGRATION`. The OAuth user-authentication block is unchanged.
+
+For Git OAuth 2.0 over Private Link, use this resource. `snowflake_api_integration_git_repository_private_link` remains the PAT (token) resource and cannot set OAuth fields.
+
+`use_privatelink_endpoint` accepts `true` or `false`. You can write them as booleans (`true`, `false`) instead of strings (`"true"`, `"false"`), because Terraform converts them. When the field is not set, the provider stores the special value `default` in the state, which means Snowflake uses its own default and the provider does not send the parameter. You cannot set `default` explicitly in the configuration.
+
+No configuration changes are required unless you want to set these fields.
+
 ### *(improvement)* Import rejects an integration of another type with a uniform error
 
 Importing an integration of another type into a catalog or notification integration resource fails, as it did before. The check is now generated from the type that the resource always creates, so the error names the checked attribute and has the same form for these resources: `invalid <attribute>, expected <value>, got <value>`. This applies to:

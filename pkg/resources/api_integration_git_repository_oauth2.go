@@ -9,6 +9,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -79,6 +80,24 @@ var apiIntegrationGitRepositoryOauth2Schema = func() map[string]*schema.Schema {
 			ValidateFunc: validation.StringIsNotEmpty,
 			Description:  "Specifies the username to authenticate with the Git repository using OAuth 2.0.",
 		},
+		"use_privatelink_endpoint": {
+			Type:             schema.TypeString,
+			Optional:         true,
+			Default:          BooleanDefault,
+			ValidateDiagFunc: validateBooleanString,
+			DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInDescribe("use_privatelink_endpoint"),
+			Description:      booleanStringFieldDescription("Specifies whether to use the private link endpoint for Git HTTPS. Set this on the API integration, not inside the OAuth user authentication block."),
+		},
+		"tls_trusted_certificates": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:             schema.TypeString,
+				ValidateDiagFunc: IsValidIdentifier[sdk.SchemaObjectIdentifier](),
+			},
+			DiffSuppressFunc: suppressIdentifierQuoting,
+			Description:      "Specifies secrets containing certificates Snowflake trusts when connecting to a Git host over private link. Needed when the host uses a self-signed certificate or a private CA. Each entry must be a fully-qualified name of a Snowflake secret of type generic string.",
+		},
 		DescribeOutputAttributeName: {
 			Type:        schema.TypeList,
 			Computed:    true,
@@ -113,12 +132,13 @@ func ApiIntegrationGitRepositoryOauth2() *schema.Resource {
 		Timeouts: defaultTimeouts,
 		CustomizeDiff: customdiff.All(
 			ComputedIfAnyAttributeChanged(apiIntegrationGitRepositoryOauth2Schema, ShowOutputAttributeName, "enabled", "comment"),
-			ComputedIfAnyAttributeChanged(apiIntegrationGitRepositoryOauth2Schema, DescribeOutputAttributeName, "enabled", "api_allowed_prefixes", "api_blocked_prefixes", "comment"),
+			ComputedIfAnyAttributeChanged(apiIntegrationGitRepositoryOauth2Schema, DescribeOutputAttributeName, "enabled", "api_allowed_prefixes", "api_blocked_prefixes", "comment", "use_privatelink_endpoint", "tls_trusted_certificates"),
 		),
 	}
 }
 
 func ImportApiIntegrationGitRepositoryOauth2(ctx context.Context, d *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
+	setDefaults := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportBooleanDefault)
 	return importApiIntegrationWithDetails(
 		ctx, d, meta,
 		func(ctx context.Context, client *sdk.Client, id sdk.AccountObjectIdentifier) (*sdk.ApiIntegrationGitHttpsApiDetails, error) {
@@ -133,7 +153,11 @@ func ImportApiIntegrationGitRepositoryOauth2(ctx context.Context, d *schema.Reso
 					sdk.ApiIntegrationUserAuthTypeOauth2,
 				)
 			}
-			return nil
+			usePrivatelinkEndpoint := booleanStringFromBool(details.UsePrivatelinkEndpoint)
+			if setDefaults {
+				usePrivatelinkEndpoint = BooleanDefault
+			}
+			return d.Set("use_privatelink_endpoint", usePrivatelinkEndpoint)
 		},
 	)
 }
@@ -164,7 +188,15 @@ func CreateApiIntegrationGitRepositoryOauth2(ctx context.Context, d *schema.Reso
 		return diag.FromErr(err)
 	}
 
-	if err = client.ApiIntegrations.Create(ctx, request.WithGitHttpsApiOAuth2ProviderParams(*sdk.NewGitHttpsApiOAuth2ParamsRequest(*authReq))); err != nil {
+	oauthParams := sdk.NewGitHttpsApiOAuth2ParamsRequest(*authReq)
+	if err = errors.Join(
+		booleanStringAttributeCreateBuilder(d, "use_privatelink_endpoint", oauthParams.WithUsePrivatelinkEndpoint),
+		listValueCreate(d, "tls_trusted_certificates", &oauthParams.TlsTrustedCertificates, func(v any) (sdk.SchemaObjectIdentifier, error) { return sdk.ParseSchemaObjectIdentifier(v.(string)) }),
+	); err != nil {
+		return diag.FromErr(err)
+	}
+
+	if err = client.ApiIntegrations.Create(ctx, request.WithGitHttpsApiOAuth2ProviderParams(*oauthParams)); err != nil {
 		return diag.FromErr(fmt.Errorf("error creating Git Repository OAuth2 API integration: %w", err))
 	}
 
@@ -200,6 +232,22 @@ func ReadApiIntegrationGitRepositoryOauth2(ctx context.Context, d *schema.Resour
 		return diag.FromErr(fmt.Errorf("could not describe API integration Git Repository OAuth2 (%s): %w", d.Id(), err))
 	}
 
+	normalizedCerts, err := collections.MapErr(gitDetails.TlsTrustedCertificates, func(v string) (string, error) {
+		id, err := sdk.ParseSchemaObjectIdentifier(v)
+		if err != nil {
+			return "", err
+		}
+		return id.FullyQualifiedName(), nil
+	})
+	if err != nil {
+		return diag.FromErr(fmt.Errorf("could not normalize tls_trusted_certificates: %w", err))
+	}
+	if err = handleExternalChangesToObjectInFlatDescribe(
+		d,
+		outputMapping{"use_privatelink_endpoint", "use_privatelink_endpoint", gitDetails.UsePrivatelinkEndpoint, booleanStringFromBool(gitDetails.UsePrivatelinkEndpoint), nil},
+	); err != nil {
+		return diag.FromErr(err)
+	}
 	errs := errors.Join(
 		handleApiIntegrationCommonRead(d, id, s, gitDetails.AllowedPrefixes, gitDetails.BlockedPrefixes),
 		d.Set("oauth_authorization_endpoint", gitDetails.OauthAuthorizationEndpoint),
@@ -210,6 +258,8 @@ func ReadApiIntegrationGitRepositoryOauth2(ctx context.Context, d *schema.Resour
 		d.Set("oauth_refresh_token_validity", gitDetails.OauthRefreshTokenValidity),
 		d.Set("oauth_allowed_scopes", gitDetails.OauthAllowedScopes),
 		d.Set("oauth_username", gitDetails.OauthUsername),
+		// not reading use_privatelink_endpoint on purpose (handled as external change to describe output)
+		d.Set("tls_trusted_certificates", normalizedCerts),
 		d.Set(DescribeOutputAttributeName, []map[string]any{schemas.ApiIntegrationGitRepositoryOauth2ToSchema(gitDetails.AsOauth2())}),
 	)
 	return diag.FromErr(errs)
@@ -224,11 +274,23 @@ func UpdateApiIntegrationGitRepositoryOauth2(ctx context.Context, d *schema.Reso
 
 	set := sdk.NewApiIntegrationSetRequest()
 	unset := sdk.NewApiIntegrationUnsetRequest()
+	oauthSet := sdk.NewSetGitHttpsApiOAuth2ParamsRequest()
+	oauthUnset := sdk.NewUnsetGitHttpsApiOAuth2ParamsRequest()
 
 	if err := handleApiIntegrationCommonUpdate(d, set, unset); err != nil {
 		return diag.FromErr(err)
 	}
 
+	if err := errors.Join(
+		booleanStringAttributeUpdateBuilder(d, "use_privatelink_endpoint", oauthSet.WithUsePrivatelinkEndpoint, oauthUnset.WithUsePrivatelinkEndpoint),
+		listValueUpdateBuilder(d, "tls_trusted_certificates", oauthSet.WithTlsTrustedCertificates, oauthUnset.WithTlsTrustedCertificates, func(v any) (sdk.SchemaObjectIdentifier, error) { return sdk.ParseSchemaObjectIdentifier(v.(string)) }),
+	); err != nil {
+		return diag.FromErr(err)
+	}
+
+	if !reflect.DeepEqual(*oauthSet, *sdk.NewSetGitHttpsApiOAuth2ParamsRequest()) {
+		set.WithGitHttpsApiOAuth2Params(*oauthSet)
+	}
 	if !reflect.DeepEqual(*set, *sdk.NewApiIntegrationSetRequest()) {
 		req := sdk.NewAlterApiIntegrationRequest(id).WithSet(*set)
 		if err = client.ApiIntegrations.Alter(ctx, req); err != nil {
@@ -236,6 +298,9 @@ func UpdateApiIntegrationGitRepositoryOauth2(ctx context.Context, d *schema.Reso
 		}
 	}
 
+	if !reflect.DeepEqual(*oauthUnset, *sdk.NewUnsetGitHttpsApiOAuth2ParamsRequest()) {
+		unset.WithGitHttpsApiOAuth2Params(*oauthUnset)
+	}
 	if !reflect.DeepEqual(*unset, *sdk.NewApiIntegrationUnsetRequest()) {
 		req := sdk.NewAlterApiIntegrationRequest(id).WithUnset(*unset)
 		if err = client.ApiIntegrations.Alter(ctx, req); err != nil {

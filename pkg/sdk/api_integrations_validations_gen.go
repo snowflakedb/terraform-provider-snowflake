@@ -46,6 +46,15 @@ func (opts *CreateApiIntegrationOptions) validate() error {
 			}
 		}
 	}
+	if valueSet(opts.GitHttpsApiOAuth2ProviderParams) {
+		if valueSet(opts.GitHttpsApiOAuth2ProviderParams.TlsTrustedCertificates) {
+			for tlsTrustedCertificateIdx, tlsTrustedCertificate := range opts.GitHttpsApiOAuth2ProviderParams.TlsTrustedCertificates {
+				if !ValidObjectIdentifier(tlsTrustedCertificate) {
+					errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateApiIntegrationOptions.GitHttpsApiOAuth2ProviderParams.TlsTrustedCertificates[%d]", tlsTrustedCertificateIdx), "TlsTrustedCertificates"))
+				}
+			}
+		}
+	}
 	if valueSet(opts.GitHttpsApiPrivateLinkProviderParams) {
 		if valueSet(opts.GitHttpsApiPrivateLinkProviderParams.AllowedAuthenticationSecrets) {
 			if !exactlyOneValueSet(opts.GitHttpsApiPrivateLinkProviderParams.AllowedAuthenticationSecrets.AllSecrets, opts.GitHttpsApiPrivateLinkProviderParams.AllowedAuthenticationSecrets.NoSecrets, opts.GitHttpsApiPrivateLinkProviderParams.AllowedAuthenticationSecrets.AllowedList) {
@@ -88,11 +97,11 @@ func (opts *AlterApiIntegrationOptions) validate() error {
 		errs = append(errs, errExactlyOneOf("AlterApiIntegrationOptions", "Set", "Unset", "SetTags", "UnsetTags"))
 	}
 	if valueSet(opts.Set) {
-		if moreThanOneValueSet(opts.Set.AwsParams, opts.Set.AzureParams, opts.Set.GoogleParams, opts.Set.GitHttpsApiTokenBasedParams, opts.Set.GitHttpsApiPrivateLinkParams, opts.Set.ExternalMcpOAuth2Params) {
-			errs = append(errs, errMoreThanOneOf("AlterApiIntegrationOptions.Set", "AwsParams", "AzureParams", "GoogleParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "ExternalMcpOAuth2Params"))
+		if moreThanOneValueSet(opts.Set.AwsParams, opts.Set.AzureParams, opts.Set.GoogleParams, opts.Set.GitHttpsApiTokenBasedParams, opts.Set.GitHttpsApiPrivateLinkParams, opts.Set.GitHttpsApiOAuth2Params, opts.Set.ExternalMcpOAuth2Params) {
+			errs = append(errs, errMoreThanOneOf("AlterApiIntegrationOptions.Set", "AwsParams", "AzureParams", "GoogleParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "GitHttpsApiOAuth2Params", "ExternalMcpOAuth2Params"))
 		}
-		if !anyValueSet(opts.Set.AwsParams, opts.Set.AzureParams, opts.Set.GoogleParams, opts.Set.GitHttpsApiTokenBasedParams, opts.Set.GitHttpsApiPrivateLinkParams, opts.Set.ExternalMcpOAuth2Params, opts.Set.Enabled, opts.Set.ApiAllowedPrefixes, opts.Set.ApiBlockedPrefixes, opts.Set.Comment) {
-			errs = append(errs, errAtLeastOneOf("AlterApiIntegrationOptions.Set", "AwsParams", "AzureParams", "GoogleParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "ExternalMcpOAuth2Params", "Enabled", "ApiAllowedPrefixes", "ApiBlockedPrefixes", "Comment"))
+		if !anyValueSet(opts.Set.AwsParams, opts.Set.AzureParams, opts.Set.GoogleParams, opts.Set.GitHttpsApiTokenBasedParams, opts.Set.GitHttpsApiPrivateLinkParams, opts.Set.GitHttpsApiOAuth2Params, opts.Set.ExternalMcpOAuth2Params, opts.Set.Enabled, opts.Set.ApiAllowedPrefixes, opts.Set.ApiBlockedPrefixes, opts.Set.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterApiIntegrationOptions.Set", "AwsParams", "AzureParams", "GoogleParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "GitHttpsApiOAuth2Params", "ExternalMcpOAuth2Params", "Enabled", "ApiAllowedPrefixes", "ApiBlockedPrefixes", "Comment"))
 		}
 		if valueSet(opts.Set.AwsParams) {
 			if !anyValueSet(opts.Set.AwsParams.ApiAwsRoleArn, opts.Set.AwsParams.ApiKey) {
@@ -145,13 +154,25 @@ func (opts *AlterApiIntegrationOptions) validate() error {
 				}
 			}
 		}
+		if valueSet(opts.Set.GitHttpsApiOAuth2Params) {
+			if !anyValueSet(opts.Set.GitHttpsApiOAuth2Params.UsePrivatelinkEndpoint, opts.Set.GitHttpsApiOAuth2Params.TlsTrustedCertificates) {
+				errs = append(errs, errAtLeastOneOf("AlterApiIntegrationOptions.Set.GitHttpsApiOAuth2Params", "UsePrivatelinkEndpoint", "TlsTrustedCertificates"))
+			}
+			if valueSet(opts.Set.GitHttpsApiOAuth2Params.TlsTrustedCertificates) {
+				for tlsTrustedCertificateIdx, tlsTrustedCertificate := range opts.Set.GitHttpsApiOAuth2Params.TlsTrustedCertificates {
+					if !ValidObjectIdentifier(tlsTrustedCertificate) {
+						errs = append(errs, errInvalidIdentifier(fmt.Sprintf("AlterApiIntegrationOptions.Set.GitHttpsApiOAuth2Params.TlsTrustedCertificates[%d]", tlsTrustedCertificateIdx), "TlsTrustedCertificates"))
+					}
+				}
+			}
+		}
 	}
 	if valueSet(opts.Unset) {
-		if moreThanOneValueSet(opts.Unset.AwsParams, opts.Unset.AzureParams, opts.Unset.GitHttpsApiTokenBasedParams, opts.Unset.GitHttpsApiPrivateLinkParams) {
-			errs = append(errs, errMoreThanOneOf("AlterApiIntegrationOptions.Unset", "AwsParams", "AzureParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams"))
+		if moreThanOneValueSet(opts.Unset.AwsParams, opts.Unset.AzureParams, opts.Unset.GitHttpsApiTokenBasedParams, opts.Unset.GitHttpsApiPrivateLinkParams, opts.Unset.GitHttpsApiOAuth2Params) {
+			errs = append(errs, errMoreThanOneOf("AlterApiIntegrationOptions.Unset", "AwsParams", "AzureParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "GitHttpsApiOAuth2Params"))
 		}
-		if !anyValueSet(opts.Unset.AwsParams, opts.Unset.AzureParams, opts.Unset.GitHttpsApiTokenBasedParams, opts.Unset.GitHttpsApiPrivateLinkParams, opts.Unset.Enabled, opts.Unset.ApiBlockedPrefixes, opts.Unset.Comment) {
-			errs = append(errs, errAtLeastOneOf("AlterApiIntegrationOptions.Unset", "AwsParams", "AzureParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "Enabled", "ApiBlockedPrefixes", "Comment"))
+		if !anyValueSet(opts.Unset.AwsParams, opts.Unset.AzureParams, opts.Unset.GitHttpsApiTokenBasedParams, opts.Unset.GitHttpsApiPrivateLinkParams, opts.Unset.GitHttpsApiOAuth2Params, opts.Unset.Enabled, opts.Unset.ApiBlockedPrefixes, opts.Unset.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterApiIntegrationOptions.Unset", "AwsParams", "AzureParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "GitHttpsApiOAuth2Params", "Enabled", "ApiBlockedPrefixes", "Comment"))
 		}
 		if valueSet(opts.Unset.AwsParams) {
 			if !anyValueSet(opts.Unset.AwsParams.ApiKey) {
@@ -171,6 +192,11 @@ func (opts *AlterApiIntegrationOptions) validate() error {
 		if valueSet(opts.Unset.GitHttpsApiPrivateLinkParams) {
 			if !anyValueSet(opts.Unset.GitHttpsApiPrivateLinkParams.AllowedAuthenticationSecrets, opts.Unset.GitHttpsApiPrivateLinkParams.TlsTrustedCertificates, opts.Unset.GitHttpsApiPrivateLinkParams.UsePrivatelinkEndpoint) {
 				errs = append(errs, errAtLeastOneOf("AlterApiIntegrationOptions.Unset.GitHttpsApiPrivateLinkParams", "AllowedAuthenticationSecrets", "TlsTrustedCertificates", "UsePrivatelinkEndpoint"))
+			}
+		}
+		if valueSet(opts.Unset.GitHttpsApiOAuth2Params) {
+			if !anyValueSet(opts.Unset.GitHttpsApiOAuth2Params.TlsTrustedCertificates, opts.Unset.GitHttpsApiOAuth2Params.UsePrivatelinkEndpoint) {
+				errs = append(errs, errAtLeastOneOf("AlterApiIntegrationOptions.Unset.GitHttpsApiOAuth2Params", "TlsTrustedCertificates", "UsePrivatelinkEndpoint"))
 			}
 		}
 	}

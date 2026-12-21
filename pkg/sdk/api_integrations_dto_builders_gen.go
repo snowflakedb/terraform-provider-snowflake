@@ -170,6 +170,16 @@ func NewGitHttpsApiOAuth2ParamsRequest(
 	return &s
 }
 
+func (s *GitHttpsApiOAuth2ParamsRequest) WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint bool) *GitHttpsApiOAuth2ParamsRequest {
+	s.UsePrivatelinkEndpoint = &usePrivatelinkEndpoint
+	return s
+}
+
+func (s *GitHttpsApiOAuth2ParamsRequest) WithTlsTrustedCertificates(tlsTrustedCertificates []SchemaObjectIdentifier) *GitHttpsApiOAuth2ParamsRequest {
+	s.TlsTrustedCertificates = tlsTrustedCertificates
+	return s
+}
+
 func NewOAuth2GitUserAuthenticationRequest(
 	oauthAuthorizationEndpoint string,
 	oauthTokenEndpoint string,
@@ -338,6 +348,11 @@ func (s *ApiIntegrationSetRequest) WithGitHttpsApiPrivateLinkParams(gitHttpsApiP
 	return s
 }
 
+func (s *ApiIntegrationSetRequest) WithGitHttpsApiOAuth2Params(gitHttpsApiOAuth2Params SetGitHttpsApiOAuth2ParamsRequest) *ApiIntegrationSetRequest {
+	s.GitHttpsApiOAuth2Params = &gitHttpsApiOAuth2Params
+	return s
+}
+
 func (s *ApiIntegrationSetRequest) WithExternalMcpOAuth2Params(externalMcpOAuth2Params SetExternalMcpOAuth2ParamsRequest) *ApiIntegrationSetRequest {
 	s.ExternalMcpOAuth2Params = &externalMcpOAuth2Params
 	return s
@@ -436,6 +451,21 @@ func (s *SetGitHttpsApiPrivateLinkParamsRequest) WithTlsTrustedCertificates(tlsT
 	return s
 }
 
+func NewSetGitHttpsApiOAuth2ParamsRequest() *SetGitHttpsApiOAuth2ParamsRequest {
+	s := SetGitHttpsApiOAuth2ParamsRequest{}
+	return &s
+}
+
+func (s *SetGitHttpsApiOAuth2ParamsRequest) WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint bool) *SetGitHttpsApiOAuth2ParamsRequest {
+	s.UsePrivatelinkEndpoint = &usePrivatelinkEndpoint
+	return s
+}
+
+func (s *SetGitHttpsApiOAuth2ParamsRequest) WithTlsTrustedCertificates(tlsTrustedCertificates []SchemaObjectIdentifier) *SetGitHttpsApiOAuth2ParamsRequest {
+	s.TlsTrustedCertificates = tlsTrustedCertificates
+	return s
+}
+
 func NewSetExternalMcpOAuth2ParamsRequest(
 	apiUserAuthentication OAuth2McpUserAuthenticationRequest,
 ) *SetExternalMcpOAuth2ParamsRequest {
@@ -466,6 +496,11 @@ func (s *ApiIntegrationUnsetRequest) WithGitHttpsApiTokenBasedParams(gitHttpsApi
 
 func (s *ApiIntegrationUnsetRequest) WithGitHttpsApiPrivateLinkParams(gitHttpsApiPrivateLinkParams UnsetGitHttpsApiPrivateLinkParamsRequest) *ApiIntegrationUnsetRequest {
 	s.GitHttpsApiPrivateLinkParams = &gitHttpsApiPrivateLinkParams
+	return s
+}
+
+func (s *ApiIntegrationUnsetRequest) WithGitHttpsApiOAuth2Params(gitHttpsApiOAuth2Params UnsetGitHttpsApiOAuth2ParamsRequest) *ApiIntegrationUnsetRequest {
+	s.GitHttpsApiOAuth2Params = &gitHttpsApiOAuth2Params
 	return s
 }
 
@@ -530,6 +565,21 @@ func (s *UnsetGitHttpsApiPrivateLinkParamsRequest) WithTlsTrustedCertificates(tl
 }
 
 func (s *UnsetGitHttpsApiPrivateLinkParamsRequest) WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint bool) *UnsetGitHttpsApiPrivateLinkParamsRequest {
+	s.UsePrivatelinkEndpoint = &usePrivatelinkEndpoint
+	return s
+}
+
+func NewUnsetGitHttpsApiOAuth2ParamsRequest() *UnsetGitHttpsApiOAuth2ParamsRequest {
+	s := UnsetGitHttpsApiOAuth2ParamsRequest{}
+	return &s
+}
+
+func (s *UnsetGitHttpsApiOAuth2ParamsRequest) WithTlsTrustedCertificates(tlsTrustedCertificates bool) *UnsetGitHttpsApiOAuth2ParamsRequest {
+	s.TlsTrustedCertificates = &tlsTrustedCertificates
+	return s
+}
+
+func (s *UnsetGitHttpsApiOAuth2ParamsRequest) WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint bool) *UnsetGitHttpsApiOAuth2ParamsRequest {
 	s.UsePrivatelinkEndpoint = &usePrivatelinkEndpoint
 	return s
 }
