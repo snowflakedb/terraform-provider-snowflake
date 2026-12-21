@@ -161,6 +161,47 @@ Both resources support the [import modes](../MIGRATION_GUIDE.md#new-feature-opt-
 
 The existing `describe_output` blocks show as changed in the next plan after upgrading. No configuration changes are required unless you want to set these fields.
 
+### *(deprecation)* `snowflake_api_integration_git_repository_private_link` is deprecated
+
+The [`snowflake_api_integration_git_repository_private_link`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_private_link) resource is deprecated and will be removed in a future major version. It supported only personal access token authentication, and the [`snowflake_api_integration_git_repository_token`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_token) and [`snowflake_api_integration_git_repository_oauth2`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_oauth2) resources now have the `use_privatelink_endpoint` and `tls_trusted_certificates` fields. Use `snowflake_api_integration_git_repository_token` for personal access token authentication and `snowflake_api_integration_git_repository_oauth2` for OAuth 2.0.
+
+To migrate, replace the resource type, convert `use_privatelink_endpoint` from a boolean to a string, and keep the other fields as they are.
+
+Before:
+
+```terraform
+resource "snowflake_api_integration_git_repository_private_link" "example" {
+  name                               = "my_git_integration"
+  use_privatelink_endpoint           = true
+  tls_trusted_certificates           = ["my_db.my_schema.my_cert_secret"]
+  all_allowed_authentication_secrets = true
+  api_allowed_prefixes               = ["https://github.example.internal/my-org/"]
+  enabled                            = true
+}
+```
+
+After:
+
+```terraform
+resource "snowflake_api_integration_git_repository_token" "example" {
+  name                               = "my_git_integration"
+  use_privatelink_endpoint           = "true"
+  tls_trusted_certificates           = ["my_db.my_schema.my_cert_secret"]
+  all_allowed_authentication_secrets = true
+  api_allowed_prefixes               = ["https://github.example.internal/my-org/"]
+  enabled                            = true
+}
+```
+
+The two resources are different resource types, so the state is not moved automatically. Remove the old resource from the state without destroying the integration, and import the existing integration into the new resource:
+
+```shell
+terraform state rm snowflake_api_integration_git_repository_private_link.example
+terraform import snowflake_api_integration_git_repository_token.example '"my_git_integration"'
+```
+
+The import writes the `use_privatelink_endpoint` and `tls_trusted_certificates` values that Snowflake reports, so the configuration above matches them. The import writes the `use_privatelink_endpoint` and `tls_trusted_certificates` values that Snowflake reports, so the configuration above matches them. The next plan can show an update for `all_allowed_authentication_secrets`, `no_allowed_authentication_secrets`, or `allowed_authentication_secrets`, because the import does not read them. Applying it sets the same values that Snowflake already has. If you keep the old resource, it continues to work, and Terraform shows a deprecation warning.
+
 ### *(improvement)* Import rejects an integration or a warehouse of another type with a uniform error
 
 Importing an integration of another type into a catalog or notification integration resource, or a warehouse of another type into `snowflake_warehouse_interactive`, fails, as it did before. The check is now generated from the type that the resource always creates, so the error names the checked attribute and has the same form for these resources: `invalid <attribute>, expected <value>, got <value>`. This applies to:

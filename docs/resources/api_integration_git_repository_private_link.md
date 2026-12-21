@@ -7,6 +7,8 @@ description: |-
 
 # snowflake_api_integration_git_repository_private_link (Resource)
 
+~> **Deprecation** This resource is deprecated and will be removed in a future major version release. Please use one of the new resources instead: [snowflake_api_integration_git_repository_token](./api_integration_git_repository_token) | [snowflake_api_integration_git_repository_oauth2](./api_integration_git_repository_oauth2). <deprecation>
+
 Resource used to manage API integration for git HTTPS API via a private link endpoint. For more information, check [api integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-api-integration). This resource supports PAT authentication only. For OAuth authentication, use `snowflake_api_integration_git_repository_oauth2` with `use_privatelink_endpoint = "true"`.
 
 ## Example Usage

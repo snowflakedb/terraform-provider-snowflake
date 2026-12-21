@@ -51,11 +51,12 @@ func ApiIntegrationGitRepositoryPrivateLink() *schema.Resource {
 	)
 
 	return &schema.Resource{
-		CreateContext: TrackingCreateWrapper(resources.ApiIntegrationGitRepositoryPrivateLink, CreateApiIntegrationGitRepositoryPrivateLink),
-		ReadContext:   TrackingReadWrapper(resources.ApiIntegrationGitRepositoryPrivateLink, ReadApiIntegrationGitRepositoryPrivateLink),
-		UpdateContext: TrackingUpdateWrapper(resources.ApiIntegrationGitRepositoryPrivateLink, UpdateApiIntegrationGitRepositoryPrivateLink),
-		DeleteContext: TrackingDeleteWrapper(resources.ApiIntegrationGitRepositoryPrivateLink, deleteFunc),
-		Description:   "Resource used to manage API integration for git HTTPS API via a private link endpoint. For more information, check [api integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-api-integration). This resource supports PAT authentication only. For OAuth authentication, use `snowflake_api_integration_git_repository_oauth2` with `use_privatelink_endpoint = \"true\"`.",
+		CreateContext:      TrackingCreateWrapper(resources.ApiIntegrationGitRepositoryPrivateLink, CreateApiIntegrationGitRepositoryPrivateLink),
+		ReadContext:        TrackingReadWrapper(resources.ApiIntegrationGitRepositoryPrivateLink, ReadApiIntegrationGitRepositoryPrivateLink),
+		UpdateContext:      TrackingUpdateWrapper(resources.ApiIntegrationGitRepositoryPrivateLink, UpdateApiIntegrationGitRepositoryPrivateLink),
+		DeleteContext:      TrackingDeleteWrapper(resources.ApiIntegrationGitRepositoryPrivateLink, deleteFunc),
+		DeprecationMessage: deprecatedResourceDescription("snowflake_api_integration_git_repository_token", "snowflake_api_integration_git_repository_oauth2"),
+		Description:        "Resource used to manage API integration for git HTTPS API via a private link endpoint. For more information, check [api integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-api-integration). This resource supports PAT authentication only. For OAuth authentication, use `snowflake_api_integration_git_repository_oauth2` with `use_privatelink_endpoint = \"true\"`.",
 
 		Schema: apiIntegrationGitRepositoryPrivateLinkSchema,
 		Importer: &schema.ResourceImporter{
