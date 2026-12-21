@@ -68,6 +68,24 @@ func IgnoreCaseInSet(key string) schema.SchemaDiffSuppressFunc {
 	return normalizeAndCompareValuesInSet[string](key, containsFunc)
 }
 
+// IgnoreCaseAndQuotesInAccountIdentifierSet is a diff suppression function for top-level TypeSet fields that hold account identifiers.
+// It treats `org.account`, `ORG.ACCOUNT`, and `"ORG"."ACCOUNT"` as the same account, which IgnoreCaseInSet and NormalizeAndCompareIdentifiersInSet
+// cannot do together: the first one does not unquote and the second one is case-sensitive.
+func IgnoreCaseAndQuotesInAccountIdentifierSet(key string) schema.SchemaDiffSuppressFunc {
+	return normalizeAndCompareValuesInSet[sdk.AccountIdentifier](key, containsAccountIdentifierIgnoringCaseAndQuotes)
+}
+
+func containsAccountIdentifierIgnoringCaseAndQuotes(haystack []string, needle string) bool {
+	needleId, err := sdk.ParseAccountIdentifier(needle)
+	if err != nil {
+		return false
+	}
+	return slices.ContainsFunc(haystack, func(item string) bool {
+		itemId, err := sdk.ParseAccountIdentifier(item)
+		return err == nil && strings.EqualFold(itemId.Name(), needleId.Name())
+	})
+}
+
 func normalizeAndCompareValuesInSet[T comparable](key string, containsFunc func(a []string, b string) bool) schema.SchemaDiffSuppressFunc {
 	return func(k, oldValue, newValue string, d *schema.ResourceData) bool {
 		if strings.HasSuffix(k, ".#") {

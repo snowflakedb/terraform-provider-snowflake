@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type DbtProjectResourceAssert struct {
@@ -90,6 +92,13 @@ func (d *DbtProjectResourceAssert) HasDefaultWritebackBool(expected bool) *DbtPr
 
 func (d *DbtProjectResourceAssert) HasExternalAccessIntegrations(expected ...string) *DbtProjectResourceAssert {
 	d.SetContainsExactlyStringValues("external_access_integrations", expected...)
+	return d
+}
+
+func (d *DbtProjectResourceAssert) HasExternalAccessIntegrationsSdk(expected ...sdk.AccountObjectIdentifier) *DbtProjectResourceAssert {
+	d.SetContainsExactlyStringValues("external_access_integrations", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return d
 }
 

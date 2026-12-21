@@ -118,7 +118,7 @@ func (n *NotificationIntegrationWebhookModel) WithWebhookSecret(webhookSecret st
 }
 
 func (n *NotificationIntegrationWebhookModel) WithWebhookSecretSdk(webhookSecret sdk.SchemaObjectIdentifier) *NotificationIntegrationWebhookModel {
-	n.WebhookSecret = tfconfig.StringVariable(webhookSecret.Name())
+	n.WebhookSecret = tfconfig.StringVariable(webhookSecret.FullyQualifiedName())
 	return n
 }
 

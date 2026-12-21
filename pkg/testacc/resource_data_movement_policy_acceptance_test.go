@@ -46,8 +46,8 @@ func TestAcc_DataMovementPolicy_BasicUseCase(t *testing.T) {
 
 	basic := model.DataMovementPolicyFromId("t", id)
 	withOptionals := model.DataMovementPolicyFromId("t", id).
-		WithEnforceRules(enforceRule).
-		WithAlertRules(alertRule).
+		WithEnforceRulesSdk(enforceRule).
+		WithAlertRulesSdk(alertRule).
 		WithComment(comment)
 	ref := basic.ResourceReference()
 
@@ -117,8 +117,8 @@ func TestAcc_DataMovementPolicy_BasicUseCase(t *testing.T) {
 				ImportStateCheck: assertThatImport(t,
 					resourceassert.ImportedDataMovementPolicyResource(t, helpers.EncodeResourceIdentifier(id)).
 						HasNameString(id.Name()).
-						HasEnforceRules(enforceRule.FullyQualifiedName()).
-						HasAlertRules(alertRule.FullyQualifiedName()).
+						HasEnforceRulesSdk(enforceRule).
+						HasAlertRulesSdk(alertRule).
 						HasCommentString(comment),
 					resourceshowoutputassert.ImportedDataMovementPolicyShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasName(id.Name()).
@@ -223,7 +223,7 @@ func dataMovementPolicyAssertions(t *testing.T, ref string, id sdk.SchemaObjectI
 		describeCheck = describeCheck.HasNoEnforceRules()
 		details = details.HasNoEnforceRules()
 	} else {
-		resourceCheck = resourceCheck.HasEnforceRules(enforceRule.FullyQualifiedName())
+		resourceCheck = resourceCheck.HasEnforceRulesSdk(*enforceRule)
 		describeCheck = describeCheck.HasEnforceRules(enforceRule.Name())
 		details = details.HasEnforceRules(enforceRule.Name())
 	}
@@ -232,7 +232,7 @@ func dataMovementPolicyAssertions(t *testing.T, ref string, id sdk.SchemaObjectI
 		describeCheck = describeCheck.HasNoAlertRules()
 		details = details.HasNoAlertRules()
 	} else {
-		resourceCheck = resourceCheck.HasAlertRules(alertRule.FullyQualifiedName())
+		resourceCheck = resourceCheck.HasAlertRulesSdk(*alertRule)
 		describeCheck = describeCheck.HasAlertRules(alertRule.Name())
 		details = details.HasAlertRules(alertRule.Name())
 	}

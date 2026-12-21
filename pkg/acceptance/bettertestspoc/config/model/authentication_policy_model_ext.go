@@ -17,16 +17,6 @@ func (a *AuthenticationPolicyModel) WithClientPolicy(entries ...sdk.Authenticati
 	return a.WithClientPolicyValue(tfconfig.SetVariable(blocks...))
 }
 
-func (a *AuthenticationPolicyModel) WithSecurityIntegrations(securityIntegrations ...string) *AuthenticationPolicyModel {
-	return a.WithSecurityIntegrationsValue(
-		tfconfig.SetVariable(
-			collections.Map(securityIntegrations, func(securityIntegration string) tfconfig.Variable {
-				return tfconfig.StringVariable(securityIntegration)
-			})...,
-		),
-	)
-}
-
 func (a *AuthenticationPolicyModel) WithMfaPolicy(mfaPolicy sdk.AuthenticationPolicyMfaPolicyRequest) *AuthenticationPolicyModel {
 	m := make(map[string]tfconfig.Variable)
 	if mfaPolicy.EnforceMfaOnExternalAuthentication != nil {

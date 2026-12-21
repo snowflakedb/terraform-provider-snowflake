@@ -69,10 +69,10 @@ func TestAcc_ReplicationGroups_CompleteUseCase(t *testing.T) {
 	// CREATE has no COMMENT clause. The second config is what sends the ALTER.
 	// WithComment mutates the model, so the two configs need separate builders.
 	group := func(withComment bool) *model.ReplicationGroupModel {
-		m := model.ReplicationGroup("t", id.Name(), []string{allowedAccount.FullyQualifiedName()}, objectTypes).
-			WithAllowedDatabases([]string{database.ID().FullyQualifiedName(), database2.ID().FullyQualifiedName()}).
-			WithAllowedExternalVolumes([]string{externalVolume.FullyQualifiedName()}).
-			WithAllowedShares([]string{share.ID().FullyQualifiedName()}).
+		m := model.ReplicationGroup("t", id.Name(), []sdk.AccountIdentifier{allowedAccount}, objectTypes).
+			WithAllowedDatabasesSdk(database.ID(), database2.ID()).
+			WithAllowedExternalVolumesSdk(externalVolume).
+			WithAllowedSharesSdk(share.ID()).
 			WithAllowedIntegrationTypesEnum(integrationTypes...).
 			WithReplicationSchedule(schedule).
 			WithErrorIntegration(errorIntegration.ID().FullyQualifiedName())

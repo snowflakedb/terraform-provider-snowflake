@@ -109,7 +109,7 @@ func TestAcc_Shares_CompleteUseCase(t *testing.T) {
 
 	shareModel := model.Share("test", id.Name()).
 		WithComment(comment).
-		WithAccounts(account.Name()).
+		WithAccountsSdk(account).
 		WithSecureObjectsOnlyBool(false)
 	grantModel := model.GrantPrivilegesToShare("test", []string{sdk.ObjectPrivilegeUsage.String()}, id.Name()).
 		WithOnDatabase(database.ID().Name()).

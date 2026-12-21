@@ -309,7 +309,7 @@ func TestAcc_Warehouses_CompleteUseCase_InteractiveWarehouse(t *testing.T) {
 		WithMaxConcurrencyLevel(4).
 		WithStatementQueuedTimeoutInSeconds(30).
 		WithStatementTimeoutInSeconds(4).
-		WithTables(interactiveTable.ID().FullyQualifiedName())
+		WithTablesSdk(interactiveTable.ID())
 
 	warehousesModelWithoutOptionals := datasourcemodel.Warehouses("test").
 		WithLike(id.Name()).

@@ -46,7 +46,7 @@ func TestAcc_ReplicationGroup_BasicUseCase(t *testing.T) {
 	const schedule = "10 MINUTE"
 	const externalSchedule = "20 MINUTE"
 	// Config names the target account. Snowflake also adds the source account; the resource suppresses that member.
-	configAccounts := []string{allowedAccount.FullyQualifiedName()}
+	configAccounts := []sdk.AccountIdentifier{allowedAccount}
 
 	database2, cleanupDatabase2 := testClient().Database.CreateDatabase(t)
 	t.Cleanup(cleanupDatabase2)
@@ -74,26 +74,26 @@ func TestAcc_ReplicationGroup_BasicUseCase(t *testing.T) {
 	}
 
 	basic := model.ReplicationGroup("t", id.Name(), configAccounts, []sdk.ReplicationGroupObjectType{sdk.ReplicationGroupObjectTypeDatabases}).
-		WithAllowedDatabases([]string{database.ID().FullyQualifiedName()})
+		WithAllowedDatabasesSdk(database.ID())
 	// One apply sets both exclusive SET groups: object types and allowed lists, then comment, schedule, and error integration.
 	allFields := model.ReplicationGroup("t", id.Name(), configAccounts, objectTypes).
-		WithAllowedDatabases([]string{database.ID().FullyQualifiedName(), database2.ID().FullyQualifiedName()}).
-		WithAllowedExternalVolumes([]string{externalVolume.FullyQualifiedName()}).
-		WithAllowedShares([]string{share.ID().FullyQualifiedName()}).
+		WithAllowedDatabasesSdk(database.ID(), database2.ID()).
+		WithAllowedExternalVolumesSdk(externalVolume).
+		WithAllowedSharesSdk(share.ID()).
 		WithAllowedIntegrationTypesEnum(integrationTypes...).
 		WithComment(comment).
 		WithReplicationSchedule(schedule).
 		WithErrorIntegration(errorIntegration.ID().Name())
 	objectLists := model.ReplicationGroup("t", id.Name(), configAccounts, objectTypes).
-		WithAllowedDatabases([]string{database.ID().FullyQualifiedName(), database2.ID().FullyQualifiedName()}).
-		WithAllowedExternalVolumes([]string{externalVolume.FullyQualifiedName()}).
-		WithAllowedShares([]string{share.ID().FullyQualifiedName()}).
+		WithAllowedDatabasesSdk(database.ID(), database2.ID()).
+		WithAllowedExternalVolumesSdk(externalVolume).
+		WithAllowedSharesSdk(share.ID()).
 		WithAllowedIntegrationTypesEnum(integrationTypes...)
 	renamedId := testClient().Ids.RandomAccountObjectIdentifier()
 	renamed := model.ReplicationGroup("t", renamedId.Name(), configAccounts, objectTypes).
-		WithAllowedDatabases([]string{database.ID().FullyQualifiedName(), database2.ID().FullyQualifiedName()}).
-		WithAllowedExternalVolumes([]string{externalVolume.FullyQualifiedName()}).
-		WithAllowedShares([]string{share.ID().FullyQualifiedName()}).
+		WithAllowedDatabasesSdk(database.ID(), database2.ID()).
+		WithAllowedExternalVolumesSdk(externalVolume).
+		WithAllowedSharesSdk(share.ID()).
 		WithAllowedIntegrationTypesEnum(integrationTypes...)
 	ref := basic.ResourceReference()
 
@@ -221,7 +221,7 @@ func TestAcc_ReplicationGroup_BasicUseCase(t *testing.T) {
 
 // The configuration is validated at plan time, before anything is created in Snowflake.
 func TestAcc_ReplicationGroup_Validations(t *testing.T) {
-	emptyObjectTypes := model.ReplicationGroup("t", "name", []string{"MYORG.MYACCOUNT"}, []sdk.ReplicationGroupObjectType{})
+	emptyObjectTypes := model.ReplicationGroup("t", "name", []sdk.AccountIdentifier{sdk.NewAccountIdentifier("MYORG", "MYACCOUNT")}, []sdk.ReplicationGroupObjectType{})
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
@@ -261,8 +261,8 @@ func TestAcc_ReplicationGroup_RecreateWhenExternallyNotPrimary(t *testing.T) {
 		secondaryTestClient().ReplicationGroup.Drop(t, otherPrimary)
 	})
 
-	group := model.ReplicationGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, []sdk.ReplicationGroupObjectType{sdk.ReplicationGroupObjectTypeDatabases}).
-		WithAllowedDatabases([]string{database.ID().FullyQualifiedName()})
+	group := model.ReplicationGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.ReplicationGroupObjectType{sdk.ReplicationGroupObjectTypeDatabases}).
+		WithAllowedDatabasesSdk(database.ID())
 	ref := group.ResourceReference()
 	otherOf := sdk.NewExternalObjectIdentifier(targetAccount, otherPrimary)
 	basicState := replicationGroupExpected{
@@ -279,7 +279,7 @@ func TestAcc_ReplicationGroup_RecreateWhenExternallyNotPrimary(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: config.FromModels(t, group),
-				Check:  assertThat(t, replicationGroupAssertions(t, ref, id, []string{targetAccount.FullyQualifiedName()}, sourceAccount, basicState)...),
+				Check:  assertThat(t, replicationGroupAssertions(t, ref, id, []sdk.AccountIdentifier{targetAccount}, sourceAccount, basicState)...),
 			},
 			{
 				// Replace the primary with a replica of the same name. The resource must destroy it and create the primary again.
@@ -297,7 +297,7 @@ func TestAcc_ReplicationGroup_RecreateWhenExternallyNotPrimary(t *testing.T) {
 						plancheck.ExpectEmptyPlan(),
 					},
 				},
-				Check: assertThat(t, replicationGroupAssertions(t, ref, id, []string{targetAccount.FullyQualifiedName()}, sourceAccount, basicState)...),
+				Check: assertThat(t, replicationGroupAssertions(t, ref, id, []sdk.AccountIdentifier{targetAccount}, sourceAccount, basicState)...),
 			},
 		},
 	})
@@ -325,8 +325,8 @@ func TestAcc_ReplicationGroup_ErrorIntegration_ExternalChanges(t *testing.T) {
 	otherIntegration, cleanupOtherIntegration := testClient().NotificationIntegration.Create(t)
 	t.Cleanup(cleanupOtherIntegration)
 
-	configured := model.ReplicationGroup("t", id.Name(), []string{allowedAccount.FullyQualifiedName()}, []sdk.ReplicationGroupObjectType{sdk.ReplicationGroupObjectTypeDatabases}).
-		WithAllowedDatabases([]string{database.ID().Name()}).
+	configured := model.ReplicationGroup("t", id.Name(), []sdk.AccountIdentifier{allowedAccount}, []sdk.ReplicationGroupObjectType{sdk.ReplicationGroupObjectTypeDatabases}).
+		WithAllowedDatabasesSdk(database.ID()).
 		WithErrorIntegration(errorIntegration.ID().Name())
 	ref := configured.ResourceReference()
 
@@ -391,7 +391,7 @@ func replicationGroupAssertions(
 	t *testing.T,
 	ref string,
 	id sdk.AccountObjectIdentifier,
-	allowedAccounts []string,
+	allowedAccounts []sdk.AccountIdentifier,
 	sourceAccount sdk.AccountIdentifier,
 	expected replicationGroupExpected,
 ) []assert.TestCheckFuncProvider {
@@ -402,8 +402,8 @@ func replicationGroupAssertions(
 		HasNameString(id.Name()).
 		HasFullyQualifiedNameString(id.FullyQualifiedName()).
 		HasObjectTypesEnum(expected.objectTypes...).
-		HasAllowedDatabases(replicationGroupIdentifierNames(expected.databases)...).
-		HasAllowedAccounts(allowedAccounts...).
+		HasAllowedDatabasesSdk(expected.databases...).
+		HasAllowedAccountsSdk(allowedAccounts...).
 		HasIgnoreEditionCheckString(tfresources.BooleanDefault).
 		HasIsPrimary(true)
 	showCheck := resourceshowoutputassert.ReplicationGroupShowOutput(t, ref).
@@ -432,10 +432,10 @@ func replicationGroupAssertions(
 		HasOrganizationName(sourceAccount.OrganizationName()).
 		HasSnowflakeRegionNotEmpty()
 	if len(expected.externalVolumes) > 0 {
-		resourceCheck = resourceCheck.HasAllowedExternalVolumes(replicationGroupIdentifierNames(expected.externalVolumes)...)
+		resourceCheck = resourceCheck.HasAllowedExternalVolumesSdk(expected.externalVolumes...)
 	}
 	if len(expected.shares) > 0 {
-		resourceCheck = resourceCheck.HasAllowedShares(replicationGroupIdentifierNames(expected.shares)...)
+		resourceCheck = resourceCheck.HasAllowedSharesSdk(expected.shares...)
 	}
 	if len(expected.integrationTypes) == 0 {
 		objectCheck = objectCheck.HasNoAllowedIntegrationTypes()
@@ -469,13 +469,13 @@ func replicationGroupAssertions(
 	return []assert.TestCheckFuncProvider{resourceCheck, showCheck, objectCheck}
 }
 
-func replicationGroupImportChecks(t *testing.T, id sdk.AccountObjectIdentifier, allowedAccounts []string, expected replicationGroupExpected) resource.ImportStateCheckFunc {
+func replicationGroupImportChecks(t *testing.T, id sdk.AccountObjectIdentifier, allowedAccounts []sdk.AccountIdentifier, expected replicationGroupExpected) resource.ImportStateCheckFunc {
 	t.Helper()
 	encoded := helpers.EncodeResourceIdentifier(id)
 	resourceCheck := resourceassert.ImportedReplicationGroupResource(t, encoded).
 		HasNameString(id.Name()).
 		HasObjectTypesEnum(expected.objectTypes...).
-		HasAllowedAccounts(allowedAccounts...).
+		HasAllowedAccountsSdk(allowedAccounts...).
 		HasIsPrimary(true)
 	showCheck := resourceshowoutputassert.ImportedReplicationGroupShowOutput(t, encoded).
 		HasName(id.Name()).
@@ -510,12 +510,4 @@ func replicationGroupImportIgnores() []string {
 		"allowed_shares",
 		"ignore_edition_check",
 	}
-}
-
-func replicationGroupIdentifierNames(values []sdk.AccountObjectIdentifier) []string {
-	out := make([]string, len(values))
-	for i, value := range values {
-		out[i] = value.FullyQualifiedName()
-	}
-	return out
 }

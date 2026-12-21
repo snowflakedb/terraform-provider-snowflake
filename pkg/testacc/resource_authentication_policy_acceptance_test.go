@@ -203,7 +203,7 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 					"https://example.com",
 				}),
 		).
-		WithSecurityIntegrations("ALL").
+		WithSecurityIntegrationsValue(tfconfig.SetVariable(tfconfig.StringVariable("ALL"))).
 		WithClientPolicy(completeModelClientPolicy...)
 
 	completeModelWithDifferentValues := model.AuthenticationPolicy("test", id2.DatabaseName(), id2.SchemaName(), id2.Name()).
@@ -234,7 +234,7 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 					"https://example2.com",
 				}),
 		).
-		WithSecurityIntegrations(samlIntegration.ID().Name()).
+		WithSecurityIntegrationsSdk(samlIntegration.ID()).
 		WithClientPolicy(differentModelClientPolicy...)
 	completeWithDifferentValuesRef := completeModelWithDifferentValues.ResourceReference()
 
@@ -350,7 +350,7 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 						HasAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionSaml).
 						HasMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequiredPasswordOnly).
 						HasClientTypesEnum(sdk.ClientTypesOptionSnowflakeCli, sdk.ClientTypesOptionDrivers).
-						HasSecurityIntegrations(samlIntegration.ID().Name()).
+						HasSecurityIntegrationsSdk(samlIntegration.ID()).
 						HasClientPolicyEntries(differentModelClientPolicy...).
 						HasPatPolicy(differentPatPolicy),
 					resourceshowoutputassert.AuthenticationPolicyShowOutput(t, completeModelWithDifferentValues.ResourceReference()).
@@ -442,7 +442,7 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 						HasAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionSaml).
 						HasMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequiredPasswordOnly).
 						HasClientTypesEnum(sdk.ClientTypesOptionSnowflakeCli, sdk.ClientTypesOptionDrivers).
-						HasSecurityIntegrations(samlIntegration.ID().Name()).
+						HasSecurityIntegrationsSdk(samlIntegration.ID()).
 						HasClientPolicyEntries(differentModelClientPolicy...).
 						HasPatPolicy(differentPatPolicy),
 					resourceshowoutputassert.AuthenticationPolicyShowOutput(t, completeModelWithDifferentValues.ResourceReference()).
@@ -541,7 +541,7 @@ func TestAcc_AuthenticationPolicy_CompleteUseCase(t *testing.T) {
 		WithAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionPassword).
 		WithMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequired).
 		WithClientTypesEnum(sdk.ClientTypesOptionSnowflakeUi, sdk.ClientTypesOptionDrivers).
-		WithSecurityIntegrations("ALL").
+		WithSecurityIntegrationsValue(tfconfig.SetVariable(tfconfig.StringVariable("ALL"))).
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().
 				WithEnforceMfaOnExternalAuthentication(sdk.EnforceMfaOnExternalAuthenticationOptionAll).

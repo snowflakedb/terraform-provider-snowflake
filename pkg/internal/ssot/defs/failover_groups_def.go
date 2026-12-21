@@ -421,9 +421,7 @@ var FailoverGroup = ssot.Object{
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
 			ssot.WithSchema(ssot.SchemaShow(ssot.SchemaShowManualFields(&FailoverGroupAttrs.ObjectTypes, &FailoverGroupAttrs.AllowedIntegrationTypes))),
-			ssot.WithModel(
-				ssot.ModelRequestType(&FailoverGroupAttrs.AllowedAccounts, "[]string"),
-			),
+			ssot.WithModel(),
 		),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),

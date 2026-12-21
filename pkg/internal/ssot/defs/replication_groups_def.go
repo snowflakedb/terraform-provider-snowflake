@@ -408,9 +408,7 @@ var ReplicationGroup = ssot.Object{
 	},
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
-			ssot.WithModel(
-				ssot.ModelRequestType(&ReplicationGroupAttrs.AllowedAccounts, "[]string"),
-			),
+			ssot.WithModel(),
 		),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),

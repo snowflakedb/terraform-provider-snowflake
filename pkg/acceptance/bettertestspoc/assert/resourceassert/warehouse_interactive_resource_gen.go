@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -116,6 +117,13 @@ func (w *WarehouseInteractiveResourceAssert) HasStatementTimeoutInSeconds(expect
 
 func (w *WarehouseInteractiveResourceAssert) HasTables(expected ...string) *WarehouseInteractiveResourceAssert {
 	w.SetContainsExactlyStringValues("tables", expected...)
+	return w
+}
+
+func (w *WarehouseInteractiveResourceAssert) HasTablesSdk(expected ...sdk.SchemaObjectIdentifier) *WarehouseInteractiveResourceAssert {
+	w.SetContainsExactlyStringValues("tables", collections.Map(expected, func(value sdk.SchemaObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})...)
 	return w
 }
 

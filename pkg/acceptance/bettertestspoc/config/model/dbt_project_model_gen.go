@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -154,7 +155,12 @@ func (d *DbtProjectModel) WithDefaultWritebackBool(defaultWriteback bool) *DbtPr
 	return d
 }
 
-// external_access_integrations attribute type is not yet supported, so WithExternalAccessIntegrations can't be generated
+func (d *DbtProjectModel) WithExternalAccessIntegrationsSdk(externalAccessIntegrations ...sdk.AccountObjectIdentifier) *DbtProjectModel {
+	d.ExternalAccessIntegrations = tfconfig.SetVariable(collections.Map(externalAccessIntegrations, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(value.Name())
+	})...)
+	return d
+}
 
 // from attribute type is not yet supported, so WithFrom can't be generated
 

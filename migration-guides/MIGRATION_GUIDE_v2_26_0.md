@@ -143,6 +143,15 @@ They map to parent-level `USE_PRIVATELINK_ENDPOINT` and `TLS_TRUSTED_CERTIFICATE
 For Git OAuth 2.0 over Private Link, use this resource. `snowflake_api_integration_git_repository_private_link` remains the PAT (token) resource and cannot set OAuth fields.
 
 `use_privatelink_endpoint` accepts `true` or `false`. You can write them as booleans (`true`, `false`) instead of strings (`"true"`, `"false"`), because Terraform converts them. When the field is not set, the provider stores the special value `default` in the state, which means Snowflake uses its own default and the provider does not send the parameter. You cannot set `default` explicitly in the configuration.
+### *(improvement)* `snowflake_share` stores `accounts` fully qualified
+
+[`snowflake_share`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/share) now stores each account of `accounts` in the state as `"ORGANIZATION_NAME"."ACCOUNT_NAME"`, like [`snowflake_failover_group`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/failover_group) and [`snowflake_replication_group`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/replication_group) already do for `allowed_accounts`. Previously, it stored `ORGANIZATION_NAME.ACCOUNT_NAME`. This resource is still in preview and will be reworked in the future.
+
+The configuration does not change: `ORGANIZATION_NAME.ACCOUNT_NAME`, the quoted form, and a value that differs only in case are still the same account, so the first plan after upgrading has no changes. The new value shows up in the state after the next refresh, and in an imported share. If you pass `snowflake_share.<name>.accounts` to an output, a local value, or another resource, it now contains the quotes.
+
+No configuration changes are required. Only an expression that compares or parses the value of `accounts` read from the state needs an update.
+
+### *(improvement)* Import rejects an integration of another type with a uniform error
 
 No configuration changes are required unless you want to set these fields.
 

@@ -33,6 +33,19 @@ func (a ResourceConfigBuilderAttributeModel) IsList() bool { return a.OriginalTy
 // IsSet reports a set attribute. Its SdkType is the type of one element.
 func (a ResourceConfigBuilderAttributeModel) IsSet() bool { return a.OriginalType == schema.TypeSet }
 
+// TypedConstructorArg reports a required attribute whose constructor argument takes the SDK type: an enum, or a list or set of identifiers.
+// A scalar identifier stays a string, because the identity fields already cover the identifiers of the object itself.
+func (a ResourceConfigBuilderAttributeModel) TypedConstructorArg() bool {
+	switch a.SdkKind {
+	case "enum":
+		return a.SdkType != ""
+	case "identifier":
+		return a.SdkType != "" && (a.IsList() || a.IsSet())
+	default:
+		return false
+	}
+}
+
 var excludedAttributeNames = []string{
 	resources.ShowOutputAttributeName,
 	resources.ParametersAttributeName,

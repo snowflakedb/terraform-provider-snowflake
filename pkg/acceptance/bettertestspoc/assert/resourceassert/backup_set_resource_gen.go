@@ -54,7 +54,7 @@ func (b *BackupSetResourceAssert) HasBackupPolicy(expected string) *BackupSetRes
 }
 
 func (b *BackupSetResourceAssert) HasBackupPolicySdk(expected sdk.SchemaObjectIdentifier) *BackupSetResourceAssert {
-	b.StringValueSet("backup_policy", expected.Name())
+	b.StringValueSet("backup_policy", expected.FullyQualifiedName())
 	return b
 }
 
@@ -79,7 +79,7 @@ func (b *BackupSetResourceAssert) HasForDynamicTable(expected string) *BackupSet
 }
 
 func (b *BackupSetResourceAssert) HasForDynamicTableSdk(expected sdk.SchemaObjectIdentifier) *BackupSetResourceAssert {
-	b.StringValueSet("for_dynamic_table", expected.Name())
+	b.StringValueSet("for_dynamic_table", expected.FullyQualifiedName())
 	return b
 }
 
@@ -89,7 +89,7 @@ func (b *BackupSetResourceAssert) HasForSchema(expected string) *BackupSetResour
 }
 
 func (b *BackupSetResourceAssert) HasForSchemaSdk(expected sdk.DatabaseObjectIdentifier) *BackupSetResourceAssert {
-	b.StringValueSet("for_schema", expected.Name())
+	b.StringValueSet("for_schema", expected.FullyQualifiedName())
 	return b
 }
 
@@ -99,7 +99,7 @@ func (b *BackupSetResourceAssert) HasForTable(expected string) *BackupSetResourc
 }
 
 func (b *BackupSetResourceAssert) HasForTableSdk(expected sdk.SchemaObjectIdentifier) *BackupSetResourceAssert {
-	b.StringValueSet("for_table", expected.Name())
+	b.StringValueSet("for_table", expected.FullyQualifiedName())
 	return b
 }
 

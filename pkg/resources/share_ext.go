@@ -56,7 +56,7 @@ func shareSetDescribeOutputExt(d *schema.ResourceData, id sdk.AccountObjectIdent
 }
 
 func shareAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, share *sdk.Share) error {
-	return d.Set("accounts", collections.Map(share.To, sdk.AccountIdentifier.Name))
+	return d.Set("accounts", collections.Map(share.To, sdk.AccountIdentifier.FullyQualifiedName))
 }
 
 // =============================================================================

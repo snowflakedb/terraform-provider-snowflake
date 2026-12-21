@@ -54,7 +54,7 @@ func (r *ReplicationGroupSecondaryResourceAssert) HasPrimary(expected string) *R
 }
 
 func (r *ReplicationGroupSecondaryResourceAssert) HasPrimarySdk(expected sdk.ExternalObjectIdentifier) *ReplicationGroupSecondaryResourceAssert {
-	r.StringValueSet("primary", expected.Name())
+	r.StringValueSet("primary", expected.FullyQualifiedName())
 	return r
 }
 

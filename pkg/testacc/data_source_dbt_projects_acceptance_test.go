@@ -42,7 +42,7 @@ func TestAcc_DbtProjects_BasicUseCase(t *testing.T) {
 		WithDbtVersion(dbtVersion).
 		WithDefaultTarget(defaultTarget).
 		WithDefaultEnvironment(defaultEnvironment).
-		WithExternalAccessIntegrations(integration).
+		WithExternalAccessIntegrationsSdk(integration).
 		WithAutoCompileBool(false).
 		WithDefaultWritebackBool(false).
 		WithComment(comment)

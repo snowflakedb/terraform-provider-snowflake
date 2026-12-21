@@ -92,7 +92,7 @@ func (r *ReplicationGroupSecondaryModel) WithPrimary(primary string) *Replicatio
 }
 
 func (r *ReplicationGroupSecondaryModel) WithPrimarySdk(primary sdk.ExternalObjectIdentifier) *ReplicationGroupSecondaryModel {
-	r.Primary = tfconfig.StringVariable(primary.Name())
+	r.Primary = tfconfig.StringVariable(primary.FullyQualifiedName())
 	return r
 }
 
