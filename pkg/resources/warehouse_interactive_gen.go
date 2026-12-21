@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
@@ -43,8 +44,20 @@ func ImportWarehouseInteractive(ctx context.Context, d *tfschema.ResourceData, m
 		return nil, err
 	}
 
+	if string(warehouseInteractive.Type) != "INTERACTIVE" {
+		return nil, fmt.Errorf("invalid warehouse_type, expected INTERACTIVE, got %s", string(warehouseInteractive.Type))
+	}
+
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := warehouseInteractiveSetFieldsNotSetByReadExt(d, id, warehouseInteractive, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		importOptionalStringAttribute(d, "warehouse_size", importPermissiveMode, warehouseInteractive.Size),
+		importOptionalIntAttribute(d, "max_cluster_count", importPermissiveMode, warehouseInteractive.MaxClusterCount),
+		importOptionalIntAttribute(d, "min_cluster_count", importPermissiveMode, warehouseInteractive.MinClusterCount),
+		importOptionalIntWithIntDefaultAttribute(d, "auto_suspend", importPermissiveMode, warehouseInteractive.AutoSuspend),
+		importBooleanStringAttribute(d, "auto_resume", importPermissiveMode, warehouseInteractive.AutoResume),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

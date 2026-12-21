@@ -154,19 +154,6 @@ func warehouseInteractiveBeforeAlterExt(ctx context.Context, d *schema.ResourceD
 	return nil
 }
 
-func warehouseInteractiveSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, w *sdk.WarehouseInteractive, importPermissiveMode bool) error {
-	if w.Type != sdk.WarehouseTypeInteractive {
-		return fmt.Errorf("warehouse %s is not an interactive warehouse; use snowflake_warehouse or snowflake_warehouse_adaptive instead", id.FullyQualifiedName())
-	}
-	return errors.Join(
-		importOptionalStringAttribute(d, "warehouse_size", importPermissiveMode, w.Size),
-		importOptionalIntAttribute(d, "max_cluster_count", importPermissiveMode, w.MaxClusterCount),
-		importOptionalIntAttribute(d, "min_cluster_count", importPermissiveMode, w.MinClusterCount),
-		importOptionalIntWithIntDefaultAttribute(d, "auto_suspend", importPermissiveMode, w.AutoSuspend),
-		importBooleanStringAttribute(d, "auto_resume", importPermissiveMode, w.AutoResume),
-	)
-}
-
 // =============================================================================
 // SDK incision points
 // =============================================================================

@@ -472,7 +472,7 @@ func TestAcc_WarehouseInteractive_Import_WrongWarehouseType(t *testing.T) {
 				ResourceName:  interactiveModel.ResourceReference(),
 				ImportState:   true,
 				ImportStateId: regularId.Name(),
-				ExpectError:   regexp.MustCompile("is not an interactive warehouse"),
+				ExpectError:   regexp.MustCompile("invalid warehouse_type, expected INTERACTIVE, got STANDARD"),
 			},
 		},
 	})
@@ -492,8 +492,9 @@ func TestAcc_WarehouseInteractive_Validations(t *testing.T) {
 		WithMaxClusterCount(0)
 	modelInvalidMinClusterCount := model.WarehouseInteractiveWithId(warehouseId).
 		WithMinClusterCount(0)
+	// 0 is accepted by the validation, because Snowflake is expected to support it. -1 is the sentinel for an unset value.
 	modelInvalidAutoSuspend := model.WarehouseInteractiveWithId(warehouseId).
-		WithAutoSuspend(0)
+		WithAutoSuspend(-1)
 	modelInvalidAutoResume := model.WarehouseInteractiveWithId(warehouseId).
 		WithAutoResume("other")
 	modelInvalidTables := model.WarehouseInteractiveWithId(warehouseId).
@@ -529,7 +530,7 @@ func TestAcc_WarehouseInteractive_Validations(t *testing.T) {
 			{
 				Config:      accconfig.FromModels(t, modelInvalidAutoSuspend),
 				PlanOnly:    true,
-				ExpectError: regexp.MustCompile(`expected auto_suspend to be at least \(1\), got 0`),
+				ExpectError: regexp.MustCompile(`expected auto_suspend to be at least \(0\), got -1`),
 			},
 			{
 				Config:      accconfig.FromModels(t, modelInvalidAutoResume),

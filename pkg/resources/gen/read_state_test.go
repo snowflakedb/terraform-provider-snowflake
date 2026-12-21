@@ -287,8 +287,20 @@ func Test_ImportGuards(t *testing.T) {
 		require.NotContains(t, lifecycle, "Details, err :=")
 	})
 
-	t.Run("no guard when SHOW by id is an ext", func(t *testing.T) {
-		model := object(nil, []*ssot.Attribute{&source})
+	t.Run("the guard reads the row of a SHOW by id ext", func(t *testing.T) {
+		model := object([]*ssot.Attribute{&source}, nil)
+		require.Equal(t, []ImportGuard{{Attribute: "source", Value: "GLUE", Actual: "pool.Source", FromShow: true}}, model.ImportGuards())
+	})
+
+	t.Run("no guard for a fixed attribute that is converted in place", func(t *testing.T) {
+		converted := ssot.Attribute{Name: "source", Type: ssot.AttrString, FixedValue: "GLUE", UpdateMapping: ssot.CustomUpdate("convert")}
+		model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:       "Pool",
+			NamePlural: "Pools",
+			IdType:     "AccountObjectIdentifier",
+			Attributes: []ssot.Attribute{converted},
+			Show:       ssot.OutputSpec{Columns: []*ssot.Attribute{&source}},
+		}}, nil, nil)
 		require.Empty(t, model.ImportGuards())
 	})
 
@@ -296,5 +308,19 @@ func Test_ImportGuards(t *testing.T) {
 		model := object([]*ssot.Attribute{&comment}, []*ssot.Attribute{&source}, ssot.WithShowByIdInSdk(ssot.Generated()))
 		require.NotContains(t, model.SetStateToValueFromConfigFields(), "source")
 		require.Contains(t, model.SetStateToValueFromConfigFields(), "kind")
+	})
+
+	t.Run("the column is found by the SHOW key of the attribute", func(t *testing.T) {
+		poolType := ssot.Attribute{Name: "pool_type", ShowName: "type", Type: ssot.AttrString, FixedValue: "A"}
+		showType := ssot.Attribute{Name: "type", Type: ssot.AttrString}
+		model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:          "Pool",
+			NamePlural:    "Pools",
+			IdType:        "AccountObjectIdentifier",
+			Attributes:    []ssot.Attribute{poolType},
+			Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&showType}},
+			ResourceHooks: []ssot.ResourceHookOption{ssot.WithShowByIdInSdk(ssot.Generated())},
+		}}, nil, nil)
+		require.Equal(t, []ImportGuard{{Attribute: "pool_type", Value: "A", Actual: "pool.Type", FromShow: true}}, model.ImportGuards())
 	})
 }

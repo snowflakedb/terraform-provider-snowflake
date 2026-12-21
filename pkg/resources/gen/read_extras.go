@@ -120,27 +120,38 @@ func (m ResourceModel) guardsOf(fromShow bool) []ImportGuard {
 	return guards
 }
 
-// guardColumn is the column that a guard reads. SHOW wins over DESCRIBE.
-func (m ResourceModel) guardColumn(name string) (ssot.Column, bool, bool) {
-	if col, ok := findColumn(m.ShowColumns, name); ok {
+// guardColumn is the column that a guard reads, found by the SHOW and DESCRIBE key of the attribute. SHOW wins over DESCRIBE.
+func (m ResourceModel) guardColumn(showKey string) (ssot.Column, bool, bool) {
+	if col, ok := findColumnByShowKey(m.ShowColumns, showKey); ok {
 		return col, true, true
 	}
-	col, ok := findColumn(m.DescribeColumns, name)
+	col, ok := findColumnByShowKey(m.DescribeColumns, showKey)
 	return col, false, ok
 }
 
+func findColumnByShowKey(columns []ssot.Column, showKey string) (ssot.Column, bool) {
+	for _, column := range columns {
+		if column.Attr.EffectiveShowName() == showKey {
+			return column, true
+		}
+	}
+	return ssot.Column{}, false
+}
+
 // ImportGuards are the checks of the generated import that a fixed attribute has the value that the resource always
-// creates, read from the SHOW row or, when SHOW has no such column, from the DESCRIBE details.
+// creates, read from the SHOW row or, when SHOW has no such column, from the DESCRIBE details. The SHOW row can come from
+// a ShowByIdInSdk ext. A fixed attribute with an update mapping has no guard: an object of another type is converted
+// with ALTER, so the import accepts it.
 func (m ResourceModel) ImportGuards() []ImportGuard {
-	if !m.Hooks.ShowByIdInSdk.Generate {
+	if !m.Hooks.ShowByIdInSdk.Present {
 		return nil
 	}
 	var guards []ImportGuard
 	for _, attr := range m.Attributes {
-		if attr.FixedValue == "" {
+		if attr.FixedValue == "" || attr.ConvertsInPlace {
 			continue
 		}
-		col, fromShow, ok := m.guardColumn(attr.Name)
+		col, fromShow, ok := m.guardColumn(attr.ShowKey)
 		if !ok {
 			continue
 		}

@@ -31,6 +31,9 @@ var WarehouseAdaptiveAttrs = struct {
 	},
 	// FixedValue sends WAREHOUSE_TYPE = 'ADAPTIVE' on CREATE. The schema field is computed.
 	// SHOW drift suppression is skipped, so a different type recreates the resource.
+	// TODO [next PRs]: The import accepts every type except INTERACTIVE, because a warehouse of another type is converted to ADAPTIVE with
+	// an in-place ALTER (see UpdateMapping). A fixed attribute with an update mapping gets no generated import guard, so the
+	// INTERACTIVE rejection stays in warehouseAdaptiveSetFieldsNotSetByReadExt.
 	WarehouseType: ssot.Attribute{
 		Name:          "warehouse_type",
 		Type:          ssot.AttrString,

@@ -459,5 +459,7 @@ func (m ResourceModel) applyReadFromShow(pairs []attributePair) {
 		pair.out.ReadFromShow = readFromShow(pair.def, hasShowColumn)
 		pair.out.HasSnowflakeDefault = pair.def.HasSnowflakeDefault
 		pair.out.FixedValue = pair.def.FixedValue
+		pair.out.ShowKey = pair.def.EffectiveShowName()
+		pair.out.ConvertsInPlace = pair.def.UpdateMapping != nil
 	}
 }

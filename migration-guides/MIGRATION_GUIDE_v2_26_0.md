@@ -146,13 +146,14 @@ For Git OAuth 2.0 over Private Link, use this resource. `snowflake_api_integrati
 
 No configuration changes are required unless you want to set these fields.
 
-### *(improvement)* Import rejects an integration of another type with a uniform error
+### *(improvement)* Import rejects an integration or a warehouse of another type with a uniform error
 
-Importing an integration of another type into a catalog or notification integration resource fails, as it did before. The check is now generated from the type that the resource always creates, so the error names the checked attribute and has the same form for these resources: `invalid <attribute>, expected <value>, got <value>`. This applies to:
+Importing an integration of another type into a catalog or notification integration resource, or a warehouse of another type into `snowflake_warehouse_interactive`, fails, as it did before. The check is now generated from the type that the resource always creates, so the error names the checked attribute and has the same form for these resources: `invalid <attribute>, expected <value>, got <value>`. This applies to:
 
 - [`snowflake_catalog_integration_aws_glue`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/catalog_integration_aws_glue) and [`snowflake_catalog_integration_object_storage`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/catalog_integration_object_storage): `invalid catalog_source, expected GLUE, got OBJECT_STORE` (it was `invalid catalog source type, expected GLUE, got OBJECT_STORE`);
 - [`snowflake_notification_integration_email`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_email), [`snowflake_notification_integration_webhook`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_webhook) and [`snowflake_notification_integration_inbound_multi_queue`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_inbound_multi_queue): `invalid type, expected EMAIL, got QUEUE - AWS_SNS` (it was `invalid notification integration type, expected EMAIL, got QUEUE - AWS_SNS`);
-- the queue notification integrations (Azure storage queue, GCP Pub/Sub inbound and outbound, AWS SNS, Azure Event Grid): `invalid direction, expected OUTBOUND, got INBOUND` or `invalid notification_provider, expected GCP_PUBSUB, got AWS_SNS`.
+- the queue notification integrations (Azure storage queue, GCP Pub/Sub inbound and outbound, AWS SNS, Azure Event Grid): `invalid direction, expected OUTBOUND, got INBOUND` or `invalid notification_provider, expected GCP_PUBSUB, got AWS_SNS`;
+- [`snowflake_warehouse_interactive`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/warehouse_interactive): `invalid warehouse_type, expected INTERACTIVE, got STANDARD` (it was `warehouse X is not an interactive warehouse; use snowflake_warehouse or snowflake_warehouse_adaptive instead`).
 
 `snowflake_notification_integration_inbound_multi_queue` also has a new computed `type` field with the value `MULTI_QUEUE`, set from the integration on every read. It is not configurable and does not change the plan.
 

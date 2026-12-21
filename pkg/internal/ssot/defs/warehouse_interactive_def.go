@@ -4,7 +4,7 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 
 // WarehouseInteractiveAttrs holds interactive warehouse fields.
 // None of WarehouseAttrs match: every description says "interactive warehouse", auto_suspend
-// rejects 0, auto_resume is a boolean string with that wording, warehouse_type is computed,
+// has its own fallback, auto_resume is a boolean string with that wording, warehouse_type is computed,
 // and tables is interactive-only.
 //
 // WarehouseSize is the shared enum. sdk.ValidWarehouseSizesString is sdk.AllWarehouseSizesString,
@@ -53,14 +53,16 @@ var WarehouseInteractiveAttrs = struct {
 		Description:         "Specifies the minimum number of server clusters for the interactive warehouse (only applies to multi-cluster warehouses).",
 		Min:                 new(1),
 	},
-	// Min is 1, so the attribute rule does not emit IntDefault. AttributesModificationExt sets that sentinel.
+	// Snowflake rejects 0 for now but is expected to support it, so Min is 0: the attribute is held with the IntDefault
+	// sentinel, as the regular warehouse does.
+	// A removed attribute is set to the default, because UNSET AUTO_SUSPEND yields NULL and misbehaves (SNOW-1473453).
 	AutoSuspend: ssot.Attribute{
 		Name:                "auto_suspend",
 		HasSnowflakeDefault: true,
 		UpdateMapping:       ssot.IntAttributeWithSpecialDefaultUnsetFallbackUpdate("interactiveWarehouseDefaultAutoSuspend"),
 		Type:                ssot.AttrInt,
 		Description:         "Specifies the number of seconds of inactivity after which an interactive warehouse is automatically suspended.",
-		Min:                 new(1),
+		Min:                 new(0),
 	},
 	AutoResume: ssot.Attribute{
 		Name:                "auto_resume",
@@ -125,8 +127,7 @@ var WarehouseInteractive = ssot.Object{
 		ObjectAssertShowFromBase: "ShowByIDInteractive",
 	},
 	// A started interactive warehouse is suspended while its size changes, through SuspendIfStarted of the base warehouse.
-	SuspendForAlter:        &ssot.SuspendForAlter{When: []*ssot.Attribute{&WarehouseInteractiveAttrs.WarehouseSize}},
-	AttributesModification: true,
+	SuspendForAlter: &ssot.SuspendForAlter{When: []*ssot.Attribute{&WarehouseInteractiveAttrs.WarehouseSize}},
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
 			// show_output.tables was released as a list. A set would break indexing, so SHOW stays TypeList.
@@ -150,6 +151,7 @@ var WarehouseInteractive = ssot.Object{
 		ssot.WithSuspendForAlter(ssot.Generated()),
 		ssot.WithBeforeAlter(ssot.ExtCall()),
 		ssot.WithConstructor(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithApplyParametersCreate(ssot.Generated()),
 		ssot.WithShowParametersInSdk(ssot.Generated()),
 		ssot.WithParametersDetailsFromRaw(ssot.Generated()),
