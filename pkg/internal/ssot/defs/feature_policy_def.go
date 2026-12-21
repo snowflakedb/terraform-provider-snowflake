@@ -134,7 +134,7 @@ var FeaturePolicy = ssot.Object{
 	SupportsRenameTo: true,
 	PreviewFeature:   true,
 	Generators: []ssot.GeneratorOption{
-		ssot.WithAllGenerators(),
+		ssot.WithAllGenerators(ssot.WithModel(ssot.ModelMultiline(&FeaturePolicyAttrs.PolicyDefinition))),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkCreate(),

@@ -45,12 +45,12 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 	withOptionals := model.FeaturePolicyFromId("t", id).
 		WithBlockedObjectTypesForCreation("TABLE", "views").
 		WithComment(comment).
-		WithPolicyDefinitionMultiline(policyDefinition)
+		WithPolicyDefinition(policyDefinition)
 	// The same definition with another indentation width, a comment, and a flow style value is the same parsed YAML.
 	reformatted := model.FeaturePolicyFromId("t", id).
 		WithBlockedObjectTypesForCreation("TABLE", "views").
 		WithComment(comment).
-		WithPolicyDefinitionMultiline(`# reformatted
+		WithPolicyDefinition(`# reformatted
 blocked_creation_rules:
     - {object_type: TABLE, block_when: "$IS_TEMPORARY"}`)
 	ref := basic.ResourceReference()

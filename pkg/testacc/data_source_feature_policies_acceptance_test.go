@@ -140,7 +140,7 @@ func TestAcc_FeaturePolicies_CompleteUseCase(t *testing.T) {
 	policyModel := model.FeaturePolicyFromId("test", id).
 		WithBlockedObjectTypesForCreation("TASKS", "VIEW").
 		WithComment(comment).
-		WithPolicyDefinitionMultiline(policyDefinition)
+		WithPolicyDefinition(policyDefinition)
 
 	featurePoliciesModel := datasourcemodel.FeaturePolicies("test").
 		WithLike(id.Name()).
