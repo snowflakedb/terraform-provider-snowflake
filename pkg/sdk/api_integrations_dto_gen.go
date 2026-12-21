@@ -47,6 +47,8 @@ type GoogleApiParamsRequest struct {
 
 type GitHttpsApiTokenBasedParamsRequest struct {
 	AllowedAuthenticationSecrets *ApiIntegrationAllowedAuthenticationSecretsRequest
+	UsePrivatelinkEndpoint       *bool
+	TlsTrustedCertificates       []SchemaObjectIdentifier
 }
 
 type ApiIntegrationAllowedAuthenticationSecretsRequest struct {
@@ -146,6 +148,8 @@ type SetGoogleApiParamsRequest struct {
 
 type SetGitHttpsApiTokenBasedParamsRequest struct {
 	AllowedAuthenticationSecrets *ApiIntegrationAllowedAuthenticationSecretsRequest
+	UsePrivatelinkEndpoint       *bool
+	TlsTrustedCertificates       []SchemaObjectIdentifier
 }
 
 type SetGitHttpsApiPrivateLinkParamsRequest struct {
@@ -184,6 +188,8 @@ type UnsetAzureApiParamsRequest struct {
 
 type UnsetGitHttpsApiTokenBasedParamsRequest struct {
 	AllowedAuthenticationSecrets *bool
+	TlsTrustedCertificates       *bool
+	UsePrivatelinkEndpoint       *bool
 }
 
 type UnsetGitHttpsApiPrivateLinkParamsRequest struct {

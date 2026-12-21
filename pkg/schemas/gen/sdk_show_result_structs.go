@@ -155,7 +155,7 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 		"api_provider", "allowed_prefixes", "blocked_prefixes", "tls_trusted_certificates",
 	}},
 	{ObjectStruct: sdk.ApiIntegrationGitRepositoryToken{}, IsDescribe: true, ManualFields: []string{
-		"api_provider", "allowed_prefixes", "blocked_prefixes",
+		"api_provider", "allowed_prefixes", "blocked_prefixes", "tls_trusted_certificates",
 	}},
 	{ObjectStruct: sdk.ApiIntegrationGoogleDetails{}, IsDescribe: true, SkipFields: []string{"id"}, ManualFields: []string{
 		"api_key", "api_provider", "allowed_prefixes", "blocked_prefixes",

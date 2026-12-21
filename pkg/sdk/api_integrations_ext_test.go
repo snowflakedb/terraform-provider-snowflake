@@ -133,6 +133,8 @@ func init() {
 					AllowedAuthenticationSecrets: &ApiIntegrationAllowedAuthenticationSecrets{
 						AllSecrets: new(true),
 					},
+					UsePrivatelinkEndpoint: new(true),
+					TlsTrustedCertificates: []SchemaObjectIdentifier{cert},
 				}
 				opts.ApiAllowedPrefixes = []ApiIntegrationEndpointPrefix{{Path: gitAllowedPrefix}}
 				opts.ApiBlockedPrefixes = []ApiIntegrationEndpointPrefix{{Path: awsAllowedPrefix}}
@@ -143,11 +145,13 @@ func init() {
 				"CREATE API INTEGRATION IF NOT EXISTS %s",
 				"API_PROVIDER = git_https_api",
 				"ALLOWED_AUTHENTICATION_SECRETS = ALL",
+				"USE_PRIVATELINK_ENDPOINT = true",
+				"TLS_TRUSTED_CERTIFICATES = (%s)",
 				"API_ALLOWED_PREFIXES = ('%s')",
 				"API_BLOCKED_PREFIXES = ('%s')",
 				"ENABLED = false",
 				"COMMENT = 'some comment'",
-			}, " "), id.FullyQualifiedName(), gitAllowedPrefix, awsAllowedPrefix,
+			}, " "), id.FullyQualifiedName(), cert.FullyQualifiedName(), gitAllowedPrefix, awsAllowedPrefix,
 		).
 		withAdditionalSqlCasef(
 			"sql_Create_git_github_app",
@@ -450,10 +454,12 @@ func init() {
 						AllowedAuthenticationSecrets: &ApiIntegrationAllowedAuthenticationSecrets{
 							NoSecrets: new(true),
 						},
+						UsePrivatelinkEndpoint: new(true),
+						TlsTrustedCertificates: []SchemaObjectIdentifier{cert},
 					},
 				}
 			},
-			"ALTER API INTEGRATION %s SET ALLOWED_AUTHENTICATION_SECRETS = NONE", id.FullyQualifiedName(),
+			"ALTER API INTEGRATION %s SET ALLOWED_AUTHENTICATION_SECRETS = NONE USE_PRIVATELINK_ENDPOINT = true TLS_TRUSTED_CERTIFICATES = (%s)", id.FullyQualifiedName(), cert.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
 			"sql_Alter_set_git_private_link",
@@ -540,9 +546,13 @@ func init() {
 		withAdditionalSqlCasef(
 			"sql_Alter_unset_git_token",
 			func(opts *AlterApiIntegrationOptions) {
-				opts.Unset = &ApiIntegrationUnset{GitHttpsApiTokenBasedParams: &UnsetGitHttpsApiTokenBasedParams{AllowedAuthenticationSecrets: new(true)}}
+				opts.Unset = &ApiIntegrationUnset{GitHttpsApiTokenBasedParams: &UnsetGitHttpsApiTokenBasedParams{
+					AllowedAuthenticationSecrets: new(true),
+					TlsTrustedCertificates:       new(true),
+					UsePrivatelinkEndpoint:       new(true),
+				}}
 			},
-			"ALTER API INTEGRATION %s UNSET ALLOWED_AUTHENTICATION_SECRETS", id.FullyQualifiedName(),
+			"ALTER API INTEGRATION %s UNSET ALLOWED_AUTHENTICATION_SECRETS, TLS_TRUSTED_CERTIFICATES, USE_PRIVATELINK_ENDPOINT", id.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
 			"sql_Alter_unset_git_private_link",
@@ -630,6 +640,8 @@ func TestApiIntegrationDescribeProjections(t *testing.T) {
 	require.Equal(t, git.AllowedPrefixes, token.AllowedPrefixes)
 	require.Equal(t, git.BlockedPrefixes, token.BlockedPrefixes)
 	require.Equal(t, git.Comment, token.Comment)
+	require.Equal(t, git.UsePrivatelinkEndpoint, token.UsePrivatelinkEndpoint)
+	require.Equal(t, git.TlsTrustedCertificates, token.TlsTrustedCertificates)
 	require.Nil(t, (*ApiIntegrationGitHttpsApiDetails)(nil).AsToken())
 
 	githubApp := git.AsGithubApp()

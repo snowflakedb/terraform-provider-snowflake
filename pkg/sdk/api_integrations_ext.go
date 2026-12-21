@@ -45,6 +45,8 @@ func (d *ApiIntegrationGitHttpsApiDetails) AsToken() *ApiIntegrationGitRepositor
 		Enabled:                      d.Enabled,
 		ApiProvider:                  d.ApiProvider,
 		AllowedAuthenticationSecrets: d.AllowedAuthenticationSecrets,
+		UsePrivatelinkEndpoint:       d.UsePrivatelinkEndpoint,
+		TlsTrustedCertificates:       d.TlsTrustedCertificates,
 		AllowedPrefixes:              d.AllowedPrefixes,
 		BlockedPrefixes:              d.BlockedPrefixes,
 		Comment:                      d.Comment,

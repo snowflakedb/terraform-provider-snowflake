@@ -127,6 +127,16 @@ func (s *GitHttpsApiTokenBasedParamsRequest) WithAllowedAuthenticationSecrets(al
 	return s
 }
 
+func (s *GitHttpsApiTokenBasedParamsRequest) WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint bool) *GitHttpsApiTokenBasedParamsRequest {
+	s.UsePrivatelinkEndpoint = &usePrivatelinkEndpoint
+	return s
+}
+
+func (s *GitHttpsApiTokenBasedParamsRequest) WithTlsTrustedCertificates(tlsTrustedCertificates []SchemaObjectIdentifier) *GitHttpsApiTokenBasedParamsRequest {
+	s.TlsTrustedCertificates = tlsTrustedCertificates
+	return s
+}
+
 func NewApiIntegrationAllowedAuthenticationSecretsRequest() *ApiIntegrationAllowedAuthenticationSecretsRequest {
 	s := ApiIntegrationAllowedAuthenticationSecretsRequest{}
 	return &s
@@ -431,6 +441,16 @@ func (s *SetGitHttpsApiTokenBasedParamsRequest) WithAllowedAuthenticationSecrets
 	return s
 }
 
+func (s *SetGitHttpsApiTokenBasedParamsRequest) WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint bool) *SetGitHttpsApiTokenBasedParamsRequest {
+	s.UsePrivatelinkEndpoint = &usePrivatelinkEndpoint
+	return s
+}
+
+func (s *SetGitHttpsApiTokenBasedParamsRequest) WithTlsTrustedCertificates(tlsTrustedCertificates []SchemaObjectIdentifier) *SetGitHttpsApiTokenBasedParamsRequest {
+	s.TlsTrustedCertificates = tlsTrustedCertificates
+	return s
+}
+
 func NewSetGitHttpsApiPrivateLinkParamsRequest() *SetGitHttpsApiPrivateLinkParamsRequest {
 	s := SetGitHttpsApiPrivateLinkParamsRequest{}
 	return &s
@@ -546,6 +566,16 @@ func NewUnsetGitHttpsApiTokenBasedParamsRequest() *UnsetGitHttpsApiTokenBasedPar
 
 func (s *UnsetGitHttpsApiTokenBasedParamsRequest) WithAllowedAuthenticationSecrets(allowedAuthenticationSecrets bool) *UnsetGitHttpsApiTokenBasedParamsRequest {
 	s.AllowedAuthenticationSecrets = &allowedAuthenticationSecrets
+	return s
+}
+
+func (s *UnsetGitHttpsApiTokenBasedParamsRequest) WithTlsTrustedCertificates(tlsTrustedCertificates bool) *UnsetGitHttpsApiTokenBasedParamsRequest {
+	s.TlsTrustedCertificates = &tlsTrustedCertificates
+	return s
+}
+
+func (s *UnsetGitHttpsApiTokenBasedParamsRequest) WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint bool) *UnsetGitHttpsApiTokenBasedParamsRequest {
+	s.UsePrivatelinkEndpoint = &usePrivatelinkEndpoint
 	return s
 }
 

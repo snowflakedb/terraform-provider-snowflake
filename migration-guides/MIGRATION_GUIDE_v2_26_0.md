@@ -28,6 +28,12 @@ resource "snowflake_pipe" "example" {
 
 State is upgraded automatically. The next refresh reads the name that Snowflake reports. If your configuration still uses another case, the next plan shows a change to that name, and applying it fails because Snowflake finds no integration with that name. Change the value to the exact name of the integration.
 
+### *(new feature)* Permissive import mode rolled out to more resources
+
+The [`IMPORT_PERMISSIVE_MODE` opt-in experiment](../MIGRATION_GUIDE.md#new-feature-opt-in-experiment-permissive-import-mode) now supports more resources, including the Git repository OAuth 2.0 and token API integration resources. The linked entry explains the enforcing and permissive import modes and how to enable the experiment. The [experimental features section of the v2.26.0 documentation](https://registry.terraform.io/providers/snowflakedb/snowflake/2.26.0/docs#experimental-features) lists all the supported resources.
+
+Without the experiment, the behavior of these resources does not change. No configuration changes are required unless you want to enable the experiment.
+
 ### *(new feature)* snowflake_account: new `contract_number` field
 
 We have added the optional `contract_number` field (type `int`) to the [`snowflake_account`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/account) resource. It maps the account to one of the contracts of your organization. The number is also available as `contract_number` in the `show_output` of the resource and of the [`snowflake_accounts`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/accounts) data source (as returned by [`SHOW ACCOUNTS`](https://docs.snowflake.com/en/sql-reference/sql/show-accounts); it is empty when Snowflake does not return it for your account).
@@ -134,13 +140,11 @@ The [`snowflake_system_get_privatelink_config`](https://registry.terraform.io/pr
 
 No changes are required for existing configurations.
 
-### *(new feature)* `use_privatelink_endpoint` and `tls_trusted_certificates` on `snowflake_api_integration_git_repository_oauth2`
+### *(new feature)* `use_privatelink_endpoint` and `tls_trusted_certificates` on the Git repository OAuth 2.0 and token API integration resources
 
-We added optional [`use_privatelink_endpoint`](https://docs.snowflake.com/en/sql-reference/sql/create-api-integration) and `tls_trusted_certificates` fields to the stable [`snowflake_api_integration_git_repository_oauth2`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_oauth2) resource.
+We added optional [`use_privatelink_endpoint`](https://docs.snowflake.com/en/sql-reference/sql/create-api-integration) and `tls_trusted_certificates` fields to the stable [`snowflake_api_integration_git_repository_oauth2`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_oauth2) and [`snowflake_api_integration_git_repository_token`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_token) resources. `snowflake_api_integration_git_repository_github_app` does not have them, because Snowflake does not support Private Link for GitHub App authentication.
 
-They map to parent-level `USE_PRIVATELINK_ENDPOINT` and `TLS_TRUSTED_CERTIFICATES` on `CREATE` / `ALTER API INTEGRATION`. The OAuth user-authentication block is unchanged.
-
-For Git OAuth 2.0 over Private Link, use this resource. `snowflake_api_integration_git_repository_private_link` remains the PAT (token) resource and cannot set OAuth fields.
+For Git over Private Link, use `snowflake_api_integration_git_repository_oauth2` for OAuth 2.0 and `snowflake_api_integration_git_repository_token` for a personal access token. `snowflake_api_integration_git_repository_private_link` cannot set OAuth fields.
 
 `use_privatelink_endpoint` accepts `true` or `false`. You can write them as booleans (`true`, `false`) instead of strings (`"true"`, `"false"`), because Terraform converts them. When the field is not set, the provider stores the special value `default` in the state, which means Snowflake uses its own default and the provider does not send the parameter. You cannot set `default` explicitly in the configuration.
 ### *(improvement)* `snowflake_share` stores `accounts` fully qualified
@@ -153,7 +157,9 @@ No configuration changes are required. Only an expression that compares or parse
 
 ### *(improvement)* Import rejects an integration of another type with a uniform error
 
-No configuration changes are required unless you want to set these fields.
+Both resources support the [import modes](../MIGRATION_GUIDE.md#new-feature-opt-in-experiment-permissive-import-mode). In the enforcing mode, an import writes the `use_privatelink_endpoint` value that Snowflake reports, so the plan after an import shows a change for it when the configuration omits it. In the permissive mode, an omitted `use_privatelink_endpoint` stays `default`, so the plan after an import shows no change for it.
+
+The existing `describe_output` blocks show as changed in the next plan after upgrading. No configuration changes are required unless you want to set these fields.
 
 ### *(improvement)* Import rejects an integration or a warehouse of another type with a uniform error
 

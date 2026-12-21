@@ -138,7 +138,7 @@ func ApiIntegrationGitRepositoryOauth2() *schema.Resource {
 }
 
 func ImportApiIntegrationGitRepositoryOauth2(ctx context.Context, d *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
-	setDefaults := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportBooleanDefault)
+	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
 	return importApiIntegrationWithDetails(
 		ctx, d, meta,
 		func(ctx context.Context, client *sdk.Client, id sdk.AccountObjectIdentifier) (*sdk.ApiIntegrationGitHttpsApiDetails, error) {
@@ -153,11 +153,7 @@ func ImportApiIntegrationGitRepositoryOauth2(ctx context.Context, d *schema.Reso
 					sdk.ApiIntegrationUserAuthTypeOauth2,
 				)
 			}
-			usePrivatelinkEndpoint := booleanStringFromBool(details.UsePrivatelinkEndpoint)
-			if setDefaults {
-				usePrivatelinkEndpoint = BooleanDefault
-			}
-			return d.Set("use_privatelink_endpoint", usePrivatelinkEndpoint)
+			return importBooleanStringAttribute(d, "use_privatelink_endpoint", importPermissiveMode, details.UsePrivatelinkEndpoint)
 		},
 	)
 }

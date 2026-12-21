@@ -45,6 +45,13 @@ func (opts *CreateApiIntegrationOptions) validate() error {
 				}
 			}
 		}
+		if valueSet(opts.GitHttpsApiTokenBasedProviderParams.TlsTrustedCertificates) {
+			for tlsTrustedCertificateIdx, tlsTrustedCertificate := range opts.GitHttpsApiTokenBasedProviderParams.TlsTrustedCertificates {
+				if !ValidObjectIdentifier(tlsTrustedCertificate) {
+					errs = append(errs, errInvalidIdentifier(fmt.Sprintf("CreateApiIntegrationOptions.GitHttpsApiTokenBasedProviderParams.TlsTrustedCertificates[%d]", tlsTrustedCertificateIdx), "TlsTrustedCertificates"))
+				}
+			}
+		}
 	}
 	if valueSet(opts.GitHttpsApiOAuth2ProviderParams) {
 		if valueSet(opts.GitHttpsApiOAuth2ProviderParams.TlsTrustedCertificates) {
@@ -114,8 +121,8 @@ func (opts *AlterApiIntegrationOptions) validate() error {
 			}
 		}
 		if valueSet(opts.Set.GitHttpsApiTokenBasedParams) {
-			if !anyValueSet(opts.Set.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets) {
-				errs = append(errs, errAtLeastOneOf("AlterApiIntegrationOptions.Set.GitHttpsApiTokenBasedParams", "AllowedAuthenticationSecrets"))
+			if !anyValueSet(opts.Set.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets, opts.Set.GitHttpsApiTokenBasedParams.UsePrivatelinkEndpoint, opts.Set.GitHttpsApiTokenBasedParams.TlsTrustedCertificates) {
+				errs = append(errs, errAtLeastOneOf("AlterApiIntegrationOptions.Set.GitHttpsApiTokenBasedParams", "AllowedAuthenticationSecrets", "UsePrivatelinkEndpoint", "TlsTrustedCertificates"))
 			}
 			if valueSet(opts.Set.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets) {
 				if !exactlyOneValueSet(opts.Set.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets.AllSecrets, opts.Set.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets.NoSecrets, opts.Set.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets.AllowedList) {
@@ -126,6 +133,13 @@ func (opts *AlterApiIntegrationOptions) validate() error {
 						if !ValidObjectIdentifier(allowedList) {
 							errs = append(errs, errInvalidIdentifier(fmt.Sprintf("AlterApiIntegrationOptions.Set.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets.AllowedList[%d]", allowedListIdx), "AllowedList"))
 						}
+					}
+				}
+			}
+			if valueSet(opts.Set.GitHttpsApiTokenBasedParams.TlsTrustedCertificates) {
+				for tlsTrustedCertificateIdx, tlsTrustedCertificate := range opts.Set.GitHttpsApiTokenBasedParams.TlsTrustedCertificates {
+					if !ValidObjectIdentifier(tlsTrustedCertificate) {
+						errs = append(errs, errInvalidIdentifier(fmt.Sprintf("AlterApiIntegrationOptions.Set.GitHttpsApiTokenBasedParams.TlsTrustedCertificates[%d]", tlsTrustedCertificateIdx), "TlsTrustedCertificates"))
 					}
 				}
 			}
@@ -185,8 +199,8 @@ func (opts *AlterApiIntegrationOptions) validate() error {
 			}
 		}
 		if valueSet(opts.Unset.GitHttpsApiTokenBasedParams) {
-			if !anyValueSet(opts.Unset.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets) {
-				errs = append(errs, errAtLeastOneOf("AlterApiIntegrationOptions.Unset.GitHttpsApiTokenBasedParams", "AllowedAuthenticationSecrets"))
+			if !anyValueSet(opts.Unset.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets, opts.Unset.GitHttpsApiTokenBasedParams.TlsTrustedCertificates, opts.Unset.GitHttpsApiTokenBasedParams.UsePrivatelinkEndpoint) {
+				errs = append(errs, errAtLeastOneOf("AlterApiIntegrationOptions.Unset.GitHttpsApiTokenBasedParams", "AllowedAuthenticationSecrets", "TlsTrustedCertificates", "UsePrivatelinkEndpoint"))
 			}
 		}
 		if valueSet(opts.Unset.GitHttpsApiPrivateLinkParams) {

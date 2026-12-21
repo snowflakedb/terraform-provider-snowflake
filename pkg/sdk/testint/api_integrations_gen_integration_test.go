@@ -266,6 +266,10 @@ func TestInt_ApiIntegrations(t *testing.T) {
 	})
 
 	t.Run("create: git https api with token auth (all secrets)", func(t *testing.T) {
+		certSecretId := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+		_, certSecretCleanup := testClientHelper().Secret.CreateWithGenericString(t, certSecretId, random.GenerateX509(t))
+		t.Cleanup(certSecretCleanup)
+
 		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
 
 		err := client.ApiIntegrations.Create(
@@ -275,7 +279,9 @@ func TestInt_ApiIntegrations(t *testing.T) {
 						WithAllowedAuthenticationSecrets(
 							*sdk.NewApiIntegrationAllowedAuthenticationSecretsRequest().
 								WithAllSecrets(true),
-						),
+						).
+						WithUsePrivatelinkEndpoint(true).
+						WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}),
 				),
 		)
 		require.NoError(t, err)
@@ -292,8 +298,8 @@ func TestInt_ApiIntegrations(t *testing.T) {
 			t, objectassert.ApiIntegrationGitHttpsApiDetails(t, id).
 				HasEnabled(true).
 				HasApiProviderType(sdk.ApiIntegrationGitApiProviderTypeGitHttpsApi).
-				HasUsePrivatelinkEndpoint(false).
-				HasNoTlsTrustedCertificates().
+				HasUsePrivatelinkEndpoint(true).
+				HasTlsTrustedCertificates(certSecretId).
 				HasAllowedPrefixes(gitPrefix).
 				HasNoBlockedPrefixes().
 				HasComment("").
@@ -809,6 +815,10 @@ func TestInt_ApiIntegrations(t *testing.T) {
 		_, secretCleanup := testClientHelper().Secret.CreateWithGenericString(t, secretId, "test_secret_string")
 		t.Cleanup(secretCleanup)
 
+		certSecretId := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+		_, certSecretCleanup := testClientHelper().Secret.CreateWithGenericString(t, certSecretId, random.GenerateX509(t))
+		t.Cleanup(certSecretCleanup)
+
 		integration, integrationCleanup := testClientHelper().ApiIntegration.CreateGitToken(t)
 		t.Cleanup(integrationCleanup)
 
@@ -820,7 +830,9 @@ func TestInt_ApiIntegrations(t *testing.T) {
 							WithAllowedAuthenticationSecrets(
 								*sdk.NewApiIntegrationAllowedAuthenticationSecretsRequest().
 									WithAllowedList([]sdk.SchemaObjectIdentifier{secretId}),
-							),
+							).
+							WithUsePrivatelinkEndpoint(true).
+							WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}),
 					).
 					WithEnabled(true).
 					WithApiAllowedPrefixes([]sdk.ApiIntegrationEndpointPrefix{{Path: gitOtherPrefix}}).
@@ -832,8 +844,8 @@ func TestInt_ApiIntegrations(t *testing.T) {
 		assertThatObject(
 			t, objectassert.ApiIntegrationGitHttpsApiDetails(t, integration.ID()).
 				HasEnabled(true).
-				HasUsePrivatelinkEndpoint(false).
-				HasNoTlsTrustedCertificates().
+				HasUsePrivatelinkEndpoint(true).
+				HasTlsTrustedCertificates(certSecretId).
 				HasAllowedPrefixes(gitOtherPrefix).
 				HasBlockedPrefixes(gitPrefix).
 				HasComment("changed comment").
@@ -1063,14 +1075,38 @@ func TestInt_ApiIntegrations(t *testing.T) {
 		)
 	})
 
-	t.Run("alter unset: git token - allowed_authentication_secrets", func(t *testing.T) {
+	t.Run("alter unset: git token", func(t *testing.T) {
+		certSecretId := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+		_, certSecretCleanup := testClientHelper().Secret.CreateWithGenericString(t, certSecretId, random.GenerateX509(t))
+		t.Cleanup(certSecretCleanup)
+
 		integration, integrationCleanup := testClientHelper().ApiIntegration.CreateGitToken(t)
 		t.Cleanup(integrationCleanup)
 
 		err := client.ApiIntegrations.Alter(
 			ctx, sdk.NewAlterApiIntegrationRequest(integration.ID()).
+				WithSet(*sdk.NewApiIntegrationSetRequest().
+					WithGitHttpsApiTokenBasedParams(
+						*sdk.NewSetGitHttpsApiTokenBasedParamsRequest().
+							WithUsePrivatelinkEndpoint(true).
+							WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}),
+					)),
+		)
+		require.NoError(t, err)
+
+		assertThatObject(
+			t, objectassert.ApiIntegrationGitHttpsApiDetails(t, integration.ID()).
+				HasUsePrivatelinkEndpoint(true).
+				HasTlsTrustedCertificates(certSecretId),
+		)
+
+		err = client.ApiIntegrations.Alter(
+			ctx, sdk.NewAlterApiIntegrationRequest(integration.ID()).
 				WithUnset(*sdk.NewApiIntegrationUnsetRequest().
-					WithGitHttpsApiTokenBasedParams(*sdk.NewUnsetGitHttpsApiTokenBasedParamsRequest().WithAllowedAuthenticationSecrets(true))),
+					WithGitHttpsApiTokenBasedParams(*sdk.NewUnsetGitHttpsApiTokenBasedParamsRequest().
+						WithAllowedAuthenticationSecrets(true).
+						WithUsePrivatelinkEndpoint(true).
+						WithTlsTrustedCertificates(true))),
 		)
 		require.NoError(t, err)
 

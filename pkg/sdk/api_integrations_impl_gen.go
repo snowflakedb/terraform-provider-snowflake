@@ -101,7 +101,10 @@ func (r *CreateApiIntegrationRequest) toOpts() *CreateApiIntegrationOptions {
 		}
 	}
 	if r.GitHttpsApiTokenBasedProviderParams != nil {
-		opts.GitHttpsApiTokenBasedProviderParams = &GitHttpsApiTokenBasedParams{}
+		opts.GitHttpsApiTokenBasedProviderParams = &GitHttpsApiTokenBasedParams{
+			UsePrivatelinkEndpoint: r.GitHttpsApiTokenBasedProviderParams.UsePrivatelinkEndpoint,
+			TlsTrustedCertificates: r.GitHttpsApiTokenBasedProviderParams.TlsTrustedCertificates,
+		}
 		if r.GitHttpsApiTokenBasedProviderParams.AllowedAuthenticationSecrets != nil {
 			opts.GitHttpsApiTokenBasedProviderParams.AllowedAuthenticationSecrets = &ApiIntegrationAllowedAuthenticationSecrets{
 				AllSecrets:  r.GitHttpsApiTokenBasedProviderParams.AllowedAuthenticationSecrets.AllSecrets,
@@ -197,7 +200,10 @@ func (r *AlterApiIntegrationRequest) toOpts() *AlterApiIntegrationOptions {
 			}
 		}
 		if r.Set.GitHttpsApiTokenBasedParams != nil {
-			opts.Set.GitHttpsApiTokenBasedParams = &SetGitHttpsApiTokenBasedParams{}
+			opts.Set.GitHttpsApiTokenBasedParams = &SetGitHttpsApiTokenBasedParams{
+				UsePrivatelinkEndpoint: r.Set.GitHttpsApiTokenBasedParams.UsePrivatelinkEndpoint,
+				TlsTrustedCertificates: r.Set.GitHttpsApiTokenBasedParams.TlsTrustedCertificates,
+			}
 			if r.Set.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets != nil {
 				opts.Set.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets = &ApiIntegrationAllowedAuthenticationSecrets{
 					AllSecrets:  r.Set.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets.AllSecrets,
@@ -257,6 +263,8 @@ func (r *AlterApiIntegrationRequest) toOpts() *AlterApiIntegrationOptions {
 		if r.Unset.GitHttpsApiTokenBasedParams != nil {
 			opts.Unset.GitHttpsApiTokenBasedParams = &UnsetGitHttpsApiTokenBasedParams{
 				AllowedAuthenticationSecrets: r.Unset.GitHttpsApiTokenBasedParams.AllowedAuthenticationSecrets,
+				TlsTrustedCertificates:       r.Unset.GitHttpsApiTokenBasedParams.TlsTrustedCertificates,
+				UsePrivatelinkEndpoint:       r.Unset.GitHttpsApiTokenBasedParams.UsePrivatelinkEndpoint,
 			}
 		}
 		if r.Unset.GitHttpsApiPrivateLinkParams != nil {

@@ -156,7 +156,9 @@ var apiIntegrationGitRepositoryTokenDef = apiIntegrationPrefixesAndComment(
 	g.PlainStruct("ApiIntegrationGitRepositoryToken").
 		Bool("Enabled").
 		Text("ApiProvider").
-		Text("AllowedAuthenticationSecrets"),
+		Text("AllowedAuthenticationSecrets").
+		Bool("UsePrivatelinkEndpoint").
+		Field("TlsTrustedCertificates", "[]SchemaObjectIdentifier"),
 )
 
 var apiIntegrationGitRepositoryGithubAppDef = apiIntegrationPrefixesAndComment(
@@ -297,7 +299,10 @@ var apiIntegrationsDef = g.NewInterface(
 						"AllowedAuthenticationSecrets",
 						apiIntegrationAllowedAuthSecretsDef,
 						g.KeywordOptions().SQL("ALLOWED_AUTHENTICATION_SECRETS ="),
-					),
+					).
+					OptionalBooleanAssignment("USE_PRIVATELINK_ENDPOINT", g.ParameterOptions()).
+					ListAssignment("TLS_TRUSTED_CERTIFICATES", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.ParameterOptions().Parentheses()).
+					WithValidation(g.ValidIdentifier, "TlsTrustedCertificates"),
 				g.KeywordOptions(),
 			).
 			OptionalQueryStructField(
@@ -430,7 +435,10 @@ var apiIntegrationsDef = g.NewInterface(
 								apiIntegrationAllowedAuthSecretsDef,
 								g.KeywordOptions().SQL("ALLOWED_AUTHENTICATION_SECRETS ="),
 							).
-							WithValidation(g.AtLeastOneValueSet, "AllowedAuthenticationSecrets"),
+							OptionalBooleanAssignment("USE_PRIVATELINK_ENDPOINT", g.ParameterOptions()).
+							ListAssignment("TLS_TRUSTED_CERTIFICATES", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.ParameterOptions().Parentheses()).
+							WithValidation(g.AtLeastOneValueSet, "AllowedAuthenticationSecrets", "UsePrivatelinkEndpoint", "TlsTrustedCertificates").
+							WithValidation(g.ValidIdentifier, "TlsTrustedCertificates"),
 						g.KeywordOptions(),
 					).
 					OptionalQueryStructField(
@@ -517,7 +525,9 @@ var apiIntegrationsDef = g.NewInterface(
 						"GitHttpsApiTokenBasedParams",
 						g.NewQueryStruct("UnsetGitHttpsApiTokenBasedParams").
 							OptionalSQL("ALLOWED_AUTHENTICATION_SECRETS").
-							WithValidation(g.AtLeastOneValueSet, "AllowedAuthenticationSecrets"),
+							OptionalSQL("TLS_TRUSTED_CERTIFICATES").
+							OptionalSQL("USE_PRIVATELINK_ENDPOINT").
+							WithValidation(g.AtLeastOneValueSet, "AllowedAuthenticationSecrets", "TlsTrustedCertificates", "UsePrivatelinkEndpoint"),
 						g.ListOptions().NoParentheses(),
 					).
 					OptionalQueryStructField(

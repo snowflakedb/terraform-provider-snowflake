@@ -116,6 +116,8 @@ type GoogleApiParams struct {
 type GitHttpsApiTokenBasedParams struct {
 	apiProvider                  bool                                        `ddl:"static" sql:"API_PROVIDER = git_https_api"`
 	AllowedAuthenticationSecrets *ApiIntegrationAllowedAuthenticationSecrets `ddl:"keyword" sql:"ALLOWED_AUTHENTICATION_SECRETS ="`
+	UsePrivatelinkEndpoint       *bool                                       `ddl:"parameter" sql:"USE_PRIVATELINK_ENDPOINT"`
+	TlsTrustedCertificates       []SchemaObjectIdentifier                    `ddl:"parameter,parentheses" sql:"TLS_TRUSTED_CERTIFICATES"`
 }
 
 type GitHttpsApiGithubAppParams struct {
@@ -190,6 +192,8 @@ type SetGoogleApiParams struct {
 
 type SetGitHttpsApiTokenBasedParams struct {
 	AllowedAuthenticationSecrets *ApiIntegrationAllowedAuthenticationSecrets `ddl:"keyword" sql:"ALLOWED_AUTHENTICATION_SECRETS ="`
+	UsePrivatelinkEndpoint       *bool                                       `ddl:"parameter" sql:"USE_PRIVATELINK_ENDPOINT"`
+	TlsTrustedCertificates       []SchemaObjectIdentifier                    `ddl:"parameter,parentheses" sql:"TLS_TRUSTED_CERTIFICATES"`
 }
 
 type SetGitHttpsApiPrivateLinkParams struct {
@@ -228,6 +232,8 @@ type UnsetAzureApiParams struct {
 
 type UnsetGitHttpsApiTokenBasedParams struct {
 	AllowedAuthenticationSecrets *bool `ddl:"keyword" sql:"ALLOWED_AUTHENTICATION_SECRETS"`
+	TlsTrustedCertificates       *bool `ddl:"keyword" sql:"TLS_TRUSTED_CERTIFICATES"`
+	UsePrivatelinkEndpoint       *bool `ddl:"keyword" sql:"USE_PRIVATELINK_ENDPOINT"`
 }
 
 type UnsetGitHttpsApiPrivateLinkParams struct {
@@ -425,6 +431,8 @@ type ApiIntegrationGitRepositoryToken struct {
 	Enabled                      bool
 	ApiProvider                  string
 	AllowedAuthenticationSecrets string
+	UsePrivatelinkEndpoint       bool
+	TlsTrustedCertificates       []SchemaObjectIdentifier
 	AllowedPrefixes              []string
 	BlockedPrefixes              []string
 	Comment                      string
