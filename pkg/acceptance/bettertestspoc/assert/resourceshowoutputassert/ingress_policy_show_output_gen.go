@@ -31,6 +31,36 @@ func ImportedIngressPolicyShowOutput(t *testing.T, id string) *IngressPolicyShow
 	return &ingressPolicyAssert
 }
 
+func IngressPoliciesDatasourceShowOutput(t *testing.T, name string) *IngressPolicyShowOutputAssert {
+	t.Helper()
+
+	return IngressPoliciesDatasourceShowOutputOnIdx(t, name, 0)
+}
+
+func IngressPoliciesDatasourceShowOutputOnIdx(t *testing.T, name string, idx int) *IngressPolicyShowOutputAssert {
+	t.Helper()
+
+	ingressPolicyAssert := IngressPolicyShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssert(name, "ingress_policies", idx),
+	}
+	return &ingressPolicyAssert
+}
+
+func IngressPoliciesDatasourceShowOutputWithCount(t *testing.T, name string, count int) *IngressPolicyShowOutputAssert {
+	t.Helper()
+
+	return IngressPoliciesDatasourceShowOutputOnIdxWithCount(t, name, 0, count)
+}
+
+func IngressPoliciesDatasourceShowOutputOnIdxWithCount(t *testing.T, name string, idx int, count int) *IngressPolicyShowOutputAssert {
+	t.Helper()
+
+	ingressPolicyAssert := IngressPolicyShowOutputAssert{
+		ResourceAssert: assert.NewDatasourceShowOutputAssertWithCount(name, "ingress_policies", idx, count),
+	}
+	return &ingressPolicyAssert
+}
+
 ////////////////////////////
 // Attribute value checks //
 ////////////////////////////

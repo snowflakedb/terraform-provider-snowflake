@@ -77,9 +77,8 @@ var IngressPolicy = ssot.Object{
 	DescribeFailRead: true,
 	IdType:           "SchemaObjectIdentifier",
 	Generators: []ssot.GeneratorOption{
-		ssot.WithObjectAssert(
-			ssot.ObjectAssertShow(),
-			ssot.ObjectAssertDescribe(),
+		ssot.WithAllGenerators(
+			ssot.WithModel(ssot.ModelMultiline(&IngressPolicyAttrs.PolicyDefinition)),
 		),
 		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
 		ssot.WithResource(),
