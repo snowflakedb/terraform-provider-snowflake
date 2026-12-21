@@ -4,7 +4,7 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 
 var AuthenticationMethodsOption = ssot.NewEnum(
 	"AuthenticationMethodsOption", "AuthenticationMethodsOptions",
-	"ALL", "SAML", "PASSWORD", "OAUTH", "KEYPAIR", "PROGRAMMATIC_ACCESS_TOKEN", "WORKLOAD_IDENTITY",
+	"ALL", "SAML", "OIDC", "PASSWORD", "OAUTH", "KEYPAIR", "PROGRAMMATIC_ACCESS_TOKEN", "WORKLOAD_IDENTITY",
 )
 
 var MfaAuthenticationMethodsOption = ssot.NewEnum(

@@ -71,7 +71,7 @@ resource "snowflake_authentication_policy" "complete" {
 
 ### Optional
 
-- `authentication_methods` (Set of String) A list of authentication methods that are allowed during login. Valid values are (case-insensitive): `ALL` | `SAML` | `PASSWORD` | `OAUTH` | `KEYPAIR` | `PROGRAMMATIC_ACCESS_TOKEN` | `WORKLOAD_IDENTITY`.
+- `authentication_methods` (Set of String) A list of authentication methods that are allowed during login. Valid values are (case-insensitive): `ALL` | `SAML` | `OIDC` | `PASSWORD` | `OAUTH` | `KEYPAIR` | `PROGRAMMATIC_ACCESS_TOKEN` | `WORKLOAD_IDENTITY`.
 - `client_policy` (Block Set) Allows to set policies per-client type. Only valid when `client_types` is empty, contains ALL, or contains DRIVERS. (see [below for nested schema](#nestedblock--client_policy))
 - `client_types` (Set of String) A list of clients that can authenticate with Snowflake. If a client tries to connect, and the client is not one of the valid `client_types`, then the login attempt fails. Valid values are (case-insensitive): `ALL` | `SNOWFLAKE_UI` | `DRIVERS` | `SNOWSQL` | `SNOWFLAKE_CLI`. The `client_types` property of an authentication policy is a best effort method to block user logins based on specific clients. It should not be used as the sole control to establish a security boundary.
 - `comment` (String) Specifies a comment for the authentication policy.

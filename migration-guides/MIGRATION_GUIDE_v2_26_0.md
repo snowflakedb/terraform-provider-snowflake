@@ -102,6 +102,14 @@ To use these features, add the corresponding value to `preview_features_enabled`
 - `snowflake_feature_policy_resource` for [`snowflake_feature_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/feature_policy).
 - `snowflake_feature_policies_datasource` for [`snowflake_feature_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/feature_policies).
 
+### *(new feature)* `OIDC` value in `snowflake_authentication_policy` `authentication_methods`
+
+The `authentication_methods` field of [`snowflake_authentication_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/authentication_policy) now accepts `OIDC`, as in Snowflake's [`CREATE AUTHENTICATION POLICY`](https://docs.snowflake.com/en/sql-reference/sql/create-authentication-policy). Previously, the provider rejected the value at plan time.
+
+No configuration changes are required.
+
+Reference: [#5417](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5417).
+
 ### *(new feature)* `UUID` data type support
 
 We have added support for the [`UUID`](https://docs.snowflake.com/en/sql-reference/data-types-uuid) data type. You can now use it as a column type in [`snowflake_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table), also nested in structured types such as `ARRAY(UUID)`, `OBJECT(a UUID)`, and `MAP(VARCHAR, UUID)`. Previously, the provider rejected it before the plan was built with `invalid data type: UUID`.
