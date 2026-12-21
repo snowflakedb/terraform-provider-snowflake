@@ -117,6 +117,16 @@ We have added support for the [`UUID`](https://docs.snowflake.com/en/sql-referen
 No configuration changes are required.
 
 Reference: [#5415](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5415).
+### *(new feature)* Ingress policy resource and data source
+
+We have added a preview resource for managing [ingress policies](https://docs.snowflake.com/en/sql-reference/sql/create-ingress-policy) and a preview data source for listing them.
+
+To use these features, add the corresponding value to `preview_features_enabled` in the provider configuration.
+
+- `snowflake_ingress_policy_resource` for [`snowflake_ingress_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/ingress_policy).
+- `snowflake_ingress_policies_datasource` for [`snowflake_ingress_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/ingress_policies).
+
+The `policy_definition` is the YAML body of the policy, handled the same way as in `snowflake_feature_policy`. Snowflake does not support renaming an ingress policy, so changing `name`, `database`, or `schema` recreates it.
 
 ### *(new feature)* snowflake_system_get_privatelink_config: new `streaming_rowset_privatelink_url` attribute
 

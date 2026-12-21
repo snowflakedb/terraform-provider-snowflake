@@ -76,6 +76,7 @@ var IngressPolicy = ssot.Object{
 	NamePlural:       "IngressPolicies",
 	DescribeFailRead: true,
 	IdType:           "SchemaObjectIdentifier",
+	PreviewFeature:   true,
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
 			ssot.WithModel(ssot.ModelMultiline(&IngressPolicyAttrs.PolicyDefinition)),

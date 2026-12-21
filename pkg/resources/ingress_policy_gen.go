@@ -9,6 +9,8 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -20,12 +22,12 @@ import (
 func IngressPolicy() *tfschema.Resource {
 	return &tfschema.Resource{
 		Schema:      ingressPolicySchema,
-		Description: "Resource used to manage ingress policies. For more information, check [ingress policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-ingress-policy).",
+		Description: docs.WithPreviewFeatureMark() + "Resource used to manage ingress policies. For more information, check [ingress policy documentation](https://docs.snowflake.com/en/sql-reference/sql/create-ingress-policy).",
 
-		CreateContext: TrackingCreateWrapper(resources.IngressPolicy, CreateIngressPolicy),
-		ReadContext:   TrackingReadWrapper(resources.IngressPolicy, ReadIngressPolicyFunc(true)),
-		UpdateContext: TrackingUpdateWrapper(resources.IngressPolicy, UpdateIngressPolicy),
-		DeleteContext: TrackingDeleteWrapper(resources.IngressPolicy, DeleteIngressPolicy),
+		CreateContext: PreviewFeatureCreateContextWrapper(string(previewfeatures.IngressPolicyResource), TrackingCreateWrapper(resources.IngressPolicy, CreateIngressPolicy)),
+		ReadContext:   PreviewFeatureReadContextWrapper(string(previewfeatures.IngressPolicyResource), TrackingReadWrapper(resources.IngressPolicy, ReadIngressPolicyFunc(true))),
+		UpdateContext: PreviewFeatureUpdateContextWrapper(string(previewfeatures.IngressPolicyResource), TrackingUpdateWrapper(resources.IngressPolicy, UpdateIngressPolicy)),
+		DeleteContext: PreviewFeatureDeleteContextWrapper(string(previewfeatures.IngressPolicyResource), TrackingDeleteWrapper(resources.IngressPolicy, DeleteIngressPolicy)),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.IngressPolicy, ImportIngressPolicy)},
 
 		CustomizeDiff: ingressPolicyCustomizeDiff,

@@ -7,7 +7,6 @@ import (
 	internalprovider "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/datasources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/oswrapper"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
@@ -82,17 +81,9 @@ func acceptanceTestsProvider() *schema.Provider {
 	p := provider.Provider()
 	// add resources and data sources that are not ready here like:
 	// p.ResourcesMap["snowflake_semantic_view"] = resources.SemanticView()
-	p.ResourcesMap["snowflake_aggregation_policy"] = resources.AggregationPolicy()
-	p.DataSourcesMap["snowflake_aggregation_policies"] = datasources.AggregationPolicies()
 	// TODO(next postgres prs): Remove postgres resources from here
 	p.ResourcesMap["snowflake_postgres_fork"] = resources.PostgresFork()
-	p.ResourcesMap["snowflake_projection_policy"] = resources.ProjectionPolicy()
 	p.ResourcesMap["snowflake_quota"] = resources.Quota()
-	p.DataSourcesMap["snowflake_projection_policies"] = datasources.ProjectionPolicies()
-	p.ResourcesMap["snowflake_feature_policy"] = resources.FeaturePolicy()
-	p.DataSourcesMap["snowflake_feature_policies"] = datasources.FeaturePolicies()
-	p.ResourcesMap["snowflake_ingress_policy"] = resources.IngressPolicy()
-	p.DataSourcesMap["snowflake_ingress_policies"] = datasources.IngressPolicies()
 	return p
 }
 
