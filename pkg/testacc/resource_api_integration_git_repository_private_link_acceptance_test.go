@@ -40,7 +40,7 @@ func TestAcc_ApiIntegrationGitRepositoryPrivateLink_BasicUseCase(t *testing.T) {
 	withOptionals := model.ApiIntegrationGitRepositoryPrivateLink("t", id.Name(), []string{gitAllowedPrefix}, true, true).
 		WithAllAllowedAuthenticationSecrets(true).
 		WithApiBlockedPrefixes([]string{gitBlockedPrefix}).
-		WithTlsTrustedCertificates([]string{certSecretId.FullyQualifiedName()}).
+		WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}).
 		WithComment(comment)
 
 	ref := basic.ResourceReference()
@@ -115,7 +115,7 @@ func TestAcc_ApiIntegrationGitRepositoryPrivateLink_BasicUseCase(t *testing.T) {
 			HasApiProvider(apiProvider).
 			HasAllowedAuthenticationSecrets("ALL").
 			HasUsePrivatelinkEndpoint(true).
-			HasTlsTrustedCertificates(fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())).
+			HasTlsTrustedCertificates(certSecretId.FullyQualifiedName()).
 			HasAllowedPrefixes(gitAllowedPrefix).
 			HasBlockedPrefixes(gitBlockedPrefix).
 			HasComment(comment),
@@ -127,7 +127,7 @@ func TestAcc_ApiIntegrationGitRepositoryPrivateLink_BasicUseCase(t *testing.T) {
 			HasUsePrivatelinkEndpoint(true).
 			HasAllowedPrefixes(gitAllowedPrefix).
 			HasBlockedPrefixes(gitBlockedPrefix).
-			HasTlsTrustedCertificates(fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())).
+			HasTlsTrustedCertificates(certSecretId).
 			HasComment(comment),
 	}
 

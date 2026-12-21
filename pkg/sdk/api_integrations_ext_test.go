@@ -617,7 +617,7 @@ func TestApiIntegrationDescribeProjections(t *testing.T) {
 		OauthAssertionIssuer:         "issuer",
 		OauthResourceUrl:             "https://resource.example.com",
 		UsePrivatelinkEndpoint:       true,
-		TlsTrustedCertificates:       []string{"DB.SCH.CERT"},
+		TlsTrustedCertificates:       []SchemaObjectIdentifier{NewSchemaObjectIdentifier("DB", "SCH", "CERT")},
 		AllowedPrefixes:              []string{"https://github.com/org/"},
 		BlockedPrefixes:              []string{"https://github.com/blocked/"},
 		Comment:                      "git comment",
@@ -684,4 +684,48 @@ func TestApiIntegrationDescribeProjections(t *testing.T) {
 	require.Equal(t, mcp.UserAuthType, dynamicClient.UserAuthType)
 	require.Equal(t, mcp.AllowedPrefixes, dynamicClient.AllowedPrefixes)
 	require.Nil(t, (*ApiIntegrationExternalMcpDetails)(nil).AsDynamicClient())
+}
+
+func TestApiIntegrationDescribeTlsTrustedCertificates(t *testing.T) {
+	id := NewAccountObjectIdentifier("API_INT")
+	cert1 := NewSchemaObjectIdentifier("db", "sch", "CERT")
+	cert2 := NewSchemaObjectIdentifier("DB2", "SCH2", "cert2")
+
+	t.Run("git https api details: parses mixed-quote identifiers", func(t *testing.T) {
+		details, err := parseApiIntegrationGitHttpsApiDetails([]ApiIntegrationProperty{
+			{Name: "TLS_TRUSTED_CERTIFICATES", Value: `["db"."sch".CERT, DB2.SCH2."cert2"]`},
+		}, id)
+		require.NoError(t, err)
+		require.Equal(t, []SchemaObjectIdentifier{cert1, cert2}, details.TlsTrustedCertificates)
+	})
+
+	t.Run("git https api details: empty value", func(t *testing.T) {
+		details, err := parseApiIntegrationGitHttpsApiDetails([]ApiIntegrationProperty{
+			{Name: "TLS_TRUSTED_CERTIFICATES", Value: ""},
+		}, id)
+		require.NoError(t, err)
+		require.Empty(t, details.TlsTrustedCertificates)
+	})
+
+	t.Run("git https api details: invalid identifier", func(t *testing.T) {
+		_, err := parseApiIntegrationGitHttpsApiDetails([]ApiIntegrationProperty{
+			{Name: "TLS_TRUSTED_CERTIFICATES", Value: "NOT_QUALIFIED"},
+		}, id)
+		require.Error(t, err)
+	})
+
+	t.Run("all details: parses mixed-quote identifiers", func(t *testing.T) {
+		details, err := parseApiIntegrationAllDetails([]ApiIntegrationProperty{
+			{Name: "TLS_TRUSTED_CERTIFICATES", Value: `["db"."sch".CERT, DB2.SCH2."cert2"]`},
+		}, id)
+		require.NoError(t, err)
+		require.Equal(t, []SchemaObjectIdentifier{cert1, cert2}, details.TlsTrustedCertificates)
+	})
+
+	t.Run("all details: invalid identifier", func(t *testing.T) {
+		_, err := parseApiIntegrationAllDetails([]ApiIntegrationProperty{
+			{Name: "TLS_TRUSTED_CERTIFICATES", Value: "NOT_QUALIFIED"},
+		}, id)
+		require.Error(t, err)
+	})
 }

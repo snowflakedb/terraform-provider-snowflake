@@ -50,11 +50,7 @@ var DescribeApiIntegrationGitRepositoryOauth2Schema = mergeSchema(map[string]*sc
 		Type:     schema.TypeBool,
 		Computed: true,
 	},
-	"tls_trusted_certificates": {
-		Type:     schema.TypeList,
-		Elem:     &schema.Schema{Type: schema.TypeString},
-		Computed: true,
-	},
+	// tls_trusted_certificates: manual addition and mapping is needed
 	// allowed_prefixes: manual addition and mapping is needed
 	// blocked_prefixes: manual addition and mapping is needed
 	"comment": {
@@ -77,7 +73,7 @@ func ApiIntegrationGitRepositoryOauth2ToSchema(apiIntegrationGitRepositoryOauth2
 	// oauth_allowed_scopes: manual addition and mapping is needed
 	apiIntegrationGitRepositoryOauth2Schema["oauth_username"] = apiIntegrationGitRepositoryOauth2.OauthUsername
 	apiIntegrationGitRepositoryOauth2Schema["use_privatelink_endpoint"] = apiIntegrationGitRepositoryOauth2.UsePrivatelinkEndpoint
-	apiIntegrationGitRepositoryOauth2Schema["tls_trusted_certificates"] = apiIntegrationGitRepositoryOauth2.TlsTrustedCertificates
+	// tls_trusted_certificates: manual addition and mapping is needed
 	// allowed_prefixes: manual addition and mapping is needed
 	// blocked_prefixes: manual addition and mapping is needed
 	apiIntegrationGitRepositoryOauth2Schema["comment"] = apiIntegrationGitRepositoryOauth2.Comment

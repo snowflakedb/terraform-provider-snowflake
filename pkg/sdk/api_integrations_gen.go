@@ -360,7 +360,7 @@ type ApiIntegrationGitHttpsApiDetails struct {
 	OauthAssertionIssuer         string
 	OauthResourceUrl             string
 	UsePrivatelinkEndpoint       bool
-	TlsTrustedCertificates       []string
+	TlsTrustedCertificates       []SchemaObjectIdentifier
 	AllowedPrefixes              []string
 	BlockedPrefixes              []string
 	Comment                      string
@@ -415,7 +415,7 @@ type ApiIntegrationAllDetails struct {
 	OauthAssertionIssuer         string
 	OauthResourceUrl             string
 	UsePrivatelinkEndpoint       bool
-	TlsTrustedCertificates       []string
+	TlsTrustedCertificates       []SchemaObjectIdentifier
 	AllowedPrefixes              []string
 	BlockedPrefixes              []string
 	Comment                      string
@@ -450,7 +450,7 @@ type ApiIntegrationGitRepositoryOauth2 struct {
 	OauthAllowedScopes         []string
 	OauthUsername              string
 	UsePrivatelinkEndpoint     bool
-	TlsTrustedCertificates     []string
+	TlsTrustedCertificates     []SchemaObjectIdentifier
 	AllowedPrefixes            []string
 	BlockedPrefixes            []string
 	Comment                    string
@@ -461,7 +461,7 @@ type ApiIntegrationGitRepositoryPrivateLink struct {
 	ApiProvider                  string
 	AllowedAuthenticationSecrets string
 	UsePrivatelinkEndpoint       bool
-	TlsTrustedCertificates       []string
+	TlsTrustedCertificates       []SchemaObjectIdentifier
 	AllowedPrefixes              []string
 	BlockedPrefixes              []string
 	Comment                      string

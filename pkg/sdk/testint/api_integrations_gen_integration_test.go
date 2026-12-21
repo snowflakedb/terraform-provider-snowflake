@@ -507,7 +507,7 @@ func TestInt_ApiIntegrations(t *testing.T) {
 				HasEnabled(true).
 				HasApiProviderType(sdk.ApiIntegrationGitApiProviderTypeGitHttpsApi).
 				HasUsePrivatelinkEndpoint(true).
-				HasTlsTrustedCertificates(fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())).
+				HasTlsTrustedCertificates(certSecretId).
 				HasAllowedPrefixes(gitPrefix).
 				HasNoBlockedPrefixes().
 				HasComment("").
@@ -595,7 +595,7 @@ func TestInt_ApiIntegrations(t *testing.T) {
 				HasEnabled(true).
 				HasApiProviderType(sdk.ApiIntegrationGitApiProviderTypeGitHttpsApi).
 				HasUsePrivatelinkEndpoint(true).
-				HasTlsTrustedCertificates(fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())).
+				HasTlsTrustedCertificates(certSecretId).
 				HasAllowedPrefixes(gitPrefix).
 				HasBlockedPrefixes(gitOtherPrefix).
 				HasComment("git private link comment").
@@ -877,7 +877,7 @@ func TestInt_ApiIntegrations(t *testing.T) {
 			t, objectassert.ApiIntegrationGitHttpsApiDetails(t, integration.ID()).
 				HasEnabled(true).
 				HasUsePrivatelinkEndpoint(true).
-				HasTlsTrustedCertificates(fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())).
+				HasTlsTrustedCertificates(certSecretId).
 				HasAllowedPrefixes(gitOtherPrefix).
 				HasBlockedPrefixes(gitPrefix).
 				HasComment("changed comment").
@@ -913,7 +913,7 @@ func TestInt_ApiIntegrations(t *testing.T) {
 			t, objectassert.ApiIntegrationGitHttpsApiDetails(t, integration.ID()).
 				HasEnabled(true).
 				HasUsePrivatelinkEndpoint(true).
-				HasTlsTrustedCertificates(fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())).
+				HasTlsTrustedCertificates(certSecretId).
 				HasAllowedPrefixes(gitOtherPrefix).
 				HasBlockedPrefixes(gitPrefix).
 				HasComment("changed comment").
@@ -1106,7 +1106,7 @@ func TestInt_ApiIntegrations(t *testing.T) {
 		assertThatObject(
 			t, objectassert.ApiIntegrationGitHttpsApiDetails(t, integration.ID()).
 				HasUsePrivatelinkEndpoint(true).
-				HasTlsTrustedCertificates(fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())).
+				HasTlsTrustedCertificates(certSecretId).
 				HasAllowedAuthenticationSecrets("ALL"),
 		)
 
@@ -1152,7 +1152,7 @@ func TestInt_ApiIntegrations(t *testing.T) {
 		assertThatObject(
 			t, objectassert.ApiIntegrationGitHttpsApiDetails(t, integration.ID()).
 				HasUsePrivatelinkEndpoint(true).
-				HasTlsTrustedCertificates(fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())),
+				HasTlsTrustedCertificates(certSecretId),
 		)
 
 		err = client.ApiIntegrations.Alter(

@@ -116,7 +116,7 @@ var apiIntegrationGitHttpsApiDetailsDef = apiIntegrationPrefixesAndComment(
 		Text("OauthAssertionIssuer").
 		Text("OauthResourceUrl").
 		Bool("UsePrivatelinkEndpoint").
-		StringList("TlsTrustedCertificates"),
+		Field("TlsTrustedCertificates", "[]SchemaObjectIdentifier"),
 )
 
 var apiIntegrationExternalMcpDetailsDef = apiIntegrationPrefixesAndComment(
@@ -149,7 +149,7 @@ var apiIntegrationAllDetailsDef = apiIntegrationPrefixesAndComment(
 		Text("OauthAssertionIssuer").
 		Text("OauthResourceUrl").
 		Bool("UsePrivatelinkEndpoint").
-		StringList("TlsTrustedCertificates"),
+		Field("TlsTrustedCertificates", "[]SchemaObjectIdentifier"),
 )
 
 var apiIntegrationGitRepositoryTokenDef = apiIntegrationPrefixesAndComment(
@@ -174,7 +174,7 @@ var apiIntegrationGitRepositoryOauth2Def = apiIntegrationPrefixesAndComment(
 			Text("OauthClientId"),
 	).
 		Bool("UsePrivatelinkEndpoint").
-		StringList("TlsTrustedCertificates"),
+		Field("TlsTrustedCertificates", "[]SchemaObjectIdentifier"),
 )
 
 var apiIntegrationGitRepositoryPrivateLinkDef = apiIntegrationPrefixesAndComment(
@@ -183,7 +183,7 @@ var apiIntegrationGitRepositoryPrivateLinkDef = apiIntegrationPrefixesAndComment
 		Text("ApiProvider").
 		Text("AllowedAuthenticationSecrets").
 		Bool("UsePrivatelinkEndpoint").
-		StringList("TlsTrustedCertificates"),
+		Field("TlsTrustedCertificates", "[]SchemaObjectIdentifier"),
 )
 
 var apiIntegrationExternalMcpOauth2Def = apiIntegrationPrefixesAndComment(

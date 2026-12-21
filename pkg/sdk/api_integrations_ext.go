@@ -314,7 +314,11 @@ func parseApiIntegrationGitHttpsApiDetails(properties []ApiIntegrationProperty, 
 				details.UsePrivatelinkEndpoint = v
 			}
 		case "TLS_TRUSTED_CERTIFICATES":
-			details.TlsTrustedCertificates = ParseCommaSeparatedStringArray(prop.Value, false)
+			if ids, err := ParseCommaSeparatedSchemaObjectIdentifierArray(prop.Value); err != nil {
+				errs = append(errs, err)
+			} else {
+				details.TlsTrustedCertificates = ids
+			}
 		case "API_ALLOWED_PREFIXES":
 			details.AllowedPrefixes = ParseCommaSeparatedStringArray(prop.Value, false)
 		case "API_BLOCKED_PREFIXES":
@@ -499,7 +503,11 @@ func parseApiIntegrationAllDetails(properties []ApiIntegrationProperty, id Accou
 				details.UsePrivatelinkEndpoint = v
 			}
 		case "TLS_TRUSTED_CERTIFICATES":
-			details.TlsTrustedCertificates = ParseCommaSeparatedStringArray(prop.Value, false)
+			if ids, err := ParseCommaSeparatedSchemaObjectIdentifierArray(prop.Value); err != nil {
+				errs = append(errs, err)
+			} else {
+				details.TlsTrustedCertificates = ids
+			}
 		case "API_ALLOWED_PREFIXES":
 			details.AllowedPrefixes = ParseCommaSeparatedStringArray(prop.Value, false)
 		case "API_BLOCKED_PREFIXES":

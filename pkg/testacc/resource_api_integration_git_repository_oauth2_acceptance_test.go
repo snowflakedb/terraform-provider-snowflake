@@ -3,7 +3,6 @@
 package testacc
 
 import (
-	"fmt"
 	"regexp"
 	"testing"
 
@@ -590,7 +589,6 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_PrivateLink(t *testing.T) {
 		WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId})
 
 	ref := basic.ResourceReference()
-	tlsDescribeName := fmt.Sprintf(`"%s"."%s".%s`, certSecretId.DatabaseName(), certSecretId.SchemaName(), certSecretId.Name())
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
@@ -642,10 +640,10 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_PrivateLink(t *testing.T) {
 						HasTlsTrustedCertificates(certSecretId.FullyQualifiedName()),
 					resourceshowoutputassert.ApiIntegrationGitHttpsApiDescribeOutput(t, ref).
 						HasUsePrivatelinkEndpoint(true).
-						HasTlsTrustedCertificates(tlsDescribeName),
+						HasTlsTrustedCertificates(certSecretId.FullyQualifiedName()),
 					objectassert.ApiIntegrationGitHttpsApiDetails(t, id).
 						HasUsePrivatelinkEndpoint(true).
-						HasTlsTrustedCertificates(tlsDescribeName).
+						HasTlsTrustedCertificates(certSecretId).
 						HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2),
 				),
 			},
