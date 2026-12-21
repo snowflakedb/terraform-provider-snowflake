@@ -349,4 +349,26 @@ func Test_AfterSetFieldsNotSetByRead(t *testing.T) {
 	t.Run("no call without the hook", func(t *testing.T) {
 		require.NotContains(t, renderLifecycle(t, object()), "AfterSetFieldsNotSetByReadExt")
 	})
+
+	t.Run("an import that describes passes the details to the ext and skips SHOW", func(t *testing.T) {
+		kind := ssot.Attribute{Name: "kind", Type: ssot.AttrString, FixedValue: "A"}
+		model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:       "Pool",
+			NamePlural: "Pools",
+			IdType:     "AccountObjectIdentifier",
+			Attributes: []ssot.Attribute{kind},
+			Describe:   ssot.OutputSpec{Columns: []*ssot.Attribute{&kind}},
+			ResourceHooks: []ssot.ResourceHookOption{
+				ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+				ssot.WithShowByIdInSdk(ssot.Generated()),
+				ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
+			},
+		}}, nil, nil)
+		require.True(t, model.ImportShowRowIgnored())
+		require.True(t, model.ImportSkipsShow())
+		require.Equal(t, "poolDetails", model.ImportAfterArgument())
+		lifecycle := renderLifecycle(t, model)
+		require.Contains(t, lifecycle, "poolAfterSetFieldsNotSetByReadExt(d, id, poolDetails, importPermissiveMode),")
+		require.NotContains(t, lifecycle, "ShowByID(ctx, id)")
+	})
 }

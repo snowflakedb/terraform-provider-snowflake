@@ -72,9 +72,8 @@ func catalogIntegrationOpenCatalogSetConfigFieldsExt(_ context.Context, d *schem
 	)
 }
 
-func catalogIntegrationOpenCatalogSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.AccountObjectIdentifier, details *sdk.CatalogIntegrationOpenCatalogDetails, importPermissiveMode bool) error {
+func catalogIntegrationOpenCatalogAfterSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.AccountObjectIdentifier, details *sdk.CatalogIntegrationOpenCatalogDetails, importPermissiveMode bool) error {
 	return errors.Join(
-		importIntAttribute(d, "refresh_interval_seconds", importPermissiveMode, details.RefreshIntervalSeconds),
 		setOpenCatalogRestConfigInState(d, details, importPermissiveMode),
 		setOpenCatalogRestAuthInState(d, details, importPermissiveMode),
 	)
@@ -109,18 +108,6 @@ func catalogIntegrationOpenCatalogShowByIdSafelyInSdkExt(ctx context.Context, d 
 		return nil, diag.FromErr(err)
 	}
 	return s, nil
-}
-
-func catalogIntegrationOpenCatalogShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.CatalogIntegrationOpenCatalogDetails, error) {
-	client := meta.(*provider.Context).Client
-	details, err := client.CatalogIntegrations.DescribeOpenCatalogDetails(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	if details.CatalogSource != sdk.CatalogIntegrationCatalogSourceTypePolaris {
-		return nil, fmt.Errorf("invalid catalog source type, expected %s, got %s", sdk.CatalogIntegrationCatalogSourceTypePolaris, details.CatalogSource)
-	}
-	return details, nil
 }
 
 func catalogIntegrationOpenCatalogDescribeInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.CatalogIntegrationOpenCatalogDetails, error) {

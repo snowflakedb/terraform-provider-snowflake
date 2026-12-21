@@ -6,17 +6,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 )
 
-// Nested blocks, ExactlyOneOf, and Sensitive are generated. This adds empty-string checks,
-// describe diff suppressors, and the describe-only catalog_source attribute.
+// Nested blocks, ExactlyOneOf, and Sensitive are generated. This adds empty-string checks and describe diff suppressors.
 func catalogIntegrationIcebergRestAttributesModificationExt(s map[string]*schema.Schema) map[string]*schema.Schema {
 	s["catalog_namespace"].ValidateFunc = validation.StringIsNotEmpty
-
-	s["catalog_source"] = &schema.Schema{
-		Type:     schema.TypeString,
-		Computed: true,
-		Description: joinWithSpace("Specifies the type of catalog source.",
-			"This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens."),
-	}
 
 	// TODO: dotted keys below never match. describe_output stores these blocks as nested lists, and
 	// IgnoreChangeToCurrentSnowflakeValueInDescribe looks up one flat key. Drop them or switch to

@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -39,13 +40,21 @@ func ImportCatalogIntegrationOpenCatalog(ctx context.Context, d *tfschema.Resour
 		return nil, err
 	}
 
-	catalogIntegrationOpenCatalog, err := catalogIntegrationOpenCatalogShowByIdInSdkExt(ctx, meta, id)
+	catalogIntegrationOpenCatalogDetails, err := meta.(*provider.Context).Client.CatalogIntegrations.DescribeOpenCatalogDetails(ctx, id)
 	if err != nil {
 		return nil, err
 	}
+	if string(catalogIntegrationOpenCatalogDetails.CatalogSource) != "POLARIS" {
+		return nil, fmt.Errorf("invalid catalog_source, expected POLARIS, got %s", string(catalogIntegrationOpenCatalogDetails.CatalogSource))
+	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := catalogIntegrationOpenCatalogSetFieldsNotSetByReadExt(d, id, catalogIntegrationOpenCatalog, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		importIntAttribute(d, "refresh_interval_seconds", importPermissiveMode, catalogIntegrationOpenCatalogDetails.RefreshIntervalSeconds),
+		catalogIntegrationOpenCatalogAfterSetFieldsNotSetByReadExt(d, id, catalogIntegrationOpenCatalogDetails, importPermissiveMode),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

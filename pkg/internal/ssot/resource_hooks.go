@@ -280,7 +280,8 @@ func WithSetFieldsNotSetByRead(h ResourceHook) ResourceHookOption {
 }
 
 // WithAfterSetFieldsNotSetByRead adds the ext call that writes the rest of the import after the generated SetFieldsNotSetByRead:
-// <prefix>AfterSetFieldsNotSetByReadExt(d, id, row, importPermissiveMode).
+// <prefix>AfterSetFieldsNotSetByReadExt(d, id, row, importPermissiveMode). The row is the SHOW row, or the DESCRIBE details
+// when the import describes.
 func WithAfterSetFieldsNotSetByRead(h ResourceHook) ResourceHookOption {
 	return func(hooks *ResourceHooks) { hooks.AfterSetFieldsNotSetByRead = h }
 }

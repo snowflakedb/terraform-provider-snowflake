@@ -2,5 +2,5 @@
 {{- if .Hooks.AfterSetFieldsNotSetByRead.Generate -}}
 {{ Unimplemented "AfterSetFieldsNotSetByRead" }}
 {{- else if .Hooks.AfterSetFieldsNotSetByRead.Present -}}
-		{{ .Prefix }}AfterSetFieldsNotSetByReadExt(d, id, {{ .Prefix }}, importPermissiveMode),
+		{{ .Prefix }}AfterSetFieldsNotSetByReadExt(d, id, {{ .ImportAfterArgument }}, importPermissiveMode),
 {{ end -}}

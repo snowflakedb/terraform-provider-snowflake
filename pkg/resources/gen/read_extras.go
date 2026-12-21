@@ -77,7 +77,22 @@ func (m ResourceModel) importsFrom(inShow bool) bool {
 
 // ImportShowRowIgnored is true when the generated SetFieldsNotSetByRead and the checks write and read nothing from the SHOW row. The ext after the writes gets the row.
 func (m ResourceModel) ImportShowRowIgnored() bool {
-	return m.Hooks.SetFieldsNotSetByRead.Generate && !m.importsFrom(true) && len(m.ImportShowGuards()) == 0 && !m.Hooks.AfterSetFieldsNotSetByRead.Present
+	return m.Hooks.SetFieldsNotSetByRead.Generate && !m.importsFrom(true) && len(m.ImportShowGuards()) == 0 && !m.importPassesShowRowToExt()
+}
+
+// importPassesShowRowToExt is true when the ext after the generated writes gets the SHOW row. An import that describes
+// passes the DESCRIBE details instead, so it can skip SHOW.
+func (m ResourceModel) importPassesShowRowToExt() bool {
+	return m.Hooks.AfterSetFieldsNotSetByRead.Present && !m.ImportNeedsDescribe()
+}
+
+// ImportAfterArgument is the object that the ext after the generated writes gets: the DESCRIBE details when the import
+// describes, otherwise the SHOW row.
+func (m ResourceModel) ImportAfterArgument() string {
+	if m.ImportNeedsDescribe() {
+		return m.Prefix() + "Details"
+	}
+	return m.Prefix()
 }
 
 // ImportNeedsDescribe is true when the generated import reads the DESCRIBE details: it writes an attribute from them or guards the variant with them.

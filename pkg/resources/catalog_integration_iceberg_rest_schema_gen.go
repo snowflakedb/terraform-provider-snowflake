@@ -180,6 +180,11 @@ var catalogIntegrationIcebergRestAttributesSchema = catalogIntegrationIcebergRes
 		},
 		Description: "Specifies Signature Version 4 as the authentication type for Snowflake to use to connect to the Iceberg REST catalog.",
 	},
+	"catalog_source": {
+		Type:        tfschema.TypeString,
+		Computed:    true,
+		Description: "Specifies the type of catalog source. This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens. " + enumValuesDescription(sdk.AllCatalogIntegrationCatalogSourceTypesSupported),
+	},
 })
 
 var catalogIntegrationIcebergRestSchema = collections.MergeMaps(

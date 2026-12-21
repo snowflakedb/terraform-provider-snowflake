@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -49,13 +50,21 @@ func ImportCatalogIntegrationIcebergRest(ctx context.Context, d *tfschema.Resour
 		return nil, err
 	}
 
-	catalogIntegrationIcebergRest, err := catalogIntegrationIcebergRestShowByIdInSdkExt(ctx, meta, id)
+	catalogIntegrationIcebergRestDetails, err := meta.(*provider.Context).Client.CatalogIntegrations.DescribeIcebergRestDetails(ctx, id)
 	if err != nil {
 		return nil, err
 	}
+	if string(catalogIntegrationIcebergRestDetails.CatalogSource) != "ICEBERG_REST" {
+		return nil, fmt.Errorf("invalid catalog_source, expected ICEBERG_REST, got %s", string(catalogIntegrationIcebergRestDetails.CatalogSource))
+	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := catalogIntegrationIcebergRestSetFieldsNotSetByReadExt(d, id, catalogIntegrationIcebergRest, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		importIntAttribute(d, "refresh_interval_seconds", importPermissiveMode, catalogIntegrationIcebergRestDetails.RefreshIntervalSeconds),
+		catalogIntegrationIcebergRestAfterSetFieldsNotSetByReadExt(d, id, catalogIntegrationIcebergRestDetails, importPermissiveMode),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil
