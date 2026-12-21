@@ -95,18 +95,13 @@ func warehouseAdaptiveHierarchyRenameExt(ctx context.Context, d *schema.Resource
 	return nil
 }
 
-func warehouseAdaptiveSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, w *sdk.WarehouseAdaptive, importPermissiveMode bool) error {
+func warehouseAdaptiveAfterSetFieldsNotSetByReadExt(_ *schema.ResourceData, id sdk.AccountObjectIdentifier, w *sdk.WarehouseAdaptive, _ bool) error {
 	// Warehouses of other types can be imported and converted to ADAPTIVE with an in-place ALTER during the next update.
 	// INTERACTIVE is the exception and Snowflake rejects it.
 	if w.Type == sdk.WarehouseTypeInteractive {
 		return fmt.Errorf("warehouse %s is an interactive warehouse and cannot be converted to ADAPTIVE; use snowflake_warehouse_interactive instead", id.FullyQualifiedName())
 	}
-
-	return errors.Join(
-		d.Set("name", id.Name()),
-		importOptionalStringAttribute(d, "max_query_performance_level", importPermissiveMode, w.MaxQueryPerformanceLevel),
-		importOptionalIntWithIntDefaultAttribute(d, "query_throughput_multiplier", importPermissiveMode, w.QueryThroughputMultiplier),
-	)
+	return nil
 }
 
 // =============================================================================

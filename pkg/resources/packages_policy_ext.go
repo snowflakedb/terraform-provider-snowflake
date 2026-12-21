@@ -37,11 +37,6 @@ func packagesPolicyShowByIdInSdkExt(ctx context.Context, meta any, id sdk.Schema
 	return meta.(*provider.Context).Client.PackagesPolicies.Describe(ctx, id)
 }
 
-func packagesPolicySetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, details *sdk.PackagesPolicyDetails, importPermissiveMode bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
-		importSetAttribute(d, "allowlist", importPermissiveMode, details.Allowlist),
-	)
+func packagesPolicyAfterSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.SchemaObjectIdentifier, details *sdk.PackagesPolicyDetails, importPermissiveMode bool) error {
+	return importSetAttribute(d, "allowlist", importPermissiveMode, details.Allowlist)
 }

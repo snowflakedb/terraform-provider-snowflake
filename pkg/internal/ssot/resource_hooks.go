@@ -33,6 +33,7 @@ type ResourceHooks struct {
 	AlterUnsetInSdk                 ResourceHook
 	AfterAlter                      ResourceHook
 	SetFieldsNotSetByRead           ResourceHook
+	AfterSetFieldsNotSetByRead      ResourceHook
 	ShowByIdInSdk                   ResourceHook
 	DropSafelyInSdk                 ResourceHook
 	StateUpgraders                  ResourceHook
@@ -100,6 +101,7 @@ func DefaultResourceExtHooks(opts ...ResourceHookOption) ResourceHooks {
 		AlterUnsetInSdk:                 ExtCall(),
 		AfterAlter:                      Omitted(),
 		SetFieldsNotSetByRead:           ExtCall(),
+		AfterSetFieldsNotSetByRead:      Omitted(),
 		ShowByIdInSdk:                   ExtCall(),
 		DropSafelyInSdk:                 Omitted(),
 		StateUpgraders:                  Omitted(),
@@ -126,6 +128,7 @@ func DefaultResourceExtHooks(opts ...ResourceHookOption) ResourceHooks {
 	}
 	deriveOutputSetHooks(&h)
 	deriveConstructorHooks(&h)
+	validateImportHooks(h)
 	return h
 }
 
@@ -143,6 +146,13 @@ func (obj Object) Hooks(derived ...ResourceHookOption) ResourceHooks {
 func deriveConstructorHooks(h *ResourceHooks) {
 	if h.Constructor.Generate {
 		h.DropSafelyInSdk = Generated()
+	}
+}
+
+// validateImportHooks rejects an AfterSetFieldsNotSetByRead without the generated SetFieldsNotSetByRead, which would call it.
+func validateImportHooks(h ResourceHooks) {
+	if h.AfterSetFieldsNotSetByRead.Present && !h.SetFieldsNotSetByRead.Generate {
+		panic("AfterSetFieldsNotSetByRead requires SetFieldsNotSetByRead to be generated")
 	}
 }
 
@@ -267,6 +277,12 @@ func WithAfterAlter(h ResourceHook) ResourceHookOption {
 
 func WithSetFieldsNotSetByRead(h ResourceHook) ResourceHookOption {
 	return func(hooks *ResourceHooks) { hooks.SetFieldsNotSetByRead = h }
+}
+
+// WithAfterSetFieldsNotSetByRead adds the ext call that writes the rest of the import after the generated SetFieldsNotSetByRead:
+// <prefix>AfterSetFieldsNotSetByReadExt(d, id, row, importPermissiveMode).
+func WithAfterSetFieldsNotSetByRead(h ResourceHook) ResourceHookOption {
+	return func(hooks *ResourceHooks) { hooks.AfterSetFieldsNotSetByRead = h }
 }
 
 func WithShowByIdInSdk(h ResourceHook) ResourceHookOption {

@@ -57,11 +57,8 @@ func authenticationPolicyEnumStrings[T ~string](values []T) []string {
 	return out
 }
 
-func authenticationPolicySetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, details *sdk.AuthenticationPolicyDetails, importPermissiveMode bool) error {
+func authenticationPolicyAfterSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.SchemaObjectIdentifier, details *sdk.AuthenticationPolicyDetails, importPermissiveMode bool) error {
 	return errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
 		importSetAttribute(d, "authentication_methods", importPermissiveMode, details.AuthenticationMethods),
 		importStringAttribute(d, "mfa_enrollment", importPermissiveMode, details.MfaEnrollment),
 		importSetAttribute(d, "client_types", importPermissiveMode, details.ClientTypes),

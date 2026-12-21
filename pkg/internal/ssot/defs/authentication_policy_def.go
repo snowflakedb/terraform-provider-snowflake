@@ -471,6 +471,8 @@ var AuthenticationPolicy = ssot.Object{
 		),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.ExtCall()),

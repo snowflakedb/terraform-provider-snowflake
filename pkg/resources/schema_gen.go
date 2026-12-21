@@ -63,7 +63,12 @@ func ImportSchema(ctx context.Context, d *tfschema.ResourceData, meta any) ([]*t
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := schemaSetFieldsNotSetByReadExt(d, id, schema, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		d.Set("database", id.DatabaseName()),
+		schemaAfterSetFieldsNotSetByReadExt(d, id, schema, importPermissiveMode),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

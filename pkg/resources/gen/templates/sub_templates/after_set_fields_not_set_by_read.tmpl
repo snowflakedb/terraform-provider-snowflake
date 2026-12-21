@@ -1,0 +1,6 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/ -}}
+{{- if .Hooks.AfterSetFieldsNotSetByRead.Generate -}}
+{{ Unimplemented "AfterSetFieldsNotSetByRead" }}
+{{- else if .Hooks.AfterSetFieldsNotSetByRead.Present -}}
+		{{ .Prefix }}AfterSetFieldsNotSetByReadExt(d, id, {{ .Prefix }}, importPermissiveMode),
+{{ end -}}

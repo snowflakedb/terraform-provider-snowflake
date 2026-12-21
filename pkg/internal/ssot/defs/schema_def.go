@@ -175,6 +175,8 @@ var Schema = ssot.Object{
 		},
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithBeforeCreate(ssot.Generated()),
 		// Generated hierarchy rename has no database-object path.

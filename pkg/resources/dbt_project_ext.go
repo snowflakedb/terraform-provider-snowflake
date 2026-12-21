@@ -13,23 +13,15 @@ import (
 
 // The attributes that Read writes only through the external changes are imported with the Snowflake value in enforcing mode and
 // with the unset value in permissive mode. FROM is required, so both modes import the source location of the live version.
-func dbtProjectSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, dbtProject *sdk.DbtProject, importPermissiveMode bool) error {
-	errs := errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
-		importStringAttribute(d, "dbt_version", importPermissiveMode, dbtProject.DbtVersion),
-		importBooleanStringAttribute(d, "auto_compile", importPermissiveMode, dbtProject.AutoCompile),
-		importBooleanStringAttribute(d, "default_writeback", importPermissiveMode, dbtProject.DefaultWriteback),
-	)
-	if dbtProject.DefaultVersionSourceLocationUri != nil {
-		source, err := sdk.ParseDbtProjectSource(*dbtProject.DefaultVersionSourceLocationUri, dbtProject.LastDeployedFrom)
-		errs = errors.Join(errs, err)
-		if err == nil {
-			errs = errors.Join(errs, d.Set("from", dbtProjectFromToState(source)))
-		}
+func dbtProjectAfterSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.SchemaObjectIdentifier, dbtProject *sdk.DbtProject, _ bool) error {
+	if dbtProject.DefaultVersionSourceLocationUri == nil {
+		return nil
 	}
-	return errs
+	source, err := sdk.ParseDbtProjectSource(*dbtProject.DefaultVersionSourceLocationUri, dbtProject.LastDeployedFrom)
+	if err != nil {
+		return err
+	}
+	return d.Set("from", dbtProjectFromToState(source))
 }
 
 func toDbtProjectExternalAccessIntegrations(value any) (sdk.AccountObjectIdentifier, error) {

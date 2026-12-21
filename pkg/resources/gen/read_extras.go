@@ -75,9 +75,9 @@ func (m ResourceModel) importsFrom(inShow bool) bool {
 	return false
 }
 
-// ImportShowRowIgnored is true when the generated SetFieldsNotSetByRead writes nothing from the SHOW row.
+// ImportShowRowIgnored is true when the generated SetFieldsNotSetByRead and the checks write and read nothing from the SHOW row. The ext after the writes gets the row.
 func (m ResourceModel) ImportShowRowIgnored() bool {
-	return m.Hooks.SetFieldsNotSetByRead.Generate && !m.importsFrom(true) && len(m.ImportShowGuards()) == 0
+	return m.Hooks.SetFieldsNotSetByRead.Generate && !m.importsFrom(true) && len(m.ImportShowGuards()) == 0 && !m.Hooks.AfterSetFieldsNotSetByRead.Present
 }
 
 // ImportNeedsDescribe is true when the generated import reads the DESCRIBE details: it writes an attribute from them or guards the variant with them.
@@ -176,7 +176,7 @@ func (m ResourceModel) ImportGuards() []ImportGuard {
 
 // ImportNeedsPermissiveMode is true when the import reads the experiment: the ext call, or an attribute written from SHOW or DESCRIBE.
 func (m ResourceModel) ImportNeedsPermissiveMode() bool {
-	return (m.Hooks.SetFieldsNotSetByRead.Present && !m.Hooks.SetFieldsNotSetByRead.Generate) || len(m.ImportAttributeSets()) > 0
+	return (m.Hooks.SetFieldsNotSetByRead.Present && !m.Hooks.SetFieldsNotSetByRead.Generate) || len(m.ImportAttributeSets()) > 0 || m.Hooks.AfterSetFieldsNotSetByRead.Present
 }
 
 func (m ResourceModel) importCall(attr ResourceAttribute, col ssot.Column, row string) string {

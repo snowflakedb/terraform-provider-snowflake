@@ -48,7 +48,16 @@ func ImportDbtProject(ctx context.Context, d *tfschema.ResourceData, meta any) (
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := dbtProjectSetFieldsNotSetByReadExt(d, id, dbtProject, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		d.Set("database", id.DatabaseName()),
+		d.Set("schema", id.SchemaName()),
+		importStringAttribute(d, "dbt_version", importPermissiveMode, dbtProject.DbtVersion),
+		importBooleanStringAttribute(d, "auto_compile", importPermissiveMode, dbtProject.AutoCompile),
+		importBooleanStringAttribute(d, "default_writeback", importPermissiveMode, dbtProject.DefaultWriteback),
+		dbtProjectAfterSetFieldsNotSetByReadExt(d, id, dbtProject, importPermissiveMode),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil
