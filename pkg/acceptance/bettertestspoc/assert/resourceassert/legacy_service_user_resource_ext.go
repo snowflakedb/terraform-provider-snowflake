@@ -2,8 +2,6 @@ package resourceassert
 
 import (
 	"strconv"
-
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 func (u *LegacyServiceUserResourceAssert) HasDisabledBool(expected bool) *LegacyServiceUserResourceAssert {
@@ -14,10 +12,6 @@ func (u *LegacyServiceUserResourceAssert) HasDisabledBool(expected bool) *Legacy
 func (u *LegacyServiceUserResourceAssert) HasMustChangePasswordBool(expected bool) *LegacyServiceUserResourceAssert {
 	u.ValueSet("must_change_password", strconv.FormatBool(expected))
 	return u
-}
-
-func (u *LegacyServiceUserResourceAssert) HasDefaultSecondaryRolesOptionEnum(expected sdk.SecondaryRolesOption) *LegacyServiceUserResourceAssert {
-	return u.HasDefaultSecondaryRolesOptionString(string(expected))
 }
 
 func (u *LegacyServiceUserResourceAssert) HasDefaultWorkloadIdentityOidc(issuer, subject string, audienceList ...string) *LegacyServiceUserResourceAssert {

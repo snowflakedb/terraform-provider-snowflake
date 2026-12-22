@@ -2,17 +2,11 @@ package resourceassert
 
 import (
 	"strconv"
-
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 func (u *ServiceUserResourceAssert) HasDisabledBool(expected bool) *ServiceUserResourceAssert {
 	u.ValueSet("disabled", strconv.FormatBool(expected))
 	return u
-}
-
-func (u *ServiceUserResourceAssert) HasDefaultSecondaryRolesOptionEnum(expected sdk.SecondaryRolesOption) *ServiceUserResourceAssert {
-	return u.HasDefaultSecondaryRolesOptionString(string(expected))
 }
 
 func (u *ServiceUserResourceAssert) HasDefaultWorkloadIdentityOidc(issuer, subject string, audienceList ...string) *ServiceUserResourceAssert {

@@ -2,8 +2,6 @@ package resourceassert
 
 import (
 	"strconv"
-
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 // HasMaskingPoliciesLength checks that the masking_policies field has the expected length
@@ -26,8 +24,4 @@ func (t *TagResourceAssert) HasOnConflictCustomValue(expected string) *TagResour
 func (t *TagResourceAssert) HasOnConflictAllowedValuesSequence() *TagResourceAssert {
 	t.ValueSet("on_conflict.0.allowed_values_sequence", "true")
 	return t
-}
-
-func (t *TagResourceAssert) HasPropagateEnum(expected sdk.TagPropagation) *TagResourceAssert {
-	return t.HasPropagateString(string(expected))
 }

@@ -3,15 +3,8 @@ package resourceassert
 import (
 	"strconv"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
-
-func (t *TaskResourceAssert) HasAfterIdentifier(expected ...sdk.SchemaObjectIdentifier) *TaskResourceAssert {
-	return t.HasAfter(collections.Map(expected, func(v sdk.SchemaObjectIdentifier) string {
-		return v.FullyQualifiedName()
-	})...)
-}
 
 func (t *TaskResourceAssert) HasScheduleSeconds(seconds int) *TaskResourceAssert {
 	t.ValueSet("schedule.#", "1")
@@ -54,11 +47,6 @@ func (t *TaskResourceAssert) HasNoScheduleSet() *TaskResourceAssert {
 	return t
 }
 
-func (t *TaskResourceAssert) HasUserTaskManagedInitialWarehouseSizeEnum(size sdk.WarehouseSize) *TaskResourceAssert {
-	t.ValueSet("user_task_managed_initial_warehouse_size", string(size))
-	return t
-}
-
 func (t *TaskResourceAssert) HasTargetCompletionIntervalSeconds(seconds int) *TaskResourceAssert {
 	t.ValueSet("target_completion_interval.#", "1")
 	t.ValueSet("target_completion_interval.0.seconds", strconv.Itoa(seconds))
@@ -85,16 +73,6 @@ func (t *TaskResourceAssert) HasTargetCompletionIntervalHours(hours int) *TaskRe
 
 func (t *TaskResourceAssert) HasNoTargetCompletionInterval() *TaskResourceAssert {
 	t.ValueSet("target_completion_interval.#", "0")
-	return t
-}
-
-func (t *TaskResourceAssert) HasServerlessTaskMinStatementSizeEnum(size sdk.WarehouseSize) *TaskResourceAssert {
-	t.ValueSet("serverless_task_min_statement_size", string(size))
-	return t
-}
-
-func (t *TaskResourceAssert) HasServerlessTaskMaxStatementSizeEnum(size sdk.WarehouseSize) *TaskResourceAssert {
-	t.ValueSet("serverless_task_max_statement_size", string(size))
 	return t
 }
 

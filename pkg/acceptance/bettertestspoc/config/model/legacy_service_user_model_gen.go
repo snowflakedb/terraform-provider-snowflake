@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -190,8 +191,18 @@ func (l *LegacyServiceUserModel) WithBinaryInputFormat(binaryInputFormat string)
 	return l
 }
 
+func (l *LegacyServiceUserModel) WithBinaryInputFormatEnum(binaryInputFormat sdk.BinaryInputFormat) *LegacyServiceUserModel {
+	l.BinaryInputFormat = tfconfig.StringVariable(string(binaryInputFormat))
+	return l
+}
+
 func (l *LegacyServiceUserModel) WithBinaryOutputFormat(binaryOutputFormat string) *LegacyServiceUserModel {
 	l.BinaryOutputFormat = tfconfig.StringVariable(binaryOutputFormat)
+	return l
+}
+
+func (l *LegacyServiceUserModel) WithBinaryOutputFormatEnum(binaryOutputFormat sdk.BinaryOutputFormat) *LegacyServiceUserModel {
+	l.BinaryOutputFormat = tfconfig.StringVariable(string(binaryOutputFormat))
 	return l
 }
 
@@ -245,6 +256,11 @@ func (l *LegacyServiceUserModel) WithClientTimestampTypeMapping(clientTimestampT
 	return l
 }
 
+func (l *LegacyServiceUserModel) WithClientTimestampTypeMappingEnum(clientTimestampTypeMapping sdk.ClientTimestampTypeMapping) *LegacyServiceUserModel {
+	l.ClientTimestampTypeMapping = tfconfig.StringVariable(string(clientTimestampTypeMapping))
+	return l
+}
+
 func (l *LegacyServiceUserModel) WithComment(comment string) *LegacyServiceUserModel {
 	l.Comment = tfconfig.StringVariable(comment)
 	return l
@@ -282,6 +298,11 @@ func (l *LegacyServiceUserModel) WithDefaultRole(defaultRole string) *LegacyServ
 
 func (l *LegacyServiceUserModel) WithDefaultSecondaryRolesOption(defaultSecondaryRolesOption string) *LegacyServiceUserModel {
 	l.DefaultSecondaryRolesOption = tfconfig.StringVariable(defaultSecondaryRolesOption)
+	return l
+}
+
+func (l *LegacyServiceUserModel) WithDefaultSecondaryRolesOptionEnum(defaultSecondaryRolesOption sdk.SecondaryRolesOption) *LegacyServiceUserModel {
+	l.DefaultSecondaryRolesOption = tfconfig.StringVariable(string(defaultSecondaryRolesOption))
 	return l
 }
 
@@ -342,8 +363,18 @@ func (l *LegacyServiceUserModel) WithGeographyOutputFormat(geographyOutputFormat
 	return l
 }
 
+func (l *LegacyServiceUserModel) WithGeographyOutputFormatEnum(geographyOutputFormat sdk.GeographyOutputFormat) *LegacyServiceUserModel {
+	l.GeographyOutputFormat = tfconfig.StringVariable(string(geographyOutputFormat))
+	return l
+}
+
 func (l *LegacyServiceUserModel) WithGeometryOutputFormat(geometryOutputFormat string) *LegacyServiceUserModel {
 	l.GeometryOutputFormat = tfconfig.StringVariable(geometryOutputFormat)
+	return l
+}
+
+func (l *LegacyServiceUserModel) WithGeometryOutputFormatEnum(geometryOutputFormat sdk.GeometryOutputFormat) *LegacyServiceUserModel {
+	l.GeometryOutputFormat = tfconfig.StringVariable(string(geometryOutputFormat))
 	return l
 }
 
@@ -387,8 +418,18 @@ func (l *LegacyServiceUserModel) WithLogEventLevel(logEventLevel string) *Legacy
 	return l
 }
 
+func (l *LegacyServiceUserModel) WithLogEventLevelEnum(logEventLevel sdk.LogLevel) *LegacyServiceUserModel {
+	l.LogEventLevel = tfconfig.StringVariable(string(logEventLevel))
+	return l
+}
+
 func (l *LegacyServiceUserModel) WithLogLevel(logLevel string) *LegacyServiceUserModel {
 	l.LogLevel = tfconfig.StringVariable(logLevel)
+	return l
+}
+
+func (l *LegacyServiceUserModel) WithLogLevelEnum(logLevel sdk.LogLevel) *LegacyServiceUserModel {
+	l.LogLevel = tfconfig.StringVariable(string(logLevel))
 	return l
 }
 
@@ -414,6 +455,11 @@ func (l *LegacyServiceUserModel) WithMustChangePassword(mustChangePassword strin
 
 func (l *LegacyServiceUserModel) WithNetworkPolicy(networkPolicy string) *LegacyServiceUserModel {
 	l.NetworkPolicy = tfconfig.StringVariable(networkPolicy)
+	return l
+}
+
+func (l *LegacyServiceUserModel) WithNetworkPolicySdk(networkPolicy sdk.AccountObjectIdentifier) *LegacyServiceUserModel {
+	l.NetworkPolicy = tfconfig.StringVariable(networkPolicy.Name())
 	return l
 }
 
@@ -562,6 +608,11 @@ func (l *LegacyServiceUserModel) WithTimestampTypeMapping(timestampTypeMapping s
 	return l
 }
 
+func (l *LegacyServiceUserModel) WithTimestampTypeMappingEnum(timestampTypeMapping sdk.TimestampTypeMapping) *LegacyServiceUserModel {
+	l.TimestampTypeMapping = tfconfig.StringVariable(string(timestampTypeMapping))
+	return l
+}
+
 func (l *LegacyServiceUserModel) WithTimestampTzOutputFormat(timestampTzOutputFormat string) *LegacyServiceUserModel {
 	l.TimestampTzOutputFormat = tfconfig.StringVariable(timestampTzOutputFormat)
 	return l
@@ -577,6 +628,11 @@ func (l *LegacyServiceUserModel) WithTraceLevel(traceLevel string) *LegacyServic
 	return l
 }
 
+func (l *LegacyServiceUserModel) WithTraceLevelEnum(traceLevel sdk.TraceLevel) *LegacyServiceUserModel {
+	l.TraceLevel = tfconfig.StringVariable(string(traceLevel))
+	return l
+}
+
 func (l *LegacyServiceUserModel) WithTransactionAbortOnError(transactionAbortOnError bool) *LegacyServiceUserModel {
 	l.TransactionAbortOnError = tfconfig.BoolVariable(transactionAbortOnError)
 	return l
@@ -587,6 +643,11 @@ func (l *LegacyServiceUserModel) WithTransactionDefaultIsolationLevel(transactio
 	return l
 }
 
+func (l *LegacyServiceUserModel) WithTransactionDefaultIsolationLevelEnum(transactionDefaultIsolationLevel sdk.TransactionDefaultIsolationLevel) *LegacyServiceUserModel {
+	l.TransactionDefaultIsolationLevel = tfconfig.StringVariable(string(transactionDefaultIsolationLevel))
+	return l
+}
+
 func (l *LegacyServiceUserModel) WithTwoDigitCenturyStart(twoDigitCenturyStart int) *LegacyServiceUserModel {
 	l.TwoDigitCenturyStart = tfconfig.IntegerVariable(twoDigitCenturyStart)
 	return l
@@ -594,6 +655,11 @@ func (l *LegacyServiceUserModel) WithTwoDigitCenturyStart(twoDigitCenturyStart i
 
 func (l *LegacyServiceUserModel) WithUnsupportedDdlAction(unsupportedDdlAction string) *LegacyServiceUserModel {
 	l.UnsupportedDdlAction = tfconfig.StringVariable(unsupportedDdlAction)
+	return l
+}
+
+func (l *LegacyServiceUserModel) WithUnsupportedDdlActionEnum(unsupportedDdlAction sdk.UnsupportedDDLAction) *LegacyServiceUserModel {
+	l.UnsupportedDdlAction = tfconfig.StringVariable(string(unsupportedDdlAction))
 	return l
 }
 
