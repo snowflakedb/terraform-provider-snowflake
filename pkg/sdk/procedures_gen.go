@@ -230,12 +230,12 @@ type DropProcedureOptions struct {
 	name      SchemaObjectIdentifierWithArguments `ddl:"identifier"`
 }
 
-// ShowProcedureOptions is based on https://docs.snowflake.com/en/sql-reference/sql/show-procedures.
+// ShowProcedureOptions is based on https://docs.snowflake.com/en/sql-reference/sql/show-user-procedures.
 type ShowProcedureOptions struct {
-	show       bool        `ddl:"static" sql:"SHOW"`
-	procedures bool        `ddl:"static" sql:"PROCEDURES"`
-	Like       *Like       `ddl:"keyword" sql:"LIKE"`
-	In         *ExtendedIn `ddl:"keyword" sql:"IN"`
+	show           bool        `ddl:"static" sql:"SHOW"`
+	userProcedures bool        `ddl:"static" sql:"USER PROCEDURES"`
+	Like           *Like       `ddl:"keyword" sql:"LIKE"`
+	In             *ExtendedIn `ddl:"keyword" sql:"IN"`
 }
 
 type proceduresRow struct {
@@ -266,7 +266,7 @@ type Procedure struct {
 	IsAnsi                     bool
 	MinNumArguments            int
 	MaxNumArguments            int
-	Arguments                  []datatypes.DataType
+	Arguments                  []ShowArgument
 	Description                string
 	CatalogName                string
 	IsTableFunction            bool

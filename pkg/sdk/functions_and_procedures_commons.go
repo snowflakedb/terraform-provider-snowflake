@@ -76,6 +76,7 @@ func parseFunctionOrProcedureStageLocationPath(location string) (*NormalizedPath
 type functionOrProcedureShowArguments struct {
 	Arguments     []datatypes.DataType
 	ArgumentsRaw  []string
+	ArgumentModes []*ProcedureArgumentMode
 	ReturnType    datatypes.DataType
 	ReturnTypeRaw string
 }
@@ -92,9 +93,22 @@ func parseFunctionOrProcedureShowArguments(name string, argumentsRaw string) (*f
 	argumentsRawList := collections.Map(parsedArguments, func(a ParsedArgument) string {
 		return a.ArgType
 	})
+	argumentModes := make([]*ProcedureArgumentMode, len(parsedArguments))
+	for i, a := range parsedArguments {
+		// SHOW does not list the argument names, so the only thing that can come before the type is the mode.
+		if a.ArgName == "" {
+			continue
+		}
+		mode, err := ToProcedureArgumentMode(a.ArgName)
+		if err != nil {
+			return nil, err
+		}
+		argumentModes[i] = &mode
+	}
 	return &functionOrProcedureShowArguments{
 		Arguments:     collections.Map(argumentsRawList, parseDataTypeOrNil),
 		ArgumentsRaw:  argumentsRawList,
+		ArgumentModes: argumentModes,
 		ReturnType:    parseDataTypeOrNil(returnTypeRaw),
 		ReturnTypeRaw: returnTypeRaw,
 	}, nil

@@ -20,7 +20,6 @@ import (
 )
 
 // TODO [SNOW-1850370]: 'ExtendedIn' struct for procedures not support keyword "CLASS" now
-// TODO [SNOW-1850370]: Call/CreateAndCall methods were not updated before V1 because we are not using them
 func TestInt_Procedures(t *testing.T) {
 	client := testClient(t)
 	ctx := testContext(t)
@@ -36,8 +35,28 @@ func TestInt_Procedures(t *testing.T) {
 	externalAccessIntegration, externalAccessIntegrationCleanup := testClientHelper().ExternalAccessIntegration.CreateExternalAccessIntegrationWithNetworkRuleAndSecret(t, networkRule.ID(), secret.ID())
 	t.Cleanup(externalAccessIntegrationCleanup)
 
+	secretId2 := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+	secret2, secret2Cleanup := testClientHelper().Secret.CreateWithGenericString(t, secretId2, "test_secret_string_2")
+	t.Cleanup(secret2Cleanup)
+
+	externalAccessIntegration2, externalAccessIntegration2Cleanup := testClientHelper().ExternalAccessIntegration.CreateExternalAccessIntegrationWithNetworkRuleAndSecret(t, networkRule.ID(), secret2.ID())
+	t.Cleanup(externalAccessIntegration2Cleanup)
+
+	hasCommonFields := func(p *objectassert.ProcedureAssert, id sdk.SchemaObjectIdentifierWithArguments) *objectassert.ProcedureAssert {
+		return p.
+			HasCreatedOnNotEmpty().
+			HasName(id.Name()).
+			HasSchemaName(id.SchemaName()).
+			HasCatalogName(id.DatabaseName()).
+			HasIsBuiltin(false).
+			HasIsAnsi(false).
+			HasValidForClustering(false)
+	}
+
 	tmpJavaProcedure := testClientHelper().CreateSampleJavaProcedureAndJarOnUserStage(t)
+	tmpJavaProcedure2 := testClientHelper().CreateSampleJavaProcedureAndJarOnUserStage(t)
 	tmpPythonFunction := testClientHelper().CreateSamplePythonFunctionAndModuleOnUserStage(t)
+	tmpPythonFunction2 := testClientHelper().CreateSamplePythonFunctionAndModuleOnUserStage(t)
 
 	// TODO [SNOW-1850370]: AutoEventLogging is excluded - every value ends with invalid value [OFF] for parameter 'AUTO_EVENT_LOGGING'.
 	assertProcedureParametersDetails := func(t *testing.T, id sdk.SchemaObjectIdentifierWithArguments, expectedEnableConsoleOutput bool, expectedLogLevel sdk.LogLevel, expectedLogEventLevel sdk.LogLevel, expectedMetricLevel sdk.MetricLevel, expectedTraceLevel sdk.TraceLevel) {
@@ -79,23 +98,16 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, procedure).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeVarchar).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
 				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
 				HasDescription(sdk.DefaultProcedureComment).
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
 				HasIsSecure(false).
 				HasNoExternalAccessIntegrations().
 				HasNoSecrets(),
@@ -134,13 +146,16 @@ func TestInt_Procedures(t *testing.T) {
 		argName := "x"
 		dataType := testdatatypes.DataTypeVarchar_100
 
-		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
+		secondArgName := "weird Arg.name"
+		secondDataType := testdatatypes.DataTypeVarchar
+		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType, secondDataType)
 		argument := sdk.NewProcedureArgumentRequest(argName, dataType)
+		secondArgument := sdk.NewProcedureArgumentRequest(secondArgName, secondDataType)
 		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType).
 			WithNotNull(true)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		handler := fmt.Sprintf("%s.%s", className, funcName)
-		definition := testClientHelper().Procedure.SampleJavaDefinition(t, className, funcName, argName)
+		definition := testClientHelper().Procedure.SampleJavaDefinition(t, className, funcName, argName, "secondArg")
 		jarName := fmt.Sprintf("tf-%d-%s.jar", time.Now().Unix(), random.AlphaN(5))
 		targetPath := fmt.Sprintf("@~/%s", jarName)
 		packages := []string{
@@ -150,13 +165,14 @@ func TestInt_Procedures(t *testing.T) {
 
 		request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 			WithOrReplace(true).
-			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
+			WithSecure(true).
+			WithArguments([]sdk.ProcedureArgumentRequest{*argument, *secondArgument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithComment("comment").
-			WithImports([]string{tmpJavaProcedure.JarLocation()}).
-			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
-			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
+			WithImports([]string{tmpJavaProcedure.JarLocation(), tmpJavaProcedure2.JarLocation()}).
+			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration, externalAccessIntegration2}).
+			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}, {VariableName: "def", Name: secretId2}}).
 			WithTargetPath(targetPath).
 			WithProcedureDefinitionWrapped(definition)
 
@@ -169,41 +185,35 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, proc).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, proc), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
-				HasMinNumArguments(1).
-				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRaw("VARCHAR").
+				HasMinNumArguments(2).
+				HasMaxNumArguments(2).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}, sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
+				HasArgumentsRaw("VARCHAR", "VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
 				HasDescription("comment").
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
-				HasIsSecure(false).
-				HasExternalAccessIntegrations(externalAccessIntegration).
-				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
+				HasIsSecure(true).
+				HasExternalAccessIntegrationsInAnyOrder(externalAccessIntegration, externalAccessIntegration2).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}, sdk.SecretReference{VariableName: "def", Name: secretId2}),
 		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, proc.ID()).
-				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}, sdk.NormalizedArgument{Name: secondArgName, DataType: secondDataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("JAVA").
 				HasBody(definition).
 				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
 				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
-				HasExternalAccessIntegrations(externalAccessIntegration).
-				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
-				HasImports(sdk.NormalizedPath{
-					StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName,
-				}).
+				HasExternalAccessIntegrationsInAnyOrder(externalAccessIntegration, externalAccessIntegration2).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}, sdk.SecretReference{VariableName: "def", Name: secretId2}).
+				HasImportsInAnyOrder(
+					sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName},
+					sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpJavaProcedure2.JarName},
+				).
 				HasHandler(handler).
 				HasRuntimeVersion("11").
 				HasExactlyPackagesInAnyOrder("com.snowflake:telemetry:0.1.0").
@@ -243,34 +253,27 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeVarchar).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
 				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
 				HasDescription(sdk.DefaultProcedureComment).
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
 				HasIsSecure(false).
 				HasNoExternalAccessIntegrations().
 				HasNoSecrets(),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("JAVA").
@@ -315,57 +318,52 @@ func TestInt_Procedures(t *testing.T) {
 
 		requestStaged := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 			WithOrReplace(true).
+			WithSecure(true).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithComment("comment").
-			WithImports([]string{tmpJavaProcedure.JarLocation()}).
-			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
-			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}})
+			WithImports([]string{tmpJavaProcedure.JarLocation(), tmpJavaProcedure2.JarLocation()}).
+			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration, externalAccessIntegration2}).
+			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}, {VariableName: "def", Name: secretId2}})
 
 		err := client.Procedures.CreateJava(ctx, requestStaged)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeVarchar).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
 				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
 				HasDescription("comment").
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
-				HasIsSecure(false).
-				HasExternalAccessIntegrations(externalAccessIntegration).
-				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
+				HasIsSecure(true).
+				HasExternalAccessIntegrationsInAnyOrder(externalAccessIntegration, externalAccessIntegration2).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}, sdk.SecretReference{VariableName: "def", Name: secretId2}),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("JAVA").
 				HasNoBody().
 				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
 				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
-				HasExternalAccessIntegrations(externalAccessIntegration).
-				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
-				HasImports(sdk.NormalizedPath{
-					StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName,
-				}).
+				HasExternalAccessIntegrationsInAnyOrder(externalAccessIntegration, externalAccessIntegration2).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}, sdk.SecretReference{VariableName: "def", Name: secretId2}).
+				HasImportsInAnyOrder(
+					sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName},
+					sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpJavaProcedure2.JarName},
+				).
 				HasHandler(handler).
 				HasRuntimeVersion("11").
 				HasExactlyPackagesInAnyOrder("com.snowflake:telemetry:0.1.0").
@@ -409,11 +407,11 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasImports(sdk.NormalizedPath{
 					StageLocation: stage.ID().FullyQualifiedName(), PathOnStage: tmpJavaProcedureDifferentStage.JarName,
 				}).
@@ -445,16 +443,16 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
+			t, objectassert.ProcedureFromObject(t, procedure).
 				HasReturnTypeRaw(dataType.ToLegacyDataTypeSql()),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}),
 		)
 	})
@@ -474,34 +472,27 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeFloat).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeFloat}).
 				HasArgumentsRaw("FLOAT").
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
 				HasDescription(sdk.DefaultProcedureComment).
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
 				HasIsSecure(false).
 				HasNoExternalAccessIntegrations().
 				HasNoSecrets(),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("JAVASCRIPT").
@@ -528,14 +519,19 @@ func TestInt_Procedures(t *testing.T) {
 
 	t.Run("create procedure for Javascript - inline full", func(t *testing.T) {
 		dataType := testdatatypes.DataTypeFloat
-		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
+		// JavaScript argument names have to be valid identifiers (090217 (42601): Invalid argument name(s): 'weird Arg.name'), so the weird name cannot be used here.
+		secondArgName := "secondArg"
+		secondDataType := testdatatypes.DataTypeVarchar
+		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType, secondDataType)
 
 		argName := "d"
 		definition := testClientHelper().Procedure.SampleJavascriptDefinition(t, argName)
 		argument := sdk.NewProcedureArgumentRequest(argName, dataType)
+		secondArgument := sdk.NewProcedureArgumentRequest(secondArgName, secondDataType)
 		request := sdk.NewCreateJavascriptProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *sdk.NewProcedureJavascriptReturnsRequest(dataType).WithNotNull(true), definition).
 			WithOrReplace(true).
-			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
+			WithSecure(true).
+			WithArguments([]sdk.ProcedureArgumentRequest{*argument, *secondArgument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithExecuteAs(sdk.ExecuteAsCaller).
@@ -545,35 +541,28 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
-				HasMinNumArguments(1).
-				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeFloat).
-				HasArgumentsRaw("FLOAT").
+				HasMinNumArguments(2).
+				HasMaxNumArguments(2).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeFloat}, sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
+				HasArgumentsRaw("FLOAT", "VARCHAR").
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
 				HasDescription("comment").
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
-				HasIsSecure(false).
+				HasIsSecure(true).
 				HasNoExternalAccessIntegrations().
 				HasNoSecrets(),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}, sdk.NormalizedArgument{Name: secondArgName, DataType: secondDataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("JAVASCRIPT").
 				HasBody(definition).
@@ -619,34 +608,27 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeNumber).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeNumber}).
 				HasArgumentsRaw("NUMBER").
 				HasReturnType(testdatatypes.DataTypeNumber).
 				HasReturnTypeRaw("NUMBER").
 				HasDescription(sdk.DefaultProcedureComment).
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
 				HasIsSecure(false).
 				HasNoExternalAccessIntegrations().
 				HasNoSecrets(),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("PYTHON").
@@ -660,6 +642,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasRuntimeVersion(testvars.PythonRuntime).
 				HasEmptyPackages().
 				HasSnowparkVersion("1.14.0").
+				HasNoArtifactRepository().
+				HasNoArtifactRepositoryPackages().
+				HasNoArtifactRepositoryInstalledPackages().
 				HasNoTargetPath().
 				HasInstalledPackagesNotEmpty().
 				HasExecuteAs(sdk.ExecuteAsOwner),
@@ -674,30 +659,37 @@ func TestInt_Procedures(t *testing.T) {
 
 	t.Run("create procedure for Python - inline full", func(t *testing.T) {
 		dataType := testdatatypes.DataTypeNumber_36_2
-		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
+		secondArgName := "weird Arg.name"
+		secondDataType := testdatatypes.DataTypeVarchar
+		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType, secondDataType)
+		artifactRepositoryId := sdk.NewSchemaObjectIdentifier("SNOWFLAKE", "SNOWPARK", "PYPI_SHARED_REPOSITORY")
 
 		argName := "i"
 		funcName := "dump"
-		definition := testClientHelper().Procedure.SamplePythonDefinition(t, funcName, argName)
+		definition := testClientHelper().Procedure.SamplePythonDefinition(t, funcName, argName, "secondArg")
 		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType).
 			WithNotNull(true)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureArgumentRequest(argName, dataType)
+		secondArgument := sdk.NewProcedureArgumentRequest(secondArgName, secondDataType)
 		packages := []string{
 			"snowflake-snowpark-python==1.14.0",
 			"absl-py==0.12.0",
+			"about-time==4.2.1",
 		}
 
 		request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 			WithOrReplace(true).
+			WithSecure(true).
+			WithArtifactRepository(artifactRepositoryId).
 			WithPackages(packages).
-			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
+			WithArguments([]sdk.ProcedureArgumentRequest{*argument, *secondArgument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithComment("comment").
-			WithImports([]string{tmpPythonFunction.PythonModuleLocation()}).
-			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
-			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
+			WithImports([]string{tmpPythonFunction.PythonModuleLocation(), tmpPythonFunction2.PythonModuleLocation()}).
+			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration, externalAccessIntegration2}).
+			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}, {VariableName: "def", Name: secretId2}}).
 			WithExecuteAs(sdk.ExecuteAsCaller).
 			WithProcedureDefinitionWrapped(definition)
 
@@ -705,49 +697,46 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
-				HasMinNumArguments(1).
-				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeNumber).
-				HasArgumentsRaw("NUMBER").
+				HasMinNumArguments(2).
+				HasMaxNumArguments(2).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeNumber}, sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
+				HasArgumentsRaw("NUMBER", "VARCHAR").
 				HasReturnType(testdatatypes.DataTypeNumber).
 				HasReturnTypeRaw("NUMBER").
 				HasDescription("comment").
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
-				HasIsSecure(false).
-				HasExternalAccessIntegrations(externalAccessIntegration).
-				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
+				HasIsSecure(true).
+				HasExternalAccessIntegrationsInAnyOrder(externalAccessIntegration, externalAccessIntegration2).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}, sdk.SecretReference{VariableName: "def", Name: secretId2}),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}, sdk.NormalizedArgument{Name: secondArgName, DataType: secondDataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("PYTHON").
 				HasBody(definition).
 				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
 				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
-				HasExternalAccessIntegrations(externalAccessIntegration).
-				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
-				HasImports(sdk.NormalizedPath{
-					StageLocation: "~", PathOnStage: tmpPythonFunction.PythonFileName(),
-				}).
+				HasExternalAccessIntegrationsInAnyOrder(externalAccessIntegration, externalAccessIntegration2).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}, sdk.SecretReference{VariableName: "def", Name: secretId2}).
+				HasImportsInAnyOrder(
+					sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpPythonFunction.PythonFileName()},
+					sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpPythonFunction2.PythonFileName()},
+				).
 				HasHandler(funcName).
 				HasRuntimeVersion(testvars.PythonRuntime).
-				HasExactlyPackagesInAnyOrder("absl-py==0.12.0").
-				HasSnowparkVersion("1.14.0").
+				// Once the artifact repository is used, Snowflake moves the packages from PACKAGES to ARTIFACT_REPOSITORY_PACKAGES.
+				HasNoPackages().
+				HasArtifactRepository(artifactRepositoryId).
+				HasArtifactRepositoryPackages(packages...).
+				HasArtifactRepositoryInstalledPackagesNotEmpty().
 				HasNoTargetPath().
 				HasInstalledPackagesNotEmpty().
 				HasExecuteAs(sdk.ExecuteAsCaller),
@@ -780,34 +769,27 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeVarchar).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
 				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
 				HasDescription(sdk.DefaultProcedureComment).
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
 				HasIsSecure(false).
 				HasNoExternalAccessIntegrations().
 				HasNoSecrets(),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("PYTHON").
@@ -823,6 +805,9 @@ func TestInt_Procedures(t *testing.T) {
 				HasRuntimeVersion(testvars.PythonRuntime).
 				HasEmptyPackages().
 				HasSnowparkVersion("1.14.0").
+				HasNoArtifactRepository().
+				HasNoArtifactRepositoryPackages().
+				HasNoArtifactRepositoryInstalledPackages().
 				HasNoTargetPath().
 				HasInstalledPackagesNotEmpty().
 				HasExecuteAs(sdk.ExecuteAsOwner),
@@ -847,67 +832,66 @@ func TestInt_Procedures(t *testing.T) {
 		packages := []string{
 			"snowflake-snowpark-python==1.14.0",
 			"absl-py==0.12.0",
+			"about-time==4.2.1",
 		}
 
 		request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, tmpPythonFunction.PythonHandler()).
 			WithOrReplace(true).
+			WithSecure(true).
 			WithPackages(packages).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithComment("comment").
-			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
-			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
-			WithImports([]string{tmpPythonFunction.PythonModuleLocation()}).
+			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration, externalAccessIntegration2}).
+			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}, {VariableName: "def", Name: secretId2}}).
+			WithImports([]string{tmpPythonFunction.PythonModuleLocation(), tmpPythonFunction2.PythonModuleLocation()}).
 			WithExecuteAs(sdk.ExecuteAsCaller)
 
 		err := client.Procedures.CreatePython(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeVarchar).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
 				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
 				HasDescription("comment").
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
-				HasIsSecure(false).
-				HasExternalAccessIntegrations(externalAccessIntegration).
-				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
+				HasIsSecure(true).
+				HasExternalAccessIntegrationsInAnyOrder(externalAccessIntegration, externalAccessIntegration2).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}, sdk.SecretReference{VariableName: "def", Name: secretId2}),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("PYTHON").
 				HasNoBody().
 				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
 				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
-				HasExternalAccessIntegrations(externalAccessIntegration).
-				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
-				HasImports(sdk.NormalizedPath{
-					StageLocation: "~", PathOnStage: tmpPythonFunction.PythonFileName(),
-				}).
+				HasExternalAccessIntegrationsInAnyOrder(externalAccessIntegration, externalAccessIntegration2).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}, sdk.SecretReference{VariableName: "def", Name: secretId2}).
+				HasImportsInAnyOrder(
+					sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpPythonFunction.PythonFileName()},
+					sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpPythonFunction2.PythonFileName()},
+				).
 				HasHandler(tmpPythonFunction.PythonHandler()).
 				HasRuntimeVersion(testvars.PythonRuntime).
-				HasExactlyPackagesInAnyOrder("absl-py==0.12.0").
+				HasExactlyPackagesInAnyOrder("about-time==4.2.1", "absl-py==0.12.0").
 				HasSnowparkVersion("1.14.0").
+				HasNoArtifactRepository().
+				HasNoArtifactRepositoryPackages().
+				HasNoArtifactRepositoryInstalledPackages().
 				HasNoTargetPath().
 				HasInstalledPackagesNotEmpty().
 				HasExecuteAs(sdk.ExecuteAsCaller),
@@ -943,34 +927,27 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeVarchar).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
 				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
 				HasDescription(sdk.DefaultProcedureComment).
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
 				HasIsSecure(false).
 				HasNoExternalAccessIntegrations().
 				HasNoSecrets(),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("SCALA").
@@ -1002,13 +979,16 @@ func TestInt_Procedures(t *testing.T) {
 		argName := "x"
 		dataType := testdatatypes.DataTypeVarchar_100
 
-		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
+		secondArgName := "weird Arg.name"
+		secondDataType := testdatatypes.DataTypeVarchar
+		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType, secondDataType)
 
 		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType).
 			WithNotNull(true)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
-		definition := testClientHelper().Procedure.SampleScalaDefinition(t, className, funcName, argName)
+		definition := testClientHelper().Procedure.SampleScalaDefinition(t, className, funcName, argName, "secondArg")
 		argument := sdk.NewProcedureArgumentRequest(argName, dataType)
+		secondArgument := sdk.NewProcedureArgumentRequest(secondArgName, secondDataType)
 		handler := fmt.Sprintf("%s.%s", className, funcName)
 		jarName := fmt.Sprintf("tf-%d-%s.jar", time.Now().Unix(), random.AlphaN(5))
 		targetPath := fmt.Sprintf("@~/%s", jarName)
@@ -1019,15 +999,16 @@ func TestInt_Procedures(t *testing.T) {
 
 		request := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, handler).
 			WithOrReplace(true).
-			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
+			WithSecure(true).
+			WithArguments([]sdk.ProcedureArgumentRequest{*argument, *secondArgument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithComment("comment").
-			WithImports([]string{tmpJavaProcedure.JarLocation()}).
+			WithImports([]string{tmpJavaProcedure.JarLocation(), tmpJavaProcedure2.JarLocation()}).
 			WithTargetPath(targetPath).
 			WithExecuteAs(sdk.ExecuteAsCaller).
-			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
-			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
+			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration, externalAccessIntegration2}).
+			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}, {VariableName: "def", Name: secretId2}}).
 			WithProcedureDefinitionWrapped(definition)
 
 		err := client.Procedures.CreateScala(ctx, request)
@@ -1035,45 +1016,39 @@ func TestInt_Procedures(t *testing.T) {
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 		t.Cleanup(testClientHelper().Stage.RemoveFromUserStageFunc(t, jarName))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
-				HasMinNumArguments(1).
-				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeVarchar).
-				HasArgumentsRaw("VARCHAR").
+				HasMinNumArguments(2).
+				HasMaxNumArguments(2).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}, sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
+				HasArgumentsRaw("VARCHAR", "VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
 				HasDescription("comment").
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
-				HasIsSecure(false).
-				HasExternalAccessIntegrations(externalAccessIntegration).
-				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
+				HasIsSecure(true).
+				HasExternalAccessIntegrationsInAnyOrder(externalAccessIntegration, externalAccessIntegration2).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}, sdk.SecretReference{VariableName: "def", Name: secretId2}),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}, sdk.NormalizedArgument{Name: secondArgName, DataType: secondDataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("SCALA").
 				HasBody(definition).
 				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
 				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
-				HasExternalAccessIntegrations(externalAccessIntegration).
-				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
-				HasImports(sdk.NormalizedPath{
-					StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName,
-				}).
+				HasExternalAccessIntegrationsInAnyOrder(externalAccessIntegration, externalAccessIntegration2).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}, sdk.SecretReference{VariableName: "def", Name: secretId2}).
+				HasImportsInAnyOrder(
+					sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName},
+					sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpJavaProcedure2.JarName},
+				).
 				HasHandler(handler).
 				HasRuntimeVersion("2.12").
 				HasExactlyPackagesInAnyOrder("com.snowflake:telemetry:0.1.0").
@@ -1110,34 +1085,27 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeVarchar).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
 				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
 				HasDescription(sdk.DefaultProcedureComment).
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
 				HasIsSecure(false).
 				HasNoExternalAccessIntegrations().
 				HasNoSecrets(),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("SCALA").
@@ -1183,58 +1151,53 @@ func TestInt_Procedures(t *testing.T) {
 
 		requestStaged := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, handler).
 			WithOrReplace(true).
+			WithSecure(true).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithComment("comment").
 			WithExecuteAs(sdk.ExecuteAsCaller).
-			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
-			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
-			WithImports([]string{tmpJavaProcedure.JarLocation()})
+			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration, externalAccessIntegration2}).
+			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}, {VariableName: "def", Name: secretId2}}).
+			WithImports([]string{tmpJavaProcedure.JarLocation(), tmpJavaProcedure2.JarLocation()})
 
 		err := client.Procedures.CreateScala(ctx, requestStaged)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeVarchar).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
 				HasArgumentsRaw("VARCHAR").
 				HasReturnType(testdatatypes.DataTypeVarchar).
 				HasReturnTypeRaw("VARCHAR").
 				HasDescription("comment").
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
-				HasIsSecure(false).
-				HasExternalAccessIntegrations(externalAccessIntegration).
-				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
+				HasIsSecure(true).
+				HasExternalAccessIntegrationsInAnyOrder(externalAccessIntegration, externalAccessIntegration2).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}, sdk.SecretReference{VariableName: "def", Name: secretId2}),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("SCALA").
 				HasNoBody().
 				HasNullHandling(sdk.NullInputBehaviorReturnsNullInput).
 				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
-				HasExternalAccessIntegrations(externalAccessIntegration).
-				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}).
-				HasImports(sdk.NormalizedPath{
-					StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName,
-				}).
+				HasExternalAccessIntegrationsInAnyOrder(externalAccessIntegration, externalAccessIntegration2).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}, sdk.SecretReference{VariableName: "def", Name: secretId2}).
+				HasImportsInAnyOrder(
+					sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpJavaProcedure.JarName},
+					sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpJavaProcedure2.JarName},
+				).
 				HasHandler(handler).
 				HasRuntimeVersion("2.12").
 				HasExactlyPackagesInAnyOrder("com.snowflake:telemetry:0.1.0").
@@ -1267,34 +1230,27 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
 				HasMinNumArguments(1).
 				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeFloat).
 				HasArgumentsRaw("FLOAT").
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeFloat}).
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
 				HasDescription(sdk.DefaultProcedureComment).
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
 				HasIsSecure(false).
 				HasNoExternalAccessIntegrations().
 				HasNoSecrets(),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("SQL").
@@ -1336,16 +1292,16 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
+			t, objectassert.ProcedureFromObject(t, procedure).
 				HasReturnTypeRaw(dataType.ToLegacyDataTypeSql()),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}),
 		)
 	})
@@ -1353,15 +1309,19 @@ func TestInt_Procedures(t *testing.T) {
 	t.Run("create procedure for SQL - inline full", func(t *testing.T) {
 		argName := "x"
 		dataType := testdatatypes.DataTypeFloat
-		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
+		secondArgName := "weird Arg.name"
+		secondDataType := testdatatypes.DataTypeVarchar
+		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType, secondDataType)
 
 		definition := testClientHelper().Procedure.SampleSqlDefinition(t)
-		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
+		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType).WithNotNull(true)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureSqlArgumentRequest(argName, dataType)
+		secondArgument := sdk.NewProcedureSqlArgumentRequest(secondArgName, secondDataType)
 		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
 			WithOrReplace(true).
-			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument}).
+			WithSecure(true).
+			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument, *secondArgument}).
 			WithCopyGrants(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithExecuteAs(sdk.ExecuteAsCaller).
@@ -1371,41 +1331,33 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
-				HasMinNumArguments(1).
-				HasMaxNumArguments(1).
-				HasArguments(testdatatypes.DataTypeFloat).
-				HasArgumentsRaw("FLOAT").
+				HasMinNumArguments(2).
+				HasMaxNumArguments(2).
+				HasArguments(sdk.ShowArgument{DataType: testdatatypes.DataTypeFloat}, sdk.ShowArgument{DataType: testdatatypes.DataTypeVarchar}).
+				HasArgumentsRaw("FLOAT", "VARCHAR").
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
 				HasDescription("comment").
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
-				HasIsSecure(false).
+				HasIsSecure(true).
 				HasNoExternalAccessIntegrations().
 				HasNoSecrets(),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
-				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}).
-				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
+				HasExactlySignature(sdk.NormalizedArgument{Name: argName, DataType: dataType}, sdk.NormalizedArgument{Name: secondArgName, DataType: secondDataType}).
+				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: true}).
 				HasLanguage("SQL").
 				HasBody(definition).
-				// TODO [SNOW-1348103]: null handling and volatility are not returned and is present in create syntax
+				// TODO [SNOW-1348103]: null handling is not returned and is present in create syntax
 				HasNoNullHandling().
-				HasNoVolatility().
 				HasNoVolatility().
 				HasNoExternalAccessIntegrations().
 				HasNoSecrets().
@@ -1425,6 +1377,49 @@ func TestInt_Procedures(t *testing.T) {
 		)
 	})
 
+	t.Run("create procedure for SQL - argument modes", func(t *testing.T) {
+		returnDataType := testdatatypes.DataTypeFloat
+		definition := testClientHelper().Procedure.SampleSqlDefinition(t)
+
+		firstDataType := testdatatypes.DataTypeNumber
+		secondDataType := testdatatypes.DataTypeVarchar
+		thirdDataType := testdatatypes.DataTypeFloat
+		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(firstDataType, secondDataType, thirdDataType)
+
+		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*sdk.NewProcedureReturnsResultDataTypeRequest(returnDataType))
+		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+			WithArguments([]sdk.ProcedureSqlArgumentRequest{
+				*sdk.NewProcedureSqlArgumentRequest("FIRST", firstDataType).WithArgMode(sdk.ProcedureArgumentModeIn),
+				*sdk.NewProcedureSqlArgumentRequest("SECOND", secondDataType).WithArgMode(sdk.ProcedureArgumentModeOut),
+				*sdk.NewProcedureSqlArgumentRequest("THIRD", thirdDataType),
+			})
+
+		err := client.Procedures.CreateSql(ctx, request)
+		require.NoError(t, err)
+		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
+
+		assertThatObject(
+			t, hasCommonFields(objectassert.Procedure(t, id), id).
+				HasMinNumArguments(3).
+				HasMaxNumArguments(3).
+				HasArgumentsRaw("NUMBER", "VARCHAR", "FLOAT").
+				HasArguments(
+					sdk.ShowArgument{DataType: firstDataType, Mode: new(sdk.ProcedureArgumentModeIn)},
+					sdk.ShowArgument{DataType: secondDataType, Mode: new(sdk.ProcedureArgumentModeOut)},
+					sdk.ShowArgument{DataType: thirdDataType},
+				),
+		)
+
+		assertThatObject(
+			t, objectassert.ProcedureDetails(t, id).
+				HasExactlySignature(
+					sdk.NormalizedArgument{Name: "FIRST", DataType: firstDataType},
+					sdk.NormalizedArgument{Name: "SECOND", DataType: secondDataType},
+					sdk.NormalizedArgument{Name: "THIRD", DataType: thirdDataType},
+				),
+		)
+	})
+
 	t.Run("create procedure for SQL - no arguments", func(t *testing.T) {
 		dataType := testdatatypes.DataTypeFloat
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments()
@@ -1438,34 +1433,27 @@ func TestInt_Procedures(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		function, err := client.Procedures.ShowByID(ctx, id)
+		procedure, err := client.Procedures.ShowByID(ctx, id)
 		require.NoError(t, err)
 
 		assertThatObject(
-			t, objectassert.ProcedureFromObject(t, function).
-				HasCreatedOnNotEmpty().
-				HasName(id.Name()).
-				HasSchemaName(id.SchemaName()).
-				HasIsBuiltin(false).
+			t, hasCommonFields(objectassert.ProcedureFromObject(t, procedure), id).
 				HasIsAggregate(false).
-				HasIsAnsi(false).
 				HasMinNumArguments(0).
 				HasMaxNumArguments(0).
-				HasArguments().
-				HasArgumentsRaw().
+				HasNoArguments().
+				HasNoArgumentsRaw().
 				HasReturnType(testdatatypes.DataTypeFloat).
 				HasReturnTypeRaw("FLOAT").
 				HasDescription(sdk.DefaultProcedureComment).
-				HasCatalogName(id.DatabaseName()).
 				HasIsTableFunction(false).
-				HasValidForClustering(false).
 				HasIsSecure(false).
 				HasNoExternalAccessIntegrations().
 				HasNoSecrets(),
 		)
 
 		assertThatObject(
-			t, objectassert.ProcedureDetails(t, function.ID()).
+			t, objectassert.ProcedureDetails(t, procedure.ID()).
 				HasNoSignature().
 				HasReturns(sdk.NormalizedReturns{DataType: dataType, NotNull: false}).
 				HasLanguage("SQL").
@@ -1490,275 +1478,99 @@ func TestInt_Procedures(t *testing.T) {
 		)
 	})
 
-	// TODO [SNOW-1348103]: adjust or remove
-	t.Run("create procedure for Java: returns table", func(t *testing.T) {
-		t.Skipf("Skipped for now; left as inspiration for resource rework as part of SNOW-1348103")
+	t.Run("create procedure for SQL - if not exists", func(t *testing.T) {
+		argName := "x"
+		dataType := testdatatypes.DataTypeFloat
 
-		// https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-java#specifying-return-column-names-and-types
-		name := "filter_by_role"
-		id := testClientHelper().Ids.NewSchemaObjectIdentifierWithArguments(name, testdatatypes.DataTypeVarchar, testdatatypes.DataTypeVarchar)
+		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
+		argument := sdk.NewProcedureSqlArgumentRequest(argName, dataType)
+		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*sdk.NewProcedureReturnsResultDataTypeRequest(dataType))
+		definition := testClientHelper().Procedure.SampleSqlDefinition(t)
 
-		definition := `
-			import com.snowflake.snowpark_java.*;
-			public class Filter {
-				public DataFrame filterByRole(Session session, String tableName, String role) {
-					DataFrame table = session.table(tableName);
-					DataFrame filteredRows = table.filter(Functions.col("role").equal_to(Functions.lit(role)));
-					return filteredRows;
-				}
-			}`
-		column1 := sdk.NewProcedureColumnRequest("id", testdatatypes.DataTypeNumber)
-		column2 := sdk.NewProcedureColumnRequest("name", testdatatypes.DataTypeVarchar)
-		column3 := sdk.NewProcedureColumnRequest("role", testdatatypes.DataTypeVarchar)
-		returnsTable := sdk.NewProcedureReturnsTableRequest().WithColumns([]sdk.ProcedureColumnRequest{*column1, *column2, *column3})
-		returns := sdk.NewProcedureReturnsRequest().WithTable(*returnsTable)
-		arg1 := sdk.NewProcedureArgumentRequest("table_name", testdatatypes.DataTypeVarchar)
-		arg2 := sdk.NewProcedureArgumentRequest("role", testdatatypes.DataTypeVarchar)
-		packages := []string{"com.snowflake:snowpark:latest"}
-		request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, "Filter.filterByRole").
-			WithOrReplace(true).
-			WithArguments([]sdk.ProcedureArgumentRequest{*arg1, *arg2}).
-			WithProcedureDefinitionWrapped(definition)
-		err := client.Procedures.CreateJava(ctx, request)
-		require.NoError(t, err)
-		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
-
-		procedures, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest())
-		require.NoError(t, err)
-		require.GreaterOrEqual(t, len(procedures), 1)
-	})
-
-	// TODO [SNOW-1348103]: adjust or remove
-	t.Run("create procedure for Javascript", func(t *testing.T) {
-		t.Skipf("Skipped for now; left as inspiration for resource rework as part of SNOW-1348103")
-
-		// https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-javascript#basic-examples
-		name := "stproc1"
-		id := testClientHelper().Ids.NewSchemaObjectIdentifierWithArguments(name, testdatatypes.DataTypeFloat)
-
-		definition := `
-				var sql_command = "INSERT INTO stproc_test_table1 (num_col1) VALUES (" + FLOAT_PARAM1 + ")";
-				try {
-					snowflake.execute (
-						{sqlText: sql_command}
-					);
-					return "Succeeded."; // Return a success/error indicator.
-				}
-				catch (err)  {
-					return "Failed: " + err; // Return a success/error indicator.
-				}`
-		argument := sdk.NewProcedureArgumentRequest("FLOAT_PARAM1", testdatatypes.DataTypeFloat)
-		request := sdk.NewCreateJavascriptProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *sdk.NewProcedureJavascriptReturnsRequest(testdatatypes.DataTypeString), definition).
-			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
-			WithExecuteAs(sdk.ExecuteAsCaller)
-		err := client.Procedures.CreateJavascript(ctx, request)
-		require.NoError(t, err)
-		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
-
-		procedures, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest())
-		require.NoError(t, err)
-		require.GreaterOrEqual(t, len(procedures), 1)
-	})
-
-	// TODO [SNOW-1348103]: adjust or remove
-	t.Run("create procedure for Javascript: no arguments", func(t *testing.T) {
-		t.Skipf("Skipped for now; left as inspiration for resource rework as part of SNOW-1348103")
-
-		// https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-javascript#basic-examples
-		name := "sp_pi"
-		id := testClientHelper().Ids.NewSchemaObjectIdentifierWithArguments(name)
-
-		definition := `return 3.1415926;`
-		request := sdk.NewCreateJavascriptProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *sdk.NewProcedureJavascriptReturnsRequest(testdatatypes.DataTypeFloat).WithNotNull(true), definition).WithOrReplace(true)
-		err := client.Procedures.CreateJavascript(ctx, request)
-		require.NoError(t, err)
-		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
-
-		procedures, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest())
-		require.NoError(t, err)
-		require.GreaterOrEqual(t, len(procedures), 1)
-	})
-
-	// TODO [SNOW-1348103]: adjust or remove
-	t.Run("create procedure for Scala: returns result data type", func(t *testing.T) {
-		t.Skipf("Skipped for now; left as inspiration for resource rework as part of SNOW-1348103")
-
-		// https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-scala#reading-a-dynamically-specified-file-with-snowflakefile
-		name := "file_reader_scala_proc_snowflakefile"
-		id := testClientHelper().Ids.NewSchemaObjectIdentifierWithArguments(name, testdatatypes.DataTypeVarchar)
-
-		definition := `
-			import java.io.InputStream
-			import java.nio.charset.StandardCharsets
-			import com.snowflake.snowpark_java.types.SnowflakeFile
-			import com.snowflake.snowpark_java.Session
-			object FileReader {
-				def execute(session: Session, fileName: String): String = {
-					var input: InputStream = SnowflakeFile.newInstance(fileName).getInputStream()
-					return new String(input.readAllBytes(), StandardCharsets.UTF_8)
-				}
-			}`
-		dt := sdk.NewProcedureReturnsResultDataTypeRequest(testdatatypes.DataTypeVarchar)
-		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
-		argument := sdk.NewProcedureArgumentRequest("input", testdatatypes.DataTypeVarchar)
-		packages := []string{"com.snowflake:snowpark:latest"}
-		request := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, "FileReader.execute").
-			WithOrReplace(true).
-			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-			WithProcedureDefinitionWrapped(definition)
-		err := client.Procedures.CreateScala(ctx, request)
-		require.NoError(t, err)
-		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
-
-		procedures, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest())
-		require.NoError(t, err)
-		require.GreaterOrEqual(t, len(procedures), 1)
-	})
-
-	// TODO [SNOW-1348103]: adjust or remove
-	t.Run("create procedure for Scala: returns table", func(t *testing.T) {
-		t.Skipf("Skipped for now; left as inspiration for resource rework as part of SNOW-1348103")
-
-		// https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-scala#specifying-return-column-names-and-types
-		name := "filter_by_role"
-		id := testClientHelper().Ids.NewSchemaObjectIdentifierWithArguments(name, testdatatypes.DataTypeVarchar, testdatatypes.DataTypeVarchar)
-
-		definition := `
-			import com.snowflake.snowpark.functions._
-			import com.snowflake.snowpark._
-			object Filter {
-				def filterByRole(session: Session, tableName: String, role: String): DataFrame = {
-					val table = session.table(tableName)
-					val filteredRows = table.filter(col("role") === role)
-					return filteredRows
-				}
-			}`
-		column1 := sdk.NewProcedureColumnRequest("id", testdatatypes.DataTypeNumber)
-		column2 := sdk.NewProcedureColumnRequest("name", testdatatypes.DataTypeVarchar)
-		column3 := sdk.NewProcedureColumnRequest("role", testdatatypes.DataTypeVarchar)
-		returnsTable := sdk.NewProcedureReturnsTableRequest().WithColumns([]sdk.ProcedureColumnRequest{*column1, *column2, *column3})
-		returns := sdk.NewProcedureReturnsRequest().WithTable(*returnsTable)
-		arg1 := sdk.NewProcedureArgumentRequest("table_name", testdatatypes.DataTypeVarchar)
-		arg2 := sdk.NewProcedureArgumentRequest("role", testdatatypes.DataTypeVarchar)
-		packages := []string{"com.snowflake:snowpark:latest"}
-		request := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, "Filter.filterByRole").
-			WithOrReplace(true).
-			WithArguments([]sdk.ProcedureArgumentRequest{*arg1, *arg2}).
-			WithProcedureDefinitionWrapped(definition)
-		err := client.Procedures.CreateScala(ctx, request)
-		require.NoError(t, err)
-		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
-
-		procedures, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest())
-		require.NoError(t, err)
-		require.GreaterOrEqual(t, len(procedures), 1)
-	})
-
-	// TODO [SNOW-1348103]: adjust or remove
-	t.Run("create procedure for Python: returns result data type", func(t *testing.T) {
-		t.Skipf("Skipped for now; left as inspiration for resource rework as part of SNOW-1348103")
-
-		// https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-python#running-concurrent-tasks-with-worker-processes
-		name := "joblib_multiprocessing_proc"
-		id := testClientHelper().Ids.NewSchemaObjectIdentifierWithArguments(name, testdatatypes.DataTypeNumber)
-
-		definition := `
-import joblib
-from math import sqrt
-def joblib_multiprocessing(session, i):
-	result = joblib.Parallel(n_jobs=-1)(joblib.delayed(sqrt)(i ** 2) for i in range(10))
-	return str(result)`
-
-		dt := sdk.NewProcedureReturnsResultDataTypeRequest(testdatatypes.DataTypeString)
-		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
-		argument := sdk.NewProcedureArgumentRequest("i", testdatatypes.DataTypeInteger)
-		packages := []string{
-			"snowflake-snowpark-python",
-			"joblib",
-		}
-		request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, "joblib_multiprocessing").
-			WithOrReplace(true).
-			WithPackages(packages).
-			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-			WithProcedureDefinitionWrapped(definition)
-		err := client.Procedures.CreatePython(ctx, request)
-		require.NoError(t, err)
-		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
-
-		procedures, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest())
-		require.NoError(t, err)
-		require.GreaterOrEqual(t, len(procedures), 1)
-	})
-
-	// TODO [SNOW-1348103]: adjust or remove
-	t.Run("create procedure for Python: returns table", func(t *testing.T) {
-		t.Skipf("Skipped for now; left as inspiration for resource rework as part of SNOW-1348103")
-
-		// https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-python#specifying-return-column-names-and-types
-		name := "filterByRole"
-		id := testClientHelper().Ids.NewSchemaObjectIdentifierWithArguments(name, testdatatypes.DataTypeVarchar, testdatatypes.DataTypeVarchar)
-
-		definition := `
-from snowflake.snowpark.functions import col
-def filter_by_role(session, table_name, role):
-	df = session.table(table_name)
-	return df.filter(col("role") == role)`
-		column1 := sdk.NewProcedureColumnRequest("id", testdatatypes.DataTypeNumber)
-		column2 := sdk.NewProcedureColumnRequest("name", testdatatypes.DataTypeVarchar)
-		column3 := sdk.NewProcedureColumnRequest("role", testdatatypes.DataTypeVarchar)
-		returnsTable := sdk.NewProcedureReturnsTableRequest().WithColumns([]sdk.ProcedureColumnRequest{*column1, *column2, *column3})
-		returns := sdk.NewProcedureReturnsRequest().WithTable(*returnsTable)
-		arg1 := sdk.NewProcedureArgumentRequest("table_name", testdatatypes.DataTypeVarchar)
-		arg2 := sdk.NewProcedureArgumentRequest("role", testdatatypes.DataTypeVarchar)
-		packages := []string{"snowflake-snowpark-python"}
-		request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, "filter_by_role").
-			WithOrReplace(true).
-			WithPackages(packages).
-			WithArguments([]sdk.ProcedureArgumentRequest{*arg1, *arg2}).
-			WithProcedureDefinitionWrapped(definition)
-		err := client.Procedures.CreatePython(ctx, request)
-		require.NoError(t, err)
-		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
-
-		procedures, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest())
-		require.NoError(t, err)
-		require.GreaterOrEqual(t, len(procedures), 1)
-	})
-
-	// TODO [SNOW-1348103]: adjust or remove
-	t.Run("create procedure for SQL: returns result data type", func(t *testing.T) {
-		t.Skipf("Skipped for now; left as inspiration for resource rework as part of SNOW-1348103")
-
-		// https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-snowflake-scripting
-		name := "output_message"
-		id := testClientHelper().Ids.NewSchemaObjectIdentifierWithArguments(name, testdatatypes.DataTypeVarchar)
-
-		definition := `
-		BEGIN
-			RETURN message;
-		END;`
-
-		dt := sdk.NewProcedureReturnsResultDataTypeRequest(testdatatypes.DataTypeVarchar).WithNotNull(true)
-		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
-		argument := sdk.NewProcedureSqlArgumentRequest("message", testdatatypes.DataTypeVarchar)
 		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
-			WithOrReplace(true).
-			// Suddenly this is erroring out, when it used to not have an problem. Must be an error with the Snowflake API.
-			// Created issue in docs-discuss channel. https://snowflake.slack.com/archives/C6380540P/p1707511734666249
-			// Error:      	Received unexpected error:
-			// 001003 (42000): SQL compilation error:
-			// syntax error line 1 at position 210 unexpected 'NULL'.
-			// syntax error line 1 at position 215 unexpected 'ON'.
-			// WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
-			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument})
+			WithIfNotExists(true).
+			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument}).
+			WithComment("original comment")
+
 		err := client.Procedures.CreateSql(ctx, request)
 		require.NoError(t, err)
 		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
 
-		procedures, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest())
+		assertThatObject(
+			t, objectassert.Procedure(t, id).
+				HasName(id.Name()).
+				HasDescription("original comment"),
+		)
+
+		// the second statement is skipped, so the procedure stays unchanged
+		err = client.Procedures.CreateSql(ctx, request.WithComment("other comment"))
 		require.NoError(t, err)
-		require.GreaterOrEqual(t, len(procedures), 1)
+
+		assertThatObject(
+			t, objectassert.Procedure(t, id).
+				HasName(id.Name()).
+				HasDescription("original comment"),
+		)
+	})
+
+	t.Run("create procedure for SQL - or replace with name change and args change", func(t *testing.T) {
+		argName := "x"
+		dataType := testdatatypes.DataTypeFloat
+		otherDataType := testdatatypes.DataTypeVarchar
+		definition := testClientHelper().Procedure.SampleSqlDefinition(t)
+
+		createOrReplace := func(id sdk.SchemaObjectIdentifierWithArguments, argDataType datatypes.DataType, comment string) {
+			t.Helper()
+			request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(
+				id.SchemaObjectId(),
+				*sdk.NewProcedureReturnsRequest().WithResultDataType(*sdk.NewProcedureReturnsResultDataTypeRequest(dataType)),
+				definition,
+			).
+				WithOrReplace(true).
+				WithArguments([]sdk.ProcedureSqlArgumentRequest{*sdk.NewProcedureSqlArgumentRequest(argName, argDataType)}).
+				WithComment(comment)
+			require.NoError(t, client.Procedures.CreateSql(ctx, request))
+			t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
+		}
+
+		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
+		createOrReplace(id, dataType, "original comment")
+		assertThatObject(t, objectassert.Procedure(t, id).HasDescription("original comment"))
+
+		// the same name and arguments: the procedure is replaced
+		createOrReplace(id, dataType, "replaced comment")
+		assertThatObject(t, objectassert.Procedure(t, id).HasDescription("replaced comment"))
+
+		// a different name and the same arguments: a new procedure is created and the original one stays
+		otherNameId := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
+		createOrReplace(otherNameId, dataType, "other name comment")
+		assertThatObject(t, objectassert.Procedure(t, id).HasDescription("replaced comment"))
+		assertThatObject(t, objectassert.Procedure(t, otherNameId).HasDescription("other name comment"))
+
+		// the same name and different arguments: a new overload is created and the original one stays
+		otherArgsId := sdk.NewSchemaObjectIdentifierWithArguments(id.DatabaseName(), id.SchemaName(), id.Name(), otherDataType)
+		createOrReplace(otherArgsId, otherDataType, "other args comment")
+		assertThatObject(t, objectassert.Procedure(t, id).HasDescription("replaced comment"))
+		assertThatObject(t, objectassert.Procedure(t, otherArgsId).HasDescription("other args comment"))
+	})
+
+	// Snowflake accepts the procedure parameters in CREATE PROCEDURE but ignores them (only ALTER PROCEDURE SET sets them),
+	// that is why they are not a part of the create request.
+	t.Run("create procedure for SQL - parameters in create are ignored", func(t *testing.T) {
+		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(testdatatypes.DataTypeFloat)
+
+		_, err := client.ExecForTests(ctx, fmt.Sprintf(
+			`CREATE PROCEDURE %s(x FLOAT) RETURNS FLOAT LANGUAGE SQL ENABLE_CONSOLE_OUTPUT = true LOG_LEVEL = 'WARN' LOG_EVENT_LEVEL = 'WARN' METRIC_LEVEL = 'ALL' TRACE_LEVEL = 'ALWAYS' AS 'BEGIN RETURN x; END;'`,
+			id.SchemaObjectId().FullyQualifiedName(),
+		))
+		require.NoError(t, err)
+		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
+
+		assertThatObject(
+			t, objectparametersassert.ProcedureParameters(t, id).
+				HasAllDefaults().
+				HasAllDefaultsExplicit(),
+		)
 	})
 
 	t.Run("create procedure for SQL: returns table", func(t *testing.T) {
@@ -1847,46 +1659,6 @@ def filter_by_role(session, table_name, role):
 	// (pkg/sdk/generator/defs/parameters_def.go) was extended to include Function/Procedure as part of SNOW-4233370 -
 	// this confirms SET/UNSET/read-back for the Procedure level actually works end to end against a live account, not
 	// just that the catalog metadata compiles.
-	t.Run("set and unset object parameter on procedure object - generic/catalog path", func(t *testing.T) {
-		p, pCleanup := testClientHelper().Procedure.CreateSql(t)
-		t.Cleanup(pCleanup)
-		id := p.ID()
-		object := sdk.Object{ObjectType: sdk.ObjectTypeProcedure, Name: id}
-
-		metricLevelParam, err := client.Parameters.ShowObjectParameter(ctx, sdk.ObjectParameterMetricLevel, object)
-		require.NoError(t, err)
-		assert.Equal(t, string(sdk.MetricLevelNone), metricLevelParam.Value)
-
-		enableConsoleOutputParam, err := client.Parameters.ShowObjectParameter(ctx, sdk.ObjectParameterEnableConsoleOutput, object)
-		require.NoError(t, err)
-		assert.Equal(t, "false", enableConsoleOutputParam.Value)
-
-		err = client.Parameters.SetObjectParameterOnObjectRaw(ctx, sdk.NewSetObjectParameterOnObjectRawParameterRequest(object.ObjectType, object.Name, string(sdk.ObjectParameterMetricLevel), string(sdk.MetricLevelAll)))
-		require.NoError(t, err)
-		t.Cleanup(func() {
-			err := client.Parameters.UnsetObjectParameterOnObjectRaw(ctx, sdk.NewUnsetObjectParameterOnObjectRawParameterRequest(object.ObjectType, object.Name, string(sdk.ObjectParameterMetricLevel)))
-			require.NoError(t, err)
-		})
-
-		err = client.Parameters.SetObjectParameterOnObjectRaw(ctx, sdk.NewSetObjectParameterOnObjectRawParameterRequest(object.ObjectType, object.Name, string(sdk.ObjectParameterEnableConsoleOutput), "true"))
-		require.NoError(t, err)
-		t.Cleanup(func() {
-			err := client.Parameters.UnsetObjectParameterOnObjectRaw(ctx, sdk.NewUnsetObjectParameterOnObjectRawParameterRequest(object.ObjectType, object.Name, string(sdk.ObjectParameterEnableConsoleOutput)))
-			require.NoError(t, err)
-		})
-
-		metricLevelParam, err = client.Parameters.ShowObjectParameter(ctx, sdk.ObjectParameterMetricLevel, object)
-		require.NoError(t, err)
-		assert.Equal(t, string(sdk.MetricLevelAll), metricLevelParam.Value)
-		assert.Equal(t, sdk.ParameterTypeProcedure, metricLevelParam.Level)
-
-		enableConsoleOutputParam, err = client.Parameters.ShowObjectParameter(ctx, sdk.ObjectParameterEnableConsoleOutput, object)
-		require.NoError(t, err)
-		assert.Equal(t, "true", enableConsoleOutputParam.Value)
-		assert.Equal(t, sdk.ParameterTypeProcedure, enableConsoleOutputParam.Level)
-	})
-
-	// Generic Parameters.SetObjectParameterOnObjectRaw path, separate from Alter().WithSet.
 	t.Run("set and unset object parameter on procedure object - generic/catalog path", func(t *testing.T) {
 		p, pCleanup := testClientHelper().Procedure.CreateSql(t)
 		t.Cleanup(pCleanup)
@@ -2166,96 +1938,136 @@ def filter_by_role(session, table_name, role):
 		)
 	})
 
-	t.Run("show procedure: without like", func(t *testing.T) {
-		p1, pCleanup := testClientHelper().Procedure.CreateSql(t)
-		t.Cleanup(pCleanup)
+	t.Run("drop: existing", func(t *testing.T) {
+		p, _ := testClientHelper().Procedure.CreateSql(t)
+		id := p.ID()
+		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
+
+		err := client.Procedures.Drop(ctx, sdk.NewDropProcedureRequest(id))
+		require.NoError(t, err)
+
+		_, err = client.Procedures.ShowByID(ctx, id)
+		require.ErrorIs(t, err, collections.ErrObjectNotFound)
+	})
+
+	t.Run("drop: non-existing", func(t *testing.T) {
+		err := client.Procedures.Drop(ctx, sdk.NewDropProcedureRequest(NonExistingSchemaObjectIdentifierWithArguments))
+		require.ErrorIs(t, err, sdk.ErrObjectNotExistOrAuthorized)
+	})
+
+	t.Run("drop: if exists on non-existing", func(t *testing.T) {
+		err := client.Procedures.Drop(ctx, sdk.NewDropProcedureRequest(NonExistingSchemaObjectIdentifierWithArguments).WithIfExists(true))
+		require.NoError(t, err)
+	})
+
+	t.Run("drop safely: existing", func(t *testing.T) {
+		p, _ := testClientHelper().Procedure.CreateSql(t)
+		id := p.ID()
+		t.Cleanup(testClientHelper().Procedure.DropProcedureFunc(t, id))
+
+		err := client.Procedures.DropSafely(ctx, id)
+		require.NoError(t, err)
+
+		_, err = client.Procedures.ShowByIDSafely(ctx, id)
+		require.ErrorIs(t, err, collections.ErrObjectNotFound)
+	})
+
+	t.Run("drop safely: non-existing", func(t *testing.T) {
+		err := client.Procedures.DropSafely(ctx, NonExistingSchemaObjectIdentifierWithArguments)
+		require.NoError(t, err)
+	})
+
+	t.Run("show: like and in", func(t *testing.T) {
+		p1, pCleanup1 := testClientHelper().Procedure.CreateSql(t)
+		t.Cleanup(pCleanup1)
 		p2, pCleanup2 := testClientHelper().Procedure.CreateSql(t)
 		t.Cleanup(pCleanup2)
 
-		procedures, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest())
+		withoutClauses, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest())
 		require.NoError(t, err)
+		require.Contains(t, withoutClauses, *p1)
+		require.Contains(t, withoutClauses, *p2)
 
-		require.GreaterOrEqual(t, len(procedures), 1)
-		require.Contains(t, procedures, *p1)
-		require.Contains(t, procedures, *p2)
-	})
-
-	t.Run("show procedure: with like", func(t *testing.T) {
-		p1, pCleanup := testClientHelper().Procedure.CreateSql(t)
-		t.Cleanup(pCleanup)
-		p2, pCleanup2 := testClientHelper().Procedure.CreateSql(t)
-		t.Cleanup(pCleanup2)
-
-		procedures, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest().WithLike(sdk.Like{Pattern: &p1.Name}))
+		byLike, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest().WithLike(sdk.Like{Pattern: &p1.Name}))
 		require.NoError(t, err)
+		require.Len(t, byLike, 1)
+		require.Contains(t, byLike, *p1)
+		assertThatObject(t, objectassert.ProcedureFromObject(t, &byLike[0]).
+			HasName(p1.Name).
+			HasSchemaName(p1.SchemaName),
+		)
 
-		require.Len(t, procedures, 1)
-		require.Contains(t, procedures, *p1)
-		require.NotContains(t, procedures, *p2)
-	})
+		otherSchema, otherSchemaCleanup := testClientHelper().Schema.CreateSchema(t)
+		t.Cleanup(otherSchemaCleanup)
+		otherId := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArgumentsInSchema(otherSchema.ID(), testdatatypes.DataTypeFloat)
+		p3, pCleanup3 := testClientHelper().Procedure.CreateSqlWithIdentifierAndArgument(t, otherId.SchemaObjectId(), testdatatypes.DataTypeFloat, testClientHelper().Procedure.SampleSqlDefinition(t))
+		t.Cleanup(pCleanup3)
 
-	t.Run("show procedure: no matches", func(t *testing.T) {
-		procedures, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest().
-			WithIn(sdk.ExtendedIn{Schema: testClientHelper().Ids.SchemaId()}).
+		inSchema, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest().WithIn(sdk.ExtendedIn{In: sdk.In{Schema: testClientHelper().Ids.SchemaId()}}))
+		require.NoError(t, err)
+		require.Contains(t, inSchema, *p1)
+		require.Contains(t, inSchema, *p2)
+		require.NotContains(t, inSchema, *p3)
+
+		inOtherSchema, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest().WithIn(sdk.ExtendedIn{In: sdk.In{Schema: otherSchema.ID()}}))
+		require.NoError(t, err)
+		require.Len(t, inOtherSchema, 1)
+		assertThatObject(t, objectassert.ProcedureFromObject(t, &inOtherSchema[0]).
+			HasName(otherId.Name()).
+			HasSchemaName(otherSchema.ID().Name()),
+		)
+
+		likeInOtherSchema, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest().
+			WithLike(sdk.Like{Pattern: &p1.Name}).
+			WithIn(sdk.ExtendedIn{In: sdk.In{Schema: otherSchema.ID()}}))
+		require.NoError(t, err)
+		require.Empty(t, likeInOtherSchema)
+
+		noMatches, err := client.Procedures.Show(ctx, sdk.NewShowProcedureRequest().
+			WithIn(sdk.ExtendedIn{In: sdk.In{Schema: testClientHelper().Ids.SchemaId()}}).
 			WithLike(sdk.Like{Pattern: sdk.String(NonExistingSchemaObjectIdentifier.Name())}))
 		require.NoError(t, err)
-		require.Empty(t, procedures)
+		require.Empty(t, noMatches)
 	})
 
-	t.Run("describe procedure: for SQL", func(t *testing.T) {
+	t.Run("describe procedure: for Java - minimal", func(t *testing.T) {
+		p, pCleanup := testClientHelper().Procedure.CreateJava(t)
+		t.Cleanup(pCleanup)
+		id := p.ID()
+
+		assertThatObject(
+			t, objectassert.ProcedureDetails(t, id).
+				HasExactlySignature(sdk.NormalizedArgument{Name: "x", DataType: testdatatypes.DataTypeVarchar_100}).
+				HasReturns(sdk.NormalizedReturns{DataType: testdatatypes.DataTypeVarchar_100, NotNull: false}).
+				HasLanguage("JAVA").
+				HasBody(testClientHelper().Procedure.SampleJavaDefinition(t, "TestFunc", "echoVarchar", "x")).
+				HasNullHandling(sdk.NullInputBehaviorCalledOnNullInput).
+				HasVolatility(sdk.ReturnResultsBehaviorVolatile).
+				HasNoExternalAccessIntegrations().
+				HasNoSecrets().
+				HasNoImports().
+				HasHandler("TestFunc.echoVarchar").
+				HasRuntimeVersion("11").
+				HasSnowparkVersion("1.14.0").
+				HasExecuteAs(sdk.ExecuteAsOwner),
+		)
+	})
+
+	t.Run("describe procedure: for SQL - with arguments", func(t *testing.T) {
 		p, pCleanup := testClientHelper().Procedure.CreateSql(t)
 		t.Cleanup(pCleanup)
 		id := p.ID()
 
-		details, err := client.Procedures.Describe(ctx, id)
-		require.NoError(t, err)
-		assert.Len(t, details, 5)
-
-		pairs := make(map[string]string)
-		for _, detail := range details {
-			pairs[detail.Property] = detail.Value
-		}
-		assert.Equal(t, "(x FLOAT)", pairs["signature"])
-		assert.Equal(t, "FLOAT", pairs["returns"])
-		assert.Equal(t, "SQL", pairs["language"])
-		assert.Equal(t, "BEGIN\n  RETURN 3.141592654::FLOAT;\nEND;\n", pairs["body"])
-		assert.Equal(t, "OWNER", pairs["execute as"])
-	})
-
-	t.Run("describe procedure: for Java", func(t *testing.T) {
-		p, pCleanup := testClientHelper().Procedure.CreateJava(t)
-		t.Cleanup(pCleanup)
-		id := p.ID()
-
-		details, err := client.Procedures.Describe(ctx, id)
-		require.NoError(t, err)
-		assert.Len(t, details, 12)
-
-		pairs := make(map[string]string)
-		for _, detail := range details {
-			pairs[detail.Property] = detail.Value
-		}
-		assert.Equal(t, "(x VARCHAR)", pairs["signature"])
-		assert.Equal(t, "VARCHAR(100)", pairs["returns"])
-		assert.Equal(t, "JAVA", pairs["language"])
-		assert.NotEmpty(t, pairs["body"])
-		assert.Equal(t, string(sdk.NullInputBehaviorCalledOnNullInput), pairs["null handling"])
-		assert.Equal(t, string(sdk.TableKindVolatile), pairs["volatility"])
-		assert.Empty(t, pairs["external_access_integration"])
-		assert.Empty(t, pairs["secrets"])
-		assert.Equal(t, "[]", pairs["imports"])
-		assert.Equal(t, "TestFunc.echoVarchar", pairs["handler"])
-		assert.Equal(t, "11", pairs["runtime_version"])
-		assert.Equal(t, "OWNER", pairs["execute as"])
-	})
-
-	t.Run("drop procedure for SQL", func(t *testing.T) {
-		p, pCleanup := testClientHelper().Procedure.CreateJava(t)
-		t.Cleanup(pCleanup)
-		id := p.ID()
-
-		err := client.Procedures.Drop(ctx, sdk.NewDropProcedureRequest(id))
-		require.NoError(t, err)
+		assertThatObject(
+			t, objectassert.ProcedureDetails(t, id).
+				HasExactlySignature(sdk.NormalizedArgument{Name: "x", DataType: testdatatypes.DataTypeFloat}).
+				HasReturns(sdk.NormalizedReturns{DataType: testdatatypes.DataTypeFloat, NotNull: false}).
+				HasLanguage("SQL").
+				HasBody(testClientHelper().Procedure.SampleSqlDefinition(t)).
+				HasNoNullHandling().
+				HasNoVolatility().
+				HasExecuteAs(sdk.ExecuteAsOwner),
+		)
 	})
 
 	t.Run("show by id", func(t *testing.T) {
@@ -2398,7 +2210,6 @@ def filter_by_role(session, table_name, role):
 		{"VECTOR(INT, 16)", "VECTOR(INT, 16)"},
 		{"VECTOR(FLOAT, 8)", "VECTOR(FLOAT, 8)"},
 	} {
-		tc := tc
 		t.Run(fmt.Sprintf("procedure returns non detailed data types of arguments for %s", tc.input), func(t *testing.T) {
 			procName := "add"
 			argName := "A"
@@ -2431,7 +2242,7 @@ def filter_by_role(session, table_name, role):
 			expectedShowDataType, err := datatypes.ParseDataType(tc.expectedShowValue)
 			require.NoError(t, err)
 			assertThatObject(t, objectassert.ProcedureFromObject(t, procedure).
-				HasArguments(expectedShowDataType).
+				HasArguments(sdk.ShowArgument{DataType: expectedShowDataType}).
 				HasArgumentsRaw(tc.expectedShowValue).
 				HasReturnTypeRaw(tc.expectedShowValue),
 			)
