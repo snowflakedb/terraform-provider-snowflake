@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type OauthIntegrationForCustomClientsResourceAssert struct {
@@ -109,6 +110,11 @@ func (o *OauthIntegrationForCustomClientsResourceAssert) HasOauthRefreshTokenVal
 
 func (o *OauthIntegrationForCustomClientsResourceAssert) HasOauthUseSecondaryRoles(expected string) *OauthIntegrationForCustomClientsResourceAssert {
 	o.StringValueSet("oauth_use_secondary_roles", expected)
+	return o
+}
+
+func (o *OauthIntegrationForCustomClientsResourceAssert) HasOauthUseSecondaryRolesEnum(expected sdk.OauthSecurityIntegrationUseSecondaryRolesOption) *OauthIntegrationForCustomClientsResourceAssert {
+	o.StringValueSet("oauth_use_secondary_roles", string(expected))
 	return o
 }
 

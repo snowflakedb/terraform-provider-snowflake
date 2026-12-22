@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type SecondaryDatabaseResourceAssert struct {
@@ -97,8 +98,18 @@ func (s *SecondaryDatabaseResourceAssert) HasLogEventLevel(expected string) *Sec
 	return s
 }
 
+func (s *SecondaryDatabaseResourceAssert) HasLogEventLevelEnum(expected sdk.LogLevel) *SecondaryDatabaseResourceAssert {
+	s.StringValueSet("log_event_level", string(expected))
+	return s
+}
+
 func (s *SecondaryDatabaseResourceAssert) HasLogLevel(expected string) *SecondaryDatabaseResourceAssert {
 	s.StringValueSet("log_level", expected)
+	return s
+}
+
+func (s *SecondaryDatabaseResourceAssert) HasLogLevelEnum(expected sdk.LogLevel) *SecondaryDatabaseResourceAssert {
+	s.StringValueSet("log_level", string(expected))
 	return s
 }
 
@@ -109,6 +120,11 @@ func (s *SecondaryDatabaseResourceAssert) HasMaxDataExtensionTimeInDays(expected
 
 func (s *SecondaryDatabaseResourceAssert) HasMetricLevel(expected string) *SecondaryDatabaseResourceAssert {
 	s.StringValueSet("metric_level", expected)
+	return s
+}
+
+func (s *SecondaryDatabaseResourceAssert) HasMetricLevelEnum(expected sdk.MetricLevel) *SecondaryDatabaseResourceAssert {
+	s.StringValueSet("metric_level", string(expected))
 	return s
 }
 
@@ -132,6 +148,11 @@ func (s *SecondaryDatabaseResourceAssert) HasStorageSerializationPolicy(expected
 	return s
 }
 
+func (s *SecondaryDatabaseResourceAssert) HasStorageSerializationPolicyEnum(expected sdk.StorageSerializationPolicy) *SecondaryDatabaseResourceAssert {
+	s.StringValueSet("storage_serialization_policy", string(expected))
+	return s
+}
+
 func (s *SecondaryDatabaseResourceAssert) HasSuspendTaskAfterNumFailures(expected int) *SecondaryDatabaseResourceAssert {
 	s.IntValueSet("suspend_task_after_num_failures", expected)
 	return s
@@ -147,8 +168,18 @@ func (s *SecondaryDatabaseResourceAssert) HasTraceLevel(expected string) *Second
 	return s
 }
 
+func (s *SecondaryDatabaseResourceAssert) HasTraceLevelEnum(expected sdk.TraceLevel) *SecondaryDatabaseResourceAssert {
+	s.StringValueSet("trace_level", string(expected))
+	return s
+}
+
 func (s *SecondaryDatabaseResourceAssert) HasUserTaskManagedInitialWarehouseSize(expected string) *SecondaryDatabaseResourceAssert {
 	s.StringValueSet("user_task_managed_initial_warehouse_size", expected)
+	return s
+}
+
+func (s *SecondaryDatabaseResourceAssert) HasUserTaskManagedInitialWarehouseSizeEnum(expected sdk.WarehouseSize) *SecondaryDatabaseResourceAssert {
+	s.StringValueSet("user_task_managed_initial_warehouse_size", string(expected))
 	return s
 }
 

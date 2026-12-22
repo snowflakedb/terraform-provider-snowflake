@@ -180,18 +180,18 @@ func TestAcc_CreateSharedDatabase_CompleteUseCase(t *testing.T) {
 		WithDefaultDdlCollation("en_US").
 		WithDefaultNotebookComputePoolCpu("CPU_X64_S").
 		WithDefaultNotebookComputePoolGpu("GPU_NV_S").
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyOptimized)).
-		WithLogLevel(string(sdk.LogLevelInfo)).
-		WithLogEventLevel(string(sdk.LogLevelInfo)).
-		WithTraceLevel(string(sdk.TraceLevelPropagate)).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
+		WithLogLevelEnum(sdk.LogLevelInfo).
+		WithLogEventLevelEnum(sdk.LogLevelInfo).
+		WithTraceLevelEnum(sdk.TraceLevelPropagate).
 		WithSuspendTaskAfterNumFailures(20).
 		WithTaskAutoRetryAttempts(20).
-		WithUserTaskManagedInitialWarehouseSize(string(sdk.WarehouseSizeXLarge)).
+		WithUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeXLarge).
 		WithUserTaskTimeoutMs(1200000).
 		WithUserTaskMinimumTriggerIntervalInSeconds(120).
 		WithQuotedIdentifiersIgnoreCase(true).
 		WithEnableConsoleOutput(true).
-		WithMetricLevel(string(sdk.MetricLevelAll)).
+		WithMetricLevelEnum(sdk.MetricLevelAll).
 		WithServiceCallerTokenValiditySecs(1800)
 
 	resource.Test(t, resource.TestCase{

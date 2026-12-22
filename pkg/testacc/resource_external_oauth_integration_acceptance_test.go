@@ -35,20 +35,20 @@ func TestAcc_ExternalOauthIntegration_BasicUseCase(t *testing.T) {
 
 	basic := model.ExternalOauthSecurityIntegration(
 		"test", id.Name(), true, issuer,
-		string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress),
+		sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress,
 		[]string{"foo"},
-		string(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom),
+		sdk.ExternalOauthSecurityIntegrationTypeOptionCustom,
 	).
 		WithExternalOauthJwsKeysUrlValue(config.SetVariable(config.StringVariable("https://example.com")))
 
 	complete := model.ExternalOauthSecurityIntegration(
 		"test", id.Name(), true, issuer,
-		string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress),
+		sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress,
 		[]string{"foo"},
-		string(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom),
+		sdk.ExternalOauthSecurityIntegrationTypeOptionCustom,
 	).
 		WithExternalOauthJwsKeysUrlValue(config.SetVariable(config.StringVariable("https://example.com"))).
-		WithExternalOauthAnyRoleMode(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)).
+		WithExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable).
 		WithExternalOauthAudienceListValue(config.SetVariable(config.StringVariable("bar"))).
 		WithExternalOauthScopeDelimiter(".").
 		WithComment(comment)
@@ -64,9 +64,9 @@ func TestAcc_ExternalOauthIntegration_BasicUseCase(t *testing.T) {
 			HasNameString(id.Name()).
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasEnabledString(r.BooleanTrue).
-			HasExternalOauthTypeString(string(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom)).
+			HasExternalOauthTypeEnum(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom).
 			HasExternalOauthIssuerString(issuer).
-			HasExternalOauthSnowflakeUserMappingAttributeString(string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress)).
+			HasExternalOauthSnowflakeUserMappingAttributeEnum(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress).
 			HasCommentString(""),
 
 		resourceshowoutputassert.SecurityIntegrationShowOutput(t, basic.ResourceReference()).
@@ -97,10 +97,10 @@ func TestAcc_ExternalOauthIntegration_BasicUseCase(t *testing.T) {
 			HasNameString(id.Name()).
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasEnabledString(r.BooleanTrue).
-			HasExternalOauthTypeString(string(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom)).
+			HasExternalOauthTypeEnum(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom).
 			HasExternalOauthIssuerString(issuer).
-			HasExternalOauthSnowflakeUserMappingAttributeString(string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress)).
-			HasExternalOauthAnyRoleModeString(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)).
+			HasExternalOauthSnowflakeUserMappingAttributeEnum(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress).
+			HasExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable).
 			HasExternalOauthScopeDelimiterString(".").
 			HasCommentString(comment),
 
@@ -241,14 +241,14 @@ func TestAcc_ExternalOauthIntegration_CompleteUseCase(t *testing.T) {
 
 	complete := model.ExternalOauthSecurityIntegration(
 		"test", id.Name(), true, issuer,
-		string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress),
+		sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress,
 		[]string{"foo"},
-		string(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom),
+		sdk.ExternalOauthSecurityIntegrationTypeOptionCustom,
 	).
 		WithExternalOauthJwsKeysUrlValue(config.SetVariable(config.StringVariable("https://example.com"))).
 		WithExternalOauthScopeMappingAttribute("scp").
 		WithExternalOauthAllowedRolesListValue(config.SetVariable(config.StringVariable(role.ID().Name()))).
-		WithExternalOauthAnyRoleMode(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)).
+		WithExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable).
 		WithExternalOauthAudienceListValue(config.SetVariable(config.StringVariable("bar"))).
 		WithExternalOauthScopeDelimiter(".").
 		WithComment(comment)
@@ -275,11 +275,11 @@ func TestAcc_ExternalOauthIntegration_CompleteUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
 						HasEnabledString(r.BooleanTrue).
-						HasExternalOauthTypeString(string(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom)).
+						HasExternalOauthTypeEnum(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom).
 						HasExternalOauthIssuerString(issuer).
-						HasExternalOauthSnowflakeUserMappingAttributeString(string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress)).
+						HasExternalOauthSnowflakeUserMappingAttributeEnum(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress).
 						HasExternalOauthScopeMappingAttributeString("scp").
-						HasExternalOauthAnyRoleModeString(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)).
+						HasExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable).
 						HasExternalOauthScopeDelimiterString(".").
 						HasCommentString(comment),
 
@@ -771,13 +771,13 @@ func TestAcc_ExternalOauthIntegration_invalidScopeDelimiterSetForNonCustomType(t
 		"foo",
 		true,
 		random.String(),
-		string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress),
+		sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress,
 		[]string{"foo"},
-		string(sdk.ExternalOauthSecurityIntegrationTypeOptionAzure),
+		sdk.ExternalOauthSecurityIntegrationTypeOptionAzure,
 	).
 		WithComment("foo").
 		WithExternalOauthAllowedRoles(sdk.NewAccountObjectIdentifier("foo")).
-		WithExternalOauthAnyRoleMode(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)).
+		WithExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable).
 		WithExternalOauthAudiences("foo").
 		WithExternalOauthJwsKeysUrls("foo").
 		WithExternalOauthScopeDelimiter(",").
@@ -811,13 +811,13 @@ func TestAcc_ExternalOauthIntegration_invalidScopeDelimiterSetForNonCustomTypeOn
 		id.Name(),
 		true,
 		issuer,
-		string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionLoginName),
+		sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionLoginName,
 		[]string{"upn"},
-		string(sdk.ExternalOauthSecurityIntegrationTypeOptionAzure),
+		sdk.ExternalOauthSecurityIntegrationTypeOptionAzure,
 	).
 		WithExternalOauthJwsKeysUrls(jwsKeysURL).
 		WithExternalOauthAudiences("example-client-id").
-		WithExternalOauthAnyRoleMode(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable))
+		WithExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)
 
 	configWithoutDelimiter := accconfig.FromModels(t, azure)
 	configWithDelimiter := accconfig.FromModels(t, azure.WithExternalOauthScopeDelimiter(","))
@@ -865,13 +865,13 @@ func TestAcc_ExternalOauthIntegration_gh5322(t *testing.T) {
 		id.Name(),
 		true,
 		issuer,
-		string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionLoginName),
+		sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionLoginName,
 		[]string{"upn"},
-		string(sdk.ExternalOauthSecurityIntegrationTypeOptionAzure),
+		sdk.ExternalOauthSecurityIntegrationTypeOptionAzure,
 	).
 		WithExternalOauthJwsKeysUrls(jwsKeysURL).
 		WithExternalOauthAudiences("example-client-id").
-		WithExternalOauthAnyRoleMode(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable))
+		WithExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)
 
 	// The integration is created outside Terraform. terraform import cannot
 	// target an address that is already in state, and destroying state also

@@ -235,7 +235,7 @@ func TestAcc_ApiAuthenticationIntegrationWithClientCredentials_CompleteUseCase(t
 	complete := model.ApiAuthenticationIntegrationWithClientCredentials("test", id.Name(), true, "test_client_id", "test_client_secret").
 		WithComment(comment).
 		WithOauthAccessTokenValidity(42).
-		WithOauthClientAuthMethod(string(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost)).
+		WithOauthClientAuthMethodEnum(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost).
 		WithOauthRefreshTokenValidity(12345).
 		WithOauthTokenEndpoint("https://example.com").
 		WithOauthAllowedScopesValue(config.SetVariable(config.StringVariable("foo")))
@@ -268,7 +268,7 @@ func TestAcc_ApiAuthenticationIntegrationWithClientCredentials_CompleteUseCase(t
 						HasOauthClientSecretString("test_client_secret").
 						HasCommentString(comment).
 						HasOauthAccessTokenValidityString("42").
-						HasOauthClientAuthMethodString(string(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost)).
+						HasOauthClientAuthMethodEnum(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost).
 						HasOauthRefreshTokenValidityString("12345").
 						HasOauthTokenEndpointString("https://example.com").
 						HasOauthAllowedScopes("foo"),

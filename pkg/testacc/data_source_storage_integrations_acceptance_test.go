@@ -31,9 +31,9 @@ func TestAcc_StorageIntegrations_BasicUseCase_DifferentFiltering(t *testing.T) {
 	idTwo := testClient().Ids.RandomAccountObjectIdentifierWithPrefix(prefix)
 	idThree := testClient().Ids.RandomAccountObjectIdentifier()
 
-	awsModel1 := model.StorageIntegrationAws("test1", idOne.Name(), false, allowedLocations, awsRoleArn, string(sdk.RegularS3Protocol))
-	awsModel2 := model.StorageIntegrationAws("test2", idTwo.Name(), false, allowedLocations, awsRoleArn, string(sdk.RegularS3Protocol))
-	awsModel3 := model.StorageIntegrationAws("test3", idThree.Name(), false, allowedLocations, awsRoleArn, string(sdk.RegularS3Protocol))
+	awsModel1 := model.StorageIntegrationAws("test1", idOne.Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol)
+	awsModel2 := model.StorageIntegrationAws("test2", idTwo.Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol)
+	awsModel3 := model.StorageIntegrationAws("test3", idThree.Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol)
 
 	storageIntegrationsModelLikeFirst := datasourcemodel.StorageIntegrations("test").
 		WithWithDescribe(false).
@@ -111,7 +111,7 @@ func TestAcc_StorageIntegrations_CompleteUseCase(t *testing.T) {
 
 	awsExternalId := "some_external_id"
 
-	storageIntegrationAws := model.StorageIntegrationAws("w", awsIntegrationId.Name(), false, awsAllowedLocations, awsRoleArn, string(sdk.RegularS3Protocol)).
+	storageIntegrationAws := model.StorageIntegrationAws("w", awsIntegrationId.Name(), false, awsAllowedLocations, awsRoleArn, sdk.RegularS3Protocol).
 		WithStorageBlockedLocations(awsBlockedLocations).
 		WithComment(comment).
 		WithStorageAwsExternalId(awsExternalId).
@@ -258,7 +258,7 @@ func TestAcc_StorageIntegrations_MultipleTypes(t *testing.T) {
 	idOne := testClient().Ids.RandomAccountObjectIdentifierWithPrefix(prefix + "1")
 	idTwo := testClient().Ids.RandomAccountObjectIdentifierWithPrefix(prefix + "2")
 
-	storageIntegrationAws := model.StorageIntegrationAws("w", idOne.Name(), false, awsAllowedLocations, awsRoleArn, string(sdk.RegularS3Protocol))
+	storageIntegrationAws := model.StorageIntegrationAws("w", idOne.Name(), false, awsAllowedLocations, awsRoleArn, sdk.RegularS3Protocol)
 	storageIntegrationAzure := model.StorageIntegrationAzure("w", idTwo.Name(), azureTenantId, false, azureAllowedLocations)
 
 	storageIntegrationsModel := datasourcemodel.StorageIntegrations("test").

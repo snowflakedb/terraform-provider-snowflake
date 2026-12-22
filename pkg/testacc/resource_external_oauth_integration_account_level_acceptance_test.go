@@ -34,13 +34,13 @@ func TestAcc_ExternalOauthIntegration_completeWithRsaPublicKeysAndBlockedRolesLi
 
 	integrationModel := model.ExternalOauthSecurityIntegration(
 		"test", id.Name(), true, issuer,
-		string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress),
+		sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress,
 		[]string{"foo"},
-		string(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom),
+		sdk.ExternalOauthSecurityIntegrationTypeOptionCustom,
 	).
 		WithComment("foo").
 		WithExternalOauthBlockedRoles(role.ID()).
-		WithExternalOauthAnyRoleMode(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)).
+		WithExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable).
 		WithExternalOauthAudiences("foo").
 		WithExternalOauthRsaPublicKeyValue(accconfig.MultilineWrapperVariable(rsaKey)).
 		WithExternalOauthRsaPublicKey2Value(accconfig.MultilineWrapperVariable(rsaKey)).
@@ -61,16 +61,16 @@ func TestAcc_ExternalOauthIntegration_completeWithRsaPublicKeysAndBlockedRolesLi
 						HasComment("foo").
 						HasEnabled(true).
 						HasExternalOauthBlockedRolesList(role.ID().Name()).
-						HasExternalOauthAnyRoleMode(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)).
+						HasExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable).
 						HasExternalOauthAudienceList("foo").
 						HasExternalOauthIssuer(issuer).
 						HasExternalOauthRsaPublicKey(rsaKey).
 						HasExternalOauthScopeDelimiter(".").
 						HasExternalOauthScopeMappingAttribute("foo").
-						HasExternalOauthSnowflakeUserMappingAttribute(string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress)).
+						HasExternalOauthSnowflakeUserMappingAttributeEnum(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress).
 						HasExternalOauthTokenUserMappingClaim("foo").
 						HasName(id.Name()).
-						HasExternalOauthType(string(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom)),
+						HasExternalOauthTypeEnum(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom),
 					resourceshowoutputassert.SecurityIntegrationShowOutput(t, "snowflake_external_oauth_integration.test").
 						HasName(id.Name()).
 						HasIntegrationType("EXTERNAL_OAUTH - CUSTOM").
@@ -104,15 +104,15 @@ func TestAcc_ExternalOauthIntegration_completeWithRsaPublicKeysAndBlockedRolesLi
 						HasCommentString("foo").
 						HasEnabledString("true").
 						HasExternalOauthBlockedRolesList(expectedRoles[0], expectedRoles[1], expectedRoles[2]).
-						HasExternalOauthAnyRoleModeString(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)).
+						HasExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable).
 						HasExternalOauthAudienceList("foo").
 						HasExternalOauthIssuerString(issuer).
 						HasExternalOauthRsaPublicKeyString(rsaKey).
 						HasExternalOauthScopeDelimiterString(".").
-						HasExternalOauthSnowflakeUserMappingAttributeString(string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress)).
+						HasExternalOauthSnowflakeUserMappingAttributeEnum(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress).
 						HasExternalOauthTokenUserMappingClaim("foo").
 						HasNameString(id.Name()).
-						HasExternalOauthTypeString(string(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom)),
+						HasExternalOauthTypeEnum(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom),
 				),
 			},
 		},
@@ -132,13 +132,13 @@ func TestAcc_ExternalOauthIntegration_completeWithRsaPublicKeysAndBlockedRolesLi
 
 	integrationModel := model.ExternalOauthSecurityIntegration(
 		"test", id.Name(), true, issuer,
-		string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress),
+		sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress,
 		[]string{"foo"},
-		string(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom),
+		sdk.ExternalOauthSecurityIntegrationTypeOptionCustom,
 	).
 		WithComment("foo").
 		WithExternalOauthBlockedRoles(role.ID()).
-		WithExternalOauthAnyRoleMode(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)).
+		WithExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable).
 		WithExternalOauthAudiences("foo").
 		WithExternalOauthRsaPublicKeyValue(accconfig.MultilineWrapperVariable(rsaKey)).
 		WithExternalOauthRsaPublicKey2Value(accconfig.MultilineWrapperVariable(rsaKey)).
@@ -159,16 +159,16 @@ func TestAcc_ExternalOauthIntegration_completeWithRsaPublicKeysAndBlockedRolesLi
 						HasComment("foo").
 						HasEnabled(true).
 						HasExternalOauthBlockedRolesList(role.ID().Name()).
-						HasExternalOauthAnyRoleMode(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)).
+						HasExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable).
 						HasExternalOauthAudienceList("foo").
 						HasExternalOauthIssuer(issuer).
 						HasExternalOauthRsaPublicKey(rsaKey).
 						HasExternalOauthScopeDelimiter(".").
 						HasExternalOauthScopeMappingAttribute("foo").
-						HasExternalOauthSnowflakeUserMappingAttribute(string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress)).
+						HasExternalOauthSnowflakeUserMappingAttributeEnum(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress).
 						HasExternalOauthTokenUserMappingClaim("foo").
 						HasName(id.Name()).
-						HasExternalOauthType(string(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom)),
+						HasExternalOauthTypeEnum(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom),
 					resourceshowoutputassert.SecurityIntegrationShowOutput(t, "snowflake_external_oauth_integration.test").
 						HasName(id.Name()).
 						HasIntegrationType("EXTERNAL_OAUTH - CUSTOM").

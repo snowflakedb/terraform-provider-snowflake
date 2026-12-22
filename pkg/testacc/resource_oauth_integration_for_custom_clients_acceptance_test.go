@@ -52,7 +52,7 @@ func TestAcc_OauthIntegrationForCustomClients_BasicUseCase(t *testing.T) {
 		WithEnabled(resources.BooleanTrue).
 		WithOauthIssueRefreshTokens(resources.BooleanTrue).
 		WithOauthRefreshTokenValidity(86400).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone)).
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone).
 		WithPreAuthorizedRoles(preAuthorizedRole.ID()).
 		WithAllowedRoles(allowedRole.ID()).
 		WithComment(comment)
@@ -304,7 +304,7 @@ func TestAcc_OauthIntegrationForCustomClients_CompleteUseCase(t *testing.T) {
 		WithEnabled(resources.BooleanTrue).
 		WithOauthIssueRefreshTokens(resources.BooleanTrue).
 		WithOauthRefreshTokenValidity(86400).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone)).
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone).
 		WithPreAuthorizedRoles(preAuthorizedRole.ID()).
 		WithAllowedRoles(allowedRole.ID()).
 		WithComment(comment)
@@ -418,7 +418,7 @@ func TestAcc_OauthIntegrationForCustomClients_DefaultValues(t *testing.T) {
 		WithOauthEnforcePkce(resources.BooleanFalse).
 		WithOauthIssueRefreshTokens(resources.BooleanFalse).
 		WithOauthRefreshTokenValidity(7776000).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone)).
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone).
 		WithPreAuthorizedRolesEmpty()
 
 	resource.Test(t, resource.TestCase{
@@ -542,7 +542,7 @@ func TestAcc_OauthIntegrationForCustomClients_Invalid(t *testing.T) {
 	allowedRole, allowedRoleCleanup := testClient().Role.CreateRole(t)
 	t.Cleanup(allowedRoleCleanup)
 	allowedRolesWithImplicitModel := model.OauthIntegrationForCustomClients("test", id.Name(), string(sdk.OauthSecurityIntegrationClientTypeOptionConfidential), validUrl).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionImplicit)).
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionImplicit).
 		WithAllowedRoles(allowedRole.ID())
 
 	resource.Test(t, resource.TestCase{
@@ -620,13 +620,13 @@ func TestAcc_OauthIntegrationForCustomClients_AllowedRolesListDriftDetection(t *
 		"test", id.Name(),
 		string(sdk.OauthSecurityIntegrationClientTypeOptionConfidential),
 		validUrl,
-	).WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone))
+	).WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone)
 
 	fixedModel := model.OauthIntegrationForCustomClients(
 		"test", id.Name(),
 		string(sdk.OauthSecurityIntegrationClientTypeOptionConfidential),
 		validUrl,
-	).WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone)).
+	).WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone).
 		WithAllowedRoles(allowedRole.ID())
 
 	resource.Test(t, resource.TestCase{

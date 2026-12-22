@@ -10,6 +10,18 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 	"Account": {
 		"admin_user_type": genhelpers.EnumHint("UserType"),
 	},
+	"ApiAuthenticationIntegrationWithAuthorizationCodeGrant": {
+		"oauth_client_auth_method": genhelpers.EnumHint("ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOption"),
+	},
+	"ApiAuthenticationIntegrationWithClientCredentials": {
+		"oauth_client_auth_method": genhelpers.EnumHint("ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOption"),
+	},
+	"ApiAuthenticationIntegrationWithJwtBearer": {
+		"oauth_client_auth_method": genhelpers.EnumHint("ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOption"),
+	},
+	"ApiIntegrationExternalMcpOAuth2": {
+		"oauth_client_auth_method": genhelpers.EnumHint("ApiIntegrationOauthClientAuthMethod"),
+	},
 	"CurrentAccount": {
 		"binary_input_format":                      genhelpers.EnumHint("BinaryInputFormat"),
 		"binary_output_format":                     genhelpers.EnumHint("BinaryOutputFormat"),
@@ -48,6 +60,19 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 		"unsupported_ddl_action":                   genhelpers.EnumHint("UnsupportedDDLAction"),
 		"user_task_managed_initial_warehouse_size": genhelpers.EnumHint("WarehouseSize"),
 	},
+	"Database": {
+		"log_event_level":              genhelpers.EnumHint("LogLevel"),
+		"log_level":                    genhelpers.EnumHint("LogLevel"),
+		"metric_level":                 genhelpers.EnumHint("MetricLevel"),
+		"storage_serialization_policy": genhelpers.EnumHint("StorageSerializationPolicy"),
+		"trace_level":                  genhelpers.EnumHint("TraceLevel"),
+		"user_task_managed_initial_warehouse_size": genhelpers.EnumHint("WarehouseSize"),
+	},
+	"ExternalOauthSecurityIntegration": {
+		"external_oauth_any_role_mode":                    genhelpers.EnumHint("ExternalOauthSecurityIntegrationAnyRoleModeOption"),
+		"external_oauth_snowflake_user_mapping_attribute": genhelpers.EnumHint("ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOption"),
+		"external_oauth_type":                             genhelpers.EnumHint("ExternalOauthSecurityIntegrationTypeOption"),
+	},
 	"FileFormatAvro": {
 		"compression": genhelpers.EnumHint("AvroCompression"),
 	},
@@ -70,7 +95,38 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 		"encryption": genhelpers.EnumHint("ImageRepositoryEncryptionType"),
 	},
 	"LegacyServiceUser": userSdkTypes(),
-	"ServiceUser":       userSdkTypes(),
+	"OauthIntegrationForCustomClients": {
+		"oauth_use_secondary_roles": genhelpers.EnumHint("OauthSecurityIntegrationUseSecondaryRolesOption"),
+	},
+	"OauthIntegrationForPartnerApplications": {
+		"oauth_use_secondary_roles": genhelpers.EnumHint("OauthSecurityIntegrationUseSecondaryRolesOption"),
+	},
+	"Saml2SecurityIntegration": {
+		"saml2_requested_nameid_format": genhelpers.EnumHint("Saml2SecurityIntegrationSaml2RequestedNameidFormatOption"),
+	},
+	"SecondaryDatabase": {
+		"log_event_level":              genhelpers.EnumHint("LogLevel"),
+		"log_level":                    genhelpers.EnumHint("LogLevel"),
+		"metric_level":                 genhelpers.EnumHint("MetricLevel"),
+		"storage_serialization_policy": genhelpers.EnumHint("StorageSerializationPolicy"),
+		"trace_level":                  genhelpers.EnumHint("TraceLevel"),
+		"user_task_managed_initial_warehouse_size": genhelpers.EnumHint("WarehouseSize"),
+	},
+	"ServiceUser": userSdkTypes(),
+	"SharedDatabase": {
+		"log_event_level":              genhelpers.EnumHint("LogLevel"),
+		"log_level":                    genhelpers.EnumHint("LogLevel"),
+		"metric_level":                 genhelpers.EnumHint("MetricLevel"),
+		"storage_serialization_policy": genhelpers.EnumHint("StorageSerializationPolicy"),
+		"trace_level":                  genhelpers.EnumHint("TraceLevel"),
+		"user_task_managed_initial_warehouse_size": genhelpers.EnumHint("WarehouseSize"),
+	},
+	"StorageIntegration": {
+		"storage_provider": genhelpers.EnumHint("StorageProvider"),
+	},
+	"StorageIntegrationAws": {
+		"storage_provider": genhelpers.EnumHint("S3Protocol"),
+	},
 	"Tag": {
 		"propagate": genhelpers.EnumHint("TagPropagation"),
 	},

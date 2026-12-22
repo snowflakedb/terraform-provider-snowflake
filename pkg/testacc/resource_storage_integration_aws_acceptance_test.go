@@ -53,22 +53,22 @@ func TestAcc_StorageIntegrationAws_BasicUseCase(t *testing.T) {
 	externalId2 := "some_external_id_2"
 	externalId3 := "new-external-id"
 
-	storageIntegrationAwsModelNoAttributes := model.StorageIntegrationAws("w", id.Name(), false, allowedLocations, awsRoleArn, string(sdk.RegularS3Protocol))
+	storageIntegrationAwsModelNoAttributes := model.StorageIntegrationAws("w", id.Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol)
 
-	storageIntegrationAwsAllAttributes := model.StorageIntegrationAws("w", id.Name(), false, allowedLocations, awsRoleArn, string(sdk.RegularS3Protocol)).
+	storageIntegrationAwsAllAttributes := model.StorageIntegrationAws("w", id.Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol).
 		WithStorageBlockedLocations(blockedLocations).
 		WithComment(comment).
 		WithStorageAwsExternalId(externalId).
 		WithStorageAwsObjectAcl("bucket-owner-full-control")
 
-	storageIntegrationAwsAllAttributesChanged := model.StorageIntegrationAws("w", id.Name(), true, allowedLocations2, awsRoleArn, string(sdk.RegularS3Protocol)).
+	storageIntegrationAwsAllAttributesChanged := model.StorageIntegrationAws("w", id.Name(), true, allowedLocations2, awsRoleArn, sdk.RegularS3Protocol).
 		WithStorageBlockedLocations(blockedLocations2).
 		WithUsePrivatelinkEndpoint(r.BooleanTrue).
 		WithComment(newComment).
 		WithStorageAwsExternalId(externalId2).
 		WithStorageAwsObjectAcl("bucket-owner-full-control")
 
-	storageIntegrationAwsAllAttributesChangedWithDifferentExternalId := model.StorageIntegrationAws("w", id.Name(), true, allowedLocations2, awsRoleArn, string(sdk.RegularS3Protocol)).
+	storageIntegrationAwsAllAttributesChangedWithDifferentExternalId := model.StorageIntegrationAws("w", id.Name(), true, allowedLocations2, awsRoleArn, sdk.RegularS3Protocol).
 		WithStorageBlockedLocations(blockedLocations2).
 		WithUsePrivatelinkEndpoint(r.BooleanTrue).
 		WithComment(newComment).
@@ -340,7 +340,7 @@ func TestAcc_StorageIntegrationAws_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 	externalId := "some_external_id"
 
-	complete := model.StorageIntegrationAws("w", id.Name(), true, allowedLocations, awsRoleArn, string(sdk.RegularS3Protocol)).
+	complete := model.StorageIntegrationAws("w", id.Name(), true, allowedLocations, awsRoleArn, sdk.RegularS3Protocol).
 		WithStorageBlockedLocations(blockedLocations).
 		WithComment(comment).
 		WithUsePrivatelinkEndpoint(r.BooleanTrue).
@@ -362,7 +362,7 @@ func TestAcc_StorageIntegrationAws_CompleteUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationAwsResource(t, complete.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanTrue).
-						HasStorageProviderString(string(sdk.RegularS3Protocol)).
+						HasStorageProviderEnum(sdk.RegularS3Protocol).
 						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
 						HasStorageBlockedLocationsStorageLocation(blockedLocations...).
 						HasCommentString(comment).
@@ -424,9 +424,9 @@ func TestAcc_StorageIntegrationAws_Import(t *testing.T) {
 	comment := random.Comment()
 	externalId := "some_external_id"
 
-	basicStorageIntegrationAwsModel := model.StorageIntegrationAws("w1", basicId.Name(), false, allowedLocations, awsRoleArn, string(sdk.RegularS3Protocol))
+	basicStorageIntegrationAwsModel := model.StorageIntegrationAws("w1", basicId.Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol)
 
-	completeStorageIntegrationAwsModel := model.StorageIntegrationAws("w2", completeId.Name(), false, allowedLocations, awsRoleArn, string(sdk.RegularS3Protocol)).
+	completeStorageIntegrationAwsModel := model.StorageIntegrationAws("w2", completeId.Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol).
 		WithStorageBlockedLocations(blockedLocations).
 		WithComment(comment).
 		WithStorageAwsExternalId(externalId).
@@ -501,8 +501,8 @@ func TestAcc_StorageIntegrationAws_Validations(t *testing.T) {
 		{Path: awsBucketUrl + "allowed-location/"},
 	}
 
-	storageIntegrationAwsModelNoAllowedLocations := model.StorageIntegrationAws("w", id.Name(), false, []sdk.StorageLocation{}, awsRoleArn, string(sdk.RegularS3Protocol))
-	storageIntegrationAwsModelMissingRole := model.StorageIntegrationAws("w", id.Name(), false, allowedLocations, "", string(sdk.RegularS3Protocol))
+	storageIntegrationAwsModelNoAllowedLocations := model.StorageIntegrationAws("w", id.Name(), false, []sdk.StorageLocation{}, awsRoleArn, sdk.RegularS3Protocol)
+	storageIntegrationAwsModelMissingRole := model.StorageIntegrationAws("w", id.Name(), false, allowedLocations, "", sdk.RegularS3Protocol)
 	storageIntegrationAwsModelIncorrectProtocol := model.StorageIntegrationAws("w", id.Name(), false, allowedLocations, awsRoleArn, "GCS")
 
 	resource.Test(t, resource.TestCase{
@@ -547,8 +547,8 @@ func TestAcc_StorageIntegrationAws_ImportValidation(t *testing.T) {
 		{Path: awsBucketUrl + "allowed-location/"},
 	}
 
-	storageIntegrationAwsModel := model.StorageIntegrationAws("w", notificationIntegration.ID().Name(), false, allowedLocations, awsRoleArn, string(sdk.RegularS3Protocol))
-	storageIntegrationAwsModel2 := model.StorageIntegrationAws("w", azureIntegration.ID().Name(), false, allowedLocations, awsRoleArn, string(sdk.RegularS3Protocol))
+	storageIntegrationAwsModel := model.StorageIntegrationAws("w", notificationIntegration.ID().Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol)
+	storageIntegrationAwsModel2 := model.StorageIntegrationAws("w", azureIntegration.ID().Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol)
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
@@ -592,8 +592,8 @@ func TestAcc_StorageIntegrationAws_AllowedLocationsUnordered(t *testing.T) {
 		{Path: awsBucketUrl + "allowed-location/"},
 	}
 
-	storageIntegrationAwsModel := model.StorageIntegrationAws("w", id.Name(), false, allowedLocations, awsRoleArn, string(sdk.RegularS3Protocol))
-	storageIntegrationAwsModel2 := model.StorageIntegrationAws("w", id.Name(), false, allowedLocationsDifferentOrder, awsRoleArn, string(sdk.RegularS3Protocol))
+	storageIntegrationAwsModel := model.StorageIntegrationAws("w", id.Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol)
+	storageIntegrationAwsModel2 := model.StorageIntegrationAws("w", id.Name(), false, allowedLocationsDifferentOrder, awsRoleArn, sdk.RegularS3Protocol)
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,

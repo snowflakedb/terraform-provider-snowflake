@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type ApiAuthenticationIntegrationWithJwtBearerResourceAssert struct {
@@ -69,6 +70,11 @@ func (a *ApiAuthenticationIntegrationWithJwtBearerResourceAssert) HasOauthAuthor
 
 func (a *ApiAuthenticationIntegrationWithJwtBearerResourceAssert) HasOauthClientAuthMethod(expected string) *ApiAuthenticationIntegrationWithJwtBearerResourceAssert {
 	a.StringValueSet("oauth_client_auth_method", expected)
+	return a
+}
+
+func (a *ApiAuthenticationIntegrationWithJwtBearerResourceAssert) HasOauthClientAuthMethodEnum(expected sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOption) *ApiAuthenticationIntegrationWithJwtBearerResourceAssert {
+	a.StringValueSet("oauth_client_auth_method", string(expected))
 	return a
 }
 

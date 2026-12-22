@@ -39,14 +39,14 @@ func StorageIntegrationAws(
 	enabled bool,
 	storageAllowedLocations []sdk.StorageLocation,
 	storageAwsRoleArn string,
-	storageProvider string,
+	storageProvider sdk.S3Protocol,
 ) *StorageIntegrationAwsModel {
 	s := &StorageIntegrationAwsModel{ResourceModelMeta: config.Meta(resourceName, resources.StorageIntegrationAws)}
 	s.WithName(name)
 	s.WithEnabled(enabled)
 	s.WithStorageAllowedLocations(storageAllowedLocations)
 	s.WithStorageAwsRoleArn(storageAwsRoleArn)
-	s.WithStorageProvider(storageProvider)
+	s.WithStorageProviderEnum(storageProvider)
 	return s
 }
 
@@ -55,14 +55,14 @@ func StorageIntegrationAwsWithDefaultMeta(
 	enabled bool,
 	storageAllowedLocations []sdk.StorageLocation,
 	storageAwsRoleArn string,
-	storageProvider string,
+	storageProvider sdk.S3Protocol,
 ) *StorageIntegrationAwsModel {
 	s := &StorageIntegrationAwsModel{ResourceModelMeta: config.DefaultMeta(resources.StorageIntegrationAws)}
 	s.WithName(name)
 	s.WithEnabled(enabled)
 	s.WithStorageAllowedLocations(storageAllowedLocations)
 	s.WithStorageAwsRoleArn(storageAwsRoleArn)
-	s.WithStorageProvider(storageProvider)
+	s.WithStorageProviderEnum(storageProvider)
 	return s
 }
 
@@ -143,6 +143,11 @@ func (s *StorageIntegrationAwsModel) WithStorageAwsRoleArn(storageAwsRoleArn str
 
 func (s *StorageIntegrationAwsModel) WithStorageProvider(storageProvider string) *StorageIntegrationAwsModel {
 	s.StorageProvider = tfconfig.StringVariable(storageProvider)
+	return s
+}
+
+func (s *StorageIntegrationAwsModel) WithStorageProviderEnum(storageProvider sdk.S3Protocol) *StorageIntegrationAwsModel {
+	s.StorageProvider = tfconfig.StringVariable(string(storageProvider))
 	return s
 }
 

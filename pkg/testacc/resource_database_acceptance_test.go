@@ -98,18 +98,18 @@ func TestAcc_Database_BasicUseCase(t *testing.T) {
 		WithDefaultDdlCollation("en_US").
 		WithDefaultNotebookComputePoolCpu("CPU_X64_S").
 		WithDefaultNotebookComputePoolGpu("GPU_NV_S").
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyCompatible)).
-		WithLogLevel(string(sdk.LogLevelInfo)).
-		WithLogEventLevel(string(sdk.LogLevelInfo)).
-		WithTraceLevel(string(sdk.TraceLevelAlways)).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
+		WithLogLevelEnum(sdk.LogLevelInfo).
+		WithLogEventLevelEnum(sdk.LogLevelInfo).
+		WithTraceLevelEnum(sdk.TraceLevelAlways).
 		WithSuspendTaskAfterNumFailures(11).
 		WithTaskAutoRetryAttempts(1).
-		WithUserTaskManagedInitialWarehouseSize(string(sdk.WarehouseSizeSmall)).
+		WithUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeSmall).
 		WithUserTaskTimeoutMs(3600001).
 		WithUserTaskMinimumTriggerIntervalInSeconds(31).
 		WithQuotedIdentifiersIgnoreCase(false).
 		WithEnableConsoleOutput(true).
-		WithMetricLevel(string(sdk.MetricLevelAll)).
+		WithMetricLevelEnum(sdk.MetricLevelAll).
 		WithServiceCallerTokenValiditySecs(1800)
 
 	assertComplete := []assert.TestCheckFuncProvider{
@@ -158,18 +158,18 @@ func TestAcc_Database_BasicUseCase(t *testing.T) {
 			HasDefaultDdlCollationString("en_US").
 			HasDefaultNotebookComputePoolCpuString("CPU_X64_S").
 			HasDefaultNotebookComputePoolGpuString("GPU_NV_S").
-			HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyCompatible)).
-			HasLogLevelString(string(sdk.LogLevelInfo)).
-			HasLogEventLevelString(string(sdk.LogLevelInfo)).
-			HasTraceLevelString(string(sdk.TraceLevelAlways)).
+			HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
+			HasLogLevelEnum(sdk.LogLevelInfo).
+			HasLogEventLevelEnum(sdk.LogLevelInfo).
+			HasTraceLevelEnum(sdk.TraceLevelAlways).
 			HasSuspendTaskAfterNumFailuresString("11").
 			HasTaskAutoRetryAttemptsString("1").
-			HasUserTaskManagedInitialWarehouseSizeString(string(sdk.WarehouseSizeSmall)).
+			HasUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeSmall).
 			HasUserTaskTimeoutMsString("3600001").
 			HasUserTaskMinimumTriggerIntervalInSecondsString("31").
 			HasQuotedIdentifiersIgnoreCaseString("false").
 			HasEnableConsoleOutputString("true").
-			HasMetricLevelString(string(sdk.MetricLevelAll)).
+			HasMetricLevelEnum(sdk.MetricLevelAll).
 			HasServiceCallerTokenValiditySecsString("1800"),
 	}
 
@@ -312,18 +312,18 @@ func TestAcc_Database_CompleteUseCase(t *testing.T) {
 		WithDefaultDdlCollation("en_US").
 		WithDefaultNotebookComputePoolCpu("CPU_X64_S").
 		WithDefaultNotebookComputePoolGpu("GPU_NV_S").
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyCompatible)).
-		WithLogLevel(string(sdk.LogLevelInfo)).
-		WithLogEventLevel(string(sdk.LogLevelInfo)).
-		WithTraceLevel(string(sdk.TraceLevelAlways)).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
+		WithLogLevelEnum(sdk.LogLevelInfo).
+		WithLogEventLevelEnum(sdk.LogLevelInfo).
+		WithTraceLevelEnum(sdk.TraceLevelAlways).
 		WithSuspendTaskAfterNumFailures(11).
 		WithTaskAutoRetryAttempts(1).
-		WithUserTaskManagedInitialWarehouseSize(string(sdk.WarehouseSizeSmall)).
+		WithUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeSmall).
 		WithUserTaskTimeoutMs(3600001).
 		WithUserTaskMinimumTriggerIntervalInSeconds(31).
 		WithQuotedIdentifiersIgnoreCase(false).
 		WithEnableConsoleOutput(true).
-		WithMetricLevel(string(sdk.MetricLevelAll)).
+		WithMetricLevelEnum(sdk.MetricLevelAll).
 		WithServiceCallerTokenValiditySecs(1800)
 
 	resource.Test(t, resource.TestCase{
@@ -385,18 +385,18 @@ func TestAcc_Database_CompleteUseCase(t *testing.T) {
 						HasDefaultDdlCollationString("en_US").
 						HasDefaultNotebookComputePoolCpuString("CPU_X64_S").
 						HasDefaultNotebookComputePoolGpuString("GPU_NV_S").
-						HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyCompatible)).
-						HasLogLevelString(string(sdk.LogLevelInfo)).
-						HasLogEventLevelString(string(sdk.LogLevelInfo)).
-						HasTraceLevelString(string(sdk.TraceLevelAlways)).
+						HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
+						HasLogLevelEnum(sdk.LogLevelInfo).
+						HasLogEventLevelEnum(sdk.LogLevelInfo).
+						HasTraceLevelEnum(sdk.TraceLevelAlways).
 						HasSuspendTaskAfterNumFailuresString("11").
 						HasTaskAutoRetryAttemptsString("1").
-						HasUserTaskManagedInitialWarehouseSizeString(string(sdk.WarehouseSizeSmall)).
+						HasUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeSmall).
 						HasUserTaskTimeoutMsString("3600001").
 						HasUserTaskMinimumTriggerIntervalInSecondsString("31").
 						HasQuotedIdentifiersIgnoreCaseString("false").
 						HasEnableConsoleOutputString("true").
-						HasMetricLevelString(string(sdk.MetricLevelAll)).
+						HasMetricLevelEnum(sdk.MetricLevelAll).
 						HasServiceCallerTokenValiditySecsString("1800"),
 				),
 			},

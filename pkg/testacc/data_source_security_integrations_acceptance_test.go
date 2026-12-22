@@ -121,21 +121,21 @@ func TestAcc_SecurityIntegrations_CompleteUseCase(t *testing.T) {
 		WithBlockedRolesList("ACCOUNTADMIN", "SECURITYADMIN").
 		WithOauthIssueRefreshTokens(datasources.BooleanFalse).
 		WithOauthRefreshTokenValidity(86400).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionImplicit))
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionImplicit)
 
 	oauthCustomModel := model.OauthIntegrationForCustomClients("test3", oauthCustomIntegrationId.Name(), string(sdk.OauthSecurityIntegrationClientTypeOptionConfidential), "https://example.com").
 		WithComment(comment).
 		WithEnabled(datasources.BooleanTrue).
 		WithOauthClientRsaPublicKey(oauthCustomKey).
 		WithOauthRefreshTokenValidity(86400).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone)).
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone).
 		WithPreAuthorizedRoles(preAuthorizedRole.ID()).
 		WithNetworkPolicy(networkPolicy.ID().Name())
 
-	externalOauthModel := model.ExternalOauthSecurityIntegration("test4", externalOauthIntegrationId.Name(), true, externalOauthIssuer, string(sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress), []string{externalOauthClaim}, string(sdk.ExternalOauthSecurityIntegrationTypeOptionCustom)).
+	externalOauthModel := model.ExternalOauthSecurityIntegration("test4", externalOauthIntegrationId.Name(), true, externalOauthIssuer, sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOptionEmailAddress, []string{externalOauthClaim}, sdk.ExternalOauthSecurityIntegrationTypeOptionCustom).
 		WithComment(comment).
 		WithExternalOauthAllowedRoles(externalOauthRole.ID()).
-		WithExternalOauthAnyRoleMode(string(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable)).
+		WithExternalOauthAnyRoleModeEnum(sdk.ExternalOauthSecurityIntegrationAnyRoleModeOptionDisable).
 		WithExternalOauthAudiences(externalOauthAudience).
 		WithExternalOauthJwsKeysUrls("https://example.com").
 		WithExternalOauthScopeDelimiter(".").
@@ -145,7 +145,7 @@ func TestAcc_SecurityIntegrations_CompleteUseCase(t *testing.T) {
 		WithComment(comment).
 		WithOauthAccessTokenValidity(42).
 		WithOauthAuthorizationEndpoint("https://example.com").
-		WithOauthClientAuthMethod(string(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost)).
+		WithOauthClientAuthMethodEnum(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost).
 		WithOauthRefreshTokenValidity(12345).
 		WithOauthTokenEndpoint("https://example.com").
 		WithOauthAllowedScopesValue(config.SetVariable(config.StringVariable("foo")))
@@ -153,7 +153,7 @@ func TestAcc_SecurityIntegrations_CompleteUseCase(t *testing.T) {
 	apiAuthClientCredsModel := model.ApiAuthenticationIntegrationWithClientCredentials("test6", apiAuthClientCredentialsIntegrationId.Name(), true, apiAuthPass1, apiAuthPass2).
 		WithComment(comment).
 		WithOauthAccessTokenValidity(42).
-		WithOauthClientAuthMethod(string(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost)).
+		WithOauthClientAuthMethodEnum(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost).
 		WithOauthRefreshTokenValidity(12345).
 		WithOauthTokenEndpoint("https://example.com").
 		WithOauthAllowedScopesValue(config.SetVariable(config.StringVariable("foo")))

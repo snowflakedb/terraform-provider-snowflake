@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -169,8 +170,18 @@ func (s *SecondaryDatabaseModel) WithLogEventLevel(logEventLevel string) *Second
 	return s
 }
 
+func (s *SecondaryDatabaseModel) WithLogEventLevelEnum(logEventLevel sdk.LogLevel) *SecondaryDatabaseModel {
+	s.LogEventLevel = tfconfig.StringVariable(string(logEventLevel))
+	return s
+}
+
 func (s *SecondaryDatabaseModel) WithLogLevel(logLevel string) *SecondaryDatabaseModel {
 	s.LogLevel = tfconfig.StringVariable(logLevel)
+	return s
+}
+
+func (s *SecondaryDatabaseModel) WithLogLevelEnum(logLevel sdk.LogLevel) *SecondaryDatabaseModel {
+	s.LogLevel = tfconfig.StringVariable(string(logLevel))
 	return s
 }
 
@@ -181,6 +192,11 @@ func (s *SecondaryDatabaseModel) WithMaxDataExtensionTimeInDays(maxDataExtension
 
 func (s *SecondaryDatabaseModel) WithMetricLevel(metricLevel string) *SecondaryDatabaseModel {
 	s.MetricLevel = tfconfig.StringVariable(metricLevel)
+	return s
+}
+
+func (s *SecondaryDatabaseModel) WithMetricLevelEnum(metricLevel sdk.MetricLevel) *SecondaryDatabaseModel {
+	s.MetricLevel = tfconfig.StringVariable(string(metricLevel))
 	return s
 }
 
@@ -204,6 +220,11 @@ func (s *SecondaryDatabaseModel) WithStorageSerializationPolicy(storageSerializa
 	return s
 }
 
+func (s *SecondaryDatabaseModel) WithStorageSerializationPolicyEnum(storageSerializationPolicy sdk.StorageSerializationPolicy) *SecondaryDatabaseModel {
+	s.StorageSerializationPolicy = tfconfig.StringVariable(string(storageSerializationPolicy))
+	return s
+}
+
 func (s *SecondaryDatabaseModel) WithSuspendTaskAfterNumFailures(suspendTaskAfterNumFailures int) *SecondaryDatabaseModel {
 	s.SuspendTaskAfterNumFailures = tfconfig.IntegerVariable(suspendTaskAfterNumFailures)
 	return s
@@ -219,8 +240,18 @@ func (s *SecondaryDatabaseModel) WithTraceLevel(traceLevel string) *SecondaryDat
 	return s
 }
 
+func (s *SecondaryDatabaseModel) WithTraceLevelEnum(traceLevel sdk.TraceLevel) *SecondaryDatabaseModel {
+	s.TraceLevel = tfconfig.StringVariable(string(traceLevel))
+	return s
+}
+
 func (s *SecondaryDatabaseModel) WithUserTaskManagedInitialWarehouseSize(userTaskManagedInitialWarehouseSize string) *SecondaryDatabaseModel {
 	s.UserTaskManagedInitialWarehouseSize = tfconfig.StringVariable(userTaskManagedInitialWarehouseSize)
+	return s
+}
+
+func (s *SecondaryDatabaseModel) WithUserTaskManagedInitialWarehouseSizeEnum(userTaskManagedInitialWarehouseSize sdk.WarehouseSize) *SecondaryDatabaseModel {
+	s.UserTaskManagedInitialWarehouseSize = tfconfig.StringVariable(string(userTaskManagedInitialWarehouseSize))
 	return s
 }
 

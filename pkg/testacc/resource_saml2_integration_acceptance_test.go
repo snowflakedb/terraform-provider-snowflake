@@ -47,7 +47,7 @@ func TestAcc_Saml2Integration_BasicUseCase(t *testing.T) {
 		WithSaml2EnableSpInitiated(r.BooleanTrue).
 		WithSaml2ForceAuthn(r.BooleanTrue).
 		WithSaml2PostLogoutRedirectUrl(validUrl).
-		WithSaml2RequestedNameidFormat(string(sdk.Saml2SecurityIntegrationSaml2RequestedNameidFormatUnspecified)).
+		WithSaml2RequestedNameidFormatEnum(sdk.Saml2SecurityIntegrationSaml2RequestedNameidFormatUnspecified).
 		WithSaml2SignRequest(r.BooleanTrue).
 		WithSaml2SnowflakeAcsUrl(acsURL).
 		WithSaml2SnowflakeIssuerUrl(issuerURL).
@@ -554,7 +554,7 @@ func TestAcc_Saml2Integration_CompleteUseCase(t *testing.T) {
 		WithSaml2EnableSpInitiated(r.BooleanTrue).
 		WithSaml2ForceAuthn(r.BooleanTrue).
 		WithSaml2PostLogoutRedirectUrl(validUrl).
-		WithSaml2RequestedNameidFormat(string(sdk.Saml2SecurityIntegrationSaml2RequestedNameidFormatUnspecified)).
+		WithSaml2RequestedNameidFormatEnum(sdk.Saml2SecurityIntegrationSaml2RequestedNameidFormatUnspecified).
 		WithSaml2SignRequest(r.BooleanTrue).
 		WithSaml2SnowflakeAcsUrl(acsURL).
 		WithSaml2SnowflakeIssuerUrl(issuerURL).
