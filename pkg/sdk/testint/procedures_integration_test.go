@@ -1971,7 +1971,7 @@ def filter_by_role(session, table_name, role):
 		request := sdk.NewAlterProcedureRequest(id).WithSet(
 			*sdk.NewProcedureSetRequest().
 				WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
-				WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}}).
+				WithSecrets(sdk.SecretsList{SecretsList: []sdk.SecretReference{{VariableName: "abc", Name: secretId}}}).
 				// TODO [SNOW-1850370]: every value end with invalid value [OFF] for parameter 'AUTO_EVENT_LOGGING'
 				// WithAutoEventLogging(sdk.AutoEventLoggingAll).
 				WithEnableConsoleOutput(true).
@@ -2014,6 +2014,8 @@ def filter_by_role(session, table_name, role):
 		err = client.Procedures.Alter(ctx, unsetRequest)
 		require.NoError(t, err)
 
+		// Unexpected behavior: only the integration was removed, but DESCRIBE no longer reports the secrets.
+		// They are still stored: SHOW keeps reporting them, and DESCRIBE reports them again once an integration is added back.
 		assertThatObject(
 			t, objectassert.Procedure(t, id).
 				HasName(id.Name()).
@@ -2025,7 +2027,6 @@ def filter_by_role(session, table_name, role):
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, id).
 				HasNoExternalAccessIntegrations().
-				// TODO [SNOW-1850370]: apparently UNSET external access integrations cleans out secrets in the describe but leaves it in SHOW
 				HasNoSecrets(),
 		)
 
@@ -2035,13 +2036,33 @@ def filter_by_role(session, table_name, role):
 				HasAllDefaultsExplicit(),
 		)
 
-		unsetSecretsRequest := sdk.NewAlterProcedureRequest(id).WithUnset(
-			*sdk.NewProcedureUnsetRequest().
-				WithSecrets(true),
+		setIntegrationRequest := sdk.NewAlterProcedureRequest(id).WithSet(
+			*sdk.NewProcedureSetRequest().
+				WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}),
 		)
 
-		err = client.Procedures.Alter(ctx, unsetSecretsRequest)
+		err = client.Procedures.Alter(ctx, setIntegrationRequest)
 		require.NoError(t, err)
+
+		// Only the integration was set, yet DESCRIBE reports the old secrets again.
+		assertThatObject(
+			t, objectassert.ProcedureDetails(t, id).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
+		)
+
+		clearSecretsRequest := sdk.NewAlterProcedureRequest(id).WithSet(
+			*sdk.NewProcedureSetRequest().
+				WithSecrets(sdk.SecretsList{}),
+		)
+
+		err = client.Procedures.Alter(ctx, clearSecretsRequest)
+		require.NoError(t, err)
+
+		assertThatObject(
+			t, objectassert.Procedure(t, id).
+				HasNoSecrets(),
+		)
 
 		assertThatObject(
 			t, objectassert.ProcedureDetails(t, id).

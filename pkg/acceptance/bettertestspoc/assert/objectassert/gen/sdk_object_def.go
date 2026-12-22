@@ -146,14 +146,6 @@ var allStructs = []SdkObjectDef{
 		ObjectStruct: sdk.Account{},
 	},
 	{
-		IdType:       "sdk.SchemaObjectIdentifierWithArguments",
-		ObjectStruct: sdk.Function{},
-	},
-	{
-		IdType:       "sdk.SchemaObjectIdentifierWithArguments",
-		ObjectStruct: sdk.Procedure{},
-	},
-	{
 		IdType:       "sdk.SchemaObjectIdentifier",
 		ObjectStruct: sdk.Quota{},
 	},
@@ -656,24 +648,6 @@ var allStructs = []SdkObjectDef{
 		ObjectStruct:       sdk.StageDetails{},
 		IsDataSourceOutput: true,
 		DescribeOverride:   &genhelpers.DescribeOverrideDef{ClientName: "Stage", MethodName: "DescribeDetails"},
-	},
-	{
-		IdType:             "sdk.SchemaObjectIdentifierWithArguments",
-		ObjectStruct:       sdk.FunctionDetails{},
-		IsDataSourceOutput: true,
-		DescribeOverride:   &genhelpers.DescribeOverrideDef{ClientName: "Function", MethodName: "DescribeDetails"},
-		SkipFields: []string{
-			"Signature",
-		},
-	},
-	{
-		IdType:             "sdk.SchemaObjectIdentifierWithArguments",
-		ObjectStruct:       sdk.ProcedureDetails{},
-		IsDataSourceOutput: true,
-		DescribeOverride:   &genhelpers.DescribeOverrideDef{ClientName: "Procedure", MethodName: "DescribeDetails"},
-		SkipFields: []string{
-			"Signature",
-		},
 	},
 	{
 		IdType:       "sdk.AccountObjectIdentifier",

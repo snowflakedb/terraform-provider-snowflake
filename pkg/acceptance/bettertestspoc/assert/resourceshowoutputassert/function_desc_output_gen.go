@@ -35,11 +35,6 @@ func ImportedFunctionDescribeOutput(t *testing.T, id string) *FunctionDescribeOu
 // Attribute value checks //
 ////////////////////////////
 
-func (f *FunctionDescribeOutputAssert) HasId(expected sdk.SchemaObjectIdentifierWithArguments) *FunctionDescribeOutputAssert {
-	f.StringValueSet("id", expected.FullyQualifiedName())
-	return f
-}
-
 func (f *FunctionDescribeOutputAssert) HasLanguage(expected string) *FunctionDescribeOutputAssert {
 	f.StringValueSet("language", expected)
 	return f
@@ -84,11 +79,6 @@ func (f *FunctionDescribeOutputAssert) HasIsAggregate(expected bool) *FunctionDe
 // Attribute not empty checks //
 ////////////////////////////////
 
-func (f *FunctionDescribeOutputAssert) HasIdNotEmpty() *FunctionDescribeOutputAssert {
-	f.ValuePresent("id")
-	return f
-}
-
 func (f *FunctionDescribeOutputAssert) HasLanguageNotEmpty() *FunctionDescribeOutputAssert {
 	f.ValuePresent("language")
 	return f
@@ -132,16 +122,6 @@ func (f *FunctionDescribeOutputAssert) HasIsAggregateNotEmpty() *FunctionDescrib
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////
-
-func (f *FunctionDescribeOutputAssert) HasNoId() *FunctionDescribeOutputAssert {
-	f.ValueNotSet("id")
-	return f
-}
-
-func (f *FunctionDescribeOutputAssert) HasNoReturns() *FunctionDescribeOutputAssert {
-	f.ValueNotSet("returns")
-	return f
-}
 
 func (f *FunctionDescribeOutputAssert) HasNoLanguage() *FunctionDescribeOutputAssert {
 	f.ValueNotSet("language")

@@ -75,6 +75,11 @@ func (p *ProcedureShowOutputAssert) HasMaxNumArguments(expected int) *ProcedureS
 	return p
 }
 
+func (p *ProcedureShowOutputAssert) HasReturnType(expected string) *ProcedureShowOutputAssert {
+	p.StringValueSet("return_type", expected)
+	return p
+}
+
 func (p *ProcedureShowOutputAssert) HasDescription(expected string) *ProcedureShowOutputAssert {
 	p.StringValueSet("description", expected)
 	return p
@@ -97,11 +102,6 @@ func (p *ProcedureShowOutputAssert) HasValidForClustering(expected bool) *Proced
 
 func (p *ProcedureShowOutputAssert) HasIsSecure(expected bool) *ProcedureShowOutputAssert {
 	p.BoolValueSet("is_secure", expected)
-	return p
-}
-
-func (p *ProcedureShowOutputAssert) HasReturnTypeRaw(expected string) *ProcedureShowOutputAssert {
-	p.StringValueSet("return_type_raw", expected)
 	return p
 }
 
@@ -149,6 +149,11 @@ func (p *ProcedureShowOutputAssert) HasMaxNumArgumentsNotEmpty() *ProcedureShowO
 	return p
 }
 
+func (p *ProcedureShowOutputAssert) HasReturnTypeNotEmpty() *ProcedureShowOutputAssert {
+	p.ValuePresent("return_type")
+	return p
+}
+
 func (p *ProcedureShowOutputAssert) HasDescriptionNotEmpty() *ProcedureShowOutputAssert {
 	p.ValuePresent("description")
 	return p
@@ -171,11 +176,6 @@ func (p *ProcedureShowOutputAssert) HasValidForClusteringNotEmpty() *ProcedureSh
 
 func (p *ProcedureShowOutputAssert) HasIsSecureNotEmpty() *ProcedureShowOutputAssert {
 	p.ValuePresent("is_secure")
-	return p
-}
-
-func (p *ProcedureShowOutputAssert) HasReturnTypeRawNotEmpty() *ProcedureShowOutputAssert {
-	p.ValuePresent("return_type_raw")
 	return p
 }
 
@@ -223,8 +223,8 @@ func (p *ProcedureShowOutputAssert) HasNoMaxNumArguments() *ProcedureShowOutputA
 	return p
 }
 
-func (p *ProcedureShowOutputAssert) HasNoArguments() *ProcedureShowOutputAssert {
-	p.ValueSet("arguments.#", "0")
+func (p *ProcedureShowOutputAssert) HasNoReturnType() *ProcedureShowOutputAssert {
+	p.ValueNotSet("return_type")
 	return p
 }
 
@@ -260,20 +260,5 @@ func (p *ProcedureShowOutputAssert) HasNoSecrets() *ProcedureShowOutputAssert {
 
 func (p *ProcedureShowOutputAssert) HasNoExternalAccessIntegrations() *ProcedureShowOutputAssert {
 	p.ValueSet("external_access_integrations.#", "0")
-	return p
-}
-
-func (p *ProcedureShowOutputAssert) HasNoArgumentsRaw() *ProcedureShowOutputAssert {
-	p.ValueSet("arguments_raw.#", "0")
-	return p
-}
-
-func (p *ProcedureShowOutputAssert) HasNoReturnType() *ProcedureShowOutputAssert {
-	p.ValueNotSet("return_type")
-	return p
-}
-
-func (p *ProcedureShowOutputAssert) HasNoReturnTypeRaw() *ProcedureShowOutputAssert {
-	p.ValueNotSet("return_type_raw")
 	return p
 }

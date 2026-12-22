@@ -368,7 +368,6 @@ func (r *AlterFunctionRequest) toOpts() *AlterFunctionOptions {
 		opts.Unset = &FunctionUnset{
 			Comment:                    r.Unset.Comment,
 			ExternalAccessIntegrations: r.Unset.ExternalAccessIntegrations,
-			Secrets:                    r.Unset.Secrets,
 			EnableConsoleOutput:        r.Unset.EnableConsoleOutput,
 			LogEventLevel:              r.Unset.LogEventLevel,
 			LogLevel:                   r.Unset.LogLevel,

@@ -288,7 +288,7 @@ func init() {
 				opts.Set = &FunctionSet{
 					Comment:                    new("comment"),
 					ExternalAccessIntegrations: []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")},
-					Secrets:                    []SecretReference{{VariableName: "abc", Name: secretId}},
+					Secrets:                    &SecretsList{SecretsList: []SecretReference{{VariableName: "abc", Name: secretId}}},
 					EnableConsoleOutput:        new(true),
 					LogEventLevel:              new(LogLevelWarn),
 					LogLevel:                   new(LogLevelInfo),
@@ -299,13 +299,19 @@ func init() {
 			`ALTER FUNCTION IF EXISTS %s SET COMMENT = 'comment', EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration"), SECRETS = ('abc' = %s), ENABLE_CONSOLE_OUTPUT = true, LOG_EVENT_LEVEL = 'WARN', LOG_LEVEL = 'INFO', METRIC_LEVEL = 'ALL', TRACE_LEVEL = 'OFF'`,
 			functionsTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(), secretId.FullyQualifiedName(),
 		).
+		withAdditionalSqlCasef(
+			"sql_Alter_Set_emptySecrets",
+			func(opts *AlterFunctionOptions) {
+				opts.Set = &FunctionSet{Secrets: &SecretsList{}}
+			},
+			`ALTER FUNCTION IF EXISTS %s SET SECRETS = ()`, functionsTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(),
+		).
 		withModifyAndExpectedSqlf(
 			case_Functions_sql_Alter_Unset,
 			func(opts *AlterFunctionOptions) {
 				opts.Unset = &FunctionUnset{
 					Comment:                    new(true),
 					ExternalAccessIntegrations: new(true),
-					Secrets:                    new(true),
 					EnableConsoleOutput:        new(true),
 					LogEventLevel:              new(true),
 					LogLevel:                   new(true),
@@ -313,7 +319,7 @@ func init() {
 					TraceLevel:                 new(true),
 				}
 			},
-			`ALTER FUNCTION IF EXISTS %s UNSET COMMENT, EXTERNAL_ACCESS_INTEGRATIONS, SECRETS, ENABLE_CONSOLE_OUTPUT, LOG_EVENT_LEVEL, LOG_LEVEL, METRIC_LEVEL, TRACE_LEVEL`,
+			`ALTER FUNCTION IF EXISTS %s UNSET COMMENT, EXTERNAL_ACCESS_INTEGRATIONS, ENABLE_CONSOLE_OUTPUT, LOG_EVENT_LEVEL, LOG_LEVEL, METRIC_LEVEL, TRACE_LEVEL`,
 			functionsTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
@@ -519,7 +525,7 @@ func Test_ParseFunctionDescribed(t *testing.T) {
 				{VariableName: "a", Name: NewSchemaObjectIdentifier("DB", "S", "SEC_A")},
 				{VariableName: "b", Name: NewSchemaObjectIdentifier("DB", "S", "SEC_B")},
 			},
-			Imports:                             []FunctionImportDetails{{StageLocation: "~", PathOnStage: "a.py"}},
+			Imports:                             []NormalizedPath{{StageLocation: "~", PathOnStage: "a.py"}},
 			Handler:                             new("echo"),
 			RuntimeVersion:                      new("3.11"),
 			Packages:                            []string{"snowflake-snowpark-python"},
