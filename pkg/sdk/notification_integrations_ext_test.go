@@ -735,7 +735,11 @@ func TestParseNotificationIntegrationDescribed(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, "00000000-0000-0000-0000-000000000000", tenantId)
 
-		for _, consentUrl := range []string{"", "not a url", "https://login.microsoftonline.com/", "https://login.microsoftonline.com/oauth2/authorize", "https://login.microsoftonline.com/tenant/other/authorize", "https://login.microsoftonline.com/tenant/oauth2/authorize/more", "%"} {
+		tenantId, err = ParseNotificationIntegrationAzureTenantIdFromConsentUrl("https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/adminconsent?client_id=22222222-2222-2222-2222-222222222222")
+		require.NoError(t, err)
+		require.Equal(t, "00000000-0000-0000-0000-000000000000", tenantId)
+
+		for _, consentUrl := range []string{"", "not a url", "https://login.microsoftonline.com/tenant/adminconsent/more", "https://login.microsoftonline.com/adminconsent", "https://login.microsoftonline.com/", "https://login.microsoftonline.com/oauth2/authorize", "https://login.microsoftonline.com/tenant/other/authorize", "https://login.microsoftonline.com/tenant/oauth2/authorize/more", "%"} {
 			_, err = ParseNotificationIntegrationAzureTenantIdFromConsentUrl(consentUrl)
 			require.Error(t, err, consentUrl)
 		}
