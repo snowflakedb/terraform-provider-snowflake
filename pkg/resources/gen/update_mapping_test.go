@@ -24,7 +24,7 @@ func Test_ComputePoolUpdateMappings_renderApplySetUnset(t *testing.T) {
 	errs := errors.Join(
 		intAttributeUpdateSetOnlyBuilder(d, "min_nodes", set.WithMinNodes),
 		intAttributeUpdateSetOnlyBuilder(d, "max_nodes", set.WithMaxNodes),
-		listValueUpdateBuilder(d, "backup_instance_families", set.WithBackupInstanceFamilies, unset.WithBackupInstanceFamilies, toComputePoolBackupInstanceFamilies),
+		listValueUpdateBuilder(d, "backup_instance_families", set.WithBackupInstanceFamilies, unset.WithBackupInstanceFamilies, enumFromAny(sdk.ToComputePoolInstanceFamily)),
 		booleanStringAttributeUpdateBuilder(d, "auto_resume", set.WithAutoResume, unset.WithAutoResume),
 		intAttributeWithSpecialDefaultUpdateBuilder(d, "auto_suspend_secs", set.WithAutoSuspendSecs, unset.WithAutoSuspendSecs),
 		stringAttributeUpdateBuilder(d, "comment", set.WithComment, unset.WithComment),
@@ -247,7 +247,7 @@ func Test_attachUpdateMappings_deducesEnumsIdentifiersAndLists(t *testing.T) {
 	require.Equal(t, "listValueUpdateSetOnlyBuilder", dst[2].UpdateCall.Helper)
 	require.Equal(t, "set.WithDatabases, toWidgetDatabases", dst[2].UpdateCall.Target)
 	require.Equal(t, "listValueUpdateSetOnlyBuilder", dst[3].UpdateCall.Helper)
-	require.Equal(t, "set.WithKinds, toWidgetKinds", dst[3].UpdateCall.Target)
+	require.Equal(t, "set.WithKinds, enumFromAny(sdk.ToWidgetSize)", dst[3].UpdateCall.Target)
 }
 
 func Test_attachUpdateMappings_updatesOnlyTheAttributesOfTheBlocks(t *testing.T) {

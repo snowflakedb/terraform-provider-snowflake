@@ -98,23 +98,11 @@ func authenticationPolicyDescribeInSdkExt(ctx context.Context, meta any, id sdk.
 // Pre-existing mappers
 // =============================================================================
 
-func toAuthenticationPolicyAuthenticationMethods(v any) (sdk.AuthenticationMethodsOption, error) {
-	return sdk.ToAuthenticationMethodsOption(v.(string))
-}
-
-func toAuthenticationPolicyClientTypes(v any) (sdk.ClientTypesOption, error) {
-	return sdk.ToClientTypesOption(v.(string))
-}
-
 func applyMfaPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.AuthenticationPolicyMfaPolicyRequest) error {
 	return errors.Join(
 		attributeMappedValueUpdateSetOnlyFallback(d, prefix+"enforce_mfa_on_external_authentication", &req.EnforceMfaOnExternalAuthentication, sdk.ToEnforceMfaOnExternalAuthenticationOption, sdk.EnforceMfaOnExternalAuthenticationOptionNone),
-		setValueUpdateFallback(d, prefix+"allowed_methods", &req.AllowedMethods, toAuthenticationPolicyMfaPolicyAllowedMethods, []sdk.MfaPolicyAllowedMethodsOption{sdk.MfaPolicyAllowedMethodsOptionAll}),
+		setValueUpdateFallback(d, prefix+"allowed_methods", &req.AllowedMethods, enumFromAny(sdk.ToMfaPolicyAllowedMethodsOption), []sdk.MfaPolicyAllowedMethodsOption{sdk.MfaPolicyAllowedMethodsOptionAll}),
 	)
-}
-
-func toAuthenticationPolicyMfaPolicyAllowedMethods(v any) (sdk.MfaPolicyAllowedMethodsOption, error) {
-	return sdk.ToMfaPolicyAllowedMethodsOption(v.(string))
 }
 
 func applyPatPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.AuthenticationPolicyPatPolicyRequest) error {
@@ -130,15 +118,11 @@ func applyPatPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.Authen
 
 func applyWorkloadIdentityPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.AuthenticationPolicyWorkloadIdentityPolicyRequest) error {
 	return errors.Join(
-		setValueUpdateFallback(d, prefix+"allowed_providers", &req.AllowedProviders, toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders, []sdk.AllowedProviderOption{sdk.AllowedProviderOptionAll}),
+		setValueUpdateFallback(d, prefix+"allowed_providers", &req.AllowedProviders, enumFromAny(sdk.ToAllowedProviderOption), []sdk.AllowedProviderOption{sdk.AllowedProviderOptionAll}),
 		stringSetUpdateFallback(d, prefix+"allowed_aws_accounts", &req.AllowedAwsAccounts, []string{"ALL"}),
 		stringSetUpdateFallback(d, prefix+"allowed_azure_issuers", &req.AllowedAzureIssuers, []string{"ALL"}),
 		stringSetUpdateFallback(d, prefix+"allowed_oidc_issuers", &req.AllowedOidcIssuers, []string{"ALL"}),
 	)
-}
-
-func toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders(v any) (sdk.AllowedProviderOption, error) {
-	return sdk.ToAllowedProviderOption(v.(string))
 }
 
 func toAuthenticationPolicyPatPolicyBlockedRolesList(v any) (string, error) {

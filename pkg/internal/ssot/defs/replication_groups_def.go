@@ -133,12 +133,11 @@ var ReplicationGroupAttrs = struct {
 	ReadOnly                      ssot.Attribute
 }{
 	ObjectTypes: ssot.Attribute{
-		Name:          "object_types",
-		Type:          ssot.AttrList,
-		Required:      true,
-		CreateMapping: ssot.ListValueCreate("toReplicationGroupObjectTypes"),
-		Description:   "Types of objects replicated from the source account to the target accounts.",
-		Elem:          &ssot.Attribute{Type: ssot.AttrEnum, Enum: ReplicationGroupObjectType},
+		Name:        "object_types",
+		Type:        ssot.AttrList,
+		Required:    true,
+		Description: "Types of objects replicated from the source account to the target accounts.",
+		Elem:        &ssot.Attribute{Type: ssot.AttrEnum, Enum: ReplicationGroupObjectType},
 		// CSV. NULL or empty when a secondary group lists none. The plain field stays a slice.
 		// SHOW uses PARAMETERS for account parameters. That token is mapped to ACCOUNT PARAMETERS.
 		// Any other token is left unchanged.

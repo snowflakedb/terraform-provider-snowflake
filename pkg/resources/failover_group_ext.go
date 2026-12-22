@@ -88,11 +88,11 @@ func failoverGroupNewCreateRequestExt(_ *schema.ResourceData, id sdk.AccountObje
 // CREATE has no COMMENT, RPO_ASSURANCE, or READ_ONLY clause. AfterCreate sets them with ALTER.
 func failoverGroupApplyCreateOptionalsExt(d *schema.ResourceData, request *sdk.CreateFailoverGroupRequest) error {
 	return errors.Join(
-		setValueCreate(d, "object_types", &request.ObjectTypes, toFailoverGroupObjectType),
+		setValueCreate(d, "object_types", &request.ObjectTypes, enumFromAny(sdk.ToFailoverGroupObjectType)),
 		setValueCreate(d, "allowed_databases", &request.AllowedDatabases, toFailoverGroupAccountObjectIdentifier),
 		setValueCreate(d, "allowed_external_volumes", &request.AllowedExternalVolumes, toFailoverGroupAccountObjectIdentifier),
 		setValueCreate(d, "allowed_shares", &request.AllowedShares, toFailoverGroupAccountObjectIdentifier),
-		setValueCreate(d, "allowed_integration_types", &request.AllowedIntegrationTypes, toFailoverGroupIntegrationType),
+		setValueCreate(d, "allowed_integration_types", &request.AllowedIntegrationTypes, enumFromAny(sdk.ToFailoverGroupIntegrationType)),
 		setValueCreate(d, "allowed_accounts", &request.AllowedAccounts, toFailoverGroupAccountIdentifier),
 		boolAttributeCreateBuilder(d, "ignore_edition_check", request.WithIgnoreEditionCheck),
 		stringAttributeCreateBuilder(d, "replication_schedule", request.WithReplicationSchedule),
@@ -262,13 +262,13 @@ func failoverGroupApplySetUnsetExt(d *schema.ResourceData) (*failoverGroupAlterR
 func failoverGroupObjectTypesStepsExt(d *schema.ResourceData, steps *failoverGroupAlterRequestsExt) error {
 	set := sdk.NewFailoverGroupSetRequest()
 	if d.HasChange("object_types") {
-		objectTypes, err := failoverGroupSetValues(d, "object_types", toFailoverGroupObjectType)
+		objectTypes, err := failoverGroupSetValues(d, "object_types", enumFromAny(sdk.ToFailoverGroupObjectType))
 		if err != nil {
 			return err
 		}
 		set.WithObjectTypes(objectTypes)
 		if slices.Contains(objectTypes, sdk.FailoverGroupObjectTypeIntegrations) {
-			allowedIntegrationTypes, err := failoverGroupSetValues(d, "allowed_integration_types", toFailoverGroupIntegrationType)
+			allowedIntegrationTypes, err := failoverGroupSetValues(d, "allowed_integration_types", enumFromAny(sdk.ToFailoverGroupIntegrationType))
 			if err != nil {
 				return err
 			}
@@ -276,7 +276,7 @@ func failoverGroupObjectTypesStepsExt(d *schema.ResourceData, steps *failoverGro
 		}
 	}
 	if d.HasChange("allowed_integration_types") {
-		allowedIntegrationTypes, err := failoverGroupSetValues(d, "allowed_integration_types", toFailoverGroupIntegrationType)
+		allowedIntegrationTypes, err := failoverGroupSetValues(d, "allowed_integration_types", enumFromAny(sdk.ToFailoverGroupIntegrationType))
 		if err != nil {
 			return err
 		}
@@ -372,14 +372,6 @@ func failoverGroupSetConfigFieldsExt(ctx context.Context, d *schema.ResourceData
 		setOptionalValueWithMapping(d, "error_integration", group.ErrorIntegration, (*sdk.AccountObjectIdentifier).Name),
 		d.Set("read_only", util.DerefOrZero(group.IsPrimaryReadOnly)),
 	)
-}
-
-func toFailoverGroupObjectType(value any) (sdk.FailoverGroupObjectType, error) {
-	return sdk.ToFailoverGroupObjectType(value.(string))
-}
-
-func toFailoverGroupIntegrationType(value any) (sdk.FailoverGroupIntegrationType, error) {
-	return sdk.ToFailoverGroupIntegrationType(value.(string))
 }
 
 func toFailoverGroupAccountObjectIdentifier(value any) (sdk.AccountObjectIdentifier, error) {

@@ -24,7 +24,3 @@ var computePoolCustomizeDiffExt = TrackingCustomDiffWrapper(resources.ComputePoo
 // =============================================================================
 // Pre-existing mappers
 // =============================================================================
-
-func toComputePoolBackupInstanceFamilies(value any) (sdk.ComputePoolInstanceFamily, error) {
-	return sdk.ToComputePoolInstanceFamily(value.(string))
-}

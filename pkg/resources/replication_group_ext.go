@@ -15,11 +15,11 @@ var replicationGroupRecreateWhenNotPrimary = RecreateWhenResourceBoolFieldChange
 func replicationGroupApplyCreateOptionalsExt(d *schema.ResourceData, request *sdk.CreateReplicationGroupRequest) error {
 	// CREATE has no COMMENT clause. Comment is set with ALTER.
 	return errors.Join(
-		listValueCreate(d, "object_types", &request.ObjectTypes, toReplicationGroupObjectTypes),
+		listValueCreate(d, "object_types", &request.ObjectTypes, enumFromAny(sdk.ToReplicationGroupObjectType)),
 		listValueCreate(d, "allowed_databases", &request.AllowedDatabases, toReplicationGroupAllowedDatabases),
 		listValueCreate(d, "allowed_external_volumes", &request.AllowedExternalVolumes, toReplicationGroupAllowedExternalVolumes),
 		listValueCreate(d, "allowed_shares", &request.AllowedShares, toReplicationGroupAllowedShares),
-		listValueCreate(d, "allowed_integration_types", &request.AllowedIntegrationTypes, toReplicationGroupAllowedIntegrationTypes),
+		listValueCreate(d, "allowed_integration_types", &request.AllowedIntegrationTypes, enumFromAny(sdk.ToReplicationGroupIntegrationType)),
 		setMappedValueCreateBuilder(d, "allowed_accounts", func(values []sdk.AccountIdentifier) *sdk.CreateReplicationGroupRequest {
 			request.AllowedAccounts = values
 			return request
@@ -49,14 +49,6 @@ func replicationGroupSetConfigFieldsExt(ctx context.Context, d *schema.ResourceD
 		setOptionalValueWithMapping(d, "error_integration", group.ErrorIntegration, (*sdk.AccountObjectIdentifier).Name),
 	}
 	return errors.Join(errs...)
-}
-
-func toReplicationGroupObjectTypes(value any) (sdk.ReplicationGroupObjectType, error) {
-	return sdk.ToReplicationGroupObjectType(value.(string))
-}
-
-func toReplicationGroupAllowedIntegrationTypes(value any) (sdk.ReplicationGroupIntegrationType, error) {
-	return sdk.ToReplicationGroupIntegrationType(value.(string))
 }
 
 func toReplicationGroupAllowedDatabases(value any) (sdk.AccountObjectIdentifier, error) {

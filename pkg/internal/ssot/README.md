@@ -122,7 +122,7 @@ An `Attribute` is one field. The most common settings:
 | `SetSql` with `Required()` | Snowflake rejects a SET without the attribute, such as `ACTIVE` of the multi-queue notification integration. A string only, in the main group of the only SET group. The SDK SET struct holds it as a value and its request constructor takes it. The generated update sends it with every SET, and sends the SET when it changed. |
 | `SqlOnly` | The attribute is only in the SQL, not in the schema, resource, model, or assertions. |
 | `SkipCreate`, `SkipUpdate` | Leave the field out of the generated create or update. Ext code handles it. |
-| `CreateMapping`, `UpdateMapping` | Override the helper that the generator deduces to send the value on create or update. Leave unset unless the deduced one is wrong. |
+| `CreateMapping`, `UpdateMapping` | Override the helper that the generator deduces to send the value on create or update. Leave unset unless the deduced one is wrong. A list or set of enums needs no mapper: the generated code passes `enumFromAny(sdk.To<Enum>)`. |
 | `DiffSuppress`, `ServerDefault` | Explicit diff suppression on top of the inferred one. `ServerDefault` marks a describe-only field Snowflake fills when omitted, deriving diff suppression against `describe_output`. |
 | `Readonly` | A SHOW or DESCRIBE column that is not writable. It must not be in `Attributes`. |
 | `ShowName`, `OutputSchemaKey` | `ShowName` sets the SHOW/DESCRIBE column name when it differs from `Name`. `OutputSchemaKey` overrides the `show_output`/`describe_output` key when it differs from the snake_case Go field name (e.g. `is_nullable` for `null?`). |

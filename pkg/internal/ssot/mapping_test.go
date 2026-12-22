@@ -7,11 +7,46 @@ import (
 )
 
 func Test_CollectionMapperName(t *testing.T) {
-	families := Attribute{Name: "backup_instance_families"}
-	require.Equal(t, "toComputePoolBackupInstanceFamilies", CollectionMapperName("ComputePool", families))
+	accounts := Attribute{Name: "allowed_accounts"}
+	require.Equal(t, "toReplicationGroupAllowedAccounts", CollectionMapperName("ReplicationGroup", accounts))
 
 	methods := Attribute{Name: "allowed_methods"}
 	require.Equal(t, "toAuthenticationPolicyMfaPolicyAllowedMethods", CollectionMapperName("AuthenticationPolicyMfaPolicy", methods))
+}
+
+func Test_CollectionMapper(t *testing.T) {
+	family := NewEnum("WidgetFamily", "WidgetFamilies", "SMALL")
+
+	enums := Attribute{Name: "families", Type: AttrSet, Elem: &Attribute{Type: AttrEnum, Enum: family}}
+	require.Equal(t, "enumFromAny(sdk.ToWidgetFamily)", CollectionMapper("Widget", enums))
+
+	accounts := Attribute{Name: "allowed_accounts", Type: AttrList, Elem: &Attribute{Type: AttrIdentifier, IdentifierType: "AccountObjectIdentifier"}}
+	require.Equal(t, "toWidgetAllowedAccounts", CollectionMapper("Widget", accounts))
+}
+
+func Test_DeducedCalls_enumCollection(t *testing.T) {
+	family := NewEnum("WidgetFamily", "WidgetFamilies", "SMALL")
+	set := Attribute{Name: "families", Type: AttrSet, Elem: &Attribute{Type: AttrEnum, Enum: family}}
+	list := Attribute{Name: "backups", Type: AttrList, Elem: &Attribute{Type: AttrEnum, Enum: family}}
+
+	create, ok := set.DeducedCreateCall("Widget")
+	require.True(t, ok)
+	require.Equal(t, "setMappedValueCreateBuilder", create.Helper)
+	require.Equal(t, "request.WithFamilies, enumFromAny(sdk.ToWidgetFamily)", create.Target)
+
+	create, ok = list.DeducedCreateCall("Widget")
+	require.True(t, ok)
+	require.Equal(t, "listValueCreate", create.Helper)
+	require.Equal(t, "&request.Backups, enumFromAny(sdk.ToWidgetFamily)", create.Target)
+
+	update, ok := set.DeducedUpdateCall("Widget", false)
+	require.True(t, ok)
+	require.Equal(t, "setValueUpdate", update.Helper)
+	require.Equal(t, "enumFromAny(sdk.ToWidgetFamily)", update.Mapper)
+
+	update, ok = list.DeducedUpdateCall("Widget", false)
+	require.True(t, ok)
+	require.Equal(t, "enumFromAny(sdk.ToWidgetFamily)", update.Mapper)
 }
 
 func Test_DeducedCreateCall(t *testing.T) {
@@ -52,7 +87,7 @@ func Test_DeducedCreateCall(t *testing.T) {
 		}.DeducedCreateCall("Widget")
 		require.True(t, ok)
 		require.Equal(t, "listValueCreate", got.Helper)
-		require.Equal(t, "&request.Kinds, toWidgetKinds", got.Target)
+		require.Equal(t, "&request.Kinds, enumFromAny(sdk.ToWidgetSize)", got.Target)
 	})
 	t.Run("required has no helper", func(t *testing.T) {
 		_, ok := Attribute{Name: "name", Type: AttrString, Required: true}.DeducedCreateCall("Widget")
@@ -93,7 +128,7 @@ func Test_DeducedUpdateCall(t *testing.T) {
 		}.DeducedUpdateCall("Widget", false)
 		require.True(t, ok)
 		require.Equal(t, "listValueUpdateBuilder", got.Helper)
-		require.Equal(t, "toWidgetKinds", got.Mapper)
+		require.Equal(t, "enumFromAny(sdk.ToWidgetSize)", got.Mapper)
 		require.True(t, got.Unset)
 	})
 	t.Run("set-only boolean string", func(t *testing.T) {

@@ -156,12 +156,11 @@ var FailoverGroupAttrs = struct {
 	IsOptimizedRefreshEnabled     ssot.Attribute
 }{
 	ObjectTypes: ssot.Attribute{
-		Name:          "object_types",
-		Type:          ssot.AttrSet,
-		Required:      true,
-		CreateMapping: ssot.ListValueCreate("toFailoverGroupObjectTypes"),
-		Description:   "Types of objects for which replication and failover from the source account to the target accounts is enabled.",
-		Elem:          &ssot.Attribute{Type: ssot.AttrEnum, Enum: FailoverGroupObjectType},
+		Name:        "object_types",
+		Type:        ssot.AttrSet,
+		Required:    true,
+		Description: "Types of objects for which replication and failover from the source account to the target accounts is enabled.",
+		Elem:        &ssot.Attribute{Type: ssot.AttrEnum, Enum: FailoverGroupObjectType},
 		// CSV. NULL or empty when a secondary group lists none. The plain field stays a slice.
 		// SHOW uses PARAMETERS for account parameters. That token is mapped to ACCOUNT PARAMETERS.
 		// The SHOW schema generator does not map an enum slice, so the schema ext maps the column.
