@@ -83,6 +83,11 @@ func (a *AccountResourceAssert) HasEdition(expected string) *AccountResourceAsse
 	return a
 }
 
+func (a *AccountResourceAssert) HasEditionEnum(expected sdk.AccountEdition) *AccountResourceAssert {
+	a.StringValueSet("edition", string(expected))
+	return a
+}
+
 func (a *AccountResourceAssert) HasEmail(expected string) *AccountResourceAssert {
 	a.StringValueSet("email", expected)
 	return a

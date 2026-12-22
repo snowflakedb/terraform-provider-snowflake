@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type UserDescribeOutputAssert struct {
@@ -231,6 +232,11 @@ func (u *UserDescribeOutputAssert) HasHasMfa(expected bool) *UserDescribeOutputA
 
 func (u *UserDescribeOutputAssert) HasHasWorkloadIdentity(expected bool) *UserDescribeOutputAssert {
 	u.BoolValueSet("has_workload_identity", expected)
+	return u
+}
+
+func (u *UserDescribeOutputAssert) HasTypeEnum(expected sdk.UserType) *UserDescribeOutputAssert {
+	u.StringValueSet("type", string(expected))
 	return u
 }
 

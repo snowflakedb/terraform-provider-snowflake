@@ -80,6 +80,11 @@ func (s *StorageIntegrationAwsDescribeOutputAssert) HasExternalId(expected strin
 	return s
 }
 
+func (s *StorageIntegrationAwsDescribeOutputAssert) HasProviderEnum(expected sdk.S3Protocol) *StorageIntegrationAwsDescribeOutputAssert {
+	s.StringValueSet("provider", string(expected))
+	return s
+}
+
 ////////////////////////////////
 // Attribute not empty checks //
 ////////////////////////////////

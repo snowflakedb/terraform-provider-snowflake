@@ -76,7 +76,7 @@ func TestAcc_RowAccessPolicy_BasicUseCase(t *testing.T) {
 			HasName(id.Name()).
 			HasDatabaseName(id.DatabaseName()).
 			HasSchemaName(id.SchemaName()).
-			HasKind(string(sdk.PolicyKindRowAccessPolicy)).
+			HasKindEnum(sdk.PolicyKindRowAccessPolicy).
 			HasOwner(snowflakeroles.Accountadmin.Name()).
 			HasOwnerRoleType("ROLE").
 			HasOptions("").
@@ -118,7 +118,7 @@ func TestAcc_RowAccessPolicy_BasicUseCase(t *testing.T) {
 			HasName(newId.Name()).
 			HasDatabaseName(newId.DatabaseName()).
 			HasSchemaName(newId.SchemaName()).
-			HasKind(string(sdk.PolicyKindRowAccessPolicy)).
+			HasKindEnum(sdk.PolicyKindRowAccessPolicy).
 			HasOwner(snowflakeroles.Accountadmin.Name()).
 			HasOwnerRoleType("ROLE").
 			HasOptions("").

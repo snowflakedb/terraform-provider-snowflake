@@ -700,6 +700,11 @@ func (u *UserModel) WithUserType(userType string) *UserModel {
 	return u
 }
 
+func (u *UserModel) WithUserTypeEnum(userType sdk.UserType) *UserModel {
+	u.UserType = tfconfig.StringVariable(string(userType))
+	return u
+}
+
 func (u *UserModel) WithWeekOfYearPolicy(weekOfYearPolicy int) *UserModel {
 	u.WeekOfYearPolicy = tfconfig.IntegerVariable(weekOfYearPolicy)
 	return u

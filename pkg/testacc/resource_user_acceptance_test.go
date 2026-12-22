@@ -1032,8 +1032,8 @@ func TestAcc_User_handleExternalTypeChange(t *testing.T) {
 				Config: config.FromModels(t, userModel),
 				Check: assertThat(
 					t,
-					resourceassert.UserResource(t, userModel.ResourceReference()).HasNameString(userId.Name()).HasUserTypeString(string(sdk.UserTypePerson)),
-					resourceshowoutputassert.UserShowOutput(t, userModel.ResourceReference()).HasType(string(sdk.UserTypePerson)),
+					resourceassert.UserResource(t, userModel.ResourceReference()).HasNameString(userId.Name()).HasUserTypeEnum(sdk.UserTypePerson),
+					resourceshowoutputassert.UserShowOutput(t, userModel.ResourceReference()).HasTypeEnum(sdk.UserTypePerson),
 				),
 			},
 			{
@@ -1049,8 +1049,8 @@ func TestAcc_User_handleExternalTypeChange(t *testing.T) {
 				},
 				Check: assertThat(
 					t,
-					resourceassert.UserResource(t, userModel.ResourceReference()).HasNameString(userId.Name()).HasUserTypeString(string(sdk.UserTypePerson)),
-					resourceshowoutputassert.UserShowOutput(t, userModel.ResourceReference()).HasType(string(sdk.UserTypePerson)),
+					resourceassert.UserResource(t, userModel.ResourceReference()).HasNameString(userId.Name()).HasUserTypeEnum(sdk.UserTypePerson),
+					resourceshowoutputassert.UserShowOutput(t, userModel.ResourceReference()).HasTypeEnum(sdk.UserTypePerson),
 				),
 			},
 			// no change should happen if the change is to PERSON explicitly
@@ -1067,8 +1067,8 @@ func TestAcc_User_handleExternalTypeChange(t *testing.T) {
 				},
 				Check: assertThat(
 					t,
-					resourceassert.UserResource(t, userModel.ResourceReference()).HasNameString(userId.Name()).HasUserTypeString(string(sdk.UserTypePerson)),
-					resourceshowoutputassert.UserShowOutput(t, userModel.ResourceReference()).HasType(string(sdk.UserTypePerson)),
+					resourceassert.UserResource(t, userModel.ResourceReference()).HasNameString(userId.Name()).HasUserTypeEnum(sdk.UserTypePerson),
+					resourceshowoutputassert.UserShowOutput(t, userModel.ResourceReference()).HasTypeEnum(sdk.UserTypePerson),
 				),
 			},
 			// no change should happen if we fall back to default
@@ -1085,8 +1085,8 @@ func TestAcc_User_handleExternalTypeChange(t *testing.T) {
 				},
 				Check: assertThat(
 					t,
-					resourceassert.UserResource(t, userModel.ResourceReference()).HasNameString(userId.Name()).HasUserTypeString(string(sdk.UserTypePerson)),
-					resourceshowoutputassert.UserShowOutput(t, userModel.ResourceReference()).HasType(string(sdk.UserTypePerson)),
+					resourceassert.UserResource(t, userModel.ResourceReference()).HasNameString(userId.Name()).HasUserTypeEnum(sdk.UserTypePerson),
+					resourceshowoutputassert.UserShowOutput(t, userModel.ResourceReference()).HasTypeEnum(sdk.UserTypePerson),
 				),
 			},
 		},
@@ -1320,14 +1320,14 @@ func TestAcc_User_ParameterValidationsAndDiffSuppressions(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.UserResource(t, userModel.ResourceReference()).
-						HasBinaryInputFormatString(string(sdk.BinaryInputFormatHex)).
-						HasBinaryOutputFormatString(string(sdk.BinaryOutputFormatHex)).
-						HasGeographyOutputFormatString(string(sdk.GeographyOutputFormatGeoJson)).
-						HasGeometryOutputFormatString(string(sdk.GeometryOutputFormatGeoJson)).
-						HasLogLevelString(string(sdk.LogLevelInfo)).
-						HasLogEventLevelString(string(sdk.LogLevelInfo)).
-						HasTimestampTypeMappingString(string(sdk.TimestampTypeMappingTimestampNtz)).
-						HasTraceLevelString(string(sdk.TraceLevelAlways)),
+						HasBinaryInputFormatEnum(sdk.BinaryInputFormatHex).
+						HasBinaryOutputFormatEnum(sdk.BinaryOutputFormatHex).
+						HasGeographyOutputFormatEnum(sdk.GeographyOutputFormatGeoJson).
+						HasGeometryOutputFormatEnum(sdk.GeometryOutputFormatGeoJson).
+						HasLogLevelEnum(sdk.LogLevelInfo).
+						HasLogEventLevelEnum(sdk.LogLevelInfo).
+						HasTimestampTypeMappingEnum(sdk.TimestampTypeMappingTimestampNtz).
+						HasTraceLevelEnum(sdk.TraceLevelAlways),
 				),
 			},
 		},

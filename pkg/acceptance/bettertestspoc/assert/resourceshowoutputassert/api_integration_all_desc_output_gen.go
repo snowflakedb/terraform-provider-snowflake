@@ -200,6 +200,11 @@ func (a *ApiIntegrationAllDescribeOutputAssert) HasComment(expected string) *Api
 	return a
 }
 
+func (a *ApiIntegrationAllDescribeOutputAssert) HasUserAuthTypeEnum(expected sdk.ApiIntegrationUserAuthType) *ApiIntegrationAllDescribeOutputAssert {
+	a.StringValueSet("user_auth_type", string(expected))
+	return a
+}
+
 ////////////////////////////////
 // Attribute not empty checks //
 ////////////////////////////////

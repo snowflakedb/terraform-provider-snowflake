@@ -9,6 +9,7 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genh
 var legacySdkTypes = genhelpers.SdkTypeHints{
 	"Account": {
 		"admin_user_type": genhelpers.EnumHint("UserType"),
+		"edition":         genhelpers.EnumHint("AccountEdition"),
 	},
 	"AccountParameter": {
 		"key": genhelpers.EnumHint("AccountParameter"),
@@ -75,10 +76,26 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 		"initialize":   genhelpers.EnumHint("DynamicTableInitialize"),
 		"refresh_mode": genhelpers.EnumHint("DynamicTableRefreshMode"),
 	},
+	"ExternalAzureStage": {
+		"cloud":      genhelpers.EnumHint("StageCloud"),
+		"stage_type": genhelpers.EnumHint("StageType"),
+	},
+	"ExternalGcsStage": {
+		"cloud":      genhelpers.EnumHint("StageCloud"),
+		"stage_type": genhelpers.EnumHint("StageType"),
+	},
 	"ExternalOauthSecurityIntegration": {
 		"external_oauth_any_role_mode":                    genhelpers.EnumHint("ExternalOauthSecurityIntegrationAnyRoleModeOption"),
 		"external_oauth_snowflake_user_mapping_attribute": genhelpers.EnumHint("ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOption"),
 		"external_oauth_type":                             genhelpers.EnumHint("ExternalOauthSecurityIntegrationTypeOption"),
+	},
+	"ExternalS3CompatibleStage": {
+		"cloud":      genhelpers.EnumHint("StageCloud"),
+		"stage_type": genhelpers.EnumHint("StageType"),
+	},
+	"ExternalS3Stage": {
+		"cloud":      genhelpers.EnumHint("StageCloud"),
+		"stage_type": genhelpers.EnumHint("StageType"),
 	},
 	"FileFormatAvro": {
 		"compression": genhelpers.EnumHint("AvroCompression"),
@@ -112,6 +129,9 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 	"ImageRepository": {
 		"encryption": genhelpers.EnumHint("ImageRepositoryEncryptionType"),
 	},
+	"InternalStage": {
+		"stage_type": genhelpers.EnumHint("StageType"),
+	},
 	"JobService": {
 		"service_type": genhelpers.EnumHint("ServiceType"),
 	},
@@ -142,6 +162,9 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 	},
 	"Saml2SecurityIntegration": {
 		"saml2_requested_nameid_format": genhelpers.EnumHint("Saml2SecurityIntegrationSaml2RequestedNameidFormatOption"),
+	},
+	"SecondaryConnection": {
+		"as_replica_of": genhelpers.IdentifierHint("ExternalObjectIdentifier"),
 	},
 	"SecondaryDatabase": {
 		"log_event_level":              genhelpers.EnumHint("LogLevel"),
@@ -219,7 +242,7 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 		"unsupported_ddl_action":                   genhelpers.EnumHint("UnsupportedDDLAction"),
 		"user_task_managed_initial_warehouse_size": genhelpers.EnumHint("WarehouseSize"),
 	},
-	"User": userSdkTypes(),
+	"User": userResourceSdkTypes(),
 }
 
 // userSdkTypes are the attributes that the user resources have in common.
@@ -243,3 +266,10 @@ func userSdkTypes() map[string]genhelpers.SdkTypeHint {
 
 // LegacySdkTypes is exported for the test that keeps the model and the assertion tables equal.
 func LegacySdkTypes() genhelpers.SdkTypeHints { return legacySdkTypes }
+
+// userResourceSdkTypes are the attributes of the user resource: the common ones and the user type, which the service users do not have.
+func userResourceSdkTypes() map[string]genhelpers.SdkTypeHint {
+	hints := userSdkTypes()
+	hints["user_type"] = genhelpers.EnumHint("UserType")
+	return hints
+}

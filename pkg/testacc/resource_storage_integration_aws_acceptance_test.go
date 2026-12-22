@@ -112,7 +112,7 @@ func TestAcc_StorageIntegrationAws_BasicUseCase(t *testing.T) {
 						HasEnabled(false).
 						HasAllowedLocations(allowedLocations...).
 						HasNoBlockedLocations().
-						HasProvider(string(sdk.RegularS3Protocol)).
+						HasProviderEnum(sdk.RegularS3Protocol).
 						HasComment("").
 						HasUsePrivatelinkEndpoint(false).
 						HasIamUserArnSet().
@@ -183,7 +183,7 @@ func TestAcc_StorageIntegrationAws_BasicUseCase(t *testing.T) {
 						HasEnabled(false).
 						HasAllowedLocations(allowedLocations...).
 						HasBlockedLocations(blockedLocations...).
-						HasProvider(string(sdk.RegularS3Protocol)).
+						HasProviderEnum(sdk.RegularS3Protocol).
 						HasComment(comment).
 						HasUsePrivatelinkEndpoint(false).
 						HasIamUserArnSet().
@@ -222,7 +222,7 @@ func TestAcc_StorageIntegrationAws_BasicUseCase(t *testing.T) {
 						HasEnabled(true).
 						HasAllowedLocations(allowedLocations2...).
 						HasBlockedLocations(blockedLocations2...).
-						HasProvider(string(sdk.RegularS3Protocol)).
+						HasProviderEnum(sdk.RegularS3Protocol).
 						HasComment(newComment).
 						HasUsePrivatelinkEndpoint(true).
 						HasIamUserArnSet().
@@ -311,7 +311,7 @@ func TestAcc_StorageIntegrationAws_BasicUseCase(t *testing.T) {
 						HasEnabled(false).
 						HasAllowedLocations(allowedLocations...).
 						HasNoBlockedLocations().
-						HasProvider(string(sdk.RegularS3Protocol)).
+						HasProviderEnum(sdk.RegularS3Protocol).
 						HasComment("").
 						HasUsePrivatelinkEndpoint(false).
 						HasIamUserArnSet().
@@ -382,7 +382,7 @@ func TestAcc_StorageIntegrationAws_CompleteUseCase(t *testing.T) {
 						HasEnabled(true).
 						HasAllowedLocations(allowedLocations...).
 						HasBlockedLocations(blockedLocations...).
-						HasProvider(string(sdk.RegularS3Protocol)).
+						HasProviderEnum(sdk.RegularS3Protocol).
 						HasComment(comment).
 						HasUsePrivatelinkEndpoint(true).
 						HasIamUserArnSet().

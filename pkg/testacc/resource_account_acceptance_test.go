@@ -41,7 +41,7 @@ func TestAcc_Account_Minimal(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
 
-	configModel := model.Account("test", id.Name(), name, string(sdk.AccountEditionStandard), email, 3).
+	configModel := model.Account("test", id.Name(), name, sdk.AccountEditionStandard, email, 3).
 		WithAdminRsaPublicKey(key)
 
 	resource.Test(t, resource.TestCase{
@@ -119,7 +119,7 @@ func TestAcc_Account_Minimal(t *testing.T) {
 						HasNoFirstName().
 						HasNoLastName().
 						HasNoMustChangePassword().
-						HasEditionString(string(sdk.AccountEditionStandard)).
+						HasEditionEnum(sdk.AccountEditionStandard).
 						HasNoRegionGroup().
 						HasRegionString(region).
 						HasCommentString("SNOWFLAKE").
@@ -149,7 +149,7 @@ func TestAcc_Account_Complete(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
 
-	configModel := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModel := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypePerson).
 		WithAdminRsaPublicKey(key).
 		WithFirstName(firstName).
@@ -232,7 +232,7 @@ func TestAcc_Account_Complete(t *testing.T) {
 						HasNoLastName().
 						HasNoAdminUserType().
 						HasNoMustChangePassword().
-						HasEditionString(string(sdk.AccountEditionStandard)).
+						HasEditionEnum(sdk.AccountEditionStandard).
 						HasNoRegionGroup().
 						HasRegionString(region).
 						HasCommentString(comment).
@@ -260,11 +260,11 @@ func TestAcc_Account_Rename(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
 
-	configModel := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModel := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key)
 
-	newConfigModel := model.Account("test", newId.Name(), name, string(sdk.AccountEditionStandard), email, 3).
+	newConfigModel := model.Account("test", newId.Name(), name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key)
 
@@ -323,17 +323,17 @@ func TestAcc_Account_IsOrgAdmin(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
 
-	configModelWithOrgAdminTrue := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModelWithOrgAdminTrue := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key).
 		WithIsOrgAdmin(r.BooleanTrue)
 
-	configModelWithOrgAdminFalse := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModelWithOrgAdminFalse := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key).
 		WithIsOrgAdmin(r.BooleanFalse)
 
-	configModelWithoutOrgAdmin := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModelWithoutOrgAdmin := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key)
 
@@ -443,10 +443,10 @@ func TestAcc_Account_UpdatingConsumptionBillingEntity(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
 
-	configModel := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModel := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminRsaPublicKey(key)
 
-	configModelWithConsumptionBillingEntity := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModelWithConsumptionBillingEntity := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminRsaPublicKey(key).
 		WithConsumptionBillingEntity(defaultConsumptionBillingEntity)
 
@@ -537,14 +537,14 @@ func TestAcc_Account_IgnoreUpdateAfterCreationOnCertainFields(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
 
-	configModel := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModel := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypePerson).
 		WithFirstName(firstName).
 		WithLastName(lastName).
 		WithMustChangePassword(r.BooleanTrue).
 		WithAdminPassword(pass)
 
-	newConfigModel := model.Account("test", id, newName, string(sdk.AccountEditionStandard), newEmail, 3).
+	newConfigModel := model.Account("test", id, newName, sdk.AccountEditionStandard, newEmail, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminPassword(newPass).
 		WithFirstName(newFirstName).
@@ -608,7 +608,7 @@ func TestAcc_Account_TryToCreateWithoutOrgadmin(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Accountadmin.Name())
 
-	configModel := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModel := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key)
 
@@ -637,7 +637,7 @@ func TestAcc_Account_InvalidValues(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
 
-	configModelInvalidUserType := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModelInvalidUserType := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserType("invalid_user_type").
 		WithAdminRsaPublicKey(key)
 
@@ -645,11 +645,11 @@ func TestAcc_Account_InvalidValues(t *testing.T) {
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key)
 
-	configModelInvalidGracePeriodInDays := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 2).
+	configModelInvalidGracePeriodInDays := model.Account("test", id, name, sdk.AccountEditionStandard, email, 2).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key)
 
-	configModelInvalidContractNumber := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModelInvalidContractNumber := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key).
 		WithContractNumber(0)
@@ -696,7 +696,7 @@ func TestAcc_Account_UpgradeFrom_v0_99_0(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
 
-	configModel := model.Account("test", id, adminName, string(sdk.AccountEditionStandard), email, 3).
+	configModel := model.Account("test", id, adminName, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminPassword(adminPassword).
 		WithFirstName(firstName).
@@ -800,7 +800,7 @@ func TestAcc_Account_UpgradeFrom_v210(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
 
-	configModel := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModel := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminRsaPublicKey(key)
 
 	resource.Test(t, resource.TestCase{
@@ -875,17 +875,17 @@ func TestAcc_Account_ContractNumber(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
 
-	configModelWithOtherContractNumber := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModelWithOtherContractNumber := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key).
 		WithContractNumber(otherContractNumber)
 
-	configModelWithDefaultContractNumber := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModelWithDefaultContractNumber := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key).
 		WithContractNumber(defaultContractNumber)
 
-	configModelWithoutContractNumber := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModelWithoutContractNumber := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key)
 
@@ -973,7 +973,7 @@ func TestAcc_Account_WithoutContractNumber(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
 
-	configModel := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModel := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key)
 
@@ -1009,7 +1009,7 @@ func TestAcc_Account_ContractNumberAndConsumptionBillingEntityMutuallyExclusive(
 
 	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
 
-	configModelWithBoth := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+	configModelWithBoth := model.Account("test", id, name, sdk.AccountEditionStandard, email, 3).
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key).
 		WithConsumptionBillingEntity("some_billing_entity").

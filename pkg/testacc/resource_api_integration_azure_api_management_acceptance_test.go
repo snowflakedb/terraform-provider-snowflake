@@ -53,7 +53,7 @@ func TestAcc_ApiIntegrationAzureApiManagement_BasicUseCase(t *testing.T) {
 			HasEnabled(true).
 			HasComment(""),
 		resourceshowoutputassert.ApiIntegrationAzureDescribeOutput(t, ref).
-			HasApiProvider(string(sdk.ApiIntegrationAzureApiProviderTypeAzureApiManagement)).
+			HasApiProviderEnum(sdk.ApiIntegrationAzureApiProviderTypeAzureApiManagement).
 			HasAzureTenantId(azureTenantId).
 			HasAzureAdApplicationId(azureAdApplicationId).
 			HasApiKey("").
@@ -86,7 +86,7 @@ func TestAcc_ApiIntegrationAzureApiManagement_BasicUseCase(t *testing.T) {
 			HasEnabled(true).
 			HasComment(comment),
 		resourceshowoutputassert.ApiIntegrationAzureDescribeOutput(t, ref).
-			HasApiProvider(string(sdk.ApiIntegrationAzureApiProviderTypeAzureApiManagement)).
+			HasApiProviderEnum(sdk.ApiIntegrationAzureApiProviderTypeAzureApiManagement).
 			HasAzureTenantId(azureTenantId).
 			HasAzureAdApplicationId(azureAdApplicationId).
 			HasApiKey("").
@@ -216,7 +216,7 @@ func TestAcc_ApiIntegrationAzureApiManagement_CompleteUseCase(t *testing.T) {
 			HasEnabled(true).
 			HasComment(comment),
 		resourceshowoutputassert.ApiIntegrationAzureDescribeOutput(t, ref).
-			HasApiProvider(string(sdk.ApiIntegrationAzureApiProviderTypeAzureApiManagement)).
+			HasApiProviderEnum(sdk.ApiIntegrationAzureApiProviderTypeAzureApiManagement).
 			HasAzureTenantId(azureTenantId).
 			HasAzureAdApplicationId(azureAdApplicationId).
 			HasApiKeyNotEmpty().

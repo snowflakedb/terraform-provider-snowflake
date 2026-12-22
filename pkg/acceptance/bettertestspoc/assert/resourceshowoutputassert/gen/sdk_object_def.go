@@ -17,6 +17,8 @@ type SdkObjectShowOutputDetails struct {
 	reusedBase string
 	// enumCollections maps a column's Go field name to its enum collection. Only the ssot adapter fills it.
 	enumCollections map[string]enumCollection
+	// enumFields maps the Go name of a string field of the SDK struct to the SDK enum it holds. Only the legacy table fills it.
+	enumFields map[string]string
 	genhelpers.SdkObjectDetails
 }
 

@@ -110,6 +110,16 @@ func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasComment(expected stri
 	return a
 }
 
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasUserAuthTypeEnum(expected sdk.ApiIntegrationUserAuthType) *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.StringValueSet("user_auth_type", string(expected))
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpDescribeOutputAssert) HasOauthClientAuthMethodEnum(expected sdk.ApiIntegrationOauthClientAuthMethod) *ApiIntegrationExternalMcpDescribeOutputAssert {
+	a.StringValueSet("oauth_client_auth_method", string(expected))
+	return a
+}
+
 ////////////////////////////////
 // Attribute not empty checks //
 ////////////////////////////////

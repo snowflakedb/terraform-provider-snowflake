@@ -80,6 +80,11 @@ func (a *ApiIntegrationAzureDescribeOutputAssert) HasComment(expected string) *A
 	return a
 }
 
+func (a *ApiIntegrationAzureDescribeOutputAssert) HasApiProviderEnum(expected sdk.ApiIntegrationAzureApiProviderType) *ApiIntegrationAzureDescribeOutputAssert {
+	a.StringValueSet("api_provider", string(expected))
+	return a
+}
+
 ////////////////////////////////
 // Attribute not empty checks //
 ////////////////////////////////

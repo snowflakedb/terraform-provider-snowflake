@@ -61,7 +61,7 @@ func TestAcc_SecretWithOauthAuthorizationCodeGrant_BasicUseCase(t *testing.T) {
 			HasName(id.Name()).
 			HasDatabaseName(id.DatabaseName()).
 			HasSchemaName(id.SchemaName()).
-			HasSecretType(string(sdk.SecretTypeOAuth2)).
+			HasSecretTypeEnum(sdk.SecretTypeOAuth2).
 			HasOwner(currentRole).
 			HasComment("").
 			HasOwnerRoleType("ROLE"),
@@ -104,7 +104,7 @@ func TestAcc_SecretWithOauthAuthorizationCodeGrant_BasicUseCase(t *testing.T) {
 			HasName(id.Name()).
 			HasDatabaseName(id.DatabaseName()).
 			HasSchemaName(id.SchemaName()).
-			HasSecretType(string(sdk.SecretTypeOAuth2)).
+			HasSecretTypeEnum(sdk.SecretTypeOAuth2).
 			HasOwner(currentRole).
 			HasComment(comment).
 			HasOwnerRoleType("ROLE"),
@@ -330,7 +330,7 @@ func TestAcc_SecretWithAuthorizationCodeGrant_ExternalRefreshTokenExpiryTimeChan
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
 							HasName(name).
 							HasDatabaseName(id.DatabaseName()).
-							HasSecretType(string(sdk.SecretTypeOAuth2)).
+							HasSecretTypeEnum(sdk.SecretTypeOAuth2).
 							HasSchemaName(id.SchemaName()).
 							HasComment(comment),
 					),
@@ -397,7 +397,7 @@ func TestAcc_SecretWithAuthorizationCodeGrant_ExternalSecretTypeChange(t *testin
 						resourceassert.SecretWithAuthorizationCodeGrantResource(t, secretModel.ResourceReference()).
 							HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
-							HasSecretType(string(sdk.SecretTypeOAuth2)),
+							HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 					),
 				),
 			},
@@ -420,7 +420,7 @@ func TestAcc_SecretWithAuthorizationCodeGrant_ExternalSecretTypeChange(t *testin
 						resourceassert.SecretWithAuthorizationCodeGrantResource(t, secretModel.ResourceReference()).
 							HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
-							HasSecretType(string(sdk.SecretTypeOAuth2)),
+							HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 					),
 				),
 			},
@@ -458,7 +458,7 @@ func TestAcc_SecretWithAuthorizationCodeGrant_ExternalSecretTypeChangeToOAuthCli
 						resourceassert.SecretWithAuthorizationCodeGrantResource(t, secretModel.ResourceReference()).
 							HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
-							HasSecretType(string(sdk.SecretTypeOAuth2)),
+							HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 					),
 					resource.TestCheckResourceAttrSet(secretModel.ResourceReference(), "describe_output.0.oauth_refresh_token_expiry_time"),
 					resource.TestCheckResourceAttr(secretModel.ResourceReference(), "describe_output.0.oauth_scopes.#", "0"),
@@ -483,7 +483,7 @@ func TestAcc_SecretWithAuthorizationCodeGrant_ExternalSecretTypeChangeToOAuthCli
 						resourceassert.SecretWithAuthorizationCodeGrantResource(t, secretModel.ResourceReference()).
 							HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
-							HasSecretType(string(sdk.SecretTypeOAuth2)),
+							HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 					),
 					resource.TestCheckResourceAttrSet(secretModel.ResourceReference(), "describe_output.0.oauth_refresh_token_expiry_time"),
 					resource.TestCheckResourceAttr(secretModel.ResourceReference(), "describe_output.0.oauth_scopes.#", "0"),

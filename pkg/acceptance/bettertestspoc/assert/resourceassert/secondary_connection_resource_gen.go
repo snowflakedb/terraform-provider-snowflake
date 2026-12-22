@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type SecondaryConnectionResourceAssert struct {
@@ -39,6 +40,11 @@ func (s *SecondaryConnectionResourceAssert) HasName(expected string) *SecondaryC
 
 func (s *SecondaryConnectionResourceAssert) HasAsReplicaOf(expected string) *SecondaryConnectionResourceAssert {
 	s.StringValueSet("as_replica_of", expected)
+	return s
+}
+
+func (s *SecondaryConnectionResourceAssert) HasAsReplicaOfSdk(expected sdk.ExternalObjectIdentifier) *SecondaryConnectionResourceAssert {
+	s.StringValueSet("as_replica_of", expected.FullyQualifiedName())
 	return s
 }
 

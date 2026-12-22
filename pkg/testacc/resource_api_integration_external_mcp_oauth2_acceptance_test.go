@@ -61,7 +61,7 @@ func TestAcc_ApiIntegrationExternalMcpOAuth2_BasicUseCase(t *testing.T) {
 			HasComment(""),
 		resourceshowoutputassert.ApiIntegrationExternalMcpDescribeOutput(t, ref).
 			HasApiProvider(apiProvider).
-			HasUserAuthType(string(sdk.ApiIntegrationUserAuthTypeOauth2)).
+			HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2).
 			HasOauthGrant("AUTHORIZATION_CODE").
 			HasOauthClientId(mcpOauth2ClientId).
 			HasOauthTokenEndpoint(mcpOauth2TokenEndpoint).
@@ -101,12 +101,12 @@ func TestAcc_ApiIntegrationExternalMcpOAuth2_BasicUseCase(t *testing.T) {
 			HasComment(comment),
 		resourceshowoutputassert.ApiIntegrationExternalMcpDescribeOutput(t, ref).
 			HasApiProvider(apiProvider).
-			HasUserAuthType(string(sdk.ApiIntegrationUserAuthTypeOauth2)).
+			HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2).
 			HasOauthGrant("AUTHORIZATION_CODE").
 			HasOauthClientId(mcpOauth2ClientId).
 			HasOauthTokenEndpoint(mcpOauth2TokenEndpoint).
 			HasOauthAuthorizationEndpoint(mcpOauth2AuthorizationEndpoint).
-			HasOauthClientAuthMethod(string(sdk.ApiIntegrationOauthClientAuthMethodClientSecretPost)).
+			HasOauthClientAuthMethodEnum(sdk.ApiIntegrationOauthClientAuthMethodClientSecretPost).
 			HasOauthRefreshTokenValidity(mcpOauth2RefreshTokenValidity).
 			HasComment(comment),
 		objectassert.ApiIntegrationExternalMcpDetails(t, id).

@@ -66,7 +66,7 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_BasicUseCase(t *testing.T) {
 			HasComment(""),
 		resourceshowoutputassert.ApiIntegrationGitHttpsApiDescribeOutput(t, ref).
 			HasEnabled(true).
-			HasUserAuthType(string(sdk.ApiIntegrationUserAuthTypeOauth2)).
+			HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2).
 			HasOauthClientId(gitOauth2ClientId).
 			HasOauthTokenEndpoint(gitOauth2TokenEndpoint).
 			HasOauthAuthorizationEndpoint(gitOauth2AuthorizationEndpoint).
@@ -115,7 +115,7 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_BasicUseCase(t *testing.T) {
 			HasComment(comment),
 		resourceshowoutputassert.ApiIntegrationGitHttpsApiDescribeOutput(t, ref).
 			HasEnabled(true).
-			HasUserAuthType(string(sdk.ApiIntegrationUserAuthTypeOauth2)).
+			HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2).
 			HasOauthClientId(gitOauth2ClientId).
 			HasOauthTokenEndpoint(gitOauth2TokenEndpoint).
 			HasOauthAuthorizationEndpoint(gitOauth2AuthorizationEndpoint).
@@ -323,7 +323,7 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_CompleteUseCase(t *testing.T) {
 			HasComment(comment),
 		resourceshowoutputassert.ApiIntegrationGitHttpsApiDescribeOutput(t, ref).
 			HasEnabled(true).
-			HasUserAuthType(string(sdk.ApiIntegrationUserAuthTypeOauth2)).
+			HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2).
 			HasOauthClientId(gitOauth2ClientId).
 			HasOauthTokenEndpoint(gitOauth2TokenEndpoint).
 			HasOauthAuthorizationEndpoint(gitOauth2AuthorizationEndpoint).
@@ -370,7 +370,7 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_CompleteUseCase(t *testing.T) {
 			HasComment(comment),
 		resourceshowoutputassert.ApiIntegrationGitHttpsApiDescribeOutput(t, ref).
 			HasEnabled(true).
-			HasUserAuthType(string(sdk.ApiIntegrationUserAuthTypeOauth2)).
+			HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2).
 			HasOauthClientId(gitOauth2ClientId).
 			HasOauthTokenEndpoint(gitOauth2UpdatedTokenEndpoint).
 			HasOauthAuthorizationEndpoint(gitOauth2UpdatedAuthorizationEndpoint).

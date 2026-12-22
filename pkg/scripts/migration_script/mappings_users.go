@@ -59,7 +59,7 @@ func MapToUser(user UserRepresentation) (accconfig.ResourceModel, *ImportModel, 
 	// Secondary roles
 	secondaryRolesOption := user.GetSecondaryRolesOption()
 	if secondaryRolesOption != sdk.SecondaryRolesOptionDefault {
-		resourceModel.WithDefaultSecondaryRolesOption(string(secondaryRolesOption))
+		resourceModel.WithDefaultSecondaryRolesOptionEnum(secondaryRolesOption)
 	}
 
 	// Parameters
@@ -151,7 +151,7 @@ func MapToServiceUser(user UserRepresentation) (accconfig.ResourceModel, *Import
 	// Secondary roles
 	secondaryRolesOption := user.GetSecondaryRolesOption()
 	if secondaryRolesOption != sdk.SecondaryRolesOptionDefault {
-		resourceModel.WithDefaultSecondaryRolesOption(string(secondaryRolesOption))
+		resourceModel.WithDefaultSecondaryRolesOptionEnum(secondaryRolesOption)
 	}
 
 	// Parameters
@@ -245,7 +245,7 @@ func MapToLegacyServiceUser(user UserRepresentation) (accconfig.ResourceModel, *
 	// Secondary roles
 	secondaryRolesOption := user.GetSecondaryRolesOption()
 	if secondaryRolesOption != sdk.SecondaryRolesOptionDefault {
-		resourceModel.WithDefaultSecondaryRolesOption(string(secondaryRolesOption))
+		resourceModel.WithDefaultSecondaryRolesOptionEnum(secondaryRolesOption)
 	}
 
 	// Parameters

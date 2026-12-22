@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type RowAccessPolicyShowOutputAssert struct {
@@ -106,6 +107,11 @@ func (r *RowAccessPolicyShowOutputAssert) HasOptions(expected string) *RowAccess
 
 func (r *RowAccessPolicyShowOutputAssert) HasOwnerRoleType(expected string) *RowAccessPolicyShowOutputAssert {
 	r.StringValueSet("owner_role_type", expected)
+	return r
+}
+
+func (r *RowAccessPolicyShowOutputAssert) HasKindEnum(expected sdk.PolicyKind) *RowAccessPolicyShowOutputAssert {
+	r.StringValueSet("kind", string(expected))
 	return r
 }
 

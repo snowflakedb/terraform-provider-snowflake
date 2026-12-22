@@ -2407,7 +2407,7 @@ func TestAcc_Task_StateUpgradeWithAfter(t *testing.T) {
 						HasAfterSdk(rootTask.ID()).
 						HasWarehouseString(testClient().Ids.WarehouseId().Name()).
 						HasUserTaskTimeoutMsString("50").
-						HasLogLevelString(string(sdk.LogLevelInfo)).
+						HasLogLevelEnum(sdk.LogLevelInfo).
 						HasAutocommitString("true").
 						HasJsonIndentString("4").
 						HasCommentString(comment),

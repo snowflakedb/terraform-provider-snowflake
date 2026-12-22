@@ -195,7 +195,7 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 					t,
 					userCommonShowAssert(t, usersModelPersonWithoutOptionals.DatasourceReference()).
 						HasName(personUserId.Name()).
-						HasType(string(sdk.UserTypePerson)).
+						HasTypeEnum(sdk.UserTypePerson).
 						HasLoginName(strings.ToUpper(fmt.Sprintf("%s_LOGIN", personUserId.Name()))).
 						HasDisplayName("Display Name").
 						HasFirstName("Jan").
@@ -214,7 +214,7 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 					t,
 					userCommonShowAssert(t, usersModelPerson.DatasourceReference()).
 						HasName(personUserId.Name()).
-						HasType(string(sdk.UserTypePerson)).
+						HasTypeEnum(sdk.UserTypePerson).
 						HasLoginName(strings.ToUpper(fmt.Sprintf("%s_LOGIN", personUserId.Name()))).
 						HasDisplayName("Display Name").
 						HasFirstName("Jan").
@@ -228,7 +228,7 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 
 					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelPerson.DatasourceReference()).
 						HasName(personUserId.Name()).
-						HasType(string(sdk.UserTypePerson)).
+						HasTypeEnum(sdk.UserTypePerson).
 						HasComment(comment).
 						HasDisplayName("Display Name").
 						HasLoginName(strings.ToUpper(fmt.Sprintf("%s_LOGIN", personUserId.Name()))).
@@ -270,7 +270,7 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 					t,
 					userCommonShowAssert(t, usersModelService.DatasourceReference()).
 						HasName(serviceUserId.Name()).
-						HasType(string(sdk.UserTypeService)).
+						HasTypeEnum(sdk.UserTypeService).
 						HasLoginName(strings.ToUpper(fmt.Sprintf("%s_LOGIN", serviceUserId.Name()))).
 						HasDisplayName("Service Display Name").
 						HasFirstName("").
@@ -284,7 +284,7 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 
 					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelService.DatasourceReference()).
 						HasName(serviceUserId.Name()).
-						HasType(string(sdk.UserTypeService)).
+						HasTypeEnum(sdk.UserTypeService).
 						HasComment(comment).
 						HasDisplayName("Service Display Name").
 						HasLoginName(strings.ToUpper(fmt.Sprintf("%s_LOGIN", serviceUserId.Name()))).
@@ -326,7 +326,7 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 					t,
 					userCommonShowAssert(t, usersModelLegacyService.DatasourceReference()).
 						HasName(legacyServiceUserId.Name()).
-						HasType(string(sdk.UserTypeLegacyService)).
+						HasTypeEnum(sdk.UserTypeLegacyService).
 						HasLoginName(strings.ToUpper(fmt.Sprintf("%s_LOGIN", legacyServiceUserId.Name()))).
 						HasDisplayName("Legacy Display Name").
 						HasFirstName("").
@@ -340,7 +340,7 @@ func TestAcc_Users_CompleteUseCase(t *testing.T) {
 
 					resourceshowoutputassert.UsersDatasourceDescribeOutput(t, usersModelLegacyService.DatasourceReference()).
 						HasName(legacyServiceUserId.Name()).
-						HasType(string(sdk.UserTypeLegacyService)).
+						HasTypeEnum(sdk.UserTypeLegacyService).
 						HasComment(comment).
 						HasDisplayName("Legacy Display Name").
 						HasLoginName(strings.ToUpper(fmt.Sprintf("%s_LOGIN", legacyServiceUserId.Name()))).

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type MaskingPolicyShowOutputAssert struct {
@@ -107,6 +108,11 @@ func (m *MaskingPolicyShowOutputAssert) HasOwnerRoleType(expected string) *Maski
 
 func (m *MaskingPolicyShowOutputAssert) HasExemptOtherPolicies(expected bool) *MaskingPolicyShowOutputAssert {
 	m.BoolValueSet("exempt_other_policies", expected)
+	return m
+}
+
+func (m *MaskingPolicyShowOutputAssert) HasKindEnum(expected sdk.PolicyKind) *MaskingPolicyShowOutputAssert {
+	m.StringValueSet("kind", string(expected))
 	return m
 }
 

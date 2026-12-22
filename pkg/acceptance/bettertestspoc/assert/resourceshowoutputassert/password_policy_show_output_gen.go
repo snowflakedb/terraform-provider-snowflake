@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type PasswordPolicyShowOutputAssert struct {
@@ -107,6 +108,11 @@ func (p *PasswordPolicyShowOutputAssert) HasOwnerRoleType(expected string) *Pass
 
 func (p *PasswordPolicyShowOutputAssert) HasOptions(expected string) *PasswordPolicyShowOutputAssert {
 	p.StringValueSet("options", expected)
+	return p
+}
+
+func (p *PasswordPolicyShowOutputAssert) HasKindEnum(expected sdk.PolicyKind) *PasswordPolicyShowOutputAssert {
+	p.StringValueSet("kind", string(expected))
 	return p
 }
 

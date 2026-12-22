@@ -553,6 +553,11 @@ func (u *UserResourceAssert) HasUserType(expected string) *UserResourceAssert {
 	return u
 }
 
+func (u *UserResourceAssert) HasUserTypeEnum(expected sdk.UserType) *UserResourceAssert {
+	u.StringValueSet("user_type", string(expected))
+	return u
+}
+
 func (u *UserResourceAssert) HasWeekOfYearPolicy(expected int) *UserResourceAssert {
 	u.IntValueSet("week_of_year_policy", expected)
 	return u

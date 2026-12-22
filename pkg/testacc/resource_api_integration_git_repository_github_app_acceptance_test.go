@@ -48,8 +48,8 @@ func TestAcc_ApiIntegrationGitRepositoryGithubApp_BasicUseCase(t *testing.T) {
 			HasEnabled(true).
 			HasComment(""),
 		resourceshowoutputassert.ApiIntegrationGitHttpsApiDescribeOutput(t, ref).
-			HasApiProvider(string(sdk.ApiIntegrationGitApiProviderTypeGitHttpsApi)).
-			HasUserAuthType(string(sdk.ApiIntegrationUserAuthTypeSnowflakeGithubApp)).
+			HasApiProviderEnum(sdk.ApiIntegrationGitApiProviderTypeGitHttpsApi).
+			HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeSnowflakeGithubApp).
 			HasComment(""),
 		objectassert.ApiIntegrationGitHttpsApiDetails(t, id).
 			HasEnabled(true).
@@ -72,8 +72,8 @@ func TestAcc_ApiIntegrationGitRepositoryGithubApp_BasicUseCase(t *testing.T) {
 			HasEnabled(true).
 			HasComment(comment),
 		resourceshowoutputassert.ApiIntegrationGitHttpsApiDescribeOutput(t, ref).
-			HasApiProvider(string(sdk.ApiIntegrationGitApiProviderTypeGitHttpsApi)).
-			HasUserAuthType(string(sdk.ApiIntegrationUserAuthTypeSnowflakeGithubApp)).
+			HasApiProviderEnum(sdk.ApiIntegrationGitApiProviderTypeGitHttpsApi).
+			HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeSnowflakeGithubApp).
 			HasComment(comment),
 		objectassert.ApiIntegrationGitHttpsApiDetails(t, id).
 			HasEnabled(true).

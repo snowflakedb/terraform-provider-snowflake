@@ -63,7 +63,7 @@ func TestAcc_SessionPolicies_BasicUseCase(t *testing.T) {
 						HasCreatedOnNotEmpty().
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()).
-						HasKind(string(sdk.PolicyKindSessionPolicy)).
+						HasKindEnum(sdk.PolicyKindSessionPolicy).
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasComment(comment).
 						HasOwnerRoleType("ROLE").
@@ -88,7 +88,7 @@ func TestAcc_SessionPolicies_BasicUseCase(t *testing.T) {
 						HasCreatedOnNotEmpty().
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()).
-						HasKind(string(sdk.PolicyKindSessionPolicy)).
+						HasKindEnum(sdk.PolicyKindSessionPolicy).
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasComment(comment).
 						HasOwnerRoleType("ROLE").

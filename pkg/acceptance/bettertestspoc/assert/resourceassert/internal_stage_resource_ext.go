@@ -39,11 +39,6 @@ func (i *InternalStageResourceAssert) HasEncryptionSnowflakeSse() *InternalStage
 	return i
 }
 
-func (i *InternalStageResourceAssert) HasStageTypeEnum(expected sdk.StageType) *InternalStageResourceAssert {
-	i.ValueSet("stage_type", string(expected))
-	return i
-}
-
 func (i *InternalStageResourceAssert) HasFileFormatFormatName(expected string) *InternalStageResourceAssert {
 	stageApplyFileFormatFormatNameChecks(i.ResourceAssert, expected)
 	return i

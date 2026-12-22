@@ -44,14 +44,14 @@ func Account(
 	resourceName string,
 	name string,
 	adminName string,
-	edition string,
+	edition sdk.AccountEdition,
 	email string,
 	gracePeriodInDays int,
 ) *AccountModel {
 	a := &AccountModel{ResourceModelMeta: config.Meta(resourceName, resources.Account)}
 	a.WithName(name)
 	a.WithAdminName(adminName)
-	a.WithEdition(edition)
+	a.WithEditionEnum(edition)
 	a.WithEmail(email)
 	a.WithGracePeriodInDays(gracePeriodInDays)
 	return a
@@ -60,14 +60,14 @@ func Account(
 func AccountWithDefaultMeta(
 	name string,
 	adminName string,
-	edition string,
+	edition sdk.AccountEdition,
 	email string,
 	gracePeriodInDays int,
 ) *AccountModel {
 	a := &AccountModel{ResourceModelMeta: config.DefaultMeta(resources.Account)}
 	a.WithName(name)
 	a.WithAdminName(adminName)
-	a.WithEdition(edition)
+	a.WithEditionEnum(edition)
 	a.WithEmail(email)
 	a.WithGracePeriodInDays(gracePeriodInDays)
 	return a
@@ -156,6 +156,11 @@ func (a *AccountModel) WithContractNumber(contractNumber int) *AccountModel {
 
 func (a *AccountModel) WithEdition(edition string) *AccountModel {
 	a.Edition = tfconfig.StringVariable(edition)
+	return a
+}
+
+func (a *AccountModel) WithEditionEnum(edition sdk.AccountEdition) *AccountModel {
+	a.Edition = tfconfig.StringVariable(string(edition))
 	return a
 }
 

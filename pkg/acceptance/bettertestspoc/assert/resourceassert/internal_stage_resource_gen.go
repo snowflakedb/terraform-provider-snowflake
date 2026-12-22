@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type InternalStageResourceAssert struct {
@@ -65,6 +66,11 @@ func (i *InternalStageResourceAssert) HasFullyQualifiedName(expected string) *In
 
 func (i *InternalStageResourceAssert) HasStageType(expected string) *InternalStageResourceAssert {
 	i.StringValueSet("stage_type", expected)
+	return i
+}
+
+func (i *InternalStageResourceAssert) HasStageTypeEnum(expected sdk.StageType) *InternalStageResourceAssert {
+	i.StringValueSet("stage_type", string(expected))
 	return i
 }
 

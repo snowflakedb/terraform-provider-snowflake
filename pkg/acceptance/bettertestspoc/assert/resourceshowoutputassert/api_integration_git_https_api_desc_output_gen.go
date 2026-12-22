@@ -120,6 +120,16 @@ func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasComment(expected stri
 	return a
 }
 
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasApiProviderEnum(expected sdk.ApiIntegrationGitApiProviderType) *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.StringValueSet("api_provider", string(expected))
+	return a
+}
+
+func (a *ApiIntegrationGitHttpsApiDescribeOutputAssert) HasUserAuthTypeEnum(expected sdk.ApiIntegrationUserAuthType) *ApiIntegrationGitHttpsApiDescribeOutputAssert {
+	a.StringValueSet("user_auth_type", string(expected))
+	return a
+}
+
 ////////////////////////////////
 // Attribute not empty checks //
 ////////////////////////////////

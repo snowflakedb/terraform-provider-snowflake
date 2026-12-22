@@ -1,6 +1,8 @@
 package gen
 
 import (
+	"slices"
+
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot/defs"
 )
@@ -10,7 +12,10 @@ import (
 // assertion generator's list, so an object moved to ssot here may stay in it.
 func ShowOutputAssertionDetails() []SdkObjectShowOutputDetails {
 	ssotDetails := ssot.AdaptOutputs(defs.All(), emitsShowOutputAssert, showOutputDetailsFromSsot)
-	return ssot.MergeSharedByName(GetFilteredSdkObjectDetails(), ssotDetails, SdkObjectShowOutputDetails.ObjectName, "show output assertion")
+	legacy := withLegacySdkTypes(GetFilteredSdkObjectDetails(), legacyOutputSdkTypes, func(name string) bool {
+		return slices.ContainsFunc(ssotDetails, func(d SdkObjectShowOutputDetails) bool { return d.Name == name })
+	})
+	return ssot.MergeSharedByName(legacy, ssotDetails, SdkObjectShowOutputDetails.ObjectName, "show output assertion")
 }
 
 // emitsShowOutputAssert is the switch and the filter of the show output assertion generator for one output: the option is

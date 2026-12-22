@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type SecretShowOutputAssert struct {
@@ -102,6 +103,11 @@ func (s *SecretShowOutputAssert) HasSecretType(expected string) *SecretShowOutpu
 
 func (s *SecretShowOutputAssert) HasOwnerRoleType(expected string) *SecretShowOutputAssert {
 	s.StringValueSet("owner_role_type", expected)
+	return s
+}
+
+func (s *SecretShowOutputAssert) HasSecretTypeEnum(expected sdk.SecretType) *SecretShowOutputAssert {
+	s.StringValueSet("secret_type", string(expected))
 	return s
 }
 

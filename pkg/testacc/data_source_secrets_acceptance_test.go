@@ -198,7 +198,7 @@ func TestAcc_Secrets_CompleteUseCase(t *testing.T) {
 						HasDatabaseName(genericId.DatabaseName()).
 						HasSchemaName(genericId.SchemaName()).
 						HasComment(comment).
-						HasSecretType(string(sdk.SecretTypeGenericString)),
+						HasSecretTypeEnum(sdk.SecretTypeGenericString),
 					resourceshowoutputassert.SecretsDatasourceDescribeOutput(t, genericSecretNoDescribe.DatasourceReference()).IsAbsent(),
 				),
 			},
@@ -212,12 +212,12 @@ func TestAcc_Secrets_CompleteUseCase(t *testing.T) {
 						HasDatabaseName(genericId.DatabaseName()).
 						HasSchemaName(genericId.SchemaName()).
 						HasComment(comment).
-						HasSecretType(string(sdk.SecretTypeGenericString)),
+						HasSecretTypeEnum(sdk.SecretTypeGenericString),
 					resourceshowoutputassert.SecretsDatasourceDescribeOutput(t, genericSecretWithDescribe.DatasourceReference()).
 						HasName(genericId.Name()).
 						HasDatabaseName(genericId.DatabaseName()).
 						HasSchemaName(genericId.SchemaName()).
-						HasSecretType(string(sdk.SecretTypeGenericString)).
+						HasSecretTypeEnum(sdk.SecretTypeGenericString).
 						HasUsername("").
 						HasComment(comment),
 					assert.Check(resource.TestCheckResourceAttr(genericSecretWithDescribe.DatasourceReference(), "secrets.0.describe_output.0.oauth_scopes.#", "0")),
@@ -233,9 +233,9 @@ func TestAcc_Secrets_CompleteUseCase(t *testing.T) {
 						HasDatabaseName(basicId.DatabaseName()).
 						HasSchemaName(basicId.SchemaName()).
 						HasComment("").
-						HasSecretType(string(sdk.SecretTypePassword)),
+						HasSecretTypeEnum(sdk.SecretTypePassword),
 					resourceshowoutputassert.SecretsDatasourceDescribeOutput(t, basicSecretWithDescribe.DatasourceReference()).
-						HasSecretType(string(sdk.SecretTypePassword)).
+						HasSecretTypeEnum(sdk.SecretTypePassword).
 						HasUsername("user1"),
 				),
 			},
@@ -249,9 +249,9 @@ func TestAcc_Secrets_CompleteUseCase(t *testing.T) {
 						HasDatabaseName(clientCredsId.DatabaseName()).
 						HasSchemaName(clientCredsId.SchemaName()).
 						HasComment("").
-						HasSecretType(string(sdk.SecretTypeOAuth2)),
+						HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 					resourceshowoutputassert.SecretsDatasourceDescribeOutput(t, clientCredsSecretWithDescribe.DatasourceReference()).
-						HasSecretType(string(sdk.SecretTypeOAuth2)),
+						HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 					assert.Check(resource.TestCheckResourceAttr(clientCredsSecretWithDescribe.DatasourceReference(), "secrets.0.describe_output.0.oauth_scopes.#", "2")),
 					assert.Check(resource.TestCheckTypeSetElemAttr(clientCredsSecretWithDescribe.DatasourceReference(), "secrets.0.describe_output.0.oauth_scopes.*", "scope1")),
 					assert.Check(resource.TestCheckTypeSetElemAttr(clientCredsSecretWithDescribe.DatasourceReference(), "secrets.0.describe_output.0.oauth_scopes.*", "scope2")),
@@ -267,9 +267,9 @@ func TestAcc_Secrets_CompleteUseCase(t *testing.T) {
 						HasDatabaseName(authCodeId.DatabaseName()).
 						HasSchemaName(authCodeId.SchemaName()).
 						HasComment(comment).
-						HasSecretType(string(sdk.SecretTypeOAuth2)),
+						HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 					resourceshowoutputassert.SecretsDatasourceDescribeOutput(t, authCodeSecretWithDescribe.DatasourceReference()).
-						HasSecretType(string(sdk.SecretTypeOAuth2)).
+						HasSecretTypeEnum(sdk.SecretTypeOAuth2).
 						HasOauthRefreshTokenExpiryTimeNotEmpty().
 						HasComment(comment),
 					assert.Check(resource.TestCheckResourceAttr(authCodeSecretWithDescribe.DatasourceReference(), "secrets.0.describe_output.0.oauth_scopes.#", "0")),

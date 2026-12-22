@@ -2,8 +2,6 @@ package resourceassert
 
 import (
 	"strconv"
-
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type ExternalStageDirectoryTableAssert struct {
@@ -45,16 +43,6 @@ func (e *ExternalAzureStageResourceAssert) HasEncryptionNone() *ExternalAzureSta
 	e.ValueSet("encryption.#", "1")
 	e.ValueSet("encryption.0.azure_cse.#", "0")
 	e.ValueSet("encryption.0.none.#", "1")
-	return e
-}
-
-func (e *ExternalAzureStageResourceAssert) HasStageTypeEnum(expected sdk.StageType) *ExternalAzureStageResourceAssert {
-	e.ValueSet("stage_type", string(expected))
-	return e
-}
-
-func (e *ExternalAzureStageResourceAssert) HasCloudEnum(expected sdk.StageCloud) *ExternalAzureStageResourceAssert {
-	e.ValueSet("cloud", string(expected))
 	return e
 }
 
