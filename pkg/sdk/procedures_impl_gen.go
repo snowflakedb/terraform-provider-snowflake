@@ -351,6 +351,7 @@ func (r *AlterProcedureRequest) toOpts() *AlterProcedureOptions {
 			Comment:                    r.Set.Comment,
 			ExternalAccessIntegrations: r.Set.ExternalAccessIntegrations,
 			Secrets:                    r.Set.Secrets,
+			AutoEventLogging:           r.Set.AutoEventLogging,
 			EnableConsoleOutput:        r.Set.EnableConsoleOutput,
 			LogEventLevel:              r.Set.LogEventLevel,
 			LogLevel:                   r.Set.LogLevel,
@@ -362,6 +363,7 @@ func (r *AlterProcedureRequest) toOpts() *AlterProcedureOptions {
 		opts.Unset = &ProcedureUnset{
 			Comment:                    r.Unset.Comment,
 			ExternalAccessIntegrations: r.Unset.ExternalAccessIntegrations,
+			AutoEventLogging:           r.Unset.AutoEventLogging,
 			EnableConsoleOutput:        r.Unset.EnableConsoleOutput,
 			LogEventLevel:              r.Unset.LogEventLevel,
 			LogLevel:                   r.Unset.LogLevel,
@@ -572,6 +574,7 @@ func ToProcedureParametersDetails(params []*Parameter) (*ProcedureParametersDeta
 	byKey := parametersByKey(params)
 	var d ProcedureParametersDetails
 	if err := errors.Join(
+		byKey["AUTO_EVENT_LOGGING"].fillTyped(ToAutoEventLogging, &d.AutoEventLogging),
 		byKey["ENABLE_CONSOLE_OUTPUT"].fillTyped(strconv.ParseBool, &d.EnableConsoleOutput),
 		byKey["LOG_EVENT_LEVEL"].fillTyped(ToLogLevel, &d.LogEventLevel),
 		byKey["LOG_LEVEL"].fillTyped(ToLogLevel, &d.LogLevel),

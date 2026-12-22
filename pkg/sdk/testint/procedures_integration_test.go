@@ -58,12 +58,12 @@ func TestInt_Procedures(t *testing.T) {
 	tmpPythonFunction := testClientHelper().CreateSamplePythonFunctionAndModuleOnUserStage(t)
 	tmpPythonFunction2 := testClientHelper().CreateSamplePythonFunctionAndModuleOnUserStage(t)
 
-	// TODO [SNOW-1850370]: AutoEventLogging is excluded - every value ends with invalid value [OFF] for parameter 'AUTO_EVENT_LOGGING'.
-	assertProcedureParametersDetails := func(t *testing.T, id sdk.SchemaObjectIdentifierWithArguments, expectedEnableConsoleOutput bool, expectedLogLevel sdk.LogLevel, expectedLogEventLevel sdk.LogLevel, expectedMetricLevel sdk.MetricLevel, expectedTraceLevel sdk.TraceLevel) {
+	assertProcedureParametersDetails := func(t *testing.T, id sdk.SchemaObjectIdentifierWithArguments, expectedAutoEventLogging sdk.AutoEventLogging, expectedEnableConsoleOutput bool, expectedLogLevel sdk.LogLevel, expectedLogEventLevel sdk.LogLevel, expectedMetricLevel sdk.MetricLevel, expectedTraceLevel sdk.TraceLevel) {
 		t.Helper()
 
 		assertThatObject(
 			t, objectparametersassert.ProcedureParameters(t, id).
+				HasAutoEventLogging(expectedAutoEventLogging).
 				HasEnableConsoleOutput(expectedEnableConsoleOutput).
 				HasLogLevel(expectedLogLevel).
 				HasLogEventLevel(expectedLogEventLevel).
@@ -1643,14 +1643,6 @@ func TestInt_Procedures(t *testing.T) {
 				HasAllDefaults().
 				HasAllDefaultsExplicit(),
 		)
-
-		// NOTE [SNOW-4233370]: unlike other object types, Snowflake does not expose a CREATE PROCEDURE
-		// clause for LOG_LEVEL/LOG_EVENT_LEVEL/METRIC_LEVEL/TRACE_LEVEL/ENABLE_CONSOLE_OUTPUT/AUTO_EVENT_LOGGING
-		// (no CreateFor*ProcedureRequest exposes parameter fields), so a "create with all catalog params" test
-		// isn't possible for this object; HasAllDefaultsExplicit() above is the closest equivalent, asserting
-		// that a freshly created procedure reports catalog defaults for all of them. The SET/UNSET round trip
-		// for all of these parameters is covered by the "alter procedure: set and unset all for Java/SQL" tests
-		// below via assertProcedureParametersDetails.
 	})
 
 	// This covers the generic/catalog-driven parameter path (SetObjectParameterOnObjectRaw / UnsetObjectParameterOnObjectRaw),
@@ -1744,8 +1736,6 @@ func TestInt_Procedures(t *testing.T) {
 			*sdk.NewProcedureSetRequest().
 				WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration}).
 				WithSecrets(sdk.SecretsList{SecretsList: []sdk.SecretReference{{VariableName: "abc", Name: secretId}}}).
-				// TODO [SNOW-1850370]: every value end with invalid value [OFF] for parameter 'AUTO_EVENT_LOGGING'
-				// WithAutoEventLogging(sdk.AutoEventLoggingAll).
 				WithEnableConsoleOutput(true).
 				WithLogLevel(sdk.LogLevelWarn).
 				WithLogEventLevel(sdk.LogLevelWarn).
@@ -1769,12 +1759,11 @@ func TestInt_Procedures(t *testing.T) {
 				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
 		)
 
-		assertProcedureParametersDetails(t, id, true, sdk.LogLevelWarn, sdk.LogLevelWarn, sdk.MetricLevelAll, sdk.TraceLevelAlways)
+		assertProcedureParametersDetails(t, id, sdk.AutoEventLoggingOff, true, sdk.LogLevelWarn, sdk.LogLevelWarn, sdk.MetricLevelAll, sdk.TraceLevelAlways)
 
 		unsetRequest := sdk.NewAlterProcedureRequest(id).WithUnset(
 			*sdk.NewProcedureUnsetRequest().
 				WithExternalAccessIntegrations(true).
-				// WithAutoEventLogging(true).
 				WithEnableConsoleOutput(true).
 				WithLogLevel(true).
 				WithLogEventLevel(true).
@@ -1842,6 +1831,20 @@ func TestInt_Procedures(t *testing.T) {
 		)
 	})
 
+	t.Run("alter procedure: AUTO_EVENT_LOGGING cannot be set on non-SQL procedure", func(t *testing.T) {
+		p, pCleanup := testClientHelper().Procedure.CreateJava(t)
+		t.Cleanup(pCleanup)
+		id := p.ID()
+
+		err := client.Procedures.Alter(ctx, sdk.NewAlterProcedureRequest(id).WithSet(
+			*sdk.NewProcedureSetRequest().WithAutoEventLogging(sdk.AutoEventLoggingAll),
+		))
+		require.ErrorContains(t, err, "invalid value [ALL] for parameter 'AUTO_EVENT_LOGGING'")
+
+		// the parameter can still be read, and it reports the default value
+		assertProcedureParametersDetails(t, id, sdk.AutoEventLoggingOff, false, sdk.LogLevelOff, sdk.LogLevelOff, sdk.MetricLevelNone, sdk.TraceLevelOff)
+	})
+
 	t.Run("alter procedure: set and unset all for SQL", func(t *testing.T) {
 		p, pCleanup := testClientHelper().Procedure.CreateSql(t)
 		t.Cleanup(pCleanup)
@@ -1855,7 +1858,7 @@ func TestInt_Procedures(t *testing.T) {
 
 		request := sdk.NewAlterProcedureRequest(id).WithSet(
 			*sdk.NewProcedureSetRequest().
-				// WithAutoEventLogging(sdk.AutoEventLoggingTracing).
+				WithAutoEventLogging(sdk.AutoEventLoggingTracing).
 				WithEnableConsoleOutput(true).
 				WithLogLevel(sdk.LogLevelWarn).
 				WithLogEventLevel(sdk.LogLevelWarn).
@@ -1873,11 +1876,11 @@ func TestInt_Procedures(t *testing.T) {
 				HasDescription("new comment"),
 		)
 
-		assertProcedureParametersDetails(t, id, true, sdk.LogLevelWarn, sdk.LogLevelWarn, sdk.MetricLevelAll, sdk.TraceLevelAlways)
+		assertProcedureParametersDetails(t, id, sdk.AutoEventLoggingTracing, true, sdk.LogLevelWarn, sdk.LogLevelWarn, sdk.MetricLevelAll, sdk.TraceLevelAlways)
 
 		unsetRequest := sdk.NewAlterProcedureRequest(id).WithUnset(
 			*sdk.NewProcedureUnsetRequest().
-				// WithAutoEventLogging(true).
+				WithAutoEventLogging(true).
 				WithEnableConsoleOutput(true).
 				WithLogLevel(true).
 				WithLogEventLevel(true).
