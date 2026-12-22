@@ -44,7 +44,9 @@ func FunctionSql() *schema.Resource {
 		Importer: &schema.ResourceImporter{
 			StateContext: TrackingImportWrapper(resources.FunctionSql, ImportFunction),
 		},
-		Timeouts: defaultTimeouts,
+		SchemaVersion:  functionAndProcedureSchemaVersion,
+		StateUpgraders: functionAndProcedureStateUpgraders(),
+		Timeouts:       defaultTimeouts,
 	}
 }
 

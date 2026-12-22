@@ -44,7 +44,9 @@ func FunctionScala() *schema.Resource {
 		Importer: &schema.ResourceImporter{
 			StateContext: TrackingImportWrapper(resources.FunctionScala, ImportFunction),
 		},
-		Timeouts: defaultTimeouts,
+		SchemaVersion:  functionAndProcedureSchemaVersion,
+		StateUpgraders: functionAndProcedureStateUpgraders(),
+		Timeouts:       defaultTimeouts,
 	}
 }
 
