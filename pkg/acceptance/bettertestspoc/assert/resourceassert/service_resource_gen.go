@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type ServiceResourceAssert struct {
@@ -108,6 +109,11 @@ func (s *ServiceResourceAssert) HasServiceCallerTokenValiditySecs(expected int) 
 
 func (s *ServiceResourceAssert) HasServiceType(expected string) *ServiceResourceAssert {
 	s.StringValueSet("service_type", expected)
+	return s
+}
+
+func (s *ServiceResourceAssert) HasServiceTypeEnum(expected sdk.ServiceType) *ServiceResourceAssert {
+	s.StringValueSet("service_type", string(expected))
 	return s
 }
 

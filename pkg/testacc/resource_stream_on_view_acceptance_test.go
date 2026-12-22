@@ -892,7 +892,7 @@ func TestAcc_StreamOnView_ExternalStreamTypeChange(t *testing.T) {
 					assertThat(
 						t,
 						resourceassert.StreamOnViewResource(t, streamModel.ResourceReference()).
-							HasStreamTypeString(string(sdk.StreamSourceTypeView)),
+							HasStreamTypeEnum(sdk.StreamSourceTypeView),
 						resourceshowoutputassert.StreamShowOutput(t, streamModel.ResourceReference()).
 							HasSourceType(sdk.StreamSourceTypeView),
 					),
@@ -921,7 +921,7 @@ func TestAcc_StreamOnView_ExternalStreamTypeChange(t *testing.T) {
 					assertThat(
 						t,
 						resourceassert.StreamOnViewResource(t, streamModel.ResourceReference()).
-							HasStreamTypeString(string(sdk.StreamSourceTypeView)),
+							HasStreamTypeEnum(sdk.StreamSourceTypeView),
 						resourceshowoutputassert.StreamShowOutput(t, streamModel.ResourceReference()).
 							HasSourceType(sdk.StreamSourceTypeView),
 					),

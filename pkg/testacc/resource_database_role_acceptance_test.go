@@ -36,6 +36,7 @@ func TestAcc_DatabaseRole_BasicUseCase(t *testing.T) {
 	assertBasic := assertThat(
 		t,
 		objectassert.DatabaseRole(t, id).
+			HasCreatedOnNotEmpty().
 			HasName(id.Name()).
 			HasDatabaseName(id.DatabaseName()).
 			HasIsDefault(false).
@@ -64,14 +65,15 @@ func TestAcc_DatabaseRole_BasicUseCase(t *testing.T) {
 			HasGrantedToRoles(0).
 			HasGrantedToDatabaseRoles(0).
 			HasGrantedDatabaseRoles(0).
-			HasOwnerNotEmpty().
+			HasOwner(currentRole.Name()).
 			HasComment("").
-			HasOwnerRoleTypeNotEmpty(),
+			HasOwnerRoleType("ROLE"),
 	)
 
 	assertComplete := assertThat(
 		t,
 		objectassert.DatabaseRole(t, newId).
+			HasCreatedOnNotEmpty().
 			HasName(newId.Name()).
 			HasDatabaseName(newId.DatabaseName()).
 			HasIsDefault(false).
@@ -100,9 +102,9 @@ func TestAcc_DatabaseRole_BasicUseCase(t *testing.T) {
 			HasGrantedToRoles(0).
 			HasGrantedToDatabaseRoles(0).
 			HasGrantedDatabaseRoles(0).
-			HasOwnerNotEmpty().
+			HasOwner(currentRole.Name()).
 			HasComment(comment).
-			HasOwnerRoleTypeNotEmpty(),
+			HasOwnerRoleType("ROLE"),
 	)
 
 	resource.Test(t, resource.TestCase{
@@ -125,9 +127,12 @@ func TestAcc_DatabaseRole_BasicUseCase(t *testing.T) {
 				ImportStateCheck: assertThatImport(
 					t,
 					resourceassert.ImportedDatabaseRoleResource(t, helpers.EncodeResourceIdentifier(id)).
+						HasDatabaseString(id.DatabaseName()).
 						HasNameString(id.Name()).
-						HasCommentString(""),
-					resourceshowoutputassert.ImportedWarehouseShowOutput(t, helpers.EncodeResourceIdentifier(id)).
+						HasCommentString("").
+						HasFullyQualifiedNameString(id.FullyQualifiedName()),
+					resourceshowoutputassert.ImportedDatabaseRoleShowOutput(t, helpers.EncodeResourceIdentifier(id)).
+						HasDatabaseName(id.DatabaseName()).
 						HasName(id.Name()).
 						HasComment(""),
 				),
@@ -150,9 +155,12 @@ func TestAcc_DatabaseRole_BasicUseCase(t *testing.T) {
 				ImportStateCheck: assertThatImport(
 					t,
 					resourceassert.ImportedDatabaseRoleResource(t, helpers.EncodeResourceIdentifier(newId)).
+						HasDatabaseString(newId.DatabaseName()).
 						HasNameString(newId.Name()).
-						HasCommentString(comment),
-					resourceshowoutputassert.ImportedWarehouseShowOutput(t, helpers.EncodeResourceIdentifier(newId)).
+						HasCommentString(comment).
+						HasFullyQualifiedNameString(newId.FullyQualifiedName()),
+					resourceshowoutputassert.ImportedDatabaseRoleShowOutput(t, helpers.EncodeResourceIdentifier(newId)).
+						HasDatabaseName(newId.DatabaseName()).
 						HasName(newId.Name()).
 						HasComment(comment),
 				),
@@ -161,7 +169,7 @@ func TestAcc_DatabaseRole_BasicUseCase(t *testing.T) {
 			{
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(complete.ResourceReference(), plancheck.ResourceActionUpdate),
+						plancheck.ExpectResourceAction(basic.ResourceReference(), plancheck.ResourceActionUpdate),
 					},
 				},
 				Config: config.FromModels(t, basic),
@@ -214,6 +222,7 @@ func TestAcc_DatabaseRole_CompleteUseCase(t *testing.T) {
 	assertComplete := assertThat(
 		t,
 		objectassert.DatabaseRole(t, id).
+			HasCreatedOnNotEmpty().
 			HasName(id.Name()).
 			HasDatabaseName(id.DatabaseName()).
 			HasIsDefault(false).
@@ -242,9 +251,9 @@ func TestAcc_DatabaseRole_CompleteUseCase(t *testing.T) {
 			HasGrantedToRoles(0).
 			HasGrantedToDatabaseRoles(0).
 			HasGrantedDatabaseRoles(0).
-			HasOwnerNotEmpty().
+			HasOwner(currentRole.Name()).
 			HasComment(comment).
-			HasOwnerRoleTypeNotEmpty(),
+			HasOwnerRoleType("ROLE"),
 	)
 
 	resource.Test(t, resource.TestCase{
@@ -280,13 +289,14 @@ func TestAcc_DatabaseRole_migrateFromV0941_ensureSmoothUpgradeWithNewResourceId(
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
+		CheckDestroy: CheckDestroy(t, resources.DatabaseRole),
 		Steps: []resource.TestStep{
 			{
 				PreConfig:         func() { SetV097CompatibleConfigWithServiceUserPathEnv(t) },
 				ExternalProviders: ExternalProviderWithExactVersion("0.94.1"),
 				Config:            providerConfig + config.FromModels(t, databaseRoleModelWithComment),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("snowflake_database_role.test", "id", fmt.Sprintf(`%s|%s`, id.DatabaseName(), id.Name())),
+					resource.TestCheckResourceAttr(databaseRoleModelWithComment.ResourceReference(), "id", fmt.Sprintf(`%s|%s`, id.DatabaseName(), id.Name())),
 				),
 			},
 			{
@@ -295,14 +305,14 @@ func TestAcc_DatabaseRole_migrateFromV0941_ensureSmoothUpgradeWithNewResourceId(
 				Config:                   config.FromModels(t, databaseRoleModelWithComment),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction("snowflake_database_role.test", plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction(databaseRoleModelWithComment.ResourceReference(), plancheck.ResourceActionNoop),
 					},
 					PostApplyPostRefresh: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction("snowflake_database_role.test", plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction(databaseRoleModelWithComment.ResourceReference(), plancheck.ResourceActionNoop),
 					},
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("snowflake_database_role.test", "id", id.FullyQualifiedName()),
+					resource.TestCheckResourceAttr(databaseRoleModelWithComment.ResourceReference(), "id", id.FullyQualifiedName()),
 				),
 			},
 		},
@@ -320,6 +330,7 @@ func TestAcc_DatabaseRole_IdentifierQuotingDiffSuppression(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
+		CheckDestroy: CheckDestroy(t, resources.DatabaseRole),
 		Steps: []resource.TestStep{
 			{
 				PreConfig:          func() { SetV097CompatibleConfigWithServiceUserPathEnv(t) },
@@ -327,9 +338,9 @@ func TestAcc_DatabaseRole_IdentifierQuotingDiffSuppression(t *testing.T) {
 				ExpectNonEmptyPlan: true,
 				Config:             providerConfig + config.FromModels(t, databaseRoleModelWithComment),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("snowflake_database_role.test", "database", id.DatabaseName()),
-					resource.TestCheckResourceAttr("snowflake_database_role.test", "name", id.Name()),
-					resource.TestCheckResourceAttr("snowflake_database_role.test", "id", fmt.Sprintf(`%s|%s`, id.DatabaseName(), id.Name())),
+					resource.TestCheckResourceAttr(databaseRoleModelWithComment.ResourceReference(), "database", id.DatabaseName()),
+					resource.TestCheckResourceAttr(databaseRoleModelWithComment.ResourceReference(), "name", id.Name()),
+					resource.TestCheckResourceAttr(databaseRoleModelWithComment.ResourceReference(), "id", fmt.Sprintf(`%s|%s`, id.DatabaseName(), id.Name())),
 				),
 			},
 			{
@@ -338,16 +349,16 @@ func TestAcc_DatabaseRole_IdentifierQuotingDiffSuppression(t *testing.T) {
 				Config:                   config.FromModels(t, databaseRoleModelWithComment),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction("snowflake_database_role.test", plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction(databaseRoleModelWithComment.ResourceReference(), plancheck.ResourceActionNoop),
 					},
 					PostApplyPostRefresh: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction("snowflake_database_role.test", plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction(databaseRoleModelWithComment.ResourceReference(), plancheck.ResourceActionNoop),
 					},
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("snowflake_database_role.test", "database", id.DatabaseName()),
-					resource.TestCheckResourceAttr("snowflake_database_role.test", "name", id.Name()),
-					resource.TestCheckResourceAttr("snowflake_database_role.test", "id", id.FullyQualifiedName()),
+					resource.TestCheckResourceAttr(databaseRoleModelWithComment.ResourceReference(), "database", id.DatabaseName()),
+					resource.TestCheckResourceAttr(databaseRoleModelWithComment.ResourceReference(), "name", id.Name()),
+					resource.TestCheckResourceAttr(databaseRoleModelWithComment.ResourceReference(), "id", id.FullyQualifiedName()),
 				),
 			},
 		},

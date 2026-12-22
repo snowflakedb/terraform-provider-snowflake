@@ -42,13 +42,16 @@ func setUpProvider() error {
 
 var (
 	functionsAndProceduresProviderFactory = providerFactoryUsingCache("FunctionsAndProcedures")
-	viewsProviderFactory                  = providerFactoryUsingCache("Views")
-	tagsProviderFactory                   = providerFactoryUsingCache("Tags")
 	tagsWithExperimentFlagProviderFactory = providerFactoryUsingCache("TagsWithExperimentFlag")
-	servicesProviderFactory               = providerFactoryUsingCache("Services")
-	// warehouseRequiredProviderFactory should be used whenever tests require a warehouse but do not modify the current
-	// session by, e.g., creating new warehouses. All tests using regular tables must use it.
+	// warehouseRequiredProviderFactory is for tests whose resources run statements that need an active warehouse:
+	// queries (e.g., SELECT from POLICY_REFERENCES, TAG_REFERENCES, or ACCOUNT_USAGE), CALLs, CREATE SNOWFLAKE.CORE.<class>
+	// instances, and CREATE DBT PROJECT. The default session can lose its warehouse, because the tests that create or
+	// drop warehouses run on it, so these tests use this dedicated one; tests using it must not create warehouses.
+	// Check that a resource needs a warehouse with noActiveWarehouseProviderFactory before using this one.
 	warehouseRequiredProviderFactory = providerFactoryUsingCache("WarehouseRequired")
+	// noActiveWarehouseProviderFactory runs on a session without an active warehouse. Every step using it must configure
+	// the provider with providermodel.SnowflakeProvider().WithNoActiveWarehouse(), because the first Configure of a cache key wins.
+	noActiveWarehouseProviderFactory = providerFactoryUsingCache("NoActiveWarehouse")
 	// interactiveWarehouseProviderFactory should be used by interactive warehouse tests. CREATE INTERACTIVE WAREHOUSE
 	// switches the session onto the new warehouse and there is no way to un-use it, so these tests must run on a
 	// dedicated (isolated) session rather than the shared default one to avoid leaking that state into other tests.
@@ -62,7 +65,6 @@ var (
 	accountRoleShowCachingProviderFactory                             = providerFactoryUsingCache("AccountRoleShowCaching")
 	grantsShowCachingProviderFactory                                  = providerFactoryUsingCache("GrantsShowCaching")
 	experimentalHierarchyRenamesProviderFactory                       = providerFactoryUsingCache("ExperimentalHierarchyRenames")
-	activeWarehouseSetOnUserProviderFactory                           = providerFactoryUsingCache("ActiveWarehouseSetOnUser")
 	writeOnlyAttributesProviderFactory                                = providerFactoryUsingCache("WriteOnlyAttributes")
 	importBooleanDefaultProviderFactory                               = providerFactoryUsingCache("ImportBooleanDefault")
 	importPermissiveModeProviderFactory                               = providerFactoryUsingCache("ImportPermissiveMode")

@@ -45,19 +45,6 @@ func catalogIntegrationAwsGlueApplyCreateOptionalsExt(d *schema.ResourceData, re
 	)
 }
 
-func catalogIntegrationAwsGlueHandleExternalChangesInDescribeExt(_ context.Context, d *schema.ResourceData, _ any, details *sdk.CatalogIntegrationAwsGlueDetails, _ bool) diag.Diagnostics {
-	// refresh_interval_seconds and glue_region are generated external changes, not copied here.
-	if err := errors.Join(
-		d.Set("catalog_source", string(details.CatalogSource)),
-		d.Set("glue_aws_role_arn", details.GlueAwsRoleArn),
-		d.Set("glue_catalog_id", details.GlueCatalogId),
-		d.Set("catalog_namespace", details.CatalogNamespace),
-	); err != nil {
-		return diag.FromErr(err)
-	}
-	return nil
-}
-
 func catalogIntegrationAwsGlueAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, catalogIntegration *sdk.CatalogIntegration) error {
 	return errors.Join(
 		d.Set("name", catalogIntegration.Name),

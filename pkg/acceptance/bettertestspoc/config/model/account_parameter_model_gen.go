@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -26,21 +27,21 @@ type AccountParameterModel struct {
 
 func AccountParameter(
 	resourceName string,
-	key string,
+	key sdk.AccountParameter,
 	value string,
 ) *AccountParameterModel {
 	a := &AccountParameterModel{ResourceModelMeta: config.Meta(resourceName, resources.AccountParameter)}
-	a.WithKey(key)
+	a.WithKeyEnum(key)
 	a.WithValue(value)
 	return a
 }
 
 func AccountParameterWithDefaultMeta(
-	key string,
+	key sdk.AccountParameter,
 	value string,
 ) *AccountParameterModel {
 	a := &AccountParameterModel{ResourceModelMeta: config.DefaultMeta(resources.AccountParameter)}
-	a.WithKey(key)
+	a.WithKeyEnum(key)
 	a.WithValue(value)
 	return a
 }
@@ -83,6 +84,11 @@ func (a *AccountParameterModel) WithTimeout(timeout config.Timeouts) *AccountPar
 
 func (a *AccountParameterModel) WithKey(key string) *AccountParameterModel {
 	a.Key = tfconfig.StringVariable(key)
+	return a
+}
+
+func (a *AccountParameterModel) WithKeyEnum(key sdk.AccountParameter) *AccountParameterModel {
+	a.Key = tfconfig.StringVariable(string(key))
 	return a
 }
 

@@ -64,7 +64,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 		WithComment(changedComment)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -83,7 +83,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasFromSpecificationTextNotEmpty().
 						HasExternalAccessIntegrationsEmpty().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
@@ -160,7 +160,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasFromSpecificationEmpty().
 						HasExternalAccessIntegrationsEmpty().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(""),
 					resourceshowoutputassert.ImportedServiceShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasName(id.Name()).
@@ -239,7 +239,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasFromSpecificationTextNotEmpty().
 						HasExternalAccessIntegrationsIdentifier(externalAccessIntegration1Id).
 						HasQueryWarehouseString(testClient().Ids.WarehouseId().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(comment),
 					resourceshowoutputassert.ServiceShowOutput(t, modelComplete.ResourceReference()).
 						HasName(id.Name()).
@@ -327,7 +327,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasFromSpecificationTextNotEmpty().
 						HasExternalAccessIntegrationsIdentifier(externalAccessIntegration2Id).
 						HasQueryWarehouseString(warehouse.ID().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(changedComment),
 					resourceshowoutputassert.ServiceShowOutput(t, modelCompleteWithDifferentValues.ResourceReference()).
 						HasName(id.Name()).
@@ -413,7 +413,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasFromSpecificationTextNotEmpty().
 						HasExternalAccessIntegrationsIdentifier(externalAccessIntegration2Id).
 						HasQueryWarehouseString(warehouse.ID().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(changedComment),
 					resourceshowoutputassert.ServiceShowOutput(t, modelCompleteWithDifferentValues.ResourceReference()).
 						HasName(id.Name()).
@@ -494,7 +494,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasFromSpecificationTextNotEmpty().
 						HasExternalAccessIntegrationsEmpty().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
@@ -570,7 +570,7 @@ func TestAcc_JobService_changeServiceTypeExternally(t *testing.T) {
 	modelBasic := model.JobServiceWithSpec("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), spec)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -582,7 +582,7 @@ func TestAcc_JobService_changeServiceTypeExternally(t *testing.T) {
 					t,
 					resourceassert.JobServiceResource(t, modelBasic.ResourceReference()).
 						HasNameString(id.Name()).
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)),
+						HasServiceTypeEnum(sdk.ServiceTypeJobService),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
 						HasIsJob(true).
@@ -611,7 +611,7 @@ func TestAcc_JobService_changeServiceTypeExternally(t *testing.T) {
 					t,
 					resourceassert.JobServiceResource(t, modelBasic.ResourceReference()).
 						HasNameString(id.Name()).
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)),
+						HasServiceTypeEnum(sdk.ServiceTypeJobService),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
 						HasIsJob(true).
@@ -641,7 +641,7 @@ func TestAcc_JobService_fromSpecificationOnStage(t *testing.T) {
 	modelBasic := model.JobServiceWithSpecOnStage("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), stage.ID(), specFileName)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -660,7 +660,7 @@ func TestAcc_JobService_fromSpecificationOnStage(t *testing.T) {
 						HasFromSpecificationOnStage(stage.ID(), "", specFileName).
 						HasExternalAccessIntegrationsEmpty().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
@@ -736,7 +736,7 @@ func TestAcc_JobService_fromSpecificationTemplate(t *testing.T) {
 	model := model.JobServiceWithSpecTemplate("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), specTemplate, using...)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -754,7 +754,7 @@ func TestAcc_JobService_fromSpecificationTemplate(t *testing.T) {
 						HasFromSpecificationTemplateTextNotEmpty(using...).
 						HasExternalAccessIntegrationsEmpty().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, model.ResourceReference()).
 						HasName(id.Name()).
@@ -836,7 +836,7 @@ func TestAcc_JobService_fromSpecificationTemplateOnStage(t *testing.T) {
 	model := model.JobServiceWithSpecTemplateOnStage("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), stage.ID(), specFileName, using...)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -854,7 +854,7 @@ func TestAcc_JobService_fromSpecificationTemplateOnStage(t *testing.T) {
 						HasFromSpecificationTemplateOnStage(stage.ID(), "", specFileName, using...).
 						HasExternalAccessIntegrationsEmpty().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, model.ResourceReference()).
 						HasName(id.Name()).
@@ -937,7 +937,7 @@ func TestAcc_JobService_changingSpec(t *testing.T) {
 	modelBasic := model.JobServiceWithSpec("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), spec)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -1029,7 +1029,7 @@ func TestAcc_JobService_complete(t *testing.T) {
 		WithComment(comment)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -1047,7 +1047,7 @@ func TestAcc_JobService_complete(t *testing.T) {
 						HasFromSpecificationTextNotEmpty().
 						HasExternalAccessIntegrationsIdentifier(externalAccessIntegrationId).
 						HasQueryWarehouseString(testClient().Ids.WarehouseId().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(comment),
 					resourceshowoutputassert.ServiceShowOutput(t, modelComplete.ResourceReference()).
 						HasName(id.Name()).
@@ -1177,7 +1177,7 @@ func TestAcc_JobService_Validations(t *testing.T) {
 		acchelpers.ServiceSpecUsing{Key: "key", Value: "contains $$ sequence"})
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},

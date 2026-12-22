@@ -287,6 +287,7 @@ var CatalogIntegrationIcebergRest = ssot.Object{
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),
+		ssot.WithAfterHandleExternalChangesInDescribe(ssot.ExtCall()),
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithStateUpgraders(ssot.Generated()),
 	},

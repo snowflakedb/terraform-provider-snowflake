@@ -103,10 +103,6 @@ func ReadCatalogIntegrationObjectStorageFunc(withExternalChangesMarking bool) tf
 		if diags.HasError() {
 			return diags
 		}
-		diags = catalogIntegrationObjectStorageHandleExternalChangesInDescribeExt(ctx, d, meta, catalogIntegrationObjectStorageDetails, withExternalChangesMarking)
-		if diags.HasError() {
-			return diags
-		}
 
 		if err = setStateToValuesFromConfig(d, catalogIntegrationObjectStorageSchema, []string{
 			"refresh_interval_seconds",
@@ -116,6 +112,7 @@ func ReadCatalogIntegrationObjectStorageFunc(withExternalChangesMarking bool) tf
 		errs := errors.Join(
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.CatalogIntegrationToSchema(catalogIntegrationObjectStorage)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.CatalogIntegrationObjectStorageDetailsToSchema(catalogIntegrationObjectStorageDetails)}),
+			d.Set("table_format", catalogIntegrationObjectStorageDetails.TableFormat),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			catalogIntegrationObjectStorageSetConfigFields(d, catalogIntegrationObjectStorage),
 			catalogIntegrationObjectStorageAfterSetConfigFieldsExt(ctx, d, meta, catalogIntegrationObjectStorage),
@@ -171,7 +168,15 @@ func catalogIntegrationObjectStorageApplySetUnset(d *tfschema.ResourceData) (*ca
 }
 
 func catalogIntegrationObjectStorageHandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.CatalogIntegrationObjectStorageDetails, withExternalChangesMarking bool) diag.Diagnostics {
-	if !withExternalChangesMarking || details == nil {
+	if details == nil {
+		return nil
+	}
+	if err := errors.Join(
+		d.Set("catalog_source", details.CatalogSource),
+	); err != nil {
+		return diag.FromErr(err)
+	}
+	if !withExternalChangesMarking {
 		return nil
 	}
 	if err := handleExternalChangesToObjectInFlatDescribe(d,

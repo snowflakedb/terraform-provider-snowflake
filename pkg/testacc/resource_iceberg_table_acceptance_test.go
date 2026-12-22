@@ -69,7 +69,7 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 	modelWithAlterableOptional := model.IcebergTableWithDefaultMeta(id.DatabaseName(), id.SchemaName(), id.Name(), columns).
 		WithComment(comment).
 		WithErrorLogging("true").
-		WithTargetFileSize(string(sdk.IcebergTableTargetFileSize64mb)).
+		WithTargetFileSizeEnum(sdk.IcebergTableTargetFileSize64mb).
 		WithDataRetentionTimeInDays(5).
 		WithMaxDataExtensionTimeInDays(10).
 		WithEnableDataCompaction(false).
@@ -85,10 +85,10 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 		WithComment(comment).
 		WithChangeTracking("true").
 		WithIcebergVersion(2).
-		WithPathLayout(string(sdk.IcebergTablePathLayoutFlat)).
+		WithPathLayoutEnum(sdk.IcebergTablePathLayoutFlat).
 		WithErrorLogging("true").
-		WithTargetFileSize(string(sdk.IcebergTableTargetFileSize64mb)).
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyOptimized)).
+		WithTargetFileSizeEnum(sdk.IcebergTableTargetFileSize64mb).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
 		WithDataRetentionTimeInDays(5).
 		WithMaxDataExtensionTimeInDays(10).
 		WithEnableDataCompaction(false).
@@ -109,10 +109,10 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 		WithComment(commentChanged).
 		WithChangeTracking("true").
 		WithIcebergVersion(3).
-		WithPathLayout(string(sdk.IcebergTablePathLayoutHierarchical)).
+		WithPathLayoutEnum(sdk.IcebergTablePathLayoutHierarchical).
 		WithErrorLogging("false").
-		WithTargetFileSize(string(sdk.IcebergTableTargetFileSize128mb)).
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyCompatible)).
+		WithTargetFileSizeEnum(sdk.IcebergTableTargetFileSize128mb).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
 		WithDataRetentionTimeInDays(3).
 		WithMaxDataExtensionTimeInDays(7).
 		WithEnableDataCompaction(true).
@@ -128,8 +128,8 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 		WithExternalVolume(externalVolumeId.Name()).
 		WithChangeTracking("true").
 		WithIcebergVersion(3).
-		WithPathLayout(string(sdk.IcebergTablePathLayoutHierarchical)).
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyCompatible))
+		WithPathLayoutEnum(sdk.IcebergTablePathLayoutHierarchical).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible)
 
 	// modelWithClusterBy mirrors modelWithAllOptionalUnset (so no replace is triggered) but sets cluster_by
 	// instead of partition_by (the two are mutually exclusive).
@@ -139,8 +139,8 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 		WithExternalVolume(externalVolumeId.Name()).
 		WithChangeTracking("true").
 		WithIcebergVersion(3).
-		WithPathLayout(string(sdk.IcebergTablePathLayoutHierarchical)).
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyCompatible)).
+		WithPathLayoutEnum(sdk.IcebergTablePathLayoutHierarchical).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
 		WithClusterBy("ID", "NAME")
 
 	// modelWithAlteredClusterBy mirrors modelWithClusterBy but changes the cluster_by columns, to prove that
@@ -151,8 +151,8 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 		WithExternalVolume(externalVolumeId.Name()).
 		WithChangeTracking("true").
 		WithIcebergVersion(3).
-		WithPathLayout(string(sdk.IcebergTablePathLayoutHierarchical)).
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyCompatible)).
+		WithPathLayoutEnum(sdk.IcebergTablePathLayoutHierarchical).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
 		WithClusterBy("NAME")
 
 	ref := modelBasic.ResourceReference()
@@ -165,7 +165,7 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 			HasCommentEmpty().
 			HasChangeTrackingString("default").
 			HasErrorLoggingString("default").
-			HasStorageSerializationPolicy(string(sdk.StorageSerializationPolicyOptimized)).
+			HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasNoRowAccessPolicy().
 			HasNoAggregationPolicy(),
@@ -202,7 +202,7 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 			HasNameString(id.Name()).
 			HasComment(comment).
 			HasErrorLoggingString("true").
-			HasTargetFileSize(string(sdk.IcebergTableTargetFileSize64mb)).
+			HasTargetFileSizeEnum(sdk.IcebergTableTargetFileSize64mb).
 			HasDataRetentionTimeInDays(5).
 			HasMaxDataExtensionTimeInDays(10).
 			HasEnableDataCompaction(false).
@@ -244,10 +244,10 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 			HasComment(comment).
 			HasChangeTrackingString("true").
 			HasIcebergVersion(2).
-			HasPathLayoutString(string(sdk.IcebergTablePathLayoutFlat)).
+			HasPathLayoutEnum(sdk.IcebergTablePathLayoutFlat).
 			HasErrorLoggingString("true").
-			HasTargetFileSize(string(sdk.IcebergTableTargetFileSize64mb)).
-			HasStorageSerializationPolicy(string(sdk.StorageSerializationPolicyOptimized)).
+			HasTargetFileSizeEnum(sdk.IcebergTableTargetFileSize64mb).
+			HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
 			HasDataRetentionTimeInDays(5).
 			HasMaxDataExtensionTimeInDays(10).
 			HasEnableDataCompaction(false).
@@ -295,10 +295,10 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 			HasComment(commentChanged).
 			HasChangeTrackingString("true").
 			HasIcebergVersion(3).
-			HasPathLayoutString(string(sdk.IcebergTablePathLayoutHierarchical)).
+			HasPathLayoutEnum(sdk.IcebergTablePathLayoutHierarchical).
 			HasErrorLoggingString("false").
-			HasTargetFileSize(string(sdk.IcebergTableTargetFileSize128mb)).
-			HasStorageSerializationPolicy(string(sdk.StorageSerializationPolicyCompatible)).
+			HasTargetFileSizeEnum(sdk.IcebergTableTargetFileSize128mb).
+			HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
 			HasDataRetentionTimeInDays(3).
 			HasMaxDataExtensionTimeInDays(7).
 			HasEnableDataCompaction(true).
@@ -345,10 +345,10 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 			HasCommentEmpty().
 			HasChangeTrackingString("true").
 			HasIcebergVersion(3).
-			HasPathLayoutString(string(sdk.IcebergTablePathLayoutHierarchical)).
+			HasPathLayoutEnum(sdk.IcebergTablePathLayoutHierarchical).
 			HasErrorLoggingString("default").
-			HasTargetFileSize(string(sdk.IcebergTableTargetFileSizeAuto)).
-			HasStorageSerializationPolicy(string(sdk.StorageSerializationPolicyCompatible)).
+			HasTargetFileSizeEnum(sdk.IcebergTableTargetFileSizeAuto).
+			HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasNoRowAccessPolicy().
 			HasNoAggregationPolicy(),
@@ -382,7 +382,7 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 	}
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -713,7 +713,7 @@ func TestAcc_IcebergTable_BasicUseCase_Columns(t *testing.T) {
 		HasCheckConstraints(checkConstraint)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -774,10 +774,10 @@ func TestAcc_IcebergTable_CompleteUseCase(t *testing.T) {
 		WithComment(comment).
 		WithChangeTracking("true").
 		WithIcebergVersion(2).
-		WithPathLayout(string(sdk.IcebergTablePathLayoutFlat)).
+		WithPathLayoutEnum(sdk.IcebergTablePathLayoutFlat).
 		WithErrorLogging("true").
-		WithTargetFileSize(string(sdk.IcebergTableTargetFileSize64mb)).
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyOptimized)).
+		WithTargetFileSizeEnum(sdk.IcebergTableTargetFileSize64mb).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
 		WithDataRetentionTimeInDays(5).
 		WithMaxDataExtensionTimeInDays(10).
 		WithEnableDataCompaction(false).
@@ -792,7 +792,7 @@ func TestAcc_IcebergTable_CompleteUseCase(t *testing.T) {
 	ref := modelComplete.ResourceReference()
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -811,10 +811,10 @@ func TestAcc_IcebergTable_CompleteUseCase(t *testing.T) {
 						HasComment(comment).
 						HasChangeTrackingString("true").
 						HasIcebergVersion(2).
-						HasPathLayoutString(string(sdk.IcebergTablePathLayoutFlat)).
+						HasPathLayoutEnum(sdk.IcebergTablePathLayoutFlat).
 						HasErrorLoggingString("true").
-						HasTargetFileSize(string(sdk.IcebergTableTargetFileSize64mb)).
-						HasStorageSerializationPolicy(string(sdk.StorageSerializationPolicyOptimized)).
+						HasTargetFileSizeEnum(sdk.IcebergTableTargetFileSize64mb).
+						HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
 						HasDataRetentionTimeInDays(5).
 						HasMaxDataExtensionTimeInDays(10).
 						HasEnableDataCompaction(false).
@@ -877,7 +877,7 @@ func TestAcc_IcebergTable_Validations(t *testing.T) {
 	}
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -990,14 +990,14 @@ func TestAcc_IcebergTable_migrateFromVersion_2_20_0(t *testing.T) {
 			},
 			// Upgrading without renaming the attributes results in error
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   accconfig.FromModels(t, providerModel, modelOld),
 				ExpectError:              regexp.MustCompile(`(?s)Error: Missing required argument.*Error: Unsupported argument|Error: Unsupported argument.*Error: Missing required argument`),
 				PlanOnly:                 true,
 			},
 			// After renaming the attributes, expect an empty plan.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectEmptyPlan(),
@@ -1061,7 +1061,7 @@ func TestAcc_IcebergTable_PartitionByTimeTransforms_migrateFromVersion_2_23_0(t 
 			},
 			// The same configuration is applied by the current version.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionCreate),
@@ -1081,7 +1081,7 @@ func TestAcc_IcebergTable_PartitionByTimeTransforms_migrateFromVersion_2_23_0(t 
 			},
 			// Import
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   accconfig.FromModels(t, modelWithTimePartitions),
 				ResourceName:             ref,
 				ImportState:              true,

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type SecretWithClientCredentialsResourceAssert struct {
@@ -69,6 +70,11 @@ func (s *SecretWithClientCredentialsResourceAssert) HasOauthScopes(expected ...s
 
 func (s *SecretWithClientCredentialsResourceAssert) HasSecretType(expected string) *SecretWithClientCredentialsResourceAssert {
 	s.StringValueSet("secret_type", expected)
+	return s
+}
+
+func (s *SecretWithClientCredentialsResourceAssert) HasSecretTypeEnum(expected sdk.SecretType) *SecretWithClientCredentialsResourceAssert {
+	s.StringValueSet("secret_type", string(expected))
 	return s
 }
 

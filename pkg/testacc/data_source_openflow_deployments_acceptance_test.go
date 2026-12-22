@@ -33,7 +33,7 @@ func TestAcc_OpenflowDeployments_BasicUseCase_DifferentFiltering(t *testing.T) {
 	comment := random.Comment()
 	displayName := random.AlphaN(12)
 
-	deploymentModel := model.OpenflowDeploymentByoc("t", id.Name(), string(sdk.OpenflowVpcTypeManaged)).
+	deploymentModel := model.OpenflowDeploymentByoc("t", id.Name(), sdk.OpenflowVpcTypeManaged).
 		WithDisplayName(displayName).
 		WithComment(comment)
 

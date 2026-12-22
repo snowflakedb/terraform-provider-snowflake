@@ -1609,6 +1609,21 @@ func TestInt_Functions(t *testing.T) {
 
 		assertParametersSet(t, id)
 
+		// The SDK does not support UNSET SECRETS, so the statement is run directly. It succeeds, but does nothing.
+		_, err = client.ExecForTests(ctx, fmt.Sprintf("ALTER FUNCTION %s UNSET SECRETS", id.FullyQualifiedName()))
+		require.NoError(t, err)
+
+		assertThatObject(
+			t, objectassert.Function(t, id).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
+		)
+
+		assertThatObject(
+			t, objectassert.FunctionDetails(t, id).
+				HasExternalAccessIntegrations(externalAccessIntegration).
+				HasSecrets(sdk.SecretReference{VariableName: "abc", Name: secretId}),
+		)
+
 		unsetRequest := sdk.NewAlterFunctionRequest(id).WithUnset(
 			*sdk.NewFunctionUnsetRequest().
 				WithEnableConsoleOutput(true).

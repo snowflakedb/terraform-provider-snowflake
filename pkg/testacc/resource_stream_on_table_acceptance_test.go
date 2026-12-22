@@ -861,7 +861,7 @@ func TestAcc_StreamOnTable_ExternalStreamTypeChange(t *testing.T) {
 					assertThat(
 						t,
 						resourceassert.StreamOnTableResource(t, streamModel.ResourceReference()).
-							HasStreamTypeString(string(sdk.StreamSourceTypeTable)),
+							HasStreamTypeEnum(sdk.StreamSourceTypeTable),
 						resourceshowoutputassert.StreamShowOutput(t, streamModel.ResourceReference()).
 							HasSourceType(sdk.StreamSourceTypeTable),
 					),
@@ -888,7 +888,7 @@ func TestAcc_StreamOnTable_ExternalStreamTypeChange(t *testing.T) {
 					assertThat(
 						t,
 						resourceassert.StreamOnTableResource(t, streamModel.ResourceReference()).
-							HasStreamTypeString(string(sdk.StreamSourceTypeTable)),
+							HasStreamTypeEnum(sdk.StreamSourceTypeTable),
 						resourceshowoutputassert.StreamShowOutput(t, streamModel.ResourceReference()).
 							HasSourceType(sdk.StreamSourceTypeTable),
 					),

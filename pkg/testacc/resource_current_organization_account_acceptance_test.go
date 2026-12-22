@@ -13,7 +13,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceshowoutputassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -42,20 +41,19 @@ func TestAcc_CurrentOrganizationAccount_Parameters(t *testing.T) {
 	stage, stageCleanup := testClient().Stage.CreateStage(t)
 	t.Cleanup(stageCleanup)
 
-	provider := providermodel.SnowflakeProvider().WithWarehouse(testClient().Ids.WarehouseId().FullyQualifiedName())
 	currentOrganizationAccountName := testClient().OrganizationAccount.ShowCurrent(t).AccountName
 	unsetParametersModel := model.CurrentOrganizationAccount("test", currentOrganizationAccountName)
 	setParametersModel := model.CurrentOrganizationAccount("test", currentOrganizationAccountName).WithAllParametersSetToPredefinedValues(warehouseId, eventTable.ID(), externalVolumeId, networkPolicy.ID(), stage.ID())
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
 		Steps: []resource.TestStep{
 			// resource with unset parameters
 			{
-				Config: config.FromModels(t, provider, unsetParametersModel),
+				Config: config.FromModels(t, unsetParametersModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentOrganizationAccountResource(t, unsetParametersModel.ResourceReference()).
@@ -65,7 +63,7 @@ func TestAcc_CurrentOrganizationAccount_Parameters(t *testing.T) {
 			},
 			// import with unset parameters
 			{
-				Config:       config.FromModels(t, provider, unsetParametersModel),
+				Config:       config.FromModels(t, unsetParametersModel),
 				ResourceName: unsetParametersModel.ResourceReference(),
 				ImportState:  true,
 				ImportStateCheck: assertThatImport(
@@ -77,7 +75,7 @@ func TestAcc_CurrentOrganizationAccount_Parameters(t *testing.T) {
 			},
 			// set all parameters
 			{
-				Config: config.FromModels(t, provider, setParametersModel),
+				Config: config.FromModels(t, setParametersModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentOrganizationAccountResource(t, setParametersModel.ResourceReference()).
@@ -87,7 +85,7 @@ func TestAcc_CurrentOrganizationAccount_Parameters(t *testing.T) {
 			},
 			// import with all parameters set
 			{
-				Config:       config.FromModels(t, provider, setParametersModel),
+				Config:       config.FromModels(t, setParametersModel),
 				ResourceName: setParametersModel.ResourceReference(),
 				ImportState:  true,
 				ImportStateCheck: assertThatImport(
@@ -99,7 +97,7 @@ func TestAcc_CurrentOrganizationAccount_Parameters(t *testing.T) {
 			},
 			// unset parameters
 			{
-				Config: config.FromModels(t, provider, unsetParametersModel),
+				Config: config.FromModels(t, unsetParametersModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentOrganizationAccountResource(t, unsetParametersModel.ResourceReference()).
@@ -117,7 +115,7 @@ func TestAcc_CurrentOrganizationAccount_Parameters(t *testing.T) {
 						plancheck.ExpectResourceAction(setParametersModel.ResourceReference(), plancheck.ResourceActionUpdate),
 					},
 				},
-				Config: config.FromModels(t, provider, unsetParametersModel),
+				Config: config.FromModels(t, unsetParametersModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentOrganizationAccountResource(t, setParametersModel.ResourceReference()).
@@ -153,8 +151,6 @@ func TestAcc_CurrentOrganizationAccount_NonParameterValues(t *testing.T) {
 	comment := random.Comment()
 	newComment := random.Comment()
 
-	provider := providermodel.SnowflakeProvider().WithWarehouse(testClient().Ids.WarehouseId().FullyQualifiedName())
-
 	currentOrganizationAccountName := testClient().OrganizationAccount.ShowCurrent(t).AccountName
 
 	unsetModel := model.CurrentOrganizationAccount("test", currentOrganizationAccountName)
@@ -172,14 +168,14 @@ func TestAcc_CurrentOrganizationAccount_NonParameterValues(t *testing.T) {
 		WithSessionPolicy(newSessionPolicy.ID().FullyQualifiedName())
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
 		Steps: []resource.TestStep{
 			// create with unset values
 			{
-				Config: config.FromModels(t, provider, unsetModel),
+				Config: config.FromModels(t, unsetModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentOrganizationAccountResource(t, unsetModel.ResourceReference()).
@@ -192,7 +188,7 @@ func TestAcc_CurrentOrganizationAccount_NonParameterValues(t *testing.T) {
 			},
 			// import
 			{
-				Config:       config.FromModels(t, provider, unsetModel),
+				Config:       config.FromModels(t, unsetModel),
 				ResourceName: unsetModel.ResourceReference(),
 				ImportState:  true,
 				ImportStateCheck: assertThatImport(
@@ -212,7 +208,7 @@ func TestAcc_CurrentOrganizationAccount_NonParameterValues(t *testing.T) {
 					testClient().OrganizationAccount.Alter(t, sdk.NewAlterOrganizationAccountRequest().WithSet(*sdk.NewOrganizationAccountSetRequest().WithPasswordPolicy(passwordPolicy.ID())))
 					testClient().OrganizationAccount.Alter(t, sdk.NewAlterOrganizationAccountRequest().WithSet(*sdk.NewOrganizationAccountSetRequest().WithComment(comment)))
 				},
-				Config: config.FromModels(t, provider, unsetModel),
+				Config: config.FromModels(t, unsetModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentOrganizationAccountResource(t, unsetModel.ResourceReference()).
@@ -225,7 +221,7 @@ func TestAcc_CurrentOrganizationAccount_NonParameterValues(t *testing.T) {
 			},
 			// set optional values
 			{
-				Config: config.FromModels(t, provider, setModel),
+				Config: config.FromModels(t, setModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentOrganizationAccountResource(t, setModel.ResourceReference()).
@@ -238,7 +234,7 @@ func TestAcc_CurrentOrganizationAccount_NonParameterValues(t *testing.T) {
 			},
 			// import
 			{
-				Config:       config.FromModels(t, provider, setModel),
+				Config:       config.FromModels(t, setModel),
 				ResourceName: setModel.ResourceReference(),
 				ImportState:  true,
 				ImportStateCheck: assertThatImport(
@@ -253,7 +249,7 @@ func TestAcc_CurrentOrganizationAccount_NonParameterValues(t *testing.T) {
 			},
 			// set new optional values
 			{
-				Config: config.FromModels(t, provider, setModelWithDifferentValues),
+				Config: config.FromModels(t, setModelWithDifferentValues),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentOrganizationAccountResource(t, setModelWithDifferentValues.ResourceReference()).
@@ -271,7 +267,7 @@ func TestAcc_CurrentOrganizationAccount_NonParameterValues(t *testing.T) {
 					testClient().OrganizationAccount.Alter(t, sdk.NewAlterOrganizationAccountRequest().WithUnset(*sdk.NewOrganizationAccountUnsetRequest().WithPasswordPolicy(true)))
 					testClient().OrganizationAccount.Alter(t, sdk.NewAlterOrganizationAccountRequest().WithUnset(*sdk.NewOrganizationAccountUnsetRequest().WithComment(true)))
 				},
-				Config: config.FromModels(t, provider, setModelWithDifferentValues),
+				Config: config.FromModels(t, setModelWithDifferentValues),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentOrganizationAccountResource(t, setModelWithDifferentValues.ResourceReference()).
@@ -284,7 +280,7 @@ func TestAcc_CurrentOrganizationAccount_NonParameterValues(t *testing.T) {
 			},
 			// unset optional values
 			{
-				Config: config.FromModels(t, provider, unsetModel),
+				Config: config.FromModels(t, unsetModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentOrganizationAccountResource(t, unsetModel.ResourceReference()).
@@ -326,8 +322,6 @@ func TestAcc_CurrentOrganizationAccount_Complete(t *testing.T) {
 	sessionPolicy, sessionPolicyCleanup := testClient().SessionPolicy.CreateSessionPolicy(t)
 	t.Cleanup(sessionPolicyCleanup)
 
-	provider := providermodel.SnowflakeProvider().WithWarehouse(testClient().Ids.WarehouseId().FullyQualifiedName())
-
 	currentOrganizationAccountName := testClient().OrganizationAccount.ShowCurrent(t).AccountName
 	completeConfigModel := model.CurrentOrganizationAccount("test", currentOrganizationAccountName).
 		WithAllParametersSetToPredefinedValues(warehouseId, eventTable.ID(), externalVolumeId, networkPolicy.ID(), stage.ID()).
@@ -337,13 +331,13 @@ func TestAcc_CurrentOrganizationAccount_Complete(t *testing.T) {
 
 	config.FromModels(t, completeConfigModel)
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
 		Steps: []resource.TestStep{
 			{
-				Config: config.FromModels(t, provider, completeConfigModel),
+				Config: config.FromModels(t, completeConfigModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentOrganizationAccountResource(t, completeConfigModel.ResourceReference()).
@@ -377,7 +371,7 @@ func TestAcc_CurrentOrganizationAccount_Complete(t *testing.T) {
 						plancheck.ExpectResourceAction(completeConfigModel.ResourceReference(), plancheck.ResourceActionUpdate),
 					},
 				},
-				Config: config.FromModels(t, provider, completeConfigModel),
+				Config: config.FromModels(t, completeConfigModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentOrganizationAccountResource(t, completeConfigModel.ResourceReference()).
@@ -389,7 +383,7 @@ func TestAcc_CurrentOrganizationAccount_Complete(t *testing.T) {
 				),
 			},
 			{
-				Config:       config.FromModels(t, provider, completeConfigModel),
+				Config:       config.FromModels(t, completeConfigModel),
 				ResourceName: completeConfigModel.ResourceReference(),
 				ImportState:  true,
 				ImportStateCheck: assertThatImport(
@@ -409,18 +403,17 @@ func TestAcc_CurrentOrganizationAccount_Complete(t *testing.T) {
 func TestAcc_CurrentOrganizationAccount_NameValidationOnCreate(t *testing.T) {
 	testClient().EnsureValidNonProdOrganizationAccountIsUsed(t)
 
-	provider := providermodel.SnowflakeProvider().WithWarehouse(testClient().Ids.WarehouseId().FullyQualifiedName())
 	organizationAccountName := "INVALID_ORGANIZATION_ACCOUNT_NAME"
 	modelWithInvalidOrganizationAccountName := model.CurrentOrganizationAccount("test", organizationAccountName)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
 		Steps: []resource.TestStep{
 			{
-				Config:      config.FromModels(t, provider, modelWithInvalidOrganizationAccountName),
+				Config:      config.FromModels(t, modelWithInvalidOrganizationAccountName),
 				ExpectError: regexp.MustCompile(fmt.Sprintf("passed name: %s, doesn't match current organization account name: %s, renames can be performed only after resource initialization", organizationAccountName, testClient().OrganizationAccount.ShowCurrent(t).AccountName)),
 			},
 		},
@@ -443,7 +436,7 @@ func TestAcc_CurrentOrganizationAccount_NonEmptyComment_OnCreate(t *testing.T) {
 	completePropertiesModel := model.CurrentOrganizationAccount("test", currentOrganizationAccountName).WithComment(comment)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},

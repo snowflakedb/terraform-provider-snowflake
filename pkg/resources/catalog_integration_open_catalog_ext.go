@@ -48,7 +48,7 @@ func catalogIntegrationOpenCatalogApplyCreateOptionalsExt(d *schema.ResourceData
 	)
 }
 
-func catalogIntegrationOpenCatalogHandleExternalChangesInDescribeExt(ctx context.Context, d *schema.ResourceData, meta any, details *sdk.CatalogIntegrationOpenCatalogDetails, withExternalChangesMarking bool) diag.Diagnostics {
+func catalogIntegrationOpenCatalogAfterHandleExternalChangesInDescribeExt(ctx context.Context, d *schema.ResourceData, meta any, details *sdk.CatalogIntegrationOpenCatalogDetails, withExternalChangesMarking bool) diag.Diagnostics {
 	if withExternalChangesMarking {
 		if err := handleExternalChangesToNestedAttrs(d, details); err != nil {
 			return diag.FromErr(err)
@@ -66,8 +66,6 @@ func catalogIntegrationOpenCatalogSetConfigFieldsExt(_ context.Context, d *schem
 		d.Set("enabled", details.Enabled),
 		// not reading refresh_interval_seconds on purpose (handled as external change to describe output)
 		d.Set("comment", details.Comment),
-		d.Set("catalog_source", string(details.CatalogSource)),
-		d.Set("catalog_namespace", details.CatalogNamespace),
 		// not reading rest_config and rest_authentication on purpose (set on import)
 	)
 }

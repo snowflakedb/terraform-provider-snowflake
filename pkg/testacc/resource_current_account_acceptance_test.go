@@ -36,8 +36,6 @@ func TestAcc_CurrentAccount_Parameters(t *testing.T) {
 	stage, stageCleanup := testClient().Stage.CreateStage(t)
 	t.Cleanup(stageCleanup)
 
-	provider := providermodel.SnowflakeProvider().WithWarehouse(testClient().Ids.WarehouseId().FullyQualifiedName())
-
 	unsetParametersModel := model.CurrentAccount("test").
 		// TODO [SNOW-3797718]: setting these two explicitly as other tests seem to be rewriting these
 		WithEnableIdentifierFirstLogin(true).
@@ -176,14 +174,14 @@ func TestAcc_CurrentAccount_Parameters(t *testing.T) {
 		WithWeekStart(1)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
 		Steps: []resource.TestStep{
 			// resource with unset parameters
 			{
-				Config: config.FromModels(t, provider, unsetParametersModel),
+				Config: config.FromModels(t, unsetParametersModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentAccountResource(t, unsetParametersModel.ResourceReference()).HasAllDefaultParameters(),
@@ -191,7 +189,7 @@ func TestAcc_CurrentAccount_Parameters(t *testing.T) {
 			},
 			// import with unset parameters
 			{
-				Config:       config.FromModels(t, provider, unsetParametersModel),
+				Config:       config.FromModels(t, unsetParametersModel),
 				ResourceName: unsetParametersModel.ResourceReference(),
 				ImportState:  true,
 				ImportStateCheck: assertThatImport(
@@ -201,7 +199,7 @@ func TestAcc_CurrentAccount_Parameters(t *testing.T) {
 			},
 			// set all parameters
 			{
-				Config: config.FromModels(t, provider, setParametersModel),
+				Config: config.FromModels(t, setParametersModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentAccountResource(t, setParametersModel.ResourceReference()).
@@ -340,7 +338,7 @@ func TestAcc_CurrentAccount_Parameters(t *testing.T) {
 			},
 			// import with all parameters set
 			{
-				Config:       config.FromModels(t, provider, setParametersModel),
+				Config:       config.FromModels(t, setParametersModel),
 				ResourceName: setParametersModel.ResourceReference(),
 				ImportState:  true,
 				ImportStateCheck: assertThatImport(
@@ -481,7 +479,7 @@ func TestAcc_CurrentAccount_Parameters(t *testing.T) {
 			},
 			// unset parameters
 			{
-				Config: config.FromModels(t, provider, unsetParametersModel),
+				Config: config.FromModels(t, unsetParametersModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentAccountResource(t, unsetParametersModel.ResourceReference()).HasAllDefaultParameters(),
@@ -497,7 +495,7 @@ func TestAcc_CurrentAccount_Parameters(t *testing.T) {
 						plancheck.ExpectResourceAction(setParametersModel.ResourceReference(), plancheck.ResourceActionUpdate),
 					},
 				},
-				Config: config.FromModels(t, provider, unsetParametersModel),
+				Config: config.FromModels(t, unsetParametersModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentAccountResource(t, setParametersModel.ResourceReference()).HasAllDefaultParameters(),
@@ -546,8 +544,6 @@ func TestAcc_CurrentAccount_NonParameterValues(t *testing.T) {
 	newPackagesPolicyId, newPackagesPolicyCleanup := testClient().PackagesPolicy.Create(t)
 	t.Cleanup(newPackagesPolicyCleanup)
 
-	provider := providermodel.SnowflakeProvider().WithWarehouse(testClient().Ids.WarehouseId().FullyQualifiedName())
-
 	unsetModel := model.CurrentAccount("test")
 
 	setModel := model.CurrentAccount("test").
@@ -567,14 +563,14 @@ func TestAcc_CurrentAccount_NonParameterValues(t *testing.T) {
 		WithSessionPolicy(newSessionPolicy.ID().FullyQualifiedName())
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
 		Steps: []resource.TestStep{
 			// create with unset values
 			{
-				Config: config.FromModels(t, provider, unsetModel),
+				Config: config.FromModels(t, unsetModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentAccountResource(t, unsetModel.ResourceReference()).
@@ -588,7 +584,7 @@ func TestAcc_CurrentAccount_NonParameterValues(t *testing.T) {
 			},
 			// import
 			{
-				Config:       config.FromModels(t, provider, unsetModel),
+				Config:       config.FromModels(t, unsetModel),
 				ResourceName: unsetModel.ResourceReference(),
 				ImportState:  true,
 				ImportStateCheck: assertThatImport(
@@ -604,7 +600,7 @@ func TestAcc_CurrentAccount_NonParameterValues(t *testing.T) {
 			},
 			// set policies and resource monitor
 			{
-				Config: config.FromModels(t, provider, setModel),
+				Config: config.FromModels(t, setModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentAccountResource(t, setModel.ResourceReference()).
@@ -618,7 +614,7 @@ func TestAcc_CurrentAccount_NonParameterValues(t *testing.T) {
 			},
 			// import
 			{
-				Config:       config.FromModels(t, provider, setModel),
+				Config:       config.FromModels(t, setModel),
 				ResourceName: setModel.ResourceReference(),
 				ImportState:  true,
 				ImportStateCheck: assertThatImport(
@@ -634,7 +630,7 @@ func TestAcc_CurrentAccount_NonParameterValues(t *testing.T) {
 			},
 			// set new policies
 			{
-				Config: config.FromModels(t, provider, setModelWithDifferentValues),
+				Config: config.FromModels(t, setModelWithDifferentValues),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentAccountResource(t, setModelWithDifferentValues.ResourceReference()).
@@ -648,7 +644,7 @@ func TestAcc_CurrentAccount_NonParameterValues(t *testing.T) {
 			},
 			// unset policies and resource monitor
 			{
-				Config: config.FromModels(t, provider, unsetModel),
+				Config: config.FromModels(t, unsetModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentAccountResource(t, unsetModel.ResourceReference()).
@@ -670,7 +666,7 @@ func TestAcc_CurrentAccount_NonParameterValues(t *testing.T) {
 					testClient().Account.Alter(t, sdk.NewAlterAccountRequest().WithSet(*sdk.NewAccountSetRequest().WithPasswordPolicy(passwordPolicy.ID())))
 					testClient().Account.Alter(t, sdk.NewAlterAccountRequest().WithSet(*sdk.NewAccountSetRequest().WithSessionPolicySet(*sdk.NewAccountSessionPolicySetRequest().WithSessionPolicy(sessionPolicy.ID()))))
 				},
-				Config: config.FromModels(t, provider, unsetModel),
+				Config: config.FromModels(t, unsetModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentAccountResource(t, unsetModel.ResourceReference()).
@@ -721,8 +717,6 @@ func TestAcc_CurrentAccount_Complete(t *testing.T) {
 
 	packagesPolicyId, packagesPolicyCleanup := testClient().PackagesPolicy.Create(t)
 	t.Cleanup(packagesPolicyCleanup)
-
-	provider := providermodel.SnowflakeProvider().WithWarehouse(testClient().Ids.WarehouseId().FullyQualifiedName())
 
 	completeConfigModel := model.CurrentAccount("test").
 		WithResourceMonitor(resourceMonitor.ID().Name()).
@@ -863,13 +857,13 @@ func TestAcc_CurrentAccount_Complete(t *testing.T) {
 		WithWeekStart(1)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
 		Steps: []resource.TestStep{
 			{
-				Config: config.FromModels(t, provider, completeConfigModel),
+				Config: config.FromModels(t, completeConfigModel),
 				Check: assertThat(
 					t,
 					resourceassert.CurrentAccountResource(t, completeConfigModel.ResourceReference()).
@@ -1013,7 +1007,7 @@ func TestAcc_CurrentAccount_Complete(t *testing.T) {
 				),
 			},
 			{
-				Config:       config.FromModels(t, provider, completeConfigModel),
+				Config:       config.FromModels(t, completeConfigModel),
 				ResourceName: completeConfigModel.ResourceReference(),
 				ImportState:  true,
 				ImportStateCheck: assertThatImport(
@@ -1190,7 +1184,7 @@ func TestAcc_CurrentAccount_migrateFromV2_10_0(t *testing.T) {
 						plancheck.ExpectResourceAction(configModel.ResourceReference(), plancheck.ResourceActionNoop),
 					},
 				},
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   config.FromModels(t, provider, configModel),
 				Check: assertThat(
 					t,

@@ -81,11 +81,11 @@ func Test_DescribeExternalChanges_catalogIntegrations(t *testing.T) {
 	require.Contains(t, got, "func catalogIntegrationAwsGlueHandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.CatalogIntegrationAwsGlueDetails, withExternalChangesMarking bool) diag.Diagnostics {")
 	require.Contains(t, got, `outputMapping{"glue_region", "glue_region", details.GlueRegion, details.GlueRegion, nil},`)
 	require.NotContains(t, got, "comment")
-	require.NotContains(t, got, "catalog_namespace")
+	require.Contains(t, got, `d.Set("catalog_namespace", details.CatalogNamespace),`)
 
 	read := renderTemplate(t, "lifecycleTemplate", glue)
 	require.Contains(t, read, "diags = catalogIntegrationAwsGlueHandleExternalChangesInDescribe(d, catalogIntegrationAwsGlueDetails, withExternalChangesMarking)")
-	require.Contains(t, read, "diags = catalogIntegrationAwsGlueHandleExternalChangesInDescribeExt(ctx, d, meta, catalogIntegrationAwsGlueDetails, withExternalChangesMarking)")
+	require.NotContains(t, read, "catalogIntegrationAwsGlueAfterHandleExternalChangesInDescribeExt")
 }
 
 // TODO [next PRs]: Production definitions should not be used in tests; replace them with fake objects or remove the test.

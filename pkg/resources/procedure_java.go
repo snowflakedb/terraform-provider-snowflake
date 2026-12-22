@@ -45,7 +45,9 @@ func ProcedureJava() *schema.Resource {
 		Importer: &schema.ResourceImporter{
 			StateContext: TrackingImportWrapper(resources.ProcedureJava, ImportProcedure),
 		},
-		Timeouts: defaultTimeouts,
+		SchemaVersion:  functionAndProcedureSchemaVersion,
+		StateUpgraders: functionAndProcedureStateUpgraders(),
+		Timeouts:       defaultTimeouts,
 	}
 }
 

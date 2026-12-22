@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type ResourceMonitorResourceAssert struct {
@@ -49,6 +50,11 @@ func (r *ResourceMonitorResourceAssert) HasEndTimestamp(expected string) *Resour
 
 func (r *ResourceMonitorResourceAssert) HasFrequency(expected string) *ResourceMonitorResourceAssert {
 	r.StringValueSet("frequency", expected)
+	return r
+}
+
+func (r *ResourceMonitorResourceAssert) HasFrequencyEnum(expected sdk.Frequency) *ResourceMonitorResourceAssert {
+	r.StringValueSet("frequency", string(expected))
 	return r
 }
 

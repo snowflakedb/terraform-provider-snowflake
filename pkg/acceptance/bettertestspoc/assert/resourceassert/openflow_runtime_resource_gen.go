@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type OpenflowRuntimeResourceAssert struct {
@@ -92,8 +93,18 @@ func (o *OpenflowRuntimeResourceAssert) HasNodeType(expected string) *OpenflowRu
 	return o
 }
 
+func (o *OpenflowRuntimeResourceAssert) HasNodeTypeEnum(expected sdk.OpenflowRuntimeNodeType) *OpenflowRuntimeResourceAssert {
+	o.StringValueSet("node_type", string(expected))
+	return o
+}
+
 func (o *OpenflowRuntimeResourceAssert) HasNodeTypeTier(expected string) *OpenflowRuntimeResourceAssert {
 	o.StringValueSet("node_type_tier", expected)
+	return o
+}
+
+func (o *OpenflowRuntimeResourceAssert) HasNodeTypeTierEnum(expected sdk.OpenflowRuntimeNodeTypeTier) *OpenflowRuntimeResourceAssert {
+	o.StringValueSet("node_type_tier", string(expected))
 	return o
 }
 

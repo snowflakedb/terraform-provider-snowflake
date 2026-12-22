@@ -235,7 +235,7 @@ func returnsTable(owner string) ssot.Attribute {
 	}
 }
 
-// functionAndProcedureShowAttrs are the columns that SHOW USER FUNCTIONS and SHOW PROCEDURES share.
+// functionAndProcedureShowAttrs are the columns that SHOW USER FUNCTIONS and SHOW USER PROCEDURES share.
 var functionAndProcedureShowAttrs = struct {
 	CreatedOn          ssot.Attribute
 	Name               ssot.Attribute

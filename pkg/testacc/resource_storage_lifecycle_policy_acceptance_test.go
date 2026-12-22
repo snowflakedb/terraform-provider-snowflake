@@ -432,7 +432,7 @@ func TestAcc_StorageLifecyclePolicy_Validations(t *testing.T) {
 		WithArchiveForDays(365)
 
 	archiveForDaysBelowMin := model.StorageLifecyclePolicy("t", id.DatabaseName(), id.SchemaName(), id.Name(), arguments, body).
-		WithArchiveTier(string(sdk.StorageLifecyclePolicyArchiveTierCold)).
+		WithArchiveTierEnum(sdk.StorageLifecyclePolicyArchiveTierCold).
 		WithArchiveForDays(0)
 
 	emptyBody := model.StorageLifecyclePolicy("t", id.DatabaseName(), id.SchemaName(), id.Name(), arguments, "")

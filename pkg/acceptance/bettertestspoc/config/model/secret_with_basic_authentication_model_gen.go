@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -130,6 +131,11 @@ func (s *SecretWithBasicAuthenticationModel) WithPassword(password string) *Secr
 
 func (s *SecretWithBasicAuthenticationModel) WithSecretType(secretType string) *SecretWithBasicAuthenticationModel {
 	s.SecretType = tfconfig.StringVariable(secretType)
+	return s
+}
+
+func (s *SecretWithBasicAuthenticationModel) WithSecretTypeEnum(secretType sdk.SecretType) *SecretWithBasicAuthenticationModel {
+	s.SecretType = tfconfig.StringVariable(string(secretType))
 	return s
 }
 

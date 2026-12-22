@@ -109,7 +109,7 @@ func TestAcc_Tag_BasicUseCase(t *testing.T) {
 	}
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: activeWarehouseSetOnUserProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -200,7 +200,7 @@ func TestAcc_Tag_CompleteUseCase_AllowedValuesOrdering(t *testing.T) {
 	basicWithDifferentValues := model.TagBase("test", id).WithAllowedValues("", "bar", "foo")
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: activeWarehouseSetOnUserProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -292,7 +292,7 @@ func TestAcc_Tag_CompleteUseCase_OnConflictAllowedValuesSequence_Bcr2291(t *test
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
-		ProtoV6ProviderFactories: activeWarehouseSetOnUserProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		Steps: []resource.TestStep{
 			// Step 1: create a tag with allowed_values + allowed_values_sequence on_conflict.
 			{
@@ -347,7 +347,7 @@ func TestAcc_Tag_migrateFromVersion_0_98_0(t *testing.T) {
 			},
 			{
 				PreConfig:                func() { UnsetConfigPathEnv(t) },
-				ProtoV6ProviderFactories: tagsProviderFactory,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   config.FromModels(t, tagModel),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -385,7 +385,7 @@ func TestAcc_Tag_NoAllowedValues_WithoutExperimentFlag(t *testing.T) {
 	withAllowedValues := model.TagBase("test", id).WithAllowedValues("value1", "value2")
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -465,7 +465,7 @@ func TestAcc_Tag_ExternalChanges_WithoutExperimentFlag(t *testing.T) {
 	withAllowedValues := model.TagBase("test", id).WithAllowedValues(allowedValues...)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -1069,7 +1069,7 @@ func TestAcc_Tag_NoAllowedValues_DisableExperimentFlag(t *testing.T) {
 			// Update the experimantal flag to disabled and no_allowed_values=false without modifying the allowed_values
 			// The tag should stay in the blocking state and not go back to accepting any value.
 			{
-				ProtoV6ProviderFactories: tagsProviderFactory,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   config.FromModels(t, basic),
 				Check: assertThat(
 					t,
@@ -1125,7 +1125,7 @@ func TestAcc_Tag_PropagateWithAllowedValuesSequence(t *testing.T) {
 		WithAllowedValues("restricted", "internal", "confidential")
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -1274,7 +1274,7 @@ func TestAcc_Tag_Propagation_CustomOnConflictValue(t *testing.T) {
 		WithAllowedValues("RESTRICTED", "FAIL", "alpha", "beta")
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -1501,7 +1501,7 @@ func TestAcc_Tag_OrderedAllowedValues_ExternalOrderMatchesConfig(t *testing.T) {
 	ref := withoutOrdering.ResourceReference()
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -1564,7 +1564,7 @@ func TestAcc_Tag_Validations(t *testing.T) {
 		WithOnConflictAllowedValuesSequence()
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},

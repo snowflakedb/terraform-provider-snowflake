@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type JobServiceResourceAssert struct {
@@ -78,6 +79,11 @@ func (j *JobServiceResourceAssert) HasQueryWarehouse(expected string) *JobServic
 
 func (j *JobServiceResourceAssert) HasServiceType(expected string) *JobServiceResourceAssert {
 	j.StringValueSet("service_type", expected)
+	return j
+}
+
+func (j *JobServiceResourceAssert) HasServiceTypeEnum(expected sdk.ServiceType) *JobServiceResourceAssert {
+	j.StringValueSet("service_type", string(expected))
 	return j
 }
 

@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -162,8 +163,18 @@ func (i *IcebergTableFromRestModel) WithIcebergMergeOnReadBehavior(icebergMergeO
 	return i
 }
 
+func (i *IcebergTableFromRestModel) WithIcebergMergeOnReadBehaviorEnum(icebergMergeOnReadBehavior sdk.IcebergTableIcebergMergeOnReadBehavior) *IcebergTableFromRestModel {
+	i.IcebergMergeOnReadBehavior = tfconfig.StringVariable(string(icebergMergeOnReadBehavior))
+	return i
+}
+
 func (i *IcebergTableFromRestModel) WithPathLayout(pathLayout string) *IcebergTableFromRestModel {
 	i.PathLayout = tfconfig.StringVariable(pathLayout)
+	return i
+}
+
+func (i *IcebergTableFromRestModel) WithPathLayoutEnum(pathLayout sdk.IcebergTablePathLayout) *IcebergTableFromRestModel {
+	i.PathLayout = tfconfig.StringVariable(string(pathLayout))
 	return i
 }
 
@@ -177,8 +188,18 @@ func (i *IcebergTableFromRestModel) WithStorageSerializationPolicy(storageSerial
 	return i
 }
 
+func (i *IcebergTableFromRestModel) WithStorageSerializationPolicyEnum(storageSerializationPolicy sdk.StorageSerializationPolicy) *IcebergTableFromRestModel {
+	i.StorageSerializationPolicy = tfconfig.StringVariable(string(storageSerializationPolicy))
+	return i
+}
+
 func (i *IcebergTableFromRestModel) WithTargetFileSize(targetFileSize string) *IcebergTableFromRestModel {
 	i.TargetFileSize = tfconfig.StringVariable(targetFileSize)
+	return i
+}
+
+func (i *IcebergTableFromRestModel) WithTargetFileSizeEnum(targetFileSize sdk.IcebergTableTargetFileSize) *IcebergTableFromRestModel {
+	i.TargetFileSize = tfconfig.StringVariable(string(targetFileSize))
 	return i
 }
 

@@ -343,7 +343,7 @@ func TestAcc_SecretWithGenericString_ExternalSecretTypeChange(t *testing.T) {
 					assertThat(
 						t,
 						resourceassert.SecretWithGenericStringResource(t, secretModel.ResourceReference()).
-							HasSecretTypeString(string(sdk.SecretTypeGenericString)),
+							HasSecretTypeEnum(sdk.SecretTypeGenericString),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
 							HasSecretType(string(sdk.SecretTypeGenericString)),
 					),
@@ -366,7 +366,7 @@ func TestAcc_SecretWithGenericString_ExternalSecretTypeChange(t *testing.T) {
 					assertThat(
 						t,
 						resourceassert.SecretWithGenericStringResource(t, secretModel.ResourceReference()).
-							HasSecretTypeString(string(sdk.SecretTypeGenericString)),
+							HasSecretTypeEnum(sdk.SecretTypeGenericString),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
 							HasSecretType(string(sdk.SecretTypeGenericString)),
 					),

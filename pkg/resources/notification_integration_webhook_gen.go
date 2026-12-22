@@ -103,7 +103,7 @@ func ReadNotificationIntegrationWebhookFunc(withExternalChangesMarking bool) tfs
 		if diags.HasError() {
 			return diags
 		}
-		diags = notificationIntegrationWebhookHandleExternalChangesInDescribeExt(ctx, d, meta, notificationIntegrationWebhookDetails, withExternalChangesMarking)
+		diags = notificationIntegrationWebhookAfterHandleExternalChangesInDescribeExt(ctx, d, meta, notificationIntegrationWebhookDetails, withExternalChangesMarking)
 		if diags.HasError() {
 			return diags
 		}
@@ -202,7 +202,15 @@ func notificationIntegrationWebhookApplySetUnset(d *tfschema.ResourceData) (*not
 }
 
 func notificationIntegrationWebhookHandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.NotificationIntegrationWebhookDetails, withExternalChangesMarking bool) diag.Diagnostics {
-	if !withExternalChangesMarking || details == nil {
+	if details == nil {
+		return nil
+	}
+	if err := errors.Join(
+		d.Set("webhook_body_template", details.WebhookBodyTemplate),
+	); err != nil {
+		return diag.FromErr(err)
+	}
+	if !withExternalChangesMarking {
 		return nil
 	}
 	return nil

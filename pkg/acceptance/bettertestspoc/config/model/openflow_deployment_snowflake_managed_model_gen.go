@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -108,6 +109,11 @@ func (o *OpenflowDeploymentSnowflakeManagedModel) WithFullyQualifiedName(fullyQu
 
 func (o *OpenflowDeploymentSnowflakeManagedModel) WithType(type_ string) *OpenflowDeploymentSnowflakeManagedModel {
 	o.Type_ = tfconfig.StringVariable(type_)
+	return o
+}
+
+func (o *OpenflowDeploymentSnowflakeManagedModel) WithTypeEnum(type_ sdk.OpenflowDeploymentType) *OpenflowDeploymentSnowflakeManagedModel {
+	o.Type_ = tfconfig.StringVariable(string(type_))
 	return o
 }
 

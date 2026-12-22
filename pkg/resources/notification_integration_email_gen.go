@@ -112,10 +112,6 @@ func ReadNotificationIntegrationEmailFunc(withExternalChangesMarking bool) tfsch
 		if diags.HasError() {
 			return diags
 		}
-		diags = notificationIntegrationEmailHandleExternalChangesInDescribeExt(ctx, d, meta, notificationIntegrationEmailDetails, withExternalChangesMarking)
-		if diags.HasError() {
-			return diags
-		}
 
 		if err = setStateToValuesFromConfig(d, notificationIntegrationEmailSchema, []string{
 			"allowed_recipients",
@@ -209,7 +205,16 @@ func notificationIntegrationEmailApplySetUnset(d *tfschema.ResourceData) (*notif
 }
 
 func notificationIntegrationEmailHandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.NotificationIntegrationEmailDetails, withExternalChangesMarking bool) diag.Diagnostics {
-	if !withExternalChangesMarking || details == nil {
+	if details == nil {
+		return nil
+	}
+	if err := errors.Join(
+		d.Set("allowed_recipients", details.AllowedRecipients),
+		d.Set("default_recipients", details.DefaultRecipients),
+	); err != nil {
+		return diag.FromErr(err)
+	}
+	if !withExternalChangesMarking {
 		return nil
 	}
 	if err := handleExternalChangesToObjectInFlatDescribe(d,

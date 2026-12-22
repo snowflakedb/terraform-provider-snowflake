@@ -197,7 +197,7 @@ func hierarchyRenameSchemaObjectTestCases(t *testing.T) []hierarchyRenameSchemaO
 				deploymentId := testClient().OpenflowDeployment.ActiveDeploymentForRuntimes(t)
 				currentRole := testClient().Context.CurrentRole(t)
 				return model.OpenflowRuntime("t", id.DatabaseName(), id.SchemaName(), id.Name(),
-					deploymentId.Name(), currentRole.Name(), 1, 1, string(sdk.OpenflowRuntimeNodeTypeSmall))
+					deploymentId.Name(), currentRole.Name(), 1, 1, sdk.OpenflowRuntimeNodeTypeSmall)
 			},
 			exists: showError(testClient().OpenflowRuntime.Show),
 		},

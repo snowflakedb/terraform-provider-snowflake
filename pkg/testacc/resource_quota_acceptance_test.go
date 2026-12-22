@@ -33,11 +33,12 @@ import (
 var quotaDefaultedBooleanStrings = []string{"block_enforcement_enabled", "notify_blocked_users"}
 
 // quotaTestCase sets the provider factories on every step, as the steps of the permissive import mode use their own.
+// Creating a quota and changing its shared resources require an active warehouse in the session, hence warehouseRequiredProviderFactory.
 func quotaTestCase(t *testing.T, steps ...resource.TestStep) resource.TestCase {
 	t.Helper()
 	for i := range steps {
 		if steps[i].ProtoV6ProviderFactories == nil {
-			steps[i].ProtoV6ProviderFactories = TestAccProtoV6ProviderFactories
+			steps[i].ProtoV6ProviderFactories = warehouseRequiredProviderFactory
 		}
 	}
 	return resource.TestCase{

@@ -67,7 +67,7 @@ func TestAcc_Service_BasicUseCase_FromSpecification(t *testing.T) {
 		WithComment(changedComment)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -91,7 +91,7 @@ func TestAcc_Service_BasicUseCase_FromSpecification(t *testing.T) {
 						HasNoMinReadyInstances().
 						HasNoMaxInstances().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeService)).
+						HasServiceTypeEnum(sdk.ServiceTypeService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
@@ -173,7 +173,7 @@ func TestAcc_Service_BasicUseCase_FromSpecification(t *testing.T) {
 						HasMinReadyInstancesString("1").
 						HasMaxInstancesString("1").
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeService)).
+						HasServiceTypeEnum(sdk.ServiceTypeService).
 						HasCommentString(""),
 					resourceshowoutputassert.ImportedServiceShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasName(id.Name()).
@@ -257,7 +257,7 @@ func TestAcc_Service_BasicUseCase_FromSpecification(t *testing.T) {
 						HasMinReadyInstancesString("2").
 						HasMaxInstancesString("2").
 						HasQueryWarehouseString(testClient().Ids.WarehouseId().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeService)).
+						HasServiceTypeEnum(sdk.ServiceTypeService).
 						HasCommentString(comment),
 					resourceshowoutputassert.ServiceShowOutput(t, modelComplete.ResourceReference()).
 						HasName(id.Name()).
@@ -339,7 +339,7 @@ func TestAcc_Service_BasicUseCase_FromSpecification(t *testing.T) {
 						HasMinReadyInstancesString("2").
 						HasMaxInstancesString("2").
 						HasQueryWarehouseString(testClient().Ids.WarehouseId().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeService)).
+						HasServiceTypeEnum(sdk.ServiceTypeService).
 						HasCommentString(comment),
 					resourceshowoutputassert.ImportedServiceShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasName(id.Name()).
@@ -424,7 +424,7 @@ func TestAcc_Service_BasicUseCase_FromSpecification(t *testing.T) {
 						HasMinReadyInstancesString("1").
 						HasMaxInstancesString("1").
 						HasQueryWarehouseString(testClient().Ids.WarehouseId().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeService)).
+						HasServiceTypeEnum(sdk.ServiceTypeService).
 						HasCommentString(changedComment),
 					resourceshowoutputassert.ServiceShowOutput(t, modelCompleteWithDifferentValues.ResourceReference()).
 						HasName(id.Name()).
@@ -522,7 +522,7 @@ func TestAcc_Service_BasicUseCase_FromSpecification(t *testing.T) {
 						HasMinReadyInstancesString("1").
 						HasMaxInstancesString("1").
 						HasQueryWarehouseString(testClient().Ids.WarehouseId().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeService)).
+						HasServiceTypeEnum(sdk.ServiceTypeService).
 						HasCommentString(changedComment),
 					resourceshowoutputassert.ServiceShowOutput(t, modelCompleteWithDifferentValues.ResourceReference()).
 						HasName(id.Name()).
@@ -607,7 +607,7 @@ func TestAcc_Service_BasicUseCase_FromSpecification(t *testing.T) {
 						HasMinReadyInstancesString("0").
 						HasMaxInstancesString("0").
 						HasQueryWarehouseString("").
-						HasServiceTypeString(string(sdk.ServiceTypeService)).
+						HasServiceTypeEnum(sdk.ServiceTypeService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
@@ -694,7 +694,7 @@ func TestAcc_Service_changingSpec(t *testing.T) {
 	modelBasicOnStageTemplate := model.ServiceWithSpecTemplateOnStage("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), stage.ID(), specTemplateFileName, using...)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -794,7 +794,7 @@ func TestAcc_Service_changeServiceTypeExternally(t *testing.T) {
 	modelBasic := model.ServiceWithSpec("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), spec)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -806,7 +806,7 @@ func TestAcc_Service_changeServiceTypeExternally(t *testing.T) {
 					t,
 					resourceassert.ServiceResource(t, modelBasic.ResourceReference()).
 						HasNameString(id.Name()).
-						HasServiceTypeString(string(sdk.ServiceTypeService)),
+						HasServiceTypeEnum(sdk.ServiceTypeService),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
 						HasIsJob(false).
@@ -835,7 +835,7 @@ func TestAcc_Service_changeServiceTypeExternally(t *testing.T) {
 					t,
 					resourceassert.ServiceResource(t, modelBasic.ResourceReference()).
 						HasNameString(id.Name()).
-						HasServiceTypeString(string(sdk.ServiceTypeService)),
+						HasServiceTypeEnum(sdk.ServiceTypeService),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
 						HasIsJob(false).
@@ -865,7 +865,7 @@ func TestAcc_Service_fromSpecificationOnStage(t *testing.T) {
 	modelBasic := model.ServiceWithSpecOnStage("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), stage.ID(), specFileName)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -889,7 +889,7 @@ func TestAcc_Service_fromSpecificationOnStage(t *testing.T) {
 						HasNoMinReadyInstances().
 						HasNoMaxInstances().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeService)).
+						HasServiceTypeEnum(sdk.ServiceTypeService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
@@ -965,7 +965,7 @@ func TestAcc_Service_fromSpecificationTemplate(t *testing.T) {
 	model := model.ServiceWithSpecTemplate("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), specTemplate, using...)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -1069,7 +1069,7 @@ func TestAcc_Service_fromSpecificationTemplateOnStage(t *testing.T) {
 	model := model.ServiceWithSpecTemplateOnStage("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), stage.ID(), specFileName, using...)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -1194,7 +1194,7 @@ func TestAcc_Service_CompleteUseCase(t *testing.T) {
 		WithComment(comment)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -1217,7 +1217,7 @@ func TestAcc_Service_CompleteUseCase(t *testing.T) {
 						HasMinReadyInstancesString("1").
 						HasMaxInstancesString("2").
 						HasQueryWarehouseString(testClient().Ids.WarehouseId().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeService)).
+						HasServiceTypeEnum(sdk.ServiceTypeService).
 						HasServiceCallerTokenValiditySecsString("7200").
 						HasCommentString(comment),
 					resourceparametersassert.ServiceResourceParameters(t, modelComplete.ResourceReference()).
@@ -1378,7 +1378,7 @@ func TestAcc_Service_Validations(t *testing.T) {
 		acchelpers.ServiceSpecUsing{Key: "key", Value: "contains $$ sequence"})
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: servicesProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},

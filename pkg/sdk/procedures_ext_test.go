@@ -357,24 +357,24 @@ func init() {
 		)
 
 	proceduresTests.Show.
-		withExpectedSql(case_Procedures_sql_Show_basic, "SHOW PROCEDURES").
+		withExpectedSql(case_Procedures_sql_Show_basic, "SHOW USER PROCEDURES").
 		withModifyAndExpectedSqlf(
 			case_Procedures_sql_Show_all,
 			func(opts *ShowProcedureOptions) {
 				opts.Like = &Like{Pattern: new("pattern")}
 				opts.In = &ExtendedIn{Account: new(true)}
 			},
-			"SHOW PROCEDURES LIKE 'pattern' IN ACCOUNT",
+			"SHOW USER PROCEDURES LIKE 'pattern' IN ACCOUNT",
 		).
 		withModifyAndExpectedSqlf(
 			case_Procedures_sql_Show_Like,
 			func(opts *ShowProcedureOptions) { opts.Like = &Like{Pattern: new("pattern")} },
-			"SHOW PROCEDURES LIKE 'pattern'",
+			"SHOW USER PROCEDURES LIKE 'pattern'",
 		).
 		withModifyAndExpectedSqlf(
 			case_Procedures_sql_Show_In,
 			func(opts *ShowProcedureOptions) { opts.In = &ExtendedIn{Account: new(true)} },
-			"SHOW PROCEDURES IN ACCOUNT",
+			"SHOW USER PROCEDURES IN ACCOUNT",
 		)
 
 	proceduresTests.Describe.
@@ -478,17 +478,6 @@ func Test_ParseProcedureDescribed(t *testing.T) {
 		require.NoError(t, err)
 		assert.Empty(t, details.SnowparkVersion())
 		assert.Empty(t, details.PackagesWithoutSnowpark())
-	})
-
-	t.Run("java without snowpark package", func(t *testing.T) {
-		_, err := ParseProcedureDescribed([]ProcedureProperty{
-			{Property: "returns", Value: "VARCHAR"},
-			{Property: "language", Value: "JAVA"},
-			{Property: "execute as", Value: "OWNER"},
-			{Property: "packages", Value: "[com.snowflake:telemetry:0.1.0]"},
-		})
-
-		require.ErrorContains(t, err, "expected at least snowpark package")
 	})
 
 	t.Run("invalid execute as", func(t *testing.T) {

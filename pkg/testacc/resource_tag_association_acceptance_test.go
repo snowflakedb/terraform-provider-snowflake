@@ -37,15 +37,15 @@ func TestAcc_TagAssociation_BasicUseCase(t *testing.T) {
 
 	tag1Model := model.TagBase("test", tagId).WithAllowedValues("bar", "foo", "external")
 	tag2Model := model.TagBase("test", tag2Id).WithAllowedValues("bar", "foo", "external")
-	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{databaseId}, string(sdk.ObjectTypeDatabase), tagId.FullyQualifiedName(), tagValue).
+	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{databaseId}, sdk.ObjectTypeDatabase, tagId.FullyQualifiedName(), tagValue).
 		WithDependsOn(tag1Model.ResourceReference())
-	tagAssociationModelDifferentValue := model.TagAssociation("test", []sdk.ObjectIdentifier{databaseId}, string(sdk.ObjectTypeDatabase), tagId.FullyQualifiedName(), tagValue2).
+	tagAssociationModelDifferentValue := model.TagAssociation("test", []sdk.ObjectIdentifier{databaseId}, sdk.ObjectTypeDatabase, tagId.FullyQualifiedName(), tagValue2).
 		WithDependsOn(tag1Model.ResourceReference())
-	tagAssociationModelTag2 := model.TagAssociation("test", []sdk.ObjectIdentifier{databaseId}, string(sdk.ObjectTypeDatabase), tag2Id.FullyQualifiedName(), tagValue2).
+	tagAssociationModelTag2 := model.TagAssociation("test", []sdk.ObjectIdentifier{databaseId}, sdk.ObjectTypeDatabase, tag2Id.FullyQualifiedName(), tagValue2).
 		WithDependsOn(tag2Model.ResourceReference())
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -166,12 +166,12 @@ func TestAcc_TagAssociation_objectIdentifiers(t *testing.T) {
 	dbRole3, dbRole3Cleanup := testClient().DatabaseRole.CreateDatabaseRole(t)
 	t.Cleanup(dbRole3Cleanup)
 
-	model12 := model.TagAssociation("test", []sdk.ObjectIdentifier{dbRole1.ID(), dbRole2.ID()}, string(sdk.ObjectTypeDatabaseRole), tag.ID().FullyQualifiedName(), "foo")
-	model123 := model.TagAssociation("test", []sdk.ObjectIdentifier{dbRole1.ID(), dbRole2.ID(), dbRole3.ID()}, string(sdk.ObjectTypeDatabaseRole), tag.ID().FullyQualifiedName(), "foo")
-	model13 := model.TagAssociation("test", []sdk.ObjectIdentifier{dbRole1.ID(), dbRole3.ID()}, string(sdk.ObjectTypeDatabaseRole), tag.ID().FullyQualifiedName(), "foo")
+	model12 := model.TagAssociation("test", []sdk.ObjectIdentifier{dbRole1.ID(), dbRole2.ID()}, sdk.ObjectTypeDatabaseRole, tag.ID().FullyQualifiedName(), "foo")
+	model123 := model.TagAssociation("test", []sdk.ObjectIdentifier{dbRole1.ID(), dbRole2.ID(), dbRole3.ID()}, sdk.ObjectTypeDatabaseRole, tag.ID().FullyQualifiedName(), "foo")
+	model13 := model.TagAssociation("test", []sdk.ObjectIdentifier{dbRole1.ID(), dbRole3.ID()}, sdk.ObjectTypeDatabaseRole, tag.ID().FullyQualifiedName(), "foo")
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -183,7 +183,7 @@ func TestAcc_TagAssociation_objectIdentifiers(t *testing.T) {
 				Config: accconfig.FromModels(t, model12),
 				Check: assertThat(
 					t, resourceassert.TagAssociationResource(t, model12.ResourceReference()).
-						HasObjectTypeString(string(sdk.ObjectTypeDatabaseRole)).
+						HasObjectTypeEnum(sdk.ObjectTypeDatabaseRole).
 						HasTagIdString(tag.ID().FullyQualifiedName()).
 						HasObjectIdentifiersLength(2).
 						HasTagValueString("foo"),
@@ -195,7 +195,7 @@ func TestAcc_TagAssociation_objectIdentifiers(t *testing.T) {
 				Config: accconfig.FromModels(t, model123),
 				Check: assertThat(
 					t, resourceassert.TagAssociationResource(t, model12.ResourceReference()).
-						HasObjectTypeString(string(sdk.ObjectTypeDatabaseRole)).
+						HasObjectTypeEnum(sdk.ObjectTypeDatabaseRole).
 						HasTagIdString(tag.ID().FullyQualifiedName()).
 						HasObjectIdentifiersLength(3).
 						HasTagValueString("foo"),
@@ -208,7 +208,7 @@ func TestAcc_TagAssociation_objectIdentifiers(t *testing.T) {
 				Config: accconfig.FromModels(t, model13),
 				Check: assertThat(
 					t, resourceassert.TagAssociationResource(t, model13.ResourceReference()).
-						HasObjectTypeString(string(sdk.ObjectTypeDatabaseRole)).
+						HasObjectTypeEnum(sdk.ObjectTypeDatabaseRole).
 						HasTagIdString(tag.ID().FullyQualifiedName()).
 						HasObjectIdentifiersLength(2).
 						HasTagValueString("foo"),
@@ -229,11 +229,11 @@ func TestAcc_TagAssociation_CompleteUseCase_ObjectType(t *testing.T) {
 	dbRole, dbRoleCleanup := testClient().DatabaseRole.CreateDatabaseRole(t)
 	t.Cleanup(dbRoleCleanup)
 
-	baseModel := model.TagAssociation("test", []sdk.ObjectIdentifier{role.ID()}, string(sdk.ObjectTypeRole), tag.ID().FullyQualifiedName(), "foo")
-	modelWithDifferentObjectType := model.TagAssociation("test", []sdk.ObjectIdentifier{dbRole.ID()}, string(sdk.ObjectTypeDatabaseRole), tag.ID().FullyQualifiedName(), "foo")
+	baseModel := model.TagAssociation("test", []sdk.ObjectIdentifier{role.ID()}, sdk.ObjectTypeRole, tag.ID().FullyQualifiedName(), "foo")
+	modelWithDifferentObjectType := model.TagAssociation("test", []sdk.ObjectIdentifier{dbRole.ID()}, sdk.ObjectTypeDatabaseRole, tag.ID().FullyQualifiedName(), "foo")
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -245,7 +245,7 @@ func TestAcc_TagAssociation_CompleteUseCase_ObjectType(t *testing.T) {
 				Config: accconfig.FromModels(t, baseModel),
 				Check: assertThat(
 					t, resourceassert.TagAssociationResource(t, baseModel.ResourceReference()).
-						HasObjectTypeString(string(sdk.ObjectTypeRole)).
+						HasObjectTypeEnum(sdk.ObjectTypeRole).
 						HasTagIdString(tag.ID().FullyQualifiedName()).
 						HasObjectIdentifiersLength(1).
 						HasTagValueString("foo"),
@@ -260,7 +260,7 @@ func TestAcc_TagAssociation_CompleteUseCase_ObjectType(t *testing.T) {
 				},
 				Check: assertThat(
 					t, resourceassert.TagAssociationResource(t, baseModel.ResourceReference()).
-						HasObjectTypeString(string(sdk.ObjectTypeDatabaseRole)).
+						HasObjectTypeEnum(sdk.ObjectTypeDatabaseRole).
 						HasTagIdString(tag.ID().FullyQualifiedName()).
 						HasObjectIdentifiersLength(1).
 						HasTagValueString("foo"),
@@ -277,11 +277,11 @@ func TestAcc_TagAssociation_CompleteUseCase_Schema(t *testing.T) {
 	tagValue := "TAG_VALUE"
 
 	tagModel := model.TagBase("test", tagId)
-	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{schemaId}, string(sdk.ObjectTypeSchema), tagId.FullyQualifiedName(), tagValue).
+	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{schemaId}, sdk.ObjectTypeSchema, tagId.FullyQualifiedName(), tagValue).
 		WithDependsOn(tagModel.ResourceReference())
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -311,10 +311,12 @@ func TestAcc_TagAssociation_lowercaseObjectType(t *testing.T) {
 	objectId := testClient().Ids.SchemaId()
 	tagValue := "TAG_VALUE"
 
-	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{objectId}, objectType, tag.ID().FullyQualifiedName(), tagValue)
+	// The lowercase value cannot be typed, so it replaces the typed one after the model is created.
+	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{objectId}, sdk.ObjectTypeSchema, tag.ID().FullyQualifiedName(), tagValue).
+		WithObjectType(objectType)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -325,7 +327,7 @@ func TestAcc_TagAssociation_lowercaseObjectType(t *testing.T) {
 				Check: assertThat(
 					t, resourceassert.TagAssociationResource(t, tagAssociationModel.ResourceReference()).
 						HasIdString(helpers.EncodeResourceIdentifier(tag.ID().FullyQualifiedName(), tagValue, string(sdk.ObjectTypeSchema))).
-						HasObjectTypeString(string(sdk.ObjectTypeSchema)).
+						HasObjectTypeEnum(sdk.ObjectTypeSchema).
 						HasTagIdString(tag.ID().FullyQualifiedName()).
 						HasObjectIdentifiersLength(1).
 						HasTagValueString(tagValue),
@@ -350,10 +352,10 @@ func TestAcc_TagAssociation_CompleteUseCase_Column(t *testing.T) {
 	columnId := sdk.NewTableColumnIdentifier(tableId.DatabaseName(), tableId.SchemaName(), tableId.Name(), "TEST_COLUMN")
 	tagValue := "TAG_VALUE"
 
-	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId}, string(sdk.ObjectTypeColumn), tag.ID().FullyQualifiedName(), tagValue)
+	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId}, sdk.ObjectTypeColumn, tag.ID().FullyQualifiedName(), tagValue)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -386,10 +388,10 @@ func TestAcc_TagAssociation_CompleteUseCase_IcebergTableColumn(t *testing.T) {
 	columnId := sdk.NewTableColumnIdentifier(icebergTableId.DatabaseName(), icebergTableId.SchemaName(), icebergTableId.Name(), "ID")
 	tagValue := "TAG_VALUE"
 
-	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId}, string(sdk.ObjectTypeIcebergTableColumn), tag.ID().FullyQualifiedName(), tagValue)
+	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId}, sdk.ObjectTypeIcebergTableColumn, tag.ID().FullyQualifiedName(), tagValue)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -425,7 +427,7 @@ func TestAcc_TagAssociation_Agent(t *testing.T) {
 	tagId := tag.ID()
 	tagValue := "TAG_VALUE"
 
-	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{agentId}, string(sdk.ObjectTypeAgent), tag.ID().FullyQualifiedName(), tagValue)
+	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{agentId}, sdk.ObjectTypeAgent, tag.ID().FullyQualifiedName(), tagValue)
 
 	resource.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -440,7 +442,7 @@ func TestAcc_TagAssociation_Agent(t *testing.T) {
 				ExpectError:       regexp.MustCompile("Unknown domain: AGENT"),
 			},
 			{
-				ProtoV6ProviderFactories: tagsProviderFactory,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   accconfig.FromModels(t, tagAssociationModel),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(tagAssociationModel.ResourceReference(), "id", helpers.EncodeResourceIdentifier(tagId.FullyQualifiedName(), tagValue, string(sdk.ObjectTypeAgent))),
@@ -452,7 +454,7 @@ func TestAcc_TagAssociation_Agent(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: tagsProviderFactory,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   accconfig.FromModels(t, tagAssociationModel),
 				Destroy:                  true,
 			},
@@ -476,9 +478,9 @@ func TestAcc_TagAssociation_Pipe(t *testing.T) {
 	tagValue := "TAG_VALUE"
 	changedTagValue := "CHANGED_TAG_VALUE"
 
-	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{pipeId}, string(sdk.ObjectTypePipe), tagId.FullyQualifiedName(), tagValue).
+	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{pipeId}, sdk.ObjectTypePipe, tagId.FullyQualifiedName(), tagValue).
 		WithDependsOn(pipeModel.ResourceReference())
-	changedTagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{pipeId}, string(sdk.ObjectTypePipe), tagId.FullyQualifiedName(), changedTagValue).
+	changedTagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{pipeId}, sdk.ObjectTypePipe, tagId.FullyQualifiedName(), changedTagValue).
 		WithDependsOn(pipeModel.ResourceReference())
 
 	expectTagInSnowflake := func(expected string) resource.TestCheckFunc {
@@ -495,7 +497,7 @@ func TestAcc_TagAssociation_Pipe(t *testing.T) {
 	}
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -547,10 +549,10 @@ func TestAcc_TagAssociationIssue1202(t *testing.T) {
 	tableId := table.ID()
 	tagValue := "v1"
 
-	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{tableId}, string(sdk.ObjectTypeTable), tag.ID().FullyQualifiedName(), tagValue)
+	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{tableId}, sdk.ObjectTypeTable, tag.ID().FullyQualifiedName(), tagValue)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -591,10 +593,10 @@ func TestAcc_TagAssociationIssue1909(t *testing.T) {
 	column2Id := sdk.NewTableColumnIdentifier(table2Id.DatabaseName(), table2Id.SchemaName(), table2Id.Name(), "test.column")
 	tagValue := "v1"
 
-	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId, column2Id}, string(sdk.ObjectTypeColumn), tag.ID().FullyQualifiedName(), tagValue)
+	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId, column2Id}, sdk.ObjectTypeColumn, tag.ID().FullyQualifiedName(), tagValue)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -640,11 +642,11 @@ func TestAcc_TagAssociationAccountIssues1910(t *testing.T) {
 	tagValue := "v1"
 
 	tagModel := model.TagBase("test", tagId)
-	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{accountId}, string(sdk.ObjectTypeAccount), tagId.FullyQualifiedName(), tagValue).
+	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{accountId}, sdk.ObjectTypeAccount, tagId.FullyQualifiedName(), tagValue).
 		WithDependsOn(tagModel.ResourceReference())
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -691,15 +693,15 @@ func testAccTagAssociationIssue1926(t *testing.T) {
 	tableModel1 := model.TableWithId("test", tableId1, columns(columnId1))
 	tableModel2 := model.TableWithId("test", tableId2, columns(columnId2))
 	tableModel3 := model.TableWithId("test", tableId2, columns(columnId3))
-	tagAssociationModel1 := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId1}, string(sdk.ObjectTypeColumn), tagId.FullyQualifiedName(), "TAG_VALUE").
+	tagAssociationModel1 := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId1}, sdk.ObjectTypeColumn, tagId.FullyQualifiedName(), "TAG_VALUE").
 		WithDependsOn(tagModel.ResourceReference(), tableModel1.ResourceReference())
-	tagAssociationModel2 := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId2}, string(sdk.ObjectTypeColumn), tagId.FullyQualifiedName(), "TAG_VALUE").
+	tagAssociationModel2 := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId2}, sdk.ObjectTypeColumn, tagId.FullyQualifiedName(), "TAG_VALUE").
 		WithDependsOn(tagModel.ResourceReference(), tableModel2.ResourceReference())
-	tagAssociationModel3 := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId3}, string(sdk.ObjectTypeColumn), tagId.FullyQualifiedName(), "TAG_VALUE").
+	tagAssociationModel3 := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId3}, sdk.ObjectTypeColumn, tagId.FullyQualifiedName(), "TAG_VALUE").
 		WithDependsOn(tagModel.ResourceReference(), tableModel3.ResourceReference())
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -748,7 +750,7 @@ func TestAcc_TagAssociation_migrateFromVersion_0_98_0(t *testing.T) {
 	tagValue := "TAG_VALUE"
 
 	tagModel := model.TagBase("test", tagId)
-	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{schemaId}, string(sdk.ObjectTypeSchema), tagId.FullyQualifiedName(), tagValue).
+	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{schemaId}, sdk.ObjectTypeSchema, tagId.FullyQualifiedName(), tagValue).
 		WithDependsOn(tagModel.ResourceReference())
 
 	resource.Test(t, resource.TestCase{
@@ -774,7 +776,7 @@ func TestAcc_TagAssociation_migrateFromVersion_0_98_0(t *testing.T) {
 			},
 			{
 				PreConfig:                func() { UnsetConfigPathEnv(t) },
-				ProtoV6ProviderFactories: tagsProviderFactory,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   accconfig.FromModels(t, tagModel, tagAssociationModel),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -826,16 +828,16 @@ func TestAcc_TagAssociation_issue_3622(t *testing.T) {
 	newTagValue := "NEW_TAG_VALUE"
 
 	tagModel := model.TagBase("test", tagId)
-	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{table.ID()}, string(sdk.ObjectTypeTable), tagId.FullyQualifiedName(), tagValue).
+	tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{table.ID()}, sdk.ObjectTypeTable, tagId.FullyQualifiedName(), tagValue).
 		WithDependsOn(tagModel.ResourceReference())
-	newTagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{table.ID()}, string(sdk.ObjectTypeTable), tagId.FullyQualifiedName(), newTagValue).
+	newTagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{table.ID()}, sdk.ObjectTypeTable, tagId.FullyQualifiedName(), newTagValue).
 		WithDependsOn(tagModel.ResourceReference())
 
 	resource.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		Steps: []resource.TestStep{
 			{
 				Config: accconfig.FromModels(t, tagModel, tagAssociationModel),
@@ -880,7 +882,7 @@ func TestAcc_TagAssociation_issue_4403(t *testing.T) {
 	tagAssociationModel := model.TagAssociation(
 		"tag_association",
 		[]sdk.ObjectIdentifier{functionId},
-		string(sdk.ObjectTypeFunction),
+		sdk.ObjectTypeFunction,
 		tagId.FullyQualifiedName(),
 		tagValue1,
 	).WithDependsOn(tagModel.ResourceReference(), functionModel.ResourceReference())
@@ -888,7 +890,7 @@ func TestAcc_TagAssociation_issue_4403(t *testing.T) {
 	tagAssociationModelUpdatedValue := model.TagAssociation(
 		"tag_association",
 		[]sdk.ObjectIdentifier{functionId},
-		string(sdk.ObjectTypeFunction),
+		sdk.ObjectTypeFunction,
 		tagId.FullyQualifiedName(),
 		tagValue2,
 	).WithDependsOn(tagModel.ResourceReference(), functionModel.ResourceReference())
@@ -916,7 +918,7 @@ func TestAcc_TagAssociation_issue_4403(t *testing.T) {
 				ExpectError:       regexp.MustCompile("unable to read identifier"),
 			},
 			{
-				ProtoV6ProviderFactories: tagsProviderFactory,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   accconfig.FromModels(t, functionModel, tagModel, tagAssociationModelUpdatedValue),
 				Check: assertThat(
 					t,

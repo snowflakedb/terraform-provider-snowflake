@@ -10,6 +10,9 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 	"Account": {
 		"admin_user_type": genhelpers.EnumHint("UserType"),
 	},
+	"AccountParameter": {
+		"key": genhelpers.EnumHint("AccountParameter"),
+	},
 	"ApiAuthenticationIntegrationWithAuthorizationCodeGrant": {
 		"oauth_client_auth_method": genhelpers.EnumHint("ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOption"),
 	},
@@ -68,6 +71,10 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 		"trace_level":                  genhelpers.EnumHint("TraceLevel"),
 		"user_task_managed_initial_warehouse_size": genhelpers.EnumHint("WarehouseSize"),
 	},
+	"DynamicTable": {
+		"initialize":   genhelpers.EnumHint("DynamicTableInitialize"),
+		"refresh_mode": genhelpers.EnumHint("DynamicTableRefreshMode"),
+	},
 	"ExternalOauthSecurityIntegration": {
 		"external_oauth_any_role_mode":                    genhelpers.EnumHint("ExternalOauthSecurityIntegrationAnyRoleModeOption"),
 		"external_oauth_snowflake_user_mapping_attribute": genhelpers.EnumHint("ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOption"),
@@ -91,15 +98,47 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 	"FileFormatXml": {
 		"compression": genhelpers.EnumHint("XmlCompression"),
 	},
+	"IcebergTable": {
+		"path_layout":                  genhelpers.EnumHint("IcebergTablePathLayout"),
+		"storage_serialization_policy": genhelpers.EnumHint("StorageSerializationPolicy"),
+		"target_file_size":             genhelpers.EnumHint("IcebergTableTargetFileSize"),
+	},
+	"IcebergTableFromRest": {
+		"iceberg_merge_on_read_behavior": genhelpers.EnumHint("IcebergTableIcebergMergeOnReadBehavior"),
+		"path_layout":                    genhelpers.EnumHint("IcebergTablePathLayout"),
+		"storage_serialization_policy":   genhelpers.EnumHint("StorageSerializationPolicy"),
+		"target_file_size":               genhelpers.EnumHint("IcebergTableTargetFileSize"),
+	},
 	"ImageRepository": {
 		"encryption": genhelpers.EnumHint("ImageRepositoryEncryptionType"),
 	},
+	"JobService": {
+		"service_type": genhelpers.EnumHint("ServiceType"),
+	},
 	"LegacyServiceUser": userSdkTypes(),
+	"NetworkRule": {
+		"mode": genhelpers.EnumHint("NetworkRuleMode"),
+		"type": genhelpers.EnumHint("NetworkRuleType"),
+	},
 	"OauthIntegrationForCustomClients": {
 		"oauth_use_secondary_roles": genhelpers.EnumHint("OauthSecurityIntegrationUseSecondaryRolesOption"),
 	},
 	"OauthIntegrationForPartnerApplications": {
 		"oauth_use_secondary_roles": genhelpers.EnumHint("OauthSecurityIntegrationUseSecondaryRolesOption"),
+	},
+	"OpenflowDeploymentByoc": {
+		"type":     genhelpers.EnumHint("OpenflowDeploymentType"),
+		"vpc_type": genhelpers.EnumHint("OpenflowVpcType"),
+	},
+	"OpenflowDeploymentSnowflakeManaged": {
+		"type": genhelpers.EnumHint("OpenflowDeploymentType"),
+	},
+	"OpenflowRuntime": {
+		"node_type":      genhelpers.EnumHint("OpenflowRuntimeNodeType"),
+		"node_type_tier": genhelpers.EnumHint("OpenflowRuntimeNodeTypeTier"),
+	},
+	"ResourceMonitor": {
+		"frequency": genhelpers.EnumHint("Frequency"),
 	},
 	"Saml2SecurityIntegration": {
 		"saml2_requested_nameid_format": genhelpers.EnumHint("Saml2SecurityIntegrationSaml2RequestedNameidFormatOption"),
@@ -111,6 +150,21 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 		"storage_serialization_policy": genhelpers.EnumHint("StorageSerializationPolicy"),
 		"trace_level":                  genhelpers.EnumHint("TraceLevel"),
 		"user_task_managed_initial_warehouse_size": genhelpers.EnumHint("WarehouseSize"),
+	},
+	"SecretWithAuthorizationCodeGrant": {
+		"secret_type": genhelpers.EnumHint("SecretType"),
+	},
+	"SecretWithBasicAuthentication": {
+		"secret_type": genhelpers.EnumHint("SecretType"),
+	},
+	"SecretWithClientCredentials": {
+		"secret_type": genhelpers.EnumHint("SecretType"),
+	},
+	"SecretWithGenericString": {
+		"secret_type": genhelpers.EnumHint("SecretType"),
+	},
+	"Service": {
+		"service_type": genhelpers.EnumHint("ServiceType"),
 	},
 	"ServiceUser": userSdkTypes(),
 	"SharedDatabase": {
@@ -127,8 +181,26 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 	"StorageIntegrationAws": {
 		"storage_provider": genhelpers.EnumHint("S3Protocol"),
 	},
+	"StorageLifecyclePolicy": {
+		"archive_tier": genhelpers.EnumHint("StorageLifecyclePolicyArchiveTier"),
+	},
+	"StreamOnDirectoryTable": {
+		"stream_type": genhelpers.EnumHint("StreamSourceType"),
+	},
+	"StreamOnExternalTable": {
+		"stream_type": genhelpers.EnumHint("StreamSourceType"),
+	},
+	"StreamOnTable": {
+		"stream_type": genhelpers.EnumHint("StreamSourceType"),
+	},
+	"StreamOnView": {
+		"stream_type": genhelpers.EnumHint("StreamSourceType"),
+	},
 	"Tag": {
 		"propagate": genhelpers.EnumHint("TagPropagation"),
+	},
+	"TagAssociation": {
+		"object_type": genhelpers.EnumHint("ObjectType"),
 	},
 	"Task": {
 		"after":                                    genhelpers.IdentifierHint("SchemaObjectIdentifier"),

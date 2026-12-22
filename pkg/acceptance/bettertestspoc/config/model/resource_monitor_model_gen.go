@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -101,6 +102,11 @@ func (r *ResourceMonitorModel) WithEndTimestamp(endTimestamp string) *ResourceMo
 
 func (r *ResourceMonitorModel) WithFrequency(frequency string) *ResourceMonitorModel {
 	r.Frequency = tfconfig.StringVariable(frequency)
+	return r
+}
+
+func (r *ResourceMonitorModel) WithFrequencyEnum(frequency sdk.Frequency) *ResourceMonitorModel {
+	r.Frequency = tfconfig.StringVariable(string(frequency))
 	return r
 }
 

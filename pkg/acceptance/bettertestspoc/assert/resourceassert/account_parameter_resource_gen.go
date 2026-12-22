@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type AccountParameterResourceAssert struct {
@@ -34,6 +35,11 @@ func ImportedAccountParameterResource(t *testing.T, id string) *AccountParameter
 
 func (a *AccountParameterResourceAssert) HasKey(expected string) *AccountParameterResourceAssert {
 	a.StringValueSet("key", expected)
+	return a
+}
+
+func (a *AccountParameterResourceAssert) HasKeyEnum(expected sdk.AccountParameter) *AccountParameterResourceAssert {
+	a.StringValueSet("key", string(expected))
 	return a
 }
 

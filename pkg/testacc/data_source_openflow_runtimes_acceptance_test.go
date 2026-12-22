@@ -29,7 +29,7 @@ func TestAcc_OpenflowRuntimes_BasicUseCase_DifferentFiltering(t *testing.T) {
 	displayName := random.AlphaN(12)
 
 	runtimeModel := model.OpenflowRuntime("t", id.DatabaseName(), id.SchemaName(), id.Name(),
-		deploymentId.Name(), currentRole.Name(), 1, 1, string(sdk.OpenflowRuntimeNodeTypeSmall)).
+		deploymentId.Name(), currentRole.Name(), 1, 1, sdk.OpenflowRuntimeNodeTypeSmall).
 		WithDisplayName(displayName).
 		WithComment(comment)
 

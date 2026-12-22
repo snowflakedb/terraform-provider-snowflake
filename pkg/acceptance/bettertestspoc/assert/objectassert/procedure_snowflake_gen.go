@@ -156,28 +156,6 @@ func (p *ProcedureAssert) HasMaxNumArguments(expected int) *ProcedureAssert {
 	return p
 }
 
-func (p *ProcedureAssert) HasArguments(expected ...datatypes.DataType) *ProcedureAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
-		t.Helper()
-		if !slices.EqualFunc(o.Arguments, expected, datatypes.AreTheSame) {
-			return fmt.Errorf("expected arguments: %v; got: %v", expected, o.Arguments)
-		}
-		return nil
-	})
-	return p
-}
-
-func (p *ProcedureAssert) HasNoArguments() *ProcedureAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
-		t.Helper()
-		if len(o.Arguments) > 0 {
-			return fmt.Errorf("expected arguments to be empty; got: %v", o.Arguments)
-		}
-		return nil
-	})
-	return p
-}
-
 func (p *ProcedureAssert) HasArgumentsRaw(expected ...string) *ProcedureAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.Procedure) error {
 		t.Helper()

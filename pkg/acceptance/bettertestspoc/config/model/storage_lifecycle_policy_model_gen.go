@@ -125,6 +125,11 @@ func (s *StorageLifecyclePolicyModel) WithArchiveTier(archiveTier string) *Stora
 	return s
 }
 
+func (s *StorageLifecyclePolicyModel) WithArchiveTierEnum(archiveTier sdk.StorageLifecyclePolicyArchiveTier) *StorageLifecyclePolicyModel {
+	s.ArchiveTier = tfconfig.StringVariable(string(archiveTier))
+	return s
+}
+
 // argument attribute type is not yet supported, so WithArgument can't be generated
 
 func (s *StorageLifecyclePolicyModel) WithBody(body string) *StorageLifecyclePolicyModel {

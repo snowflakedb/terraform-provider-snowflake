@@ -114,7 +114,7 @@ func ReadCatalogIntegrationIcebergRestFunc(withExternalChangesMarking bool) tfsc
 		if diags.HasError() {
 			return diags
 		}
-		diags = catalogIntegrationIcebergRestHandleExternalChangesInDescribeExt(ctx, d, meta, catalogIntegrationIcebergRestDetails, withExternalChangesMarking)
+		diags = catalogIntegrationIcebergRestAfterHandleExternalChangesInDescribeExt(ctx, d, meta, catalogIntegrationIcebergRestDetails, withExternalChangesMarking)
 		if diags.HasError() {
 			return diags
 		}
@@ -185,7 +185,16 @@ func catalogIntegrationIcebergRestApplySetUnset(d *tfschema.ResourceData) (*cata
 }
 
 func catalogIntegrationIcebergRestHandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.CatalogIntegrationIcebergRestDetails, withExternalChangesMarking bool) diag.Diagnostics {
-	if !withExternalChangesMarking || details == nil {
+	if details == nil {
+		return nil
+	}
+	if err := errors.Join(
+		d.Set("catalog_namespace", details.CatalogNamespace),
+		d.Set("catalog_source", details.CatalogSource),
+	); err != nil {
+		return diag.FromErr(err)
+	}
+	if !withExternalChangesMarking {
 		return nil
 	}
 	if err := handleExternalChangesToObjectInFlatDescribe(d,

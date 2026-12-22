@@ -173,6 +173,11 @@ func (d *DynamicTableModel) WithInitialize(initialize string) *DynamicTableModel
 	return d
 }
 
+func (d *DynamicTableModel) WithInitializeEnum(initialize sdk.DynamicTableInitialize) *DynamicTableModel {
+	d.Initialize = tfconfig.StringVariable(string(initialize))
+	return d
+}
+
 func (d *DynamicTableModel) WithIsClone(isClone bool) *DynamicTableModel {
 	d.IsClone = tfconfig.BoolVariable(isClone)
 	return d
@@ -205,6 +210,11 @@ func (d *DynamicTableModel) WithQuery(query string) *DynamicTableModel {
 
 func (d *DynamicTableModel) WithRefreshMode(refreshMode string) *DynamicTableModel {
 	d.RefreshMode = tfconfig.StringVariable(refreshMode)
+	return d
+}
+
+func (d *DynamicTableModel) WithRefreshModeEnum(refreshMode sdk.DynamicTableRefreshMode) *DynamicTableModel {
+	d.RefreshMode = tfconfig.StringVariable(string(refreshMode))
 	return d
 }
 

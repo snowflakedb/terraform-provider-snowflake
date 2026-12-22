@@ -42,6 +42,8 @@ type ResourceModel struct {
 	// ConfigFieldSets and ComputedFieldSets are the SHOW values that SetConfigFields copies into state, see configFieldSets.
 	ConfigFieldSets   []ConfigFieldSet
 	ComputedFieldSets []ConfigFieldSet
+	// DescribeFieldSets are the DESCRIBE values that the generated HandleExternalChangesInDescribe writes into state, see describeFieldSets.
+	DescribeFieldSets []ConfigFieldSet
 	// ShowSchemaOwner is the object whose generated SHOW schema and mapper this resource uses. A variant that reuses its base uses the base.
 	ShowSchemaOwner           string
 	AttributesModification    bool
@@ -391,6 +393,7 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 	model.applyReadFromShow(pairs)
 	model.applyDerivedOutputDiffSuppress(pairs)
 	model.ConfigFieldSets = configFieldSets(input.Object, model)
+	model.DescribeFieldSets = describeFieldSets(input.Object, model)
 	if model.comparesNoShowColumn() {
 		model.Hooks = input.Hooks(ssot.WithHandleExternalChanges(ssot.Omitted()))
 	}

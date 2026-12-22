@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -176,6 +177,11 @@ func (s *ServiceModel) WithServiceCallerTokenValiditySecs(serviceCallerTokenVali
 
 func (s *ServiceModel) WithServiceType(serviceType string) *ServiceModel {
 	s.ServiceType = tfconfig.StringVariable(serviceType)
+	return s
+}
+
+func (s *ServiceModel) WithServiceTypeEnum(serviceType sdk.ServiceType) *ServiceModel {
+	s.ServiceType = tfconfig.StringVariable(string(serviceType))
 	return s
 }
 
