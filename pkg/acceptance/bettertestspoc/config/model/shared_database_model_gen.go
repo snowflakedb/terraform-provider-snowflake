@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -156,13 +157,28 @@ func (s *SharedDatabaseModel) WithLogEventLevel(logEventLevel string) *SharedDat
 	return s
 }
 
+func (s *SharedDatabaseModel) WithLogEventLevelEnum(logEventLevel sdk.LogLevel) *SharedDatabaseModel {
+	s.LogEventLevel = tfconfig.StringVariable(string(logEventLevel))
+	return s
+}
+
 func (s *SharedDatabaseModel) WithLogLevel(logLevel string) *SharedDatabaseModel {
 	s.LogLevel = tfconfig.StringVariable(logLevel)
 	return s
 }
 
+func (s *SharedDatabaseModel) WithLogLevelEnum(logLevel sdk.LogLevel) *SharedDatabaseModel {
+	s.LogLevel = tfconfig.StringVariable(string(logLevel))
+	return s
+}
+
 func (s *SharedDatabaseModel) WithMetricLevel(metricLevel string) *SharedDatabaseModel {
 	s.MetricLevel = tfconfig.StringVariable(metricLevel)
+	return s
+}
+
+func (s *SharedDatabaseModel) WithMetricLevelEnum(metricLevel sdk.MetricLevel) *SharedDatabaseModel {
+	s.MetricLevel = tfconfig.StringVariable(string(metricLevel))
 	return s
 }
 
@@ -186,6 +202,11 @@ func (s *SharedDatabaseModel) WithStorageSerializationPolicy(storageSerializatio
 	return s
 }
 
+func (s *SharedDatabaseModel) WithStorageSerializationPolicyEnum(storageSerializationPolicy sdk.StorageSerializationPolicy) *SharedDatabaseModel {
+	s.StorageSerializationPolicy = tfconfig.StringVariable(string(storageSerializationPolicy))
+	return s
+}
+
 func (s *SharedDatabaseModel) WithSuspendTaskAfterNumFailures(suspendTaskAfterNumFailures int) *SharedDatabaseModel {
 	s.SuspendTaskAfterNumFailures = tfconfig.IntegerVariable(suspendTaskAfterNumFailures)
 	return s
@@ -201,8 +222,18 @@ func (s *SharedDatabaseModel) WithTraceLevel(traceLevel string) *SharedDatabaseM
 	return s
 }
 
+func (s *SharedDatabaseModel) WithTraceLevelEnum(traceLevel sdk.TraceLevel) *SharedDatabaseModel {
+	s.TraceLevel = tfconfig.StringVariable(string(traceLevel))
+	return s
+}
+
 func (s *SharedDatabaseModel) WithUserTaskManagedInitialWarehouseSize(userTaskManagedInitialWarehouseSize string) *SharedDatabaseModel {
 	s.UserTaskManagedInitialWarehouseSize = tfconfig.StringVariable(userTaskManagedInitialWarehouseSize)
+	return s
+}
+
+func (s *SharedDatabaseModel) WithUserTaskManagedInitialWarehouseSizeEnum(userTaskManagedInitialWarehouseSize sdk.WarehouseSize) *SharedDatabaseModel {
+	s.UserTaskManagedInitialWarehouseSize = tfconfig.StringVariable(string(userTaskManagedInitialWarehouseSize))
 	return s
 }
 

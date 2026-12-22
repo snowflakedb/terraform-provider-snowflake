@@ -54,7 +54,7 @@ func (f *FailoverGroupSecondaryResourceAssert) HasPrimary(expected string) *Fail
 }
 
 func (f *FailoverGroupSecondaryResourceAssert) HasPrimarySdk(expected sdk.ExternalObjectIdentifier) *FailoverGroupSecondaryResourceAssert {
-	f.StringValueSet("primary", expected.Name())
+	f.StringValueSet("primary", expected.FullyQualifiedName())
 	return f
 }
 

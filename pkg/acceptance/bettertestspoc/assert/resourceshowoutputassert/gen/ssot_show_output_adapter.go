@@ -41,12 +41,36 @@ func showOutputDetailsFromSsot(obj ssot.Object, kind ssot.OutputKind) SdkObjectS
 		reusedBase = obj.ShowOutputAssertShowOwnerName()
 	}
 	return SdkObjectShowOutputDetails{
-		dataSourceDef: &dataSource,
-		reusedBase:    reusedBase,
+		dataSourceDef:   &dataSource,
+		reusedBase:      reusedBase,
+		enumCollections: enumCollections(obj, kind, skipped),
 		SdkObjectDetails: genhelpers.SdkObjectDetails{
 			IsDataSourceOutput: kind == ssot.DescribeOutput,
 			SkipFields:         ssot.ColumnFieldNames(skipped),
 			StructDetails:      genhelpers.StructDetails{Name: name, Fields: fields},
 		},
 	}
+}
+
+// enumCollections returns the lists and sets of enums among the columns, by Go field name.
+func enumCollections(obj ssot.Object, kind ssot.OutputKind, skipped []*ssot.Attribute) map[string]enumCollection {
+	var colls map[string]enumCollection
+	for _, col := range obj.OutputColumns(kind) {
+		if slices.Contains(skipped, col.Attr) {
+			continue
+		}
+		view := col.View()
+		if !view.IsEnumCollection() {
+			continue
+		}
+		classified := ssot.ClassifyAttribute(obj, view)
+		if classified.SdkKind != "enum" {
+			continue
+		}
+		if colls == nil {
+			colls = make(map[string]enumCollection)
+		}
+		colls[col.GoName()] = enumCollection{sdkType: classified.SdkType, ordered: view.Type == ssot.AttrList}
+	}
+	return colls
 }

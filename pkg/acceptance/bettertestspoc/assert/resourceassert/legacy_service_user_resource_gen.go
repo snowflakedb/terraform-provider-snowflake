@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type LegacyServiceUserResourceAssert struct {
@@ -57,8 +58,18 @@ func (l *LegacyServiceUserResourceAssert) HasBinaryInputFormat(expected string) 
 	return l
 }
 
+func (l *LegacyServiceUserResourceAssert) HasBinaryInputFormatEnum(expected sdk.BinaryInputFormat) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("binary_input_format", string(expected))
+	return l
+}
+
 func (l *LegacyServiceUserResourceAssert) HasBinaryOutputFormat(expected string) *LegacyServiceUserResourceAssert {
 	l.StringValueSet("binary_output_format", expected)
+	return l
+}
+
+func (l *LegacyServiceUserResourceAssert) HasBinaryOutputFormatEnum(expected sdk.BinaryOutputFormat) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("binary_output_format", string(expected))
 	return l
 }
 
@@ -112,6 +123,11 @@ func (l *LegacyServiceUserResourceAssert) HasClientTimestampTypeMapping(expected
 	return l
 }
 
+func (l *LegacyServiceUserResourceAssert) HasClientTimestampTypeMappingEnum(expected sdk.ClientTimestampTypeMapping) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("client_timestamp_type_mapping", string(expected))
+	return l
+}
+
 func (l *LegacyServiceUserResourceAssert) HasComment(expected string) *LegacyServiceUserResourceAssert {
 	l.StringValueSet("comment", expected)
 	return l
@@ -149,6 +165,11 @@ func (l *LegacyServiceUserResourceAssert) HasDefaultRole(expected string) *Legac
 
 func (l *LegacyServiceUserResourceAssert) HasDefaultSecondaryRolesOption(expected string) *LegacyServiceUserResourceAssert {
 	l.StringValueSet("default_secondary_roles_option", expected)
+	return l
+}
+
+func (l *LegacyServiceUserResourceAssert) HasDefaultSecondaryRolesOptionEnum(expected sdk.SecondaryRolesOption) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("default_secondary_roles_option", string(expected))
 	return l
 }
 
@@ -209,8 +230,18 @@ func (l *LegacyServiceUserResourceAssert) HasGeographyOutputFormat(expected stri
 	return l
 }
 
+func (l *LegacyServiceUserResourceAssert) HasGeographyOutputFormatEnum(expected sdk.GeographyOutputFormat) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("geography_output_format", string(expected))
+	return l
+}
+
 func (l *LegacyServiceUserResourceAssert) HasGeometryOutputFormat(expected string) *LegacyServiceUserResourceAssert {
 	l.StringValueSet("geometry_output_format", expected)
+	return l
+}
+
+func (l *LegacyServiceUserResourceAssert) HasGeometryOutputFormatEnum(expected sdk.GeometryOutputFormat) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("geometry_output_format", string(expected))
 	return l
 }
 
@@ -254,8 +285,18 @@ func (l *LegacyServiceUserResourceAssert) HasLogEventLevel(expected string) *Leg
 	return l
 }
 
+func (l *LegacyServiceUserResourceAssert) HasLogEventLevelEnum(expected sdk.LogLevel) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("log_event_level", string(expected))
+	return l
+}
+
 func (l *LegacyServiceUserResourceAssert) HasLogLevel(expected string) *LegacyServiceUserResourceAssert {
 	l.StringValueSet("log_level", expected)
+	return l
+}
+
+func (l *LegacyServiceUserResourceAssert) HasLogLevelEnum(expected sdk.LogLevel) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("log_level", string(expected))
 	return l
 }
 
@@ -281,6 +322,11 @@ func (l *LegacyServiceUserResourceAssert) HasMustChangePassword(expected string)
 
 func (l *LegacyServiceUserResourceAssert) HasNetworkPolicy(expected string) *LegacyServiceUserResourceAssert {
 	l.StringValueSet("network_policy", expected)
+	return l
+}
+
+func (l *LegacyServiceUserResourceAssert) HasNetworkPolicySdk(expected sdk.AccountObjectIdentifier) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("network_policy", expected.Name())
 	return l
 }
 
@@ -419,6 +465,11 @@ func (l *LegacyServiceUserResourceAssert) HasTimestampTypeMapping(expected strin
 	return l
 }
 
+func (l *LegacyServiceUserResourceAssert) HasTimestampTypeMappingEnum(expected sdk.TimestampTypeMapping) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("timestamp_type_mapping", string(expected))
+	return l
+}
+
 func (l *LegacyServiceUserResourceAssert) HasTimestampTzOutputFormat(expected string) *LegacyServiceUserResourceAssert {
 	l.StringValueSet("timestamp_tz_output_format", expected)
 	return l
@@ -434,6 +485,11 @@ func (l *LegacyServiceUserResourceAssert) HasTraceLevel(expected string) *Legacy
 	return l
 }
 
+func (l *LegacyServiceUserResourceAssert) HasTraceLevelEnum(expected sdk.TraceLevel) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("trace_level", string(expected))
+	return l
+}
+
 func (l *LegacyServiceUserResourceAssert) HasTransactionAbortOnError(expected bool) *LegacyServiceUserResourceAssert {
 	l.BoolValueSet("transaction_abort_on_error", expected)
 	return l
@@ -444,6 +500,11 @@ func (l *LegacyServiceUserResourceAssert) HasTransactionDefaultIsolationLevel(ex
 	return l
 }
 
+func (l *LegacyServiceUserResourceAssert) HasTransactionDefaultIsolationLevelEnum(expected sdk.TransactionDefaultIsolationLevel) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("transaction_default_isolation_level", string(expected))
+	return l
+}
+
 func (l *LegacyServiceUserResourceAssert) HasTwoDigitCenturyStart(expected int) *LegacyServiceUserResourceAssert {
 	l.IntValueSet("two_digit_century_start", expected)
 	return l
@@ -451,6 +512,11 @@ func (l *LegacyServiceUserResourceAssert) HasTwoDigitCenturyStart(expected int) 
 
 func (l *LegacyServiceUserResourceAssert) HasUnsupportedDdlAction(expected string) *LegacyServiceUserResourceAssert {
 	l.StringValueSet("unsupported_ddl_action", expected)
+	return l
+}
+
+func (l *LegacyServiceUserResourceAssert) HasUnsupportedDdlActionEnum(expected sdk.UnsupportedDDLAction) *LegacyServiceUserResourceAssert {
+	l.StringValueSet("unsupported_ddl_action", string(expected))
 	return l
 }
 

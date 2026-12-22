@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type UserResourceAssert struct {
@@ -57,8 +58,18 @@ func (u *UserResourceAssert) HasBinaryInputFormat(expected string) *UserResource
 	return u
 }
 
+func (u *UserResourceAssert) HasBinaryInputFormatEnum(expected sdk.BinaryInputFormat) *UserResourceAssert {
+	u.StringValueSet("binary_input_format", string(expected))
+	return u
+}
+
 func (u *UserResourceAssert) HasBinaryOutputFormat(expected string) *UserResourceAssert {
 	u.StringValueSet("binary_output_format", expected)
+	return u
+}
+
+func (u *UserResourceAssert) HasBinaryOutputFormatEnum(expected sdk.BinaryOutputFormat) *UserResourceAssert {
+	u.StringValueSet("binary_output_format", string(expected))
 	return u
 }
 
@@ -112,6 +123,11 @@ func (u *UserResourceAssert) HasClientTimestampTypeMapping(expected string) *Use
 	return u
 }
 
+func (u *UserResourceAssert) HasClientTimestampTypeMappingEnum(expected sdk.ClientTimestampTypeMapping) *UserResourceAssert {
+	u.StringValueSet("client_timestamp_type_mapping", string(expected))
+	return u
+}
+
 func (u *UserResourceAssert) HasComment(expected string) *UserResourceAssert {
 	u.StringValueSet("comment", expected)
 	return u
@@ -149,6 +165,11 @@ func (u *UserResourceAssert) HasDefaultRole(expected string) *UserResourceAssert
 
 func (u *UserResourceAssert) HasDefaultSecondaryRolesOption(expected string) *UserResourceAssert {
 	u.StringValueSet("default_secondary_roles_option", expected)
+	return u
+}
+
+func (u *UserResourceAssert) HasDefaultSecondaryRolesOptionEnum(expected sdk.SecondaryRolesOption) *UserResourceAssert {
+	u.StringValueSet("default_secondary_roles_option", string(expected))
 	return u
 }
 
@@ -217,8 +238,18 @@ func (u *UserResourceAssert) HasGeographyOutputFormat(expected string) *UserReso
 	return u
 }
 
+func (u *UserResourceAssert) HasGeographyOutputFormatEnum(expected sdk.GeographyOutputFormat) *UserResourceAssert {
+	u.StringValueSet("geography_output_format", string(expected))
+	return u
+}
+
 func (u *UserResourceAssert) HasGeometryOutputFormat(expected string) *UserResourceAssert {
 	u.StringValueSet("geometry_output_format", expected)
+	return u
+}
+
+func (u *UserResourceAssert) HasGeometryOutputFormatEnum(expected sdk.GeometryOutputFormat) *UserResourceAssert {
+	u.StringValueSet("geometry_output_format", string(expected))
 	return u
 }
 
@@ -267,8 +298,18 @@ func (u *UserResourceAssert) HasLogEventLevel(expected string) *UserResourceAsse
 	return u
 }
 
+func (u *UserResourceAssert) HasLogEventLevelEnum(expected sdk.LogLevel) *UserResourceAssert {
+	u.StringValueSet("log_event_level", string(expected))
+	return u
+}
+
 func (u *UserResourceAssert) HasLogLevel(expected string) *UserResourceAssert {
 	u.StringValueSet("log_level", expected)
+	return u
+}
+
+func (u *UserResourceAssert) HasLogLevelEnum(expected sdk.LogLevel) *UserResourceAssert {
+	u.StringValueSet("log_level", string(expected))
 	return u
 }
 
@@ -304,6 +345,11 @@ func (u *UserResourceAssert) HasMustChangePassword(expected string) *UserResourc
 
 func (u *UserResourceAssert) HasNetworkPolicy(expected string) *UserResourceAssert {
 	u.StringValueSet("network_policy", expected)
+	return u
+}
+
+func (u *UserResourceAssert) HasNetworkPolicySdk(expected sdk.AccountObjectIdentifier) *UserResourceAssert {
+	u.StringValueSet("network_policy", expected.Name())
 	return u
 }
 
@@ -442,6 +488,11 @@ func (u *UserResourceAssert) HasTimestampTypeMapping(expected string) *UserResou
 	return u
 }
 
+func (u *UserResourceAssert) HasTimestampTypeMappingEnum(expected sdk.TimestampTypeMapping) *UserResourceAssert {
+	u.StringValueSet("timestamp_type_mapping", string(expected))
+	return u
+}
+
 func (u *UserResourceAssert) HasTimestampTzOutputFormat(expected string) *UserResourceAssert {
 	u.StringValueSet("timestamp_tz_output_format", expected)
 	return u
@@ -457,6 +508,11 @@ func (u *UserResourceAssert) HasTraceLevel(expected string) *UserResourceAssert 
 	return u
 }
 
+func (u *UserResourceAssert) HasTraceLevelEnum(expected sdk.TraceLevel) *UserResourceAssert {
+	u.StringValueSet("trace_level", string(expected))
+	return u
+}
+
 func (u *UserResourceAssert) HasTransactionAbortOnError(expected bool) *UserResourceAssert {
 	u.BoolValueSet("transaction_abort_on_error", expected)
 	return u
@@ -467,6 +523,11 @@ func (u *UserResourceAssert) HasTransactionDefaultIsolationLevel(expected string
 	return u
 }
 
+func (u *UserResourceAssert) HasTransactionDefaultIsolationLevelEnum(expected sdk.TransactionDefaultIsolationLevel) *UserResourceAssert {
+	u.StringValueSet("transaction_default_isolation_level", string(expected))
+	return u
+}
+
 func (u *UserResourceAssert) HasTwoDigitCenturyStart(expected int) *UserResourceAssert {
 	u.IntValueSet("two_digit_century_start", expected)
 	return u
@@ -474,6 +535,11 @@ func (u *UserResourceAssert) HasTwoDigitCenturyStart(expected int) *UserResource
 
 func (u *UserResourceAssert) HasUnsupportedDdlAction(expected string) *UserResourceAssert {
 	u.StringValueSet("unsupported_ddl_action", expected)
+	return u
+}
+
+func (u *UserResourceAssert) HasUnsupportedDdlActionEnum(expected sdk.UnsupportedDDLAction) *UserResourceAssert {
+	u.StringValueSet("unsupported_ddl_action", string(expected))
 	return u
 }
 

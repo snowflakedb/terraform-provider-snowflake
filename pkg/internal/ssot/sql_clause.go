@@ -38,6 +38,8 @@ const (
 	SqlQuotesSingle SqlQuotes = "single_quotes"
 	SqlQuotesDouble SqlQuotes = "double_quotes"
 	SqlQuotesNo     SqlQuotes = "no_quotes"
+	// SqlQuotesDoubleDollar wraps a string in $$ with no space. It is valid on a string parameter.
+	SqlQuotesDoubleDollar SqlQuotes = "double_dollar_quotes"
 )
 
 // SqlParens is the parentheses ddl tag. Zero means no parentheses tag.
@@ -377,8 +379,9 @@ func (a *Attribute) defaultSqlClause(use ClauseUse) SqlClause {
 	case AttrEnum:
 		return EnumParameter()
 	case AttrList, AttrSet:
-		if item := a.enumListItemName(); item != "" {
-			return ListParameter(item)
+		if a.Elem != nil && a.Elem.Type == AttrEnum && a.Elem.Enum != nil && a.Elem.Enum.Name != "" {
+			// A list of enums is a slice of the enum, with each item in single quotes.
+			return ListParameter(a.Elem.Enum.Name, SingleQuotes())
 		}
 		return ListParameter("")
 	case AttrIdentifier:
@@ -386,22 +389,6 @@ func (a *Attribute) defaultSqlClause(use ClauseUse) SqlClause {
 	default:
 		panic(fmt.Sprintf("attribute %q: no default SQL clause for type %q", a.Name, a.Type))
 	}
-}
-
-// EnumListItemName is the query struct for a list whose element is an enum.
-// The struct has one field, Value, a required single-quoted keyword of that enum.
-func EnumListItemName(enum *Enum) string {
-	if enum == nil || enum.Name == "" {
-		panic("enum list item needs an enum name")
-	}
-	return enum.Name + "ListItem"
-}
-
-func (a *Attribute) enumListItemName() string {
-	if a.Elem == nil || a.Elem.Type != AttrEnum || a.Elem.Enum == nil || a.Elem.Enum.Name == "" {
-		return ""
-	}
-	return EnumListItemName(a.Elem.Enum)
 }
 
 func overlaySqlClause(base, over SqlClause) SqlClause {
@@ -707,6 +694,12 @@ func NoQuotes() SqlClauseOption {
 
 func DoubleQuotes() SqlClauseOption {
 	return func(c *SqlClause) { c.Quotes = SqlQuotesDouble }
+}
+
+// DoubleDollarQuotes writes a string parameter between $$ with no space, so the first line of a multi-line value starts
+// right after the opening $$ (AS $$value$$).
+func DoubleDollarQuotes() SqlClauseOption {
+	return func(c *SqlClause) { c.Quotes = SqlQuotesDoubleDollar }
 }
 
 func SingleQuotes() SqlClauseOption {

@@ -40,7 +40,13 @@ var excludedAttributeNames = []string{
 	resources.ShowKeysOutputAttributeName,
 }
 
-func ModelFromResourceSchemaDetails(resourceSchemaDetails genhelpers.ResourceSchemaDetails, preamble *genhelpers.PreambleModel, _ *log.Logger) ResourceAssertionsModel {
+// ModelFromResourceSchemaDetails builds the model of a resource schema without SDK types.
+func ModelFromResourceSchemaDetails(resourceSchemaDetails genhelpers.ResourceSchemaDetails, preamble *genhelpers.PreambleModel, logger *log.Logger) ResourceAssertionsModel {
+	return modelFromResourceSchemaDetails(resourceSchemaDetails, nil, preamble, logger)
+}
+
+// modelFromResourceSchemaDetails also types the attributes that have an SDK type hint. A resource generated from ssot gets the types from its definition instead.
+func modelFromResourceSchemaDetails(resourceSchemaDetails genhelpers.ResourceSchemaDetails, hints genhelpers.SdkTypeHints, preamble *genhelpers.PreambleModel, _ *log.Logger) ResourceAssertionsModel {
 	attributes := make([]ResourceAttributeAssertionModel, 0)
 	for _, attr := range resourceSchemaDetails.Attributes {
 		if slices.Contains(excludedAttributeNames, attr.Name) || attr.WriteOnly {
@@ -63,6 +69,7 @@ func ModelFromResourceSchemaDetails(resourceSchemaDetails genhelpers.ResourceSch
 			ExpectedType:                 expectedType,
 			AssertionCreator:             assertionCreator,
 			ShouldGenerateTypedAssertion: assertionCreator != "",
+			SdkValueType:                 hints.For(resourceSchemaDetails.Name, attr.Name),
 		})
 	}
 

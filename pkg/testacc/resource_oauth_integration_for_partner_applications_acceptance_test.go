@@ -50,7 +50,7 @@ func TestAcc_OauthIntegrationForPartnerApplications_BasicUseCase(t *testing.T) {
 		WithEnabled(r.BooleanTrue).
 		WithOauthIssueRefreshTokens(r.BooleanFalse).
 		WithOauthRefreshTokenValidity(86400).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone)).
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone).
 		WithAllowedRoles(allowedRole.ID()).
 		WithComment(comment)
 
@@ -258,7 +258,7 @@ func TestAcc_OauthIntegrationForPartnerApplications_CompleteUseCase(t *testing.T
 		WithEnabled(r.BooleanTrue).
 		WithOauthIssueRefreshTokens(r.BooleanFalse).
 		WithOauthRefreshTokenValidity(86400).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone)).
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone).
 		WithAllowedRoles(allowedRole.ID()).
 		WithComment(comment)
 
@@ -360,7 +360,7 @@ func TestAcc_OauthIntegrationForPartnerApplications_BasicTableauDesktop(t *testi
 		WithEnabled(datasources.BooleanTrue).
 		WithOauthIssueRefreshTokens(datasources.BooleanFalse).
 		WithOauthRefreshTokenValidity(22222).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionImplicit))
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionImplicit)
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
@@ -605,7 +605,7 @@ func TestAcc_OauthIntegrationForPartnerApplications_Complete(t *testing.T) {
 		WithEnabled(datasources.BooleanTrue).
 		WithOauthIssueRefreshTokens(datasources.BooleanFalse).
 		WithOauthRefreshTokenValidity(86400).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionImplicit)).
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionImplicit).
 		WithComment(comment)
 
 	resource.Test(t, resource.TestCase{
@@ -687,7 +687,7 @@ func TestAcc_OauthIntegrationForPartnerApplications_Invalid(t *testing.T) {
 	allowedRole, allowedRoleCleanup := testClient().Role.CreateRole(t)
 	t.Cleanup(allowedRoleCleanup)
 	allowedRolesWithImplicitModel := model.OauthIntegrationForPartnerApplications("test", id.Name(), string(sdk.OauthSecurityIntegrationClientOptionTableauDesktop)).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionImplicit)).
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionImplicit).
 		WithAllowedRoles(allowedRole.ID())
 
 	resource.Test(t, resource.TestCase{
@@ -731,13 +731,13 @@ func TestAcc_OauthIntegrationForPartnerApplications_AllowedRolesListDriftDetecti
 		"test", id.Name(),
 		string(sdk.OauthSecurityIntegrationClientOptionLooker),
 	).WithOauthRedirectUri(validUrl).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone))
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone)
 
 	fixedModel := model.OauthIntegrationForPartnerApplications(
 		"test", id.Name(),
 		string(sdk.OauthSecurityIntegrationClientOptionLooker),
 	).WithOauthRedirectUri(validUrl).
-		WithOauthUseSecondaryRoles(string(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone)).
+		WithOauthUseSecondaryRolesEnum(sdk.OauthSecurityIntegrationUseSecondaryRolesOptionNone).
 		WithAllowedRoles(allowedRole.ID())
 
 	resource.Test(t, resource.TestCase{

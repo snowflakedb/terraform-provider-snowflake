@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -53,10 +54,24 @@ func (a *AuthenticationPolicyResourceAssert) HasAuthenticationMethods(expected .
 	return a
 }
 
+func (a *AuthenticationPolicyResourceAssert) HasAuthenticationMethodsEnum(expected ...sdk.AuthenticationMethodsOption) *AuthenticationPolicyResourceAssert {
+	a.SetContainsExactlyStringValues("authentication_methods", collections.Map(expected, func(value sdk.AuthenticationMethodsOption) string {
+		return string(value)
+	})...)
+	return a
+}
+
 // typed assert for "client_policy" (type: Set) is not currently supported
 
 func (a *AuthenticationPolicyResourceAssert) HasClientTypes(expected ...string) *AuthenticationPolicyResourceAssert {
 	a.SetContainsExactlyStringValues("client_types", expected...)
+	return a
+}
+
+func (a *AuthenticationPolicyResourceAssert) HasClientTypesEnum(expected ...sdk.ClientTypesOption) *AuthenticationPolicyResourceAssert {
+	a.SetContainsExactlyStringValues("client_types", collections.Map(expected, func(value sdk.ClientTypesOption) string {
+		return string(value)
+	})...)
 	return a
 }
 
@@ -72,6 +87,13 @@ func (a *AuthenticationPolicyResourceAssert) HasFullyQualifiedName(expected stri
 
 func (a *AuthenticationPolicyResourceAssert) HasMfaAuthenticationMethods(expected ...string) *AuthenticationPolicyResourceAssert {
 	a.SetContainsExactlyStringValues("mfa_authentication_methods", expected...)
+	return a
+}
+
+func (a *AuthenticationPolicyResourceAssert) HasMfaAuthenticationMethodsEnum(expected ...sdk.MfaAuthenticationMethodsOption) *AuthenticationPolicyResourceAssert {
+	a.SetContainsExactlyStringValues("mfa_authentication_methods", collections.Map(expected, func(value sdk.MfaAuthenticationMethodsOption) string {
+		return string(value)
+	})...)
 	return a
 }
 
@@ -91,6 +113,13 @@ func (a *AuthenticationPolicyResourceAssert) HasMfaEnrollmentEnum(expected sdk.M
 
 func (a *AuthenticationPolicyResourceAssert) HasSecurityIntegrations(expected ...string) *AuthenticationPolicyResourceAssert {
 	a.SetContainsExactlyStringValues("security_integrations", expected...)
+	return a
+}
+
+func (a *AuthenticationPolicyResourceAssert) HasSecurityIntegrationsSdk(expected ...sdk.AccountObjectIdentifier) *AuthenticationPolicyResourceAssert {
+	a.SetContainsExactlyStringValues("security_integrations", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return a
 }
 

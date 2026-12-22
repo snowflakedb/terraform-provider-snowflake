@@ -48,7 +48,13 @@ func ImportProjectionPolicy(ctx context.Context, d *tfschema.ResourceData, meta 
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := projectionPolicySetFieldsNotSetByReadExt(d, id, projectionPolicy, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		d.Set("database", id.DatabaseName()),
+		d.Set("schema", id.SchemaName()),
+		projectionPolicyAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, projectionPolicy, importPermissiveMode),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

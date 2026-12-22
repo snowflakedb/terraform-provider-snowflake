@@ -162,6 +162,7 @@ body:
         - resource:iceberg_table_from_files
         - resource:iceberg_table_from_rest
         - resource:image_repository
+        - resource:ingress_policy
         - resource:intelligence_cortex_agent_attachment
         - resource:job_service
         - resource:join_policy
@@ -305,6 +306,7 @@ body:
         - data_source:hybrid_tables
         - data_source:iceberg_tables
         - data_source:image_repositories
+        - data_source:ingress_policies
         - data_source:join_policies
         - data_source:listings
         - data_source:maintenance_policies

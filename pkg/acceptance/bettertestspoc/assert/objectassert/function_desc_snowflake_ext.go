@@ -48,6 +48,28 @@ func (f *FunctionDetailsAssert) HasInstalledPackagesNotEmpty() *FunctionDetailsA
 	return f
 }
 
+func (f *FunctionDetailsAssert) HasExternalAccessIntegrationsInAnyOrder(expected ...sdk.AccountObjectIdentifier) *FunctionDetailsAssert {
+	f.AddAssertion(func(t *testing.T, o *sdk.FunctionDetails) error {
+		t.Helper()
+		if !assert2.ElementsMatch(t, expected, o.ExternalAccessIntegrations) {
+			return fmt.Errorf("expected external access integrations (in any order): %v; got: %v", expected, o.ExternalAccessIntegrations)
+		}
+		return nil
+	})
+	return f
+}
+
+func (f *FunctionDetailsAssert) HasImportsInAnyOrder(expected ...sdk.NormalizedPath) *FunctionDetailsAssert {
+	f.AddAssertion(func(t *testing.T, o *sdk.FunctionDetails) error {
+		t.Helper()
+		if !assert2.ElementsMatch(t, expected, o.Imports) {
+			return fmt.Errorf("expected imports (in any order): %v; got: %v", expected, o.Imports)
+		}
+		return nil
+	})
+	return f
+}
+
 func (f *FunctionDetailsAssert) HasExactlyPackagesInAnyOrder(packages ...string) *FunctionDetailsAssert {
 	f.AddAssertion(func(t *testing.T, o *sdk.FunctionDetails) error {
 		t.Helper()

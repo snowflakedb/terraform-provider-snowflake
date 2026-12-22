@@ -134,11 +134,12 @@ var CatalogIntegrationOpenCatalogAttrs = struct {
 	},
 	Id: ssot.Attribute{Name: "id", Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier", Readonly: true},
 	CatalogSource: ssot.Attribute{
-		Name:        "catalog_source",
-		Type:        ssot.AttrEnum,
-		Description: "Specifies the type of catalog source. This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens.",
-		Enum:        CatalogIntegrationCatalogSourceType,
-		Readonly:    true,
+		Name:         "catalog_source",
+		Type:         ssot.AttrEnum,
+		Description:  "Specifies the type of catalog source. This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens.",
+		Enum:         CatalogIntegrationCatalogSourceTypeSupported,
+		DescribeEnum: CatalogIntegrationCatalogSourceType,
+		FixedValue:   "POLARIS",
 	},
 	TableFormat: ssot.Attribute{Name: "table_format", Type: ssot.AttrEnum, Enum: CatalogIntegrationTableFormat, Readonly: true},
 	Name:        ssot.Attribute{Name: "name", Type: ssot.AttrString, Readonly: true},
@@ -165,10 +166,6 @@ var CatalogIntegrationOpenCatalog = ssot.Object{
 	DescribeFailRead:       true,
 	IdType:                 "AccountObjectIdentifier",
 	AttributesModification: true,
-	// catalog_source is describe-only. The schema ext adds it; assertions read it from here.
-	ComputedAttributes: []ssot.Attribute{
-		CatalogIntegrationOpenCatalogAttrs.CatalogSource,
-	},
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
 			ssot.WithSchema(
@@ -202,6 +199,9 @@ var CatalogIntegrationOpenCatalog = ssot.Object{
 	},
 	ResourceDescription: "Resource used to manage catalog integration objects for Apache Iceberg™ tables that integrate with Snowflake Open Catalog. For more information, check [catalog integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-open-catalog).",
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithShowByIdInSdk(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
@@ -219,6 +219,7 @@ var CatalogIntegrationOpenCatalog = ssot.Object{
 		CatalogIntegrationOpenCatalogAttrs.CatalogNamespace,
 		CatalogIntegrationOpenCatalogAttrs.RestConfig,
 		CatalogIntegrationOpenCatalogAttrs.RestAuthentication,
+		CatalogIntegrationOpenCatalogAttrs.CatalogSource,
 	},
 	Create: ssot.CreateSpec{
 		Doc: "https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-open-catalog",

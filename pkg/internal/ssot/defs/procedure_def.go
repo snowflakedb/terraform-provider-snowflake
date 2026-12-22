@@ -39,7 +39,12 @@ func procedureReturns() ssot.Attribute {
 //   - CREATE PROCEDURE accepts IF NOT EXISTS.
 //   - CREATE PROCEDURE accepts the procedure parameters but ignores them. Only ALTER PROCEDURE SET sets them.
 //   - ALTER PROCEDURE sets and unsets AUTO_EVENT_LOGGING, ENABLE_CONSOLE_OUTPUT, LOG_EVENT_LEVEL, and METRIC_LEVEL.
-//   - ALTER PROCEDURE unsets EXTERNAL_ACCESS_INTEGRATIONS, SECRETS, and the parameters.
+//   - ALTER PROCEDURE unsets EXTERNAL_ACCESS_INTEGRATIONS and the parameters.
+//   - ALTER PROCEDURE UNSET SECRETS runs without an error, but it does nothing: the procedure keeps its secrets.
+//     ALTER PROCEDURE SET SECRETS = () is the only way to remove them.
+//   - Removing the external access integrations does not remove the secrets, it only hides them. DESCRIBE PROCEDURE
+//     and GET_DDL stop showing the secrets, but SHOW PROCEDURES still lists them, and DESCRIBE PROCEDURE shows them
+//     again once an integration is added back.
 //   - CREATE PROCEDURE for Java, Python, and Scala rejects the null input behavior and the volatility where the page
 //     lists them, after HANDLER. Snowflake accepts them right after LANGUAGE.
 //   - SECURE is accepted for SQL, EXTERNAL_ACCESS_INTEGRATIONS and SECRETS for Scala, and NULL after the JavaScript and
@@ -56,6 +61,24 @@ var Procedure = ssot.Object{
 	BaseVariant:     &ssot.BaseVariant{NotResource: true},
 	AdditionalEnums: []*ssot.Enum{NullInputBehavior, ProcedureExecuteAs, ProcedureArgumentMode},
 	Generators: []ssot.GeneratorOption{
+		ssot.WithShowOutputAssert(
+			ssot.ShowOutputShow(ssot.ShowOutputShowSkipFields(
+				&functionAndProcedureShowAttrs.Arguments,
+				&functionAndProcedureShowAttrs.ArgumentsRaw,
+				&functionAndProcedureShowAttrs.ReturnTypeRaw,
+			)),
+			ssot.ShowOutputDescribe(ssot.ShowOutputDescribeSkipFields(
+				&functionAndProcedureDescribeAttrs.Signature,
+				&functionAndProcedureDescribeAttrs.Returns,
+			)),
+		),
+		ssot.WithObjectAssert(
+			ssot.ObjectAssertShow(),
+			ssot.ObjectAssertDescribe(
+				ssot.ObjectAssertDescribeMethod("DescribeDetails"),
+				ssot.ObjectAssertDescribeSkipFields(&functionAndProcedureDescribeAttrs.Signature),
+			),
+		),
 		ssot.WithSdk(
 			ssot.SdkCreateForVariants(),
 			ssot.SdkAlter(ssot.SdkAlterSetList()),
@@ -71,7 +94,7 @@ var Procedure = ssot.Object{
 			ssot.SdkDescribe(
 				ssot.SdkDescribeDoc("https://docs.snowflake.com/en/sql-reference/sql/desc-procedure"),
 				ssot.SdkDescribeDetails(
-					ssot.SdkDescribeDetailsNestedField(&functionAndProcedureAttrs.Imports, &functionAndProcedureAttrs.Secrets),
+					ssot.SdkDescribeDetailsNestedField(&functionAndProcedureAttrs.Secrets),
 					ssot.SdkDescribeDetailsMethod(),
 					ssot.SdkDescribeDetailsParseIgnoreUnknown(),
 					ssot.SdkDescribeDetailsParse(
@@ -162,7 +185,6 @@ var Procedure = ssot.Object{
 			ssot.AlterUnset(
 				&functionAndProcedureAttrs.Comment,
 				&functionAndProcedureAttrs.ExternalAccessIntegrations,
-				&functionAndProcedureAttrs.Secrets,
 				ssot.Parameters,
 			),
 			ssot.AlterSetTags(),

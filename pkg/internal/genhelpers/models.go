@@ -99,12 +99,16 @@ func SdkMethodSuffix(sdkKind string) string {
 }
 
 // SdkValueMapper selects the mapper that stores a richer value as the Terraform string.
-func SdkValueMapper(kind string) Mapper {
+// An account object identifier is stored by its name. Any other identifier, an account identifier included, is stored fully qualified.
+func SdkValueMapper(kind, sdkType string) Mapper {
 	switch kind {
 	case "bool":
 		return FormatBool
 	case "identifier":
-		return Name
+		if sdkType == "sdk.AccountObjectIdentifier" {
+			return Name
+		}
+		return FullyQualifiedName
 	default:
 		return CastToString
 	}

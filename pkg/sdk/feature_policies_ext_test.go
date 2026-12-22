@@ -10,13 +10,15 @@ import (
 func init() {
 	id := featurePoliciesTestIdSchemaObjectIdentifier
 	renameTarget := randomSchemaObjectIdentifier()
-	policyDefinition := "blocked_creation_rules:\n  - object_type: TABLE\n    block_when: \"$IS_TEMPORARY\""
+	policyDefinition := `blocked_creation_rules:
+  - object_type: TABLE
+    block_when: "$IS_TEMPORARY"`
 	comment := "some comment"
 	tag1 := NewAccountObjectIdentifier("tag1")
 	tag2 := NewAccountObjectIdentifier("tag2")
-	blockedTypes := []FeaturePolicyObjectTypeListItem{
-		{Value: FeaturePolicyObjectTypeTasks},
-		{Value: FeaturePolicyObjectTypeTables},
+	blockedTypes := []FeaturePolicyObjectType{
+		FeaturePolicyObjectTypeTasks,
+		FeaturePolicyObjectTypeTables,
 	}
 
 	featurePoliciesTests.Create.
@@ -36,9 +38,9 @@ func init() {
 			func(opts *CreateFeaturePolicyOptions) {
 				opts.IfNotExists = new(true)
 				opts.Comment = new(comment)
-				opts.PolicyDefinition = &FeaturePolicyPolicyDefinition{PolicyDefinition: policyDefinition}
+				opts.PolicyDefinition = new(policyDefinition)
 			},
-			"CREATE FEATURE POLICY IF NOT EXISTS %s BLOCKED_OBJECT_TYPES_FOR_CREATION = ('TASKS', 'TABLES') COMMENT = '%s' AS $$ %s $$",
+			"CREATE FEATURE POLICY IF NOT EXISTS %s BLOCKED_OBJECT_TYPES_FOR_CREATION = ('TASKS', 'TABLES') COMMENT = '%s' AS $$%s$$",
 			id.FullyQualifiedName(), comment, policyDefinition,
 		).
 		withAdditionalSqlCasef(
@@ -51,9 +53,9 @@ func init() {
 			"sql_Create_policyDefinitionOnly",
 			func(opts *CreateFeaturePolicyOptions) {
 				opts.BlockedObjectTypesForCreation = nil
-				opts.PolicyDefinition = &FeaturePolicyPolicyDefinition{PolicyDefinition: policyDefinition}
+				opts.PolicyDefinition = new(policyDefinition)
 			},
-			"CREATE FEATURE POLICY %s AS $$ %s $$",
+			"CREATE FEATURE POLICY %s AS $$%s$$",
 			id.FullyQualifiedName(), policyDefinition,
 		)
 
@@ -94,10 +96,10 @@ func init() {
 			case_FeaturePolicies_sql_Alter_SetPolicyDefinition,
 			func(opts *AlterFeaturePolicyOptions) {
 				opts.SetPolicyDefinition = &FeaturePolicyAlterPolicyDefinition{
-					PolicyDefinition: FeaturePolicyPolicyDefinition{PolicyDefinition: policyDefinition},
+					PolicyDefinition: policyDefinition,
 				}
 			},
-			"ALTER FEATURE POLICY %s AS $$ %s $$",
+			"ALTER FEATURE POLICY %s AS $$%s$$",
 			id.FullyQualifiedName(), policyDefinition,
 		).
 		withModifyAndExpectedSqlf(
@@ -265,59 +267,5 @@ func Test_ParseFeaturePolicyDescribed(t *testing.T) {
 		})
 
 		require.ErrorContains(t, err, "parsing blocked_object_types_for_creation")
-	})
-}
-
-func Test_NormalizeFeaturePolicyDefinition(t *testing.T) {
-	const definition = "conditions:\n  - name: is_temp\n    expression: \"$IS_TEMPORARY\"\nblocked_creation_rules:\n  - object_type: TASK\n    block_when_any: [is_temp]"
-	want, err := NormalizeFeaturePolicyDefinition(definition)
-	require.NoError(t, err)
-	require.NotEmpty(t, want)
-
-	t.Run("equivalent definitions", func(t *testing.T) {
-		for name, other := range map[string]string{
-			"outer whitespace":  " " + definition + "\n ",
-			"indentation width": "conditions:\n    - name: is_temp\n      expression: \"$IS_TEMPORARY\"\nblocked_creation_rules:\n    - object_type: TASK\n      block_when_any: [is_temp]",
-			"key order":         "blocked_creation_rules:\n  - object_type: TASK\n    block_when_any: [is_temp]\nconditions:\n  - name: is_temp\n    expression: \"$IS_TEMPORARY\"",
-			"flow versus block": "conditions:\n  - name: is_temp\n    expression: \"$IS_TEMPORARY\"\nblocked_creation_rules:\n  - object_type: TASK\n    block_when_any:\n      - is_temp",
-			"comments":          "# a comment\n" + definition + "\n# another comment",
-			"quoting":           "conditions:\n  - name: 'is_temp'\n    expression: \"$IS_TEMPORARY\"\nblocked_creation_rules:\n  - object_type: TASK\n    block_when_any: [is_temp]",
-		} {
-			t.Run(name, func(t *testing.T) {
-				got, err := NormalizeFeaturePolicyDefinition(other)
-				require.NoError(t, err)
-				require.Equal(t, want, got)
-			})
-		}
-	})
-
-	t.Run("different definitions", func(t *testing.T) {
-		for name, other := range map[string]string{
-			"different value":      "conditions:\n  - name: is_temp\n    expression: \"$IS_TEMPORARY\"\nblocked_creation_rules:\n  - object_type: TABLE\n    block_when_any: [is_temp]",
-			"different case":       "conditions:\n  - name: is_temp\n    expression: \"$is_temporary\"\nblocked_creation_rules:\n  - object_type: TASK\n    block_when_any: [is_temp]",
-			"different list items": "conditions:\n  - name: is_temp\n    expression: \"$IS_TEMPORARY\"\nblocked_creation_rules:\n  - object_type: TASK\n    block_when_any: [is_temp, other]",
-			"missing key":          "blocked_creation_rules:\n  - object_type: TASK\n    block_when_any: [is_temp]",
-		} {
-			t.Run(name, func(t *testing.T) {
-				got, err := NormalizeFeaturePolicyDefinition(other)
-				require.NoError(t, err)
-				require.NotEqual(t, want, got)
-			})
-		}
-	})
-
-	t.Run("empty and comment only definitions", func(t *testing.T) {
-		for _, empty := range []string{"", "  \n\t ", "# only a comment"} {
-			got, err := NormalizeFeaturePolicyDefinition(empty)
-			require.NoError(t, err)
-			require.Empty(t, got)
-		}
-	})
-
-	t.Run("invalid definitions return an error", func(t *testing.T) {
-		for _, invalid := range []string{"{broken", "conditions: [unclosed", "- a\n- b"} {
-			_, err := NormalizeFeaturePolicyDefinition(invalid)
-			require.Error(t, err, invalid)
-		}
 	})
 }

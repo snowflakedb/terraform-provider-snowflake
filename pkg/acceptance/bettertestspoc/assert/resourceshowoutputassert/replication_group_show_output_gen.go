@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -153,6 +154,20 @@ func (r *ReplicationGroupShowOutputAssert) HasErrorIntegration(expected sdk.Acco
 
 func (r *ReplicationGroupShowOutputAssert) HasIsPrimaryReadOnly(expected bool) *ReplicationGroupShowOutputAssert {
 	r.BoolValueSet("is_primary_read_only", expected)
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasObjectTypesEnum(expected ...sdk.ReplicationGroupObjectType) *ReplicationGroupShowOutputAssert {
+	r.ListContainsExactlyStringValuesInOrder("object_types", collections.Map(expected, func(value sdk.ReplicationGroupObjectType) string {
+		return string(value)
+	})...)
+	return r
+}
+
+func (r *ReplicationGroupShowOutputAssert) HasAllowedIntegrationTypesEnum(expected ...sdk.ReplicationGroupIntegrationType) *ReplicationGroupShowOutputAssert {
+	r.ListContainsExactlyStringValuesInOrder("allowed_integration_types", collections.Map(expected, func(value sdk.ReplicationGroupIntegrationType) string {
+		return string(value)
+	})...)
 	return r
 }
 

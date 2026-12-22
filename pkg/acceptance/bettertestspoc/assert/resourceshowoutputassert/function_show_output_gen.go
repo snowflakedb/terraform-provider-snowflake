@@ -75,6 +75,11 @@ func (f *FunctionShowOutputAssert) HasMaxNumArguments(expected int) *FunctionSho
 	return f
 }
 
+func (f *FunctionShowOutputAssert) HasReturnType(expected string) *FunctionShowOutputAssert {
+	f.StringValueSet("return_type", expected)
+	return f
+}
+
 func (f *FunctionShowOutputAssert) HasDescription(expected string) *FunctionShowOutputAssert {
 	f.StringValueSet("description", expected)
 	return f
@@ -125,11 +130,6 @@ func (f *FunctionShowOutputAssert) HasIsAiFunction(expected bool) *FunctionShowO
 	return f
 }
 
-func (f *FunctionShowOutputAssert) HasReturnTypeRaw(expected string) *FunctionShowOutputAssert {
-	f.StringValueSet("return_type_raw", expected)
-	return f
-}
-
 ////////////////////////////////
 // Attribute not empty checks //
 ////////////////////////////////
@@ -171,6 +171,11 @@ func (f *FunctionShowOutputAssert) HasMinNumArgumentsNotEmpty() *FunctionShowOut
 
 func (f *FunctionShowOutputAssert) HasMaxNumArgumentsNotEmpty() *FunctionShowOutputAssert {
 	f.ValuePresent("max_num_arguments")
+	return f
+}
+
+func (f *FunctionShowOutputAssert) HasReturnTypeNotEmpty() *FunctionShowOutputAssert {
+	f.ValuePresent("return_type")
 	return f
 }
 
@@ -224,11 +229,6 @@ func (f *FunctionShowOutputAssert) HasIsAiFunctionNotEmpty() *FunctionShowOutput
 	return f
 }
 
-func (f *FunctionShowOutputAssert) HasReturnTypeRawNotEmpty() *FunctionShowOutputAssert {
-	f.ValuePresent("return_type_raw")
-	return f
-}
-
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////
@@ -273,8 +273,8 @@ func (f *FunctionShowOutputAssert) HasNoMaxNumArguments() *FunctionShowOutputAss
 	return f
 }
 
-func (f *FunctionShowOutputAssert) HasNoArguments() *FunctionShowOutputAssert {
-	f.ValueSet("arguments.#", "0")
+func (f *FunctionShowOutputAssert) HasNoReturnType() *FunctionShowOutputAssert {
+	f.ValueNotSet("return_type")
 	return f
 }
 
@@ -335,20 +335,5 @@ func (f *FunctionShowOutputAssert) HasNoIsDataMetric() *FunctionShowOutputAssert
 
 func (f *FunctionShowOutputAssert) HasNoIsAiFunction() *FunctionShowOutputAssert {
 	f.ValueNotSet("is_ai_function")
-	return f
-}
-
-func (f *FunctionShowOutputAssert) HasNoArgumentsRaw() *FunctionShowOutputAssert {
-	f.ValueSet("arguments_raw.#", "0")
-	return f
-}
-
-func (f *FunctionShowOutputAssert) HasNoReturnType() *FunctionShowOutputAssert {
-	f.ValueNotSet("return_type")
-	return f
-}
-
-func (f *FunctionShowOutputAssert) HasNoReturnTypeRaw() *FunctionShowOutputAssert {
-	f.ValueNotSet("return_type_raw")
 	return f
 }

@@ -162,11 +162,11 @@ type replicationGroupAlterRequests struct {
 func replicationGroupApplySetUnset(d *tfschema.ResourceData) (*replicationGroupAlterRequests, error) {
 	setObjectLists, set, unset := sdk.NewReplicationGroupSetRequest(), sdk.NewReplicationGroupSetRequest(), sdk.NewReplicationGroupUnsetRequest()
 	errs := errors.Join(
-		listValueUpdateSetOnlyBuilder(d, "object_types", setObjectLists.WithObjectTypes, toReplicationGroupObjectTypes),
+		listValueUpdateSetOnlyBuilder(d, "object_types", setObjectLists.WithObjectTypes, enumFromAny(sdk.ToReplicationGroupObjectType)),
 		listValueUpdateSetOnlyBuilder(d, "allowed_databases", setObjectLists.WithAllowedDatabases, toReplicationGroupAllowedDatabases),
 		listValueUpdateSetOnlyBuilder(d, "allowed_external_volumes", setObjectLists.WithAllowedExternalVolumes, toReplicationGroupAllowedExternalVolumes),
 		listValueUpdateSetOnlyBuilder(d, "allowed_shares", setObjectLists.WithAllowedShares, toReplicationGroupAllowedShares),
-		listValueUpdateSetOnlyBuilder(d, "allowed_integration_types", setObjectLists.WithAllowedIntegrationTypes, toReplicationGroupAllowedIntegrationTypes),
+		listValueUpdateSetOnlyBuilder(d, "allowed_integration_types", setObjectLists.WithAllowedIntegrationTypes, enumFromAny(sdk.ToReplicationGroupIntegrationType)),
 		stringAttributeUpdateBuilder(d, "replication_schedule", set.WithReplicationSchedule, unset.WithReplicationSchedule),
 		accountObjectIdentifierAttributeUpdate(d, "error_integration", &set.ErrorIntegration, &unset.ErrorIntegration),
 		stringAttributeUpdateBuilder(d, "comment", set.WithComment, unset.WithComment),

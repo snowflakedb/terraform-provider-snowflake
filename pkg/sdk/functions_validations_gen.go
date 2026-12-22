@@ -185,8 +185,8 @@ func (opts *AlterFunctionOptions) validate() error {
 		}
 	}
 	if valueSet(opts.Unset) {
-		if !anyValueSet(opts.Unset.EnableConsoleOutput, opts.Unset.LogEventLevel, opts.Unset.LogLevel, opts.Unset.MetricLevel, opts.Unset.TraceLevel, opts.Unset.Comment, opts.Unset.ExternalAccessIntegrations, opts.Unset.Secrets) {
-			errs = append(errs, errAtLeastOneOf("AlterFunctionOptions.Unset", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations", "Secrets"))
+		if !anyValueSet(opts.Unset.EnableConsoleOutput, opts.Unset.LogEventLevel, opts.Unset.LogLevel, opts.Unset.MetricLevel, opts.Unset.TraceLevel, opts.Unset.Comment, opts.Unset.ExternalAccessIntegrations) {
+			errs = append(errs, errAtLeastOneOf("AlterFunctionOptions.Unset", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations"))
 		}
 	}
 	if valueSet(opts.SetTags) {

@@ -31,6 +31,9 @@ var WarehouseAdaptiveAttrs = struct {
 	},
 	// FixedValue sends WAREHOUSE_TYPE = 'ADAPTIVE' on CREATE. The schema field is computed.
 	// SHOW drift suppression is skipped, so a different type recreates the resource.
+	// TODO [next PRs]: The import accepts every type except INTERACTIVE, because a warehouse of another type is converted to ADAPTIVE with
+	// an in-place ALTER (see UpdateMapping). A fixed attribute with an update mapping gets no generated import guard, so the
+	// INTERACTIVE rejection stays in warehouseAdaptiveSetFieldsNotSetByReadExt.
 	WarehouseType: ssot.Attribute{
 		Name:          "warehouse_type",
 		Type:          ssot.AttrString,
@@ -99,6 +102,8 @@ var WarehouseAdaptive = ssot.Object{
 	},
 	ResourceDescription: "Resource used to manage adaptive warehouse objects. Adaptive Compute is a compute service focused on delivering strong performance with effortless operations. It replaces the fixed compute of the Standard Warehouse with a workload-aware one that adapts to your queries automatically. The system decides how to allocate resources for the best performance, eliminating the need for infrastructure tuning.",
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithSetConfigFields(ssot.Generated()),
 		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithApplySetUnset(ssot.Generated()),

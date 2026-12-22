@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -130,6 +131,11 @@ func (f *FileFormatCsvModel) WithBinaryFormat(binaryFormat string) *FileFormatCs
 	return f
 }
 
+func (f *FileFormatCsvModel) WithBinaryFormatEnum(binaryFormat sdk.BinaryFormat) *FileFormatCsvModel {
+	f.BinaryFormat = tfconfig.StringVariable(string(binaryFormat))
+	return f
+}
+
 func (f *FileFormatCsvModel) WithComment(comment string) *FileFormatCsvModel {
 	f.Comment = tfconfig.StringVariable(comment)
 	return f
@@ -137,6 +143,11 @@ func (f *FileFormatCsvModel) WithComment(comment string) *FileFormatCsvModel {
 
 func (f *FileFormatCsvModel) WithCompression(compression string) *FileFormatCsvModel {
 	f.Compression = tfconfig.StringVariable(compression)
+	return f
+}
+
+func (f *FileFormatCsvModel) WithCompressionEnum(compression sdk.CsvCompression) *FileFormatCsvModel {
+	f.Compression = tfconfig.StringVariable(string(compression))
 	return f
 }
 
@@ -152,6 +163,11 @@ func (f *FileFormatCsvModel) WithEmptyFieldAsNull(emptyFieldAsNull string) *File
 
 func (f *FileFormatCsvModel) WithEncoding(encoding string) *FileFormatCsvModel {
 	f.Encoding = tfconfig.StringVariable(encoding)
+	return f
+}
+
+func (f *FileFormatCsvModel) WithEncodingEnum(encoding sdk.CsvEncoding) *FileFormatCsvModel {
+	f.Encoding = tfconfig.StringVariable(string(encoding))
 	return f
 }
 

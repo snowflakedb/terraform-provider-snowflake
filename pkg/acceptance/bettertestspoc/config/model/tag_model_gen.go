@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -133,6 +134,11 @@ func (t *TagModel) WithNoAllowedValues(noAllowedValues bool) *TagModel {
 
 func (t *TagModel) WithPropagate(propagate string) *TagModel {
 	t.Propagate = tfconfig.StringVariable(propagate)
+	return t
+}
+
+func (t *TagModel) WithPropagateEnum(propagate sdk.TagPropagation) *TagModel {
+	t.Propagate = tfconfig.StringVariable(string(propagate))
 	return t
 }
 

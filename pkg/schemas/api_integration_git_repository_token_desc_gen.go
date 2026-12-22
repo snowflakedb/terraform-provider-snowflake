@@ -22,6 +22,11 @@ var DescribeApiIntegrationGitRepositoryTokenSchema = mergeSchema(map[string]*sch
 		Type:     schema.TypeString,
 		Computed: true,
 	},
+	"use_privatelink_endpoint": {
+		Type:     schema.TypeBool,
+		Computed: true,
+	},
+	// tls_trusted_certificates: manual addition and mapping is needed
 	// allowed_prefixes: manual addition and mapping is needed
 	// blocked_prefixes: manual addition and mapping is needed
 	"comment": {
@@ -37,6 +42,8 @@ func ApiIntegrationGitRepositoryTokenToSchema(apiIntegrationGitRepositoryToken *
 	apiIntegrationGitRepositoryTokenSchema["enabled"] = apiIntegrationGitRepositoryToken.Enabled
 	// api_provider: manual addition and mapping is needed
 	apiIntegrationGitRepositoryTokenSchema["allowed_authentication_secrets"] = apiIntegrationGitRepositoryToken.AllowedAuthenticationSecrets
+	apiIntegrationGitRepositoryTokenSchema["use_privatelink_endpoint"] = apiIntegrationGitRepositoryToken.UsePrivatelinkEndpoint
+	// tls_trusted_certificates: manual addition and mapping is needed
 	// allowed_prefixes: manual addition and mapping is needed
 	// blocked_prefixes: manual addition and mapping is needed
 	apiIntegrationGitRepositoryTokenSchema["comment"] = apiIntegrationGitRepositoryToken.Comment

@@ -15,15 +15,30 @@
             {{ $modelVar }}.{{ $attributeNameCamel }} = {{ .MethodImport }}.{{ .VariableMethod }}({{ FirstLetterLowercase $attributeNameCamel }})
             return {{ $modelVar }}
         }
-    {{ else }}
+    {{ else if not .SdkType }}
         // {{ .Name }} attribute type is not yet supported, so With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }} can't be generated
     {{ end }}
     {{- if .SdkType }}{{/* TODO [next PRs]: migrate ssot-derived model generation to only the new methods. */}}
-
-        func ({{ $modelVar }} *{{ $modelName }}) With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ SdkMethodSuffix .SdkKind }}({{ FirstLetterLowercase $attributeNameCamel }} {{ .SdkType }}) *{{ $modelName }} {
-            {{ $modelVar }}.{{ $attributeNameCamel }} = tfconfig.StringVariable({{ RunMapper (SdkValueMapper .SdkKind) (FirstLetterLowercase $attributeNameCamel) }})
+        {{- $param := FirstLetterLowercase $attributeNameCamel }}
+        {{ if or .IsList .IsSet }}
+        func ({{ $modelVar }} *{{ $modelName }}) With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ SdkMethodSuffix .SdkKind }}({{ $param }} ...{{ .SdkType }}) *{{ $modelName }} {
+            {{- if .IsList }}
+            if len({{ $param }}) == 0 {
+                {{ $modelVar }}.{{ $attributeNameCamel }} = config.EmptyListVariable()
+                return {{ $modelVar }}
+            }
+            {{- end }}
+            {{ $modelVar }}.{{ $attributeNameCamel }} = tfconfig.{{ if .IsList }}List{{ else }}Set{{ end }}Variable(collections.Map({{ $param }}, func(value {{ .SdkType }}) tfconfig.Variable {
+                return tfconfig.StringVariable({{ RunMapper (SdkValueMapper .SdkKind .SdkType) "value" }})
+            })...)
             return {{ $modelVar }}
         }
+        {{ else }}
+        func ({{ $modelVar }} *{{ $modelName }}) With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ SdkMethodSuffix .SdkKind }}({{ $param }} {{ .SdkType }}) *{{ $modelName }} {
+            {{ $modelVar }}.{{ $attributeNameCamel }} = tfconfig.StringVariable({{ RunMapper (SdkValueMapper .SdkKind .SdkType) $param }})
+            return {{ $modelVar }}
+        }
+        {{ end }}
     {{- end }}
 
 {{ end -}}

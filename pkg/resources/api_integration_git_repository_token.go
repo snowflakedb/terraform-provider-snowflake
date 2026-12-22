@@ -9,6 +9,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -19,6 +20,24 @@ import (
 
 var apiIntegrationGitRepositoryTokenSchema = func() map[string]*schema.Schema {
 	apiIntegrationGitRepositoryToken := map[string]*schema.Schema{
+		"use_privatelink_endpoint": {
+			Type:             schema.TypeString,
+			Optional:         true,
+			Default:          BooleanDefault,
+			ValidateDiagFunc: validateBooleanString,
+			DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInDescribe("use_privatelink_endpoint"),
+			Description:      booleanStringFieldDescription("Specifies whether to use the private link endpoint for Git HTTPS."),
+		},
+		"tls_trusted_certificates": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:             schema.TypeString,
+				ValidateDiagFunc: IsValidIdentifier[sdk.SchemaObjectIdentifier](),
+			},
+			DiffSuppressFunc: suppressIdentifierQuoting,
+			Description:      "Specifies secrets containing certificates Snowflake trusts when connecting to a Git host over private link. Needed when the host uses a self-signed certificate or a private CA. Each entry must be a fully-qualified name of a Snowflake secret of type generic string.",
+		},
 		DescribeOutputAttributeName: {
 			Type:        schema.TypeList,
 			Computed:    true,
@@ -53,12 +72,13 @@ func ApiIntegrationGitRepositoryToken() *schema.Resource {
 		Timeouts: defaultTimeouts,
 		CustomizeDiff: customdiff.All(
 			ComputedIfAnyAttributeChanged(apiIntegrationGitRepositoryTokenSchema, ShowOutputAttributeName, "enabled", "comment"),
-			ComputedIfAnyAttributeChanged(apiIntegrationGitRepositoryTokenSchema, DescribeOutputAttributeName, "enabled", "api_allowed_prefixes", "api_blocked_prefixes", "comment", "all_allowed_authentication_secrets", "no_allowed_authentication_secrets", "allowed_authentication_secrets"),
+			ComputedIfAnyAttributeChanged(apiIntegrationGitRepositoryTokenSchema, DescribeOutputAttributeName, "enabled", "api_allowed_prefixes", "api_blocked_prefixes", "comment", "all_allowed_authentication_secrets", "no_allowed_authentication_secrets", "allowed_authentication_secrets", "use_privatelink_endpoint", "tls_trusted_certificates"),
 		),
 	}
 }
 
 func ImportApiIntegrationGitRepositoryToken(ctx context.Context, d *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
+	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
 	return importApiIntegrationWithDetails(
 		ctx, d, meta,
 		func(ctx context.Context, client *sdk.Client, id sdk.AccountObjectIdentifier) (*sdk.ApiIntegrationGitHttpsApiDetails, error) {
@@ -72,7 +92,7 @@ func ImportApiIntegrationGitRepositoryToken(ctx context.Context, d *schema.Resou
 					details.ApiProvider,
 				)
 			}
-			return nil
+			return importBooleanStringAttribute(d, "use_privatelink_endpoint", importPermissiveMode, details.UsePrivatelinkEndpoint)
 		},
 	)
 }
@@ -93,6 +113,12 @@ func CreateApiIntegrationGitRepositoryToken(ctx context.Context, d *schema.Resou
 	}
 	if secretsReq != nil {
 		gitParams.WithAllowedAuthenticationSecrets(*secretsReq)
+	}
+	if err = errors.Join(
+		booleanStringAttributeCreateBuilder(d, "use_privatelink_endpoint", gitParams.WithUsePrivatelinkEndpoint),
+		listValueCreate(d, "tls_trusted_certificates", &gitParams.TlsTrustedCertificates, func(v any) (sdk.SchemaObjectIdentifier, error) { return sdk.ParseSchemaObjectIdentifier(v.(string)) }),
+	); err != nil {
+		return diag.FromErr(err)
 	}
 
 	if err = client.ApiIntegrations.Create(ctx, request.WithGitHttpsApiTokenBasedProviderParams(*gitParams)); err != nil {
@@ -131,8 +157,16 @@ func ReadApiIntegrationGitRepositoryToken(ctx context.Context, d *schema.Resourc
 		return diag.FromErr(fmt.Errorf("could not describe API integration git HTTPS API token-based (%s): %w", d.Id(), err))
 	}
 
+	if err = handleExternalChangesToObjectInFlatDescribe(
+		d,
+		outputMapping{"use_privatelink_endpoint", "use_privatelink_endpoint", gitDetails.UsePrivatelinkEndpoint, booleanStringFromBool(gitDetails.UsePrivatelinkEndpoint), nil},
+	); err != nil {
+		return diag.FromErr(err)
+	}
 	errs := errors.Join(
 		handleApiIntegrationCommonRead(d, id, s, gitDetails.AllowedPrefixes, gitDetails.BlockedPrefixes),
+		// not reading use_privatelink_endpoint on purpose (handled as external change to describe output)
+		d.Set("tls_trusted_certificates", collections.Map(gitDetails.TlsTrustedCertificates, sdk.SchemaObjectIdentifier.FullyQualifiedName)),
 		d.Set(DescribeOutputAttributeName, []map[string]any{schemas.ApiIntegrationGitRepositoryTokenToSchema(gitDetails.AsToken())}),
 	)
 	return diag.FromErr(errs)
@@ -164,6 +198,13 @@ func UpdateApiIntegrationGitRepositoryToken(ctx context.Context, d *schema.Resou
 		} else {
 			gitUnset.WithAllowedAuthenticationSecrets(true)
 		}
+	}
+
+	if err := errors.Join(
+		booleanStringAttributeUpdateBuilder(d, "use_privatelink_endpoint", gitSet.WithUsePrivatelinkEndpoint, gitUnset.WithUsePrivatelinkEndpoint),
+		listValueUpdateBuilder(d, "tls_trusted_certificates", gitSet.WithTlsTrustedCertificates, gitUnset.WithTlsTrustedCertificates, func(v any) (sdk.SchemaObjectIdentifier, error) { return sdk.ParseSchemaObjectIdentifier(v.(string)) }),
+	); err != nil {
+		return diag.FromErr(err)
 	}
 
 	if !reflect.DeepEqual(*gitSet, *sdk.NewSetGitHttpsApiTokenBasedParamsRequest()) {

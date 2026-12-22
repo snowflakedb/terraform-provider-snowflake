@@ -22,24 +22,14 @@ type FeaturePolicies interface {
 
 // CreateFeaturePolicyOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-feature-policy.
 type CreateFeaturePolicyOptions struct {
-	create                        bool                              `ddl:"static" sql:"CREATE"`
-	OrReplace                     *bool                             `ddl:"keyword" sql:"OR REPLACE"`
-	featurePolicy                 bool                              `ddl:"static" sql:"FEATURE POLICY"`
-	IfNotExists                   *bool                             `ddl:"keyword" sql:"IF NOT EXISTS"`
-	name                          SchemaObjectIdentifier            `ddl:"identifier"`
-	BlockedObjectTypesForCreation []FeaturePolicyObjectTypeListItem `ddl:"parameter,parentheses" sql:"BLOCKED_OBJECT_TYPES_FOR_CREATION"`
-	Comment                       *string                           `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	PolicyDefinition              *FeaturePolicyPolicyDefinition    `ddl:"list,no_comma"`
-}
-
-type FeaturePolicyObjectTypeListItem struct {
-	Value FeaturePolicyObjectType `ddl:"keyword,single_quotes"`
-}
-
-type FeaturePolicyPolicyDefinition struct {
-	as               bool   `ddl:"static" sql:"AS $$"`
-	PolicyDefinition string `ddl:"keyword,no_quotes"`
-	closeAs          bool   `ddl:"static" sql:"$$"`
+	create                        bool                      `ddl:"static" sql:"CREATE"`
+	OrReplace                     *bool                     `ddl:"keyword" sql:"OR REPLACE"`
+	featurePolicy                 bool                      `ddl:"static" sql:"FEATURE POLICY"`
+	IfNotExists                   *bool                     `ddl:"keyword" sql:"IF NOT EXISTS"`
+	name                          SchemaObjectIdentifier    `ddl:"identifier"`
+	BlockedObjectTypesForCreation []FeaturePolicyObjectType `ddl:"parameter,single_quotes,parentheses" sql:"BLOCKED_OBJECT_TYPES_FOR_CREATION"`
+	Comment                       *string                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	PolicyDefinition              *string                   `ddl:"parameter,double_dollar_quotes,no_equals" sql:"AS"`
 }
 
 // AlterFeaturePolicyOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-feature-policy.
@@ -57,12 +47,12 @@ type AlterFeaturePolicyOptions struct {
 }
 
 type FeaturePolicyAlterPolicyDefinition struct {
-	PolicyDefinition FeaturePolicyPolicyDefinition `ddl:"list,no_comma"`
+	PolicyDefinition string `ddl:"parameter,double_dollar_quotes,no_equals" sql:"AS"`
 }
 
 type FeaturePolicySet struct {
-	BlockedObjectTypesForCreation []FeaturePolicyObjectTypeListItem `ddl:"parameter,parentheses" sql:"BLOCKED_OBJECT_TYPES_FOR_CREATION"`
-	Comment                       *string                           `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	BlockedObjectTypesForCreation []FeaturePolicyObjectType `ddl:"parameter,single_quotes,parentheses" sql:"BLOCKED_OBJECT_TYPES_FOR_CREATION"`
+	Comment                       *string                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
 }
 
 type FeaturePolicyUnset struct {

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -43,8 +44,22 @@ func (f *FailoverGroupResourceAssert) HasAllowedAccounts(expected ...string) *Fa
 	return f
 }
 
+func (f *FailoverGroupResourceAssert) HasAllowedAccountsSdk(expected ...sdk.AccountIdentifier) *FailoverGroupResourceAssert {
+	f.SetContainsExactlyStringValues("allowed_accounts", collections.Map(expected, func(value sdk.AccountIdentifier) string {
+		return value.FullyQualifiedName()
+	})...)
+	return f
+}
+
 func (f *FailoverGroupResourceAssert) HasAllowedDatabases(expected ...string) *FailoverGroupResourceAssert {
 	f.SetContainsExactlyStringValues("allowed_databases", expected...)
+	return f
+}
+
+func (f *FailoverGroupResourceAssert) HasAllowedDatabasesSdk(expected ...sdk.AccountObjectIdentifier) *FailoverGroupResourceAssert {
+	f.SetContainsExactlyStringValues("allowed_databases", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return f
 }
 
@@ -53,13 +68,34 @@ func (f *FailoverGroupResourceAssert) HasAllowedExternalVolumes(expected ...stri
 	return f
 }
 
+func (f *FailoverGroupResourceAssert) HasAllowedExternalVolumesSdk(expected ...sdk.AccountObjectIdentifier) *FailoverGroupResourceAssert {
+	f.SetContainsExactlyStringValues("allowed_external_volumes", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
+	return f
+}
+
 func (f *FailoverGroupResourceAssert) HasAllowedIntegrationTypes(expected ...string) *FailoverGroupResourceAssert {
 	f.SetContainsExactlyStringValues("allowed_integration_types", expected...)
 	return f
 }
 
+func (f *FailoverGroupResourceAssert) HasAllowedIntegrationTypesEnum(expected ...sdk.FailoverGroupIntegrationType) *FailoverGroupResourceAssert {
+	f.SetContainsExactlyStringValues("allowed_integration_types", collections.Map(expected, func(value sdk.FailoverGroupIntegrationType) string {
+		return string(value)
+	})...)
+	return f
+}
+
 func (f *FailoverGroupResourceAssert) HasAllowedShares(expected ...string) *FailoverGroupResourceAssert {
 	f.SetContainsExactlyStringValues("allowed_shares", expected...)
+	return f
+}
+
+func (f *FailoverGroupResourceAssert) HasAllowedSharesSdk(expected ...sdk.AccountObjectIdentifier) *FailoverGroupResourceAssert {
+	f.SetContainsExactlyStringValues("allowed_shares", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return f
 }
 
@@ -95,6 +131,13 @@ func (f *FailoverGroupResourceAssert) HasIsPrimary(expected bool) *FailoverGroup
 
 func (f *FailoverGroupResourceAssert) HasObjectTypes(expected ...string) *FailoverGroupResourceAssert {
 	f.SetContainsExactlyStringValues("object_types", expected...)
+	return f
+}
+
+func (f *FailoverGroupResourceAssert) HasObjectTypesEnum(expected ...sdk.FailoverGroupObjectType) *FailoverGroupResourceAssert {
+	f.SetContainsExactlyStringValues("object_types", collections.Map(expected, func(value sdk.FailoverGroupObjectType) string {
+		return string(value)
+	})...)
 	return f
 }
 

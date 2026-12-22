@@ -144,8 +144,19 @@ var accountSchema = map[string]*schema.Schema{
 	"consumption_billing_entity": {
 		Type:             schema.TypeString,
 		Optional:         true,
+		Description:      "This field is deprecated. It will be removed in the next major release. Use `contract_number` instead. Determines which billing entity is responsible for the account's consumption-based billing..",
+		Deprecated:       "This field is deprecated. It will be removed in the next major release. Use `contract_number` instead. These two fields are mutually exclusive.",
 		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("consumption_billing_entity_name"),
-		Description:      "Determines which billing entity is responsible for the account's consumption-based billing.",
+		ConflictsWith:    []string{"contract_number"},
+	},
+	"contract_number": {
+		Type:             schema.TypeInt,
+		Optional:         true,
+		Default:          IntDefault,
+		Description:      "Specifies the contract number for the account (check `SHOW ORGANIZATION CONTRACTS`). Removing it from the configuration does not change the contract of the account, because Snowflake has no way to unset it. This field is mutually exclusive with deprecated `consumption_billing_entity` field.",
+		ConflictsWith:    []string{"consumption_billing_entity"},
+		ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(1)),
+		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("contract_number"),
 	},
 	FullyQualifiedNameAttributeName: schemas.FullyQualifiedNameSchema,
 	ShowOutputAttributeName: {
@@ -168,7 +179,7 @@ func Account() *schema.Resource {
 
 		CustomizeDiff: TrackingCustomDiffWrapper(resources.Account, customdiff.All(
 			ComputedIfAnyAttributeChanged(accountSchema, FullyQualifiedNameAttributeName, "name"),
-			ComputedIfAnyAttributeChanged(accountSchema, ShowOutputAttributeName, "name", "is_org_admin", "consumption_billing_entity"),
+			ComputedIfAnyAttributeChanged(accountSchema, ShowOutputAttributeName, "name", "is_org_admin", "consumption_billing_entity", "contract_number"),
 		)),
 
 		Schema: accountSchema,
@@ -238,6 +249,7 @@ func ImportAccount(ctx context.Context, d *schema.ResourceData, meta any) ([]*sc
 		d.Set("comment", comment),
 		d.Set("is_org_admin", isOrgAdmin),
 		d.Set("consumption_billing_entity", consumptionBillingEntity),
+		d.Set("contract_number", IntDefault),
 	); err != nil {
 		return nil, err
 	}
@@ -291,6 +303,9 @@ func CreateAccount(ctx context.Context, d *schema.ResourceData, meta any) diag.D
 	if v, ok := d.GetOk("consumption_billing_entity"); ok {
 		req.WithConsumptionBillingEntity(v.(string))
 	}
+	if v := d.Get("contract_number").(int); v != IntDefault {
+		req.WithContractNumber(v)
+	}
 
 	err := client.Accounts.Create(ctx, req)
 	if err != nil {
@@ -300,6 +315,10 @@ func CreateAccount(ctx context.Context, d *schema.ResourceData, meta any) diag.D
 	// CREATE ACCOUNT can succeed before the account is visible in SHOW ACCOUNTS
 	// (especially across regions). Poll until it appears or the create timeout
 	// on ctx is reached (also configurable via timeouts.create).
+	// When contract_number is configured, also wait until SHOW ACCOUNTS returns it, because Snowflake applies it with a delay
+	// and the show_output would otherwise keep the default contract of the organization.
+	contractNumber := d.Get("contract_number").(int)
+	contractNumberConfigured := contractNumber != IntDefault
 	var account *sdk.Account
 	if err := util.RetryWithContext(ctx, 3*time.Second, func() (error, bool) {
 		account, err = client.Accounts.ShowByID(ctx, id)
@@ -309,6 +328,9 @@ func CreateAccount(ctx context.Context, d *schema.ResourceData, meta any) diag.D
 				return nil, false
 			}
 			return err, true
+		}
+		if contractNumberConfigured && (account.ContractNumber == nil || *account.ContractNumber != contractNumber) {
+			return nil, false
 		}
 		return nil, true
 	}); err != nil {
@@ -372,9 +394,17 @@ func ReadAccount(withExternalChangesMarking bool) schema.ReadContextFunc {
 				comment = *account.Comment
 			}
 
-			var consumptionBillingEntityName string
-			if account.ConsumptionBillingEntityName != nil {
-				consumptionBillingEntityName = *account.ConsumptionBillingEntityName
+			// consumption_billing_entity is deprecated and not read anymore: Snowflake does not keep its name in sync
+			// with the contract number (the name keeps pointing at the previous billing entity after contract_number is changed).
+			// The contract number is returned for every account, even when it was not set explicitly (the first contract of the organization is used then).
+			// The state keeps IntDefault for a contract_number that is not configured, so the external change is reported only for a configured one.
+			var contractNumber int
+			if account.ContractNumber != nil {
+				contractNumber = *account.ContractNumber
+			}
+			contractNumberInState := contractNumber
+			if d.Get("contract_number").(int) == IntDefault {
+				contractNumberInState = IntDefault
 			}
 
 			var edition sdk.AccountEdition
@@ -394,7 +424,7 @@ func ReadAccount(withExternalChangesMarking bool) schema.ReadContextFunc {
 				outputMapping{"region_group", "region_group", regionGroup, regionGroup, nil},
 				outputMapping{"snowflake_region", "region", account.SnowflakeRegion, account.SnowflakeRegion, nil},
 				outputMapping{"comment", "comment", comment, comment, nil},
-				outputMapping{"consumption_billing_entity_name", "consumption_billing_entity", consumptionBillingEntityName, consumptionBillingEntityName, nil},
+				outputMapping{"contract_number", "contract_number", contractNumber, contractNumberInState, nil},
 			); err != nil {
 				return diag.FromErr(err)
 			}
@@ -416,6 +446,7 @@ func ReadAccount(withExternalChangesMarking bool) schema.ReadContextFunc {
 				"is_org_admin",
 				"grace_period_in_days",
 				"consumption_billing_entity",
+				"contract_number",
 			}); err != nil {
 				return diag.FromErr(err)
 			}
@@ -501,6 +532,37 @@ func UpdateAccount(ctx context.Context, d *schema.ResourceData, meta any) diag.D
 				return diag.FromErr(err)
 			}
 		}
+	}
+
+	if d.HasChange("contract_number") {
+		newContractNumber := d.Get("contract_number").(int)
+		if newContractNumber != IntDefault {
+			if err := client.Accounts.Alter(ctx, sdk.NewAlterAccountRequest().
+				WithName(id.AsAccountObjectIdentifier()).
+				WithSet(*sdk.NewAccountSetRequest().WithContractNumber(newContractNumber)),
+			); err != nil {
+				return diag.FromErr(err)
+			}
+
+			// ALTER ACCOUNT SET CONTRACT_NUMBER is applied by Snowflake with a delay of a few seconds, and SHOW ACCOUNTS returns the previous
+			// contract until then. Poll until the new one is returned, so the read below (and the show_output saved in the state) is not stale.
+			// The wait never fails the update: after the timeout the next refresh picks the value up.
+			accountId := id.AsAccountObjectIdentifier()
+			waitCtx, cancel := context.WithTimeout(ctx, time.Minute)
+			defer cancel()
+			if err := util.RetryWithContext(waitCtx, 2*time.Second, func() (error, bool) {
+				account, err := client.Accounts.ShowByID(waitCtx, accountId)
+				if err != nil {
+					log.Printf("[DEBUG] waiting for the contract number of account %s resulted in error: %v", accountId.FullyQualifiedName(), err)
+					return nil, false
+				}
+				return nil, account.ContractNumber != nil && *account.ContractNumber == newContractNumber
+			}); err != nil {
+				log.Printf("[WARN] contract number of account %s was not observed as %d in SHOW ACCOUNTS: %v", accountId.FullyQualifiedName(), newContractNumber, err)
+			}
+		}
+		// Removing contract_number from the configuration is intentionally a no-op: Snowflake has no UNSET for it,
+		// and the account keeps its current contract (the first contract of the organization when it was never set).
 	}
 
 	return ReadAccount(false)(ctx, d, meta)

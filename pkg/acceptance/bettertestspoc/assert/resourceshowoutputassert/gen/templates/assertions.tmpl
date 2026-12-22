@@ -22,6 +22,18 @@
     {{ end }}
 {{ end -}}
 
+{{ range .Attributes -}}
+    {{ if and .EnumCollectionType (not .SkipGeneration) -}}
+        {{/* Typed variant for a list or a set of enums. The slice itself gets no string assertion. */}}
+        func ({{ $assertVar }} *{{ $assertName }}) Has{{ .Name }}{{ SdkMethodSuffix "enum" }}(expected ...{{ .EnumCollectionType }}) *{{ $assertName }} {
+            {{ $assertVar }}.{{ if .EnumCollectionOrdered }}ListContainsExactlyStringValuesInOrder{{ else }}SetContainsExactlyStringValues{{ end }}("{{ SnakeCase .Name }}", collections.Map(expected, func(value {{ .EnumCollectionType }}) string {
+                return string(value)
+            })...)
+            return {{ $assertVar }}
+        }
+    {{ end }}
+{{ end -}}
+
 {{ if .HasNotEmptyAttributes -}}
 ////////////////////////////////
 // Attribute not empty checks //

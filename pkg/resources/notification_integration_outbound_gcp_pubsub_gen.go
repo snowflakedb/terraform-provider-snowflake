@@ -106,11 +106,6 @@ func ReadNotificationIntegrationOutboundGcpPubsubFunc(withExternalChangesMarking
 			return diag.FromErr(err)
 		}
 
-		if err = setStateToValuesFromConfig(d, notificationIntegrationOutboundGcpPubsubSchema, []string{
-			"direction",
-		}); err != nil {
-			return diag.FromErr(err)
-		}
 		errs := errors.Join(
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.NotificationIntegrationToSchema(notificationIntegrationOutboundGcpPubsub)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.NotificationIntegrationOutboundGcpPubsubDetailsToSchema(notificationIntegrationOutboundGcpPubsubDetails)}),
@@ -200,6 +195,7 @@ func DeleteNotificationIntegrationOutboundGcpPubsub(ctx context.Context, d *tfsc
 func notificationIntegrationOutboundGcpPubsubSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
 		d.Set("enabled", obj.Enabled),
+		d.Set("direction", obj.Direction),
 		d.Set("comment", obj.Comment),
 	)
 }

@@ -38,14 +38,6 @@ type CreateReplicationGroupOptions struct {
 	ErrorIntegration        *AccountObjectIdentifier          `ddl:"identifier,equals" sql:"ERROR_INTEGRATION"`
 }
 
-type ReplicationGroupObjectTypeListItem struct {
-	Value ReplicationGroupObjectType `ddl:"keyword,single_quotes"`
-}
-
-type ReplicationGroupIntegrationTypeListItem struct {
-	Value ReplicationGroupIntegrationType `ddl:"keyword,single_quotes"`
-}
-
 // CreateSecondaryReplicationGroupOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-replication-group.
 type CreateSecondaryReplicationGroupOptions struct {
 	create           bool                     `ddl:"static" sql:"CREATE"`

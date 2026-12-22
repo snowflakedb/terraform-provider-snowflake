@@ -85,6 +85,7 @@ const (
 	IcebergTableFromFiles                                  resource = "snowflake_iceberg_table_from_files"
 	IcebergTableFromRest                                   resource = "snowflake_iceberg_table_from_rest"
 	ImageRepository                                        resource = "snowflake_image_repository"
+	IngressPolicy                                          resource = "snowflake_ingress_policy"
 	IntelligenceCortexAgentAttachment                      resource = "snowflake_intelligence_cortex_agent_attachment"
 	InternalStage                                          resource = "snowflake_stage_internal"
 	JobService                                             resource = "snowflake_job_service"

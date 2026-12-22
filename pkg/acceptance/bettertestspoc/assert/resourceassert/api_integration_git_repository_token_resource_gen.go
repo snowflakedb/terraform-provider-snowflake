@@ -77,6 +77,16 @@ func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasNoAllowedAuthenticat
 	return a
 }
 
+func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasTlsTrustedCertificates(expected ...string) *ApiIntegrationGitRepositoryTokenResourceAssert {
+	a.ListContainsExactlyStringValuesInOrder("tls_trusted_certificates", expected...)
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasUsePrivatelinkEndpoint(expected string) *ApiIntegrationGitRepositoryTokenResourceAssert {
+	a.StringValueSet("use_privatelink_endpoint", expected)
+	return a
+}
+
 ///////////////////////////////////
 // Attribute value string checks //
 ///////////////////////////////////
@@ -108,6 +118,11 @@ func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasFullyQualifiedNameSt
 
 func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasNoAllowedAuthenticationSecretsString(expected string) *ApiIntegrationGitRepositoryTokenResourceAssert {
 	a.ValueSet("no_allowed_authentication_secrets", expected)
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasUsePrivatelinkEndpointString(expected string) *ApiIntegrationGitRepositoryTokenResourceAssert {
+	a.ValueSet("use_privatelink_endpoint", expected)
 	return a
 }
 
@@ -145,6 +160,11 @@ func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasNoNoAllowedAuthentic
 	return a
 }
 
+func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasNoUsePrivatelinkEndpoint() *ApiIntegrationGitRepositoryTokenResourceAssert {
+	a.ValueNotSet("use_privatelink_endpoint")
+	return a
+}
+
 ////////////////////////////
 // Attribute empty checks //
 ////////////////////////////
@@ -179,6 +199,16 @@ func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasNoAllowedAuthenticat
 	return a
 }
 
+func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasTlsTrustedCertificatesEmpty() *ApiIntegrationGitRepositoryTokenResourceAssert {
+	a.ValueSet("tls_trusted_certificates.#", "0")
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasUsePrivatelinkEndpointEmpty() *ApiIntegrationGitRepositoryTokenResourceAssert {
+	a.ValueSet("use_privatelink_endpoint", "")
+	return a
+}
+
 ///////////////////////////////
 // Attribute presence checks //
 ///////////////////////////////
@@ -210,5 +240,10 @@ func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasFullyQualifiedNameNo
 
 func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasNoAllowedAuthenticationSecretsNotEmpty() *ApiIntegrationGitRepositoryTokenResourceAssert {
 	a.ValuePresent("no_allowed_authentication_secrets")
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryTokenResourceAssert) HasUsePrivatelinkEndpointNotEmpty() *ApiIntegrationGitRepositoryTokenResourceAssert {
+	a.ValuePresent("use_privatelink_endpoint")
 	return a
 }

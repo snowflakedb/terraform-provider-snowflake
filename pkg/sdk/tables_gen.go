@@ -79,10 +79,6 @@ type CreateTableOptions struct {
 	RowTimestamp               *bool                              `ddl:"parameter" sql:"ROW_TIMESTAMP"`
 }
 
-type TableCopyOptionListItem struct {
-	Value TableCopyOption `ddl:"keyword,single_quotes"`
-}
-
 type CreateTableColumnsAndConstraints struct {
 	Columns             []TableColumn              `ddl:"keyword"`
 	OutOfLineConstraint []TableOutOfLineConstraint `ddl:"keyword"`

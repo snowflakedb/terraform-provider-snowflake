@@ -44,6 +44,7 @@ func Test_OutputStruct(t *testing.T) {
 func Test_ColumnFieldNames(t *testing.T) {
 	kind := &Attribute{Name: "warehouse_type", ShowName: "type"}
 	nullable := &Attribute{Name: "nullable"}
-	require.Equal(t, []string{"Type", "Nullable"}, ColumnFieldNames([]*Attribute{kind, nullable}))
+	spaced := &Attribute{Name: "null_input_behavior", ShowName: "null handling"}
+	require.Equal(t, []string{"Type", "Nullable", "NullHandling"}, ColumnFieldNames([]*Attribute{kind, nullable, spaced}))
 	require.Nil(t, ColumnFieldNames(nil))
 }

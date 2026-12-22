@@ -129,6 +129,10 @@ func (m ResourceModel) includeExternalChange(column ssot.Column, identity map[st
 	}
 	col := column.Attr
 	if len(col.Children) > 0 || col.Type == ssot.AttrList || col.Type == ssot.AttrSet {
+		// The ext after the generated function handles the collections and the nested blocks.
+		if m.Hooks.AfterHandleExternalChanges.Present {
+			return false
+		}
 		m.panicExternal(col.Name, "nested blocks are not generated")
 	}
 	return true
@@ -146,6 +150,10 @@ func (m ResourceModel) comparesExternally(column ssot.Column, identity map[strin
 		return false
 	}
 	if _, skip := identity[col.Name]; skip || attr.ReadFromShow || col.CreateOnly {
+		return false
+	}
+	// A list is not copied from the configuration: SetConfigFields writes it from SHOW on every read.
+	if !describe && attr.TfType == SchemaTypeList {
 		return false
 	}
 	return !describe || col.HasSnowflakeDefault

@@ -25,6 +25,8 @@ type ApiIntegrationGitRepositoryOauth2Model struct {
 	OauthRefreshTokenValidity  tfconfig.Variable `json:"oauth_refresh_token_validity,omitempty"`
 	OauthTokenEndpoint         tfconfig.Variable `json:"oauth_token_endpoint,omitempty"`
 	OauthUsername              tfconfig.Variable `json:"oauth_username,omitempty"`
+	TlsTrustedCertificates     tfconfig.Variable `json:"tls_trusted_certificates,omitempty"`
+	UsePrivatelinkEndpoint     tfconfig.Variable `json:"use_privatelink_endpoint,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -173,6 +175,13 @@ func (a *ApiIntegrationGitRepositoryOauth2Model) WithOauthUsername(oauthUsername
 	return a
 }
 
+// tls_trusted_certificates attribute type is not yet supported, so WithTlsTrustedCertificates can't be generated
+
+func (a *ApiIntegrationGitRepositoryOauth2Model) WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint string) *ApiIntegrationGitRepositoryOauth2Model {
+	a.UsePrivatelinkEndpoint = tfconfig.StringVariable(usePrivatelinkEndpoint)
+	return a
+}
+
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////
@@ -244,5 +253,15 @@ func (a *ApiIntegrationGitRepositoryOauth2Model) WithOauthTokenEndpointValue(val
 
 func (a *ApiIntegrationGitRepositoryOauth2Model) WithOauthUsernameValue(value tfconfig.Variable) *ApiIntegrationGitRepositoryOauth2Model {
 	a.OauthUsername = value
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryOauth2Model) WithTlsTrustedCertificatesValue(value tfconfig.Variable) *ApiIntegrationGitRepositoryOauth2Model {
+	a.TlsTrustedCertificates = value
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryOauth2Model) WithUsePrivatelinkEndpointValue(value tfconfig.Variable) *ApiIntegrationGitRepositoryOauth2Model {
+	a.UsePrivatelinkEndpoint = value
 	return a
 }

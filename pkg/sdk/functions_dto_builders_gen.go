@@ -547,8 +547,8 @@ func (s *FunctionSetRequest) WithExternalAccessIntegrations(externalAccessIntegr
 	return s
 }
 
-func (s *FunctionSetRequest) WithSecrets(secrets []SecretReference) *FunctionSetRequest {
-	s.Secrets = secrets
+func (s *FunctionSetRequest) WithSecrets(secrets SecretsList) *FunctionSetRequest {
+	s.Secrets = &secrets
 	return s
 }
 
@@ -606,11 +606,6 @@ func (s *FunctionUnsetRequest) WithComment(comment bool) *FunctionUnsetRequest {
 
 func (s *FunctionUnsetRequest) WithExternalAccessIntegrations(externalAccessIntegrations bool) *FunctionUnsetRequest {
 	s.ExternalAccessIntegrations = &externalAccessIntegrations
-	return s
-}
-
-func (s *FunctionUnsetRequest) WithSecrets(secrets bool) *FunctionUnsetRequest {
-	s.Secrets = &secrets
 	return s
 }
 

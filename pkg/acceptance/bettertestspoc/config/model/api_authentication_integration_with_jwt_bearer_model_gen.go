@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -139,6 +140,11 @@ func (a *ApiAuthenticationIntegrationWithJwtBearerModel) WithOauthAuthorizationE
 
 func (a *ApiAuthenticationIntegrationWithJwtBearerModel) WithOauthClientAuthMethod(oauthClientAuthMethod string) *ApiAuthenticationIntegrationWithJwtBearerModel {
 	a.OauthClientAuthMethod = tfconfig.StringVariable(oauthClientAuthMethod)
+	return a
+}
+
+func (a *ApiAuthenticationIntegrationWithJwtBearerModel) WithOauthClientAuthMethodEnum(oauthClientAuthMethod sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOption) *ApiAuthenticationIntegrationWithJwtBearerModel {
+	a.OauthClientAuthMethod = tfconfig.StringVariable(string(oauthClientAuthMethod))
 	return a
 }
 

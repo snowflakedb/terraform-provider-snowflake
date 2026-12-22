@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -114,6 +115,11 @@ func (f *FileFormatAvroModel) WithComment(comment string) *FileFormatAvroModel {
 
 func (f *FileFormatAvroModel) WithCompression(compression string) *FileFormatAvroModel {
 	f.Compression = tfconfig.StringVariable(compression)
+	return f
+}
+
+func (f *FileFormatAvroModel) WithCompressionEnum(compression sdk.AvroCompression) *FileFormatAvroModel {
+	f.Compression = tfconfig.StringVariable(string(compression))
 	return f
 }
 

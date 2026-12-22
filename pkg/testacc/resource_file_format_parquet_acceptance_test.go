@@ -272,7 +272,7 @@ func TestAcc_FileFormatParquet_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 
 	completeModel := model.FileFormatParquetWithDefaultMeta(id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithCompression(string(sdk.ParquetCompressionLzo)).
+		WithCompressionEnum(sdk.ParquetCompressionLzo).
 		WithBinaryAsText("false").
 		WithUseLogicalType("true").
 		WithTrimSpace("true").

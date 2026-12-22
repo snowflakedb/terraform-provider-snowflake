@@ -523,8 +523,8 @@ func (s *ProcedureSetRequest) WithExternalAccessIntegrations(externalAccessInteg
 	return s
 }
 
-func (s *ProcedureSetRequest) WithSecrets(secrets []SecretReference) *ProcedureSetRequest {
-	s.Secrets = secrets
+func (s *ProcedureSetRequest) WithSecrets(secrets SecretsList) *ProcedureSetRequest {
+	s.Secrets = &secrets
 	return s
 }
 
@@ -582,11 +582,6 @@ func (s *ProcedureUnsetRequest) WithComment(comment bool) *ProcedureUnsetRequest
 
 func (s *ProcedureUnsetRequest) WithExternalAccessIntegrations(externalAccessIntegrations bool) *ProcedureUnsetRequest {
 	s.ExternalAccessIntegrations = &externalAccessIntegrations
-	return s
-}
-
-func (s *ProcedureUnsetRequest) WithSecrets(secrets bool) *ProcedureUnsetRequest {
-	s.Secrets = &secrets
 	return s
 }
 

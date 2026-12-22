@@ -19,14 +19,3 @@ func notificationIntegrationEmailHandleExternalChangesInDescribeExt(_ context.Co
 		d.Set("default_recipients", details.DefaultRecipients),
 	))
 }
-
-// =============================================================================
-// SDK incision points
-// =============================================================================
-
-// The type is fixed at creation, so it is only read, to detect a replacement made outside of Terraform.
-func notificationIntegrationEmailAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
-	return errors.Join(
-		d.Set("type", obj.Type),
-	)
-}

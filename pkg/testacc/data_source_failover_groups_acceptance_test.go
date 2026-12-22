@@ -42,8 +42,8 @@ func TestAcc_FailoverGroups_CompleteUseCase(t *testing.T) {
 	sourceAccount := testClient().Account.GetAccountIdentifier(t)
 	targetAccount := secondaryTestClient().Account.GetAccountIdentifier(t)
 
-	failoverGroupModel := model.FailoverGroup("t", id.Name(), []string{targetAccount.Name()}, []string{"DATABASES"}).
-		WithAllowedDatabases([]string{database.ID().Name()}).
+	failoverGroupModel := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).
+		WithAllowedDatabasesSdk(database.ID()).
 		WithComment(comment).
 		WithReplicationSchedule(schedule)
 	datasourceModel := datasourcemodel.FailoverGroups("test").
@@ -173,7 +173,7 @@ func failoverGroupsShowOutput(
 			HasIsPrimary(true).
 			HasPrimary(sdk.NewExternalObjectIdentifier(sourceAccount, id)).
 			HasComment(comment).
-			HasObjectTypes("DATABASES").
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
 			HasNoAllowedIntegrationTypes().
 			HasReplicationSchedule(schedule).
 			HasSecondaryStateEmpty().

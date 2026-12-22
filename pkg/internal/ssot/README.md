@@ -122,9 +122,8 @@ An `Attribute` is one field. The most common settings:
 | `SetSql` with `Required()` | Snowflake rejects a SET without the attribute, such as `ACTIVE` of the multi-queue notification integration. A string only, in the main group of the only SET group. The SDK SET struct holds it as a value and its request constructor takes it. The generated update sends it with every SET, and sends the SET when it changed. |
 | `SqlOnly` | The attribute is only in the SQL, not in the schema, resource, model, or assertions. |
 | `SkipCreate`, `SkipUpdate` | Leave the field out of the generated create or update. Ext code handles it. |
-| `CreateMapping`, `UpdateMapping` | Override the helper that the generator deduces to send the value on create or update. Leave unset unless the deduced one is wrong. |
-| `DiffSuppress` | Explicit diff suppression on top of the inferred one. |
-| `HasSnowflakeDefault` | An optional attribute that Snowflake fills with a value when the configuration omits it. A describe-sourced attribute (a DESCRIBE column with no SHOW column) is drift-tracked and gets a diff suppression against `describe_output` only when it is set. A `Required` attribute cannot set it. |
+| `CreateMapping`, `UpdateMapping` | Override the helper that the generator deduces to send the value on create or update. Leave unset unless the deduced one is wrong. A list or set of enums needs no mapper: the generated code passes `enumFromAny(sdk.To<Enum>)`. |
+| `DiffSuppress`, `ServerDefault` | Explicit diff suppression on top of the inferred one. `ServerDefault` marks a describe-only field Snowflake fills when omitted, deriving diff suppression against `describe_output`. |
 | `Readonly` | A SHOW or DESCRIBE column that is not writable. It must not be in `Attributes`. |
 | `ShowName`, `OutputSchemaKey` | `ShowName` sets the SHOW/DESCRIBE column name when it differs from `Name`. `OutputSchemaKey` overrides the `show_output`/`describe_output` key when it differs from the snake_case Go field name (e.g. `is_nullable` for `null?`). |
 | `ShowString`, `DescribeString`, `ShowEnum`, `DescribeEnum` | Override the SHOW or DESCRIBE column type/enum while keeping `Type` and `Enum` on the resource. |
@@ -138,8 +137,10 @@ equal to `Name`, and so on). `Test_DefinitionsOmitDefaultAttributeValues` fails 
 
 #### Lists and nested objects
 
-- **List or set of scalars:** `Type: AttrList` or `AttrSet`, with `Elem` set to the element attribute.
-- **Set of strings in a parameter clause** (`NAME = ('a', 'b')`): leave the clause and the mappings unset. The SDK field is a `[]string` with each item in single quotes, the create and update use `stringSetCreateBuilder` and `stringSetUpdate` (an empty set unsets), and no item struct is needed. A clause with its own quotes or an item struct keeps them. A set of identifiers written as quoted strings (such as role names) uses `ListParameter("string", SingleQuotes())` and a mapper returning the quoted name.
+- **List or set of scalars:** `Type: AttrList` or `AttrSet`, with `Elem` set to the element attribute. By default the
+  SDK field is a slice of the element type in parentheses: `[]string` or `[]<Enum>` with each item in single quotes, or
+  a slice of the identifier type. There is no per-item wrapper struct. For an unquoted list of enums, pass
+  `ssot.ListParameter(<Enum>.Name, ssot.NoQuotes())` or another explicit clause.
 - **Single nested block:** `Type: AttrObject` with `Children`. Terraform sees a list of at most one object.
 - **List or set of objects:** `Type: AttrList` or `AttrSet`, with `Elem: ssot.ObjectElem(children)`.
 - **Wrapped string:** A string whose SQL has fixed text around the value uses `ssot.WrapString(ssot.SQLBefore(field, sql), ssot.SQLAfter(field, sql))` (a keyword only in front stays `ssot.PlainParameter`).
@@ -167,7 +168,7 @@ from the default, pass options to `ssot.Clause(...)` (which overlays the type de
 | Constructor | What it builds |
 |---|---|
 | `ssot.Clause(opts...)` | The attribute's type default with options overlaid. |
-| `ssot.StringParameter(opts...)`, `ssot.PlainParameter(opts...)`, `ssot.BoolKeyword(opts...)` | Parameter or bare-keyword clauses overriding the type default. |
+| `ssot.StringParameter(opts...)`, `ssot.PlainParameter(opts...)`, `ssot.BoolKeyword(opts...)` | Parameter or bare-keyword clauses overriding the type default. `ssot.StringParameter(ssot.Sql("AS"), ssot.NoEquals(), ssot.DoubleDollarQuotes())` writes `AS $$value$$`, with no space after the opening `$$`. |
 | `ssot.IdentifierKeyword(idType, opts...)` | An identifier value. |
 | `ssot.StaticSQL(field, sql)` | Fixed SQL text, such as `WAREHOUSE_TYPE = 'ADAPTIVE'`, used with `SqlOnly`. |
 | `ssot.ObjectParameter(opts...)`, `ssot.ListOfObjects(opts...)` | A nested struct (such as `REST_CONFIG = (...)`) or a list of nested structs. |
@@ -217,9 +218,7 @@ because outputs have more columns than settable fields, include CREATE-only valu
 - For a **property-list DESCRIBE** (rows of `property`, `property_type`, `property_value`, …), put the raw `Readonly`
   row columns in `DescribeRows` (which emits `<Name>Property`) and the typed fields in `Describe.Columns` (which emits
   `<Name>Details` when `SdkDescribeDetails(...)` is enabled, with `SdkDescribeDetailsParse(DescribeProperty*...)` and
-  `SdkDescribeDetailsMethod()`). `PairedPlainKind` sets the Go type of a required details field, such as
-  `datatypes.DataType`. A list marked with `SdkDescribeDetailsNestedField` is a slice of a hand-written struct, also when
-  its element is an object.
+  `SdkDescribeDetailsMethod()`).
 - When SHOW does not return the identifier columns (SHOW DATABASE ROLES has no database column), add each as a
   `SdkShowPlainOnly` column and turn on `SdkShowByIDFromIdentifier()`. The generated `ShowByID` then copies them from
   the id onto the row it found, as `SdkDescribeDetailsFromIdentifier()` does for DESCRIBE. It needs an IN filter on
@@ -294,8 +293,9 @@ object overrides both, so an object with a hand-written `…Ext` function sets `
 
 `Constructor` defaults to `ExtCall()`, which keeps the description and the contexts in the `*_ext.go`. With
 `Generated()`, the constructor emits them, wraps them with the preview wrappers when `PreviewFeature` is set, and turns
-on `DropSafelyInSdk`. It needs `IdType` and `ShowByIdInSdk`. `ResourceDescription` replaces the generated description
-text and is allowed only with `Generated()`.
+on `DropSafelyInSdk`. It needs `IdType`; when `ShowByIdInSdk` and `SetFieldsNotSetByRead` are `Omitted()`, the importer
+uses `ImportName[sdk.<IdType>]` instead of generating `Import<Name>`. `ResourceDescription` replaces the generated
+description text and is allowed only with `Generated()`.
 
 ### Data source generator
 

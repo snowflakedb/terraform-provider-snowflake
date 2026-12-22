@@ -14,10 +14,10 @@ type CreateAuthenticationPolicyRequest struct {
 	OrReplace              *bool
 	IfNotExists            *bool
 	name                   SchemaObjectIdentifier // required
-	AuthenticationMethods  []AuthenticationMethodsOptionListItem
+	AuthenticationMethods  []AuthenticationMethodsOption
 	MfaEnrollment          *MfaEnrollmentOption
 	MfaPolicy              *AuthenticationPolicyMfaPolicyRequest
-	ClientTypes            []ClientTypesOptionListItem
+	ClientTypes            []ClientTypesOption
 	ClientPolicy           []AuthenticationPolicyClientPolicyRequest
 	SecurityIntegrations   *AuthenticationPolicySecurityIntegrationsOptionRequest
 	PatPolicy              *AuthenticationPolicyPatPolicyRequest
@@ -27,7 +27,7 @@ type CreateAuthenticationPolicyRequest struct {
 
 type AuthenticationPolicyMfaPolicyRequest struct {
 	EnforceMfaOnExternalAuthentication *EnforceMfaOnExternalAuthenticationOption
-	AllowedMethods                     []MfaPolicyAllowedMethodsOptionListItem
+	AllowedMethods                     []MfaPolicyAllowedMethodsOption
 }
 
 type AuthenticationPolicyClientPolicyRequest struct {
@@ -54,7 +54,7 @@ type AuthenticationPolicyPatPolicyRequest struct {
 }
 
 type AuthenticationPolicyWorkloadIdentityPolicyRequest struct {
-	AllowedProviders    []AllowedProviderOptionListItem
+	AllowedProviders    []AllowedProviderOption
 	AllowedAwsAccounts  []string
 	AllowedAzureIssuers []string
 	AllowedOidcIssuers  []string
@@ -69,10 +69,10 @@ type AlterAuthenticationPolicyRequest struct {
 }
 
 type AuthenticationPolicySetRequest struct {
-	AuthenticationMethods  []AuthenticationMethodsOptionListItem
+	AuthenticationMethods  []AuthenticationMethodsOption
 	MfaEnrollment          *MfaEnrollmentOption
 	MfaPolicy              *AuthenticationPolicyMfaPolicyRequest
-	ClientTypes            []ClientTypesOptionListItem
+	ClientTypes            []ClientTypesOption
 	ClientPolicy           []AuthenticationPolicyClientPolicyRequest
 	SecurityIntegrations   *AuthenticationPolicySecurityIntegrationsOptionRequest
 	PatPolicy              *AuthenticationPolicyPatPolicyRequest

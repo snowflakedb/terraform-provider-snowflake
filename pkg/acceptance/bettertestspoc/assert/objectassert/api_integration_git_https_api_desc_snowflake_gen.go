@@ -354,11 +354,11 @@ func (a *ApiIntegrationGitHttpsApiDetailsAssert) HasUsePrivatelinkEndpoint(expec
 	return a
 }
 
-func (a *ApiIntegrationGitHttpsApiDetailsAssert) HasTlsTrustedCertificates(expected ...string) *ApiIntegrationGitHttpsApiDetailsAssert {
+func (a *ApiIntegrationGitHttpsApiDetailsAssert) HasTlsTrustedCertificates(expected ...sdk.SchemaObjectIdentifier) *ApiIntegrationGitHttpsApiDetailsAssert {
 	a.AddAssertion(func(t *testing.T, o *sdk.ApiIntegrationGitHttpsApiDetails) error {
 		t.Helper()
-		mapped := collections.Map(o.TlsTrustedCertificates, func(item string) any { return item })
-		mappedExpected := collections.Map(expected, func(item string) any { return item })
+		mapped := collections.Map(o.TlsTrustedCertificates, func(item sdk.SchemaObjectIdentifier) any { return item.FullyQualifiedName() })
+		mappedExpected := collections.Map(expected, func(item sdk.SchemaObjectIdentifier) any { return item.FullyQualifiedName() })
 		if !slices.Equal(mapped, mappedExpected) {
 			return fmt.Errorf("expected tls trusted certificates: %v; got: %v", expected, o.TlsTrustedCertificates)
 		}

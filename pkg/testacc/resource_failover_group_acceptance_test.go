@@ -16,6 +16,9 @@ import (
 	"regexp"
 	"testing"
 
+	tfjson "github.com/hashicorp/terraform-json"
+	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
+
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/objectassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceassert"
@@ -33,7 +36,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
-	tfjson "github.com/hashicorp/terraform-json"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
@@ -48,18 +50,18 @@ func TestAcc_FailoverGroup_issue2517_AccountParametersObjectType(t *testing.T) {
 	database, cleanupDatabase := testClient().Database.CreateDatabase(t)
 	t.Cleanup(cleanupDatabase)
 
-	withoutAccountParameters := model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, []string{"DATABASES"}).
-		WithAllowedDatabases([]string{database.ID().Name()})
-	withAccountParameters := model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, []string{"ACCOUNT PARAMETERS", "DATABASES"}).
-		WithAllowedDatabases([]string{database.ID().Name()})
+	withoutAccountParameters := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).
+		WithAllowedDatabasesSdk(database.ID())
+	withAccountParameters := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeAccountParameters, sdk.FailoverGroupObjectTypeDatabases}).
+		WithAllowedDatabasesSdk(database.ID())
 	ref := withoutAccountParameters.ResourceReference()
 
-	assertions := func(resourceObjectTypes []string, objectTypes ...sdk.FailoverGroupObjectType) []assert.TestCheckFuncProvider {
+	assertions := func(objectTypes ...sdk.FailoverGroupObjectType) []assert.TestCheckFuncProvider {
 		return []assert.TestCheckFuncProvider{
 			resourceassert.FailoverGroupResource(t, ref).
 				HasNameString(id.Name()).
-				HasObjectTypes(resourceObjectTypes...).
-				HasAllowedDatabases(database.ID().Name()),
+				HasObjectTypesEnum(objectTypes...).
+				HasAllowedDatabasesSdk(database.ID()),
 			objectassert.FailoverGroup(t, id).
 				HasName(id.Name()).
 				HasObjectTypesInAnyOrder(objectTypes...).
@@ -77,7 +79,7 @@ func TestAcc_FailoverGroup_issue2517_AccountParametersObjectType(t *testing.T) {
 			// 1. Create without the object type
 			{
 				Config: config.FromModels(t, withoutAccountParameters),
-				Check:  assertThat(t, assertions([]string{"DATABASES"}, sdk.FailoverGroupObjectTypeDatabases)...),
+				Check:  assertThat(t, assertions(sdk.FailoverGroupObjectTypeDatabases)...),
 			},
 			// 2. Add the object type
 			{
@@ -88,7 +90,7 @@ func TestAcc_FailoverGroup_issue2517_AccountParametersObjectType(t *testing.T) {
 					},
 				},
 				Config: config.FromModels(t, withAccountParameters),
-				Check:  assertThat(t, assertions([]string{"ACCOUNT PARAMETERS", "DATABASES"}, sdk.FailoverGroupObjectTypeAccountParameters, sdk.FailoverGroupObjectTypeDatabases)...),
+				Check:  assertThat(t, assertions(sdk.FailoverGroupObjectTypeAccountParameters, sdk.FailoverGroupObjectTypeDatabases)...),
 			},
 			// 3. Import
 			{
@@ -101,7 +103,7 @@ func TestAcc_FailoverGroup_issue2517_AccountParametersObjectType(t *testing.T) {
 				ImportStateCheck: assertThatImport(t,
 					resourceassert.ImportedFailoverGroupResource(t, resourceId).
 						HasNameString(id.Name()).
-						HasObjectTypes("ACCOUNT PARAMETERS", "DATABASES"),
+						HasObjectTypesEnum(sdk.FailoverGroupObjectTypeAccountParameters, sdk.FailoverGroupObjectTypeDatabases),
 				),
 			},
 			// 4. Remove the object type
@@ -113,7 +115,7 @@ func TestAcc_FailoverGroup_issue2517_AccountParametersObjectType(t *testing.T) {
 					},
 				},
 				Config: config.FromModels(t, withoutAccountParameters),
-				Check:  assertThat(t, assertions([]string{"DATABASES"}, sdk.FailoverGroupObjectTypeDatabases)...),
+				Check:  assertThat(t, assertions(sdk.FailoverGroupObjectTypeDatabases)...),
 			},
 		},
 	})
@@ -128,21 +130,21 @@ func TestAcc_FailoverGroup_issue2544_SeparateAlterStatements(t *testing.T) {
 	database, cleanupDatabase := testClient().Database.CreateDatabase(t)
 	t.Cleanup(cleanupDatabase)
 
-	both := model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, []string{"DATABASES", "INTEGRATIONS"}).
-		WithAllowedDatabases([]string{database.ID().Name()}).
-		WithAllowedIntegrationTypes([]string{"API INTEGRATIONS", "NOTIFICATION INTEGRATIONS"}).
+	both := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases, sdk.FailoverGroupObjectTypeIntegrations}).
+		WithAllowedDatabasesSdk(database.ID()).
+		WithAllowedIntegrationTypesEnum(sdk.FailoverGroupIntegrationTypeApiIntegrations, sdk.FailoverGroupIntegrationTypeNotificationIntegrations).
 		WithReplicationSchedule("10 MINUTE")
-	narrowed := model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, []string{"INTEGRATIONS"}).
-		WithAllowedIntegrationTypes([]string{"API INTEGRATIONS"}).
+	narrowed := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeIntegrations}).
+		WithAllowedIntegrationTypesEnum(sdk.FailoverGroupIntegrationTypeApiIntegrations).
 		WithReplicationSchedule("20 MINUTE")
 	ref := both.ResourceReference()
 
 	assertBoth := []assert.TestCheckFuncProvider{
 		resourceassert.FailoverGroupResource(t, ref).
 			HasNameString(id.Name()).
-			HasObjectTypes("DATABASES", "INTEGRATIONS").
-			HasAllowedDatabases(database.ID().Name()).
-			HasAllowedIntegrationTypes("API INTEGRATIONS", "NOTIFICATION INTEGRATIONS").
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases, sdk.FailoverGroupObjectTypeIntegrations).
+			HasAllowedDatabasesSdk(database.ID()).
+			HasAllowedIntegrationTypesEnum(sdk.FailoverGroupIntegrationTypeApiIntegrations, sdk.FailoverGroupIntegrationTypeNotificationIntegrations).
 			HasReplicationSchedule("10 MINUTE"),
 		objectassert.FailoverGroup(t, id).
 			HasName(id.Name()).
@@ -154,9 +156,9 @@ func TestAcc_FailoverGroup_issue2544_SeparateAlterStatements(t *testing.T) {
 	assertNarrowed := []assert.TestCheckFuncProvider{
 		resourceassert.FailoverGroupResource(t, ref).
 			HasNameString(id.Name()).
-			HasObjectTypes("INTEGRATIONS").
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeIntegrations).
 			HasAllowedDatabasesEmpty().
-			HasAllowedIntegrationTypes("API INTEGRATIONS").
+			HasAllowedIntegrationTypesEnum(sdk.FailoverGroupIntegrationTypeApiIntegrations).
 			HasReplicationSchedule("20 MINUTE"),
 		objectassert.FailoverGroup(t, id).
 			HasName(id.Name()).
@@ -223,8 +225,12 @@ func TestAcc_FailoverGroup_UpdateAllowedAccounts(t *testing.T) {
 		WithPreviewFeaturesEnabled(string(previewfeatures.FailoverGroupResource))
 
 	newModel := func(accounts ...sdk.AccountIdentifier) *model.FailoverGroupModel {
-		return model.FailoverGroup("t", id.Name(), collections.Map(accounts, sdk.AccountIdentifier.Name), []string{"DATABASES"}).
-			WithAllowedDatabases([]string{database.ID().Name()})
+		// The old provider version stores the accounts as organization.account, so the config uses the same form.
+		return model.FailoverGroup("t", id.Name(), accounts, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).
+			WithAllowedAccountsValue(tfconfig.SetVariable(collections.Map(accounts, func(account sdk.AccountIdentifier) tfconfig.Variable {
+				return tfconfig.StringVariable(account.Name())
+			})...)).
+			WithAllowedDatabasesSdk(database.ID())
 	}
 	// The old provider version lists the source account in allowed_accounts, the current one leaves it out.
 	sourceAndTarget := newModel(sourceAccount, secondaryAccount)
@@ -310,8 +316,8 @@ func TestAcc_FailoverGroup_AllowedAccounts_ThreeAccounts(t *testing.T) {
 	t.Cleanup(cleanupDatabase)
 
 	newModel := func(accounts ...sdk.AccountIdentifier) *model.FailoverGroupModel {
-		return model.FailoverGroup("t", id.Name(), collections.Map(accounts, sdk.AccountIdentifier.FullyQualifiedName), []string{"DATABASES"}).
-			WithAllowedDatabases([]string{database.ID().Name()})
+		return model.FailoverGroup("t", id.Name(), accounts, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).
+			WithAllowedDatabasesSdk(database.ID())
 	}
 	twoTargets := newModel(secondaryAccount, thirdAccount)
 	oneTarget := newModel(secondaryAccount)
@@ -322,9 +328,9 @@ func TestAcc_FailoverGroup_AllowedAccounts_ThreeAccounts(t *testing.T) {
 		return []assert.TestCheckFuncProvider{
 			resourceassert.FailoverGroupResource(t, ref).
 				HasNameString(id.Name()).
-				HasObjectTypes("DATABASES").
-				HasAllowedDatabases(database.ID().Name()).
-				HasAllowedAccounts(collections.Map(targets, sdk.AccountIdentifier.FullyQualifiedName)...),
+				HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
+				HasAllowedDatabasesSdk(database.ID()).
+				HasAllowedAccountsSdk(targets...),
 			objectassert.FailoverGroup(t, id).
 				HasName(id.Name()).
 				HasIsPrimary(true).
@@ -372,14 +378,14 @@ func TestAcc_FailoverGroup_AllowedAccounts_ThreeAccounts(t *testing.T) {
 
 // The configuration is validated before anything is created in Snowflake.
 func TestAcc_FailoverGroup_Validations(t *testing.T) {
-	accounts := []string{"MYORG.MYACCOUNT"}
+	accounts := []sdk.AccountIdentifier{sdk.NewAccountIdentifier("MYORG", "MYACCOUNT")}
 	valid := func() *model.FailoverGroupModel {
-		return model.FailoverGroup("t", "name", accounts, []string{"ROLES"})
+		return model.FailoverGroup("t", "name", accounts, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeRoles})
 	}
 
-	invalidObjectType := model.FailoverGroup("t", "name", accounts, []string{"DATABASES", "INVALID OBJECT TYPE;"})
+	invalidObjectType := model.FailoverGroup("t", "name", accounts, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).WithObjectTypes([]string{"DATABASES", "INVALID OBJECT TYPE;"})
 	invalidIntegrationType := valid().WithAllowedIntegrationTypes([]string{"INVALID INTEGRATION TYPE"})
-	invalidAllowedAccount := model.FailoverGroup("t", "name", []string{"not_an_account_identifier"}, []string{"ROLES"})
+	invalidAllowedAccount := valid().WithAllowedAccountsValue(tfconfig.SetVariable(tfconfig.StringVariable("not_an_account_identifier")))
 	rpoAssuranceWithSchedule := valid().WithRpoAssurance(true).WithReplicationSchedule("10 MINUTE")
 	rpoAssuranceWithOptimizedRefresh := valid().WithRpoAssurance(true).WithOptimizedRefresh(true)
 
@@ -439,14 +445,14 @@ resource "snowflake_failover_group" "t" {
 	}
 }
 `, id.Name(), sourceAccount.Name(), targetAccount.Name(), database.ID().Name())
-	current := model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, []string{"DATABASES"}).
-		WithAllowedDatabases([]string{database.ID().Name()}).
+	current := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).
+		WithAllowedDatabasesSdk(database.ID()).
 		WithIgnoreEditionCheck(true).
 		WithOptimizedRefresh(true).
 		WithReplicationSchedule("10 MINUTE")
 	comment := random.Comment()
-	updated := model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, []string{"DATABASES"}).
-		WithAllowedDatabases([]string{database.ID().Name()}).
+	updated := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).
+		WithAllowedDatabasesSdk(database.ID()).
 		WithIgnoreEditionCheck(true).
 		WithOptimizedRefresh(true).
 		WithReplicationSchedule("20 MINUTE").
@@ -458,9 +464,9 @@ resource "snowflake_failover_group" "t" {
 		resourceAssert := resourceassert.FailoverGroupResource(t, ref).
 			HasNameString(id.Name()).
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
-			HasObjectTypes("DATABASES").
-			HasAllowedAccounts(targetAccount.FullyQualifiedName()).
-			HasAllowedDatabases(database.ID().Name()).
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
+			HasAllowedAccountsSdk(targetAccount).
+			HasAllowedDatabasesSdk(database.ID()).
 			HasReplicationSchedule(schedule).
 			HasOptimizedRefresh(true).
 			HasIgnoreEditionCheck(true).
@@ -473,7 +479,7 @@ resource "snowflake_failover_group" "t" {
 			HasIsOptimizedRefreshEnabled(true).
 			HasRpoAssurance(false).
 			HasOwner(snowflakeroles.Accountadmin.Name()).
-			HasObjectTypes("DATABASES").
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
 			HasNoAllowedIntegrationTypes()
 		objectAssert := objectassert.FailoverGroup(t, id).
 			HasName(id.Name()).
@@ -559,8 +565,8 @@ func TestAcc_FailoverGroup_CompleteUseCase_ReplicationScheduleTransitions(t *tes
 		cronB      = "USING CRON 0 0 5-20 * TUE,THU UTC"
 	)
 	newModel := func(schedule string, optimizedRefresh, rpoAssurance bool) *model.FailoverGroupModel {
-		m := model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, []string{"DATABASES"}).
-			WithAllowedDatabases([]string{database.ID().Name()})
+		m := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).
+			WithAllowedDatabasesSdk(database.ID())
 		if schedule != "" {
 			m.WithReplicationSchedule(schedule)
 		}
@@ -587,14 +593,14 @@ func TestAcc_FailoverGroup_CompleteUseCase_ReplicationScheduleTransitions(t *tes
 		optimizedRefreshInSnowflake := optimizedRefresh || rpoAssurance
 		resourceAssert := resourceassert.FailoverGroupResource(t, ref).
 			HasNameString(id.Name()).
-			HasObjectTypes("DATABASES").
-			HasAllowedAccounts(targetAccount.FullyQualifiedName()).
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
+			HasAllowedAccountsSdk(targetAccount).
 			HasOptimizedRefresh(optimizedRefresh).
 			HasRpoAssurance(rpoAssurance)
 		showOutputAssert := resourceshowoutputassert.FailoverGroupShowOutput(t, ref).
 			HasName(id.Name()).
 			HasIsPrimary(true).
-			HasObjectTypes("DATABASES").
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
 			HasIsOptimizedRefreshEnabled(optimizedRefreshInSnowflake).
 			HasRpoAssurance(rpoAssurance)
 		objectAssert := objectassert.FailoverGroup(t, id).
@@ -748,15 +754,15 @@ func TestAcc_FailoverGroup_BasicUseCase(t *testing.T) {
 	// SECURITY INTEGRATIONS are left out of the integration types, because Snowflake requires ROLES to replicate them, e.g.:
 	//   500052 (55000): ALLOWED_INTEGRATION_TYPES contains SECURITY INTEGRATIONS but OBJECT_TYPES does not include ROLES. ROLES is required for replicating SECURITY INTEGRATIONS.
 	// They are covered by TestAcc_FailoverGroup_SecurityIntegrations, which does not use the read-only mode.
-	objectTypes := []string{"DATABASES", "SHARES", "EXTERNAL VOLUMES", "INTEGRATIONS"}
-	integrationTypes := []string{"API INTEGRATIONS", "EXTERNAL ACCESS INTEGRATIONS", "NOTIFICATION INTEGRATIONS", "STORAGE INTEGRATIONS"}
+	objectTypes := []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases, sdk.FailoverGroupObjectTypeShares, sdk.FailoverGroupObjectTypeExternalVolumes, sdk.FailoverGroupObjectTypeIntegrations}
+	integrationTypes := []sdk.FailoverGroupIntegrationType{sdk.FailoverGroupIntegrationTypeApiIntegrations, sdk.FailoverGroupIntegrationTypeExternalAccessIntegrations, sdk.FailoverGroupIntegrationTypeNotificationIntegrations, sdk.FailoverGroupIntegrationTypeStorageIntegrations}
 
-	basic := model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, []string{"ROLES"})
-	withOptionals := model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, objectTypes).
-		WithAllowedDatabases([]string{database.ID().Name()}).
-		WithAllowedShares([]string{share.ID().Name()}).
-		WithAllowedExternalVolumes([]string{externalVolume.Name()}).
-		WithAllowedIntegrationTypes(integrationTypes).
+	basic := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeRoles})
+	withOptionals := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, objectTypes).
+		WithAllowedDatabasesSdk(database.ID()).
+		WithAllowedSharesSdk(share.ID()).
+		WithAllowedExternalVolumesSdk(externalVolume).
+		WithAllowedIntegrationTypesEnum(integrationTypes...).
 		WithReplicationSchedule("10 MINUTE").
 		WithOptimizedRefresh(true).
 		WithErrorIntegration(errorIntegration.ID().Name()).
@@ -768,8 +774,8 @@ func TestAcc_FailoverGroup_BasicUseCase(t *testing.T) {
 		resourceassert.FailoverGroupResource(t, ref).
 			HasNameString(id.Name()).
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
-			HasObjectTypes("ROLES").
-			HasAllowedAccounts(targetAccount.FullyQualifiedName()).
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeRoles).
+			HasAllowedAccountsSdk(targetAccount).
 			HasAllowedDatabasesEmpty().
 			HasAllowedIntegrationTypesEmpty().
 			HasReplicationScheduleEmpty().
@@ -789,7 +795,7 @@ func TestAcc_FailoverGroup_BasicUseCase(t *testing.T) {
 			HasCreatedOnNotEmpty().
 			HasSnowflakeRegionNotEmpty().
 			HasAllowedAccounts(sourceAccount.Name(), targetAccount.Name()).
-			HasObjectTypes("ROLES").
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeRoles).
 			HasNoAllowedIntegrationTypes().
 			HasIsOptimizedRefreshEnabled(false).
 			HasRpoAssurance(false),
@@ -811,12 +817,12 @@ func TestAcc_FailoverGroup_BasicUseCase(t *testing.T) {
 		resourceassert.FailoverGroupResource(t, ref).
 			HasNameString(id.Name()).
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
-			HasObjectTypes(objectTypes...).
-			HasAllowedAccounts(targetAccount.FullyQualifiedName()).
-			HasAllowedDatabases(database.ID().Name()).
-			HasAllowedShares(share.ID().Name()).
-			HasAllowedExternalVolumes(externalVolume.Name()).
-			HasAllowedIntegrationTypes(integrationTypes...).
+			HasObjectTypesEnum(objectTypes...).
+			HasAllowedAccountsSdk(targetAccount).
+			HasAllowedDatabasesSdk(database.ID()).
+			HasAllowedSharesSdk(share.ID()).
+			HasAllowedExternalVolumesSdk(externalVolume).
+			HasAllowedIntegrationTypesEnum(integrationTypes...).
 			HasReplicationSchedule("10 MINUTE").
 			HasOptimizedRefresh(true).
 			HasErrorIntegration(errorIntegration.ID().Name()).
@@ -833,8 +839,8 @@ func TestAcc_FailoverGroup_BasicUseCase(t *testing.T) {
 			HasComment(comment).
 			HasReplicationSchedule("10 MINUTE").
 			HasErrorIntegration(errorIntegration.ID()).
-			HasObjectTypes(objectTypes...).
-			HasAllowedIntegrationTypes(integrationTypes...).
+			HasObjectTypesEnum(objectTypes...).
+			HasAllowedIntegrationTypesEnum(integrationTypes...).
 			HasIsOptimizedRefreshEnabled(true).
 			HasRpoAssurance(false),
 		objectassert.FailoverGroup(t, id).
@@ -882,8 +888,8 @@ func TestAcc_FailoverGroup_BasicUseCase(t *testing.T) {
 				ImportStateCheck: assertThatImport(t,
 					resourceassert.ImportedFailoverGroupResource(t, resourceId).
 						HasNameString(id.Name()).
-						HasObjectTypes("ROLES").
-						HasAllowedAccounts(targetAccount.FullyQualifiedName()).
+						HasObjectTypesEnum(sdk.FailoverGroupObjectTypeRoles).
+						HasAllowedAccountsSdk(targetAccount).
 						HasIsPrimaryString("true"),
 					resourceshowoutputassert.ImportedFailoverGroupShowOutput(t, resourceId).
 						HasName(id.Name()).
@@ -914,11 +920,11 @@ func TestAcc_FailoverGroup_BasicUseCase(t *testing.T) {
 				ImportStateCheck: assertThatImport(t,
 					resourceassert.ImportedFailoverGroupResource(t, resourceId).
 						HasNameString(id.Name()).
-						HasObjectTypes(objectTypes...).
-						HasAllowedAccounts(targetAccount.FullyQualifiedName()).
-						HasAllowedDatabases(database.ID().Name()).
-						HasAllowedShares(share.ID().Name()).
-						HasAllowedIntegrationTypes(integrationTypes...).
+						HasObjectTypesEnum(objectTypes...).
+						HasAllowedAccountsSdk(targetAccount).
+						HasAllowedDatabasesSdk(database.ID()).
+						HasAllowedSharesSdk(share.ID()).
+						HasAllowedIntegrationTypesEnum(integrationTypes...).
 						HasReplicationSchedule("10 MINUTE").
 						HasOptimizedRefresh(true).
 						HasCommentString(comment),
@@ -971,9 +977,9 @@ func TestAcc_FailoverGroup_SecurityIntegrations(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 	targetAccount := secondaryTestClient().Account.GetAccountIdentifier(t)
 
-	objectTypes := []string{"ROLES", "INTEGRATIONS"}
-	m := model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, objectTypes).
-		WithAllowedIntegrationTypes([]string{"SECURITY INTEGRATIONS"})
+	objectTypes := []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeRoles, sdk.FailoverGroupObjectTypeIntegrations}
+	m := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, objectTypes).
+		WithAllowedIntegrationTypesEnum(sdk.FailoverGroupIntegrationTypeSecurityIntegrations)
 	ref := m.ResourceReference()
 
 	resource.Test(t, resource.TestCase{
@@ -989,8 +995,8 @@ func TestAcc_FailoverGroup_SecurityIntegrations(t *testing.T) {
 				Check: assertThat(t,
 					resourceassert.FailoverGroupResource(t, ref).
 						HasNameString(id.Name()).
-						HasObjectTypes(objectTypes...).
-						HasAllowedIntegrationTypes("SECURITY INTEGRATIONS").
+						HasObjectTypesEnum(objectTypes...).
+						HasAllowedIntegrationTypesEnum(sdk.FailoverGroupIntegrationTypeSecurityIntegrations).
 						HasReadOnlyString("false"),
 					objectassert.FailoverGroup(t, id).
 						HasName(id.Name()).
@@ -1028,28 +1034,28 @@ func TestAcc_FailoverGroup_ReadOnlyMode(t *testing.T) {
 	databaseB, cleanupDatabaseB := testClient().Database.CreateDatabase(t)
 	t.Cleanup(cleanupDatabaseB)
 
-	newModel := func(readOnly *bool, databases ...string) *model.FailoverGroupModel {
-		m := model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, []string{"DATABASES"}).WithAllowedDatabases(databases)
+	newModel := func(readOnly *bool, databases ...sdk.AccountObjectIdentifier) *model.FailoverGroupModel {
+		m := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).WithAllowedDatabasesSdk(databases...)
 		if readOnly != nil {
 			m.WithReadOnly(*readOnly)
 		}
 		return m
 	}
 	on, off := true, false
-	readOnlyWithA := newModel(&on, databaseA.ID().Name())
-	readOnlyWithAAndB := newModel(&on, databaseA.ID().Name(), databaseB.ID().Name())
-	notReadOnlyWithAAndB := newModel(&off, databaseA.ID().Name(), databaseB.ID().Name())
-	withoutReadOnlyWithA := newModel(nil, databaseA.ID().Name())
+	readOnlyWithA := newModel(&on, databaseA.ID())
+	readOnlyWithAAndB := newModel(&on, databaseA.ID(), databaseB.ID())
+	notReadOnlyWithAAndB := newModel(&off, databaseA.ID(), databaseB.ID())
+	withoutReadOnlyWithA := newModel(nil, databaseA.ID())
 	ref := readOnlyWithA.ResourceReference()
 
 	assertions := func(readOnly *bool, databases ...*sdk.AccountObjectIdentifier) []assert.TestCheckFuncProvider {
-		databaseNames := collections.Map(databases, func(database *sdk.AccountObjectIdentifier) string { return database.Name() })
+		databaseIds := collections.Map(databases, func(database *sdk.AccountObjectIdentifier) sdk.AccountObjectIdentifier { return *database })
 		resourceAssert := resourceassert.FailoverGroupResource(t, ref).
 			HasNameString(id.Name()).
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
-			HasObjectTypes("DATABASES").
-			HasAllowedAccounts(targetAccount.FullyQualifiedName()).
-			HasAllowedDatabases(databaseNames...).
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
+			HasAllowedAccountsSdk(targetAccount).
+			HasAllowedDatabasesSdk(databaseIds...).
 			HasIsPrimaryString("true")
 		switch {
 		case readOnly == nil:
@@ -1123,8 +1129,8 @@ func TestAcc_FailoverGroup_ReadOnlyMode(t *testing.T) {
 				ImportStateCheck: assertThatImport(t,
 					resourceassert.ImportedFailoverGroupResource(t, resourceId).
 						HasNameString(id.Name()).
-						HasObjectTypes("DATABASES").
-						HasAllowedDatabases(databaseA.ID().Name(), databaseB.ID().Name()).
+						HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
+						HasAllowedDatabasesSdk(databaseA.ID(), databaseB.ID()).
 						HasReadOnly(false).
 						HasIsPrimaryString("true"),
 				),
@@ -1179,21 +1185,21 @@ func TestAcc_FailoverGroup_ReadOnlyMode_AutoSwitch(t *testing.T) {
 		WithPreviewFeaturesEnabled(string(previewfeatures.FailoverGroupResource)).
 		WithExperimentalFeaturesEnabled(experimentalfeatures.FailoverGroupReadOnlyAutoSwitch)
 
-	newModel := func(databases ...string) *model.FailoverGroupModel {
-		return model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, []string{"DATABASES"}).
-			WithAllowedDatabases(databases).
+	newModel := func(databases ...sdk.AccountObjectIdentifier) *model.FailoverGroupModel {
+		return model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).
+			WithAllowedDatabasesSdk(databases...).
 			WithReadOnly(true)
 	}
-	withA := newModel(databaseA.ID().Name())
-	withAAndB := newModel(databaseA.ID().Name(), databaseB.ID().Name())
+	withA := newModel(databaseA.ID())
+	withAAndB := newModel(databaseA.ID(), databaseB.ID())
 	ref := withA.ResourceReference()
 
-	assertions := func(databases ...string) []assert.TestCheckFuncProvider {
+	assertions := func(databases ...sdk.AccountObjectIdentifier) []assert.TestCheckFuncProvider {
 		return []assert.TestCheckFuncProvider{
 			resourceassert.FailoverGroupResource(t, ref).
 				HasNameString(id.Name()).
-				HasObjectTypes("DATABASES").
-				HasAllowedDatabases(databases...).
+				HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
+				HasAllowedDatabasesSdk(databases...).
 				HasReadOnly(true),
 			objectassert.FailoverGroup(t, id).
 				HasName(id.Name()).
@@ -1214,7 +1220,7 @@ func TestAcc_FailoverGroup_ReadOnlyMode_AutoSwitch(t *testing.T) {
 			// 1. Create in the read-only mode
 			{
 				Config: config.FromModels(t, providerModel, withA),
-				Check:  assertThat(t, assertions(databaseA.ID().Name())...),
+				Check:  assertThat(t, assertions(databaseA.ID())...),
 			},
 			// 2. Add a database while read_only stays true
 			{
@@ -1228,7 +1234,7 @@ func TestAcc_FailoverGroup_ReadOnlyMode_AutoSwitch(t *testing.T) {
 					},
 				},
 				Config: config.FromModels(t, providerModel, withAAndB),
-				Check:  assertThat(t, assertions(databaseA.ID().Name(), databaseB.ID().Name())...),
+				Check:  assertThat(t, assertions(databaseA.ID(), databaseB.ID())...),
 			},
 			// 3. Remove it again while read_only stays true
 			{
@@ -1242,7 +1248,7 @@ func TestAcc_FailoverGroup_ReadOnlyMode_AutoSwitch(t *testing.T) {
 					},
 				},
 				Config: config.FromModels(t, providerModel, withA),
-				Check:  assertThat(t, assertions(databaseA.ID().Name())...),
+				Check:  assertThat(t, assertions(databaseA.ID())...),
 			},
 		},
 	})
@@ -1259,8 +1265,8 @@ func TestAcc_FailoverGroup_ErrorIntegration_ExternalChanges(t *testing.T) {
 	otherIntegration, cleanupOtherIntegration := testClient().NotificationIntegration.Create(t)
 	t.Cleanup(cleanupOtherIntegration)
 
-	configured := model.FailoverGroup("t", id.Name(), []string{allowedAccount.FullyQualifiedName()}, []string{"DATABASES"}).
-		WithAllowedDatabases([]string{database.ID().Name()}).
+	configured := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{allowedAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).
+		WithAllowedDatabasesSdk(database.ID()).
 		WithErrorIntegration(errorIntegration.ID().Name())
 	ref := configured.ResourceReference()
 
@@ -1344,15 +1350,15 @@ func TestAcc_FailoverGroup_RecreateWhenExternallyNotPrimary(t *testing.T) {
 		_ = testClient().Database.DropDatabase(t, otherDatabase.ID())
 	})
 
-	group := model.FailoverGroup("t", id.Name(), []string{targetAccount.FullyQualifiedName()}, []string{"DATABASES"}).
-		WithAllowedDatabases([]string{database.ID().Name()})
+	group := model.FailoverGroup("t", id.Name(), []sdk.AccountIdentifier{targetAccount}, []sdk.FailoverGroupObjectType{sdk.FailoverGroupObjectTypeDatabases}).
+		WithAllowedDatabasesSdk(database.ID())
 	ref := group.ResourceReference()
 	otherOf := sdk.NewExternalObjectIdentifier(targetAccount, otherPrimary)
 	assertPrimary := []assert.TestCheckFuncProvider{
 		resourceassert.FailoverGroupResource(t, ref).
 			HasNameString(id.Name()).
-			HasObjectTypes("DATABASES").
-			HasAllowedDatabases(database.ID().Name()).
+			HasObjectTypesEnum(sdk.FailoverGroupObjectTypeDatabases).
+			HasAllowedDatabasesSdk(database.ID()).
 			HasIsPrimary(true),
 		objectassert.FailoverGroup(t, id).
 			HasName(id.Name()).

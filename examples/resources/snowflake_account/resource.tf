@@ -41,6 +41,18 @@ resource "snowflake_account" "complete" {
   grace_period_in_days = 3
 }
 
+## Complete (with contract number)
+resource "snowflake_account" "with_contract_number" {
+  name                 = "ACCOUNT_NAME"
+  admin_name           = var.admin_name
+  admin_rsa_public_key = "<public_key>"
+  admin_user_type      = "SERVICE"
+  email                = var.email
+  edition              = "STANDARD"
+  grace_period_in_days = 3
+  contract_number      = 12345
+}
+
 variable "admin_name" {
   type      = string
   sensitive = true

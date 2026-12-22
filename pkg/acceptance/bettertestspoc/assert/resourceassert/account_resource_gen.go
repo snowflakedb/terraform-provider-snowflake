@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type AccountResourceAssert struct {
@@ -57,6 +58,11 @@ func (a *AccountResourceAssert) HasAdminUserType(expected string) *AccountResour
 	return a
 }
 
+func (a *AccountResourceAssert) HasAdminUserTypeEnum(expected sdk.UserType) *AccountResourceAssert {
+	a.StringValueSet("admin_user_type", string(expected))
+	return a
+}
+
 func (a *AccountResourceAssert) HasComment(expected string) *AccountResourceAssert {
 	a.StringValueSet("comment", expected)
 	return a
@@ -64,6 +70,11 @@ func (a *AccountResourceAssert) HasComment(expected string) *AccountResourceAsse
 
 func (a *AccountResourceAssert) HasConsumptionBillingEntity(expected string) *AccountResourceAssert {
 	a.StringValueSet("consumption_billing_entity", expected)
+	return a
+}
+
+func (a *AccountResourceAssert) HasContractNumber(expected int) *AccountResourceAssert {
+	a.IntValueSet("contract_number", expected)
 	return a
 }
 
@@ -156,6 +167,11 @@ func (a *AccountResourceAssert) HasConsumptionBillingEntityString(expected strin
 	return a
 }
 
+func (a *AccountResourceAssert) HasContractNumberString(expected string) *AccountResourceAssert {
+	a.ValueSet("contract_number", expected)
+	return a
+}
+
 func (a *AccountResourceAssert) HasEditionString(expected string) *AccountResourceAssert {
 	a.ValueSet("edition", expected)
 	return a
@@ -245,6 +261,11 @@ func (a *AccountResourceAssert) HasNoConsumptionBillingEntity() *AccountResource
 	return a
 }
 
+func (a *AccountResourceAssert) HasNoContractNumber() *AccountResourceAssert {
+	a.ValueNotSet("contract_number")
+	return a
+}
+
 func (a *AccountResourceAssert) HasNoEdition() *AccountResourceAssert {
 	a.ValueNotSet("edition")
 	return a
@@ -324,6 +345,11 @@ func (a *AccountResourceAssert) HasConsumptionBillingEntityEmpty() *AccountResou
 	return a
 }
 
+func (a *AccountResourceAssert) HasContractNumberEmpty() *AccountResourceAssert {
+	a.ValueSet("contract_number", "")
+	return a
+}
+
 func (a *AccountResourceAssert) HasFirstNameEmpty() *AccountResourceAssert {
 	a.ValueSet("first_name", "")
 	return a
@@ -395,6 +421,11 @@ func (a *AccountResourceAssert) HasCommentNotEmpty() *AccountResourceAssert {
 
 func (a *AccountResourceAssert) HasConsumptionBillingEntityNotEmpty() *AccountResourceAssert {
 	a.ValuePresent("consumption_billing_entity")
+	return a
+}
+
+func (a *AccountResourceAssert) HasContractNumberNotEmpty() *AccountResourceAssert {
+	a.ValuePresent("contract_number")
 	return a
 }
 

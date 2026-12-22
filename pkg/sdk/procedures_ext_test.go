@@ -286,7 +286,7 @@ func init() {
 				opts.Set = &ProcedureSet{
 					Comment:                    new("comment"),
 					ExternalAccessIntegrations: []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")},
-					Secrets:                    []SecretReference{{VariableName: "abc", Name: secretId}},
+					Secrets:                    &SecretsList{SecretsList: []SecretReference{{VariableName: "abc", Name: secretId}}},
 					EnableConsoleOutput:        new(true),
 					LogEventLevel:              new(LogLevelWarn),
 					LogLevel:                   new(LogLevelInfo),
@@ -297,13 +297,19 @@ func init() {
 			`ALTER PROCEDURE IF EXISTS %s SET COMMENT = 'comment', EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration"), SECRETS = ('abc' = %s), ENABLE_CONSOLE_OUTPUT = true, LOG_EVENT_LEVEL = 'WARN', LOG_LEVEL = 'INFO', METRIC_LEVEL = 'ALL', TRACE_LEVEL = 'OFF'`,
 			proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(), secretId.FullyQualifiedName(),
 		).
+		withAdditionalSqlCasef(
+			"sql_Alter_Set_emptySecrets",
+			func(opts *AlterProcedureOptions) {
+				opts.Set = &ProcedureSet{Secrets: &SecretsList{}}
+			},
+			`ALTER PROCEDURE IF EXISTS %s SET SECRETS = ()`, proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(),
+		).
 		withModifyAndExpectedSqlf(
 			case_Procedures_sql_Alter_Unset,
 			func(opts *AlterProcedureOptions) {
 				opts.Unset = &ProcedureUnset{
 					Comment:                    new(true),
 					ExternalAccessIntegrations: new(true),
-					Secrets:                    new(true),
 					EnableConsoleOutput:        new(true),
 					LogEventLevel:              new(true),
 					LogLevel:                   new(true),
@@ -311,7 +317,7 @@ func init() {
 					TraceLevel:                 new(true),
 				}
 			},
-			`ALTER PROCEDURE IF EXISTS %s UNSET COMMENT, EXTERNAL_ACCESS_INTEGRATIONS, SECRETS, ENABLE_CONSOLE_OUTPUT, LOG_EVENT_LEVEL, LOG_LEVEL, METRIC_LEVEL, TRACE_LEVEL`,
+			`ALTER PROCEDURE IF EXISTS %s UNSET COMMENT, EXTERNAL_ACCESS_INTEGRATIONS, ENABLE_CONSOLE_OUTPUT, LOG_EVENT_LEVEL, LOG_LEVEL, METRIC_LEVEL, TRACE_LEVEL`,
 			proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
@@ -420,7 +426,7 @@ func Test_ParseProcedureDescribed(t *testing.T) {
 				{VariableName: "a", Name: NewSchemaObjectIdentifier("DB", "S", "SEC_A")},
 				{VariableName: "b", Name: NewSchemaObjectIdentifier("DB", "S", "SEC_B")},
 			},
-			Imports: []ProcedureImportDetails{
+			Imports: []NormalizedPath{
 				{StageLocation: "~", PathOnStage: "a.py"},
 				{StageLocation: `"DB"."S"."ST"`, PathOnStage: "b.py"},
 			},

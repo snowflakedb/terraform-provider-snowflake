@@ -41,16 +41,18 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 	describedExternalPolicyDefinition := acchelpers.FeaturePolicyNormalizedDefinition(t, externalPolicyDefinition)
 
 	basic := model.FeaturePolicyFromId("t", id).
-		WithBlockedObjectTypesForCreation("TASKS")
+		WithBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks)
 	withOptionals := model.FeaturePolicyFromId("t", id).
 		WithBlockedObjectTypesForCreation("TABLE", "views").
 		WithComment(comment).
-		WithPolicyDefinitionMultiline(policyDefinition)
+		WithPolicyDefinition(policyDefinition)
 	// The same definition with another indentation width, a comment, and a flow style value is the same parsed YAML.
 	reformatted := model.FeaturePolicyFromId("t", id).
 		WithBlockedObjectTypesForCreation("TABLE", "views").
 		WithComment(comment).
-		WithPolicyDefinitionMultiline("# reformatted\nblocked_creation_rules:\n    - {object_type: TABLE, block_when: \"$IS_TEMPORARY\"}")
+		WithPolicyDefinition(`# reformatted
+blocked_creation_rules:
+    - {object_type: TABLE, block_when: "$IS_TEMPORARY"}`)
 	ref := basic.ResourceReference()
 
 	// After an apply, the state keeps the configured blocked object types instead of the ones Snowflake returns.
@@ -85,7 +87,7 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasDatabaseString(id.DatabaseName()).
 						HasSchemaString(id.SchemaName()).
-						HasBlockedObjectTypesForCreation(string(sdk.FeaturePolicyObjectTypeTasks)).
+						HasBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks).
 						HasCommentEmpty().
 						HasPolicyDefinitionEmpty(),
 					resourceshowoutputassert.ImportedFeaturePolicyShowOutput(t, helpers.EncodeResourceIdentifier(id)).
@@ -94,7 +96,7 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 						HasComment(""),
 					resourceshowoutputassert.ImportedFeaturePolicyDescribeOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasName(id.Name()).
-						HasBlockedObjectTypesForCreation(sdk.FeaturePolicyObjectTypeTasks).
+						HasBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks).
 						HasPolicyDefinition(""),
 				),
 			},
@@ -122,14 +124,14 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 				ImportStateCheck: assertThatImport(t,
 					resourceassert.ImportedFeaturePolicyResource(t, helpers.EncodeResourceIdentifier(id)).
 						HasNameString(id.Name()).
-						HasBlockedObjectTypesForCreation(string(sdk.FeaturePolicyObjectTypeTables), string(sdk.FeaturePolicyObjectTypeViews)).
+						HasBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTables, sdk.FeaturePolicyObjectTypeViews).
 						HasCommentString(comment).
 						HasPolicyDefinitionString(describedPolicyDefinition),
 					resourceshowoutputassert.ImportedFeaturePolicyShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasName(id.Name()).
 						HasComment(comment),
 					resourceshowoutputassert.ImportedFeaturePolicyDescribeOutput(t, helpers.EncodeResourceIdentifier(id)).
-						HasBlockedObjectTypesForCreation(sdk.FeaturePolicyObjectTypeTables, sdk.FeaturePolicyObjectTypeViews).
+						HasBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTables, sdk.FeaturePolicyObjectTypeViews).
 						HasPolicyDefinition(describedPolicyDefinition),
 				),
 			},
@@ -192,10 +194,10 @@ func TestAcc_FeaturePolicy_BasicUseCase(t *testing.T) {
 				PreConfig: func() {
 					testClient().FeaturePolicy.Alter(t, sdk.NewAlterFeaturePolicyRequest(id).
 						WithSet(*sdk.NewFeaturePolicySetRequest().
-							WithBlockedObjectTypesForCreation([]sdk.FeaturePolicyObjectTypeListItem{{Value: sdk.FeaturePolicyObjectTypeStages}}).
+							WithBlockedObjectTypesForCreation([]sdk.FeaturePolicyObjectType{sdk.FeaturePolicyObjectTypeStages}).
 							WithComment(externalComment)))
 					testClient().FeaturePolicy.Alter(t, sdk.NewAlterFeaturePolicyRequest(id).
-						WithSetPolicyDefinition(*sdk.NewFeaturePolicyAlterPolicyDefinitionRequest(*sdk.NewFeaturePolicyPolicyDefinitionRequest(externalPolicyDefinition))))
+						WithSetPolicyDefinition(*sdk.NewFeaturePolicyAlterPolicyDefinitionRequest(externalPolicyDefinition)))
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -239,7 +241,7 @@ func featurePolicyAssertions(t *testing.T, ref string, id sdk.SchemaObjectIdenti
 		HasOwner(snowflakeroles.Accountadmin.Name()).
 		HasOwnerRoleType("ROLE").
 		HasComment(comment).
-		HasBlockedObjectTypesForCreation(blockedObjectTypes...).
+		HasBlockedObjectTypesForCreationEnum(blockedObjectTypes...).
 		HasPolicyDefinition(describedPolicyDefinition)
 	showObject := objectassert.FeaturePolicy(t, id).
 		HasCreatedOnNotEmpty().
@@ -273,8 +275,8 @@ func TestAcc_FeaturePolicy_Rename(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	renamedId := sdk.NewSchemaObjectIdentifier(id.DatabaseName(), id.SchemaName(), testClient().Ids.Alpha())
 
-	basic := model.FeaturePolicyFromId("t", id).WithBlockedObjectTypesForCreation("TASKS")
-	renamed := model.FeaturePolicyFromId("t", renamedId).WithBlockedObjectTypesForCreation("TASKS")
+	basic := model.FeaturePolicyFromId("t", id).WithBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks)
+	renamed := model.FeaturePolicyFromId("t", renamedId).WithBlockedObjectTypesForCreationEnum(sdk.FeaturePolicyObjectTypeTasks)
 	ref := basic.ResourceReference()
 	blockedObjectTypes := []sdk.FeaturePolicyObjectType{sdk.FeaturePolicyObjectTypeTasks}
 

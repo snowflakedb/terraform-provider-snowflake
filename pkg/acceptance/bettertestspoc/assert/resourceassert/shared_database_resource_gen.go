@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type SharedDatabaseResourceAssert struct {
@@ -87,13 +88,28 @@ func (s *SharedDatabaseResourceAssert) HasLogEventLevel(expected string) *Shared
 	return s
 }
 
+func (s *SharedDatabaseResourceAssert) HasLogEventLevelEnum(expected sdk.LogLevel) *SharedDatabaseResourceAssert {
+	s.StringValueSet("log_event_level", string(expected))
+	return s
+}
+
 func (s *SharedDatabaseResourceAssert) HasLogLevel(expected string) *SharedDatabaseResourceAssert {
 	s.StringValueSet("log_level", expected)
 	return s
 }
 
+func (s *SharedDatabaseResourceAssert) HasLogLevelEnum(expected sdk.LogLevel) *SharedDatabaseResourceAssert {
+	s.StringValueSet("log_level", string(expected))
+	return s
+}
+
 func (s *SharedDatabaseResourceAssert) HasMetricLevel(expected string) *SharedDatabaseResourceAssert {
 	s.StringValueSet("metric_level", expected)
+	return s
+}
+
+func (s *SharedDatabaseResourceAssert) HasMetricLevelEnum(expected sdk.MetricLevel) *SharedDatabaseResourceAssert {
+	s.StringValueSet("metric_level", string(expected))
 	return s
 }
 
@@ -117,6 +133,11 @@ func (s *SharedDatabaseResourceAssert) HasStorageSerializationPolicy(expected st
 	return s
 }
 
+func (s *SharedDatabaseResourceAssert) HasStorageSerializationPolicyEnum(expected sdk.StorageSerializationPolicy) *SharedDatabaseResourceAssert {
+	s.StringValueSet("storage_serialization_policy", string(expected))
+	return s
+}
+
 func (s *SharedDatabaseResourceAssert) HasSuspendTaskAfterNumFailures(expected int) *SharedDatabaseResourceAssert {
 	s.IntValueSet("suspend_task_after_num_failures", expected)
 	return s
@@ -132,8 +153,18 @@ func (s *SharedDatabaseResourceAssert) HasTraceLevel(expected string) *SharedDat
 	return s
 }
 
+func (s *SharedDatabaseResourceAssert) HasTraceLevelEnum(expected sdk.TraceLevel) *SharedDatabaseResourceAssert {
+	s.StringValueSet("trace_level", string(expected))
+	return s
+}
+
 func (s *SharedDatabaseResourceAssert) HasUserTaskManagedInitialWarehouseSize(expected string) *SharedDatabaseResourceAssert {
 	s.StringValueSet("user_task_managed_initial_warehouse_size", expected)
+	return s
+}
+
+func (s *SharedDatabaseResourceAssert) HasUserTaskManagedInitialWarehouseSizeEnum(expected sdk.WarehouseSize) *SharedDatabaseResourceAssert {
+	s.StringValueSet("user_task_managed_initial_warehouse_size", string(expected))
 	return s
 }
 

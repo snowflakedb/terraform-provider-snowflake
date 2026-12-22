@@ -9,6 +9,7 @@ import (
 
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	tfjson "github.com/hashicorp/terraform-json"
+	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/objectassert"
@@ -20,6 +21,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
@@ -46,16 +48,16 @@ func TestAcc_Share_BasicUseCase(t *testing.T) {
 	basic := model.Share("t", id.Name())
 	withOptionals := model.Share("t", id.Name()).
 		WithComment(comment).
-		WithAccounts(account.Name())
+		WithAccountsSdk(account)
 	// secure_objects_only cannot be changed on an existing share, so it is set to a non-default value only here.
 	complete := model.Share("t", id.Name()).
 		WithComment(comment).
-		WithAccounts(account.Name()).
+		WithAccountsSdk(account).
 		WithSecureObjectsOnlyBool(false)
 	// The accounts ignore the case, so the same account in a different case is not a change.
 	completeWithLowercasedAccount := model.Share("t", id.Name()).
 		WithComment(comment).
-		WithAccounts(strings.ToLower(account.Name())).
+		WithAccountsValue(tfconfig.SetVariable(tfconfig.StringVariable(strings.ToLower(account.Name())))).
 		WithSecureObjectsOnlyBool(false)
 	ref := basic.ResourceReference()
 
@@ -90,7 +92,7 @@ func TestAcc_Share_BasicUseCase(t *testing.T) {
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasSecureObjectsOnlyString(r.BooleanDefault).
 			HasCommentString(comment).
-			HasAccounts(account.Name()),
+			HasAccountsSdk(account),
 		assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.#", "0")),
 		resourceshowoutputassert.ShareShowOutput(t, ref).
 			HasName(id.Name()).
@@ -115,7 +117,7 @@ func TestAcc_Share_BasicUseCase(t *testing.T) {
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
 			HasSecureObjectsOnlyString("false").
 			HasCommentString(comment).
-			HasAccounts(account.Name()),
+			HasAccountsSdk(account),
 		assert.Check(resource.TestCheckResourceAttr(ref, "describe_output.#", "0")),
 		resourceshowoutputassert.ShareShowOutput(t, ref).
 			HasName(id.Name()).
@@ -191,7 +193,7 @@ func TestAcc_Share_BasicUseCase(t *testing.T) {
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
 						planchecks.ExpectChange(ref, "comment", tfjson.ActionUpdate, sdk.String(""), sdk.String(comment)),
-						planchecks.ExpectSetChange(ref, "accounts", tfjson.ActionUpdate, nil, []string{account.Name()}),
+						planchecks.ExpectSetChange(ref, "accounts", tfjson.ActionUpdate, nil, []string{account.FullyQualifiedName()}),
 						planchecks.ExpectNoChangeOnField(ref, "secure_objects_only"),
 					},
 				},
@@ -213,7 +215,7 @@ func TestAcc_Share_BasicUseCase(t *testing.T) {
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
 						HasSecureObjectsOnlyString("true").
 						HasCommentString(comment).
-						HasAccounts(account.Name()),
+						HasAccountsSdk(account),
 					resourceshowoutputassert.ImportedShareShowOutput(t, resourceId).
 						HasName(id.Name()).
 						HasKind(sdk.ShareKindOutbound).
@@ -229,7 +231,7 @@ func TestAcc_Share_BasicUseCase(t *testing.T) {
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
 						planchecks.ExpectChange(ref, "comment", tfjson.ActionUpdate, sdk.String(comment), nil),
-						planchecks.ExpectSetElementsChange(ref, "accounts", tfjson.ActionUpdate, nil, []string{account.Name()}),
+						planchecks.ExpectSetElementsChange(ref, "accounts", tfjson.ActionUpdate, nil, []string{account.FullyQualifiedName()}),
 						planchecks.ExpectNoChangeOnField(ref, "secure_objects_only"),
 					},
 				},
@@ -270,7 +272,7 @@ func TestAcc_Share_BasicUseCase(t *testing.T) {
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
 						HasSecureObjectsOnlyString("false").
 						HasCommentString(comment).
-						HasAccounts(account.Name()),
+						HasAccountsSdk(account),
 					resourceshowoutputassert.ImportedShareShowOutput(t, resourceId).
 						HasName(id.Name()).
 						HasKind(sdk.ShareKindOutbound).
@@ -302,8 +304,8 @@ func TestAcc_Share_BasicUseCase(t *testing.T) {
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
 						planchecks.ExpectDrift(ref, "comment", sdk.String(comment), sdk.String(externalComment)),
 						planchecks.ExpectChange(ref, "comment", tfjson.ActionUpdate, sdk.String(externalComment), sdk.String(comment)),
-						planchecks.ExpectSetDrift(ref, "accounts", []string{account.Name()}, nil),
-						planchecks.ExpectSetElementsChange(ref, "accounts", tfjson.ActionUpdate, []string{account.Name()}, nil),
+						planchecks.ExpectSetDrift(ref, "accounts", []string{account.FullyQualifiedName()}, nil),
+						planchecks.ExpectSetElementsChange(ref, "accounts", tfjson.ActionUpdate, []string{account.FullyQualifiedName()}, nil),
 						planchecks.ExpectNoChangeOnField(ref, "secure_objects_only"),
 					},
 				},
@@ -341,7 +343,7 @@ func TestAcc_Share_CompleteUseCase(t *testing.T) {
 	comment, newComment := random.Comment(), random.Comment()
 
 	withoutAccount := model.Share("t", id.Name()).WithComment(comment).WithSecureObjectsOnlyBool(false)
-	withAccount := model.Share("t", id.Name()).WithComment(newComment).WithAccounts(account.Name()).WithSecureObjectsOnlyBool(false)
+	withAccount := model.Share("t", id.Name()).WithComment(newComment).WithAccountsSdk(account).WithSecureObjectsOnlyBool(false)
 	grant := model.GrantPrivilegesToShare("test", []string{sdk.ObjectPrivilegeUsage.String()}, id.Name()).
 		WithOnDatabase(database.ID().Name()).
 		WithDependsOn(withoutAccount.ResourceReference())
@@ -376,7 +378,7 @@ func TestAcc_Share_CompleteUseCase(t *testing.T) {
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
 						HasSecureObjectsOnlyString("false").
 						HasCommentString(newComment).
-						HasAccounts(account.Name()),
+						HasAccountsSdk(account),
 					resourceshowoutputassert.ShareShowOutput(t, ref).
 						HasName(id.Name()).
 						HasKind(sdk.ShareKindOutbound).
@@ -415,7 +417,7 @@ func TestAcc_Share_CompleteUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasSecureObjectsOnlyString("false").
 						HasCommentString(newComment).
-						HasAccounts(account.Name()),
+						HasAccountsSdk(account),
 					resourceshowoutputassert.ImportedShareShowOutput(t, resourceId).
 						HasDatabaseName(database.ID()).
 						HasComment(newComment),
@@ -620,7 +622,8 @@ func TestAcc_Share_migrateFromV2_22_1(t *testing.T) {
 	comment := random.Comment()
 
 	providerModel := providermodel.SnowflakeProvider().WithPreviewFeaturesEnabled(string(previewfeatures.ShareResource))
-	complete := model.Share("t", id.Name()).WithComment(comment).WithAccounts(account.Name())
+	// The old provider version expects the accounts as organization.account.
+	complete := model.Share("t", id.Name()).WithComment(comment).WithAccountsValue(shareAccountsAsNames(account))
 	ref := complete.ResourceReference()
 
 	resource.Test(t, resource.TestCase{
@@ -650,11 +653,145 @@ func TestAcc_Share_migrateFromV2_22_1(t *testing.T) {
 						HasNameString(id.Name()).
 						HasSecureObjectsOnlyString(r.BooleanDefault).
 						HasCommentString(comment).
-						HasAccounts(account.Name()),
+						HasAccountsSdk(account),
 					objectassert.Share(t, id).
 						HasName(id.Name()).
 						HasSecureObjectsOnly(true).
 						HasComment(comment).
+						HasTo(account),
+				),
+			},
+		},
+	})
+}
+
+// shareAccountsAsNames renders the accounts as organization.account, the form the old provider versions store and expect.
+func shareAccountsAsNames(accounts ...sdk.AccountIdentifier) tfconfig.Variable {
+	return tfconfig.SetVariable(collections.Map(accounts, func(account sdk.AccountIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(account.Name())
+	})...)
+}
+
+// v2.25.0 stores the accounts as organization.account. The current version stores them fully qualified, so the first plan after the upgrade has no changes.
+func TestAcc_Share_migrateFromV2_25_0_AccountsStoredFullyQualified(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	account := secondaryTestClient().Account.GetAccountIdentifier(t)
+
+	providerModel := providermodel.SnowflakeProvider().WithPreviewFeaturesEnabled(string(previewfeatures.ShareResource))
+	withAccount := model.Share("t", id.Name()).WithAccountsValue(shareAccountsAsNames(account))
+	ref := withAccount.ResourceReference()
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Share),
+		Steps: []resource.TestStep{
+			{
+				ExternalProviders: ExternalProviderWithExactVersion("2.25.0"),
+				Config:            accconfig.FromModels(t, providerModel, withAccount),
+				Check: assertThat(t,
+					assert.Check(resource.TestCheckTypeSetElemAttr(ref, "accounts.*", account.Name())),
+				),
+			},
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, providerModel, withAccount),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.ShareResource(t, ref).
+						HasNameString(id.Name()).
+						HasAccountsSdk(account),
+					objectassert.Share(t, id).
+						HasName(id.Name()).
+						HasTo(account),
+				),
+			},
+		},
+	})
+}
+
+// The accounts ignore the case, so an account configured in lowercase is not a change after the upgrade either.
+// Snowflake rejects a lowercase account on create, so the share is created with the account as Snowflake spells it.
+func TestAcc_Share_migrateFromV2_25_0_LowercasedAccount(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	account := secondaryTestClient().Account.GetAccountIdentifier(t)
+
+	providerModel := providermodel.SnowflakeProvider().WithPreviewFeaturesEnabled(string(previewfeatures.ShareResource))
+	asNames := model.Share("t", id.Name()).WithAccountsValue(shareAccountsAsNames(account))
+	withLowercasedAccount := model.Share("t", id.Name()).
+		WithAccountsValue(tfconfig.SetVariable(tfconfig.StringVariable(strings.ToLower(account.Name()))))
+	ref := asNames.ResourceReference()
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Share),
+		Steps: []resource.TestStep{
+			{
+				ExternalProviders: ExternalProviderWithExactVersion("2.25.0"),
+				Config:            accconfig.FromModels(t, providerModel, asNames),
+			},
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, providerModel, withLowercasedAccount),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.ShareResource(t, ref).
+						HasNameString(id.Name()).
+						HasAccountsSdk(account),
+					objectassert.Share(t, id).
+						HasName(id.Name()).
+						HasTo(account),
+				),
+			},
+		},
+	})
+}
+
+// Switching the configuration from organization.account to the fully qualified form is not a change.
+func TestAcc_Share_migrateFromV2_25_0_ConfigSwitchedToFullyQualified(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	account := secondaryTestClient().Account.GetAccountIdentifier(t)
+
+	providerModel := providermodel.SnowflakeProvider().WithPreviewFeaturesEnabled(string(previewfeatures.ShareResource))
+	asNames := model.Share("t", id.Name()).WithAccountsValue(shareAccountsAsNames(account))
+	fullyQualified := model.Share("t", id.Name()).WithAccountsSdk(account)
+	ref := asNames.ResourceReference()
+
+	resource.Test(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Share),
+		Steps: []resource.TestStep{
+			{
+				ExternalProviders: ExternalProviderWithExactVersion("2.25.0"),
+				Config:            accconfig.FromModels(t, providerModel, asNames),
+			},
+			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, providerModel, fullyQualified),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.ShareResource(t, ref).
+						HasNameString(id.Name()).
+						HasAccountsSdk(account),
+					objectassert.Share(t, id).
+						HasName(id.Name()).
 						HasTo(account),
 				),
 			},
@@ -724,10 +861,10 @@ func TestAcc_Share_Regression_ThreeAccounts(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 
 	noAccounts := model.Share("t", id.Name()).WithComment(comment)
-	twoAccounts := model.Share("t", id.Name()).WithComment(comment).WithAccounts(account2.Name(), account3.Name())
-	oneAccount := model.Share("t", id.Name()).WithComment(comment).WithAccounts(account2.Name())
+	twoAccounts := model.Share("t", id.Name()).WithComment(comment).WithAccountsSdk(account2, account3)
+	oneAccount := model.Share("t", id.Name()).WithComment(comment).WithAccountsSdk(account2)
 	// The accounts are a set that ignores the case, so a different order and case of the same accounts is not a change.
-	twoAccountsReorderedAndLowercased := model.Share("t", id.Name()).WithComment(comment).WithAccounts(strings.ToLower(account3.Name()), account2.Name())
+	twoAccountsReorderedAndLowercased := model.Share("t", id.Name()).WithComment(comment).WithAccountsValue(tfconfig.SetVariable(tfconfig.StringVariable(strings.ToLower(account3.Name())), tfconfig.StringVariable(account2.Name())))
 	ref := noAccounts.ResourceReference()
 
 	noAccountsAssertions := []assert.TestCheckFuncProvider{
@@ -746,7 +883,7 @@ func TestAcc_Share_Regression_ThreeAccounts(t *testing.T) {
 		resourceassert.ShareResource(t, ref).
 			HasNameString(id.Name()).
 			HasCommentString(comment).
-			HasAccounts(account2.Name(), account3.Name()),
+			HasAccountsSdk(account2, account3),
 		objectassert.Share(t, id).
 			HasName(id.Name()).
 			HasComment(comment).
@@ -757,7 +894,7 @@ func TestAcc_Share_Regression_ThreeAccounts(t *testing.T) {
 		resourceassert.ShareResource(t, ref).
 			HasNameString(id.Name()).
 			HasCommentString(comment).
-			HasAccounts(account2.Name()),
+			HasAccountsSdk(account2),
 		objectassert.Share(t, id).
 			HasName(id.Name()).
 			HasComment(comment).
@@ -787,7 +924,7 @@ func TestAcc_Share_Regression_ThreeAccounts(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
-						planchecks.ExpectSetChange(ref, "accounts", tfjson.ActionUpdate, nil, []string{account2.Name(), account3.Name()}),
+						planchecks.ExpectSetChange(ref, "accounts", tfjson.ActionUpdate, nil, []string{account2.FullyQualifiedName(), account3.FullyQualifiedName()}),
 					},
 				},
 				Config: accconfig.FromModels(t, twoAccounts),
@@ -808,7 +945,7 @@ func TestAcc_Share_Regression_ThreeAccounts(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
-						planchecks.ExpectSetElementsChange(ref, "accounts", tfjson.ActionUpdate, nil, []string{account3.Name()}),
+						planchecks.ExpectSetElementsChange(ref, "accounts", tfjson.ActionUpdate, nil, []string{account3.FullyQualifiedName()}),
 					},
 				},
 				Config: accconfig.FromModels(t, oneAccount),
@@ -827,8 +964,8 @@ func TestAcc_Share_Regression_ThreeAccounts(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
-						planchecks.ExpectSetElementsDrift(ref, "accounts", []string{account3.Name()}, nil),
-						planchecks.ExpectSetElementsChange(ref, "accounts", tfjson.ActionUpdate, nil, []string{account3.Name()}),
+						planchecks.ExpectSetElementsDrift(ref, "accounts", []string{account3.FullyQualifiedName()}, nil),
+						planchecks.ExpectSetElementsChange(ref, "accounts", tfjson.ActionUpdate, nil, []string{account3.FullyQualifiedName()}),
 					},
 				},
 				Config: accconfig.FromModels(t, oneAccount),
@@ -839,7 +976,7 @@ func TestAcc_Share_Regression_ThreeAccounts(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
-						planchecks.ExpectSetChange(ref, "accounts", tfjson.ActionUpdate, []string{account2.Name()}, nil),
+						planchecks.ExpectSetChange(ref, "accounts", tfjson.ActionUpdate, []string{account2.FullyQualifiedName()}, nil),
 					},
 				},
 				Config: accconfig.FromModels(t, noAccounts),
@@ -868,8 +1005,8 @@ func TestAcc_Share_Validations(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 	comment := random.Comment()
 
-	incorrectAccount := model.Share("t", id.Name()).WithComment(comment).WithAccounts("incorrect")
-	correctAndIncorrectAccounts := model.Share("t", id.Name()).WithComment(comment).WithAccounts("correct.one", "incorrect")
+	incorrectAccount := model.Share("t", id.Name()).WithComment(comment).WithAccountsValue(tfconfig.SetVariable(tfconfig.StringVariable("incorrect")))
+	correctAndIncorrectAccounts := model.Share("t", id.Name()).WithComment(comment).WithAccountsValue(tfconfig.SetVariable(tfconfig.StringVariable("correct.one"), tfconfig.StringVariable("incorrect")))
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
@@ -900,7 +1037,7 @@ func TestAcc_Share_Regression_Issue4398(t *testing.T) {
 
 	providerModel := providermodel.SnowflakeProvider().WithPreviewFeaturesEnabled(string(previewfeatures.ShareResource))
 	noAccounts := model.Share("t", id.Name())
-	oneAccount := model.Share("t", id.Name()).WithAccounts(account.Name())
+	oneAccount := model.Share("t", id.Name()).WithAccountsValue(shareAccountsAsNames(account))
 	ref := noAccounts.ResourceReference()
 
 	resource.Test(t, resource.TestCase{
@@ -940,7 +1077,7 @@ func TestAcc_Share_Regression_Issue4398(t *testing.T) {
 				Check: assertThat(t,
 					resourceassert.ShareResource(t, ref).
 						HasNameString(id.Name()).
-						HasAccounts(account.Name()),
+						HasAccountsSdk(account),
 					resourceshowoutputassert.ShareDescribeOutputRow(t, ref, 0).
 						HasKind(sdk.ObjectTypeDatabase).
 						HasName(database.ID()),
@@ -968,7 +1105,7 @@ func TestAcc_Share_Regression_WithGrantedDatabase(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 
 	shareModel := model.ShareWithDefaultMeta(id.Name())
-	shareModelWithAccount := model.ShareWithDefaultMeta(id.Name()).WithAccounts(account.Name())
+	shareModelWithAccount := model.ShareWithDefaultMeta(id.Name()).WithAccountsSdk(account)
 	grantModel := model.GrantPrivilegesToShareWithDefaultMeta([]string{"USAGE"}, id.Name()).
 		WithOnDatabase(database.ID().Name()).
 		WithDependsOn(shareModel.ResourceReference())
@@ -1012,7 +1149,7 @@ func TestAcc_Share_Regression_WithGrantedDatabase(t *testing.T) {
 				Check: assertThat(t,
 					resourceassert.ShareResource(t, ref).
 						HasNameString(id.Name()).
-						HasAccounts(account.Name()),
+						HasAccountsSdk(account),
 					resourceshowoutputassert.ShareDescribeOutputRow(t, ref, 0).
 						HasKind(sdk.ObjectTypeDatabase).
 						HasName(database.ID()),

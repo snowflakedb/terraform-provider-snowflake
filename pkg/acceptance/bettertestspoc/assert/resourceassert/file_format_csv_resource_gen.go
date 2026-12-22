@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type FileFormatCsvResourceAssert struct {
@@ -52,6 +53,11 @@ func (f *FileFormatCsvResourceAssert) HasBinaryFormat(expected string) *FileForm
 	return f
 }
 
+func (f *FileFormatCsvResourceAssert) HasBinaryFormatEnum(expected sdk.BinaryFormat) *FileFormatCsvResourceAssert {
+	f.StringValueSet("binary_format", string(expected))
+	return f
+}
+
 func (f *FileFormatCsvResourceAssert) HasComment(expected string) *FileFormatCsvResourceAssert {
 	f.StringValueSet("comment", expected)
 	return f
@@ -59,6 +65,11 @@ func (f *FileFormatCsvResourceAssert) HasComment(expected string) *FileFormatCsv
 
 func (f *FileFormatCsvResourceAssert) HasCompression(expected string) *FileFormatCsvResourceAssert {
 	f.StringValueSet("compression", expected)
+	return f
+}
+
+func (f *FileFormatCsvResourceAssert) HasCompressionEnum(expected sdk.CsvCompression) *FileFormatCsvResourceAssert {
+	f.StringValueSet("compression", string(expected))
 	return f
 }
 
@@ -74,6 +85,11 @@ func (f *FileFormatCsvResourceAssert) HasEmptyFieldAsNull(expected string) *File
 
 func (f *FileFormatCsvResourceAssert) HasEncoding(expected string) *FileFormatCsvResourceAssert {
 	f.StringValueSet("encoding", expected)
+	return f
+}
+
+func (f *FileFormatCsvResourceAssert) HasEncodingEnum(expected sdk.CsvEncoding) *FileFormatCsvResourceAssert {
+	f.StringValueSet("encoding", string(expected))
 	return f
 }
 

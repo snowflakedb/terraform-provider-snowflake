@@ -199,7 +199,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 		WithDbtVersion(dbtVersion).
 		WithDefaultTarget(defaultTarget).
 		WithDefaultEnvironment(defaultEnvironment).
-		WithExternalAccessIntegrations(integrations...).
+		WithExternalAccessIntegrationsSdk(integrations...).
 		WithAutoCompileBool(false).
 		WithDefaultWritebackBool(false).
 		WithComment(comment)
@@ -207,7 +207,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 		WithDbtVersion(dbtVersion).
 		WithDefaultTarget(defaultTarget).
 		WithDefaultEnvironment(defaultEnvironment).
-		WithExternalAccessIntegrations(integrations...).
+		WithExternalAccessIntegrationsSdk(integrations...).
 		WithAutoCompileBool(false).
 		WithDefaultWritebackBool(false).
 		WithComment(comment)
@@ -215,7 +215,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 		WithDbtVersion(dbtVersion).
 		WithDefaultTarget(defaultTarget).
 		WithDefaultEnvironment(defaultEnvironment).
-		WithExternalAccessIntegrations(integrations...).
+		WithExternalAccessIntegrationsSdk(integrations...).
 		WithAutoCompileBool(false).
 		WithDefaultWritebackBool(false).
 		WithComment(comment)
@@ -325,7 +325,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 						HasDefaultEnvironmentString(defaultEnvironment).
 						HasAutoCompileBool(false).
 						HasDefaultWritebackBool(false).
-						HasExternalAccessIntegrations(collections.Map(integrations, sdk.AccountObjectIdentifier.Name)...),
+						HasExternalAccessIntegrationsSdk(integrations...),
 					resourceshowoutputassert.ImportedDbtProjectShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasName(id.Name()).
 						HasComment(comment).
@@ -728,7 +728,7 @@ func dbtProjectAssertions(t *testing.T, ref string, s dbtProjectState) []assert.
 		resourceAsserts.HasDefaultEnvironmentEmpty()
 	}
 	if c.integrations {
-		resourceAsserts.HasExternalAccessIntegrations(collections.Map(s.integrations, sdk.AccountObjectIdentifier.Name)...)
+		resourceAsserts.HasExternalAccessIntegrationsSdk(s.integrations...)
 	} else {
 		resourceAsserts.HasExternalAccessIntegrationsEmpty()
 	}

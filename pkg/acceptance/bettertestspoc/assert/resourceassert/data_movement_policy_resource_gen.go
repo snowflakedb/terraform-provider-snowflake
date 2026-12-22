@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type DataMovementPolicyResourceAssert struct {
@@ -52,6 +54,13 @@ func (d *DataMovementPolicyResourceAssert) HasAlertRules(expected ...string) *Da
 	return d
 }
 
+func (d *DataMovementPolicyResourceAssert) HasAlertRulesSdk(expected ...sdk.SchemaObjectIdentifier) *DataMovementPolicyResourceAssert {
+	d.SetContainsExactlyStringValues("alert_rules", collections.Map(expected, func(value sdk.SchemaObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})...)
+	return d
+}
+
 func (d *DataMovementPolicyResourceAssert) HasComment(expected string) *DataMovementPolicyResourceAssert {
 	d.StringValueSet("comment", expected)
 	return d
@@ -59,6 +68,13 @@ func (d *DataMovementPolicyResourceAssert) HasComment(expected string) *DataMove
 
 func (d *DataMovementPolicyResourceAssert) HasEnforceRules(expected ...string) *DataMovementPolicyResourceAssert {
 	d.SetContainsExactlyStringValues("enforce_rules", expected...)
+	return d
+}
+
+func (d *DataMovementPolicyResourceAssert) HasEnforceRulesSdk(expected ...sdk.SchemaObjectIdentifier) *DataMovementPolicyResourceAssert {
+	d.SetContainsExactlyStringValues("enforce_rules", collections.Map(expected, func(value sdk.SchemaObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})...)
 	return d
 }
 

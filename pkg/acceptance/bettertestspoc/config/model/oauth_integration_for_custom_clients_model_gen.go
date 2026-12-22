@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -171,6 +172,11 @@ func (o *OauthIntegrationForCustomClientsModel) WithOauthRefreshTokenValidity(oa
 
 func (o *OauthIntegrationForCustomClientsModel) WithOauthUseSecondaryRoles(oauthUseSecondaryRoles string) *OauthIntegrationForCustomClientsModel {
 	o.OauthUseSecondaryRoles = tfconfig.StringVariable(oauthUseSecondaryRoles)
+	return o
+}
+
+func (o *OauthIntegrationForCustomClientsModel) WithOauthUseSecondaryRolesEnum(oauthUseSecondaryRoles sdk.OauthSecurityIntegrationUseSecondaryRolesOption) *OauthIntegrationForCustomClientsModel {
+	o.OauthUseSecondaryRoles = tfconfig.StringVariable(string(oauthUseSecondaryRoles))
 	return o
 }
 

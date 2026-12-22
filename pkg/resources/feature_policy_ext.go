@@ -34,7 +34,7 @@ func featurePolicyBeforeAlterExt(ctx context.Context, d *schema.ResourceData, me
 	client := meta.(*provider.Context).Client
 	request := sdk.NewAlterFeaturePolicyRequest(id)
 	if policyDefinition := d.Get("policy_definition").(string); policyDefinition != "" {
-		request.WithSetPolicyDefinition(*sdk.NewFeaturePolicyAlterPolicyDefinitionRequest(*sdk.NewFeaturePolicyPolicyDefinitionRequest(policyDefinition)))
+		request.WithSetPolicyDefinition(*sdk.NewFeaturePolicyAlterPolicyDefinitionRequest(policyDefinition))
 	} else {
 		request.WithUnset(*sdk.NewFeaturePolicyUnsetRequest().WithPolicyDefinition(true))
 	}
@@ -42,16 +42,4 @@ func featurePolicyBeforeAlterExt(ctx context.Context, d *schema.ResourceData, me
 		return diag.FromErr(err)
 	}
 	return nil
-}
-
-func toFeaturePolicyBlockedObjectTypesForCreation(v any) (sdk.FeaturePolicyObjectTypeListItem, error) {
-	objectType, err := sdk.ToFeaturePolicyObjectType(v.(string))
-	if err != nil {
-		return sdk.FeaturePolicyObjectTypeListItem{}, err
-	}
-	return sdk.FeaturePolicyObjectTypeListItem{Value: objectType}, nil
-}
-
-func toFeaturePolicyPolicyDefinition(v string) (sdk.FeaturePolicyPolicyDefinitionRequest, error) {
-	return *sdk.NewFeaturePolicyPolicyDefinitionRequest(v), nil
 }

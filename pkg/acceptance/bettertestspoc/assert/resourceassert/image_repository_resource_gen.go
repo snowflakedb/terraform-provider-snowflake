@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type ImageRepositoryResourceAssert struct {
@@ -54,6 +55,11 @@ func (i *ImageRepositoryResourceAssert) HasComment(expected string) *ImageReposi
 
 func (i *ImageRepositoryResourceAssert) HasEncryption(expected string) *ImageRepositoryResourceAssert {
 	i.StringValueSet("encryption", expected)
+	return i
+}
+
+func (i *ImageRepositoryResourceAssert) HasEncryptionEnum(expected sdk.ImageRepositoryEncryptionType) *ImageRepositoryResourceAssert {
+	i.StringValueSet("encryption", string(expected))
 	return i
 }
 

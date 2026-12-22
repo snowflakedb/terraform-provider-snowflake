@@ -35,11 +35,6 @@ func ImportedProcedureDescribeOutput(t *testing.T, id string) *ProcedureDescribe
 // Attribute value checks //
 ////////////////////////////
 
-func (p *ProcedureDescribeOutputAssert) HasId(expected sdk.SchemaObjectIdentifierWithArguments) *ProcedureDescribeOutputAssert {
-	p.StringValueSet("id", expected.FullyQualifiedName())
-	return p
-}
-
 func (p *ProcedureDescribeOutputAssert) HasLanguage(expected string) *ProcedureDescribeOutputAssert {
 	p.StringValueSet("language", expected)
 	return p
@@ -84,11 +79,6 @@ func (p *ProcedureDescribeOutputAssert) HasExecuteAs(expected sdk.ExecuteAs) *Pr
 // Attribute not empty checks //
 ////////////////////////////////
 
-func (p *ProcedureDescribeOutputAssert) HasIdNotEmpty() *ProcedureDescribeOutputAssert {
-	p.ValuePresent("id")
-	return p
-}
-
 func (p *ProcedureDescribeOutputAssert) HasLanguageNotEmpty() *ProcedureDescribeOutputAssert {
 	p.ValuePresent("language")
 	return p
@@ -132,16 +122,6 @@ func (p *ProcedureDescribeOutputAssert) HasExecuteAsNotEmpty() *ProcedureDescrib
 ///////////////////////////////
 // Attribute no value checks //
 ///////////////////////////////
-
-func (p *ProcedureDescribeOutputAssert) HasNoId() *ProcedureDescribeOutputAssert {
-	p.ValueNotSet("id")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasNoReturns() *ProcedureDescribeOutputAssert {
-	p.ValueNotSet("returns")
-	return p
-}
 
 func (p *ProcedureDescribeOutputAssert) HasNoLanguage() *ProcedureDescribeOutputAssert {
 	p.ValueNotSet("language")

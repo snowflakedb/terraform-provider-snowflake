@@ -466,15 +466,26 @@ func SingleBlockAttributeUpdate(fill string) SingleBlockAttributeUpdateMapping {
 }
 
 // CollectionMapperName is the hand-written per-element mapper for a list or set.
-// stem is the request stem, so backup_instance_families on ComputePool is toComputePoolBackupInstanceFamilies,
+// stem is the request stem, so allowed_accounts on ReplicationGroup is toReplicationGroupAllowedAccounts,
 // and allowed_methods in the AuthenticationPolicy mfa_policy block is toAuthenticationPolicyMfaPolicyAllowedMethods.
+// A list or set of enums has no hand-written mapper, see CollectionMapper.
 func CollectionMapperName(stem string, attr Attribute) string {
 	return "to" + stem + genhelpers.SnakeCaseToCamel(attr.Name)
 }
 
+// CollectionMapper is the per-element mapper expression of a list or set. A collection of enums adapts the enum converter,
+// enumFromAny(sdk.To<Enum>), the way a single enum passes sdk.To<Enum>. Any other collection uses the hand-written
+// CollectionMapperName.
+func CollectionMapper(stem string, attr Attribute) string {
+	if attr.IsEnumCollection() && attr.Elem.Enum != nil && attr.Elem.Enum.Name != "" {
+		return "enumFromAny(sdk.To" + attr.Elem.Enum.Name + ")"
+	}
+	return CollectionMapperName(stem, attr)
+}
+
 // DeducedCreateCall is the create helper omission produces, picked by Classify.
 // A required or read-only attribute has none: a required field is a constructor argument.
-// An enum uses sdk.To plus Enum.Name. A list or set uses CollectionMapperName.
+// An enum uses sdk.To plus Enum.Name. A list or set uses CollectionMapper.
 func (a Attribute) DeducedCreateCall(stem string) (CreateCall, bool) {
 	if a.Required || a.Readonly {
 		return CreateCall{}, false
@@ -495,11 +506,11 @@ func (a Attribute) DeducedCreateCall(stem string) (CreateCall, bool) {
 	case classified.SdkKind == "identifier" && a.IdentifierType == "AccountObjectIdentifier":
 		return AccountObjectIdentifierAttributeCreateBuilder.CreateCall(stem, a), true
 	case classified.Storage == AttrList && classified.Elem != "":
-		return ListValueCreate(CollectionMapperName(stem, a)).CreateCall(stem, a), true
+		return ListValueCreate(CollectionMapper(stem, a)).CreateCall(stem, a), true
 	case classified.Storage == AttrSet && a.IsStringCollection():
 		return StringSetCreateBuilder.CreateCall(stem, a), true
 	case classified.Storage == AttrSet:
-		return fieldMapperCall("setMappedValueCreateBuilder", a, CollectionMapperName(stem, a)), true
+		return fieldMapperCall("setMappedValueCreateBuilder", a, CollectionMapper(stem, a)), true
 	default:
 		return CreateCall{}, false
 	}
@@ -507,7 +518,7 @@ func (a Attribute) DeducedCreateCall(stem string) (CreateCall, bool) {
 
 // DeducedUpdateCall is the update helper omission produces, picked by Classify.
 // setOnly is true when the attribute is in the SET block and not in the UNSET block.
-// An enum uses sdk.To plus Enum.Name. A list of enums or account object identifiers uses CollectionMapperName.
+// An enum uses sdk.To plus Enum.Name. A set of enums, and a list of enums or account object identifiers, use CollectionMapper.
 func (a Attribute) DeducedUpdateCall(stem string, setOnly bool) (UpdateCall, bool) {
 	if !a.CanUpdate() {
 		return UpdateCall{}, false
@@ -535,10 +546,12 @@ func (a Attribute) DeducedUpdateCall(stem string, setOnly bool) (UpdateCall, boo
 		return AccountObjectIdentifierAttributeUpdate.UpdateCall(stem, a), true
 	case classified.Storage == AttrSet && a.IsStringCollection() && !setOnly:
 		return StringSetUpdate.UpdateCall(stem, a), true
+	case classified.Storage == AttrSet && a.IsEnumCollection() && !setOnly:
+		return SetValueUpdate(CollectionMapper(stem, a)).UpdateCall(stem, a), true
 	case classified.Storage == AttrList && setOnly && a.isMappedCollection():
-		return ListValueUpdateSetOnly(CollectionMapperName(stem, a)).UpdateCall(stem, a), true
+		return ListValueUpdateSetOnly(CollectionMapper(stem, a)).UpdateCall(stem, a), true
 	case classified.Storage == AttrList && a.isMappedCollection():
-		return ListValueUpdate(CollectionMapperName(stem, a)).UpdateCall(stem, a), true
+		return ListValueUpdate(CollectionMapper(stem, a)).UpdateCall(stem, a), true
 	default:
 		return UpdateCall{}, false
 	}

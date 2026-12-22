@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -159,6 +160,11 @@ func (s *Saml2SecurityIntegrationModel) WithSaml2Provider(saml2Provider string) 
 
 func (s *Saml2SecurityIntegrationModel) WithSaml2RequestedNameidFormat(saml2RequestedNameidFormat string) *Saml2SecurityIntegrationModel {
 	s.Saml2RequestedNameidFormat = tfconfig.StringVariable(saml2RequestedNameidFormat)
+	return s
+}
+
+func (s *Saml2SecurityIntegrationModel) WithSaml2RequestedNameidFormatEnum(saml2RequestedNameidFormat sdk.Saml2SecurityIntegrationSaml2RequestedNameidFormatOption) *Saml2SecurityIntegrationModel {
+	s.Saml2RequestedNameidFormat = tfconfig.StringVariable(string(saml2RequestedNameidFormat))
 	return s
 }
 

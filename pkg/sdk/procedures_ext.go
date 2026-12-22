@@ -38,10 +38,7 @@ func (v *Procedure) ReturnTypeString() string {
 	return v.ReturnTypeRaw
 }
 
-type (
-	ProcedureImportDetails = NormalizedPath
-	ProcedureSecretDetails = SecretReference
-)
+type ProcedureSecretDetails = SecretReference
 
 func (v *ProcedureDetails) ID() SchemaObjectIdentifierWithArguments {
 	return v.Id
@@ -132,7 +129,7 @@ func ParseProcedureSecretsDescribed(value string) ([]ProcedureSecretDetails, err
 	return parseFunctionOrProcedureSecrets(value)
 }
 
-func ParseProcedureImportsDescribed(value string) ([]ProcedureImportDetails, error) {
+func ParseProcedureImportsDescribed(value string) ([]NormalizedPath, error) {
 	return parseFunctionOrProcedureImports(&value)
 }
 

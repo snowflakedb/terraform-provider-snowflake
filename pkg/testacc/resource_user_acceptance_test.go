@@ -449,7 +449,7 @@ func TestAcc_User_CompleteUseCase_AllParameters(t *testing.T) {
 		WithWeekOfYearPolicy(1).
 		WithWeekStart(1).
 		WithEnableUnredactedQuerySyntaxError(true).
-		WithNetworkPolicyId(networkPolicy.ID()).
+		WithNetworkPolicySdk(networkPolicy.ID()).
 		WithPreventUnloadToInternalStages(true)
 
 	resource.Test(t, resource.TestCase{

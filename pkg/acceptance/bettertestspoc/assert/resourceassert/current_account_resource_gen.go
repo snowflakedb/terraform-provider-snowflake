@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type CurrentAccountResourceAssert struct {
@@ -82,8 +83,18 @@ func (c *CurrentAccountResourceAssert) HasBinaryInputFormat(expected string) *Cu
 	return c
 }
 
+func (c *CurrentAccountResourceAssert) HasBinaryInputFormatEnum(expected sdk.BinaryInputFormat) *CurrentAccountResourceAssert {
+	c.StringValueSet("binary_input_format", string(expected))
+	return c
+}
+
 func (c *CurrentAccountResourceAssert) HasBinaryOutputFormat(expected string) *CurrentAccountResourceAssert {
 	c.StringValueSet("binary_output_format", expected)
+	return c
+}
+
+func (c *CurrentAccountResourceAssert) HasBinaryOutputFormatEnum(expected sdk.BinaryOutputFormat) *CurrentAccountResourceAssert {
+	c.StringValueSet("binary_output_format", string(expected))
 	return c
 }
 
@@ -149,6 +160,11 @@ func (c *CurrentAccountResourceAssert) HasClientSessionKeepAliveHeartbeatFrequen
 
 func (c *CurrentAccountResourceAssert) HasClientTimestampTypeMapping(expected string) *CurrentAccountResourceAssert {
 	c.StringValueSet("client_timestamp_type_mapping", expected)
+	return c
+}
+
+func (c *CurrentAccountResourceAssert) HasClientTimestampTypeMappingEnum(expected sdk.ClientTimestampTypeMapping) *CurrentAccountResourceAssert {
+	c.StringValueSet("client_timestamp_type_mapping", string(expected))
 	return c
 }
 
@@ -224,6 +240,11 @@ func (c *CurrentAccountResourceAssert) HasDefaultNotebookComputePoolGpu(expected
 
 func (c *CurrentAccountResourceAssert) HasDefaultNullOrdering(expected string) *CurrentAccountResourceAssert {
 	c.StringValueSet("default_null_ordering", expected)
+	return c
+}
+
+func (c *CurrentAccountResourceAssert) HasDefaultNullOrderingEnum(expected sdk.DefaultNullOrdering) *CurrentAccountResourceAssert {
+	c.StringValueSet("default_null_ordering", string(expected))
 	return c
 }
 
@@ -387,8 +408,18 @@ func (c *CurrentAccountResourceAssert) HasGeographyOutputFormat(expected string)
 	return c
 }
 
+func (c *CurrentAccountResourceAssert) HasGeographyOutputFormatEnum(expected sdk.GeographyOutputFormat) *CurrentAccountResourceAssert {
+	c.StringValueSet("geography_output_format", string(expected))
+	return c
+}
+
 func (c *CurrentAccountResourceAssert) HasGeometryOutputFormat(expected string) *CurrentAccountResourceAssert {
 	c.StringValueSet("geometry_output_format", expected)
+	return c
+}
+
+func (c *CurrentAccountResourceAssert) HasGeometryOutputFormatEnum(expected sdk.GeometryOutputFormat) *CurrentAccountResourceAssert {
+	c.StringValueSet("geometry_output_format", string(expected))
 	return c
 }
 
@@ -447,8 +478,18 @@ func (c *CurrentAccountResourceAssert) HasLogEventLevel(expected string) *Curren
 	return c
 }
 
+func (c *CurrentAccountResourceAssert) HasLogEventLevelEnum(expected sdk.LogLevel) *CurrentAccountResourceAssert {
+	c.StringValueSet("log_event_level", string(expected))
+	return c
+}
+
 func (c *CurrentAccountResourceAssert) HasLogLevel(expected string) *CurrentAccountResourceAssert {
 	c.StringValueSet("log_level", expected)
+	return c
+}
+
+func (c *CurrentAccountResourceAssert) HasLogLevelEnum(expected sdk.LogLevel) *CurrentAccountResourceAssert {
+	c.StringValueSet("log_level", string(expected))
 	return c
 }
 
@@ -464,6 +505,11 @@ func (c *CurrentAccountResourceAssert) HasMaxDataExtensionTimeInDays(expected in
 
 func (c *CurrentAccountResourceAssert) HasMetricLevel(expected string) *CurrentAccountResourceAssert {
 	c.StringValueSet("metric_level", expected)
+	return c
+}
+
+func (c *CurrentAccountResourceAssert) HasMetricLevelEnum(expected sdk.MetricLevel) *CurrentAccountResourceAssert {
+	c.StringValueSet("metric_level", string(expected))
 	return c
 }
 
@@ -597,8 +643,18 @@ func (c *CurrentAccountResourceAssert) HasServerlessTaskMaxStatementSize(expecte
 	return c
 }
 
+func (c *CurrentAccountResourceAssert) HasServerlessTaskMaxStatementSizeEnum(expected sdk.WarehouseSize) *CurrentAccountResourceAssert {
+	c.StringValueSet("serverless_task_max_statement_size", string(expected))
+	return c
+}
+
 func (c *CurrentAccountResourceAssert) HasServerlessTaskMinStatementSize(expected string) *CurrentAccountResourceAssert {
 	c.StringValueSet("serverless_task_min_statement_size", expected)
+	return c
+}
+
+func (c *CurrentAccountResourceAssert) HasServerlessTaskMinStatementSizeEnum(expected sdk.WarehouseSize) *CurrentAccountResourceAssert {
+	c.StringValueSet("serverless_task_min_statement_size", string(expected))
 	return c
 }
 
@@ -639,6 +695,11 @@ func (c *CurrentAccountResourceAssert) HasStatementTimeoutInSeconds(expected int
 
 func (c *CurrentAccountResourceAssert) HasStorageSerializationPolicy(expected string) *CurrentAccountResourceAssert {
 	c.StringValueSet("storage_serialization_policy", expected)
+	return c
+}
+
+func (c *CurrentAccountResourceAssert) HasStorageSerializationPolicyEnum(expected sdk.StorageSerializationPolicy) *CurrentAccountResourceAssert {
+	c.StringValueSet("storage_serialization_policy", string(expected))
 	return c
 }
 
@@ -697,6 +758,11 @@ func (c *CurrentAccountResourceAssert) HasTimestampTypeMapping(expected string) 
 	return c
 }
 
+func (c *CurrentAccountResourceAssert) HasTimestampTypeMappingEnum(expected sdk.TimestampTypeMapping) *CurrentAccountResourceAssert {
+	c.StringValueSet("timestamp_type_mapping", string(expected))
+	return c
+}
+
 func (c *CurrentAccountResourceAssert) HasTimestampTzOutputFormat(expected string) *CurrentAccountResourceAssert {
 	c.StringValueSet("timestamp_tz_output_format", expected)
 	return c
@@ -712,6 +778,11 @@ func (c *CurrentAccountResourceAssert) HasTraceLevel(expected string) *CurrentAc
 	return c
 }
 
+func (c *CurrentAccountResourceAssert) HasTraceLevelEnum(expected sdk.TraceLevel) *CurrentAccountResourceAssert {
+	c.StringValueSet("trace_level", string(expected))
+	return c
+}
+
 func (c *CurrentAccountResourceAssert) HasTransactionAbortOnError(expected bool) *CurrentAccountResourceAssert {
 	c.BoolValueSet("transaction_abort_on_error", expected)
 	return c
@@ -722,6 +793,11 @@ func (c *CurrentAccountResourceAssert) HasTransactionDefaultIsolationLevel(expec
 	return c
 }
 
+func (c *CurrentAccountResourceAssert) HasTransactionDefaultIsolationLevelEnum(expected sdk.TransactionDefaultIsolationLevel) *CurrentAccountResourceAssert {
+	c.StringValueSet("transaction_default_isolation_level", string(expected))
+	return c
+}
+
 func (c *CurrentAccountResourceAssert) HasTwoDigitCenturyStart(expected int) *CurrentAccountResourceAssert {
 	c.IntValueSet("two_digit_century_start", expected)
 	return c
@@ -729,6 +805,11 @@ func (c *CurrentAccountResourceAssert) HasTwoDigitCenturyStart(expected int) *Cu
 
 func (c *CurrentAccountResourceAssert) HasUnsupportedDdlAction(expected string) *CurrentAccountResourceAssert {
 	c.StringValueSet("unsupported_ddl_action", expected)
+	return c
+}
+
+func (c *CurrentAccountResourceAssert) HasUnsupportedDdlActionEnum(expected sdk.UnsupportedDDLAction) *CurrentAccountResourceAssert {
+	c.StringValueSet("unsupported_ddl_action", string(expected))
 	return c
 }
 
@@ -744,6 +825,11 @@ func (c *CurrentAccountResourceAssert) HasUseWorkspacesForSql(expected string) *
 
 func (c *CurrentAccountResourceAssert) HasUserTaskManagedInitialWarehouseSize(expected string) *CurrentAccountResourceAssert {
 	c.StringValueSet("user_task_managed_initial_warehouse_size", expected)
+	return c
+}
+
+func (c *CurrentAccountResourceAssert) HasUserTaskManagedInitialWarehouseSizeEnum(expected sdk.WarehouseSize) *CurrentAccountResourceAssert {
+	c.StringValueSet("user_task_managed_initial_warehouse_size", string(expected))
 	return c
 }
 

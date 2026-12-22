@@ -33,6 +33,7 @@
 - [snowflake_iceberg_table_from_delta_files](./docs/resources/iceberg_table_from_delta_files)
 - [snowflake_iceberg_table_from_files](./docs/resources/iceberg_table_from_files)
 - [snowflake_iceberg_table_from_rest](./docs/resources/iceberg_table_from_rest)
+- [snowflake_ingress_policy](./docs/resources/ingress_policy)
 - [snowflake_intelligence_cortex_agent_attachment](./docs/resources/intelligence_cortex_agent_attachment)
 - [snowflake_job_service](./docs/resources/job_service)
 - [snowflake_join_policy](./docs/resources/join_policy)

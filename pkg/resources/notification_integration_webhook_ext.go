@@ -37,14 +37,3 @@ func notificationIntegrationWebhookHandleExternalChangesInDescribeExt(_ context.
 		d.Set("webhook_headers", webhookHeaders),
 	))
 }
-
-// =============================================================================
-// SDK incision points
-// =============================================================================
-
-// The type is fixed at creation, so it is only read, to detect a replacement made outside of Terraform.
-func notificationIntegrationWebhookAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
-	return errors.Join(
-		d.Set("type", obj.Type),
-	)
-}

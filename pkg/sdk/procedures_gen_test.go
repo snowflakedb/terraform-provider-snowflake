@@ -483,7 +483,7 @@ var proceduresTests = ProceduresTestsContext{
 			},
 			validationCase[*AlterProcedureOptions]{
 				Name:        case_Procedures_validation_Alter_opts_Unset_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterProcedureOptions.Unset", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations", "Secrets"),
+				ExpectedErr: errAtLeastOneOf("AlterProcedureOptions.Unset", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations"),
 				DefaultModify: func(opts *AlterProcedureOptions) {
 					opts.Unset = &ProcedureUnset{}
 					opts.Unset.EnableConsoleOutput = nil
@@ -493,7 +493,6 @@ var proceduresTests = ProceduresTestsContext{
 					opts.Unset.TraceLevel = nil
 					opts.Unset.Comment = nil
 					opts.Unset.ExternalAccessIntegrations = nil
-					opts.Unset.Secrets = nil
 				},
 			},
 			validationCase[*AlterProcedureOptions]{

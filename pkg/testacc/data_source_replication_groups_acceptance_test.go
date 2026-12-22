@@ -51,29 +51,29 @@ func TestAcc_ReplicationGroups_CompleteUseCase(t *testing.T) {
 	allowedAccount := secondaryTestClient().Account.GetAccountIdentifier(t)
 	sourceAccount := testClient().Account.GetAccountIdentifier(t)
 	// SHOW returns these in its own order. The resource stores that order.
-	objectTypes := []string{
-		string(sdk.ReplicationGroupObjectTypeDatabases),
-		string(sdk.ReplicationGroupObjectTypeRoles),
-		string(sdk.ReplicationGroupObjectTypeExternalVolumes),
-		string(sdk.ReplicationGroupObjectTypeShares),
-		string(sdk.ReplicationGroupObjectTypeIntegrations),
+	objectTypes := []sdk.ReplicationGroupObjectType{
+		sdk.ReplicationGroupObjectTypeDatabases,
+		sdk.ReplicationGroupObjectTypeRoles,
+		sdk.ReplicationGroupObjectTypeExternalVolumes,
+		sdk.ReplicationGroupObjectTypeShares,
+		sdk.ReplicationGroupObjectTypeIntegrations,
 	}
-	integrationTypes := []string{
-		string(sdk.ReplicationGroupIntegrationTypeApiIntegrations),
-		string(sdk.ReplicationGroupIntegrationTypeExternalAccessIntegrations),
-		string(sdk.ReplicationGroupIntegrationTypeNotificationIntegrations),
-		string(sdk.ReplicationGroupIntegrationTypeSecurityIntegrations),
-		string(sdk.ReplicationGroupIntegrationTypeStorageIntegrations),
+	integrationTypes := []sdk.ReplicationGroupIntegrationType{
+		sdk.ReplicationGroupIntegrationTypeApiIntegrations,
+		sdk.ReplicationGroupIntegrationTypeExternalAccessIntegrations,
+		sdk.ReplicationGroupIntegrationTypeNotificationIntegrations,
+		sdk.ReplicationGroupIntegrationTypeSecurityIntegrations,
+		sdk.ReplicationGroupIntegrationTypeStorageIntegrations,
 	}
 
 	// CREATE has no COMMENT clause. The second config is what sends the ALTER.
 	// WithComment mutates the model, so the two configs need separate builders.
 	group := func(withComment bool) *model.ReplicationGroupModel {
-		m := model.ReplicationGroup("t", id.Name(), []string{allowedAccount.FullyQualifiedName()}, objectTypes).
-			WithAllowedDatabases([]string{database.ID().FullyQualifiedName(), database2.ID().FullyQualifiedName()}).
-			WithAllowedExternalVolumes([]string{externalVolume.FullyQualifiedName()}).
-			WithAllowedShares([]string{share.ID().FullyQualifiedName()}).
-			WithAllowedIntegrationTypes(integrationTypes).
+		m := model.ReplicationGroup("t", id.Name(), []sdk.AccountIdentifier{allowedAccount}, objectTypes).
+			WithAllowedDatabasesSdk(database.ID(), database2.ID()).
+			WithAllowedExternalVolumesSdk(externalVolume).
+			WithAllowedSharesSdk(share.ID()).
+			WithAllowedIntegrationTypesEnum(integrationTypes...).
 			WithReplicationSchedule(schedule).
 			WithErrorIntegration(errorIntegration.ID().FullyQualifiedName())
 		if withComment {

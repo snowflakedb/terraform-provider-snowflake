@@ -56,7 +56,13 @@ func ImportAuthenticationPolicy(ctx context.Context, d *tfschema.ResourceData, m
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := authenticationPolicySetFieldsNotSetByReadExt(d, id, authenticationPolicy, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		d.Set("database", id.DatabaseName()),
+		d.Set("schema", id.SchemaName()),
+		authenticationPolicyAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, authenticationPolicy, importPermissiveMode),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil
@@ -190,9 +196,9 @@ func authenticationPolicyParseId(id string) (sdk.SchemaObjectIdentifier, error) 
 
 func authenticationPolicyApplyCreateOptionals(d *tfschema.ResourceData, request *sdk.CreateAuthenticationPolicyRequest) error {
 	return errors.Join(
-		setMappedValueCreateBuilder(d, "authentication_methods", request.WithAuthenticationMethods, toAuthenticationPolicyAuthenticationMethods),
+		setMappedValueCreateBuilder(d, "authentication_methods", request.WithAuthenticationMethods, enumFromAny(sdk.ToAuthenticationMethodsOption)),
 		attributeMappedValueCreateBuilder(d, "mfa_enrollment", request.WithMfaEnrollment, sdk.ToMfaEnrollmentOption),
-		setMappedValueCreateBuilder(d, "client_types", request.WithClientTypes, toAuthenticationPolicyClientTypes),
+		setMappedValueCreateBuilder(d, "client_types", request.WithClientTypes, enumFromAny(sdk.ToClientTypesOption)),
 		setMappedValueCreateBuilder(d, "client_policy", request.WithClientPolicy, toAuthenticationPolicyClientPolicy),
 		singleBlockAttributeCreate(d, "mfa_policy", request.WithMfaPolicy, parseAuthenticationPolicyMfaPolicy),
 		singleBlockAttributeCreate(d, "pat_policy", request.WithPatPolicy, parseAuthenticationPolicyPatPolicy),
@@ -206,7 +212,7 @@ func parseAuthenticationPolicyMfaPolicy(d *tfschema.ResourceData, prefix string)
 	request := sdk.NewAuthenticationPolicyMfaPolicyRequest()
 	errs := errors.Join(
 		attributeMappedValueCreateBuilder(d, prefix+"enforce_mfa_on_external_authentication", request.WithEnforceMfaOnExternalAuthentication, sdk.ToEnforceMfaOnExternalAuthenticationOption),
-		setMappedValueCreateBuilder(d, prefix+"allowed_methods", request.WithAllowedMethods, toAuthenticationPolicyMfaPolicyAllowedMethods),
+		setMappedValueCreateBuilder(d, prefix+"allowed_methods", request.WithAllowedMethods, enumFromAny(sdk.ToMfaPolicyAllowedMethodsOption)),
 	)
 	return *request, errs
 }
@@ -227,7 +233,7 @@ func parseAuthenticationPolicyPatPolicy(d *tfschema.ResourceData, prefix string)
 func parseAuthenticationPolicyWorkloadIdentityPolicy(d *tfschema.ResourceData, prefix string) (sdk.AuthenticationPolicyWorkloadIdentityPolicyRequest, error) {
 	request := sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest()
 	errs := errors.Join(
-		setMappedValueCreateBuilder(d, prefix+"allowed_providers", request.WithAllowedProviders, toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders),
+		setMappedValueCreateBuilder(d, prefix+"allowed_providers", request.WithAllowedProviders, enumFromAny(sdk.ToAllowedProviderOption)),
 		stringSetCreateBuilder(d, prefix+"allowed_aws_accounts", request.WithAllowedAwsAccounts),
 		stringSetCreateBuilder(d, prefix+"allowed_azure_issuers", request.WithAllowedAzureIssuers),
 		stringSetCreateBuilder(d, prefix+"allowed_oidc_issuers", request.WithAllowedOidcIssuers),
@@ -244,9 +250,9 @@ type authenticationPolicyAlterRequests struct {
 func authenticationPolicyApplySetUnset(d *tfschema.ResourceData) (*authenticationPolicyAlterRequests, error) {
 	set, unset := sdk.NewAuthenticationPolicySetRequest(), sdk.NewAuthenticationPolicyUnsetRequest()
 	errs := errors.Join(
-		setValueUpdate(d, "authentication_methods", &set.AuthenticationMethods, &unset.AuthenticationMethods, toAuthenticationPolicyAuthenticationMethods),
+		setValueUpdate(d, "authentication_methods", &set.AuthenticationMethods, &unset.AuthenticationMethods, enumFromAny(sdk.ToAuthenticationMethodsOption)),
 		attributeMappedValueUpdate(d, "mfa_enrollment", &set.MfaEnrollment, &unset.MfaEnrollment, sdk.ToMfaEnrollmentOption),
-		setValueUpdate(d, "client_types", &set.ClientTypes, &unset.ClientTypes, toAuthenticationPolicyClientTypes),
+		setValueUpdate(d, "client_types", &set.ClientTypes, &unset.ClientTypes, enumFromAny(sdk.ToClientTypesOption)),
 		setValueUpdate(d, "client_policy", &set.ClientPolicy, &unset.ClientPolicy, toAuthenticationPolicyClientPolicy),
 		singleBlockAttributeUpdate(d, "mfa_policy", &set.MfaPolicy, &unset.MfaPolicy, applyMfaPolicyUpdate),
 		singleBlockAttributeUpdate(d, "pat_policy", &set.PatPolicy, &unset.PatPolicy, applyPatPolicyUpdate),

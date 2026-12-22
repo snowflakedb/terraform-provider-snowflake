@@ -533,7 +533,7 @@ func TestAcc_StorageIntegration_UsePrivateLinkEndpoint_MigrateManuallySetDefault
 					t,
 					resourceassert.StorageIntegrationResource(t, s3Model.ResourceReference()).
 						HasNameString(id.Name()).
-						HasStorageProviderString(string(sdk.StorageProviderS3)).
+						HasStorageProviderEnum(sdk.StorageProviderS3).
 						HasNoUsePrivatelinkEndpoint(),
 					assert.Check(resource.TestCheckResourceAttr(s3Model.ResourceReference(), "describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(s3Model.ResourceReference(), "describe_output.0.use_privatelink_endpoint.#", "1")),
@@ -552,7 +552,7 @@ func TestAcc_StorageIntegration_UsePrivateLinkEndpoint_MigrateManuallySetDefault
 					t,
 					resourceassert.StorageIntegrationResource(t, s3ModelWithPrivatelink.ResourceReference()).
 						HasNameString(id.Name()).
-						HasStorageProviderString(string(sdk.StorageProviderS3)).
+						HasStorageProviderEnum(sdk.StorageProviderS3).
 						HasUsePrivatelinkEndpointString(r.BooleanDefault),
 					assert.Check(resource.TestCheckResourceAttr(s3Model.ResourceReference(), "describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(s3Model.ResourceReference(), "describe_output.0.use_privatelink_endpoint.#", "1")),
@@ -586,7 +586,7 @@ func TestAcc_StorageIntegration_UsePrivateLinkEndpoint_MigrateWithoutValue(t *te
 					t,
 					resourceassert.StorageIntegrationResource(t, s3Model.ResourceReference()).
 						HasNameString(id.Name()).
-						HasStorageProviderString(string(sdk.StorageProviderS3)).
+						HasStorageProviderEnum(sdk.StorageProviderS3).
 						HasNoUsePrivatelinkEndpoint(),
 					assert.Check(resource.TestCheckResourceAttr(s3Model.ResourceReference(), "describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(s3Model.ResourceReference(), "describe_output.0.use_privatelink_endpoint.#", "1")),
@@ -605,7 +605,7 @@ func TestAcc_StorageIntegration_UsePrivateLinkEndpoint_MigrateWithoutValue(t *te
 					t,
 					resourceassert.StorageIntegrationResource(t, s3Model.ResourceReference()).
 						HasNameString(id.Name()).
-						HasStorageProviderString(string(sdk.StorageProviderS3)).
+						HasStorageProviderEnum(sdk.StorageProviderS3).
 						HasUsePrivatelinkEndpointString(r.BooleanDefault),
 					assert.Check(resource.TestCheckResourceAttr(s3Model.ResourceReference(), "describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(s3Model.ResourceReference(), "describe_output.0.use_privatelink_endpoint.#", "1")),
@@ -639,7 +639,7 @@ func TestAcc_StorageIntegration_UsePrivateLinkEndpoint_MigrateWithoutValue_Updat
 					t,
 					resourceassert.StorageIntegrationResource(t, s3Model.ResourceReference()).
 						HasNameString(id.Name()).
-						HasStorageProviderString(string(sdk.StorageProviderS3)).
+						HasStorageProviderEnum(sdk.StorageProviderS3).
 						HasNoUsePrivatelinkEndpoint(),
 					assert.Check(resource.TestCheckResourceAttr(s3Model.ResourceReference(), "describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(s3Model.ResourceReference(), "describe_output.0.use_privatelink_endpoint.#", "1")),
@@ -661,7 +661,7 @@ func TestAcc_StorageIntegration_UsePrivateLinkEndpoint_MigrateWithoutValue_Updat
 					t,
 					resourceassert.StorageIntegrationResource(t, s3Model.ResourceReference()).
 						HasNameString(id.Name()).
-						HasStorageProviderString(string(sdk.StorageProviderS3)).
+						HasStorageProviderEnum(sdk.StorageProviderS3).
 						HasUsePrivatelinkEndpointString(r.BooleanDefault),
 					assert.Check(resource.TestCheckResourceAttr(s3Model.ResourceReference(), "describe_output.#", "1")),
 					assert.Check(resource.TestCheckResourceAttr(s3Model.ResourceReference(), "describe_output.0.use_privatelink_endpoint.#", "1")),

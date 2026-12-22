@@ -236,16 +236,19 @@ func (c *FunctionClient) formatFunctionDefinition(definition string) string {
 	return strings.Replace(strings.ReplaceAll(definition, "\t", "  "), "\n", "", 1)
 }
 
-func (c *FunctionClient) SampleJavaDefinition(t *testing.T, className string, funcName string, argName string) string {
+// SampleJavaDefinition returns the first argument; additionalArgNames are declared as additional (unused) parameters.
+func (c *FunctionClient) SampleJavaDefinition(t *testing.T, className string, funcName string, argName string, additionalArgNames ...string) string {
 	t.Helper()
+
+	params := "String " + strings.Join(append([]string{argName}, additionalArgNames...), ", String ")
 
 	return c.formatFunctionDefinition(fmt.Sprintf(`
 	class %[1]s {
-		public static String %[2]s(String %[3]s) {
+		public static String %[2]s(%[4]s) {
 			return %[3]s;
 		}
 	}
-`, className, funcName, argName))
+`, className, funcName, argName, params))
 }
 
 func (c *FunctionClient) SampleJavaDefinitionNoArgs(t *testing.T, className string, funcName string) string {
@@ -279,28 +282,61 @@ return 1;
 `)
 }
 
-func (c *FunctionClient) SamplePythonDefinition(t *testing.T, funcName string, argName string) string {
+// SamplePythonDefinition uses the first argument; additionalArgNames are declared as additional (unused) parameters.
+func (c *FunctionClient) SamplePythonDefinition(t *testing.T, funcName string, argName string, additionalArgNames ...string) string {
 	t.Helper()
 
+	params := strings.Join(append([]string{argName}, additionalArgNames...), ", ")
+
 	return c.formatFunctionDefinition(fmt.Sprintf(`
-def %[1]s(%[2]s):
+def %[1]s(%[3]s):
 	result = ''
 	for a in range(5):
 		result += %[2]s
 	return result
-`, funcName, argName))
+`, funcName, argName, params))
 }
 
-func (c *FunctionClient) SampleScalaDefinition(t *testing.T, className string, funcName string, argName string) string {
+// SamplePythonAggregateDefinition returns a handler class (summing up the values of the first argument) that can be used for a Python aggregate function.
+// additionalArgNames are declared as additional (unused) parameters of accumulate.
+func (c *FunctionClient) SamplePythonAggregateDefinition(t *testing.T, className string, argName string, additionalArgNames ...string) string {
 	t.Helper()
+
+	params := strings.Join(append([]string{"self", argName}, additionalArgNames...), ", ")
+
+	return c.formatFunctionDefinition(fmt.Sprintf(`
+class %[1]s:
+	def __init__(self):
+		self._partial_sum = 0
+
+	@property
+	def aggregate_state(self):
+		return self._partial_sum
+
+	def accumulate(%[3]s):
+		self._partial_sum += %[2]s
+
+	def merge(self, other_partial_sum):
+		self._partial_sum += other_partial_sum
+
+	def finish(self):
+		return self._partial_sum
+`, className, argName, params))
+}
+
+// SampleScalaDefinition returns the first argument; additionalArgNames are declared as additional (unused) parameters.
+func (c *FunctionClient) SampleScalaDefinition(t *testing.T, className string, funcName string, argName string, additionalArgNames ...string) string {
+	t.Helper()
+
+	params := strings.Join(append([]string{argName}, additionalArgNames...), " : String, ") + " : String"
 
 	return c.formatFunctionDefinition(fmt.Sprintf(`
 	class %[1]s {
-		def %[2]s(%[3]s : String): String = {
+		def %[2]s(%[4]s): String = {
 			return %[3]s
 		}
 	}
-`, className, funcName, argName))
+`, className, funcName, argName, params))
 }
 
 // TODO [SNOW-1850370]: use input argument like in other samples

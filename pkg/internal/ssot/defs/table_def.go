@@ -1032,7 +1032,8 @@ var Table = ssot.Object{
 		ssot.WithAfterAlter(ssot.ExtCall()),
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithShowByIdInSdk(ssot.Generated()),
-		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		// Generated DescribeOutputSet maps a single *Details struct. DESCRIBE TABLE TYPE = COLUMNS is a list of rows.
 		ssot.WithDescribeOutputSet(ssot.Omitted()),
 		ssot.WithDropSafelyInSdk(ssot.Generated()),

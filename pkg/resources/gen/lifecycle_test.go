@@ -173,6 +173,20 @@ func Test_lifecycle_afterShowById(t *testing.T) {
 	})
 }
 
+func Test_lifecycle_afterHandleExternalChanges(t *testing.T) {
+	t.Run("omitted", func(t *testing.T) {
+		require.Empty(t, renderTemplate(t, "afterHandleExternalChanges", lifecycleModel()))
+	})
+
+	t.Run("ext call", func(t *testing.T) {
+		model := lifecycleModel(withHooks(ssot.WithHandleExternalChanges(ssot.Generated()), ssot.WithAfterHandleExternalChanges(ssot.ExtCall())))
+		require.Equal(t, `if err = poolAfterHandleExternalChangesExt(d, pool, withExternalChangesMarking); err != nil {
+			return diag.FromErr(err)
+		}
+`, renderTemplate(t, "afterHandleExternalChanges", model))
+	})
+}
+
 func Test_lifecycle_importPermissiveMode(t *testing.T) {
 	got := renderLifecycle(t, lifecycleModel())
 	require.Contains(t, got, "importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)")
@@ -286,6 +300,17 @@ func Test_lifecycle_constructor(t *testing.T) {
 		require.NotContains(t, got, "poolUpdateExt")
 		require.NotContains(t, got, "poolDeleteExt")
 		require.NotContains(t, got, "PreviewFeature")
+	})
+
+	t.Run("generated without ShowByIdInSdk uses ImportName", func(t *testing.T) {
+		got := renderLifecycle(t, lifecycleModel(
+			withHooks(ssot.WithConstructor(ssot.Generated()), ssot.WithShowByIdInSdk(ssot.Omitted())),
+			updatable,
+			func(obj *ssot.Object) { obj.IdType = "DatabaseObjectIdentifier" },
+		))
+		require.Contains(t, got, "Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.Pool, ImportName[sdk.DatabaseObjectIdentifier])},")
+		require.NotContains(t, got, "func ImportPool(")
+		require.NotContains(t, got, "poolImporterExt")
 	})
 
 	t.Run("generated with a preview feature", func(t *testing.T) {
@@ -426,13 +451,26 @@ func Test_hierarchyRename(t *testing.T) {
 		require.Empty(t, renderTemplate(t, "hierarchyRename", model))
 	})
 
-	t.Run("generated database object is unimplemented", func(t *testing.T) {
+	t.Run("database object renames name", func(t *testing.T) {
+		model := lifecycleModel(func(obj *ssot.Object) {
+			obj.IdType = "DatabaseObjectIdentifier"
+			obj.SupportsRenameTo = true
+			obj.ResourceHooks = []ssot.ResourceHookOption{ssot.WithHierarchyRename(ssot.Generated())}
+		})
+		got := renderTemplate(t, "hierarchyRename", model)
+		require.Contains(t, got, `sdk.NewDatabaseObjectIdentifier(id.DatabaseName(), d.Get("name").(string))`)
+		require.Contains(t, got, `Client.Pools.Alter(ctx, sdk.NewAlterPoolRequest(id).WithRenameTo(newId))`)
+		require.NotContains(t, got, "handleTwoLevelHierarchyRename")
+		require.NotContains(t, got, "handleThreeLevelHierarchyRename")
+		require.NotContains(t, got, `d.HasChange("database")`)
+	})
+
+	t.Run("database object without rename emits nothing", func(t *testing.T) {
 		model := lifecycleModel(func(obj *ssot.Object) {
 			obj.IdType = "DatabaseObjectIdentifier"
 			obj.ResourceHooks = []ssot.ResourceHookOption{ssot.WithHierarchyRename(ssot.Generated())}
 		})
-		err := LifecycleTemplate.ExecuteTemplate(&strings.Builder{}, "hierarchyRename", model)
-		require.ErrorContains(t, err, "generated implementation for HierarchyRename is not implemented")
+		require.Empty(t, renderTemplate(t, "hierarchyRename", model))
 	})
 }
 

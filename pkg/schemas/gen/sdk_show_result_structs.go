@@ -45,8 +45,7 @@ type ShowResultSchemaDetails struct {
 }
 
 var SdkShowResultStructs = []ShowResultSchemaDef{
-	// SkipFields `contract_number`: exposed in show_output together with the resource support.
-	{ObjectStruct: sdk.Account{}, SkipFields: []string{"contract_number"}},
+	{ObjectStruct: sdk.Account{}},
 	{ObjectStruct: sdk.ApiIntegration{}},
 	{ObjectStruct: sdk.ApplicationPackage{}},
 	{ObjectStruct: sdk.ApplicationRole{}},
@@ -150,13 +149,13 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 		"api_provider", "allowed_prefixes", "blocked_prefixes",
 	}},
 	{ObjectStruct: sdk.ApiIntegrationGitRepositoryOauth2{}, IsDescribe: true, ManualFields: []string{
-		"allowed_prefixes", "blocked_prefixes", "oauth_allowed_scopes",
+		"allowed_prefixes", "blocked_prefixes", "oauth_allowed_scopes", "tls_trusted_certificates",
 	}},
 	{ObjectStruct: sdk.ApiIntegrationGitRepositoryPrivateLink{}, IsDescribe: true, ManualFields: []string{
 		"api_provider", "allowed_prefixes", "blocked_prefixes", "tls_trusted_certificates",
 	}},
 	{ObjectStruct: sdk.ApiIntegrationGitRepositoryToken{}, IsDescribe: true, ManualFields: []string{
-		"api_provider", "allowed_prefixes", "blocked_prefixes",
+		"api_provider", "allowed_prefixes", "blocked_prefixes", "tls_trusted_certificates",
 	}},
 	{ObjectStruct: sdk.ApiIntegrationGoogleDetails{}, IsDescribe: true, SkipFields: []string{"id"}, ManualFields: []string{
 		"api_key", "api_provider", "allowed_prefixes", "blocked_prefixes",

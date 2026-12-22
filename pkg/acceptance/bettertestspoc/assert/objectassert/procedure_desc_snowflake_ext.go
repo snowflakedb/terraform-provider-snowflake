@@ -60,6 +60,17 @@ func (f *ProcedureDetailsAssert) HasEmptyPackages() *ProcedureDetailsAssert {
 	return f
 }
 
+func (f *ProcedureDetailsAssert) HasExternalAccessIntegrationsInAnyOrder(expected ...sdk.AccountObjectIdentifier) *ProcedureDetailsAssert {
+	f.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
+		t.Helper()
+		if !assert2.ElementsMatch(t, expected, o.ExternalAccessIntegrations) {
+			return fmt.Errorf("expected external access integrations (in any order): %v; got: %v", expected, o.ExternalAccessIntegrations)
+		}
+		return nil
+	})
+	return f
+}
+
 // HasExactlyPackagesInAnyOrder checks the packages without the Snowpark package, see HasSnowparkVersion.
 func (f *ProcedureDetailsAssert) HasExactlyPackagesInAnyOrder(packages ...string) *ProcedureDetailsAssert {
 	f.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {

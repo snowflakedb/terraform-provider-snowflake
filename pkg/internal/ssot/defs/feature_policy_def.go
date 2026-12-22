@@ -78,11 +78,10 @@ var FeaturePolicyAttrs = struct {
 	PropertyValue                 ssot.Attribute
 }{
 	BlockedObjectTypesForCreation: ssot.Attribute{
-		Name:          "blocked_object_types_for_creation",
-		UpdateMapping: ssot.SetValueUpdate("toFeaturePolicyBlockedObjectTypesForCreation"),
-		Type:          ssot.AttrSet,
-		Description:   "Specifies the object types that can't be created.",
-		Elem:          &ssot.Attribute{Type: ssot.AttrEnum, Enum: FeaturePolicyObjectType},
+		Name:        "blocked_object_types_for_creation",
+		Type:        ssot.AttrSet,
+		Description: "Specifies the object types that can't be created.",
+		Elem:        &ssot.Attribute{Type: ssot.AttrEnum, Enum: FeaturePolicyObjectType},
 	},
 	Comment: ssot.Attribute{
 		Name:        "comment",
@@ -90,13 +89,12 @@ var FeaturePolicyAttrs = struct {
 		Description: "Specifies a comment for the feature policy.",
 	},
 	PolicyDefinition: ssot.Attribute{
-		Name:          "policy_definition",
-		Type:          ssot.AttrString,
-		Description:   "Specifies the YAML body that defines the conditional creation rules of the feature policy. The body is compared as parsed YAML, so formatting differences and key order do not cause diffs.",
-		DiffSuppress:  ssot.SuppressNormalized.WithKey("sdk.NormalizeFeaturePolicyDefinition"),
-		SkipUpdate:    true,
-		CreateMapping: ssot.AttributeMappedValueCreate("toFeaturePolicyPolicyDefinition"),
-		CreateSql:     ssot.WrapString(ssot.SQLBefore("as", "AS $$"), ssot.SQLAfter("closeAs", "$$")),
+		Name:         "policy_definition",
+		Type:         ssot.AttrString,
+		Description:  "Specifies the YAML body that defines the conditional creation rules of the feature policy. The body is compared as parsed YAML, so formatting differences and key order do not cause diffs.",
+		DiffSuppress: ssot.SuppressNormalized.WithKey("sdk.NormalizePolicyYamlDefinition"),
+		SkipUpdate:   true,
+		CreateSql:    ssot.StringParameter(ssot.Sql("AS"), ssot.NoEquals(), ssot.DoubleDollarQuotes(), ssot.FieldName("PolicyDefinition")),
 	},
 	CreatedOn:     ssot.Attribute{Name: "created_on", Type: ssot.AttrTime, Readonly: true, DescribeString: true},
 	Name:          ssot.Attribute{Name: "name", Type: ssot.AttrString, Readonly: true},
@@ -122,7 +120,7 @@ var FeaturePolicyAlterPolicyDefinition = ssot.Attribute{
 			Type:      ssot.AttrString,
 			Required:  true,
 			SqlOnly:   true,
-			CreateSql: ssot.WrapString(ssot.SQLBefore("as", "AS $$"), ssot.SQLAfter("closeAs", "$$")),
+			CreateSql: ssot.StringParameter(ssot.Sql("AS"), ssot.NoEquals(), ssot.DoubleDollarQuotes(), ssot.Required(), ssot.FieldName("PolicyDefinition")),
 		},
 	},
 }
@@ -135,7 +133,7 @@ var FeaturePolicy = ssot.Object{
 	SupportsRenameTo: true,
 	PreviewFeature:   true,
 	Generators: []ssot.GeneratorOption{
-		ssot.WithAllGenerators(),
+		ssot.WithAllGenerators(ssot.WithModel(ssot.ModelMultiline(&FeaturePolicyAttrs.PolicyDefinition))),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkCreate(),

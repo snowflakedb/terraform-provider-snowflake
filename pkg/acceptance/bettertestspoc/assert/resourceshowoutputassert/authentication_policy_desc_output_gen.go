@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -82,6 +83,20 @@ func (a *AuthenticationPolicyDescribeOutputAssert) HasMfaEnrollment(expected sdk
 
 func (a *AuthenticationPolicyDescribeOutputAssert) HasComment(expected string) *AuthenticationPolicyDescribeOutputAssert {
 	a.StringValueSet("comment", expected)
+	return a
+}
+
+func (a *AuthenticationPolicyDescribeOutputAssert) HasAuthenticationMethodsEnum(expected ...sdk.AuthenticationMethodsOption) *AuthenticationPolicyDescribeOutputAssert {
+	a.SetContainsExactlyStringValues("authentication_methods", collections.Map(expected, func(value sdk.AuthenticationMethodsOption) string {
+		return string(value)
+	})...)
+	return a
+}
+
+func (a *AuthenticationPolicyDescribeOutputAssert) HasClientTypesEnum(expected ...sdk.ClientTypesOption) *AuthenticationPolicyDescribeOutputAssert {
+	a.SetContainsExactlyStringValues("client_types", collections.Map(expected, func(value sdk.ClientTypesOption) string {
+		return string(value)
+	})...)
 	return a
 }
 

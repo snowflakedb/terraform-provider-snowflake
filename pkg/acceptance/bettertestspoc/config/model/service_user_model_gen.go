@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -188,8 +189,18 @@ func (s *ServiceUserModel) WithBinaryInputFormat(binaryInputFormat string) *Serv
 	return s
 }
 
+func (s *ServiceUserModel) WithBinaryInputFormatEnum(binaryInputFormat sdk.BinaryInputFormat) *ServiceUserModel {
+	s.BinaryInputFormat = tfconfig.StringVariable(string(binaryInputFormat))
+	return s
+}
+
 func (s *ServiceUserModel) WithBinaryOutputFormat(binaryOutputFormat string) *ServiceUserModel {
 	s.BinaryOutputFormat = tfconfig.StringVariable(binaryOutputFormat)
+	return s
+}
+
+func (s *ServiceUserModel) WithBinaryOutputFormatEnum(binaryOutputFormat sdk.BinaryOutputFormat) *ServiceUserModel {
+	s.BinaryOutputFormat = tfconfig.StringVariable(string(binaryOutputFormat))
 	return s
 }
 
@@ -243,6 +254,11 @@ func (s *ServiceUserModel) WithClientTimestampTypeMapping(clientTimestampTypeMap
 	return s
 }
 
+func (s *ServiceUserModel) WithClientTimestampTypeMappingEnum(clientTimestampTypeMapping sdk.ClientTimestampTypeMapping) *ServiceUserModel {
+	s.ClientTimestampTypeMapping = tfconfig.StringVariable(string(clientTimestampTypeMapping))
+	return s
+}
+
 func (s *ServiceUserModel) WithComment(comment string) *ServiceUserModel {
 	s.Comment = tfconfig.StringVariable(comment)
 	return s
@@ -280,6 +296,11 @@ func (s *ServiceUserModel) WithDefaultRole(defaultRole string) *ServiceUserModel
 
 func (s *ServiceUserModel) WithDefaultSecondaryRolesOption(defaultSecondaryRolesOption string) *ServiceUserModel {
 	s.DefaultSecondaryRolesOption = tfconfig.StringVariable(defaultSecondaryRolesOption)
+	return s
+}
+
+func (s *ServiceUserModel) WithDefaultSecondaryRolesOptionEnum(defaultSecondaryRolesOption sdk.SecondaryRolesOption) *ServiceUserModel {
+	s.DefaultSecondaryRolesOption = tfconfig.StringVariable(string(defaultSecondaryRolesOption))
 	return s
 }
 
@@ -340,8 +361,18 @@ func (s *ServiceUserModel) WithGeographyOutputFormat(geographyOutputFormat strin
 	return s
 }
 
+func (s *ServiceUserModel) WithGeographyOutputFormatEnum(geographyOutputFormat sdk.GeographyOutputFormat) *ServiceUserModel {
+	s.GeographyOutputFormat = tfconfig.StringVariable(string(geographyOutputFormat))
+	return s
+}
+
 func (s *ServiceUserModel) WithGeometryOutputFormat(geometryOutputFormat string) *ServiceUserModel {
 	s.GeometryOutputFormat = tfconfig.StringVariable(geometryOutputFormat)
+	return s
+}
+
+func (s *ServiceUserModel) WithGeometryOutputFormatEnum(geometryOutputFormat sdk.GeometryOutputFormat) *ServiceUserModel {
+	s.GeometryOutputFormat = tfconfig.StringVariable(string(geometryOutputFormat))
 	return s
 }
 
@@ -385,8 +416,18 @@ func (s *ServiceUserModel) WithLogEventLevel(logEventLevel string) *ServiceUserM
 	return s
 }
 
+func (s *ServiceUserModel) WithLogEventLevelEnum(logEventLevel sdk.LogLevel) *ServiceUserModel {
+	s.LogEventLevel = tfconfig.StringVariable(string(logEventLevel))
+	return s
+}
+
 func (s *ServiceUserModel) WithLogLevel(logLevel string) *ServiceUserModel {
 	s.LogLevel = tfconfig.StringVariable(logLevel)
+	return s
+}
+
+func (s *ServiceUserModel) WithLogLevelEnum(logLevel sdk.LogLevel) *ServiceUserModel {
+	s.LogLevel = tfconfig.StringVariable(string(logLevel))
 	return s
 }
 
@@ -407,6 +448,11 @@ func (s *ServiceUserModel) WithMultiStatementCount(multiStatementCount int) *Ser
 
 func (s *ServiceUserModel) WithNetworkPolicy(networkPolicy string) *ServiceUserModel {
 	s.NetworkPolicy = tfconfig.StringVariable(networkPolicy)
+	return s
+}
+
+func (s *ServiceUserModel) WithNetworkPolicySdk(networkPolicy sdk.AccountObjectIdentifier) *ServiceUserModel {
+	s.NetworkPolicy = tfconfig.StringVariable(networkPolicy.Name())
 	return s
 }
 
@@ -550,6 +596,11 @@ func (s *ServiceUserModel) WithTimestampTypeMapping(timestampTypeMapping string)
 	return s
 }
 
+func (s *ServiceUserModel) WithTimestampTypeMappingEnum(timestampTypeMapping sdk.TimestampTypeMapping) *ServiceUserModel {
+	s.TimestampTypeMapping = tfconfig.StringVariable(string(timestampTypeMapping))
+	return s
+}
+
 func (s *ServiceUserModel) WithTimestampTzOutputFormat(timestampTzOutputFormat string) *ServiceUserModel {
 	s.TimestampTzOutputFormat = tfconfig.StringVariable(timestampTzOutputFormat)
 	return s
@@ -565,6 +616,11 @@ func (s *ServiceUserModel) WithTraceLevel(traceLevel string) *ServiceUserModel {
 	return s
 }
 
+func (s *ServiceUserModel) WithTraceLevelEnum(traceLevel sdk.TraceLevel) *ServiceUserModel {
+	s.TraceLevel = tfconfig.StringVariable(string(traceLevel))
+	return s
+}
+
 func (s *ServiceUserModel) WithTransactionAbortOnError(transactionAbortOnError bool) *ServiceUserModel {
 	s.TransactionAbortOnError = tfconfig.BoolVariable(transactionAbortOnError)
 	return s
@@ -575,6 +631,11 @@ func (s *ServiceUserModel) WithTransactionDefaultIsolationLevel(transactionDefau
 	return s
 }
 
+func (s *ServiceUserModel) WithTransactionDefaultIsolationLevelEnum(transactionDefaultIsolationLevel sdk.TransactionDefaultIsolationLevel) *ServiceUserModel {
+	s.TransactionDefaultIsolationLevel = tfconfig.StringVariable(string(transactionDefaultIsolationLevel))
+	return s
+}
+
 func (s *ServiceUserModel) WithTwoDigitCenturyStart(twoDigitCenturyStart int) *ServiceUserModel {
 	s.TwoDigitCenturyStart = tfconfig.IntegerVariable(twoDigitCenturyStart)
 	return s
@@ -582,6 +643,11 @@ func (s *ServiceUserModel) WithTwoDigitCenturyStart(twoDigitCenturyStart int) *S
 
 func (s *ServiceUserModel) WithUnsupportedDdlAction(unsupportedDdlAction string) *ServiceUserModel {
 	s.UnsupportedDdlAction = tfconfig.StringVariable(unsupportedDdlAction)
+	return s
+}
+
+func (s *ServiceUserModel) WithUnsupportedDdlActionEnum(unsupportedDdlAction sdk.UnsupportedDDLAction) *ServiceUserModel {
+	s.UnsupportedDdlAction = tfconfig.StringVariable(string(unsupportedDdlAction))
 	return s
 }
 

@@ -26,7 +26,6 @@ var (
 // SHOW has the provider in its type (QUEUE - GCP_PUBSUB), while DESCRIBE of another variant may not have it at all.
 func notificationIntegrationInboundGcpPubsubAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
-		d.Set("direction", string(obj.Direction)),
 		d.Set("notification_provider", strings.TrimPrefix(obj.Type, "QUEUE - ")),
 	)
 }

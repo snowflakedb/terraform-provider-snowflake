@@ -86,6 +86,27 @@ func classifiedNames(fields []ClassifiedField) []string {
 	return collections.Map(fields, func(field ClassifiedField) string { return field.Name })
 }
 
+func Test_ClassifyAttribute_collectionOfEnums(t *testing.T) {
+	obj := Object{Name: "Pool", IdType: "AccountObjectIdentifier"}
+	family := NewEnum("PoolFamily", "PoolFamilies", "SMALL")
+	narrow := NewEnum("PoolSizeUserSettable", "", "SMALL").WithSdkType("PoolSize")
+
+	list := ClassifyAttribute(obj, Attribute{Name: "families", Type: AttrList, Elem: &Attribute{Type: AttrEnum, Enum: family}})
+	require.Equal(t, AttrList, list.Storage)
+	require.Equal(t, AttrString, list.Elem)
+	require.Equal(t, "sdk.PoolFamily", list.SdkType)
+	require.Equal(t, "enum", list.SdkKind)
+
+	set := ClassifyAttribute(obj, Attribute{Name: "sizes", Type: AttrSet, Elem: &Attribute{Type: AttrEnum, Enum: narrow}})
+	require.Equal(t, AttrSet, set.Storage)
+	require.Equal(t, "sdk.PoolSize", set.SdkType)
+	require.Equal(t, "enum", set.SdkKind)
+
+	strings := ClassifyAttribute(obj, Attribute{Name: "names", Type: AttrList, Elem: &Attribute{Type: AttrString}})
+	require.Empty(t, strings.SdkType)
+	require.Empty(t, strings.SdkKind)
+}
+
 func Test_ClassifyAttribute_objectList(t *testing.T) {
 	list := Attribute{Name: "location", Type: AttrList, Required: true, Elem: ObjectElem([]Attribute{{Name: "url", Type: AttrString}})}
 	require.Equal(t, ClassifiedField{Name: "location", Storage: AttrList, Required: true}, ClassifyAttribute(Object{Name: "Widget"}, list))

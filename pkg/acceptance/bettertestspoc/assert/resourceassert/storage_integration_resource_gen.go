@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type StorageIntegrationResourceAssert struct {
@@ -109,6 +110,11 @@ func (s *StorageIntegrationResourceAssert) HasStorageGcpServiceAccount(expected 
 
 func (s *StorageIntegrationResourceAssert) HasStorageProvider(expected string) *StorageIntegrationResourceAssert {
 	s.StringValueSet("storage_provider", expected)
+	return s
+}
+
+func (s *StorageIntegrationResourceAssert) HasStorageProviderEnum(expected sdk.StorageProvider) *StorageIntegrationResourceAssert {
+	s.StringValueSet("storage_provider", string(expected))
 	return s
 }
 

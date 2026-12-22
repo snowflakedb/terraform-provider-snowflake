@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 
 	r "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -30,7 +31,6 @@ import (
 func TestAcc_Account_Minimal(t *testing.T) {
 	testClient().EnsureValidNonProdAccountIsUsed(t)
 
-	defaultConsumptionBillingEntity := testClient().Context.DefaultConsumptionBillingEntity(t).Name()
 	organizationName := testClient().Context.CurrentAccountId(t).OrganizationName()
 	id := sdk.NewAccountObjectIdentifier(random.AccountName())
 	accountId := sdk.NewAccountIdentifier(organizationName, id.Name())
@@ -83,7 +83,7 @@ func TestAcc_Account_Minimal(t *testing.T) {
 						HasAccountLocatorNotEmpty().
 						HasAccountLocatorUrlNotEmpty().
 						HasManagedAccounts(0).
-						HasConsumptionBillingEntityNameNotEmpty().
+						HasContractNumberNotEmpty().
 						// TODO [SNOW-3797718]: changed temporarily
 						HasMarketplaceProviderBillingEntityName("").
 						HasOldAccountURL("").
@@ -124,7 +124,7 @@ func TestAcc_Account_Minimal(t *testing.T) {
 						HasRegionString(region).
 						HasCommentString("SNOWFLAKE").
 						HasIsOrgAdminString(r.BooleanFalse).
-						HasConsumptionBillingEntityString(defaultConsumptionBillingEntity).
+						HasContractNumberNotEmpty().
 						HasNoGracePeriodInDays(),
 				),
 			},
@@ -649,6 +649,11 @@ func TestAcc_Account_InvalidValues(t *testing.T) {
 		WithAdminUserTypeEnum(sdk.UserTypeService).
 		WithAdminRsaPublicKey(key)
 
+	configModelInvalidContractNumber := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+		WithAdminUserTypeEnum(sdk.UserTypeService).
+		WithAdminRsaPublicKey(key).
+		WithContractNumber(0)
+
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -656,6 +661,10 @@ func TestAcc_Account_InvalidValues(t *testing.T) {
 		},
 		CheckDestroy: CheckDestroy(t, resources.Account),
 		Steps: []resource.TestStep{
+			{
+				Config:      config.FromModels(t, providerModel, configModelInvalidContractNumber),
+				ExpectError: regexp.MustCompile(`expected contract_number to be at least \(1\), got 0`),
+			},
 			{
 				Config:      config.FromModels(t, providerModel, configModelInvalidUserType),
 				ExpectError: regexp.MustCompile("invalid user type: INVALID_USER_TYPE"),
@@ -843,3 +852,179 @@ func TestAcc_Account_UpgradeFrom_v210(t *testing.T) {
 }
 
 // TODO(SNOW-1875369): add a state upgrader test for an imported account with optional parameters
+
+// TestAcc_Account_ContractNumber tests creating and updating an account with a contract_number.
+// It needs an organization with at least two contracts, so that the contract can be changed from the default one.
+func TestAcc_Account_ContractNumber(t *testing.T) {
+	testClient().EnsureValidNonProdAccountIsUsed(t)
+
+	contractNumbers := collections.Map(testClient().Account.ShowOrganizationContracts(t), func(c sdk.OrganizationContract) int { return c.ContractNumber })
+	if len(contractNumbers) < 2 {
+		t.Skip("The organization has less than two contracts, so the contract number cannot be changed")
+	}
+	// Snowflake assigns the first contract to accounts by default.
+	defaultContractNumber := contractNumbers[0]
+	otherContractNumber := contractNumbers[1]
+
+	organizationName := testClient().Context.CurrentAccountId(t).OrganizationName()
+	id := random.AccountName()
+	accountId := sdk.NewAccountIdentifier(organizationName, id)
+	email := random.Email()
+	name := random.AdminName()
+	key, _ := random.GenerateRSAPublicKey(t)
+
+	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
+
+	configModelWithOtherContractNumber := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+		WithAdminUserTypeEnum(sdk.UserTypeService).
+		WithAdminRsaPublicKey(key).
+		WithContractNumber(otherContractNumber)
+
+	configModelWithDefaultContractNumber := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+		WithAdminUserTypeEnum(sdk.UserTypeService).
+		WithAdminRsaPublicKey(key).
+		WithContractNumber(defaultContractNumber)
+
+	configModelWithoutContractNumber := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+		WithAdminUserTypeEnum(sdk.UserTypeService).
+		WithAdminRsaPublicKey(key)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Account),
+		Steps: []resource.TestStep{
+			// Create with a contract_number different from the default one
+			{
+				Config: config.FromModels(t, providerModel, configModelWithOtherContractNumber),
+				Check: assertThat(t,
+					resourceassert.AccountResource(t, configModelWithOtherContractNumber.ResourceReference()).
+						HasNameString(id).
+						HasFullyQualifiedNameString(accountId.FullyQualifiedName()).
+						HasContractNumber(otherContractNumber),
+					resourceshowoutputassert.AccountShowOutput(t, configModelWithOtherContractNumber.ResourceReference()).
+						HasContractNumber(otherContractNumber),
+				),
+			},
+			// Update contract_number
+			{
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(configModelWithDefaultContractNumber.ResourceReference(), plancheck.ResourceActionUpdate),
+					},
+				},
+				Config: config.FromModels(t, providerModel, configModelWithDefaultContractNumber),
+				Check: assertThat(t,
+					resourceassert.AccountResource(t, configModelWithDefaultContractNumber.ResourceReference()).
+						HasNameString(id).
+						HasContractNumber(defaultContractNumber),
+					resourceshowoutputassert.AccountShowOutput(t, configModelWithDefaultContractNumber.ResourceReference()).
+						HasContractNumber(defaultContractNumber),
+				),
+			},
+			// Update contract_number back
+			{
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(configModelWithOtherContractNumber.ResourceReference(), plancheck.ResourceActionUpdate),
+					},
+				},
+				Config: config.FromModels(t, providerModel, configModelWithOtherContractNumber),
+				Check: assertThat(t,
+					resourceassert.AccountResource(t, configModelWithOtherContractNumber.ResourceReference()).
+						HasContractNumber(otherContractNumber),
+					resourceshowoutputassert.AccountShowOutput(t, configModelWithOtherContractNumber.ResourceReference()).
+						HasContractNumber(otherContractNumber),
+				),
+			},
+			// Remove contract_number from config; the update changes nothing in Snowflake because it has no UNSET for it
+			{
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(configModelWithoutContractNumber.ResourceReference(), plancheck.ResourceActionUpdate),
+					},
+				},
+				Config: config.FromModels(t, providerModel, configModelWithoutContractNumber),
+				Check: assertThat(t,
+					resourceassert.AccountResource(t, configModelWithoutContractNumber.ResourceReference()).
+						HasContractNumberString(r.IntDefaultString),
+					resourceshowoutputassert.AccountShowOutput(t, configModelWithoutContractNumber.ResourceReference()).
+						HasContractNumber(otherContractNumber),
+				),
+			},
+			{
+				Config:   config.FromModels(t, providerModel, configModelWithoutContractNumber),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
+// TestAcc_Account_WithoutContractNumber checks that the contract number returned by Snowflake for an account that has none configured does not cause a diff.
+func TestAcc_Account_WithoutContractNumber(t *testing.T) {
+	testClient().EnsureValidNonProdAccountIsUsed(t)
+
+	id := random.AccountName()
+	email := random.Email()
+	name := random.AdminName()
+	key, _ := random.GenerateRSAPublicKey(t)
+
+	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
+
+	configModel := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+		WithAdminUserTypeEnum(sdk.UserTypeService).
+		WithAdminRsaPublicKey(key)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Account),
+		Steps: []resource.TestStep{
+			{
+				Config: config.FromModels(t, providerModel, configModel),
+				Check: assertThat(t,
+					resourceassert.AccountResource(t, configModel.ResourceReference()).HasContractNumberString(r.IntDefaultString),
+					resourceshowoutputassert.AccountShowOutput(t, configModel.ResourceReference()).HasContractNumberNotEmpty(),
+				),
+			},
+			{
+				Config:   config.FromModels(t, providerModel, configModel),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
+func TestAcc_Account_ContractNumberAndConsumptionBillingEntityMutuallyExclusive(t *testing.T) {
+	testClient().EnsureValidNonProdAccountIsUsed(t)
+
+	id := random.AccountName()
+	email := random.Email()
+	name := random.AdminName()
+	key, _ := random.GenerateRSAPublicKey(t)
+
+	providerModel := providermodel.SnowflakeProvider().WithRole(snowflakeroles.Orgadmin.Name())
+
+	configModelWithBoth := model.Account("test", id, name, string(sdk.AccountEditionStandard), email, 3).
+		WithAdminUserTypeEnum(sdk.UserTypeService).
+		WithAdminRsaPublicKey(key).
+		WithConsumptionBillingEntity("some_billing_entity").
+		WithContractNumber(12345)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:      config.FromModels(t, providerModel, configModelWithBoth),
+				ExpectError: regexp.MustCompile("Conflicting configuration arguments"),
+			},
+		},
+	})
+}

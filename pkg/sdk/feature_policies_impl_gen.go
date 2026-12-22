@@ -80,11 +80,7 @@ func (r *CreateFeaturePolicyRequest) toOpts() *CreateFeaturePolicyOptions {
 		name:                          r.name,
 		BlockedObjectTypesForCreation: r.BlockedObjectTypesForCreation,
 		Comment:                       r.Comment,
-	}
-	if r.PolicyDefinition != nil {
-		opts.PolicyDefinition = &FeaturePolicyPolicyDefinition{
-			PolicyDefinition: r.PolicyDefinition.PolicyDefinition,
-		}
+		PolicyDefinition:              r.PolicyDefinition,
 	}
 	return opts
 }
@@ -98,9 +94,8 @@ func (r *AlterFeaturePolicyRequest) toOpts() *AlterFeaturePolicyOptions {
 		UnsetTags: r.UnsetTags,
 	}
 	if r.SetPolicyDefinition != nil {
-		opts.SetPolicyDefinition = &FeaturePolicyAlterPolicyDefinition{}
-		opts.SetPolicyDefinition.PolicyDefinition = FeaturePolicyPolicyDefinition{
-			PolicyDefinition: r.SetPolicyDefinition.PolicyDefinition.PolicyDefinition,
+		opts.SetPolicyDefinition = &FeaturePolicyAlterPolicyDefinition{
+			PolicyDefinition: r.SetPolicyDefinition.PolicyDefinition,
 		}
 	}
 	if r.Set != nil {

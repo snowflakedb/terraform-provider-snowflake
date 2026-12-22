@@ -23,6 +23,17 @@ func stringSetSchema() map[string]*schema.Schema {
 	}
 }
 
+func Test_enumFromAny(t *testing.T) {
+	mapper := enumFromAny(sdk.ToComputePoolInstanceFamily)
+
+	got, err := mapper("cpu_x64_s")
+	require.NoError(t, err)
+	assert.Equal(t, sdk.ComputePoolInstanceFamilyCpuX64S, got)
+
+	_, err = mapper("invalid")
+	require.Error(t, err)
+}
+
 func Test_setValueCreate(t *testing.T) {
 	d := schema.TestResourceDataRaw(t, stringSetSchema(), map[string]any{
 		"items": []any{"b", "a"},

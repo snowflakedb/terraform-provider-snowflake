@@ -105,9 +105,11 @@ var (
 //
 // Object parameters: none is documented for a database role.
 var DatabaseRole = ssot.Object{
-	Name:       "DatabaseRole",
-	NamePlural: "DatabaseRoles",
-	IdType:     "DatabaseObjectIdentifier",
+	Name:                "DatabaseRole",
+	NamePlural:          "DatabaseRoles",
+	IdType:              "DatabaseObjectIdentifier",
+	SupportsRenameTo:    true,
+	ResourceDescription: "Resource used to manage database roles. For more information, check [database roles documentation](https://docs.snowflake.com/en/sql-reference/sql/create-database-role).",
 	Generators: []ssot.GeneratorOption{
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
@@ -144,16 +146,19 @@ var DatabaseRole = ssot.Object{
 		ssot.WithDescribeInSdk(ssot.Omitted()),
 		ssot.WithSetStateToValuesFromConfig(ssot.Omitted()),
 		ssot.WithSetConfigFields(ssot.Generated()),
-		ssot.WithHierarchyRename(ssot.ExtCall()),
+		ssot.WithHierarchyRename(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),
 		ssot.WithShowByIdInSdk(ssot.Omitted()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Omitted()),
 		ssot.WithDropSafelyInSdk(ssot.Generated()),
 		ssot.WithStateUpgraders(ssot.Generated()),
 		ssot.WithIdentitySchema(ssot.ExtCall()),
 		ssot.WithShowOutputSchema(ssot.ExtCall()),
 		ssot.WithDescribeOutputSchema(ssot.Omitted()),
+		ssot.WithCustomizeDiff(ssot.Generated()),
+		ssot.WithConstructor(ssot.Generated()),
 	},
 	SchemaStateUpgraders: []ssot.StateUpgraderFunc{
 		"migratePipeSeparatedObjectIdentifierResourceIdToFullyQualifiedName",

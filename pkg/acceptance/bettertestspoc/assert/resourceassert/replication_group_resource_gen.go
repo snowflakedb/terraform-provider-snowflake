@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -44,8 +45,22 @@ func (r *ReplicationGroupResourceAssert) HasAllowedAccounts(expected ...string) 
 	return r
 }
 
+func (r *ReplicationGroupResourceAssert) HasAllowedAccountsSdk(expected ...sdk.AccountIdentifier) *ReplicationGroupResourceAssert {
+	r.SetContainsExactlyStringValues("allowed_accounts", collections.Map(expected, func(value sdk.AccountIdentifier) string {
+		return value.FullyQualifiedName()
+	})...)
+	return r
+}
+
 func (r *ReplicationGroupResourceAssert) HasAllowedDatabases(expected ...string) *ReplicationGroupResourceAssert {
 	r.ListContainsExactlyStringValuesInOrder("allowed_databases", expected...)
+	return r
+}
+
+func (r *ReplicationGroupResourceAssert) HasAllowedDatabasesSdk(expected ...sdk.AccountObjectIdentifier) *ReplicationGroupResourceAssert {
+	r.ListContainsExactlyStringValuesInOrder("allowed_databases", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return r
 }
 
@@ -54,13 +69,34 @@ func (r *ReplicationGroupResourceAssert) HasAllowedExternalVolumes(expected ...s
 	return r
 }
 
+func (r *ReplicationGroupResourceAssert) HasAllowedExternalVolumesSdk(expected ...sdk.AccountObjectIdentifier) *ReplicationGroupResourceAssert {
+	r.ListContainsExactlyStringValuesInOrder("allowed_external_volumes", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
+	return r
+}
+
 func (r *ReplicationGroupResourceAssert) HasAllowedIntegrationTypes(expected ...string) *ReplicationGroupResourceAssert {
 	r.ListContainsExactlyStringValuesInOrder("allowed_integration_types", expected...)
 	return r
 }
 
+func (r *ReplicationGroupResourceAssert) HasAllowedIntegrationTypesEnum(expected ...sdk.ReplicationGroupIntegrationType) *ReplicationGroupResourceAssert {
+	r.ListContainsExactlyStringValuesInOrder("allowed_integration_types", collections.Map(expected, func(value sdk.ReplicationGroupIntegrationType) string {
+		return string(value)
+	})...)
+	return r
+}
+
 func (r *ReplicationGroupResourceAssert) HasAllowedShares(expected ...string) *ReplicationGroupResourceAssert {
 	r.ListContainsExactlyStringValuesInOrder("allowed_shares", expected...)
+	return r
+}
+
+func (r *ReplicationGroupResourceAssert) HasAllowedSharesSdk(expected ...sdk.AccountObjectIdentifier) *ReplicationGroupResourceAssert {
+	r.ListContainsExactlyStringValuesInOrder("allowed_shares", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return r
 }
 
@@ -101,6 +137,13 @@ func (r *ReplicationGroupResourceAssert) HasIsPrimary(expected bool) *Replicatio
 
 func (r *ReplicationGroupResourceAssert) HasObjectTypes(expected ...string) *ReplicationGroupResourceAssert {
 	r.ListContainsExactlyStringValuesInOrder("object_types", expected...)
+	return r
+}
+
+func (r *ReplicationGroupResourceAssert) HasObjectTypesEnum(expected ...sdk.ReplicationGroupObjectType) *ReplicationGroupResourceAssert {
+	r.ListContainsExactlyStringValuesInOrder("object_types", collections.Map(expected, func(value sdk.ReplicationGroupObjectType) string {
+		return string(value)
+	})...)
 	return r
 }
 

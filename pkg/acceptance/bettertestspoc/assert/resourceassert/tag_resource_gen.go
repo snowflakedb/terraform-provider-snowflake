@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type TagResourceAssert struct {
@@ -81,6 +82,11 @@ func (t *TagResourceAssert) HasOrderedAllowedValues(expected ...string) *TagReso
 
 func (t *TagResourceAssert) HasPropagate(expected string) *TagResourceAssert {
 	t.StringValueSet("propagate", expected)
+	return t
+}
+
+func (t *TagResourceAssert) HasPropagateEnum(expected sdk.TagPropagation) *TagResourceAssert {
+	t.StringValueSet("propagate", string(expected))
 	return t
 }
 

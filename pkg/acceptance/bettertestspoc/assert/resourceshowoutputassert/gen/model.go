@@ -35,6 +35,10 @@ type ResourceShowOutputAssertionModel struct {
 	SkipGeneration   bool
 	// GenerateNotEmpty is true for the scalar fields: not a slice and not an SDK struct.
 	GenerateNotEmpty bool
+	// EnumCollectionType is the Go type of one element for a list or a set of enums, such as sdk.LogLevel. Empty otherwise.
+	EnumCollectionType string
+	// EnumCollectionOrdered is true for a list, whose order is asserted.
+	EnumCollectionOrdered bool
 }
 
 func ModelFromSdkObjectDetails(sdkObject SdkObjectShowOutputDetails, preamble *genhelpers.PreambleModel, _ *log.Logger) ResourceShowOutputAssertionsModel {
@@ -43,6 +47,10 @@ func ModelFromSdkObjectDetails(sdkObject SdkObjectShowOutputDetails, preamble *g
 		attr := MapToResourceShowOutputAssertion(field)
 		if slices.Contains(sdkObject.SkipFields, field.Name) {
 			attr.SkipGeneration = true
+		}
+		if collection, ok := sdkObject.enumCollections[field.Name]; ok {
+			attr.EnumCollectionType = collection.sdkType
+			attr.EnumCollectionOrdered = collection.ordered
 		}
 		attributes[idx] = attr
 	}

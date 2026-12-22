@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type ShareResourceAssert struct {
@@ -40,6 +42,13 @@ func (s *ShareResourceAssert) HasName(expected string) *ShareResourceAssert {
 
 func (s *ShareResourceAssert) HasAccounts(expected ...string) *ShareResourceAssert {
 	s.SetContainsExactlyStringValues("accounts", expected...)
+	return s
+}
+
+func (s *ShareResourceAssert) HasAccountsSdk(expected ...sdk.AccountIdentifier) *ShareResourceAssert {
+	s.SetContainsExactlyStringValues("accounts", collections.Map(expected, func(value sdk.AccountIdentifier) string {
+		return value.FullyQualifiedName()
+	})...)
 	return s
 }
 

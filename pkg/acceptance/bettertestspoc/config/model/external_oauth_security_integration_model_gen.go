@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -44,17 +45,17 @@ func ExternalOauthSecurityIntegration(
 	name string,
 	enabled bool,
 	externalOauthIssuer string,
-	externalOauthSnowflakeUserMappingAttribute string,
+	externalOauthSnowflakeUserMappingAttribute sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOption,
 	externalOauthTokenUserMappingClaim []string,
-	externalOauthType string,
+	externalOauthType sdk.ExternalOauthSecurityIntegrationTypeOption,
 ) *ExternalOauthSecurityIntegrationModel {
 	e := &ExternalOauthSecurityIntegrationModel{ResourceModelMeta: config.Meta(resourceName, resources.ExternalOauthSecurityIntegration)}
 	e.WithName(name)
 	e.WithEnabled(enabled)
 	e.WithExternalOauthIssuer(externalOauthIssuer)
-	e.WithExternalOauthSnowflakeUserMappingAttribute(externalOauthSnowflakeUserMappingAttribute)
+	e.WithExternalOauthSnowflakeUserMappingAttributeEnum(externalOauthSnowflakeUserMappingAttribute)
 	e.WithExternalOauthTokenUserMappingClaim(externalOauthTokenUserMappingClaim)
-	e.WithExternalOauthType(externalOauthType)
+	e.WithExternalOauthTypeEnum(externalOauthType)
 	return e
 }
 
@@ -62,17 +63,17 @@ func ExternalOauthSecurityIntegrationWithDefaultMeta(
 	name string,
 	enabled bool,
 	externalOauthIssuer string,
-	externalOauthSnowflakeUserMappingAttribute string,
+	externalOauthSnowflakeUserMappingAttribute sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOption,
 	externalOauthTokenUserMappingClaim []string,
-	externalOauthType string,
+	externalOauthType sdk.ExternalOauthSecurityIntegrationTypeOption,
 ) *ExternalOauthSecurityIntegrationModel {
 	e := &ExternalOauthSecurityIntegrationModel{ResourceModelMeta: config.DefaultMeta(resources.ExternalOauthSecurityIntegration)}
 	e.WithName(name)
 	e.WithEnabled(enabled)
 	e.WithExternalOauthIssuer(externalOauthIssuer)
-	e.WithExternalOauthSnowflakeUserMappingAttribute(externalOauthSnowflakeUserMappingAttribute)
+	e.WithExternalOauthSnowflakeUserMappingAttributeEnum(externalOauthSnowflakeUserMappingAttribute)
 	e.WithExternalOauthTokenUserMappingClaim(externalOauthTokenUserMappingClaim)
-	e.WithExternalOauthType(externalOauthType)
+	e.WithExternalOauthTypeEnum(externalOauthType)
 	return e
 }
 
@@ -134,6 +135,11 @@ func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthAnyRoleMode(ext
 	return e
 }
 
+func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthAnyRoleModeEnum(externalOauthAnyRoleMode sdk.ExternalOauthSecurityIntegrationAnyRoleModeOption) *ExternalOauthSecurityIntegrationModel {
+	e.ExternalOauthAnyRoleMode = tfconfig.StringVariable(string(externalOauthAnyRoleMode))
+	return e
+}
+
 // external_oauth_audience_list attribute type is not yet supported, so WithExternalOauthAudienceList can't be generated
 
 // external_oauth_blocked_roles_list attribute type is not yet supported, so WithExternalOauthBlockedRolesList can't be generated
@@ -170,10 +176,20 @@ func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthSnowflakeUserMa
 	return e
 }
 
+func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthSnowflakeUserMappingAttributeEnum(externalOauthSnowflakeUserMappingAttribute sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOption) *ExternalOauthSecurityIntegrationModel {
+	e.ExternalOauthSnowflakeUserMappingAttribute = tfconfig.StringVariable(string(externalOauthSnowflakeUserMappingAttribute))
+	return e
+}
+
 // external_oauth_token_user_mapping_claim attribute type is not yet supported, so WithExternalOauthTokenUserMappingClaim can't be generated
 
 func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthType(externalOauthType string) *ExternalOauthSecurityIntegrationModel {
 	e.ExternalOauthType = tfconfig.StringVariable(externalOauthType)
+	return e
+}
+
+func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthTypeEnum(externalOauthType sdk.ExternalOauthSecurityIntegrationTypeOption) *ExternalOauthSecurityIntegrationModel {
+	e.ExternalOauthType = tfconfig.StringVariable(string(externalOauthType))
 	return e
 }
 

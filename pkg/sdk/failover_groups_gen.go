@@ -45,14 +45,6 @@ type CreateFailoverGroupOptions struct {
 	ErrorIntegration        *AccountObjectIdentifier       `ddl:"identifier,equals" sql:"ERROR_INTEGRATION"`
 }
 
-type FailoverGroupObjectTypeListItem struct {
-	Value FailoverGroupObjectType `ddl:"keyword,single_quotes"`
-}
-
-type FailoverGroupIntegrationTypeListItem struct {
-	Value FailoverGroupIntegrationType `ddl:"keyword,single_quotes"`
-}
-
 // CreateSecondaryFailoverGroupOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-failover-group.
 type CreateSecondaryFailoverGroupOptions struct {
 	create        bool                     `ddl:"static" sql:"CREATE"`

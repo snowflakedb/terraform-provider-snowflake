@@ -16,12 +16,12 @@ func (d *DatabaseResourceAssert) HasAllDefaultParameters() *DatabaseResourceAsse
 		HasDefaultDdlCollationEmpty().
 		HasDefaultNotebookComputePoolCpuString("SYSTEM_COMPUTE_POOL_CPU").
 		HasDefaultNotebookComputePoolGpuString("SYSTEM_COMPUTE_POOL_GPU").
-		HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyOptimized)).
+		HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
 		HasLogLevelString("OFF").
 		HasTraceLevelString("OFF").
 		HasSuspendTaskAfterNumFailuresString("10").
 		HasTaskAutoRetryAttemptsString("0").
-		HasUserTaskManagedInitialWarehouseSizeString(string(sdk.WarehouseSizeMedium)).
+		HasUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeMedium).
 		HasUserTaskTimeoutMsString("3600000").
 		HasUserTaskMinimumTriggerIntervalInSecondsString("30").
 		HasQuotedIdentifiersIgnoreCaseString("false").

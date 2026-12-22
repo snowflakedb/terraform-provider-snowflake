@@ -109,6 +109,7 @@ func Test_warehouseHandleExternalChangesExt_generation(t *testing.T) {
 	tests := []struct {
 		name                     string
 		generationInShowOutput   string
+		typeInShowOutput         sdk.WarehouseType
 		warehouseType            sdk.WarehouseType
 		generationInSnowflake    *sdk.WarehouseGeneration
 		expectedGenerationConfig string
@@ -120,12 +121,19 @@ func Test_warehouseHandleExternalChangesExt_generation(t *testing.T) {
 		{name: "empty in state, gen2 in Snowflake", generationInShowOutput: "", warehouseType: sdk.WarehouseTypeStandard, generationInSnowflake: sdk.Pointer(sdk.WarehouseGenerationStandardGen2), expectedGenerationConfig: "2"},
 		{name: "gen1 in state, gen2 in Snowflake", generationInShowOutput: "1", warehouseType: sdk.WarehouseTypeStandard, generationInSnowflake: sdk.Pointer(sdk.WarehouseGenerationStandardGen2), expectedGenerationConfig: "2"},
 		{name: "gen2 in state, gen1 in Snowflake", generationInShowOutput: "2", warehouseType: sdk.WarehouseTypeStandard, generationInSnowflake: sdk.Pointer(sdk.WarehouseGenerationStandardGen1), expectedGenerationConfig: "1"},
+		{name: "empty in state of a snowpark-optimized warehouse, gen1 in Snowflake after changing the type to standard", generationInShowOutput: "", typeInShowOutput: sdk.WarehouseTypeSnowparkOptimized, warehouseType: sdk.WarehouseTypeStandard, generationInSnowflake: sdk.Pointer(sdk.WarehouseGenerationStandardGen1), expectedGenerationConfig: "1"},
+		{name: "empty in state of a standard warehouse, empty in Snowflake after changing the type to snowpark-optimized", generationInShowOutput: "", typeInShowOutput: sdk.WarehouseTypeStandard, warehouseType: sdk.WarehouseTypeSnowparkOptimized, generationInSnowflake: nil, expectedGenerationConfig: ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			typeInShowOutput := tt.typeInShowOutput
+			if typeInShowOutput == "" {
+				typeInShowOutput = tt.warehouseType
+			}
 			state := &terraform.InstanceState{ID: "wh", Attributes: map[string]string{
 				"generation":               unchanged,
 				"show_output.#":            "1",
+				"show_output.0.type":       string(typeInShowOutput),
 				"show_output.0.generation": tt.generationInShowOutput,
 			}}
 			d, err := schema.InternalMap(warehouseSchema).Data(state, nil)

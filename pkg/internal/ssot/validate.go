@@ -272,7 +272,17 @@ func validateConstructor(obj Object) {
 		panic(fmt.Sprintf("object %q: WithConstructor(Generated()) needs IdType, because it generates Delete", obj.Name))
 	}
 	if !hooks.ShowByIdInSdk.Present {
-		panic(fmt.Sprintf("object %q: WithConstructor(Generated()) needs ShowByIdInSdk, because it generates the importer", obj.Name))
+		if hooks.SetFieldsNotSetByRead.Present {
+			panic(fmt.Sprintf("object %q: WithConstructor(Generated()) with ShowByIdInSdk omitted uses ImportName and requires WithSetFieldsNotSetByRead(Omitted())", obj.Name))
+		}
+		switch obj.IdType {
+		case "AccountObjectIdentifier", "DatabaseObjectIdentifier", "SchemaObjectIdentifier", "AccountIdentifier":
+		default:
+			panic(fmt.Sprintf("object %q: WithConstructor(Generated()) with ShowByIdInSdk omitted uses ImportName, which does not support IdType %q", obj.Name, obj.IdType))
+		}
+	}
+	if obj.IdType == "DatabaseObjectIdentifier" && obj.SupportsRenameTo && hooks.HierarchyRename.Generate && hooks.IdentitySchema.Generate {
+		panic(fmt.Sprintf("object %q: generated HierarchyRename for DatabaseObjectIdentifier only renames name in place and needs WithIdentitySchema(ExtCall()) so database stays ForceNew", obj.Name))
 	}
 }
 

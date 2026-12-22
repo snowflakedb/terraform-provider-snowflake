@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type StorageIntegrationAwsResourceAssert struct {
@@ -79,6 +80,11 @@ func (s *StorageIntegrationAwsResourceAssert) HasStorageBlockedLocations(expecte
 
 func (s *StorageIntegrationAwsResourceAssert) HasStorageProvider(expected string) *StorageIntegrationAwsResourceAssert {
 	s.StringValueSet("storage_provider", expected)
+	return s
+}
+
+func (s *StorageIntegrationAwsResourceAssert) HasStorageProviderEnum(expected sdk.S3Protocol) *StorageIntegrationAwsResourceAssert {
+	s.StringValueSet("storage_provider", string(expected))
 	return s
 }
 

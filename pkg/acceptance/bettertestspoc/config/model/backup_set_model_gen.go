@@ -113,7 +113,7 @@ func (b *BackupSetModel) WithBackupPolicy(backupPolicy string) *BackupSetModel {
 }
 
 func (b *BackupSetModel) WithBackupPolicySdk(backupPolicy sdk.SchemaObjectIdentifier) *BackupSetModel {
-	b.BackupPolicy = tfconfig.StringVariable(backupPolicy.Name())
+	b.BackupPolicy = tfconfig.StringVariable(backupPolicy.FullyQualifiedName())
 	return b
 }
 
@@ -138,7 +138,7 @@ func (b *BackupSetModel) WithForDynamicTable(forDynamicTable string) *BackupSetM
 }
 
 func (b *BackupSetModel) WithForDynamicTableSdk(forDynamicTable sdk.SchemaObjectIdentifier) *BackupSetModel {
-	b.ForDynamicTable = tfconfig.StringVariable(forDynamicTable.Name())
+	b.ForDynamicTable = tfconfig.StringVariable(forDynamicTable.FullyQualifiedName())
 	return b
 }
 
@@ -148,7 +148,7 @@ func (b *BackupSetModel) WithForSchema(forSchema string) *BackupSetModel {
 }
 
 func (b *BackupSetModel) WithForSchemaSdk(forSchema sdk.DatabaseObjectIdentifier) *BackupSetModel {
-	b.ForSchema = tfconfig.StringVariable(forSchema.Name())
+	b.ForSchema = tfconfig.StringVariable(forSchema.FullyQualifiedName())
 	return b
 }
 
@@ -158,7 +158,7 @@ func (b *BackupSetModel) WithForTable(forTable string) *BackupSetModel {
 }
 
 func (b *BackupSetModel) WithForTableSdk(forTable sdk.SchemaObjectIdentifier) *BackupSetModel {
-	b.ForTable = tfconfig.StringVariable(forTable.Name())
+	b.ForTable = tfconfig.StringVariable(forTable.FullyQualifiedName())
 	return b
 }
 

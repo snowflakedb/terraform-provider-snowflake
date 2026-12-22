@@ -102,6 +102,16 @@ func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasOauthUsername(expec
 	return a
 }
 
+func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasTlsTrustedCertificates(expected ...string) *ApiIntegrationGitRepositoryOauth2ResourceAssert {
+	a.ListContainsExactlyStringValuesInOrder("tls_trusted_certificates", expected...)
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasUsePrivatelinkEndpoint(expected string) *ApiIntegrationGitRepositoryOauth2ResourceAssert {
+	a.StringValueSet("use_privatelink_endpoint", expected)
+	return a
+}
+
 ///////////////////////////////////
 // Attribute value string checks //
 ///////////////////////////////////
@@ -158,6 +168,11 @@ func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasOauthTokenEndpointS
 
 func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasOauthUsernameString(expected string) *ApiIntegrationGitRepositoryOauth2ResourceAssert {
 	a.ValueSet("oauth_username", expected)
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasUsePrivatelinkEndpointString(expected string) *ApiIntegrationGitRepositoryOauth2ResourceAssert {
+	a.ValueSet("use_privatelink_endpoint", expected)
 	return a
 }
 
@@ -220,6 +235,11 @@ func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasNoOauthUsername() *
 	return a
 }
 
+func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasNoUsePrivatelinkEndpoint() *ApiIntegrationGitRepositoryOauth2ResourceAssert {
+	a.ValueNotSet("use_privatelink_endpoint")
+	return a
+}
+
 ////////////////////////////
 // Attribute empty checks //
 ////////////////////////////
@@ -256,6 +276,16 @@ func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasOauthRefreshTokenVa
 
 func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasOauthUsernameEmpty() *ApiIntegrationGitRepositoryOauth2ResourceAssert {
 	a.ValueSet("oauth_username", "")
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasTlsTrustedCertificatesEmpty() *ApiIntegrationGitRepositoryOauth2ResourceAssert {
+	a.ValueSet("tls_trusted_certificates.#", "0")
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasUsePrivatelinkEndpointEmpty() *ApiIntegrationGitRepositoryOauth2ResourceAssert {
+	a.ValueSet("use_privatelink_endpoint", "")
 	return a
 }
 
@@ -315,5 +345,10 @@ func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasOauthTokenEndpointN
 
 func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasOauthUsernameNotEmpty() *ApiIntegrationGitRepositoryOauth2ResourceAssert {
 	a.ValuePresent("oauth_username")
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasUsePrivatelinkEndpointNotEmpty() *ApiIntegrationGitRepositoryOauth2ResourceAssert {
+	a.ValuePresent("use_privatelink_endpoint")
 	return a
 }

@@ -186,9 +186,9 @@ func featurePolicyNewCreateRequest(d *tfschema.ResourceData, id sdk.SchemaObject
 
 func featurePolicyApplyCreateOptionals(d *tfschema.ResourceData, request *sdk.CreateFeaturePolicyRequest) error {
 	return errors.Join(
-		setMappedValueCreateBuilder(d, "blocked_object_types_for_creation", request.WithBlockedObjectTypesForCreation, toFeaturePolicyBlockedObjectTypesForCreation),
+		setMappedValueCreateBuilder(d, "blocked_object_types_for_creation", request.WithBlockedObjectTypesForCreation, enumFromAny(sdk.ToFeaturePolicyObjectType)),
 		stringAttributeCreateBuilder(d, "comment", request.WithComment),
-		attributeMappedValueCreateBuilder(d, "policy_definition", request.WithPolicyDefinition, toFeaturePolicyPolicyDefinition),
+		stringAttributeCreateBuilder(d, "policy_definition", request.WithPolicyDefinition),
 	)
 }
 
@@ -201,7 +201,7 @@ type featurePolicyAlterRequests struct {
 func featurePolicyApplySetUnset(d *tfschema.ResourceData) (*featurePolicyAlterRequests, error) {
 	set, unset := sdk.NewFeaturePolicySetRequest(), sdk.NewFeaturePolicyUnsetRequest()
 	errs := errors.Join(
-		setValueUpdate(d, "blocked_object_types_for_creation", &set.BlockedObjectTypesForCreation, &unset.BlockedObjectTypesForCreation, toFeaturePolicyBlockedObjectTypesForCreation),
+		setValueUpdate(d, "blocked_object_types_for_creation", &set.BlockedObjectTypesForCreation, &unset.BlockedObjectTypesForCreation, enumFromAny(sdk.ToFeaturePolicyObjectType)),
 		stringAttributeUpdateBuilder(d, "comment", set.WithComment, unset.WithComment),
 	)
 	if errs != nil {

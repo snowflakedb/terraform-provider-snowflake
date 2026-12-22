@@ -53,11 +53,8 @@ func dataMovementPolicyRulesInPolicySchema(policyId sdk.SchemaObjectIdentifier, 
 	})
 }
 
-func dataMovementPolicySetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, dataMovementPolicy *sdk.DataMovementPolicy, _ bool) error {
+func dataMovementPolicyAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.SchemaObjectIdentifier, dataMovementPolicy *sdk.DataMovementPolicy, _ bool) error {
 	return errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
 		d.Set("comment", dataMovementPolicy.Comment),
 		// Import starts with empty rule lists. Read fills them from DESCRIBE, qualified with the policy schema.
 		d.Set("enforce_rules", []string{}),

@@ -40,6 +40,16 @@ resource "snowflake_api_integration_git_repository_token" "complete" {
   enabled                            = true
   comment                            = "Example Git Repository Token integration"
 }
+
+# with Private Link and trusted TLS certificates
+resource "snowflake_api_integration_git_repository_token" "private_link" {
+  name                               = "git_repository_token_integration_private_link"
+  all_allowed_authentication_secrets = true
+  api_allowed_prefixes               = ["https://github.example.com/my-org/"]
+  enabled                            = true
+  use_privatelink_endpoint           = "true"
+  tls_trusted_certificates           = ["my_db.my_schema.my_certificate_secret"]
+}
 ```
 
 -> **Note** If a field has a default value, it is shown next to the type in the schema.
@@ -61,6 +71,8 @@ resource "snowflake_api_integration_git_repository_token" "complete" {
 - `comment` (String) Specifies a comment for the integration.
 - `no_allowed_authentication_secrets` (Boolean) When set to true, no authentication secrets are allowed to be used when authenticating to the git repository. Conflicts with `all_allowed_authentication_secrets` and `allowed_authentication_secrets`. External changes for this field won't be detected. In case you want to apply external changes, you can re-create the resource manually using "terraform taint".
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
+- `tls_trusted_certificates` (List of String) Specifies secrets containing certificates Snowflake trusts when connecting to a Git host over private link. Needed when the host uses a self-signed certificate or a private CA. Each entry must be a fully-qualified name of a Snowflake secret of type generic string.
+- `use_privatelink_endpoint` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Specifies whether to use the private link endpoint for Git HTTPS. Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
 
 ### Read-Only
 
@@ -91,6 +103,8 @@ Read-Only:
 - `blocked_prefixes` (List of String)
 - `comment` (String)
 - `enabled` (Boolean)
+- `tls_trusted_certificates` (List of String)
+- `use_privatelink_endpoint` (Boolean)
 
 
 <a id="nestedatt--show_output"></a>

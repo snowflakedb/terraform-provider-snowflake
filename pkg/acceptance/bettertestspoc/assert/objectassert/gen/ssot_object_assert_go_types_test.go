@@ -41,6 +41,14 @@ func Test_columnGoType(t *testing.T) {
 
 	concrete, underlying = columnGoType(plain, ssot.Column{Attr: owner, Kind: ssot.ShowOutput})
 	require.Equal(t, [2]string{"string", "string"}, [2]string{concrete, underlying})
+
+	arguments := &ssot.Attribute{Name: "arguments", Type: ssot.AttrString, PairedPlainKind: "[]datatypes.DataType"}
+	concrete, underlying = columnGoType(plain, ssot.Column{Attr: arguments, Kind: ssot.ShowOutput})
+	require.Equal(t, [2]string{"[]datatypes.DataType", "slice"}, [2]string{concrete, underlying})
+
+	returns := &ssot.Attribute{Name: "returns", Type: ssot.AttrString, PairedPlainKind: "NormalizedReturns"}
+	concrete, underlying = columnGoType(details, ssot.Column{Attr: returns, Kind: ssot.DescribeOutput})
+	require.Equal(t, [2]string{"sdk.NormalizedReturns", "struct"}, [2]string{concrete, underlying})
 }
 
 func Test_nestedGoType(t *testing.T) {

@@ -7,6 +7,14 @@ import (
 	"strings"
 )
 
+// AllCatalogIntegrationCatalogSourceTypesSupported excludes SAP_BDC, which is only parsed from DESCRIBE.
+var AllCatalogIntegrationCatalogSourceTypesSupported = []CatalogIntegrationCatalogSourceType{
+	CatalogIntegrationCatalogSourceTypeGlue,
+	CatalogIntegrationCatalogSourceTypeObjectStore,
+	CatalogIntegrationCatalogSourceTypePolaris,
+	CatalogIntegrationCatalogSourceTypeIcebergRest,
+}
+
 func (r *CreateAwsGlueCatalogIntegrationRequest) GetName() AccountObjectIdentifier {
 	return r.name
 }

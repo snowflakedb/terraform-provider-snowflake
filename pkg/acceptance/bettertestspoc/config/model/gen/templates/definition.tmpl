@@ -22,7 +22,7 @@ func {{ .Name }}(
     {{ range .Attributes -}}
         {{- $attributeNameCamel := SnakeCaseToCamel .Name -}}
         {{ if .Required -}}
-            {{ FirstLetterLowercase $attributeNameCamel }} {{ if and .SdkType (eq .SdkKind "enum") }}{{ .SdkType }}{{ else }}{{ .AttributeType }}{{ end }},
+            {{ FirstLetterLowercase $attributeNameCamel }} {{ if .TypedConstructorArg }}{{ if or .IsList .IsSet }}[]{{ end }}{{ .SdkType }}{{ else }}{{ .AttributeType }}{{ end }},
         {{ end }}
     {{- end -}}
 ) *{{ $modelName }} {
@@ -31,7 +31,7 @@ func {{ .Name }}(
         {{- $attributeNameCamel := SnakeCaseToCamel .Name -}}
         {{- $attributeNameWithoutForbiddenAttributeNameSuffix := RemoveForbiddenAttributeNameSuffix $attributeNameCamel -}}
         {{ if .Required -}}
-            {{ $modelVar }}.With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ if and .SdkType (eq .SdkKind "enum") }}{{ SdkMethodSuffix .SdkKind }}{{ end }}({{ FirstLetterLowercase $attributeNameCamel }})
+            {{ $modelVar }}.With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ if .TypedConstructorArg }}{{ SdkMethodSuffix .SdkKind }}{{ end }}({{ FirstLetterLowercase $attributeNameCamel }}{{ if and .TypedConstructorArg (or .IsList .IsSet) }}...{{ end }})
         {{ end }}
     {{- end -}}
     return {{ $modelVar }}
@@ -41,7 +41,7 @@ func {{ .Name }}WithDefaultMeta(
     {{ range .Attributes -}}
         {{- $attributeNameCamel := SnakeCaseToCamel .Name -}}
         {{ if .Required -}}
-            {{ FirstLetterLowercase $attributeNameCamel }} {{ if and .SdkType (eq .SdkKind "enum") }}{{ .SdkType }}{{ else }}{{ .AttributeType }}{{ end }},
+            {{ FirstLetterLowercase $attributeNameCamel }} {{ if .TypedConstructorArg }}{{ if or .IsList .IsSet }}[]{{ end }}{{ .SdkType }}{{ else }}{{ .AttributeType }}{{ end }},
         {{ end }}
     {{- end -}}
 ) *{{ $modelName }} {
@@ -50,7 +50,7 @@ func {{ .Name }}WithDefaultMeta(
         {{- $attributeNameCamel := SnakeCaseToCamel .Name -}}
         {{- $attributeNameWithoutForbiddenAttributeNameSuffix := RemoveForbiddenAttributeNameSuffix $attributeNameCamel -}}
         {{ if .Required -}}
-            {{ $modelVar }}.With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ if and .SdkType (eq .SdkKind "enum") }}{{ SdkMethodSuffix .SdkKind }}{{ end }}({{ FirstLetterLowercase $attributeNameCamel }})
+            {{ $modelVar }}.With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ if .TypedConstructorArg }}{{ SdkMethodSuffix .SdkKind }}{{ end }}({{ FirstLetterLowercase $attributeNameCamel }}{{ if and .TypedConstructorArg (or .IsList .IsSet) }}...{{ end }})
         {{ end }}
     {{- end -}}
     return {{ $modelVar }}

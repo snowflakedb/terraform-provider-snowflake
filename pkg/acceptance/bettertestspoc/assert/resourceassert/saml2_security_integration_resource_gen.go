@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type Saml2SecurityIntegrationResourceAssert struct {
@@ -89,6 +90,11 @@ func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2Provider(expected strin
 
 func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2RequestedNameidFormat(expected string) *Saml2SecurityIntegrationResourceAssert {
 	s.StringValueSet("saml2_requested_nameid_format", expected)
+	return s
+}
+
+func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2RequestedNameidFormatEnum(expected sdk.Saml2SecurityIntegrationSaml2RequestedNameidFormatOption) *Saml2SecurityIntegrationResourceAssert {
+	s.StringValueSet("saml2_requested_nameid_format", string(expected))
 	return s
 }
 

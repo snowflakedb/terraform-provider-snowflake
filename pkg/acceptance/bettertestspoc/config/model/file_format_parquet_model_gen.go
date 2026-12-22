@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -122,6 +123,11 @@ func (f *FileFormatParquetModel) WithComment(comment string) *FileFormatParquetM
 
 func (f *FileFormatParquetModel) WithCompression(compression string) *FileFormatParquetModel {
 	f.Compression = tfconfig.StringVariable(compression)
+	return f
+}
+
+func (f *FileFormatParquetModel) WithCompressionEnum(compression sdk.ParquetCompression) *FileFormatParquetModel {
+	f.Compression = tfconfig.StringVariable(string(compression))
 	return f
 }
 

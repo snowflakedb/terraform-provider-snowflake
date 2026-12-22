@@ -2,7 +2,6 @@ package resources
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log"
 	"slices"
@@ -23,14 +22,11 @@ import (
 
 // shareSetFieldsNotSetByReadExt sets what the read does not: the name and secure_objects_only. The comment and the accounts are set by the read.
 // Only an outbound share (created in this account) can be imported.
-func shareSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, share *sdk.Share, importPermissiveMode bool) error {
+func shareAfterSetFieldsNotSetByReadExt(_ context.Context, _ *schema.ResourceData, _ any, _ sdk.AccountObjectIdentifier, share *sdk.Share, _ bool) error {
 	if share.Kind != sdk.ShareKindOutbound {
 		return fmt.Errorf("invalid share kind, expected %s, got %s: only a share created in this account can be imported", sdk.ShareKindOutbound, share.Kind)
 	}
-	return errors.Join(
-		d.Set("name", id.Name()),
-		importOptionalBooleanStringAttribute(d, "secure_objects_only", importPermissiveMode, share.SecureObjectsOnly),
-	)
+	return nil
 }
 
 // shareAfterCreateExt adds the accounts after the share is created. A failure is returned without reading the share.
@@ -60,7 +56,7 @@ func shareSetDescribeOutputExt(d *schema.ResourceData, id sdk.AccountObjectIdent
 }
 
 func shareAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, share *sdk.Share) error {
-	return d.Set("accounts", collections.Map(share.To, sdk.AccountIdentifier.Name))
+	return d.Set("accounts", collections.Map(share.To, sdk.AccountIdentifier.FullyQualifiedName))
 }
 
 // =============================================================================

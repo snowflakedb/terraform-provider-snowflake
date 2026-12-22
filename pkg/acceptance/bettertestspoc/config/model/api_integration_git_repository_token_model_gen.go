@@ -20,6 +20,8 @@ type ApiIntegrationGitRepositoryTokenModel struct {
 	Enabled                         tfconfig.Variable `json:"enabled,omitempty"`
 	FullyQualifiedName              tfconfig.Variable `json:"fully_qualified_name,omitempty"`
 	NoAllowedAuthenticationSecrets  tfconfig.Variable `json:"no_allowed_authentication_secrets,omitempty"`
+	TlsTrustedCertificates          tfconfig.Variable `json:"tls_trusted_certificates,omitempty"`
+	UsePrivatelinkEndpoint          tfconfig.Variable `json:"use_privatelink_endpoint,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -127,6 +129,13 @@ func (a *ApiIntegrationGitRepositoryTokenModel) WithNoAllowedAuthenticationSecre
 	return a
 }
 
+// tls_trusted_certificates attribute type is not yet supported, so WithTlsTrustedCertificates can't be generated
+
+func (a *ApiIntegrationGitRepositoryTokenModel) WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint string) *ApiIntegrationGitRepositoryTokenModel {
+	a.UsePrivatelinkEndpoint = tfconfig.StringVariable(usePrivatelinkEndpoint)
+	return a
+}
+
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////
@@ -173,5 +182,15 @@ func (a *ApiIntegrationGitRepositoryTokenModel) WithFullyQualifiedNameValue(valu
 
 func (a *ApiIntegrationGitRepositoryTokenModel) WithNoAllowedAuthenticationSecretsValue(value tfconfig.Variable) *ApiIntegrationGitRepositoryTokenModel {
 	a.NoAllowedAuthenticationSecrets = value
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryTokenModel) WithTlsTrustedCertificatesValue(value tfconfig.Variable) *ApiIntegrationGitRepositoryTokenModel {
+	a.TlsTrustedCertificates = value
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryTokenModel) WithUsePrivatelinkEndpointValue(value tfconfig.Variable) *ApiIntegrationGitRepositoryTokenModel {
+	a.UsePrivatelinkEndpoint = value
 	return a
 }

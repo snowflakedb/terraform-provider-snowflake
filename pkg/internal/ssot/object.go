@@ -60,11 +60,15 @@ type Object struct {
 	ResourceHooks          []ResourceHookOption
 	// ResourceParameters is the subset of the object's parameter catalog that is a resource attribute.
 	// Empty uses the full ParameterLevel() catalog. A non-empty list is still emitted in catalog order.
-	ResourceParameters       []ParameterDef
-	DataSourceHooks          []DataSourceHookOption // Exceptions to the defaults of EffectiveDataSourceHooks.
-	Generators               []GeneratorOption
-	SchemaStateUpgraders     []StateUpgraderFunc
-	AdditionalCustomizeDiffs []CustomizeDiffFunc
+	ResourceParameters   []ParameterDef
+	DataSourceHooks      []DataSourceHookOption // Exceptions to the defaults of EffectiveDataSourceHooks.
+	Generators           []GeneratorOption
+	SchemaStateUpgraders []StateUpgraderFunc
+	// ImportPermissiveModeInExt says the import ext writes attributes that depend on IMPORT_PERMISSIVE_MODE (sets, blocks,
+	// derived values), so the resource supports the experiment although the generated import writes none. Without it, the
+	// resource supports the experiment when the generated import writes an attribute with a Snowflake default.
+	ImportPermissiveModeInExt bool
+	AdditionalCustomizeDiffs  []CustomizeDiffFunc
 	// SuspendForAlter says the object must be suspended while it is altered. SdkSuspendIfStarted generates the SDK method
 	// that does it, and WithSuspendForAlter(Generated()) calls it once per update.
 	SuspendForAlter *SuspendForAlter

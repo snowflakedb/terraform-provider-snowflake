@@ -14,13 +14,9 @@ type CreateFeaturePolicyRequest struct {
 	OrReplace                     *bool
 	IfNotExists                   *bool
 	name                          SchemaObjectIdentifier // required
-	BlockedObjectTypesForCreation []FeaturePolicyObjectTypeListItem
+	BlockedObjectTypesForCreation []FeaturePolicyObjectType
 	Comment                       *string
-	PolicyDefinition              *FeaturePolicyPolicyDefinitionRequest
-}
-
-type FeaturePolicyPolicyDefinitionRequest struct {
-	PolicyDefinition string // required
+	PolicyDefinition              *string
 }
 
 type AlterFeaturePolicyRequest struct {
@@ -35,11 +31,11 @@ type AlterFeaturePolicyRequest struct {
 }
 
 type FeaturePolicyAlterPolicyDefinitionRequest struct {
-	PolicyDefinition FeaturePolicyPolicyDefinitionRequest // required
+	PolicyDefinition string // required
 }
 
 type FeaturePolicySetRequest struct {
-	BlockedObjectTypesForCreation []FeaturePolicyObjectTypeListItem
+	BlockedObjectTypesForCreation []FeaturePolicyObjectType
 	Comment                       *string
 }
 

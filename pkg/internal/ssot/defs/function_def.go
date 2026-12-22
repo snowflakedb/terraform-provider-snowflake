@@ -64,8 +64,12 @@ func functionReturns() ssot.Attribute {
 //   - CREATE FUNCTION accepts every function parameter but ignores it. Only ALTER FUNCTION SET sets them.
 //   - CREATE FUNCTION accepts NULL and NOT NULL after RETURNS TABLE and ignores them.
 //   - CREATE FUNCTION with a SQL body accepts IF NOT EXISTS, LANGUAGE SQL, and the null input behavior.
-//   - ALTER FUNCTION unsets EXTERNAL_ACCESS_INTEGRATIONS, SECRETS, ENABLE_CONSOLE_OUTPUT, LOG_EVENT_LEVEL, and
-//     METRIC_LEVEL.
+//   - ALTER FUNCTION unsets EXTERNAL_ACCESS_INTEGRATIONS, ENABLE_CONSOLE_OUTPUT, LOG_EVENT_LEVEL, and METRIC_LEVEL.
+//   - ALTER FUNCTION UNSET SECRETS runs without an error, but it does nothing: the function keeps its secrets.
+//     ALTER FUNCTION SET SECRETS = () is the only way to remove them.
+//   - Removing the external access integrations does not remove the secrets, it only hides them. DESCRIBE FUNCTION
+//     and GET_DDL stop showing the secrets, but SHOW USER FUNCTIONS still lists them, and DESCRIBE FUNCTION shows
+//     them again once an integration is added back.
 //   - SHOW USER FUNCTIONS also returns the is_ai_function column.
 //   - SHOW USER FUNCTIONS returns schema_name and catalog_name in double quotes when the name needs them.
 //   - DESCRIBE FUNCTION of a SQL function has no null handling and volatility properties.
@@ -75,6 +79,24 @@ var Function = ssot.Object{
 	IdType:      "SchemaObjectIdentifierWithArguments",
 	BaseVariant: &ssot.BaseVariant{NotResource: true},
 	Generators: []ssot.GeneratorOption{
+		ssot.WithShowOutputAssert(
+			ssot.ShowOutputShow(ssot.ShowOutputShowSkipFields(
+				&functionAndProcedureShowAttrs.Arguments,
+				&functionAndProcedureShowAttrs.ArgumentsRaw,
+				&functionAndProcedureShowAttrs.ReturnTypeRaw,
+			)),
+			ssot.ShowOutputDescribe(ssot.ShowOutputDescribeSkipFields(
+				&functionAndProcedureDescribeAttrs.Signature,
+				&functionAndProcedureDescribeAttrs.Returns,
+			)),
+		),
+		ssot.WithObjectAssert(
+			ssot.ObjectAssertShow(),
+			ssot.ObjectAssertDescribe(
+				ssot.ObjectAssertDescribeMethod("DescribeDetails"),
+				ssot.ObjectAssertDescribeSkipFields(&functionAndProcedureDescribeAttrs.Signature),
+			),
+		),
 		ssot.WithSdk(
 			ssot.SdkCreateForVariants(),
 			ssot.SdkAlter(ssot.SdkAlterSetList()),
@@ -92,7 +114,7 @@ var Function = ssot.Object{
 			ssot.SdkDescribe(
 				ssot.SdkDescribeDoc("https://docs.snowflake.com/en/sql-reference/sql/desc-function"),
 				ssot.SdkDescribeDetails(
-					ssot.SdkDescribeDetailsNestedField(&functionAndProcedureAttrs.Imports, &functionAndProcedureAttrs.Secrets),
+					ssot.SdkDescribeDetailsNestedField(&functionAndProcedureAttrs.Secrets),
 					ssot.SdkDescribeDetailsMethod(),
 					ssot.SdkDescribeDetailsParseIgnoreUnknown(),
 					ssot.SdkDescribeDetailsParse(
@@ -188,7 +210,6 @@ var Function = ssot.Object{
 			ssot.AlterUnset(
 				&functionAndProcedureAttrs.Comment,
 				&functionAndProcedureAttrs.ExternalAccessIntegrations,
-				&functionAndProcedureAttrs.Secrets,
 				ssot.Parameters,
 			),
 			ssot.AlterKeyword("SET SECURE"),

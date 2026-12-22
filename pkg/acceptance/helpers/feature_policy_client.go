@@ -11,15 +11,22 @@ import (
 // Feature policy definitions (the YAML body of AS $$ ... $$) shared by the tests.
 const (
 	// FeaturePolicyBlockTemporaryTablesDefinition blocks the creation of temporary tables.
-	FeaturePolicyBlockTemporaryTablesDefinition = "blocked_creation_rules:\n  - object_type: TABLE\n    block_when: \"$IS_TEMPORARY\""
+	FeaturePolicyBlockTemporaryTablesDefinition = `blocked_creation_rules:
+  - object_type: TABLE
+    block_when: "$IS_TEMPORARY"`
 	// FeaturePolicyBlockTemporaryTasksDefinition blocks the creation of tasks when the named condition holds.
-	FeaturePolicyBlockTemporaryTasksDefinition = "conditions:\n  - name: is_temp\n    expression: \"$IS_TEMPORARY\"\nblocked_creation_rules:\n  - object_type: TASK\n    block_when_any: [is_temp]"
+	FeaturePolicyBlockTemporaryTasksDefinition = `conditions:
+  - name: is_temp
+    expression: "$IS_TEMPORARY"
+blocked_creation_rules:
+  - object_type: TASK
+    block_when_any: [is_temp]`
 )
 
 // FeaturePolicyNormalizedDefinition returns the policy definition in the form that the SDK returns from DESCRIBE.
 func FeaturePolicyNormalizedDefinition(t *testing.T, definition string) string {
 	t.Helper()
-	normalized, err := sdk.NormalizeFeaturePolicyDefinition(definition)
+	normalized, err := sdk.NormalizePolicyYamlDefinition(definition)
 	require.NoError(t, err)
 	return normalized
 }
@@ -44,7 +51,7 @@ func (c *FeaturePolicyClient) Create(t *testing.T) (sdk.SchemaObjectIdentifier, 
 	t.Helper()
 	id := c.ids.RandomSchemaObjectIdentifier()
 	request := sdk.NewCreateFeaturePolicyRequest(id).
-		WithBlockedObjectTypesForCreation([]sdk.FeaturePolicyObjectTypeListItem{{Value: sdk.FeaturePolicyObjectTypeTasks}})
+		WithBlockedObjectTypesForCreation([]sdk.FeaturePolicyObjectType{sdk.FeaturePolicyObjectTypeTasks})
 	policy, cleanup := c.CreateWithRequest(t, request)
 	return policy.ID(), cleanup
 }

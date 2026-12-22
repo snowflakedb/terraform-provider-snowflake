@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -56,6 +57,13 @@ func (c *ComputePoolResourceAssert) HasAutoSuspendSecs(expected int) *ComputePoo
 
 func (c *ComputePoolResourceAssert) HasBackupInstanceFamilies(expected ...string) *ComputePoolResourceAssert {
 	c.ListContainsExactlyStringValuesInOrder("backup_instance_families", expected...)
+	return c
+}
+
+func (c *ComputePoolResourceAssert) HasBackupInstanceFamiliesEnum(expected ...sdk.ComputePoolInstanceFamily) *ComputePoolResourceAssert {
+	c.ListContainsExactlyStringValuesInOrder("backup_instance_families", collections.Map(expected, func(value sdk.ComputePoolInstanceFamily) string {
+		return string(value)
+	})...)
 	return c
 }
 

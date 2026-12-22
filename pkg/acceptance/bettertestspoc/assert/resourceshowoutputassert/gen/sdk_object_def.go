@@ -15,7 +15,15 @@ type SdkObjectShowOutputDetails struct {
 	dataSourceDef *dataSourceDef
 	// reusedBase is the object whose show output assertion type a reusing variant returns. Empty when the object owns its assertion.
 	reusedBase string
+	// enumCollections maps a column's Go field name to its enum collection. Only the ssot adapter fills it.
+	enumCollections map[string]enumCollection
 	genhelpers.SdkObjectDetails
+}
+
+// enumCollection is a list or a set of enums. sdkType is the Go type of one element, such as sdk.LogLevel.
+type enumCollection struct {
+	sdkType string
+	ordered bool
 }
 
 var dataSourceMappingNormalized = map[string]dataSourceDef{

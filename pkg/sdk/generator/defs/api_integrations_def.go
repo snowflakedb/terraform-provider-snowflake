@@ -116,7 +116,7 @@ var apiIntegrationGitHttpsApiDetailsDef = apiIntegrationPrefixesAndComment(
 		Text("OauthAssertionIssuer").
 		Text("OauthResourceUrl").
 		Bool("UsePrivatelinkEndpoint").
-		StringList("TlsTrustedCertificates"),
+		Field("TlsTrustedCertificates", "[]SchemaObjectIdentifier"),
 )
 
 var apiIntegrationExternalMcpDetailsDef = apiIntegrationPrefixesAndComment(
@@ -149,14 +149,16 @@ var apiIntegrationAllDetailsDef = apiIntegrationPrefixesAndComment(
 		Text("OauthAssertionIssuer").
 		Text("OauthResourceUrl").
 		Bool("UsePrivatelinkEndpoint").
-		StringList("TlsTrustedCertificates"),
+		Field("TlsTrustedCertificates", "[]SchemaObjectIdentifier"),
 )
 
 var apiIntegrationGitRepositoryTokenDef = apiIntegrationPrefixesAndComment(
 	g.PlainStruct("ApiIntegrationGitRepositoryToken").
 		Bool("Enabled").
 		Text("ApiProvider").
-		Text("AllowedAuthenticationSecrets"),
+		Text("AllowedAuthenticationSecrets").
+		Bool("UsePrivatelinkEndpoint").
+		Field("TlsTrustedCertificates", "[]SchemaObjectIdentifier"),
 )
 
 var apiIntegrationGitRepositoryGithubAppDef = apiIntegrationPrefixesAndComment(
@@ -172,7 +174,9 @@ var apiIntegrationGitRepositoryOauth2Def = apiIntegrationPrefixesAndComment(
 			Bool("Enabled").
 			Text("UserAuthType").
 			Text("OauthClientId"),
-	),
+	).
+		Bool("UsePrivatelinkEndpoint").
+		Field("TlsTrustedCertificates", "[]SchemaObjectIdentifier"),
 )
 
 var apiIntegrationGitRepositoryPrivateLinkDef = apiIntegrationPrefixesAndComment(
@@ -181,7 +185,7 @@ var apiIntegrationGitRepositoryPrivateLinkDef = apiIntegrationPrefixesAndComment
 		Text("ApiProvider").
 		Text("AllowedAuthenticationSecrets").
 		Bool("UsePrivatelinkEndpoint").
-		StringList("TlsTrustedCertificates"),
+		Field("TlsTrustedCertificates", "[]SchemaObjectIdentifier"),
 )
 
 var apiIntegrationExternalMcpOauth2Def = apiIntegrationPrefixesAndComment(
@@ -295,7 +299,10 @@ var apiIntegrationsDef = g.NewInterface(
 						"AllowedAuthenticationSecrets",
 						apiIntegrationAllowedAuthSecretsDef,
 						g.KeywordOptions().SQL("ALLOWED_AUTHENTICATION_SECRETS ="),
-					),
+					).
+					OptionalBooleanAssignment("USE_PRIVATELINK_ENDPOINT", g.ParameterOptions()).
+					ListAssignment("TLS_TRUSTED_CERTIFICATES", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.ParameterOptions().Parentheses()).
+					WithValidation(g.ValidIdentifier, "TlsTrustedCertificates"),
 				g.KeywordOptions(),
 			).
 			OptionalQueryStructField(
@@ -317,7 +324,10 @@ var apiIntegrationsDef = g.NewInterface(
 						"ApiUserAuthentication",
 						apiIntegrationOauth2GitAuthDef,
 						g.ListOptions().SQL("API_USER_AUTHENTICATION =").Parentheses().NoComma().Required(),
-					),
+					).
+					OptionalBooleanAssignment("USE_PRIVATELINK_ENDPOINT", g.ParameterOptions()).
+					ListAssignment("TLS_TRUSTED_CERTIFICATES", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.ParameterOptions().Parentheses()).
+					WithValidation(g.ValidIdentifier, "TlsTrustedCertificates"),
 				g.KeywordOptions(),
 			).
 			OptionalQueryStructField(
@@ -425,7 +435,10 @@ var apiIntegrationsDef = g.NewInterface(
 								apiIntegrationAllowedAuthSecretsDef,
 								g.KeywordOptions().SQL("ALLOWED_AUTHENTICATION_SECRETS ="),
 							).
-							WithValidation(g.AtLeastOneValueSet, "AllowedAuthenticationSecrets"),
+							OptionalBooleanAssignment("USE_PRIVATELINK_ENDPOINT", g.ParameterOptions()).
+							ListAssignment("TLS_TRUSTED_CERTIFICATES", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.ParameterOptions().Parentheses()).
+							WithValidation(g.AtLeastOneValueSet, "AllowedAuthenticationSecrets", "UsePrivatelinkEndpoint", "TlsTrustedCertificates").
+							WithValidation(g.ValidIdentifier, "TlsTrustedCertificates"),
 						g.KeywordOptions(),
 					).
 					OptionalQueryStructField(
@@ -439,6 +452,15 @@ var apiIntegrationsDef = g.NewInterface(
 							OptionalBooleanAssignment("USE_PRIVATELINK_ENDPOINT", g.ParameterOptions()).
 							ListAssignment("TLS_TRUSTED_CERTIFICATES", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.ParameterOptions().Parentheses()).
 							WithValidation(g.AtLeastOneValueSet, "AllowedAuthenticationSecrets", "UsePrivatelinkEndpoint", "TlsTrustedCertificates").
+							WithValidation(g.ValidIdentifier, "TlsTrustedCertificates"),
+						g.KeywordOptions(),
+					).
+					OptionalQueryStructField(
+						"GitHttpsApiOAuth2Params",
+						g.NewQueryStruct("SetGitHttpsApiOAuth2Params").
+							OptionalBooleanAssignment("USE_PRIVATELINK_ENDPOINT", g.ParameterOptions()).
+							ListAssignment("TLS_TRUSTED_CERTIFICATES", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.ParameterOptions().Parentheses()).
+							WithValidation(g.AtLeastOneValueSet, "UsePrivatelinkEndpoint", "TlsTrustedCertificates").
 							WithValidation(g.ValidIdentifier, "TlsTrustedCertificates"),
 						g.KeywordOptions(),
 					).
@@ -463,6 +485,7 @@ var apiIntegrationsDef = g.NewInterface(
 						"GoogleParams",
 						"GitHttpsApiTokenBasedParams",
 						"GitHttpsApiPrivateLinkParams",
+						"GitHttpsApiOAuth2Params",
 						"ExternalMcpOAuth2Params",
 					).
 					WithValidation(
@@ -472,6 +495,7 @@ var apiIntegrationsDef = g.NewInterface(
 						"GoogleParams",
 						"GitHttpsApiTokenBasedParams",
 						"GitHttpsApiPrivateLinkParams",
+						"GitHttpsApiOAuth2Params",
 						"ExternalMcpOAuth2Params",
 						"Enabled",
 						"ApiAllowedPrefixes",
@@ -501,7 +525,9 @@ var apiIntegrationsDef = g.NewInterface(
 						"GitHttpsApiTokenBasedParams",
 						g.NewQueryStruct("UnsetGitHttpsApiTokenBasedParams").
 							OptionalSQL("ALLOWED_AUTHENTICATION_SECRETS").
-							WithValidation(g.AtLeastOneValueSet, "AllowedAuthenticationSecrets"),
+							OptionalSQL("TLS_TRUSTED_CERTIFICATES").
+							OptionalSQL("USE_PRIVATELINK_ENDPOINT").
+							WithValidation(g.AtLeastOneValueSet, "AllowedAuthenticationSecrets", "TlsTrustedCertificates", "UsePrivatelinkEndpoint"),
 						g.ListOptions().NoParentheses(),
 					).
 					OptionalQueryStructField(
@@ -513,11 +539,19 @@ var apiIntegrationsDef = g.NewInterface(
 							WithValidation(g.AtLeastOneValueSet, "AllowedAuthenticationSecrets", "TlsTrustedCertificates", "UsePrivatelinkEndpoint"),
 						g.ListOptions().NoParentheses(),
 					).
+					OptionalQueryStructField(
+						"GitHttpsApiOAuth2Params",
+						g.NewQueryStruct("UnsetGitHttpsApiOAuth2Params").
+							OptionalSQL("TLS_TRUSTED_CERTIFICATES").
+							OptionalSQL("USE_PRIVATELINK_ENDPOINT").
+							WithValidation(g.AtLeastOneValueSet, "TlsTrustedCertificates", "UsePrivatelinkEndpoint"),
+						g.ListOptions().NoParentheses(),
+					).
 					OptionalSQL("ENABLED").
 					OptionalSQL("API_BLOCKED_PREFIXES").
 					OptionalSQL("COMMENT").
-					WithValidation(g.MoreThanOneValueSet, "AwsParams", "AzureParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams").
-					WithValidation(g.AtLeastOneValueSet, "AwsParams", "AzureParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "Enabled", "ApiBlockedPrefixes", "Comment"),
+					WithValidation(g.MoreThanOneValueSet, "AwsParams", "AzureParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "GitHttpsApiOAuth2Params").
+					WithValidation(g.AtLeastOneValueSet, "AwsParams", "AzureParams", "GitHttpsApiTokenBasedParams", "GitHttpsApiPrivateLinkParams", "GitHttpsApiOAuth2Params", "Enabled", "ApiBlockedPrefixes", "Comment"),
 				g.ListOptions().NoParentheses().SQL("UNSET"),
 			).
 			OptionalSetTags().

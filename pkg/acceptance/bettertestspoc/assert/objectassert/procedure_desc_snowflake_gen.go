@@ -34,17 +34,6 @@ func ProcedureDetailsFromObject(t *testing.T, procedureDetails *sdk.ProcedureDet
 	}
 }
 
-func (p *ProcedureDetailsAssert) HasId(expected sdk.SchemaObjectIdentifierWithArguments) *ProcedureDetailsAssert {
-	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
-		t.Helper()
-		if !reflect.DeepEqual(o.Id, expected) {
-			return fmt.Errorf("expected id: %v; got: %v", expected, o.Id)
-		}
-		return nil
-	})
-	return p
-}
-
 func (p *ProcedureDetailsAssert) HasReturns(expected sdk.NormalizedReturns) *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
@@ -177,11 +166,11 @@ func (p *ProcedureDetailsAssert) HasNoExternalAccessIntegrations() *ProcedureDet
 	return p
 }
 
-func (p *ProcedureDetailsAssert) HasSecrets(expected ...sdk.SecretReference) *ProcedureDetailsAssert {
+func (p *ProcedureDetailsAssert) HasSecrets(expected ...sdk.ProcedureSecretDetails) *ProcedureDetailsAssert {
 	p.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
-		mapped := collections.Map(o.Secrets, func(item sdk.SecretReference) any { return item })
-		mappedExpected := collections.Map(expected, func(item sdk.SecretReference) any { return item })
+		mapped := collections.Map(o.Secrets, func(item sdk.ProcedureSecretDetails) any { return item })
+		mappedExpected := collections.Map(expected, func(item sdk.ProcedureSecretDetails) any { return item })
 		if !slices.Equal(mapped, mappedExpected) {
 			return fmt.Errorf("expected secrets: %v; got: %v", expected, o.Secrets)
 		}

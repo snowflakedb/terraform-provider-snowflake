@@ -178,6 +178,63 @@ func (f *FunctionAssert) HasNoArguments() *FunctionAssert {
 	return f
 }
 
+func (f *FunctionAssert) HasArgumentsRaw(expected ...string) *FunctionAssert {
+	f.AddAssertion(func(t *testing.T, o *sdk.Function) error {
+		t.Helper()
+		mapped := collections.Map(o.ArgumentsRaw, func(item string) any { return item })
+		mappedExpected := collections.Map(expected, func(item string) any { return item })
+		if !slices.Equal(mapped, mappedExpected) {
+			return fmt.Errorf("expected arguments raw: %v; got: %v", expected, o.ArgumentsRaw)
+		}
+		return nil
+	})
+	return f
+}
+
+func (f *FunctionAssert) HasNoArgumentsRaw() *FunctionAssert {
+	f.AddAssertion(func(t *testing.T, o *sdk.Function) error {
+		t.Helper()
+		if len(o.ArgumentsRaw) > 0 {
+			return fmt.Errorf("expected arguments raw to be empty; got: %v", o.ArgumentsRaw)
+		}
+		return nil
+	})
+	return f
+}
+
+func (f *FunctionAssert) HasReturnType(expected datatypes.DataType) *FunctionAssert {
+	f.AddAssertion(func(t *testing.T, o *sdk.Function) error {
+		t.Helper()
+		if !datatypes.AreTheSame(o.ReturnType, expected) {
+			return fmt.Errorf("expected return type: %v; got: %v", expected.ToSql(), o.ReturnType.ToSql())
+		}
+		return nil
+	})
+	return f
+}
+
+func (f *FunctionAssert) HasReturnTypeRaw(expected string) *FunctionAssert {
+	f.AddAssertion(func(t *testing.T, o *sdk.Function) error {
+		t.Helper()
+		if o.ReturnTypeRaw != expected {
+			return fmt.Errorf("expected return type raw: %v; got: %v", expected, o.ReturnTypeRaw)
+		}
+		return nil
+	})
+	return f
+}
+
+func (f *FunctionAssert) HasReturnTypeRawNotEmpty() *FunctionAssert {
+	f.AddAssertion(func(t *testing.T, o *sdk.Function) error {
+		t.Helper()
+		if o.ReturnTypeRaw == "" {
+			return fmt.Errorf("expected return type raw to be non-empty")
+		}
+		return nil
+	})
+	return f
+}
+
 func (f *FunctionAssert) HasDescription(expected string) *FunctionAssert {
 	f.AddAssertion(func(t *testing.T, o *sdk.Function) error {
 		t.Helper()
@@ -255,11 +312,11 @@ func (f *FunctionAssert) HasIsSecure(expected bool) *FunctionAssert {
 	return f
 }
 
-func (f *FunctionAssert) HasSecrets(expected ...sdk.SecretReference) *FunctionAssert {
+func (f *FunctionAssert) HasSecrets(expected ...sdk.FunctionSecretDetails) *FunctionAssert {
 	f.AddAssertion(func(t *testing.T, o *sdk.Function) error {
 		t.Helper()
-		mapped := collections.Map(o.Secrets, func(item sdk.SecretReference) any { return item })
-		mappedExpected := collections.Map(expected, func(item sdk.SecretReference) any { return item })
+		mapped := collections.Map(o.Secrets, func(item sdk.FunctionSecretDetails) any { return item })
+		mappedExpected := collections.Map(expected, func(item sdk.FunctionSecretDetails) any { return item })
 		if !slices.Equal(mapped, mappedExpected) {
 			return fmt.Errorf("expected secrets: %v; got: %v", expected, o.Secrets)
 		}
@@ -363,63 +420,6 @@ func (f *FunctionAssert) HasIsAiFunction(expected bool) *FunctionAssert {
 		t.Helper()
 		if o.IsAiFunction != expected {
 			return fmt.Errorf("expected is ai function: %v; got: %v", expected, o.IsAiFunction)
-		}
-		return nil
-	})
-	return f
-}
-
-func (f *FunctionAssert) HasArgumentsRaw(expected ...string) *FunctionAssert {
-	f.AddAssertion(func(t *testing.T, o *sdk.Function) error {
-		t.Helper()
-		mapped := collections.Map(o.ArgumentsRaw, func(item string) any { return item })
-		mappedExpected := collections.Map(expected, func(item string) any { return item })
-		if !slices.Equal(mapped, mappedExpected) {
-			return fmt.Errorf("expected arguments raw: %v; got: %v", expected, o.ArgumentsRaw)
-		}
-		return nil
-	})
-	return f
-}
-
-func (f *FunctionAssert) HasNoArgumentsRaw() *FunctionAssert {
-	f.AddAssertion(func(t *testing.T, o *sdk.Function) error {
-		t.Helper()
-		if len(o.ArgumentsRaw) > 0 {
-			return fmt.Errorf("expected arguments raw to be empty; got: %v", o.ArgumentsRaw)
-		}
-		return nil
-	})
-	return f
-}
-
-func (f *FunctionAssert) HasReturnType(expected datatypes.DataType) *FunctionAssert {
-	f.AddAssertion(func(t *testing.T, o *sdk.Function) error {
-		t.Helper()
-		if !datatypes.AreTheSame(o.ReturnType, expected) {
-			return fmt.Errorf("expected return type: %v; got: %v", expected.ToSql(), o.ReturnType.ToSql())
-		}
-		return nil
-	})
-	return f
-}
-
-func (f *FunctionAssert) HasReturnTypeRaw(expected string) *FunctionAssert {
-	f.AddAssertion(func(t *testing.T, o *sdk.Function) error {
-		t.Helper()
-		if o.ReturnTypeRaw != expected {
-			return fmt.Errorf("expected return type raw: %v; got: %v", expected, o.ReturnTypeRaw)
-		}
-		return nil
-	})
-	return f
-}
-
-func (f *FunctionAssert) HasReturnTypeRawNotEmpty() *FunctionAssert {
-	f.AddAssertion(func(t *testing.T, o *sdk.Function) error {
-		t.Helper()
-		if o.ReturnTypeRaw == "" {
-			return fmt.Errorf("expected return type raw to be non-empty")
 		}
 		return nil
 	})

@@ -28,10 +28,6 @@ func (u *UserResourceAssert) HasMustChangePasswordBool(expected bool) *UserResou
 	return u
 }
 
-func (u *UserResourceAssert) HasDefaultSecondaryRolesOptionEnum(expected sdk.SecondaryRolesOption) *UserResourceAssert {
-	return u.HasDefaultSecondaryRolesOptionString(string(expected))
-}
-
 func (u *UserResourceAssert) HasAllDefaults(userId sdk.AccountObjectIdentifier, expectedDefaultSecondaryRoles sdk.SecondaryRolesOption) *UserResourceAssert {
 	return u.
 		HasNameString(userId.Name()).

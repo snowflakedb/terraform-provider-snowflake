@@ -27,6 +27,8 @@ func Test_AssertionsFromSsotObject_mapsClassifiedAttributes(t *testing.T) {
 			{Name: "auto_resume", Type: ssot.AttrBool},
 			{Name: "names", Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrString}},
 			{Name: "tags", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}},
+			{Name: "families", Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrEnum, Enum: ssot.NewEnum("PoolFamily", "PoolFamilies", "SMALL")}},
+			{Name: "sizes", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrEnum, Enum: ssot.NewEnum("PoolSize", "PoolSizes", "SMALL")}},
 		},
 	}
 	model := AssertionsFromSsotObject(obj)

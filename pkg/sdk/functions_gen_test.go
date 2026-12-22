@@ -467,7 +467,7 @@ var functionsTests = FunctionsTestsContext{
 			},
 			validationCase[*AlterFunctionOptions]{
 				Name:        case_Functions_validation_Alter_opts_Unset_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterFunctionOptions.Unset", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations", "Secrets"),
+				ExpectedErr: errAtLeastOneOf("AlterFunctionOptions.Unset", "EnableConsoleOutput", "LogEventLevel", "LogLevel", "MetricLevel", "TraceLevel", "Comment", "ExternalAccessIntegrations"),
 				DefaultModify: func(opts *AlterFunctionOptions) {
 					opts.Unset = &FunctionUnset{}
 					opts.Unset.EnableConsoleOutput = nil
@@ -477,7 +477,6 @@ var functionsTests = FunctionsTestsContext{
 					opts.Unset.TraceLevel = nil
 					opts.Unset.Comment = nil
 					opts.Unset.ExternalAccessIntegrations = nil
-					opts.Unset.Secrets = nil
 				},
 			},
 			validationCase[*AlterFunctionOptions]{

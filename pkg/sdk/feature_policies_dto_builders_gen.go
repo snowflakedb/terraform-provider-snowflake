@@ -20,7 +20,7 @@ func (s *CreateFeaturePolicyRequest) WithIfNotExists(ifNotExists bool) *CreateFe
 	return s
 }
 
-func (s *CreateFeaturePolicyRequest) WithBlockedObjectTypesForCreation(blockedObjectTypesForCreation []FeaturePolicyObjectTypeListItem) *CreateFeaturePolicyRequest {
+func (s *CreateFeaturePolicyRequest) WithBlockedObjectTypesForCreation(blockedObjectTypesForCreation []FeaturePolicyObjectType) *CreateFeaturePolicyRequest {
 	s.BlockedObjectTypesForCreation = blockedObjectTypesForCreation
 	return s
 }
@@ -30,17 +30,9 @@ func (s *CreateFeaturePolicyRequest) WithComment(comment string) *CreateFeatureP
 	return s
 }
 
-func (s *CreateFeaturePolicyRequest) WithPolicyDefinition(policyDefinition FeaturePolicyPolicyDefinitionRequest) *CreateFeaturePolicyRequest {
+func (s *CreateFeaturePolicyRequest) WithPolicyDefinition(policyDefinition string) *CreateFeaturePolicyRequest {
 	s.PolicyDefinition = &policyDefinition
 	return s
-}
-
-func NewFeaturePolicyPolicyDefinitionRequest(
-	policyDefinition string,
-) *FeaturePolicyPolicyDefinitionRequest {
-	s := FeaturePolicyPolicyDefinitionRequest{}
-	s.PolicyDefinition = policyDefinition
-	return &s
 }
 
 func NewAlterFeaturePolicyRequest(
@@ -87,7 +79,7 @@ func (s *AlterFeaturePolicyRequest) WithUnset(unset FeaturePolicyUnsetRequest) *
 }
 
 func NewFeaturePolicyAlterPolicyDefinitionRequest(
-	policyDefinition FeaturePolicyPolicyDefinitionRequest,
+	policyDefinition string,
 ) *FeaturePolicyAlterPolicyDefinitionRequest {
 	s := FeaturePolicyAlterPolicyDefinitionRequest{}
 	s.PolicyDefinition = policyDefinition
@@ -99,7 +91,7 @@ func NewFeaturePolicySetRequest() *FeaturePolicySetRequest {
 	return &s
 }
 
-func (s *FeaturePolicySetRequest) WithBlockedObjectTypesForCreation(blockedObjectTypesForCreation []FeaturePolicyObjectTypeListItem) *FeaturePolicySetRequest {
+func (s *FeaturePolicySetRequest) WithBlockedObjectTypesForCreation(blockedObjectTypesForCreation []FeaturePolicyObjectType) *FeaturePolicySetRequest {
 	s.BlockedObjectTypesForCreation = blockedObjectTypesForCreation
 	return s
 }

@@ -203,7 +203,7 @@ type AlterFunctionOptions struct {
 type FunctionSet struct {
 	Comment                    *string                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
 	ExternalAccessIntegrations []AccountObjectIdentifier `ddl:"parameter,parentheses" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
-	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`
+	Secrets                    *SecretsList              `ddl:"parameter,parentheses" sql:"SECRETS"`
 	EnableConsoleOutput        *bool                     `ddl:"parameter" sql:"ENABLE_CONSOLE_OUTPUT"`
 	LogEventLevel              *LogLevel                 `ddl:"parameter,single_quotes" sql:"LOG_EVENT_LEVEL"`
 	LogLevel                   *LogLevel                 `ddl:"parameter,single_quotes" sql:"LOG_LEVEL"`
@@ -214,7 +214,6 @@ type FunctionSet struct {
 type FunctionUnset struct {
 	Comment                    *bool `ddl:"keyword" sql:"COMMENT"`
 	ExternalAccessIntegrations *bool `ddl:"keyword" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
-	Secrets                    *bool `ddl:"keyword" sql:"SECRETS"`
 	EnableConsoleOutput        *bool `ddl:"keyword" sql:"ENABLE_CONSOLE_OUTPUT"`
 	LogEventLevel              *bool `ddl:"keyword" sql:"LOG_EVENT_LEVEL"`
 	LogLevel                   *bool `ddl:"keyword" sql:"LOG_LEVEL"`
@@ -320,7 +319,7 @@ type FunctionDetails struct {
 	Body                                *string
 	ExternalAccessIntegrations          []AccountObjectIdentifier
 	Secrets                             []FunctionSecretDetails
-	Imports                             []FunctionImportDetails
+	Imports                             []NormalizedPath
 	Handler                             *string
 	TargetPath                          *FunctionTargetPathDetails
 	RuntimeVersion                      *string

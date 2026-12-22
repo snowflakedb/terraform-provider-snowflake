@@ -89,6 +89,29 @@ EOT
 		fmt.Printf("%s", result)
 	})
 
+	t.Run("multiline string with double quotes and html characters", func(t *testing.T) {
+		resourceJson := `{
+            "resource": {
+                "snowflake_share": {
+                    "test": {
+                        "multiline_string": "SF_TF_TEST_MULTILINE_MARKER_PLACEHOLDERname: \"a\"\nexpression: x => y & z\nSF_TF_TEST_MULTILINE_MARKER_PLACEHOLDER"
+                    }
+                }
+            }
+        }`
+		expectedResult := `resource "snowflake_share" "test" {
+  multiline_string = <<EOT
+name: "a"
+expression: x => y & z
+EOT
+}
+`
+
+		result, err := config.DefaultHclConfigProvider.HclFromJson([]byte(resourceJson))
+		require.NoError(t, err)
+		assert.Equal(t, expectedResult, result)
+	})
+
 	t.Run("document improper null handling", func(t *testing.T) {
 		resourceJson := `{
             "resource": {

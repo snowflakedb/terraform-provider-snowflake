@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -163,6 +164,20 @@ func (f *FailoverGroupShowOutputAssert) HasErrorIntegration(expected sdk.Account
 
 func (f *FailoverGroupShowOutputAssert) HasIsPrimaryReadOnly(expected bool) *FailoverGroupShowOutputAssert {
 	f.BoolValueSet("is_primary_read_only", expected)
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasObjectTypesEnum(expected ...sdk.FailoverGroupObjectType) *FailoverGroupShowOutputAssert {
+	f.SetContainsExactlyStringValues("object_types", collections.Map(expected, func(value sdk.FailoverGroupObjectType) string {
+		return string(value)
+	})...)
+	return f
+}
+
+func (f *FailoverGroupShowOutputAssert) HasAllowedIntegrationTypesEnum(expected ...sdk.FailoverGroupIntegrationType) *FailoverGroupShowOutputAssert {
+	f.SetContainsExactlyStringValues("allowed_integration_types", collections.Map(expected, func(value sdk.FailoverGroupIntegrationType) string {
+		return string(value)
+	})...)
 	return f
 }
 

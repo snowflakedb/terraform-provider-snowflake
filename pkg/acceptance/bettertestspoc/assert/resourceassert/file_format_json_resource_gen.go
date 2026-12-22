@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type FileFormatJsonResourceAssert struct {
@@ -57,6 +58,11 @@ func (f *FileFormatJsonResourceAssert) HasBinaryFormat(expected string) *FileFor
 	return f
 }
 
+func (f *FileFormatJsonResourceAssert) HasBinaryFormatEnum(expected sdk.BinaryFormat) *FileFormatJsonResourceAssert {
+	f.StringValueSet("binary_format", string(expected))
+	return f
+}
+
 func (f *FileFormatJsonResourceAssert) HasComment(expected string) *FileFormatJsonResourceAssert {
 	f.StringValueSet("comment", expected)
 	return f
@@ -64,6 +70,11 @@ func (f *FileFormatJsonResourceAssert) HasComment(expected string) *FileFormatJs
 
 func (f *FileFormatJsonResourceAssert) HasCompression(expected string) *FileFormatJsonResourceAssert {
 	f.StringValueSet("compression", expected)
+	return f
+}
+
+func (f *FileFormatJsonResourceAssert) HasCompressionEnum(expected sdk.JsonCompression) *FileFormatJsonResourceAssert {
+	f.StringValueSet("compression", string(expected))
 	return f
 }
 

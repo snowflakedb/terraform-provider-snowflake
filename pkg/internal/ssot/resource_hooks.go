@@ -18,6 +18,7 @@ type ResourceHooks struct {
 	AfterSetConfigFields            ResourceHook
 	DescribeInSdk                   ResourceHook
 	HandleExternalChanges           ResourceHook
+	AfterHandleExternalChanges      ResourceHook
 	HandleExternalChangesInDescribe ResourceHook
 	SetStateToValuesFromConfig      ResourceHook
 	ShowOutputSet                   ResourceHook
@@ -33,6 +34,7 @@ type ResourceHooks struct {
 	AlterUnsetInSdk                 ResourceHook
 	AfterAlter                      ResourceHook
 	SetFieldsNotSetByRead           ResourceHook
+	AfterSetFieldsNotSetByRead      ResourceHook
 	ShowByIdInSdk                   ResourceHook
 	DropSafelyInSdk                 ResourceHook
 	StateUpgraders                  ResourceHook
@@ -85,6 +87,7 @@ func DefaultResourceExtHooks(opts ...ResourceHookOption) ResourceHooks {
 		AfterSetConfigFields:            Omitted(),
 		DescribeInSdk:                   ExtCall(),
 		HandleExternalChanges:           ExtCall(),
+		AfterHandleExternalChanges:      Omitted(),
 		HandleExternalChangesInDescribe: Omitted(),
 		SetStateToValuesFromConfig:      Generated(),
 		ShowOutputSet:                   Generated(),
@@ -100,6 +103,7 @@ func DefaultResourceExtHooks(opts ...ResourceHookOption) ResourceHooks {
 		AlterUnsetInSdk:                 ExtCall(),
 		AfterAlter:                      Omitted(),
 		SetFieldsNotSetByRead:           ExtCall(),
+		AfterSetFieldsNotSetByRead:      Omitted(),
 		ShowByIdInSdk:                   ExtCall(),
 		DropSafelyInSdk:                 Omitted(),
 		StateUpgraders:                  Omitted(),
@@ -126,6 +130,7 @@ func DefaultResourceExtHooks(opts ...ResourceHookOption) ResourceHooks {
 	}
 	deriveOutputSetHooks(&h)
 	deriveConstructorHooks(&h)
+	validateImportHooks(h)
 	return h
 }
 
@@ -143,6 +148,17 @@ func (obj Object) Hooks(derived ...ResourceHookOption) ResourceHooks {
 func deriveConstructorHooks(h *ResourceHooks) {
 	if h.Constructor.Generate {
 		h.DropSafelyInSdk = Generated()
+	}
+}
+
+// validateImportHooks rejects an AfterSetFieldsNotSetByRead without the generated SetFieldsNotSetByRead, and an
+// AfterHandleExternalChanges without the generated HandleExternalChanges, which would call them.
+func validateImportHooks(h ResourceHooks) {
+	if h.AfterHandleExternalChanges.Present && !h.HandleExternalChanges.Generate {
+		panic("AfterHandleExternalChanges requires HandleExternalChanges to be generated")
+	}
+	if h.AfterSetFieldsNotSetByRead.Present && !h.SetFieldsNotSetByRead.Generate {
+		panic("AfterSetFieldsNotSetByRead requires SetFieldsNotSetByRead to be generated")
 	}
 }
 
@@ -267,6 +283,19 @@ func WithAfterAlter(h ResourceHook) ResourceHookOption {
 
 func WithSetFieldsNotSetByRead(h ResourceHook) ResourceHookOption {
 	return func(hooks *ResourceHooks) { hooks.SetFieldsNotSetByRead = h }
+}
+
+// WithAfterSetFieldsNotSetByRead adds the ext call that writes the rest of the import after the generated SetFieldsNotSetByRead:
+// <prefix>AfterSetFieldsNotSetByReadExt(ctx, d, meta, id, row, importPermissiveMode). The row is the SHOW row, or the DESCRIBE details
+// when the import describes.
+func WithAfterSetFieldsNotSetByRead(h ResourceHook) ResourceHookOption {
+	return func(hooks *ResourceHooks) { hooks.AfterSetFieldsNotSetByRead = h }
+}
+
+// WithAfterHandleExternalChanges adds the ext call that handles the rest of the external changes after the generated
+// HandleExternalChanges: <prefix>AfterHandleExternalChangesExt(d, row, withExternalChangesMarking).
+func WithAfterHandleExternalChanges(h ResourceHook) ResourceHookOption {
+	return func(hooks *ResourceHooks) { hooks.AfterHandleExternalChanges = h }
 }
 
 func WithShowByIdInSdk(h ResourceHook) ResourceHookOption {
