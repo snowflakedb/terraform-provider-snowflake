@@ -78,7 +78,6 @@ func warehouseAdaptiveOutputMappingsExt(w *sdk.WarehouseAdaptive) []outputMappin
 func warehouseAdaptiveAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, w *sdk.WarehouseAdaptive) error {
 	return errors.Join(
 		d.Set("name", w.Name),
-		d.Set("warehouse_type", string(w.Type)),
 		d.Set(ShowOutputAttributeName, []map[string]any{schemas.WarehouseAdaptiveToSchema(w)}),
 	)
 }

@@ -22,7 +22,6 @@ var (
 // SHOW has the provider in its type (QUEUE - AWS_SNS), while DESCRIBE of another variant may not have it at all.
 func notificationIntegrationOutboundAwsSnsAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
-		d.Set("direction", string(obj.Direction)),
 		d.Set("notification_provider", strings.TrimPrefix(obj.Type, "QUEUE - ")),
 	)
 }

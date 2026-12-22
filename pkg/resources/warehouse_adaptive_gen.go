@@ -110,7 +110,6 @@ func ReadWarehouseAdaptiveFunc(withExternalChangesMarking bool) tfschema.ReadCon
 		}
 
 		if err = setStateToValuesFromConfig(d, warehouseAdaptiveSchema, []string{
-			"warehouse_type",
 			"max_query_performance_level",
 			"query_throughput_multiplier",
 		}); err != nil {
@@ -191,6 +190,7 @@ func DeleteWarehouseAdaptive(ctx context.Context, d *tfschema.ResourceData, meta
 func warehouseAdaptiveSetConfigFields(d *tfschema.ResourceData, obj *sdk.WarehouseAdaptive) error {
 	return errors.Join(
 		d.Set("comment", obj.Comment),
+		d.Set("warehouse_type", obj.Type),
 		d.Set("resource_monitor", obj.ResourceMonitor.Name()),
 	)
 }

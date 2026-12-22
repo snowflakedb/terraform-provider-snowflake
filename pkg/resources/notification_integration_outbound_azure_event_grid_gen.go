@@ -203,6 +203,7 @@ func DeleteNotificationIntegrationOutboundAzureEventGrid(ctx context.Context, d 
 func notificationIntegrationOutboundAzureEventGridSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
 		d.Set("enabled", obj.Enabled),
+		d.Set("direction", obj.Direction),
 		d.Set("comment", obj.Comment),
 	)
 }

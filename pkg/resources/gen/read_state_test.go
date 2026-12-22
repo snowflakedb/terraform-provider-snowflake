@@ -304,10 +304,19 @@ func Test_ImportGuards(t *testing.T) {
 		require.Empty(t, model.ImportGuards())
 	})
 
-	t.Run("a fixed attribute reported only by DESCRIBE is not copied from the config", func(t *testing.T) {
+	t.Run("a fixed attribute is not copied from the config", func(t *testing.T) {
 		model := object([]*ssot.Attribute{&comment}, []*ssot.Attribute{&source}, ssot.WithShowByIdInSdk(ssot.Generated()))
 		require.NotContains(t, model.SetStateToValueFromConfigFields(), "source")
-		require.Contains(t, model.SetStateToValueFromConfigFields(), "kind")
+		require.NotContains(t, model.SetStateToValueFromConfigFields(), "kind")
+	})
+
+	t.Run("a fixed attribute reported by SHOW is written by SetConfigFields", func(t *testing.T) {
+		model := object([]*ssot.Attribute{&comment, &source}, nil, ssot.WithSetConfigFields(ssot.Generated()))
+		names := make([]string, 0, len(model.ConfigFieldSets))
+		for _, set := range model.ConfigFieldSets {
+			names = append(names, set.Name)
+		}
+		require.Contains(t, names, "source")
 	})
 
 	t.Run("the column is found by the SHOW key of the attribute", func(t *testing.T) {

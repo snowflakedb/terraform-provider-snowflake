@@ -102,19 +102,12 @@ func ReadNotificationIntegrationInboundMultiQueueFunc(withExternalChangesMarking
 			return diag.FromErr(err)
 		}
 
-		if err = setStateToValuesFromConfig(d, notificationIntegrationInboundMultiQueueSchema, []string{
-			"type",
-			"direction",
-		}); err != nil {
-			return diag.FromErr(err)
-		}
 		errs := errors.Join(
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.NotificationIntegrationToSchema(notificationIntegrationInboundMultiQueue)}),
 			notificationIntegrationInboundMultiQueueDescribeOutputSetExt(d, notificationIntegrationInboundMultiQueueDetails),
 			d.Set("active", notificationIntegrationInboundMultiQueueDetails.Active),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			notificationIntegrationInboundMultiQueueSetConfigFields(d, notificationIntegrationInboundMultiQueue),
-			notificationIntegrationInboundMultiQueueAfterSetConfigFieldsExt(ctx, d, meta, notificationIntegrationInboundMultiQueue),
 		)
 		if errs != nil {
 			return diag.FromErr(errs)
@@ -189,6 +182,8 @@ func DeleteNotificationIntegrationInboundMultiQueue(ctx context.Context, d *tfsc
 func notificationIntegrationInboundMultiQueueSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
 		d.Set("enabled", obj.Enabled),
+		d.Set("type", obj.Type),
+		d.Set("direction", obj.Direction),
 		d.Set("comment", obj.Comment),
 	)
 }

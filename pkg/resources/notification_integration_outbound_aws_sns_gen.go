@@ -106,11 +106,6 @@ func ReadNotificationIntegrationOutboundAwsSnsFunc(withExternalChangesMarking bo
 			return diag.FromErr(err)
 		}
 
-		if err = setStateToValuesFromConfig(d, notificationIntegrationOutboundAwsSnsSchema, []string{
-			"direction",
-		}); err != nil {
-			return diag.FromErr(err)
-		}
 		errs := errors.Join(
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.NotificationIntegrationToSchema(notificationIntegrationOutboundAwsSns)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.NotificationIntegrationOutboundAwsSnsDetailsToSchema(notificationIntegrationOutboundAwsSnsDetails)}),
@@ -203,6 +198,7 @@ func DeleteNotificationIntegrationOutboundAwsSns(ctx context.Context, d *tfschem
 func notificationIntegrationOutboundAwsSnsSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
 		d.Set("enabled", obj.Enabled),
+		d.Set("direction", obj.Direction),
 		d.Set("comment", obj.Comment),
 	)
 }

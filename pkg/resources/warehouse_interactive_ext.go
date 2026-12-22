@@ -92,7 +92,8 @@ func warehouseInteractiveOutputMappingsExt(w *sdk.WarehouseInteractive) []output
 }
 
 func warehouseInteractiveAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, w *sdk.WarehouseInteractive) error {
-	// Snowflake reports interactive warehouses through the type column (type = INTERACTIVE).
+	// Overwrites the generated write of the SHOW type: only INTERACTIVE counts, any other type is STANDARD, so a conversion made
+	// outside of Terraform is detected as a change of the type.
 	effectiveType := string(sdk.WarehouseTypeStandard)
 	if w.Type == sdk.WarehouseTypeInteractive {
 		effectiveType = string(sdk.WarehouseTypeInteractive)

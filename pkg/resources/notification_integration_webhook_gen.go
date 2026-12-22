@@ -109,7 +109,6 @@ func ReadNotificationIntegrationWebhookFunc(withExternalChangesMarking bool) tfs
 		}
 
 		if err = setStateToValuesFromConfig(d, notificationIntegrationWebhookSchema, []string{
-			"type",
 			"webhook_secret",
 			"webhook_body_template",
 		}); err != nil {
@@ -121,7 +120,6 @@ func ReadNotificationIntegrationWebhookFunc(withExternalChangesMarking bool) tfs
 			d.Set("webhook_url", notificationIntegrationWebhookDetails.WebhookUrl),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			notificationIntegrationWebhookSetConfigFields(d, notificationIntegrationWebhook),
-			notificationIntegrationWebhookAfterSetConfigFieldsExt(ctx, d, meta, notificationIntegrationWebhook),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -222,6 +220,7 @@ func DeleteNotificationIntegrationWebhook(ctx context.Context, d *tfschema.Resou
 func notificationIntegrationWebhookSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
 		d.Set("enabled", obj.Enabled),
+		d.Set("type", obj.Type),
 		d.Set("comment", obj.Comment),
 	)
 }

@@ -123,7 +123,6 @@ func ReadWarehouseInteractiveFunc(withExternalChangesMarking bool) tfschema.Read
 			"auto_suspend",
 			"auto_resume",
 			"tables",
-			"warehouse_type",
 		}); err != nil {
 			return diag.FromErr(err)
 		}
@@ -219,5 +218,6 @@ func warehouseInteractiveSetConfigFields(d *tfschema.ResourceData, obj *sdk.Ware
 	return errors.Join(
 		d.Set("resource_monitor", obj.ResourceMonitor.Name()),
 		d.Set("comment", obj.Comment),
+		d.Set("warehouse_type", obj.Type),
 	)
 }
