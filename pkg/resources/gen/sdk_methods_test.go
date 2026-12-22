@@ -83,3 +83,16 @@ func Test_CreateMapping_fixedAttributeIsNotACreateOption(t *testing.T) {
 	require.Contains(t, got, `"comment"`)
 	require.NotContains(t, got, `"kind"`)
 }
+
+func Test_SdkMethods_describeDetailsMethod(t *testing.T) {
+	obj := ssot.Object{
+		Name:       "Gadget",
+		NamePlural: "Gadgets",
+		IdType:     "AccountObjectIdentifier",
+		Generators: []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeDetails(ssot.SdkDescribeDetailsMethod())))},
+	}
+	require.Equal(t, "DescribeDetails", ModelFromInputObject(ResourceObject{Object: obj}, nil, nil).SdkMethods.Describe)
+
+	obj.Generators = []ssot.GeneratorOption{ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeDetails()))}
+	require.Equal(t, "Describe", ModelFromInputObject(ResourceObject{Object: obj}, nil, nil).SdkMethods.Describe)
+}

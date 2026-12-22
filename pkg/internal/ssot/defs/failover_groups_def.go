@@ -539,6 +539,7 @@ var FailoverGroup = ssot.Object{
 		ssot.WithAlterSetInSdk(ssot.ExtCall()),
 		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
 		// SHOW stores identifier lists as SDK values, and the allowed databases and shares come from separate SHOW commands.
+		// TODO [next PRs]: Generate it once SetConfigFields converts a list of identifiers and a list of enums (see config_fields.go).
 		ssot.WithSetConfigFields(ssot.ExtCall()),
 		ssot.WithHandleExternalChanges(ssot.Omitted()),
 		ssot.WithHierarchyRename(ssot.Generated()),

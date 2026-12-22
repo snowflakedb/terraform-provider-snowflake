@@ -77,6 +77,10 @@ type SdkMethodsModel struct {
 
 func newSdkMethodsModel(obj ssot.Object) SdkMethodsModel {
 	methods := SdkMethodsModel{Create: "Create", Describe: "Describe", Alter: "Alter", AlterRequestStem: obj.AlterOwner().Name}
+	// With SdkDescribeDetailsMethod, Describe returns the rows and DescribeDetails the parsed details.
+	if obj.SdkConfig().DescribeDetailsMethod {
+		methods.Describe = "DescribeDetails"
+	}
 	base := obj.VariantBase()
 	if base == nil {
 		return methods

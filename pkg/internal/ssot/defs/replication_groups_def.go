@@ -448,6 +448,7 @@ var ReplicationGroup = ssot.Object{
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),
 		// SHOW stores identifier lists as SDK values. Generated SetConfigFields passes that slice through,
 		// and d.Set cannot write []AccountIdentifier into a list of strings.
+		// TODO [next PRs]: Generate it once SetConfigFields converts a list of identifiers and a list of enums (see config_fields.go).
 		ssot.WithSetConfigFields(ssot.ExtCall()),
 		ssot.WithHandleExternalChanges(ssot.Omitted()),
 		ssot.WithHierarchyRename(ssot.Generated()),

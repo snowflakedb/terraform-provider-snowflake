@@ -50,7 +50,7 @@ func ImportAuthenticationPolicy(ctx context.Context, d *tfschema.ResourceData, m
 		return nil, err
 	}
 
-	authenticationPolicy, err := authenticationPolicyShowByIdInSdkExt(ctx, meta, id)
+	authenticationPolicyDetails, err := meta.(*provider.Context).Client.AuthenticationPolicies.DescribeDetails(ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +61,8 @@ func ImportAuthenticationPolicy(ctx context.Context, d *tfschema.ResourceData, m
 		d.Set("name", id.Name()),
 		d.Set("database", id.DatabaseName()),
 		d.Set("schema", id.SchemaName()),
-		authenticationPolicyAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, authenticationPolicy, importPermissiveMode),
+		importStringAttribute(d, "mfa_enrollment", importPermissiveMode, authenticationPolicyDetails.MfaEnrollment),
+		authenticationPolicyAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, authenticationPolicyDetails, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

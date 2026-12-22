@@ -92,6 +92,7 @@ Registering the object in `All()` runs `ValidateObject`, which panics on an inva
 | `Validations` | Rules over optional top-level attributes: `ExactlyOneOf`, `AtLeastOneOf`, `Conflicting`. |
 | `Generators` | Which generators run for this object. See [Generators](#generators). |
 | `ResourceHooks`, `DataSourceHooks` | Per-step overrides of the generated resource and data source. See [Resource hooks](#resource-hooks) and [Data source generator](#data-source-generator). |
+| `ImportPermissiveModeInExt` | The import ext writes attributes that depend on `IMPORT_PERMISSIVE_MODE` (sets, blocks, derived values), so the resource supports the experiment although the generated import writes none. A resource is listed as supporting it when its generated import writes an attribute with a Snowflake default, or when this flag is set. `make generate-docs-additional-files` builds the list in the experiment documentation from this. |
 | `SupportsRenameTo` | The object can be renamed, including a move to another database or schema. Without it, `name`, `database`, and `schema` are ForceNew together. Set it when the ALTER has `AlterRenameTo()`. |
 | `SuspendForAlter` | Suspends the object during ALTER and resumes it afterward. Pairs with `SdkSuspendIfStarted()` and `WithSuspendForAlter(Generated())`. |
 | `CustomOperations`, `CustomInterfaceMethods` | Extra SDK SQL operations (beyond CREATE/ALTER) and hand-written interface methods. Enabled by `SdkCustomOperations()` and `SdkCustomInterfaceMethods()`. |
@@ -111,7 +112,8 @@ An `Attribute` is one field. The most common settings:
 | `Required`, `ForceNew`, `Sensitive`, `Deprecated` | The matching Terraform schema settings. `Deprecated` is the message. |
 | `CreateOnly` | Settable on CREATE only, so it is left out of update. |
 | `Computed` | Computed-only in the schema, without `Optional`. |
-| `FixedValue` | The constant the resource always sends, such as `ADAPTIVE` for `warehouse_type`. The schema field is computed, and a different value in SHOW recreates the resource. |
+| `FixedValue` | The constant the resource always sends, such as `ADAPTIVE` for `warehouse_type`. The schema field is computed, it is never copied from the configuration, and a different value in SHOW recreates the resource. A fixed attribute that SHOW reports is written by the generated `SetConfigFields`; one that only DESCRIBE reports is written by the generated describe step. The generated import rejects an object of another type with a guard on it (see [Import and external changes](#import-and-external-changes)), unless the attribute has an `UpdateMapping`: the resource converts other types in place, as the adaptive warehouse does. |
+| `HasSnowflakeDefault` | An optional attribute for which Snowflake reports a value when the configuration omits it. It decides how the attribute is read: with it, Read copies the value from the configuration, compares it with SHOW or DESCRIBE as an external change, and ignores a change to the current Snowflake value; the generated import writes it. Without it, Read writes the value straight from SHOW (or DESCRIBE), so an unset string is stored as `""`. Leave it unset when the omitted value is empty. A `Required` attribute cannot set it. |
 | `Min`, `Max` | Inclusive bounds. An int bounds its value, a list or set bounds its number of items. |
 | `Enum`, `IdentifierType` | The enum type of an `AttrEnum` and the identifier type of an `AttrIdentifier`. |
 | `NativeBool` | Keeps an optional bool as a Terraform bool. Without it, an optional bool is a boolean string (`"true"`, `"false"`, `"default"`). |
@@ -123,7 +125,7 @@ An `Attribute` is one field. The most common settings:
 | `SqlOnly` | The attribute is only in the SQL, not in the schema, resource, model, or assertions. |
 | `SkipCreate`, `SkipUpdate` | Leave the field out of the generated create or update. Ext code handles it. |
 | `CreateMapping`, `UpdateMapping` | Override the helper that the generator deduces to send the value on create or update. Leave unset unless the deduced one is wrong. A list or set of enums needs no mapper: the generated code passes `enumFromAny(sdk.To<Enum>)`. |
-| `DiffSuppress`, `ServerDefault` | Explicit diff suppression on top of the inferred one. `ServerDefault` marks a describe-only field Snowflake fills when omitted, deriving diff suppression against `describe_output`. |
+| `DiffSuppress` | Explicit diff suppression on top of the inferred one. An attribute with `HasSnowflakeDefault` gets the suppressor that ignores a change to the current value in `show_output` (or in `describe_output` for a describe-only attribute) without it. |
 | `Readonly` | A SHOW or DESCRIBE column that is not writable. It must not be in `Attributes`. |
 | `ShowName`, `OutputSchemaKey` | `ShowName` sets the SHOW/DESCRIBE column name when it differs from `Name`. `OutputSchemaKey` overrides the `show_output`/`describe_output` key when it differs from the snake_case Go field name (e.g. `is_nullable` for `null?`). |
 | `ShowString`, `DescribeString`, `ShowEnum`, `DescribeEnum` | Override the SHOW or DESCRIBE column type/enum while keeping `Type` and `Enum` on the resource. |
@@ -283,7 +285,7 @@ Each hook has its own default in `DefaultResourceExtHooks` ([resource_hooks.go](
 output-set hooks default to `Generated()`, optional lifecycle and parameter hooks default to `Omitted()`, and most
 remaining CRUD hooks default to `ExtCall()`. Common hooks: `WithCreateInSdk`, `WithShowByIdSafelyInSdk`,
 `WithDescribeInSdk`, `WithApplyCreateOptionals`, `WithApplySetUnset`, `WithAlterSetInSdk`, `WithAlterUnsetInSdk`,
-`WithDropSafelyInSdk`, `WithSetConfigFields`, `WithHandleExternalChanges`, `WithCustomizeDiff`. `SchemaStateUpgraders`
+`WithDropSafelyInSdk`, `WithSetConfigFields`, `WithHandleExternalChanges`, `WithCustomizeDiff`, and the import and drift hooks below. `SchemaStateUpgraders`
 lists the state upgrade functions in version order, and `AdditionalCustomizeDiffs` appends custom diff functions after
 the generated ones.
 
@@ -296,6 +298,24 @@ object overrides both, so an object with a hand-written `…Ext` function sets `
 on `DropSafelyInSdk`. It needs `IdType`; when `ShowByIdInSdk` and `SetFieldsNotSetByRead` are `Omitted()`, the importer
 uses `ImportName[sdk.<IdType>]` instead of generating `Import<Name>`. `ResourceDescription` replaces the generated
 description text and is allowed only with `Generated()`.
+
+#### Import and external changes
+
+The generated import (`Import<Name>`) runs when `ShowByIdInSdk` and `SetFieldsNotSetByRead` are not `Omitted()`. `ShowByIdInSdk` is generated (`Client.<Plural>.ShowByID`) or an ext that returns the SHOW row. The steps, in order:
+
+1. **SHOW.** Skipped when the import needs only the DESCRIBE details, so a missing object or one of another kind fails with the error of DESCRIBE.
+2. **SHOW guards.** A fixed attribute that SHOW reports must equal its `FixedValue`, or the import fails with `invalid <attribute>, expected <value>, got <value>` before DESCRIBE runs, because DESCRIBE of another kind of object can fail with its own error.
+3. **DESCRIBE** (`Client.<Plural>.<Describe>`), when a DESCRIBE guard or a DESCRIBE-sourced attribute needs it, and the **DESCRIBE guards** of a fixed attribute that only DESCRIBE reports.
+4. **`SetFieldsNotSetByRead`** (generated): the identity (`name`, `database`, `schema`), then one `importXAttribute` call for every simple attribute with `HasSnowflakeDefault` (string, enum, int, boolean string, and their optional forms), read from the SHOW row or, when SHOW has no such column, from the DESCRIBE details. It panics at generation for a set, a block, or an identifier with the flag.
+5. **`AfterSetFieldsNotSetByRead`** (ext, optional): `<prefix>AfterSetFieldsNotSetByReadExt(ctx, d, meta, id, row, importPermissiveMode)` writes the rest: sets, blocks, derived values, and checks that are not a fixed attribute. `row` is the SHOW row, or the DESCRIBE details when the import describes. It requires the generated `SetFieldsNotSetByRead`.
+
+Read has three generated parts for the values SHOW and DESCRIBE report:
+
+- **`SetConfigFields`** writes every SHOW column of a resource attribute that is not copied from the configuration: required attributes, fixed attributes, attributes without `HasSnowflakeDefault`, and lists. `AfterSetConfigFields` (ext) handles the rest.
+- **`HandleExternalChanges`** compares the previous `show_output` with the fresh SHOW row for the attributes that Read copies from the configuration (those with `HasSnowflakeDefault`), and sets the configured attribute to the new value when it changed. It skips a list column, which `SetConfigFields` writes on every read. It panics for a set or a nested block unless `AfterHandleExternalChanges` (ext: `<prefix>AfterHandleExternalChangesExt(d, row, withExternalChangesMarking)`) handles them. The hook requires the generated `HandleExternalChanges`.
+- **DESCRIBE.** `HandleExternalChangesInDescribe` writes an optional DESCRIBE-only attribute without `HasSnowflakeDefault` (string, enum, int, set of strings) on every read, and compares the attributes with `HasSnowflakeDefault`. `SetDescribeOutput` writes the required DESCRIBE-only attributes (string or enum) and needs `DescribeFailRead`. `AfterHandleExternalChangesInDescribe` (ext: `<prefix>AfterHandleExternalChangesInDescribeExt(ctx, d, meta, details, withExternalChangesMarking)`) handles the rest and requires the generated `HandleExternalChangesInDescribe`.
+
+An attribute that SetConfigFields or the describe step writes directly is not in the list of attributes that Read copies from the configuration. A fixed attribute is never copied.
 
 ### Data source generator
 

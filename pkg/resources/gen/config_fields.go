@@ -35,6 +35,11 @@ func configFieldSets(obj ssot.Object, m ResourceModel) []ConfigFieldSet {
 		if _, skip := excluded[attr.Name]; skip {
 			continue
 		}
+		// TODO [next PRs]: Support a list of identifiers and a list of enums, as collections.Map(obj.<Column>, <Identifier>.Name or
+		// FullyQualifiedName) and enumStrings(obj.<Column>). Until then, the failover and replication groups write their lists in
+		// SetConfigFieldsExt, because a generated d.Set cannot write a slice of SDK values into a list of strings. A SHOW column
+		// that the ext fills from another query (allowed_accounts, allowed_databases, allowed_shares) also needs a way to be left out
+		// of the generated write.
 		expr, mapper := configFieldCode(obj, col)
 		// TODO [next PRs]: An attribute that is only in DESCRIBE and has no default is not read directly yet, its ext writes it.
 		// Generate that read from the DESCRIBE column too, keyed on its OptionalInShow.

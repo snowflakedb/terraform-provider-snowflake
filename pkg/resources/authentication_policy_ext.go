@@ -60,7 +60,6 @@ func authenticationPolicyEnumStrings[T ~string](values []T) []string {
 func authenticationPolicyAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.SchemaObjectIdentifier, details *sdk.AuthenticationPolicyDetails, importPermissiveMode bool) error {
 	return errors.Join(
 		importSetAttribute(d, "authentication_methods", importPermissiveMode, details.AuthenticationMethods),
-		importStringAttribute(d, "mfa_enrollment", importPermissiveMode, details.MfaEnrollment),
 		importSetAttribute(d, "client_types", importPermissiveMode, details.ClientTypes),
 		importSetAttribute(d, "security_integrations", importPermissiveMode, authenticationPolicySecurityIntegrationNames(details.SecurityIntegrations)),
 		importBlockAttribute(d, "mfa_policy", importPermissiveMode, authenticationPolicyMfaPolicyToSchema(details.MfaPolicy)),
@@ -83,11 +82,6 @@ func accountObjectIdentifierNames(ids []sdk.AccountObjectIdentifier) []string {
 // =============================================================================
 // SDK incision points
 // =============================================================================
-
-// Import does not SHOW. This returns the same DESCRIBE details Read already uses, in one query.
-func authenticationPolicyShowByIdInSdkExt(ctx context.Context, meta any, id sdk.SchemaObjectIdentifier) (*sdk.AuthenticationPolicyDetails, error) {
-	return authenticationPolicyDescribeInSdkExt(ctx, meta, id)
-}
 
 func authenticationPolicyDescribeInSdkExt(ctx context.Context, meta any, id sdk.SchemaObjectIdentifier) (*sdk.AuthenticationPolicyDetails, error) {
 	client := meta.(*provider.Context).Client
