@@ -14,8 +14,8 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllDefaultParameters() *Cu
 		HasAllowedSpcsWorkloadTypesString("ALL").
 		HasAutocommitString("true").
 		HasBaseLocationPrefixEmpty().
-		HasBinaryInputFormatString(string(sdk.BinaryInputFormatHex)).
-		HasBinaryOutputFormatString(string(sdk.BinaryOutputFormatHex)).
+		HasBinaryInputFormatEnum(sdk.BinaryInputFormatHex).
+		HasBinaryOutputFormatEnum(sdk.BinaryOutputFormatHex).
 		HasCatalogEmpty().
 		HasCatalogSyncEmpty().
 		HasClientEnableLogInfoStatementParametersString("false").
@@ -28,7 +28,7 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllDefaultParameters() *Cu
 		HasClientResultColumnCaseInsensitiveString("false").
 		HasClientSessionKeepAliveString("false").
 		HasClientSessionKeepAliveHeartbeatFrequencyString("3600").
-		HasClientTimestampTypeMappingString(string(sdk.ClientTimestampTypeMappingTimestampLtz)).
+		HasClientTimestampTypeMappingEnum(sdk.ClientTimestampTypeMappingTimestampLtz).
 		HasCortexEnabledCrossRegionString("DISABLED").
 		HasCortexModelsAllowlistString("ALL").
 		HasCsvTimestampFormatEmpty().
@@ -40,7 +40,7 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllDefaultParameters() *Cu
 		HasDefaultDbtVersionString("1.9.4").
 		HasDefaultNotebookComputePoolCpuString("SYSTEM_COMPUTE_POOL_CPU").
 		HasDefaultNotebookComputePoolGpuString("SYSTEM_COMPUTE_POOL_GPU").
-		HasDefaultNullOrderingString(string(sdk.DefaultNullOrderingLast)).
+		HasDefaultNullOrderingEnum(sdk.DefaultNullOrderingLast).
 		HasDefaultStreamlitNotebookWarehouseString(sdk.NewAccountObjectIdentifier("REGRESS").FullyQualifiedName()).
 		HasDisableUiDownloadButtonString("false").
 		HasDisableUserPrivilegeGrantsString("false").
@@ -68,8 +68,8 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllDefaultParameters() *Cu
 		HasEventTableString(sdk.NewSchemaObjectIdentifier("snowflake", "telemetry", "events").FullyQualifiedName()).
 		HasExternalOauthAddPrivilegedRolesToBlockedListString("true").
 		HasExternalVolumeEmpty().
-		HasGeographyOutputFormatString(string(sdk.GeographyOutputFormatGeoJson)).
-		HasGeometryOutputFormatString(string(sdk.GeometryOutputFormatGeoJson)).
+		HasGeographyOutputFormatEnum(sdk.GeographyOutputFormatGeoJson).
+		HasGeometryOutputFormatEnum(sdk.GeometryOutputFormatGeoJson).
 		HasHybridTableLockTimeoutString("3600").
 		HasIcebergVersionDefaultString("2").
 		HasInitialReplicationSizeLimitInTbString("10.0").
@@ -105,14 +105,14 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllDefaultParameters() *Cu
 		HasRowTimestampDefaultString("false").
 		HasRowsPerResultsetString("0").
 		HasSearchPathString("$current, $public").
-		HasServerlessTaskMaxStatementSizeString(string(sdk.WarehouseSizeXXLarge)).
-		HasServerlessTaskMinStatementSizeString(string(sdk.WarehouseSizeXSmall)).
+		HasServerlessTaskMaxStatementSizeEnum(sdk.WarehouseSizeXXLarge).
+		HasServerlessTaskMinStatementSizeEnum(sdk.WarehouseSizeXSmall).
 		HasServiceCallerTokenValiditySecs(120).
 		HasSsoLoginPageString("false").
 		HasSqlTraceQueryTextString("OFF").
 		HasStatementQueuedTimeoutInSecondsString("0").
 		HasStatementTimeoutInSecondsString("172800").
-		HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyOptimized)).
+		HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
 		HasStrictJsonOutputString("false").
 		HasSuspendTaskAfterNumFailuresString("10").
 		HasTaskAutoRetryAttemptsString("0").
@@ -121,17 +121,17 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllDefaultParameters() *Cu
 		HasTimestampLtzOutputFormatEmpty().
 		HasTimestampNtzOutputFormatString("YYYY-MM-DD HH24:MI:SS.FF3").
 		HasTimestampOutputFormatString("YYYY-MM-DD HH24:MI:SS.FF3 TZHTZM").
-		HasTimestampTypeMappingString(string(sdk.TimestampTypeMappingTimestampNtz)).
+		HasTimestampTypeMappingEnum(sdk.TimestampTypeMappingTimestampNtz).
 		HasTimestampTzOutputFormatEmpty().
 		HasTimezoneString("America/Los_Angeles").
 		HasTimeInputFormatString("AUTO").
 		HasTimeOutputFormatString("HH24:MI:SS").
 		HasTraceLevelString("OFF").
 		HasTransactionAbortOnErrorString("false").
-		HasTransactionDefaultIsolationLevelString(string(sdk.TransactionDefaultIsolationLevelReadCommitted)).
+		HasTransactionDefaultIsolationLevelEnum(sdk.TransactionDefaultIsolationLevelReadCommitted).
 		HasTwoDigitCenturyStartString("1970").
-		HasUnsupportedDdlActionString(string(sdk.UnsupportedDDLActionIgnore)).
-		HasUserTaskManagedInitialWarehouseSizeString(string(sdk.WarehouseSizeMedium)).
+		HasUnsupportedDdlActionEnum(sdk.UnsupportedDDLActionIgnore).
+		HasUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeMedium).
 		HasUserTaskMinimumTriggerIntervalInSecondsString("30").
 		HasUserTaskTimeoutMsString("3600000").
 		HasUseCachedResultString("true").
@@ -149,8 +149,8 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllParametersEqualToPredef
 		HasAllowedSpcsWorkloadTypesString("ALL").
 		HasAutocommitString("false").
 		HasBaseLocationPrefixString("STORAGE_BASE_URL/").
-		HasBinaryInputFormatString(string(sdk.BinaryInputFormatBase64)).
-		HasBinaryOutputFormatString(string(sdk.BinaryOutputFormatBase64)).
+		HasBinaryInputFormatEnum(sdk.BinaryInputFormatBase64).
+		HasBinaryOutputFormatEnum(sdk.BinaryOutputFormatBase64).
 		HasCatalogString(helpers.TestDatabaseCatalog.FullyQualifiedName()).
 		HasClientEnableLogInfoStatementParametersString("true").
 		HasClientEncryptionKeySizeString("256").
@@ -162,7 +162,7 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllParametersEqualToPredef
 		HasClientResultColumnCaseInsensitiveString("true").
 		HasClientSessionKeepAliveString("true").
 		HasClientSessionKeepAliveHeartbeatFrequencyString("3599").
-		HasClientTimestampTypeMappingString(string(sdk.ClientTimestampTypeMappingTimestampNtz)).
+		HasClientTimestampTypeMappingEnum(sdk.ClientTimestampTypeMappingTimestampNtz).
 		HasCortexEnabledCrossRegionString("ANY_REGION").
 		HasCortexModelsAllowlistString("ALL").
 		HasCsvTimestampFormatString("YYYY-MM-DD").
@@ -174,7 +174,7 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllParametersEqualToPredef
 		HasDefaultDdlCollationString("en-cs").
 		HasDefaultNotebookComputePoolCpuString("CPU_X64_S").
 		HasDefaultNotebookComputePoolGpuString("GPU_NV_S").
-		HasDefaultNullOrderingString(string(sdk.DefaultNullOrderingFirst)).
+		HasDefaultNullOrderingEnum(sdk.DefaultNullOrderingFirst).
 		HasDefaultStreamlitComputePoolString("SYSTEM_COMPUTE_POOL_CPU").
 		HasDefaultStreamlitNotebookWarehouseString(warehouseId.FullyQualifiedName()).
 		HasDisableUiDownloadButtonString("true").
@@ -203,8 +203,8 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllParametersEqualToPredef
 		HasEventTableString(eventTableId.FullyQualifiedName()).
 		HasExternalOauthAddPrivilegedRolesToBlockedListString("false").
 		HasExternalVolumeString(externalVolumeId.FullyQualifiedName()).
-		HasGeographyOutputFormatString(string(sdk.GeographyOutputFormatWkt)).
-		HasGeometryOutputFormatString(string(sdk.GeometryOutputFormatWkt)).
+		HasGeographyOutputFormatEnum(sdk.GeographyOutputFormatWkt).
+		HasGeometryOutputFormatEnum(sdk.GeometryOutputFormatWkt).
 		HasHybridTableLockTimeoutString("3599").
 		HasIcebergVersionDefaultString("2").
 		HasInitialReplicationSizeLimitInTbString("9.9").
@@ -215,11 +215,11 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllParametersEqualToPredef
 		HasJsTreatIntegerAsBigintString("true").
 		HasListingAutoFulfillmentReplicationRefreshScheduleString("2 minutes").
 		HasLockTimeoutString("43201").
-		HasLogEventLevelString(string(sdk.LogLevelInfo)).
-		HasLogLevelString(string(sdk.LogLevelInfo)).
+		HasLogEventLevelEnum(sdk.LogLevelInfo).
+		HasLogLevelEnum(sdk.LogLevelInfo).
 		HasMaxConcurrencyLevelString("7").
 		HasMaxDataExtensionTimeInDaysString("13").
-		HasMetricLevelString(string(sdk.MetricLevelAll)).
+		HasMetricLevelEnum(sdk.MetricLevelAll).
 		HasMinDataRetentionTimeInDaysString("1").
 		HasMultiStatementCountString("0").
 		HasNetworkPolicyString(networkPolicyId.FullyQualifiedName()).
@@ -240,13 +240,13 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllParametersEqualToPredef
 		HasRowTimestampDefaultString("false").
 		HasRowsPerResultsetString("1000").
 		HasSearchPathString("$current, $public").
-		HasServerlessTaskMaxStatementSizeString(string(sdk.WarehouseSizeXLarge)).
-		HasServerlessTaskMinStatementSizeString(string(sdk.WarehouseSizeSmall)).
+		HasServerlessTaskMaxStatementSizeEnum(sdk.WarehouseSizeXLarge).
+		HasServerlessTaskMinStatementSizeEnum(sdk.WarehouseSizeSmall).
 		HasSsoLoginPageString("true").
 		HasSqlTraceQueryTextString("OFF").
 		HasStatementQueuedTimeoutInSecondsString("1").
 		HasStatementTimeoutInSecondsString("10").
-		HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyOptimized)).
+		HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
 		HasStrictJsonOutputString("true").
 		HasSuspendTaskAfterNumFailuresString("3").
 		HasTaskAutoRetryAttemptsString("3").
@@ -255,17 +255,17 @@ func (c *CurrentOrganizationAccountResourceAssert) HasAllParametersEqualToPredef
 		HasTimestampLtzOutputFormatString("YYYY-MM-DD").
 		HasTimestampNtzOutputFormatString("YYYY-MM-DD").
 		HasTimestampOutputFormatString("YYYY-MM-DD").
-		HasTimestampTypeMappingString(string(sdk.TimestampTypeMappingTimestampLtz)).
+		HasTimestampTypeMappingEnum(sdk.TimestampTypeMappingTimestampLtz).
 		HasTimestampTzOutputFormatString("YYYY-MM-DD").
 		HasTimezoneString("Europe/London").
 		HasTimeInputFormatString("YYYY-MM-DD").
 		HasTimeOutputFormatString("YYYY-MM-DD").
-		HasTraceLevelString(string(sdk.TraceLevelPropagate)).
+		HasTraceLevelEnum(sdk.TraceLevelPropagate).
 		HasTransactionAbortOnErrorString("true").
-		HasTransactionDefaultIsolationLevelString(string(sdk.TransactionDefaultIsolationLevelReadCommitted)).
+		HasTransactionDefaultIsolationLevelEnum(sdk.TransactionDefaultIsolationLevelReadCommitted).
 		HasTwoDigitCenturyStartString("1971").
-		HasUnsupportedDdlActionString(string(sdk.UnsupportedDDLActionFail)).
-		HasUserTaskManagedInitialWarehouseSizeString(string(sdk.WarehouseSizeSmall)).
+		HasUnsupportedDdlActionEnum(sdk.UnsupportedDDLActionFail).
+		HasUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeSmall).
 		HasUserTaskMinimumTriggerIntervalInSecondsString("10").
 		HasUserTaskTimeoutMsString("10").
 		HasUseCachedResultString("false").

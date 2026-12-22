@@ -13,8 +13,8 @@ func (c *CurrentOrganizationAccountModel) WithAllParametersSetToPredefinedValues
 		WithAllowedSpcsWorkloadTypes("ALL").
 		WithAutocommit(false).
 		WithBaseLocationPrefix("STORAGE_BASE_URL/").
-		WithBinaryInputFormat(string(sdk.BinaryInputFormatBase64)).
-		WithBinaryOutputFormat(string(sdk.BinaryOutputFormatBase64)).
+		WithBinaryInputFormatEnum(sdk.BinaryInputFormatBase64).
+		WithBinaryOutputFormatEnum(sdk.BinaryOutputFormatBase64).
 		WithCatalog(helpers.TestDatabaseCatalog.Name()).
 		WithClientEnableLogInfoStatementParameters(true).
 		WithClientEncryptionKeySize(256).
@@ -26,7 +26,7 @@ func (c *CurrentOrganizationAccountModel) WithAllParametersSetToPredefinedValues
 		WithClientResultColumnCaseInsensitive(true).
 		WithClientSessionKeepAlive(true).
 		WithClientSessionKeepAliveHeartbeatFrequency(3599).
-		WithClientTimestampTypeMapping(string(sdk.ClientTimestampTypeMappingTimestampNtz)).
+		WithClientTimestampTypeMappingEnum(sdk.ClientTimestampTypeMappingTimestampNtz).
 		WithCortexEnabledCrossRegion("ANY_REGION").
 		WithCsvTimestampFormat("YYYY-MM-DD").
 		WithDataMetricSchedule("60 MINUTES").
@@ -37,7 +37,7 @@ func (c *CurrentOrganizationAccountModel) WithAllParametersSetToPredefinedValues
 		WithDefaultDdlCollation("en-cs").
 		WithDefaultNotebookComputePoolCpu("CPU_X64_S").
 		WithDefaultNotebookComputePoolGpu("GPU_NV_S").
-		WithDefaultNullOrdering(string(sdk.DefaultNullOrderingFirst)).
+		WithDefaultNullOrderingEnum(sdk.DefaultNullOrderingFirst).
 		WithDefaultStreamlitComputePool("SYSTEM_COMPUTE_POOL_CPU").
 		WithDefaultStreamlitNotebookWarehouse(warehouseId.Name()).
 		WithDisableUiDownloadButton(true).
@@ -66,8 +66,8 @@ func (c *CurrentOrganizationAccountModel) WithAllParametersSetToPredefinedValues
 		WithEventTable(eventTableId.FullyQualifiedName()).
 		WithExternalOauthAddPrivilegedRolesToBlockedList(false).
 		WithExternalVolume(externalVolumeId.Name()).
-		WithGeographyOutputFormat(string(sdk.GeographyOutputFormatWkt)).
-		WithGeometryOutputFormat(string(sdk.GeometryOutputFormatWkt)).
+		WithGeographyOutputFormatEnum(sdk.GeographyOutputFormatWkt).
+		WithGeometryOutputFormatEnum(sdk.GeometryOutputFormatWkt).
 		WithHybridTableLockTimeout(3599).
 		WithIcebergVersionDefault(2).
 		WithInitialReplicationSizeLimitInTb("9.9").
@@ -78,11 +78,11 @@ func (c *CurrentOrganizationAccountModel) WithAllParametersSetToPredefinedValues
 		WithJsTreatIntegerAsBigint(true).
 		WithListingAutoFulfillmentReplicationRefreshSchedule("2 minutes").
 		WithLockTimeout(43201).
-		WithLogEventLevel(string(sdk.LogLevelInfo)).
-		WithLogLevel(string(sdk.LogLevelInfo)).
+		WithLogEventLevelEnum(sdk.LogLevelInfo).
+		WithLogLevelEnum(sdk.LogLevelInfo).
 		WithMaxConcurrencyLevel(7).
 		WithMaxDataExtensionTimeInDays(13).
-		WithMetricLevel(string(sdk.MetricLevelAll)).
+		WithMetricLevelEnum(sdk.MetricLevelAll).
 		WithMinDataRetentionTimeInDays(1).
 		WithMultiStatementCount(0).
 		WithNetworkPolicy(networkPolicyId.Name()).
@@ -103,13 +103,13 @@ func (c *CurrentOrganizationAccountModel) WithAllParametersSetToPredefinedValues
 		WithRowTimestampDefault(false).
 		WithRowsPerResultset(1000).
 		WithSearchPath("$current, $public").
-		WithServerlessTaskMaxStatementSize(string(sdk.WarehouseSizeXLarge)).
-		WithServerlessTaskMinStatementSize(string(sdk.WarehouseSizeSmall)).
+		WithServerlessTaskMaxStatementSizeEnum(sdk.WarehouseSizeXLarge).
+		WithServerlessTaskMinStatementSizeEnum(sdk.WarehouseSizeSmall).
 		WithSsoLoginPage(true).
 		WithSqlTraceQueryText("OFF").
 		WithStatementQueuedTimeoutInSeconds(1).
 		WithStatementTimeoutInSeconds(10).
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyOptimized)).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
 		WithStrictJsonOutput(true).
 		WithSuspendTaskAfterNumFailures(3).
 		WithTaskAutoRetryAttempts(3).
@@ -118,17 +118,17 @@ func (c *CurrentOrganizationAccountModel) WithAllParametersSetToPredefinedValues
 		WithTimestampLtzOutputFormat("YYYY-MM-DD").
 		WithTimestampNtzOutputFormat("YYYY-MM-DD").
 		WithTimestampOutputFormat("YYYY-MM-DD").
-		WithTimestampTypeMapping(string(sdk.TimestampTypeMappingTimestampLtz)).
+		WithTimestampTypeMappingEnum(sdk.TimestampTypeMappingTimestampLtz).
 		WithTimestampTzOutputFormat("YYYY-MM-DD").
 		WithTimezone("Europe/London").
 		WithTimeInputFormat("YYYY-MM-DD").
 		WithTimeOutputFormat("YYYY-MM-DD").
-		WithTraceLevel(string(sdk.TraceLevelPropagate)).
+		WithTraceLevelEnum(sdk.TraceLevelPropagate).
 		WithTransactionAbortOnError(true).
-		WithTransactionDefaultIsolationLevel(string(sdk.TransactionDefaultIsolationLevelReadCommitted)).
+		WithTransactionDefaultIsolationLevelEnum(sdk.TransactionDefaultIsolationLevelReadCommitted).
 		WithTwoDigitCenturyStart(1971).
-		WithUnsupportedDdlAction(string(sdk.UnsupportedDDLActionFail)).
-		WithUserTaskManagedInitialWarehouseSize(string(sdk.WarehouseSizeSmall)).
+		WithUnsupportedDdlActionEnum(sdk.UnsupportedDDLActionFail).
+		WithUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeSmall).
 		WithUserTaskMinimumTriggerIntervalInSeconds(10).
 		WithUserTaskTimeoutMs(10).
 		WithUseCachedResult(false).

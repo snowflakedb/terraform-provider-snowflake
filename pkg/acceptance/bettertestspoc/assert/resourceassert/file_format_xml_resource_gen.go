@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type FileFormatXmlResourceAssert struct {
@@ -54,6 +55,11 @@ func (f *FileFormatXmlResourceAssert) HasComment(expected string) *FileFormatXml
 
 func (f *FileFormatXmlResourceAssert) HasCompression(expected string) *FileFormatXmlResourceAssert {
 	f.StringValueSet("compression", expected)
+	return f
+}
+
+func (f *FileFormatXmlResourceAssert) HasCompressionEnum(expected sdk.XmlCompression) *FileFormatXmlResourceAssert {
+	f.StringValueSet("compression", string(expected))
 	return f
 }
 

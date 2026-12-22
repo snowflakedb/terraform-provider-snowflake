@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -129,6 +130,11 @@ func (f *FileFormatJsonModel) WithBinaryFormat(binaryFormat string) *FileFormatJ
 	return f
 }
 
+func (f *FileFormatJsonModel) WithBinaryFormatEnum(binaryFormat sdk.BinaryFormat) *FileFormatJsonModel {
+	f.BinaryFormat = tfconfig.StringVariable(string(binaryFormat))
+	return f
+}
+
 func (f *FileFormatJsonModel) WithComment(comment string) *FileFormatJsonModel {
 	f.Comment = tfconfig.StringVariable(comment)
 	return f
@@ -136,6 +142,11 @@ func (f *FileFormatJsonModel) WithComment(comment string) *FileFormatJsonModel {
 
 func (f *FileFormatJsonModel) WithCompression(compression string) *FileFormatJsonModel {
 	f.Compression = tfconfig.StringVariable(compression)
+	return f
+}
+
+func (f *FileFormatJsonModel) WithCompressionEnum(compression sdk.JsonCompression) *FileFormatJsonModel {
+	f.Compression = tfconfig.StringVariable(string(compression))
 	return f
 }
 

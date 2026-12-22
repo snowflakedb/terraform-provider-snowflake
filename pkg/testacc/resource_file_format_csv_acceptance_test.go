@@ -53,7 +53,7 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 	renamedModel := model.FileFormatCsv("test", id.DatabaseName(), id.SchemaName(), renamedId.Name())
 
 	completeModel := model.FileFormatCsv("test", id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithCompression(string(sdk.CsvCompressionGzip)).
+		WithCompressionEnum(sdk.CsvCompressionGzip).
 		WithRecordDelimiter(";").
 		WithFieldDelimiter("|").
 		WithMultiLine("false").
@@ -64,7 +64,7 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 		WithDateFormat("YYYY-MM-DD").
 		WithTimeFormat("HH24:MI:SS").
 		WithTimestampFormat("YYYY-MM-DD HH24:MI:SS.FF3").
-		WithBinaryFormat(string(sdk.BinaryFormatBase64)).
+		WithBinaryFormatEnum(sdk.BinaryFormatBase64).
 		WithEscape("NONE").
 		WithEscapeUnenclosedField("NONE").
 		WithTrimSpace("true").
@@ -74,11 +74,11 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 		WithReplaceInvalidCharacters("true").
 		WithEmptyFieldAsNull("false").
 		WithSkipByteOrderMark("false").
-		WithEncoding(string(sdk.CsvEncodingIso88591)).
+		WithEncodingEnum(sdk.CsvEncodingIso88591).
 		WithComment(comment)
 
 	alteredModel := model.FileFormatCsv("test", id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithCompression(string(sdk.CsvCompressionBz2)).
+		WithCompressionEnum(sdk.CsvCompressionBz2).
 		WithRecordDelimiter("#").
 		WithFieldDelimiter(":").
 		WithMultiLine("true").
@@ -89,7 +89,7 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 		WithDateFormat("MM-DD-YYYY").
 		WithTimeFormat("HH24:MI").
 		WithTimestampFormat("YYYY-MM-DD HH24:MI:SS.FF6").
-		WithBinaryFormat(string(sdk.BinaryFormatUtf8)).
+		WithBinaryFormatEnum(sdk.BinaryFormatUtf8).
 		WithEscape("\\").
 		WithEscapeUnenclosedField("\\").
 		WithTrimSpace("false").
@@ -99,7 +99,7 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 		WithReplaceInvalidCharacters("false").
 		WithEmptyFieldAsNull("true").
 		WithSkipByteOrderMark("true").
-		WithEncoding(string(sdk.CsvEncodingUtf8)).
+		WithEncodingEnum(sdk.CsvEncodingUtf8).
 		WithComment(externalComment)
 
 	// parse_header and skip_header conflict with each other, so switching between them is verified with minimal configs
@@ -163,7 +163,7 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 			HasNameString(id.Name()).
 			HasDatabaseString(id.DatabaseName()).
 			HasSchemaString(id.SchemaName()).
-			HasCompressionString(string(sdk.CsvCompressionGzip)).
+			HasCompressionEnum(sdk.CsvCompressionGzip).
 			HasRecordDelimiterString(";").
 			HasFieldDelimiterString("|").
 			HasMultiLine(r.BooleanFalse).
@@ -174,7 +174,7 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 			HasDateFormatString("YYYY-MM-DD").
 			HasTimeFormatString("HH24:MI:SS").
 			HasTimestampFormatString("YYYY-MM-DD HH24:MI:SS.FF3").
-			HasBinaryFormatString(string(sdk.BinaryFormatBase64)).
+			HasBinaryFormatEnum(sdk.BinaryFormatBase64).
 			HasEscapeString("NONE").
 			HasEscapeUnenclosedFieldString("NONE").
 			HasTrimSpace(r.BooleanTrue).
@@ -184,7 +184,7 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 			HasReplaceInvalidCharacters(r.BooleanTrue).
 			HasEmptyFieldAsNull(r.BooleanFalse).
 			HasSkipByteOrderMark(r.BooleanFalse).
-			HasEncodingString(string(sdk.CsvEncodingIso88591)).
+			HasEncodingEnum(sdk.CsvEncodingIso88591).
 			HasCommentString(comment),
 		resourceshowoutputassert.FileFormatShowOutput(t, ref).
 			HasName(id.Name()).
@@ -224,7 +224,7 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 			HasNameString(id.Name()).
 			HasDatabaseString(id.DatabaseName()).
 			HasSchemaString(id.SchemaName()).
-			HasCompressionString(string(sdk.CsvCompressionBz2)).
+			HasCompressionEnum(sdk.CsvCompressionBz2).
 			HasRecordDelimiterString("#").
 			HasFieldDelimiterString(":").
 			HasMultiLine(r.BooleanTrue).
@@ -235,7 +235,7 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 			HasDateFormatString("MM-DD-YYYY").
 			HasTimeFormatString("HH24:MI").
 			HasTimestampFormatString("YYYY-MM-DD HH24:MI:SS.FF6").
-			HasBinaryFormatString(string(sdk.BinaryFormatUtf8)).
+			HasBinaryFormatEnum(sdk.BinaryFormatUtf8).
 			HasEscapeString("\\").
 			HasEscapeUnenclosedFieldString("\\").
 			HasTrimSpace(r.BooleanFalse).
@@ -245,7 +245,7 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 			HasReplaceInvalidCharacters(r.BooleanFalse).
 			HasEmptyFieldAsNull(r.BooleanTrue).
 			HasSkipByteOrderMark(r.BooleanTrue).
-			HasEncodingString(string(sdk.CsvEncodingUtf8)).
+			HasEncodingEnum(sdk.CsvEncodingUtf8).
 			HasCommentString(externalComment),
 		resourceshowoutputassert.FileFormatShowOutput(t, ref).
 			HasName(id.Name()).
@@ -327,18 +327,18 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 				ImportStateCheck: assertThatImport(
 					t,
 					csvImportedResourceAssert(t, resourceId).
-						HasCompression(string(sdk.CsvCompressionAuto)).
+						HasCompressionEnum(sdk.CsvCompressionAuto).
 						HasRecordDelimiter(`\n`).
 						HasFieldDelimiter(",").
 						HasFileExtension("").
 						HasDateFormat("AUTO").
 						HasTimeFormat("AUTO").
 						HasTimestampFormat("AUTO").
-						HasBinaryFormat(string(sdk.BinaryFormatHex)).
+						HasBinaryFormatEnum(sdk.BinaryFormatHex).
 						HasEscape("NONE").
 						HasEscapeUnenclosedField(`\\`).
 						HasFieldOptionallyEnclosedBy("NONE").
-						HasEncoding(string(sdk.CsvEncodingUtf8)).
+						HasEncodingEnum(sdk.CsvEncodingUtf8).
 						HasNullIf(`\\N`),
 				),
 			},
@@ -355,18 +355,18 @@ func TestAcc_FileFormatCsv_BasicUseCase(t *testing.T) {
 				ImportStateCheck: assertThatImport(
 					t,
 					csvImportedResourceAssert(t, resourceId).
-						HasCompression(string(sdk.CsvCompressionGzip)).
+						HasCompressionEnum(sdk.CsvCompressionGzip).
 						HasRecordDelimiter(";").
 						HasFieldDelimiter("|").
 						HasFileExtension(".csv").
 						HasDateFormat("YYYY-MM-DD").
 						HasTimeFormat("HH24:MI:SS").
 						HasTimestampFormat("YYYY-MM-DD HH24:MI:SS.FF3").
-						HasBinaryFormat(string(sdk.BinaryFormatBase64)).
+						HasBinaryFormatEnum(sdk.BinaryFormatBase64).
 						HasEscape("NONE").
 						HasEscapeUnenclosedField("NONE").
 						HasFieldOptionallyEnclosedBy(`\"`).
-						HasEncoding(string(sdk.CsvEncodingIso88591)).
+						HasEncodingEnum(sdk.CsvEncodingIso88591).
 						HasNullIf("NULL_A", "NULL_B"),
 				),
 			},
@@ -456,7 +456,7 @@ func TestAcc_FileFormatCsv_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 
 	completeModel := model.FileFormatCsvWithDefaultMeta(id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithCompression(string(sdk.CsvCompressionGzip)).
+		WithCompressionEnum(sdk.CsvCompressionGzip).
 		WithRecordDelimiter("NONE").
 		WithFieldDelimiter("NONE").
 		WithMultiLine("false").
@@ -467,7 +467,7 @@ func TestAcc_FileFormatCsv_CompleteUseCase(t *testing.T) {
 		WithDateFormat("AUTO").
 		WithTimeFormat("AUTO").
 		WithTimestampFormat("AUTO").
-		WithBinaryFormat(string(sdk.BinaryFormatBase64)).
+		WithBinaryFormatEnum(sdk.BinaryFormatBase64).
 		WithEscape("NONE").
 		WithEscapeUnenclosedField("NONE").
 		WithTrimSpace("true").
@@ -477,7 +477,7 @@ func TestAcc_FileFormatCsv_CompleteUseCase(t *testing.T) {
 		WithReplaceInvalidCharacters("true").
 		WithEmptyFieldAsNull("false").
 		WithSkipByteOrderMark("false").
-		WithEncoding(string(sdk.CsvEncodingUtf8)).
+		WithEncodingEnum(sdk.CsvEncodingUtf8).
 		WithComment(comment)
 	ref := completeModel.ResourceReference()
 
@@ -486,7 +486,7 @@ func TestAcc_FileFormatCsv_CompleteUseCase(t *testing.T) {
 			HasNameString(id.Name()).
 			HasDatabaseString(id.DatabaseName()).
 			HasSchemaString(id.SchemaName()).
-			HasCompressionString(string(sdk.CsvCompressionGzip)).
+			HasCompressionEnum(sdk.CsvCompressionGzip).
 			HasRecordDelimiterString("NONE").
 			HasFieldDelimiterString("NONE").
 			HasMultiLine(r.BooleanFalse).
@@ -497,7 +497,7 @@ func TestAcc_FileFormatCsv_CompleteUseCase(t *testing.T) {
 			HasDateFormatString("AUTO").
 			HasTimeFormatString("AUTO").
 			HasTimestampFormatString("AUTO").
-			HasBinaryFormatString(string(sdk.BinaryFormatBase64)).
+			HasBinaryFormatEnum(sdk.BinaryFormatBase64).
 			HasEscapeString("NONE").
 			HasEscapeUnenclosedFieldString("NONE").
 			HasTrimSpace(r.BooleanTrue).
@@ -507,7 +507,7 @@ func TestAcc_FileFormatCsv_CompleteUseCase(t *testing.T) {
 			HasReplaceInvalidCharacters(r.BooleanTrue).
 			HasEmptyFieldAsNull(r.BooleanFalse).
 			HasSkipByteOrderMark(r.BooleanFalse).
-			HasEncodingString(string(sdk.CsvEncodingUtf8)).
+			HasEncodingEnum(sdk.CsvEncodingUtf8).
 			HasCommentString(comment),
 		resourceshowoutputassert.FileFormatShowOutput(t, ref).
 			HasName(id.Name()).
@@ -561,18 +561,18 @@ func TestAcc_FileFormatCsv_CompleteUseCase(t *testing.T) {
 				ImportStateCheck: assertThatImport(
 					t,
 					csvImportedResourceAssert(t, resourceId).
-						HasCompression(string(sdk.CsvCompressionGzip)).
+						HasCompressionEnum(sdk.CsvCompressionGzip).
 						HasRecordDelimiter("NONE").
 						HasFieldDelimiter("NONE").
 						HasFileExtension(".csv").
 						HasDateFormat("AUTO").
 						HasTimeFormat("AUTO").
 						HasTimestampFormat("AUTO").
-						HasBinaryFormat(string(sdk.BinaryFormatBase64)).
+						HasBinaryFormatEnum(sdk.BinaryFormatBase64).
 						HasEscape("NONE").
 						HasEscapeUnenclosedField("NONE").
 						HasFieldOptionallyEnclosedBy("NONE").
-						HasEncoding(string(sdk.CsvEncodingUtf8)).
+						HasEncodingEnum(sdk.CsvEncodingUtf8).
 						HasNullIf("NULL"),
 				),
 			},
@@ -682,18 +682,18 @@ func TestAcc_FileFormatCsv_EmptyNullIf(t *testing.T) {
 				ImportStateCheck: assertThatImport(
 					t,
 					csvImportedResourceAssert(t, resourceId).
-						HasCompression(string(sdk.CsvCompressionAuto)).
+						HasCompressionEnum(sdk.CsvCompressionAuto).
 						HasRecordDelimiter(`\n`).
 						HasFieldDelimiter(",").
 						HasFileExtension("").
 						HasDateFormat("AUTO").
 						HasTimeFormat("AUTO").
 						HasTimestampFormat("AUTO").
-						HasBinaryFormat(string(sdk.BinaryFormatHex)).
+						HasBinaryFormatEnum(sdk.BinaryFormatHex).
 						HasEscape("NONE").
 						HasEscapeUnenclosedField(`\\`).
 						HasFieldOptionallyEnclosedBy("NONE").
-						HasEncoding(string(sdk.CsvEncodingUtf8)).
+						HasEncodingEnum(sdk.CsvEncodingUtf8).
 						HasNullIfEmpty(),
 				),
 			},
@@ -780,18 +780,18 @@ func TestAcc_FileFormatCsv_NullIfWithEmptyString(t *testing.T) {
 				ImportStateCheck: assertThatImport(
 					t,
 					csvImportedResourceAssert(t, resourceId).
-						HasCompression(string(sdk.CsvCompressionAuto)).
+						HasCompressionEnum(sdk.CsvCompressionAuto).
 						HasRecordDelimiter(`\n`).
 						HasFieldDelimiter(",").
 						HasFileExtension("").
 						HasDateFormat("AUTO").
 						HasTimeFormat("AUTO").
 						HasTimestampFormat("AUTO").
-						HasBinaryFormat(string(sdk.BinaryFormatHex)).
+						HasBinaryFormatEnum(sdk.BinaryFormatHex).
 						HasEscape("NONE").
 						HasEscapeUnenclosedField(`\\`).
 						HasFieldOptionallyEnclosedBy("NONE").
-						HasEncoding(string(sdk.CsvEncodingUtf8)).
+						HasEncodingEnum(sdk.CsvEncodingUtf8).
 						HasNullIfEmpty(),
 				),
 			},
@@ -840,7 +840,7 @@ func TestAcc_FileFormatCsv_ImportHyphenatedEncoding(t *testing.T) {
 	resourceId := resourcehelpers.EncodeResourceIdentifier(id)
 
 	csvModel := model.FileFormatCsv("test", id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithEncoding(string(sdk.CsvEncodingUtf8))
+		WithEncodingEnum(sdk.CsvEncodingUtf8)
 	ref := csvModel.ResourceReference()
 
 	resource.Test(t, resource.TestCase{
@@ -861,7 +861,7 @@ func TestAcc_FileFormatCsv_ImportHyphenatedEncoding(t *testing.T) {
 				ImportStateCheck: assertThatImport(
 					t,
 					csvImportedResourceAssert(t, resourceId).
-						HasEncoding(string(sdk.CsvEncodingUtf8)),
+						HasEncodingEnum(sdk.CsvEncodingUtf8),
 				),
 			},
 		},
