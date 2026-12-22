@@ -104,10 +104,6 @@ func ReadCatalogIntegrationAwsGlueFunc(withExternalChangesMarking bool) tfschema
 		if diags.HasError() {
 			return diags
 		}
-		diags = catalogIntegrationAwsGlueHandleExternalChangesInDescribeExt(ctx, d, meta, catalogIntegrationAwsGlueDetails, withExternalChangesMarking)
-		if diags.HasError() {
-			return diags
-		}
 
 		if err = setStateToValuesFromConfig(d, catalogIntegrationAwsGlueSchema, []string{
 			"refresh_interval_seconds",
@@ -119,6 +115,8 @@ func ReadCatalogIntegrationAwsGlueFunc(withExternalChangesMarking bool) tfschema
 		errs := errors.Join(
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.CatalogIntegrationToSchema(catalogIntegrationAwsGlue)}),
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.CatalogIntegrationAwsGlueDetailsToSchema(catalogIntegrationAwsGlueDetails)}),
+			d.Set("glue_aws_role_arn", catalogIntegrationAwsGlueDetails.GlueAwsRoleArn),
+			d.Set("glue_catalog_id", catalogIntegrationAwsGlueDetails.GlueCatalogId),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			catalogIntegrationAwsGlueSetConfigFields(d, catalogIntegrationAwsGlue),
 			catalogIntegrationAwsGlueAfterSetConfigFieldsExt(ctx, d, meta, catalogIntegrationAwsGlue),
@@ -174,7 +172,16 @@ func catalogIntegrationAwsGlueApplySetUnset(d *tfschema.ResourceData) (*catalogI
 }
 
 func catalogIntegrationAwsGlueHandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.CatalogIntegrationAwsGlueDetails, withExternalChangesMarking bool) diag.Diagnostics {
-	if !withExternalChangesMarking || details == nil {
+	if details == nil {
+		return nil
+	}
+	if err := errors.Join(
+		d.Set("catalog_namespace", details.CatalogNamespace),
+		d.Set("catalog_source", details.CatalogSource),
+	); err != nil {
+		return diag.FromErr(err)
+	}
+	if !withExternalChangesMarking {
 		return nil
 	}
 	if err := handleExternalChangesToObjectInFlatDescribe(d,

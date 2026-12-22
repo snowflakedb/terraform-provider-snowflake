@@ -207,6 +207,7 @@ var CatalogIntegrationOpenCatalog = ssot.Object{
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),
+		ssot.WithAfterHandleExternalChangesInDescribe(ssot.ExtCall()),
 		// SHOW has name, enabled, and comment only. catalog_source and catalog_namespace
 		// come from DESCRIBE, so SetConfigFields stays on the describe hook.
 		ssot.WithSetConfigFields(ssot.Omitted()),

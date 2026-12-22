@@ -106,7 +106,7 @@ func ReadNotificationIntegrationInboundAzureStorageQueueFunc(withExternalChanges
 		if diags.HasError() {
 			return diags
 		}
-		diags = notificationIntegrationInboundAzureStorageQueueHandleExternalChangesInDescribeExt(ctx, d, meta, notificationIntegrationInboundAzureStorageQueueDetails, withExternalChangesMarking)
+		diags = notificationIntegrationInboundAzureStorageQueueAfterHandleExternalChangesInDescribeExt(ctx, d, meta, notificationIntegrationInboundAzureStorageQueueDetails, withExternalChangesMarking)
 		if diags.HasError() {
 			return diags
 		}
@@ -117,7 +117,6 @@ func ReadNotificationIntegrationInboundAzureStorageQueueFunc(withExternalChanges
 			d.Set("azure_storage_queue_primary_uri", notificationIntegrationInboundAzureStorageQueueDetails.AzureStorageQueuePrimaryUri),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			notificationIntegrationInboundAzureStorageQueueSetConfigFields(d, notificationIntegrationInboundAzureStorageQueue),
-			notificationIntegrationInboundAzureStorageQueueAfterSetConfigFieldsExt(ctx, d, meta, notificationIntegrationInboundAzureStorageQueue),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -190,7 +189,15 @@ func notificationIntegrationInboundAzureStorageQueueApplySetUnset(d *tfschema.Re
 }
 
 func notificationIntegrationInboundAzureStorageQueueHandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.NotificationIntegrationInboundAzureStorageQueueDetails, withExternalChangesMarking bool) diag.Diagnostics {
-	if !withExternalChangesMarking || details == nil {
+	if details == nil {
+		return nil
+	}
+	if err := errors.Join(
+		d.Set("notification_provider", details.NotificationProvider),
+	); err != nil {
+		return diag.FromErr(err)
+	}
+	if !withExternalChangesMarking {
 		return nil
 	}
 	if err := handleExternalChangesToObjectInFlatDescribe(d,

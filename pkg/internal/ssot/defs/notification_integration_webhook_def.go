@@ -113,6 +113,7 @@ var NotificationIntegrationWebhook = ssot.Object{
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),
+		ssot.WithAfterHandleExternalChangesInDescribe(ssot.ExtCall()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
 	Attributes: []ssot.Attribute{

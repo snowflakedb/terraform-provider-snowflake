@@ -154,3 +154,14 @@ func Test_DefaultResourceExtHooks_afterHandleExternalChanges(t *testing.T) {
 		DefaultResourceExtHooks(WithAfterHandleExternalChanges(ExtCall()))
 	})
 }
+
+func Test_DefaultResourceExtHooks_afterHandleExternalChangesInDescribe(t *testing.T) {
+	require.Equal(t, Omitted(), DefaultResourceExtHooks().AfterHandleExternalChangesInDescribe)
+
+	hooks := DefaultResourceExtHooks(WithHandleExternalChangesInDescribe(Generated()), WithAfterHandleExternalChangesInDescribe(ExtCall()))
+	require.Equal(t, ExtCall(), hooks.AfterHandleExternalChangesInDescribe)
+
+	require.Panics(t, func() {
+		DefaultResourceExtHooks(WithAfterHandleExternalChangesInDescribe(ExtCall()))
+	})
+}

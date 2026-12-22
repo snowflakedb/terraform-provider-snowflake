@@ -250,7 +250,7 @@ func (m ResourceModel) importCall(attr ResourceAttribute, col ssot.Column, row s
 
 // DescribeStateSets are the d.Set calls of a generated SetDescribeOutput: the required attributes that SHOW does not
 // return and DESCRIBE does, copied into state on every read. A required attribute is not drift-tracked by the generated
-// external changes, so this is how Read keeps it in sync with Snowflake. Only plain string columns are supported.
+// external changes, so this is how Read keeps it in sync with Snowflake. Only plain string and enum columns are supported.
 func (m ResourceModel) DescribeStateSets() []string {
 	if !m.Hooks.SetDescribeOutput.Generate {
 		return nil
@@ -277,8 +277,8 @@ func (m ResourceModel) DescribeStateSets() []string {
 		if _, skip := identity[col.Name]; skip || col.CreateOnly {
 			continue
 		}
-		if col.Type != ssot.AttrString || col.OptionalInShow || len(col.Children) > 0 {
-			panic(fmt.Sprintf("object %q: SetDescribeOutput is not generated for column %q: only a plain string is supported", m.Name, col.Name))
+		if (col.Type != ssot.AttrString && col.Type != ssot.AttrEnum) || col.OptionalInShow || len(col.Children) > 0 {
+			panic(fmt.Sprintf("object %q: SetDescribeOutput is not generated for column %q: only a plain string or enum is supported", m.Name, col.Name))
 		}
 		sets = append(sets, fmt.Sprintf("d.Set(%q, %sDetails.%s)", col.Name, m.Prefix(), column.GoName()))
 	}

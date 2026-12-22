@@ -23,7 +23,7 @@ func toNotificationIntegrationWebhookWebhookHeaders(value any) (sdk.WebhookHeade
 }
 
 // Snowflake returns an empty value for the properties that are not set, so they are always written from DESCRIBE.
-func notificationIntegrationWebhookHandleExternalChangesInDescribeExt(_ context.Context, d *schema.ResourceData, _ any, details *sdk.NotificationIntegrationWebhookDetails, _ bool) diag.Diagnostics {
+func notificationIntegrationWebhookAfterHandleExternalChangesInDescribeExt(_ context.Context, d *schema.ResourceData, _ any, details *sdk.NotificationIntegrationWebhookDetails, _ bool) diag.Diagnostics {
 	webhookSecret := ""
 	if details.WebhookSecret != nil {
 		webhookSecret = details.WebhookSecret.FullyQualifiedName()
@@ -33,7 +33,6 @@ func notificationIntegrationWebhookHandleExternalChangesInDescribeExt(_ context.
 	})
 	return diag.FromErr(errors.Join(
 		d.Set("webhook_secret", webhookSecret),
-		d.Set("webhook_body_template", details.WebhookBodyTemplate),
 		d.Set("webhook_headers", webhookHeaders),
 	))
 }

@@ -58,18 +58,11 @@ func catalogIntegrationIcebergRestApplyCreateOptionalsExt(d *schema.ResourceData
 	)
 }
 
-func catalogIntegrationIcebergRestHandleExternalChangesInDescribeExt(_ context.Context, d *schema.ResourceData, _ any, details *sdk.CatalogIntegrationIcebergRestDetails, withExternalChangesMarking bool) diag.Diagnostics {
+func catalogIntegrationIcebergRestAfterHandleExternalChangesInDescribeExt(_ context.Context, d *schema.ResourceData, _ any, details *sdk.CatalogIntegrationIcebergRestDetails, withExternalChangesMarking bool) diag.Diagnostics {
 	if withExternalChangesMarking {
 		if err := handleExternalChangesToIcebergRestNestedAttrs(d, details); err != nil {
 			return diag.FromErr(err)
 		}
-	}
-	// refresh_interval_seconds is a generated external change, not copied here.
-	if err := errors.Join(
-		d.Set("catalog_source", string(details.CatalogSource)),
-		d.Set("catalog_namespace", details.CatalogNamespace),
-	); err != nil {
-		return diag.FromErr(err)
 	}
 	return nil
 }

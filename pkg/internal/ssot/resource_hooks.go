@@ -6,54 +6,55 @@ type ResourceHook struct {
 }
 
 type ResourceHooks struct {
-	ParseIdFromConfig               ResourceHook
-	ParseId                         ResourceHook
-	BeforeCreate                    ResourceHook
-	NewCreateRequest                ResourceHook
-	ApplyCreateOptionals            ResourceHook
-	CreateInSdk                     ResourceHook
-	AfterCreate                     ResourceHook
-	ShowByIdSafelyInSdk             ResourceHook
-	AfterShowById                   ResourceHook
-	AfterSetConfigFields            ResourceHook
-	DescribeInSdk                   ResourceHook
-	HandleExternalChanges           ResourceHook
-	AfterHandleExternalChanges      ResourceHook
-	HandleExternalChangesInDescribe ResourceHook
-	SetStateToValuesFromConfig      ResourceHook
-	ShowOutputSet                   ResourceHook
-	DescribeOutputSet               ResourceHook
-	SetDescribeOutput               ResourceHook
-	FqnSet                          ResourceHook
-	SetConfigFields                 ResourceHook
-	HierarchyRename                 ResourceHook
-	SuspendForAlter                 ResourceHook
-	BeforeAlter                     ResourceHook
-	ApplySetUnset                   ResourceHook
-	AlterSetInSdk                   ResourceHook
-	AlterUnsetInSdk                 ResourceHook
-	AfterAlter                      ResourceHook
-	SetFieldsNotSetByRead           ResourceHook
-	AfterSetFieldsNotSetByRead      ResourceHook
-	ShowByIdInSdk                   ResourceHook
-	DropSafelyInSdk                 ResourceHook
-	StateUpgraders                  ResourceHook
-	IdentitySchema                  ResourceHook
-	AttributesSchema                ResourceHook
-	FqnSchema                       ResourceHook
-	ShowOutputSchema                ResourceHook
-	DescribeOutputSchema            ResourceHook
-	ApplyParametersCreate           ResourceHook
-	ShowParametersInSdk             ResourceHook
-	ParametersDetailsFromRaw        ResourceHook
-	SetParametersFields             ResourceHook
-	ParametersOutputSet             ResourceHook
-	ApplyParametersChanges          ResourceHook
-	ParametersAttributesSchema      ResourceHook
-	ParametersOutputSchema          ResourceHook
-	ParametersFieldNames            ResourceHook
-	ParametersCustomDiff            ResourceHook
-	CustomizeDiff                   ResourceHook
+	ParseIdFromConfig                    ResourceHook
+	ParseId                              ResourceHook
+	BeforeCreate                         ResourceHook
+	NewCreateRequest                     ResourceHook
+	ApplyCreateOptionals                 ResourceHook
+	CreateInSdk                          ResourceHook
+	AfterCreate                          ResourceHook
+	ShowByIdSafelyInSdk                  ResourceHook
+	AfterShowById                        ResourceHook
+	AfterSetConfigFields                 ResourceHook
+	DescribeInSdk                        ResourceHook
+	HandleExternalChanges                ResourceHook
+	AfterHandleExternalChanges           ResourceHook
+	HandleExternalChangesInDescribe      ResourceHook
+	AfterHandleExternalChangesInDescribe ResourceHook
+	SetStateToValuesFromConfig           ResourceHook
+	ShowOutputSet                        ResourceHook
+	DescribeOutputSet                    ResourceHook
+	SetDescribeOutput                    ResourceHook
+	FqnSet                               ResourceHook
+	SetConfigFields                      ResourceHook
+	HierarchyRename                      ResourceHook
+	SuspendForAlter                      ResourceHook
+	BeforeAlter                          ResourceHook
+	ApplySetUnset                        ResourceHook
+	AlterSetInSdk                        ResourceHook
+	AlterUnsetInSdk                      ResourceHook
+	AfterAlter                           ResourceHook
+	SetFieldsNotSetByRead                ResourceHook
+	AfterSetFieldsNotSetByRead           ResourceHook
+	ShowByIdInSdk                        ResourceHook
+	DropSafelyInSdk                      ResourceHook
+	StateUpgraders                       ResourceHook
+	IdentitySchema                       ResourceHook
+	AttributesSchema                     ResourceHook
+	FqnSchema                            ResourceHook
+	ShowOutputSchema                     ResourceHook
+	DescribeOutputSchema                 ResourceHook
+	ApplyParametersCreate                ResourceHook
+	ShowParametersInSdk                  ResourceHook
+	ParametersDetailsFromRaw             ResourceHook
+	SetParametersFields                  ResourceHook
+	ParametersOutputSet                  ResourceHook
+	ApplyParametersChanges               ResourceHook
+	ParametersAttributesSchema           ResourceHook
+	ParametersOutputSchema               ResourceHook
+	ParametersFieldNames                 ResourceHook
+	ParametersCustomDiff                 ResourceHook
+	CustomizeDiff                        ResourceHook
 	// Constructor generates the Description and the Create, Read, Update and Importer of the resource constructor.
 	// Generated also makes DropSafelyInSdk Generated, so the Delete context is generated too.
 	Constructor ResourceHook
@@ -75,55 +76,56 @@ func Omitted() ResourceHook {
 
 func DefaultResourceExtHooks(opts ...ResourceHookOption) ResourceHooks {
 	h := ResourceHooks{
-		ParseIdFromConfig:               ExtCall(),
-		ParseId:                         ExtCall(),
-		BeforeCreate:                    Omitted(),
-		NewCreateRequest:                ExtCall(),
-		ApplyCreateOptionals:            ExtCall(),
-		CreateInSdk:                     ExtCall(),
-		AfterCreate:                     Omitted(),
-		ShowByIdSafelyInSdk:             ExtCall(),
-		AfterShowById:                   Omitted(),
-		AfterSetConfigFields:            Omitted(),
-		DescribeInSdk:                   ExtCall(),
-		HandleExternalChanges:           ExtCall(),
-		AfterHandleExternalChanges:      Omitted(),
-		HandleExternalChangesInDescribe: Omitted(),
-		SetStateToValuesFromConfig:      Generated(),
-		ShowOutputSet:                   Generated(),
-		DescribeOutputSet:               Generated(),
-		SetDescribeOutput:               Omitted(),
-		FqnSet:                          Generated(),
-		SetConfigFields:                 ExtCall(),
-		HierarchyRename:                 Omitted(),
-		SuspendForAlter:                 Omitted(),
-		BeforeAlter:                     Omitted(),
-		ApplySetUnset:                   ExtCall(),
-		AlterSetInSdk:                   ExtCall(),
-		AlterUnsetInSdk:                 ExtCall(),
-		AfterAlter:                      Omitted(),
-		SetFieldsNotSetByRead:           ExtCall(),
-		AfterSetFieldsNotSetByRead:      Omitted(),
-		ShowByIdInSdk:                   ExtCall(),
-		DropSafelyInSdk:                 Omitted(),
-		StateUpgraders:                  Omitted(),
-		IdentitySchema:                  Generated(),
-		AttributesSchema:                Generated(),
-		FqnSchema:                       Generated(),
-		ShowOutputSchema:                Generated(),
-		DescribeOutputSchema:            Generated(),
-		ApplyParametersCreate:           Omitted(),
-		ShowParametersInSdk:             Omitted(),
-		ParametersDetailsFromRaw:        Omitted(),
-		SetParametersFields:             Omitted(),
-		ParametersOutputSet:             Omitted(),
-		ApplyParametersChanges:          Omitted(),
-		ParametersAttributesSchema:      Omitted(),
-		ParametersOutputSchema:          Omitted(),
-		ParametersFieldNames:            Omitted(),
-		ParametersCustomDiff:            Omitted(),
-		CustomizeDiff:                   ExtCall(),
-		Constructor:                     ExtCall(),
+		ParseIdFromConfig:                    ExtCall(),
+		ParseId:                              ExtCall(),
+		BeforeCreate:                         Omitted(),
+		NewCreateRequest:                     ExtCall(),
+		ApplyCreateOptionals:                 ExtCall(),
+		CreateInSdk:                          ExtCall(),
+		AfterCreate:                          Omitted(),
+		ShowByIdSafelyInSdk:                  ExtCall(),
+		AfterShowById:                        Omitted(),
+		AfterSetConfigFields:                 Omitted(),
+		DescribeInSdk:                        ExtCall(),
+		HandleExternalChanges:                ExtCall(),
+		AfterHandleExternalChanges:           Omitted(),
+		HandleExternalChangesInDescribe:      Omitted(),
+		AfterHandleExternalChangesInDescribe: Omitted(),
+		SetStateToValuesFromConfig:           Generated(),
+		ShowOutputSet:                        Generated(),
+		DescribeOutputSet:                    Generated(),
+		SetDescribeOutput:                    Omitted(),
+		FqnSet:                               Generated(),
+		SetConfigFields:                      ExtCall(),
+		HierarchyRename:                      Omitted(),
+		SuspendForAlter:                      Omitted(),
+		BeforeAlter:                          Omitted(),
+		ApplySetUnset:                        ExtCall(),
+		AlterSetInSdk:                        ExtCall(),
+		AlterUnsetInSdk:                      ExtCall(),
+		AfterAlter:                           Omitted(),
+		SetFieldsNotSetByRead:                ExtCall(),
+		AfterSetFieldsNotSetByRead:           Omitted(),
+		ShowByIdInSdk:                        ExtCall(),
+		DropSafelyInSdk:                      Omitted(),
+		StateUpgraders:                       Omitted(),
+		IdentitySchema:                       Generated(),
+		AttributesSchema:                     Generated(),
+		FqnSchema:                            Generated(),
+		ShowOutputSchema:                     Generated(),
+		DescribeOutputSchema:                 Generated(),
+		ApplyParametersCreate:                Omitted(),
+		ShowParametersInSdk:                  Omitted(),
+		ParametersDetailsFromRaw:             Omitted(),
+		SetParametersFields:                  Omitted(),
+		ParametersOutputSet:                  Omitted(),
+		ApplyParametersChanges:               Omitted(),
+		ParametersAttributesSchema:           Omitted(),
+		ParametersOutputSchema:               Omitted(),
+		ParametersFieldNames:                 Omitted(),
+		ParametersCustomDiff:                 Omitted(),
+		CustomizeDiff:                        ExtCall(),
+		Constructor:                          ExtCall(),
 	}
 	for _, opt := range opts {
 		opt(&h)
@@ -152,8 +154,12 @@ func deriveConstructorHooks(h *ResourceHooks) {
 }
 
 // validateImportHooks rejects an AfterSetFieldsNotSetByRead without the generated SetFieldsNotSetByRead, and an
-// AfterHandleExternalChanges without the generated HandleExternalChanges, which would call them.
+// AfterHandleExternalChanges without the generated HandleExternalChanges, and an AfterHandleExternalChangesInDescribe without the
+// generated HandleExternalChangesInDescribe, which would call them.
 func validateImportHooks(h ResourceHooks) {
+	if h.AfterHandleExternalChangesInDescribe.Present && !h.HandleExternalChangesInDescribe.Generate {
+		panic("AfterHandleExternalChangesInDescribe requires HandleExternalChangesInDescribe to be generated")
+	}
 	if h.AfterHandleExternalChanges.Present && !h.HandleExternalChanges.Generate {
 		panic("AfterHandleExternalChanges requires HandleExternalChanges to be generated")
 	}
@@ -296,6 +302,11 @@ func WithAfterSetFieldsNotSetByRead(h ResourceHook) ResourceHookOption {
 // HandleExternalChanges: <prefix>AfterHandleExternalChangesExt(d, row, withExternalChangesMarking).
 func WithAfterHandleExternalChanges(h ResourceHook) ResourceHookOption {
 	return func(hooks *ResourceHooks) { hooks.AfterHandleExternalChanges = h }
+}
+
+// WithAfterHandleExternalChangesInDescribe adds the ext call that handles the rest of the DESCRIBE values after the generated one.
+func WithAfterHandleExternalChangesInDescribe(h ResourceHook) ResourceHookOption {
+	return func(hooks *ResourceHooks) { hooks.AfterHandleExternalChangesInDescribe = h }
 }
 
 func WithShowByIdInSdk(h ResourceHook) ResourceHookOption {

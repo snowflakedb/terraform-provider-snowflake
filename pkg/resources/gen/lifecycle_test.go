@@ -636,7 +636,7 @@ func Test_lifecycle_setDescribeOutputGenerated(t *testing.T) {
 
 	t.Run("only a plain string is supported", func(t *testing.T) {
 		number := ssot.Attribute{Name: "limit", Type: ssot.AttrInt, Required: true}
-		require.PanicsWithValue(t, `object "Pool": SetDescribeOutput is not generated for column "limit": only a plain string is supported`, func() {
+		require.PanicsWithValue(t, `object "Pool": SetDescribeOutput is not generated for column "limit": only a plain string or enum is supported`, func() {
 			model(func(obj *ssot.Object) {
 				obj.Attributes = []ssot.Attribute{number}
 				obj.Describe = ssot.OutputSpec{Columns: []*ssot.Attribute{&number}}

@@ -213,3 +213,36 @@ func Test_setConfigFields_optionalInt(t *testing.T) {
 	require.Contains(t, got, `d.Set("auto_suspend", optionalIntOutputMappingIntDefault(obj.AutoSuspend)),`)
 	require.NotContains(t, got, `setOptionalIntKeepingNull(d, "auto_suspend"`)
 }
+
+func Test_describeFieldSets(t *testing.T) {
+	namespace := ssot.Attribute{Name: "catalog_namespace", Type: ssot.AttrString}
+	recipients := ssot.Attribute{Name: "allowed_recipients", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}}
+	roleArn := ssot.Attribute{Name: "role_arn", Type: ssot.AttrString, Required: true}
+	subject := ssot.Attribute{Name: "default_subject", Type: ssot.AttrString, HasSnowflakeDefault: true}
+	secret := ssot.Attribute{Name: "secret", Type: ssot.AttrString, OptionalInShow: true}
+	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
+	object := func(hooks ...ssot.ResourceHookOption) ResourceModel {
+		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:          "Pool",
+			NamePlural:    "Pools",
+			IdType:        "AccountObjectIdentifier",
+			Attributes:    []ssot.Attribute{namespace, recipients, roleArn, subject, secret, comment},
+			Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&comment}},
+			Describe:      ssot.OutputSpec{Columns: []*ssot.Attribute{&namespace, &recipients, &roleArn, &subject, &secret}},
+			ResourceHooks: hooks,
+		}}, nil, nil)
+	}
+
+	t.Run("an optional attribute that only DESCRIBE reports is written", func(t *testing.T) {
+		model := object(ssot.WithHandleExternalChangesInDescribe(ssot.Generated()), ssot.WithDescribeInSdk(ssot.Generated()))
+		require.Equal(t, []ConfigFieldSet{
+			{Name: "catalog_namespace", Expr: "details.CatalogNamespace"},
+			{Name: "allowed_recipients", Expr: "details.AllowedRecipients"},
+		}, model.DescribeFieldSets)
+		require.Contains(t, renderTemplate(t, "generatedHandleExternalChangesInDescribe", model), `d.Set("catalog_namespace", details.CatalogNamespace),`)
+	})
+
+	t.Run("nothing without the generated hook", func(t *testing.T) {
+		require.Empty(t, object(ssot.WithDescribeInSdk(ssot.Generated())).DescribeFieldSets)
+	})
+}
