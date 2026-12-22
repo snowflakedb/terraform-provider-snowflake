@@ -382,7 +382,7 @@ func TestAcc_IcebergTable_BasicUseCase(t *testing.T) {
 	}
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -713,7 +713,7 @@ func TestAcc_IcebergTable_BasicUseCase_Columns(t *testing.T) {
 		HasCheckConstraints(checkConstraint)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -792,7 +792,7 @@ func TestAcc_IcebergTable_CompleteUseCase(t *testing.T) {
 	ref := modelComplete.ResourceReference()
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -877,7 +877,7 @@ func TestAcc_IcebergTable_Validations(t *testing.T) {
 	}
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -990,14 +990,14 @@ func TestAcc_IcebergTable_migrateFromVersion_2_20_0(t *testing.T) {
 			},
 			// Upgrading without renaming the attributes results in error
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   accconfig.FromModels(t, providerModel, modelOld),
 				ExpectError:              regexp.MustCompile(`(?s)Error: Missing required argument.*Error: Unsupported argument|Error: Unsupported argument.*Error: Missing required argument`),
 				PlanOnly:                 true,
 			},
 			// After renaming the attributes, expect an empty plan.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectEmptyPlan(),
@@ -1061,7 +1061,7 @@ func TestAcc_IcebergTable_PartitionByTimeTransforms_migrateFromVersion_2_23_0(t 
 			},
 			// The same configuration is applied by the current version.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionCreate),
@@ -1081,7 +1081,7 @@ func TestAcc_IcebergTable_PartitionByTimeTransforms_migrateFromVersion_2_23_0(t 
 			},
 			// Import
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   accconfig.FromModels(t, modelWithTimePartitions),
 				ResourceName:             ref,
 				ImportState:              true,

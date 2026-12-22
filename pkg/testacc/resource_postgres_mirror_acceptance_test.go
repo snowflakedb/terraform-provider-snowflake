@@ -176,7 +176,7 @@ func TestAcc_PostgresMirror_BasicUseCase(t *testing.T) {
 		Steps: []resource.TestStep{
 			// Create - without optionals
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   config.FromModels(t, basic),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -195,7 +195,7 @@ func TestAcc_PostgresMirror_BasicUseCase(t *testing.T) {
 			},
 			// Update - set optionals and change the tables and schemas in place
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   config.FromModels(t, withOptionals),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -206,7 +206,7 @@ func TestAcc_PostgresMirror_BasicUseCase(t *testing.T) {
 			},
 			// Import - with optionals
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   config.FromModels(t, withOptionals),
 				ResourceName:             ref,
 				ImportState:              true,
@@ -215,7 +215,7 @@ func TestAcc_PostgresMirror_BasicUseCase(t *testing.T) {
 			},
 			// Update - unset optionals
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   config.FromModels(t, basic),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -227,13 +227,13 @@ func TestAcc_PostgresMirror_BasicUseCase(t *testing.T) {
 			},
 			// Destroy
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Destroy:                  true,
 				Config:                   config.FromModels(t, basic),
 			},
 			// Create - with all fields, reusing the target database name the default destroy freed
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				PreConfig: func() {
 					_, err := testClient().Database.Show(t, targetDatabase)
 					require.ErrorIs(t, err, sdk.ErrObjectNotFound)
@@ -248,7 +248,7 @@ func TestAcc_PostgresMirror_BasicUseCase(t *testing.T) {
 			},
 			// Import - with all fields
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   config.FromModels(t, complete),
 				ResourceName:             ref,
 				ImportState:              true,
@@ -265,7 +265,7 @@ func TestAcc_PostgresMirror_BasicUseCase(t *testing.T) {
 			},
 			// Update - external changes
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				PreConfig: func() {
 					testClient().PostgresMirror.Alter(t, sdk.NewAlterPostgresMirrorRequest(*sdk.NewAlterPostgresMirrorArgumentsRequest(name).
 						WithRefreshInterval("5 minutes").
@@ -297,7 +297,7 @@ func TestAcc_PostgresMirror_BasicUseCase_Import(t *testing.T) {
 	id := details.Name
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -386,7 +386,7 @@ func TestAcc_PostgresMirror_DefaultTargetTableType(t *testing.T) {
 	ref := withDefaultTargetTableType.ResourceReference()
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -443,7 +443,7 @@ func TestAcc_PostgresMirror_KeptTargetDatabase(t *testing.T) {
 	}
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -501,7 +501,7 @@ func TestAcc_PostgresMirror_RecreatedOutsideTerraform(t *testing.T) {
 	)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -551,7 +551,7 @@ func TestAcc_PostgresMirror_ExternalVolume(t *testing.T) {
 	ref := iceberg.ResourceReference()
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -606,22 +606,21 @@ func TestAcc_PostgresMirror_ExternalVolumeWithoutIceberg(t *testing.T) {
 		WithPostgresTables(helpers.PostgresMirrorFixtureTable1).
 		WithTargetTableTypeEnum(sdk.PostgresMirrorTargetTableTypeSnowflake).
 		WithExternalVolumeSdk(externalVolumeId)
-	// CREATE_MIRROR is a procedure, so the session needs a warehouse before Snowflake can reject the volume.
-	providerModel := providermodel.SnowflakeProvider().WithWarehouse(testClient().Ids.WarehouseId().FullyQualifiedName())
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		// CREATE_MIRROR is a procedure, so the session needs a warehouse before Snowflake can reject the volume.
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
 		CheckDestroy: CheckDestroy(t, resources.PostgresMirror),
 		Steps: []resource.TestStep{
 			{
-				Config:      config.FromModels(t, providerModel, withoutTargetTableType),
+				Config:      config.FromModels(t, withoutTargetTableType),
 				ExpectError: regexp.MustCompile(`EXTERNAL_VOLUME is only supported for TARGET_TABLE_TYPE = 'ICEBERG'`),
 			},
 			{
-				Config:      config.FromModels(t, providerModel, withSnowflakeTargetTableType),
+				Config:      config.FromModels(t, withSnowflakeTargetTableType),
 				ExpectError: regexp.MustCompile(`EXTERNAL_VOLUME is only supported for TARGET_TABLE_TYPE = 'ICEBERG'`),
 			},
 		},
@@ -646,7 +645,7 @@ func TestAcc_PostgresMirror_RefreshIntervalValidations(t *testing.T) {
 	noUnit := newModel(map[string]tfconfig.Variable{})
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},

@@ -39,6 +39,12 @@ func (m *SnowflakeModel) WithWarehouseId(warehouseId sdk.AccountObjectIdentifier
 	return m.WithWarehouse(warehouseId.Name())
 }
 
+// WithNoActiveWarehouse connects with a warehouse that doesn't exist and skips its validation, so the session has no
+// active warehouse, even when the user has a DEFAULT_WAREHOUSE.
+func (m *SnowflakeModel) WithNoActiveWarehouse() *SnowflakeModel {
+	return m.WithWarehouse("NON_EXISTENT_WAREHOUSE").WithValidateDefaultParameters("false")
+}
+
 func (m *SnowflakeModel) WithAuthenticatorType(authenticationType sdk.AuthenticationType) *SnowflakeModel {
 	return m.WithAuthenticator(string(authenticationType))
 }
