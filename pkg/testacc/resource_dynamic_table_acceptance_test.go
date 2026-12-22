@@ -51,14 +51,14 @@ func TestAcc_DynamicTable_basic(t *testing.T) {
 	modelWithInitialize := model.DynamicTable("dt", TestDatabaseName, TestSchemaName, dynamicTableId.Name(), query,
 		[]sdk.TargetLag{{Downstream: sdk.Bool(true)}}, TestWarehouseName).
 		WithComment(comment).
-		WithInitialize(string(sdk.DynamicTableInitializeOnSchedule)).
+		WithInitializeEnum(sdk.DynamicTableInitializeOnSchedule).
 		WithDependsOn(tableModel.ResourceReference())
 
 	modelWithRefreshMode := model.DynamicTable("dt", TestDatabaseName, TestSchemaName, dynamicTableId.Name(), query,
 		[]sdk.TargetLag{{Downstream: sdk.Bool(true)}}, TestWarehouseName).
 		WithComment(comment).
-		WithInitialize(string(sdk.DynamicTableInitializeOnSchedule)).
-		WithRefreshMode(string(sdk.DynamicTableRefreshModeFull)).
+		WithInitializeEnum(sdk.DynamicTableInitializeOnSchedule).
+		WithRefreshModeEnum(sdk.DynamicTableRefreshModeFull).
 		WithDependsOn(tableModel.ResourceReference())
 
 	resource.Test(t, resource.TestCase{
@@ -78,8 +78,8 @@ func TestAcc_DynamicTable_basic(t *testing.T) {
 						HasDatabase(TestDatabaseName).
 						HasSchema(TestSchemaName).
 						HasWarehouse(TestWarehouseName).
-						HasInitialize(string(sdk.DynamicTableInitializeOnCreate)).
-						HasRefreshMode(string(sdk.DynamicTableRefreshModeAuto)).
+						HasInitializeEnum(sdk.DynamicTableInitializeOnCreate).
+						HasRefreshModeEnum(sdk.DynamicTableRefreshModeAuto).
 						HasQuery(fmt.Sprintf("select \"id\" from \"%v\".\"%v\".\"%v\"", TestDatabaseName, TestSchemaName, tableId.Name())).
 						HasComment(comment).
 						HasRowsNotEmpty().
@@ -127,7 +127,7 @@ func TestAcc_DynamicTable_basic(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.DynamicTableResource(t, modelWithInitialize.ResourceReference()).
-						HasInitialize(string(sdk.DynamicTableInitializeOnSchedule)),
+						HasInitializeEnum(sdk.DynamicTableInitializeOnSchedule),
 					assert.Check(resource.TestCheckResourceAttrWith(modelWithInitialize.ResourceReference(), "created_on", func(value string) error {
 						if value == createdOn {
 							return fmt.Errorf("expected created_on to change but was not changed")
@@ -143,8 +143,8 @@ func TestAcc_DynamicTable_basic(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.DynamicTableResource(t, modelWithRefreshMode.ResourceReference()).
-						HasInitialize(string(sdk.DynamicTableInitializeOnSchedule)).
-						HasRefreshMode(string(sdk.DynamicTableRefreshModeFull)),
+						HasInitializeEnum(sdk.DynamicTableInitializeOnSchedule).
+						HasRefreshModeEnum(sdk.DynamicTableRefreshModeFull),
 					assert.Check(resource.TestCheckResourceAttrWith(modelWithRefreshMode.ResourceReference(), "created_on", func(value string) error {
 						if value == createdOn {
 							return fmt.Errorf("expected created_on to change but was not changed")
@@ -452,7 +452,7 @@ func TestAcc_DynamicTable_issue5097_AdaptiveRefreshMode(t *testing.T) {
 
 	dtModel := model.DynamicTable("dt", TestDatabaseName, TestSchemaName, dynamicTableId.Name(), query,
 		[]sdk.TargetLag{{MaximumDuration: sdk.String("2 minutes")}}, TestWarehouseName).
-		WithRefreshMode(string(sdk.DynamicTableRefreshModeAdaptive)).
+		WithRefreshModeEnum(sdk.DynamicTableRefreshModeAdaptive).
 		WithDependsOn(tableModel.ResourceReference())
 
 	resource.Test(t, resource.TestCase{
@@ -468,7 +468,7 @@ func TestAcc_DynamicTable_issue5097_AdaptiveRefreshMode(t *testing.T) {
 					t,
 					resourceassert.DynamicTableResource(t, dtModel.ResourceReference()).
 						HasName(dynamicTableId.Name()).
-						HasRefreshMode(string(sdk.DynamicTableRefreshModeAdaptive)),
+						HasRefreshModeEnum(sdk.DynamicTableRefreshModeAdaptive),
 				),
 			},
 		},

@@ -18,8 +18,8 @@ func NetworkRuleFromId(
 	n.WithDatabase(id.DatabaseName())
 	n.WithSchema(id.SchemaName())
 	n.WithName(id.Name())
-	n.WithMode(string(mode))
-	n.WithType(string(type_))
+	n.WithModeEnum(mode)
+	n.WithTypeEnum(type_)
 	n.WithValueList(valueList)
 	return n
 }

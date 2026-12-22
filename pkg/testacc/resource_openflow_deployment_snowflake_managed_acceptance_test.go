@@ -58,7 +58,7 @@ func TestAcc_OpenflowDeploymentSnowflakeManaged_BasicUseCase(t *testing.T) {
 	assertBasic := []assert.TestCheckFuncProvider{
 		resourceassert.OpenflowDeploymentSnowflakeManagedResource(t, ref).
 			HasNameString(id.Name()).
-			HasTypeString(string(sdk.OpenflowDeploymentTypeSnowflake)).
+			HasTypeEnum(sdk.OpenflowDeploymentTypeSnowflake).
 			HasNoDisplayName().
 			HasNoComment().
 			HasUsePrivateLinkString(r.BooleanDefault).
@@ -92,7 +92,7 @@ func TestAcc_OpenflowDeploymentSnowflakeManaged_BasicUseCase(t *testing.T) {
 	assertOptionalsUnset := []assert.TestCheckFuncProvider{
 		resourceassert.OpenflowDeploymentSnowflakeManagedResource(t, ref).
 			HasNameString(id.Name()).
-			HasTypeString(string(sdk.OpenflowDeploymentTypeSnowflake)).
+			HasTypeEnum(sdk.OpenflowDeploymentTypeSnowflake).
 			HasNoDisplayName().
 			HasNoComment().
 			HasUsePrivateLinkString(r.BooleanDefault).
@@ -108,7 +108,7 @@ func TestAcc_OpenflowDeploymentSnowflakeManaged_BasicUseCase(t *testing.T) {
 	assertWithOptionals := []assert.TestCheckFuncProvider{
 		resourceassert.OpenflowDeploymentSnowflakeManagedResource(t, ref).
 			HasNameString(id.Name()).
-			HasTypeString(string(sdk.OpenflowDeploymentTypeSnowflake)).
+			HasTypeEnum(sdk.OpenflowDeploymentTypeSnowflake).
 			HasDisplayNameString(displayName).
 			HasCommentString(comment).
 			HasUsePrivateLinkString(r.BooleanTrue),
@@ -237,7 +237,7 @@ func TestAcc_OpenflowDeploymentSnowflakeManaged_BasicUseCase_Import(t *testing.T
 					resourceassert.ImportedOpenflowDeploymentSnowflakeManagedResource(t, resourceId).
 						HasName(id.Name()).
 						HasFullyQualifiedName(id.FullyQualifiedName()).
-						HasType(string(sdk.OpenflowDeploymentTypeSnowflake)).
+						HasTypeEnum(sdk.OpenflowDeploymentTypeSnowflake).
 						HasUsePrivateLink(usePrivateLink).
 						HasEventTable(accountEventTable).
 						HasNoDisplayName().
@@ -264,7 +264,7 @@ func TestAcc_OpenflowDeploymentSnowflakeManaged_BasicUseCase_Import(t *testing.T
 					resourceassert.OpenflowDeploymentSnowflakeManagedResource(t, ref).
 						HasName(id.Name()).
 						HasFullyQualifiedName(id.FullyQualifiedName()).
-						HasType(string(sdk.OpenflowDeploymentTypeSnowflake)).
+						HasTypeEnum(sdk.OpenflowDeploymentTypeSnowflake).
 						HasUsePrivateLink(r.BooleanDefault).
 						HasEventTable(accountEventTable).
 						HasNoDisplayName().

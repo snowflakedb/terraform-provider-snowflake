@@ -83,7 +83,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasFromSpecificationTextNotEmpty().
 						HasExternalAccessIntegrationsEmpty().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
@@ -160,7 +160,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasFromSpecificationEmpty().
 						HasExternalAccessIntegrationsEmpty().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(""),
 					resourceshowoutputassert.ImportedServiceShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasName(id.Name()).
@@ -239,7 +239,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasFromSpecificationTextNotEmpty().
 						HasExternalAccessIntegrationsIdentifier(externalAccessIntegration1Id).
 						HasQueryWarehouseString(testClient().Ids.WarehouseId().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(comment),
 					resourceshowoutputassert.ServiceShowOutput(t, modelComplete.ResourceReference()).
 						HasName(id.Name()).
@@ -327,7 +327,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasFromSpecificationTextNotEmpty().
 						HasExternalAccessIntegrationsIdentifier(externalAccessIntegration2Id).
 						HasQueryWarehouseString(warehouse.ID().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(changedComment),
 					resourceshowoutputassert.ServiceShowOutput(t, modelCompleteWithDifferentValues.ResourceReference()).
 						HasName(id.Name()).
@@ -413,7 +413,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasFromSpecificationTextNotEmpty().
 						HasExternalAccessIntegrationsIdentifier(externalAccessIntegration2Id).
 						HasQueryWarehouseString(warehouse.ID().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(changedComment),
 					resourceshowoutputassert.ServiceShowOutput(t, modelCompleteWithDifferentValues.ResourceReference()).
 						HasName(id.Name()).
@@ -494,7 +494,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasFromSpecificationTextNotEmpty().
 						HasExternalAccessIntegrationsEmpty().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
@@ -582,7 +582,7 @@ func TestAcc_JobService_changeServiceTypeExternally(t *testing.T) {
 					t,
 					resourceassert.JobServiceResource(t, modelBasic.ResourceReference()).
 						HasNameString(id.Name()).
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)),
+						HasServiceTypeEnum(sdk.ServiceTypeJobService),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
 						HasIsJob(true).
@@ -611,7 +611,7 @@ func TestAcc_JobService_changeServiceTypeExternally(t *testing.T) {
 					t,
 					resourceassert.JobServiceResource(t, modelBasic.ResourceReference()).
 						HasNameString(id.Name()).
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)),
+						HasServiceTypeEnum(sdk.ServiceTypeJobService),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
 						HasIsJob(true).
@@ -660,7 +660,7 @@ func TestAcc_JobService_fromSpecificationOnStage(t *testing.T) {
 						HasFromSpecificationOnStage(stage.ID(), "", specFileName).
 						HasExternalAccessIntegrationsEmpty().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, modelBasic.ResourceReference()).
 						HasName(id.Name()).
@@ -754,7 +754,7 @@ func TestAcc_JobService_fromSpecificationTemplate(t *testing.T) {
 						HasFromSpecificationTemplateTextNotEmpty(using...).
 						HasExternalAccessIntegrationsEmpty().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, model.ResourceReference()).
 						HasName(id.Name()).
@@ -854,7 +854,7 @@ func TestAcc_JobService_fromSpecificationTemplateOnStage(t *testing.T) {
 						HasFromSpecificationTemplateOnStage(stage.ID(), "", specFileName, using...).
 						HasExternalAccessIntegrationsEmpty().
 						HasNoQueryWarehouse().
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(""),
 					resourceshowoutputassert.ServiceShowOutput(t, model.ResourceReference()).
 						HasName(id.Name()).
@@ -1047,7 +1047,7 @@ func TestAcc_JobService_complete(t *testing.T) {
 						HasFromSpecificationTextNotEmpty().
 						HasExternalAccessIntegrationsIdentifier(externalAccessIntegrationId).
 						HasQueryWarehouseString(testClient().Ids.WarehouseId().FullyQualifiedName()).
-						HasServiceTypeString(string(sdk.ServiceTypeJobService)).
+						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(comment),
 					resourceshowoutputassert.ServiceShowOutput(t, modelComplete.ResourceReference()).
 						HasName(id.Name()).

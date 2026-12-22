@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type OpenflowDeploymentSnowflakeManagedResourceAssert struct {
@@ -59,6 +60,11 @@ func (o *OpenflowDeploymentSnowflakeManagedResourceAssert) HasFullyQualifiedName
 
 func (o *OpenflowDeploymentSnowflakeManagedResourceAssert) HasType(expected string) *OpenflowDeploymentSnowflakeManagedResourceAssert {
 	o.StringValueSet("type", expected)
+	return o
+}
+
+func (o *OpenflowDeploymentSnowflakeManagedResourceAssert) HasTypeEnum(expected sdk.OpenflowDeploymentType) *OpenflowDeploymentSnowflakeManagedResourceAssert {
+	o.StringValueSet("type", string(expected))
 	return o
 }
 

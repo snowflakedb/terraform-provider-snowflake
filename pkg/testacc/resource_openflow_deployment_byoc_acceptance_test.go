@@ -45,14 +45,14 @@ func TestAcc_OpenflowDeploymentByoc_BasicUseCase(t *testing.T) {
 	externallyChangedComment := random.Comment()
 
 	// vpc_type is required: Snowflake refuses a BYOC deployment without it.
-	basic := model.OpenflowDeploymentByoc("t", id.Name(), string(sdk.OpenflowVpcTypeManaged))
-	withOptionals := model.OpenflowDeploymentByoc("t", id.Name(), string(sdk.OpenflowVpcTypeManaged)).
+	basic := model.OpenflowDeploymentByoc("t", id.Name(), sdk.OpenflowVpcTypeManaged)
+	withOptionals := model.OpenflowDeploymentByoc("t", id.Name(), sdk.OpenflowVpcTypeManaged).
 		WithDisplayName(displayName).
 		WithComment(comment).
 		WithEventTable(eventTable.ID().FullyQualifiedName())
 	// vpc_type, custom_ingress_hostname and the private-link flags are ForceNew, so reaching them means
 	// creating the deployment afresh.
-	complete := model.OpenflowDeploymentByoc("t", id.Name(), string(sdk.OpenflowVpcTypeProvided)).
+	complete := model.OpenflowDeploymentByoc("t", id.Name(), sdk.OpenflowVpcTypeProvided).
 		WithCustomIngressHostname("openflow.example.com").
 		WithUsePrivateLink(r.BooleanTrue).
 		WithUseUserAuthOverPrivatelink(r.BooleanTrue).
@@ -64,8 +64,8 @@ func TestAcc_OpenflowDeploymentByoc_BasicUseCase(t *testing.T) {
 	assertBasic := []assert.TestCheckFuncProvider{
 		resourceassert.OpenflowDeploymentByocResource(t, ref).
 			HasNameString(id.Name()).
-			HasTypeString(string(sdk.OpenflowDeploymentTypeByoc)).
-			HasVpcTypeString(string(sdk.OpenflowVpcTypeManaged)).
+			HasTypeEnum(sdk.OpenflowDeploymentTypeByoc).
+			HasVpcTypeEnum(sdk.OpenflowVpcTypeManaged).
 			HasNoDisplayName().
 			HasNoComment().
 			HasEventTableString(accountEventTable).
@@ -96,8 +96,8 @@ func TestAcc_OpenflowDeploymentByoc_BasicUseCase(t *testing.T) {
 	assertOptionalsUnset := []assert.TestCheckFuncProvider{
 		resourceassert.OpenflowDeploymentByocResource(t, ref).
 			HasNameString(id.Name()).
-			HasTypeString(string(sdk.OpenflowDeploymentTypeByoc)).
-			HasVpcTypeString(string(sdk.OpenflowVpcTypeManaged)).
+			HasTypeEnum(sdk.OpenflowDeploymentTypeByoc).
+			HasVpcTypeEnum(sdk.OpenflowVpcTypeManaged).
 			HasDisplayNameString("").
 			HasCommentString("").
 			HasEventTableString(accountEventTable).
@@ -123,8 +123,8 @@ func TestAcc_OpenflowDeploymentByoc_BasicUseCase(t *testing.T) {
 	assertWithOptionals := []assert.TestCheckFuncProvider{
 		resourceassert.OpenflowDeploymentByocResource(t, ref).
 			HasNameString(id.Name()).
-			HasTypeString(string(sdk.OpenflowDeploymentTypeByoc)).
-			HasVpcTypeString(string(sdk.OpenflowVpcTypeManaged)).
+			HasTypeEnum(sdk.OpenflowDeploymentTypeByoc).
+			HasVpcTypeEnum(sdk.OpenflowVpcTypeManaged).
 			HasDisplayNameString(displayName).
 			HasCommentString(comment).
 			HasEventTableString(eventTable.ID().FullyQualifiedName()).
@@ -150,8 +150,8 @@ func TestAcc_OpenflowDeploymentByoc_BasicUseCase(t *testing.T) {
 	assertComplete := []assert.TestCheckFuncProvider{
 		resourceassert.OpenflowDeploymentByocResource(t, ref).
 			HasNameString(id.Name()).
-			HasTypeString(string(sdk.OpenflowDeploymentTypeByoc)).
-			HasVpcTypeString(string(sdk.OpenflowVpcTypeProvided)).
+			HasTypeEnum(sdk.OpenflowDeploymentTypeByoc).
+			HasVpcTypeEnum(sdk.OpenflowVpcTypeProvided).
 			HasCustomIngressHostnameString("openflow.example.com").
 			HasUsePrivateLinkString(r.BooleanTrue).
 			HasUseUserAuthOverPrivatelinkString(r.BooleanTrue).
@@ -197,8 +197,8 @@ func TestAcc_OpenflowDeploymentByoc_BasicUseCase(t *testing.T) {
 					t,
 					resourceassert.ImportedOpenflowDeploymentByocResource(t, resourcehelpers.EncodeResourceIdentifier(id)).
 						HasNameString(id.Name()).
-						HasTypeString(string(sdk.OpenflowDeploymentTypeByoc)).
-						HasVpcTypeString(string(sdk.OpenflowVpcTypeManaged)).
+						HasTypeEnum(sdk.OpenflowDeploymentTypeByoc).
+						HasVpcTypeEnum(sdk.OpenflowVpcTypeManaged).
 						HasNoDisplayName().
 						HasNoComment().
 						HasUsePrivateLinkString(r.BooleanDefault).
@@ -230,8 +230,8 @@ func TestAcc_OpenflowDeploymentByoc_BasicUseCase(t *testing.T) {
 					t,
 					resourceassert.ImportedOpenflowDeploymentByocResource(t, resourcehelpers.EncodeResourceIdentifier(id)).
 						HasNameString(id.Name()).
-						HasTypeString(string(sdk.OpenflowDeploymentTypeByoc)).
-						HasVpcTypeString(string(sdk.OpenflowVpcTypeManaged)).
+						HasTypeEnum(sdk.OpenflowDeploymentTypeByoc).
+						HasVpcTypeEnum(sdk.OpenflowVpcTypeManaged).
 						HasDisplayNameString(displayName).
 						HasCommentString(comment).
 						HasUsePrivateLinkString(r.BooleanDefault).
@@ -311,9 +311,9 @@ func TestAcc_OpenflowDeploymentByoc_Rename(t *testing.T) {
 	newId := testClient().Ids.RandomAccountObjectIdentifier()
 	renamedComment := random.Comment()
 
-	basic := model.OpenflowDeploymentByoc("t", id.Name(), string(sdk.OpenflowVpcTypeManaged))
+	basic := model.OpenflowDeploymentByoc("t", id.Name(), sdk.OpenflowVpcTypeManaged)
 	// The comment changes in the same step, proving the rename composes with a SET.
-	renamed := model.OpenflowDeploymentByoc("t", newId.Name(), string(sdk.OpenflowVpcTypeManaged)).
+	renamed := model.OpenflowDeploymentByoc("t", newId.Name(), sdk.OpenflowVpcTypeManaged).
 		WithComment(renamedComment)
 
 	resource.Test(t, resource.TestCase{
@@ -360,9 +360,9 @@ func TestAcc_OpenflowDeploymentByoc_Validations(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 
 	invalidVpcType := model.OpenflowDeploymentByoc("t", id.Name(), "INVALID")
-	invalidUsePrivateLink := model.OpenflowDeploymentByoc("t", id.Name(), string(sdk.OpenflowVpcTypeManaged)).
+	invalidUsePrivateLink := model.OpenflowDeploymentByoc("t", id.Name(), sdk.OpenflowVpcTypeManaged).
 		WithUsePrivateLink("invalid")
-	invalidUseUserAuthOverPrivatelink := model.OpenflowDeploymentByoc("t", id.Name(), string(sdk.OpenflowVpcTypeManaged)).
+	invalidUseUserAuthOverPrivatelink := model.OpenflowDeploymentByoc("t", id.Name(), sdk.OpenflowVpcTypeManaged).
 		WithUseUserAuthOverPrivatelink("invalid")
 
 	resource.Test(t, resource.TestCase{

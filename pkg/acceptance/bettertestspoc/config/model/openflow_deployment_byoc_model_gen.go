@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -34,21 +35,21 @@ type OpenflowDeploymentByocModel struct {
 func OpenflowDeploymentByoc(
 	resourceName string,
 	name string,
-	vpcType string,
+	vpcType sdk.OpenflowVpcType,
 ) *OpenflowDeploymentByocModel {
 	o := &OpenflowDeploymentByocModel{ResourceModelMeta: config.Meta(resourceName, resources.OpenflowDeploymentByoc)}
 	o.WithName(name)
-	o.WithVpcType(vpcType)
+	o.WithVpcTypeEnum(vpcType)
 	return o
 }
 
 func OpenflowDeploymentByocWithDefaultMeta(
 	name string,
-	vpcType string,
+	vpcType sdk.OpenflowVpcType,
 ) *OpenflowDeploymentByocModel {
 	o := &OpenflowDeploymentByocModel{ResourceModelMeta: config.DefaultMeta(resources.OpenflowDeploymentByoc)}
 	o.WithName(name)
-	o.WithVpcType(vpcType)
+	o.WithVpcTypeEnum(vpcType)
 	return o
 }
 
@@ -123,6 +124,11 @@ func (o *OpenflowDeploymentByocModel) WithType(type_ string) *OpenflowDeployment
 	return o
 }
 
+func (o *OpenflowDeploymentByocModel) WithTypeEnum(type_ sdk.OpenflowDeploymentType) *OpenflowDeploymentByocModel {
+	o.Type_ = tfconfig.StringVariable(string(type_))
+	return o
+}
+
 func (o *OpenflowDeploymentByocModel) WithUsePrivateLink(usePrivateLink string) *OpenflowDeploymentByocModel {
 	o.UsePrivateLink = tfconfig.StringVariable(usePrivateLink)
 	return o
@@ -135,6 +141,11 @@ func (o *OpenflowDeploymentByocModel) WithUseUserAuthOverPrivatelink(useUserAuth
 
 func (o *OpenflowDeploymentByocModel) WithVpcType(vpcType string) *OpenflowDeploymentByocModel {
 	o.VpcType = tfconfig.StringVariable(vpcType)
+	return o
+}
+
+func (o *OpenflowDeploymentByocModel) WithVpcTypeEnum(vpcType sdk.OpenflowVpcType) *OpenflowDeploymentByocModel {
+	o.VpcType = tfconfig.StringVariable(string(vpcType))
 	return o
 }
 

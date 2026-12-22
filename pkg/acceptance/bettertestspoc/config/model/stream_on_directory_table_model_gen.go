@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -137,6 +138,11 @@ func (s *StreamOnDirectoryTableModel) WithStale(stale bool) *StreamOnDirectoryTa
 
 func (s *StreamOnDirectoryTableModel) WithStreamType(streamType string) *StreamOnDirectoryTableModel {
 	s.StreamType = tfconfig.StringVariable(streamType)
+	return s
+}
+
+func (s *StreamOnDirectoryTableModel) WithStreamTypeEnum(streamType sdk.StreamSourceType) *StreamOnDirectoryTableModel {
+	s.StreamType = tfconfig.StringVariable(string(streamType))
 	return s
 }
 

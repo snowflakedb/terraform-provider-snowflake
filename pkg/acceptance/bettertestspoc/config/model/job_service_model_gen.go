@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -140,6 +141,11 @@ func (j *JobServiceModel) WithQueryWarehouse(queryWarehouse string) *JobServiceM
 
 func (j *JobServiceModel) WithServiceType(serviceType string) *JobServiceModel {
 	j.ServiceType = tfconfig.StringVariable(serviceType)
+	return j
+}
+
+func (j *JobServiceModel) WithServiceTypeEnum(serviceType sdk.ServiceType) *JobServiceModel {
+	j.ServiceType = tfconfig.StringVariable(string(serviceType))
 	return j
 }
 

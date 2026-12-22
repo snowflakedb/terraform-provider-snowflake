@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type IcebergTableFromRestResourceAssert struct {
@@ -92,8 +93,18 @@ func (i *IcebergTableFromRestResourceAssert) HasIcebergMergeOnReadBehavior(expec
 	return i
 }
 
+func (i *IcebergTableFromRestResourceAssert) HasIcebergMergeOnReadBehaviorEnum(expected sdk.IcebergTableIcebergMergeOnReadBehavior) *IcebergTableFromRestResourceAssert {
+	i.StringValueSet("iceberg_merge_on_read_behavior", string(expected))
+	return i
+}
+
 func (i *IcebergTableFromRestResourceAssert) HasPathLayout(expected string) *IcebergTableFromRestResourceAssert {
 	i.StringValueSet("path_layout", expected)
+	return i
+}
+
+func (i *IcebergTableFromRestResourceAssert) HasPathLayoutEnum(expected sdk.IcebergTablePathLayout) *IcebergTableFromRestResourceAssert {
+	i.StringValueSet("path_layout", string(expected))
 	return i
 }
 
@@ -107,8 +118,18 @@ func (i *IcebergTableFromRestResourceAssert) HasStorageSerializationPolicy(expec
 	return i
 }
 
+func (i *IcebergTableFromRestResourceAssert) HasStorageSerializationPolicyEnum(expected sdk.StorageSerializationPolicy) *IcebergTableFromRestResourceAssert {
+	i.StringValueSet("storage_serialization_policy", string(expected))
+	return i
+}
+
 func (i *IcebergTableFromRestResourceAssert) HasTargetFileSize(expected string) *IcebergTableFromRestResourceAssert {
 	i.StringValueSet("target_file_size", expected)
+	return i
+}
+
+func (i *IcebergTableFromRestResourceAssert) HasTargetFileSizeEnum(expected sdk.IcebergTableTargetFileSize) *IcebergTableFromRestResourceAssert {
+	i.StringValueSet("target_file_size", string(expected))
 	return i
 }
 

@@ -34,7 +34,7 @@ func TestAcc_Experimental_TagAssociation_SafeDestroy(t *testing.T) {
 				columnId := sdk.NewTableColumnIdentifier(table.ID().DatabaseName(), table.ID().SchemaName(), table.ID().Name(), "ID")
 				columnId2 := sdk.NewTableColumnIdentifier(table.ID().DatabaseName(), table.ID().SchemaName(), table.ID().Name(), "SOME_TEXT_COLUMN")
 
-				tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId, columnId2}, string(sdk.ObjectTypeColumn), tag.ID().FullyQualifiedName(), "v1").
+				tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId, columnId2}, sdk.ObjectTypeColumn, tag.ID().FullyQualifiedName(), "v1").
 					WithSkipValidation(true)
 
 				return tagAssociationModel, func() {
@@ -56,7 +56,7 @@ func TestAcc_Experimental_TagAssociation_SafeDestroy(t *testing.T) {
 				columnId := sdk.NewTableColumnIdentifier(table.ID().DatabaseName(), table.ID().SchemaName(), table.ID().Name(), "ID")
 				columnId2 := sdk.NewTableColumnIdentifier(table.ID().DatabaseName(), table.ID().SchemaName(), table.ID().Name(), "SOME_TEXT_COLUMN")
 
-				tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId, columnId2}, string(sdk.ObjectTypeColumn), tag.ID().FullyQualifiedName(), "v1").
+				tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId, columnId2}, sdk.ObjectTypeColumn, tag.ID().FullyQualifiedName(), "v1").
 					WithSkipValidation(true)
 
 				return tagAssociationModel, testClient().Table.DropFunc(t, table.ID())
@@ -82,7 +82,7 @@ func TestAcc_Experimental_TagAssociation_SafeDestroy(t *testing.T) {
 				columnId := sdk.NewTableColumnIdentifier(table.ID().DatabaseName(), table.ID().SchemaName(), table.ID().Name(), "ID")
 				columnId2 := sdk.NewTableColumnIdentifier(table.ID().DatabaseName(), table.ID().SchemaName(), table.ID().Name(), "ID2")
 
-				tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId, columnId2}, string(sdk.ObjectTypeColumn), tag.ID().FullyQualifiedName(), "v1").
+				tagAssociationModel := model.TagAssociation("test", []sdk.ObjectIdentifier{columnId, columnId2}, sdk.ObjectTypeColumn, tag.ID().FullyQualifiedName(), "v1").
 					WithSkipValidation(true)
 
 				return tagAssociationModel, testClient().Schema.DropSchemaFunc(t, table.ID().SchemaId())

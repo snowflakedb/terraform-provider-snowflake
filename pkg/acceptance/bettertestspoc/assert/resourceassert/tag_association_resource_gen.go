@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type TagAssociationResourceAssert struct {
@@ -39,6 +40,11 @@ func (t *TagAssociationResourceAssert) HasObjectIdentifiers(expected ...string) 
 
 func (t *TagAssociationResourceAssert) HasObjectType(expected string) *TagAssociationResourceAssert {
 	t.StringValueSet("object_type", expected)
+	return t
+}
+
+func (t *TagAssociationResourceAssert) HasObjectTypeEnum(expected sdk.ObjectType) *TagAssociationResourceAssert {
+	t.StringValueSet("object_type", string(expected))
 	return t
 }
 

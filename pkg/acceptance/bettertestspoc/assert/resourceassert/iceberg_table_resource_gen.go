@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type IcebergTableResourceAssert struct {
@@ -132,6 +133,11 @@ func (i *IcebergTableResourceAssert) HasPathLayout(expected string) *IcebergTabl
 	return i
 }
 
+func (i *IcebergTableResourceAssert) HasPathLayoutEnum(expected sdk.IcebergTablePathLayout) *IcebergTableResourceAssert {
+	i.StringValueSet("path_layout", string(expected))
+	return i
+}
+
 // typed assert for "primary_key_constraint" (type: List, subtype: Map) is not currently supported
 
 // typed assert for "row_access_policy" (type: List, subtype: Map) is not currently supported
@@ -141,8 +147,18 @@ func (i *IcebergTableResourceAssert) HasStorageSerializationPolicy(expected stri
 	return i
 }
 
+func (i *IcebergTableResourceAssert) HasStorageSerializationPolicyEnum(expected sdk.StorageSerializationPolicy) *IcebergTableResourceAssert {
+	i.StringValueSet("storage_serialization_policy", string(expected))
+	return i
+}
+
 func (i *IcebergTableResourceAssert) HasTargetFileSize(expected string) *IcebergTableResourceAssert {
 	i.StringValueSet("target_file_size", expected)
+	return i
+}
+
+func (i *IcebergTableResourceAssert) HasTargetFileSizeEnum(expected sdk.IcebergTableTargetFileSize) *IcebergTableResourceAssert {
+	i.StringValueSet("target_file_size", string(expected))
 	return i
 }
 

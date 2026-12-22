@@ -321,7 +321,7 @@ func TestAcc_SecretWithBasicAuthentication_ExternalSecretTypeChange(t *testing.T
 					assertThat(
 						t,
 						resourceassert.SecretWithBasicAuthenticationResource(t, secretModel.ResourceReference()).
-							HasSecretTypeString(string(sdk.SecretTypePassword)),
+							HasSecretTypeEnum(sdk.SecretTypePassword),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
 							HasSecretType(string(sdk.SecretTypePassword)),
 					),
@@ -344,7 +344,7 @@ func TestAcc_SecretWithBasicAuthentication_ExternalSecretTypeChange(t *testing.T
 					assertThat(
 						t,
 						resourceassert.SecretWithBasicAuthenticationResource(t, secretModel.ResourceReference()).
-							HasSecretTypeString(string(sdk.SecretTypePassword)),
+							HasSecretTypeEnum(sdk.SecretTypePassword),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
 							HasSecretType(string(sdk.SecretTypePassword)),
 					),

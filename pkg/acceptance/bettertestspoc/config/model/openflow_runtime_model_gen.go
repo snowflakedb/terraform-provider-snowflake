@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -43,7 +44,7 @@ func OpenflowRuntime(
 	executeAsRole string,
 	maxNodes int,
 	minNodes int,
-	nodeType string,
+	nodeType sdk.OpenflowRuntimeNodeType,
 ) *OpenflowRuntimeModel {
 	o := &OpenflowRuntimeModel{ResourceModelMeta: config.Meta(resourceName, resources.OpenflowRuntime)}
 	o.WithDatabase(database)
@@ -53,7 +54,7 @@ func OpenflowRuntime(
 	o.WithExecuteAsRole(executeAsRole)
 	o.WithMaxNodes(maxNodes)
 	o.WithMinNodes(minNodes)
-	o.WithNodeType(nodeType)
+	o.WithNodeTypeEnum(nodeType)
 	return o
 }
 
@@ -65,7 +66,7 @@ func OpenflowRuntimeWithDefaultMeta(
 	executeAsRole string,
 	maxNodes int,
 	minNodes int,
-	nodeType string,
+	nodeType sdk.OpenflowRuntimeNodeType,
 ) *OpenflowRuntimeModel {
 	o := &OpenflowRuntimeModel{ResourceModelMeta: config.DefaultMeta(resources.OpenflowRuntime)}
 	o.WithDatabase(database)
@@ -75,7 +76,7 @@ func OpenflowRuntimeWithDefaultMeta(
 	o.WithExecuteAsRole(executeAsRole)
 	o.WithMaxNodes(maxNodes)
 	o.WithMinNodes(minNodes)
-	o.WithNodeType(nodeType)
+	o.WithNodeTypeEnum(nodeType)
 	return o
 }
 
@@ -172,8 +173,18 @@ func (o *OpenflowRuntimeModel) WithNodeType(nodeType string) *OpenflowRuntimeMod
 	return o
 }
 
+func (o *OpenflowRuntimeModel) WithNodeTypeEnum(nodeType sdk.OpenflowRuntimeNodeType) *OpenflowRuntimeModel {
+	o.NodeType = tfconfig.StringVariable(string(nodeType))
+	return o
+}
+
 func (o *OpenflowRuntimeModel) WithNodeTypeTier(nodeTypeTier string) *OpenflowRuntimeModel {
 	o.NodeTypeTier = tfconfig.StringVariable(nodeTypeTier)
+	return o
+}
+
+func (o *OpenflowRuntimeModel) WithNodeTypeTierEnum(nodeTypeTier sdk.OpenflowRuntimeNodeTypeTier) *OpenflowRuntimeModel {
+	o.NodeTypeTier = tfconfig.StringVariable(string(nodeTypeTier))
 	return o
 }
 

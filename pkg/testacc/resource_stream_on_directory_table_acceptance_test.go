@@ -498,7 +498,7 @@ func TestAcc_StreamOnDirectoryTable_ExternalStreamTypeChange(t *testing.T) {
 					assertThat(
 						t,
 						resourceassert.StreamOnDirectoryTableResource(t, streamModel.ResourceReference()).
-							HasStreamTypeString(string(sdk.StreamSourceTypeStage)),
+							HasStreamTypeEnum(sdk.StreamSourceTypeStage),
 						resourceshowoutputassert.StreamShowOutput(t, streamModel.ResourceReference()).
 							HasSourceType(sdk.StreamSourceTypeStage),
 					),
@@ -524,7 +524,7 @@ func TestAcc_StreamOnDirectoryTable_ExternalStreamTypeChange(t *testing.T) {
 					assertThat(
 						t,
 						resourceassert.StreamOnDirectoryTableResource(t, streamModel.ResourceReference()).
-							HasStreamTypeString(string(sdk.StreamSourceTypeStage)),
+							HasStreamTypeEnum(sdk.StreamSourceTypeStage),
 						resourceshowoutputassert.StreamShowOutput(t, streamModel.ResourceReference()).
 							HasSourceType(sdk.StreamSourceTypeStage),
 					),

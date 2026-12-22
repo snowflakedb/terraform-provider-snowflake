@@ -474,7 +474,7 @@ func TestAcc_SecretWithClientCredentials_ExternalSecretTypeChange(t *testing.T) 
 					assertThat(
 						t,
 						resourceassert.SecretWithClientCredentialsResource(t, secretModel.ResourceReference()).
-							HasSecretTypeString(string(sdk.SecretTypeOAuth2)),
+							HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
 							HasSecretType(string(sdk.SecretTypeOAuth2)),
 					),
@@ -497,7 +497,7 @@ func TestAcc_SecretWithClientCredentials_ExternalSecretTypeChange(t *testing.T) 
 					assertThat(
 						t,
 						resourceassert.SecretWithClientCredentialsResource(t, secretModel.ResourceReference()).
-							HasSecretTypeString(string(sdk.SecretTypeOAuth2)),
+							HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
 							HasSecretType(string(sdk.SecretTypeOAuth2)),
 					),
@@ -535,7 +535,7 @@ func TestAcc_SecretWithClientCredentials_ExternalSecretTypeChangeToOAuthAuthCode
 					assertThat(
 						t,
 						resourceassert.SecretWithClientCredentialsResource(t, secretModel.ResourceReference()).
-							HasSecretTypeString(string(sdk.SecretTypeOAuth2)),
+							HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
 							HasSecretType(string(sdk.SecretTypeOAuth2)),
 					),
@@ -562,7 +562,7 @@ func TestAcc_SecretWithClientCredentials_ExternalSecretTypeChangeToOAuthAuthCode
 					assertThat(
 						t,
 						resourceassert.SecretWithClientCredentialsResource(t, secretModel.ResourceReference()).
-							HasSecretTypeString(string(sdk.SecretTypeOAuth2)),
+							HasSecretTypeEnum(sdk.SecretTypeOAuth2),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
 							HasSecretType(string(sdk.SecretTypeOAuth2)),
 					),
