@@ -778,3 +778,23 @@ func TestQuotaScopeUserTags_AreExclusions(t *testing.T) {
 		})
 	}
 }
+
+func Test_quotaProcedureFqn(t *testing.T) {
+	varchar, err := datatypes.ParseDataType("VARCHAR")
+	require.NoError(t, err)
+
+	tests := []struct {
+		name string
+		id   SchemaObjectIdentifierWithArguments
+		want string
+	}{
+		{name: "no arguments", id: NewSchemaObjectIdentifierWithArguments("DB", "SCH", "PROC"), want: "DB.SCH.PROC()"},
+		{name: "quotes only what needs it", id: NewSchemaObjectIdentifierWithArguments("db", "SCH", "PROC", varchar), want: `"db".SCH.PROC(VARCHAR)`},
+		{name: "quotes special characters and escapes quotes", id: NewSchemaObjectIdentifierWithArguments("DB", "my schema", `PR"OC`, varchar, varchar), want: `DB."my schema"."PR""OC"(VARCHAR, VARCHAR)`},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.want, quotaProcedureFqn(tc.id))
+		})
+	}
+}

@@ -133,21 +133,6 @@ func (q *QuotaScopeSharedResourceAssert) HasNormalizedDomain(expected sdk.QuotaS
 	return q
 }
 
-func (q *QuotaCustomActionAssert) HasProcedureId(expected sdk.SchemaObjectIdentifierWithArguments) *QuotaCustomActionAssert {
-	q.AddAssertion(func(t *testing.T, o *sdk.QuotaCustomAction) error {
-		t.Helper()
-		procedureId, err := o.ProcedureId()
-		if err != nil {
-			return err
-		}
-		if procedureId.FullyQualifiedName() != expected.FullyQualifiedName() {
-			return fmt.Errorf("expected procedure id: %v; got: %v", expected.FullyQualifiedName(), procedureId.FullyQualifiedName())
-		}
-		return nil
-	})
-	return q
-}
-
 func (q *QuotaCycleStartActionAssert) HasProcedureId(expected sdk.SchemaObjectIdentifierWithArguments) *QuotaCycleStartActionAssert {
 	q.AddAssertion(func(t *testing.T, o *sdk.QuotaCycleStartAction) error {
 		t.Helper()

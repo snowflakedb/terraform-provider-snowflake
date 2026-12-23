@@ -574,10 +574,10 @@ func (r *GetCustomActionsQuotaRequest) toOpts() *GetCustomActionsQuotaOptions {
 func (r quotaCustomActionRow) convert() (*QuotaCustomAction, error) {
 	result := &QuotaCustomAction{
 		ActionId:       r.ActionId,
-		ProcedureFqn:   r.ProcedureFqn,
 		Threshold:      r.Threshold,
 		AddedTimestamp: r.AddedTimestamp,
 	}
+	mapStringWithMapping(&result.ProcedureId, r.ProcedureFqn, ParseSchemaObjectIdentifierWithArguments)
 	if v, err := ParseQuotaProcedureArguments(r.ProcedureArgs); err != nil {
 		return nil, fmt.Errorf("parsing string: %w", err)
 	} else {

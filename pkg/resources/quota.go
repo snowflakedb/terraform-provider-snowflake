@@ -195,6 +195,58 @@ var quotaSchema = map[string]*schema.Schema{
 		DiffSuppressFunc: IgnoreCaseInSet("admin_emails"),
 		Description:      "Email addresses that receive admin summary notifications. Each must be the verified email of a user in the account.",
 	},
+	"custom_action": {
+		Type:        schema.TypeSet,
+		Optional:    true,
+		Set:         quotaCustomActionHash,
+		Description: "Stored procedures called when users cross a threshold of their monthly limit.",
+		Elem: &schema.Resource{
+			Schema: map[string]*schema.Schema{
+				"procedure": quotaProcedureSchema(joinWithSpace(
+					"Fully qualified name of the procedure with its argument types.",
+					"The procedure must use EXECUTE AS OWNER and be granted to the SNOWFLAKE application; its first argument receives the IDs of the users who crossed the threshold.",
+				)),
+				"arguments": {
+					Type:        schema.TypeList,
+					Optional:    true,
+					Elem:        &schema.Schema{Type: schema.TypeString},
+					Description: "Additional arguments passed to the procedure.",
+				},
+				"spend_strategy": {
+					Type:             schema.TypeString,
+					Required:         true,
+					Description:      joinWithSpace("Whether the threshold applies to actual or projected spend.", enumValuesDescription(sdk.AllQuotaSpendStrategies)),
+					ValidateDiagFunc: sdkValidation(sdk.ToQuotaSpendStrategy),
+					DiffSuppressFunc: NormalizeAndCompare(sdk.ToQuotaSpendStrategy),
+				},
+				"threshold": {
+					Type:        schema.TypeInt,
+					Required:    true,
+					Description: "Percentage of the monthly limit.",
+				},
+			},
+		},
+	},
+	"cycle_start_action": {
+		Type:        schema.TypeList,
+		Optional:    true,
+		MaxItems:    1,
+		Description: "Stored procedure called at the start of each monthly cycle.",
+		Elem: &schema.Resource{
+			Schema: map[string]*schema.Schema{
+				"procedure": quotaProcedureSchema(joinWithSpace(
+					"Fully qualified name of the procedure with its argument types.",
+					"The procedure must use EXECUTE AS OWNER and be granted to the SNOWFLAKE application.",
+				)),
+				"arguments": {
+					Type:        schema.TypeList,
+					Optional:    true,
+					Elem:        &schema.Schema{Type: schema.TypeString},
+					Description: "Arguments passed to the procedure.",
+				},
+			},
+		},
+	},
 	ShowOutputAttributeName: {
 		Type:        schema.TypeList,
 		Computed:    true,
@@ -244,6 +296,18 @@ func quotaPerUserLimitSchema(cycle string) *schema.Schema {
 		Optional:         true,
 		ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(0)),
 		Description:      fmt.Sprintf("Credit limit (a whole number of credits) applied to each user in scope for every %s cycle (UTC-aligned). If not set, the limit is unset.", cycle),
+	}
+}
+
+func quotaProcedureSchema(description string) *schema.Schema {
+	return &schema.Schema{
+		Type:             schema.TypeString,
+		Required:         true,
+		Description:      description,
+		ValidateDiagFunc: sdkValidation(sdk.ParseSchemaObjectIdentifierWithArguments),
+		DiffSuppressFunc: NormalizeAndCompareUsingFunc(sdk.ParseSchemaObjectIdentifierWithArguments, func(a, b sdk.SchemaObjectIdentifierWithArguments) bool {
+			return a.FullyQualifiedName() == b.FullyQualifiedName()
+		}),
 	}
 }
 
@@ -348,6 +412,8 @@ func ImportQuota(ctx context.Context, d *schema.ResourceData, meta any) ([]*sche
 		d.Set("admin_emails", configuration.adminEmails),
 		d.Set("notification_threshold", configuration.notificationThresholds),
 		d.Set("notification_integrations", configuration.notificationIntegrations),
+		d.Set("custom_action", configuration.customActions),
+		d.Set("cycle_start_action", configuration.cycleStartAction),
 	); err != nil {
 		return nil, err
 	}
@@ -557,6 +623,8 @@ func applyQuotaConfiguration(ctx context.Context, d *schema.ResourceData, quotas
 			_, err := quotas.SetAdminEmails(ctx, sdk.NewSetAdminEmailsQuotaRequest(id, *args))
 			return err
 		},
+		func() error { return updateQuotaCustomActions(ctx, d, quotas, id) },
+		func() error { return updateQuotaCycleStartAction(ctx, d, quotas, id) },
 		func() error {
 			if blockEnforcementChanged && blockEnforcementEnabled {
 				return setBlockEnforcement()
@@ -789,6 +857,106 @@ func updateQuotaNotificationIntegrations(ctx context.Context, d *schema.Resource
 	)
 }
 
+// Snowflake limitations that shape this function (verified against a live account):
+//   - REMOVE_CUSTOM_ACTIONS(<threshold>, <procedure>) takes no spend strategy (a third argument fails with "too many arguments"),
+//     so it always removes the actions of both strategies at the threshold. An action can't be removed on its own: the removal is
+//     done once per threshold and procedure, and the configured actions that shared them are added again (they get new action
+//     IDs and timestamps).
+//   - The procedure is matched by exact string, and a mismatch removes nothing and returns no error. It has to be rendered the way
+//     Snowflake does, with only the identifiers that need quotes quoted; WithProcedureId of the request does that, the fully
+//     quoted FullyQualifiedName() does not match.
+func updateQuotaCustomActions(ctx context.Context, d *schema.ResourceData, quotas sdk.Quotas, id sdk.SchemaObjectIdentifier) error {
+	if !d.HasChange("custom_action") {
+		return nil
+	}
+	removed, added := quotaSetChange(d, "custom_action")
+	removedGroups := make(map[string]struct{})
+	for _, raw := range removed {
+		action, err := quotaCustomActionFromRaw(raw)
+		if err != nil {
+			return err
+		}
+		group := quotaCustomActionGroup(action.Procedure, action.Threshold)
+		if _, ok := removedGroups[group]; ok {
+			continue
+		}
+		removedGroups[group] = struct{}{}
+		args := sdk.NewQuotaRemoveCustomActionsArgsRequest().WithThreshold(action.Threshold).WithProcedureId(action.Procedure)
+		if _, err := quotas.RemoveCustomActions(ctx, sdk.NewRemoveCustomActionsQuotaRequest(id, *args)); err != nil {
+			return err
+		}
+	}
+	// the configured actions that shared a removed group were removed with it
+	for _, raw := range d.Get("custom_action").(*schema.Set).List() {
+		action, err := quotaCustomActionFromRaw(raw)
+		if err != nil {
+			return err
+		}
+		if _, ok := removedGroups[quotaCustomActionGroup(action.Procedure, action.Threshold)]; ok && !slices.ContainsFunc(added, func(a any) bool { return reflect.DeepEqual(a, raw) }) {
+			added = append(added, raw)
+		}
+	}
+	for _, raw := range added {
+		action, err := quotaCustomActionFromRaw(raw)
+		if err != nil {
+			return err
+		}
+		args := sdk.NewQuotaAddCustomActionArgsRequest(action.Procedure, action.Arguments, action.SpendStrategy, action.Threshold)
+		if _, err := quotas.AddCustomAction(ctx, sdk.NewAddCustomActionQuotaRequest(id, *args)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func updateQuotaCycleStartAction(ctx context.Context, d *schema.ResourceData, quotas sdk.Quotas, id sdk.SchemaObjectIdentifier) error {
+	if !d.HasChange("cycle_start_action") {
+		return nil
+	}
+	cycleStartAction := d.Get("cycle_start_action").([]any)
+	if len(cycleStartAction) == 0 || cycleStartAction[0] == nil {
+		_, err := quotas.RemoveCycleStartAction(ctx, sdk.NewRemoveCycleStartActionQuotaRequest(id))
+		return err
+	}
+	action := cycleStartAction[0].(map[string]any)
+	procedure, err := sdk.ParseSchemaObjectIdentifierWithArguments(action["procedure"].(string))
+	if err != nil {
+		return err
+	}
+	args := sdk.NewQuotaSetCycleStartActionArgsRequest(procedure, expandStringListAllowEmpty(action["arguments"].([]any)))
+	_, err = quotas.SetCycleStartAction(ctx, sdk.NewSetCycleStartActionQuotaRequest(id, *args))
+	return err
+}
+
+type quotaCustomAction struct {
+	Procedure     sdk.SchemaObjectIdentifierWithArguments
+	Arguments     []string
+	SpendStrategy sdk.QuotaSpendStrategy
+	Threshold     int
+}
+
+func quotaCustomActionFromRaw(raw any) (quotaCustomAction, error) {
+	action := raw.(map[string]any)
+	procedure, err := sdk.ParseSchemaObjectIdentifierWithArguments(action["procedure"].(string))
+	if err != nil {
+		return quotaCustomAction{}, err
+	}
+	spendStrategy, err := sdk.ToQuotaSpendStrategy(action["spend_strategy"].(string))
+	if err != nil {
+		return quotaCustomAction{}, err
+	}
+	return quotaCustomAction{
+		Procedure:     procedure,
+		Arguments:     expandStringListAllowEmpty(action["arguments"].([]any)),
+		SpendStrategy: spendStrategy,
+		Threshold:     action["threshold"].(int),
+	}, nil
+}
+
+func quotaCustomActionGroup(procedure sdk.SchemaObjectIdentifierWithArguments, threshold int) string {
+	return fmt.Sprintf("%d/%s", threshold, procedure.FullyQualifiedName())
+}
+
 func quotaNotificationThresholdFromRaw(raw any) (sdk.QuotaNotificationThreshold, error) {
 	threshold := raw.(map[string]any)
 	spendStrategy, err := sdk.ToQuotaSpendStrategy(threshold["spend_strategy"].(string))
@@ -827,6 +995,8 @@ type quotaConfiguration struct {
 	adminEmails                []string
 	notificationThresholds     []map[string]any
 	notificationIntegrations   []string
+	customActions              []map[string]any
+	cycleStartAction           []map[string]any
 }
 
 func quotaConfigurationFromDetails(details *sdk.QuotaDetails) quotaConfiguration {
@@ -847,6 +1017,8 @@ func quotaConfigurationFromDetails(details *sdk.QuotaDetails) quotaConfiguration
 		adminEmails:                details.Config.AdminEmails,
 		notificationThresholds:     quotaNotificationThresholdsToSchema(details.NotificationThresholds),
 		notificationIntegrations:   quotaNotificationIntegrationNames(details.NotificationIntegrations),
+		customActions:              quotaCustomActionsToSchema(details.CustomActions),
+		cycleStartAction:           quotaCycleStartActionToSchema(details.CycleStartAction),
 	}
 }
 
@@ -899,6 +1071,8 @@ func quotaOutputMappings(d *schema.ResourceData, details *sdk.QuotaDetails, desc
 		// describe_output keeps timestamps that change without the quota being changed, so only the attributes that are configured are compared
 		listMapping("notification_threshold", "notification_thresholds", []string{"threshold", "spend_strategy", "notify_user", "cycle"}, configuration.notificationThresholds),
 		listMapping("notification_integrations", "notification_integrations", []string{"integration_name"}, configuration.notificationIntegrations),
+		listMapping("custom_action", "custom_actions", []string{"procedure", "procedure_arguments", "spend_strategy", "threshold"}, configuration.customActions),
+		listMapping("cycle_start_action", "cycle_start_action", []string{"procedure", "procedure_arguments"}, configuration.cycleStartAction),
 	}
 }
 
@@ -1099,6 +1273,30 @@ func quotaNotificationIntegrationNames(integrations []sdk.QuotaNotificationInteg
 	return names
 }
 
+func quotaCustomActionsToSchema(actions []sdk.QuotaCustomAction) []map[string]any {
+	result := make([]map[string]any, 0, len(actions))
+	for _, action := range actions {
+		result = append(result, map[string]any{
+			"procedure":      action.ProcedureId.FullyQualifiedName(),
+			"arguments":      action.ProcedureArgs,
+			"spend_strategy": string(action.SpendStrategy),
+			"threshold":      action.Threshold,
+		})
+	}
+	return result
+}
+
+func quotaCycleStartActionToSchema(action *sdk.QuotaCycleStartAction) []map[string]any {
+	if action == nil || !action.IsSet() {
+		return []map[string]any{}
+	}
+	procedure := *action.ProcedureFqn
+	if id, err := action.ProcedureId(); err == nil {
+		procedure = id.FullyQualifiedName()
+	}
+	return []map[string]any{{"procedure": procedure, "arguments": action.ProcedureArgs}}
+}
+
 var quotaDomainsWithPlainInstances = []sdk.QuotaSharedResourceDomain{sdk.QuotaSharedResourceDomainAiFunction, sdk.QuotaSharedResourceDomainSnowflakeCoco}
 
 // quotaInstanceKey normalizes an instance of a shared resource domain, so that its equivalent spellings hash and compare the same.
@@ -1204,4 +1402,14 @@ func quotaIgnoreChangeToCurrentConfigValue(keyInConfig string) schema.SchemaDiff
 		current, ok := d.Get(fmt.Sprintf("%s.0.config.0.%s", DescribeOutputAttributeName, keyInConfig)).(bool)
 		return ok && newValue == booleanStringFromBool(current)
 	}
+}
+
+func quotaCustomActionHash(v any) int {
+	action := v.(map[string]any)
+	procedure := action["procedure"].(string)
+	if id, err := sdk.ParseSchemaObjectIdentifierWithArguments(procedure); err == nil {
+		procedure = id.FullyQualifiedName()
+	}
+	arguments, _ := action["arguments"].([]any)
+	return schema.HashString(fmt.Sprintf("%s/%q/%s/%d", procedure, expandStringListAllowEmpty(arguments), strings.ToUpper(action["spend_strategy"].(string)), action["threshold"].(int)))
 }

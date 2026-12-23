@@ -504,7 +504,7 @@ type quotaCustomActionRow struct {
 
 type QuotaCustomAction struct {
 	ActionId               string
-	ProcedureFqn           string
+	ProcedureId            SchemaObjectIdentifierWithArguments
 	ProcedureArgs          []string
 	SpendStrategy          QuotaSpendStrategy
 	Threshold              int

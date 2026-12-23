@@ -238,3 +238,23 @@ func (c *QuotaClient) SetUserTags(t *testing.T, id sdk.SchemaObjectIdentifier, o
 	_, err := c.client().SetUserTags(ctx, sdk.NewSetUserTagsQuotaRequest(id, *sdk.NewQuotaSetUserTagsArgsRequest(tags, operator)))
 	require.NoError(t, err)
 }
+
+func (c *QuotaClient) AddCustomAction(t *testing.T, id sdk.SchemaObjectIdentifier, procedureId sdk.SchemaObjectIdentifierWithArguments, arguments []string, strategy sdk.QuotaSpendStrategy, threshold int) {
+	t.Helper()
+	_, err := c.client().AddCustomAction(context.Background(), sdk.NewAddCustomActionQuotaRequest(id, *sdk.NewQuotaAddCustomActionArgsRequest(procedureId, arguments, strategy, threshold)))
+	require.NoError(t, err)
+}
+
+// RemoveCustomActions removes the actions of both spend strategies at the threshold that call the procedure.
+func (c *QuotaClient) RemoveCustomActions(t *testing.T, id sdk.SchemaObjectIdentifier, procedureId sdk.SchemaObjectIdentifierWithArguments, threshold int) {
+	t.Helper()
+	args := sdk.NewQuotaRemoveCustomActionsArgsRequest().WithThreshold(threshold).WithProcedureId(procedureId)
+	_, err := c.client().RemoveCustomActions(context.Background(), sdk.NewRemoveCustomActionsQuotaRequest(id, *args))
+	require.NoError(t, err)
+}
+
+func (c *QuotaClient) SetCycleStartAction(t *testing.T, id sdk.SchemaObjectIdentifier, procedureId sdk.SchemaObjectIdentifierWithArguments, arguments []string) {
+	t.Helper()
+	_, err := c.client().SetCycleStartAction(context.Background(), sdk.NewSetCycleStartActionQuotaRequest(id, *sdk.NewQuotaSetCycleStartActionArgsRequest(procedureId, arguments)))
+	require.NoError(t, err)
+}

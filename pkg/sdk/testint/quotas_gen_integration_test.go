@@ -3,7 +3,6 @@
 package testint
 
 import (
-	"slices"
 	"strings"
 	"testing"
 
@@ -1206,13 +1205,9 @@ func TestInt_Quotas(t *testing.T) {
 		)
 
 		// removing by threshold and procedure removes the actions of both spend strategies;
-		// the procedure is passed as the PROCEDURE_FQN returned by GET_CUSTOM_ACTIONS
-		details, err := testClientHelper().Quota.DescribeDetails(t, id)
-		require.NoError(t, err)
-		idx := slices.IndexFunc(details.CustomActions, func(action sdk.QuotaCustomAction) bool { return action.Threshold == 100 })
-		require.GreaterOrEqual(t, idx, 0)
+		// the procedure is matched by exact string, so it is passed in the form Snowflake uses, with only the identifiers that need it quoted
 		_, err = client.Quotas.RemoveCustomActions(ctx, sdk.NewRemoveCustomActionsQuotaRequest(id,
-			*sdk.NewQuotaRemoveCustomActionsArgsRequest().WithThreshold(100).WithProcedureFqn(details.CustomActions[idx].ProcedureFqn)))
+			*sdk.NewQuotaRemoveCustomActionsArgsRequest().WithThreshold(100).WithProcedureId(procedure.ID())))
 		require.NoError(t, err)
 		assertThatObject(t, objectassert.QuotaDetails(t, id).
 			HasCustomActionsWith(quotaCustomAction(procedureWithArgument.ID(), sdk.QuotaSpendStrategyProjected, 90).HasProcedureArgs("it's")),
@@ -1247,6 +1242,48 @@ func TestInt_Quotas(t *testing.T) {
 		require.NoError(t, err)
 		assertThatObject(t, objectassert.QuotaDetails(t, id).
 			HasCustomActionsWith(quotaCustomAction(procedure.ID(), sdk.QuotaSpendStrategyActual, 90)),
+		)
+	})
+
+	// REMOVE_CUSTOM_ACTIONS has no spend strategy argument, so an action can't be removed on its own
+	t.Run("remove custom actions: by threshold and procedure removes both spend strategies", func(t *testing.T) {
+		id := createQuota(t)
+		procedure, procedureCleanup := testClientHelper().Procedure.Create(t, testdatatypes.DataTypeVarchar)
+		t.Cleanup(procedureCleanup)
+		otherProcedure, otherProcedureCleanup := testClientHelper().Procedure.Create(t, testdatatypes.DataTypeVarchar)
+		t.Cleanup(otherProcedureCleanup)
+		grantSchemaToSnowflakeApplication(t, testClientHelper().Ids.SchemaId())
+		grantProcedureToSnowflakeApplication(t, procedure.ID())
+		grantProcedureToSnowflakeApplication(t, otherProcedure.ID())
+		addAction := func(procedureId sdk.SchemaObjectIdentifierWithArguments, strategy sdk.QuotaSpendStrategy, threshold int) {
+			t.Helper()
+			_, err := client.Quotas.AddCustomAction(ctx, sdk.NewAddCustomActionQuotaRequest(id,
+				*sdk.NewQuotaAddCustomActionArgsRequest(procedureId, nil, strategy, threshold)))
+			require.NoError(t, err)
+		}
+
+		addAction(procedure.ID(), sdk.QuotaSpendStrategyActual, 100)
+		addAction(procedure.ID(), sdk.QuotaSpendStrategyProjected, 100)
+		addAction(otherProcedure.ID(), sdk.QuotaSpendStrategyActual, 100)
+		addAction(procedure.ID(), sdk.QuotaSpendStrategyActual, 90)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasCustomActionsInAnyOrder(
+				quotaCustomAction(procedure.ID(), sdk.QuotaSpendStrategyActual, 100),
+				quotaCustomAction(procedure.ID(), sdk.QuotaSpendStrategyProjected, 100),
+				quotaCustomAction(otherProcedure.ID(), sdk.QuotaSpendStrategyActual, 100),
+				quotaCustomAction(procedure.ID(), sdk.QuotaSpendStrategyActual, 90),
+			),
+		)
+
+		// both the ACTUAL and the PROJECTED action at the threshold are removed; the other procedure and the other threshold are kept
+		_, err := client.Quotas.RemoveCustomActions(ctx, sdk.NewRemoveCustomActionsQuotaRequest(id,
+			*sdk.NewQuotaRemoveCustomActionsArgsRequest().WithThreshold(100).WithProcedureId(procedure.ID())))
+		require.NoError(t, err)
+		assertThatObject(t, objectassert.QuotaDetails(t, id).
+			HasCustomActionsInAnyOrder(
+				quotaCustomAction(otherProcedure.ID(), sdk.QuotaSpendStrategyActual, 100),
+				quotaCustomAction(procedure.ID(), sdk.QuotaSpendStrategyActual, 90),
+			),
 		)
 	})
 

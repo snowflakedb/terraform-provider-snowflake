@@ -52,6 +52,11 @@ func handleExternalChangesToObjectCmp(d *schema.ResourceData, outputAttributeNam
 
 // sliceAwareDeepEqual is reflect.DeepEqual with TypeList-friendly slice comparison:
 // []string vs []any with the same elements are equal, and nil/empty slices are equal.
+//
+// Limitation: this only applies to the compared values themselves. Slices nested in the elements of a list of maps are compared with
+// plain reflect.DeepEqual, so a nested []string never equals the []any that SDKv2 reads back from the state (and nil never equals
+// an empty slice). The comparison is then always false, and the attribute is overwritten on every read. When a describe_output
+// mapper returns lists of maps with a nested list, convert the nested lists with collections.ToAnySlice.
 func sliceAwareDeepEqual(a, b any) bool {
 	as, aSlice := asAnySlice(a)
 	bs, bSlice := asAnySlice(b)

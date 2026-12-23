@@ -27,6 +27,12 @@ func Map[T any, R any](collection []T, mapper func(T) R) []R {
 	return result
 }
 
+// ToAnySlice converts a slice to []any, which is the form Terraform SDKv2 reads lists in. It never returns nil, as a list that
+// is read from the state is an empty slice, not nil.
+func ToAnySlice[T any](collection []T) []any {
+	return Map(collection, func(elem T) any { return elem })
+}
+
 func Filter[T any](collection []T, condition func(T) bool) []T {
 	result := make([]T, 0)
 	for _, o := range collection {

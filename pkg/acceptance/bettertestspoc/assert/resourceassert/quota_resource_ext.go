@@ -1,6 +1,7 @@
 package resourceassert
 
 import (
+	"fmt"
 	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
@@ -53,6 +54,35 @@ func (q *QuotaResourceAssert) HasNotificationThresholds(thresholds ...model.Quot
 			"notify_user":    strconv.FormatBool(threshold.NotifyUser),
 			"cycle":          string(threshold.Cycle),
 		}))
+	}
+	return q
+}
+
+// HasCustomActions asserts the exact list of custom actions (the same models that configure them can be passed in).
+// Calling it without arguments asserts that there are none.
+func (q *QuotaResourceAssert) HasCustomActions(actions ...model.QuotaCustomActionModel) *QuotaResourceAssert {
+	q.AddAssertion(assert.ValueSet("custom_action.#", strconv.Itoa(len(actions))))
+	for _, action := range actions {
+		attributes := map[string]string{
+			"procedure":      action.Procedure.FullyQualifiedName(),
+			"spend_strategy": string(action.SpendStrategy),
+			"threshold":      strconv.Itoa(action.Threshold),
+			"arguments.#":    strconv.Itoa(len(action.Arguments)),
+		}
+		for i, argument := range action.Arguments {
+			attributes[fmt.Sprintf("arguments.%d", i)] = argument
+		}
+		q.AddAssertion(assert.SetElemNested("custom_action", attributes))
+	}
+	return q
+}
+
+func (q *QuotaResourceAssert) HasCycleStartAction(procedure sdk.SchemaObjectIdentifierWithArguments, arguments ...string) *QuotaResourceAssert {
+	q.AddAssertion(assert.ValueSet("cycle_start_action.#", "1"))
+	q.AddAssertion(assert.ValueSet("cycle_start_action.0.procedure", procedure.FullyQualifiedName()))
+	q.AddAssertion(assert.ValueSet("cycle_start_action.0.arguments.#", strconv.Itoa(len(arguments))))
+	for i, argument := range arguments {
+		q.AddAssertion(assert.ValueSet(fmt.Sprintf("cycle_start_action.0.arguments.%d", i), argument))
 	}
 	return q
 }

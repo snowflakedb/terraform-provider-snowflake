@@ -4,6 +4,7 @@ package objectassert
 
 import (
 	"fmt"
+	"reflect"
 	"slices"
 	"testing"
 	"time"
@@ -43,22 +44,11 @@ func (q *QuotaCustomActionAssert) HasActionIdNotEmpty() *QuotaCustomActionAssert
 	return q
 }
 
-func (q *QuotaCustomActionAssert) HasProcedureFqn(expected string) *QuotaCustomActionAssert {
+func (q *QuotaCustomActionAssert) HasProcedureId(expected sdk.SchemaObjectIdentifierWithArguments) *QuotaCustomActionAssert {
 	q.AddAssertion(func(t *testing.T, o *sdk.QuotaCustomAction) error {
 		t.Helper()
-		if o.ProcedureFqn != expected {
-			return fmt.Errorf("expected procedure fqn: %v; got: %v", expected, o.ProcedureFqn)
-		}
-		return nil
-	})
-	return q
-}
-
-func (q *QuotaCustomActionAssert) HasProcedureFqnNotEmpty() *QuotaCustomActionAssert {
-	q.AddAssertion(func(t *testing.T, o *sdk.QuotaCustomAction) error {
-		t.Helper()
-		if o.ProcedureFqn == "" {
-			return fmt.Errorf("expected procedure fqn to be non-empty")
+		if !reflect.DeepEqual(o.ProcedureId, expected) {
+			return fmt.Errorf("expected procedure id: %v; got: %v", expected, o.ProcedureId)
 		}
 		return nil
 	})

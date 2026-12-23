@@ -64,6 +64,13 @@ func Test_Map(t *testing.T) {
 	})
 }
 
+func Test_ToAnySlice(t *testing.T) {
+	assert.Equal(t, []any{"a", "b"}, ToAnySlice([]string{"a", "b"}))
+	assert.Equal(t, []any{1, 2}, ToAnySlice([]int{1, 2}))
+	assert.NotNil(t, ToAnySlice([]string(nil)))
+	assert.Empty(t, ToAnySlice([]string(nil)))
+}
+
 func Test_Filter(t *testing.T) {
 	stringSlice := []string{"1", "22", "333"}
 
