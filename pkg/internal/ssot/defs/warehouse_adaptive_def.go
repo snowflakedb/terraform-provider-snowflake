@@ -45,6 +45,7 @@ var WarehouseAdaptiveAttrs = struct {
 	MaxQueryPerformanceLevel: ssot.Attribute{
 		Name:                "max_query_performance_level",
 		HasSnowflakeDefault: true,
+		Default:             ssot.DefaultValue("XLARGE"),
 		Type:                ssot.AttrEnum,
 		Description:         "Specifies the maximum query performance level for the adaptive warehouse. Determines the initial compute capacity.",
 		Enum:                MaxQueryPerformanceLevel,
@@ -54,6 +55,7 @@ var WarehouseAdaptiveAttrs = struct {
 	QueryThroughputMultiplier: ssot.Attribute{
 		Name:                "query_throughput_multiplier",
 		HasSnowflakeDefault: true,
+		Default:             ssot.DefaultValue(2),
 		Type:                ssot.AttrInt,
 		Description:         "Specifies the query throughput multiplier for the adaptive warehouse.",
 		Min:                 new(0),
@@ -72,10 +74,12 @@ var WarehouseAdaptiveAttrs = struct {
 // Show columns that cannot reuse WarehouseAttrs.
 // auto_resume is writable there and is not an adaptive attribute.
 // The performance columns are Readonly there and these names are adaptive attributes.
+// An adaptive warehouse always resumes automatically. Only an adaptive warehouse reports the performance columns; its
+// attributes of the same name state its defaults.
 
 var (
 	warehouseAdaptiveAutoResumeShow = ssot.Attribute{
-		Name: "auto_resume", Type: ssot.AttrBool, Readonly: true,
+		Name: "auto_resume", Type: ssot.AttrBool, Readonly: true, Default: ssot.DefaultValue(true),
 	}
 	warehouseAdaptiveMaxQueryPerformanceLevelShow = ssot.Attribute{
 		Name: "max_query_performance_level", Type: ssot.AttrEnum, Enum: MaxQueryPerformanceLevel, OptionalInShow: true, OptionalInDb: true,
@@ -96,6 +100,9 @@ var WarehouseAdaptive = ssot.Object{
 		ObjectAssertShowFromBase: "ShowByIDAdaptive",
 	},
 	Generators: []ssot.GeneratorOption{
+		ssot.WithIntegrationTests(
+			ssot.IntegrationTestsSkipField(&WarehouseAttrs.WarehouseType, "SET and UNSET convert the adaptive warehouse to another type, which has none of its other fields"),
+		),
 		ssot.WithAllGenerators(
 			ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
 		),

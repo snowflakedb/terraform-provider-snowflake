@@ -24,3 +24,25 @@ func (w *WarehouseInteractiveAssert) HasTables(expected ...sdk.SchemaObjectIdent
 	})
 	return w
 }
+
+// HasStateOneOf asserts the state is one of expected, for a warehouse that is still starting or stopping.
+func (w *WarehouseInteractiveAssert) HasStateOneOf(expected ...sdk.WarehouseState) *WarehouseInteractiveAssert {
+	w.AddAssertion(func(t *testing.T, o *sdk.WarehouseInteractive) error {
+		t.Helper()
+		if !slices.Contains(expected, o.State) {
+			return fmt.Errorf("expected state one of: %v; got: %v", expected, string(o.State))
+		}
+		return nil
+	})
+	return w
+}
+
+// HasNoResourceMonitor asserts that the warehouse has no resource monitor, which SHOW reports as an empty identifier.
+func (w *WarehouseInteractiveAssert) HasNoResourceMonitor() *WarehouseInteractiveAssert {
+	return w.HasResourceMonitor(sdk.NewAccountObjectIdentifier(""))
+}
+
+// HasNoTables asserts that the warehouse has no tables.
+func (w *WarehouseInteractiveAssert) HasNoTables() *WarehouseInteractiveAssert {
+	return w.HasTables()
+}

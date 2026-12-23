@@ -27,8 +27,10 @@ var WarehouseInteractiveAttrs = struct {
 	WarehouseType      ssot.Attribute
 }{
 	WarehouseSize: ssot.Attribute{
-		Name:                           "warehouse_size",
-		HasSnowflakeDefault:            true,
+		Name:                "warehouse_size",
+		HasSnowflakeDefault: true,
+		// An interactive warehouse is XSMALL when CREATE does not send a size.
+		Default:                        ssot.DefaultValue("XSMALL"),
 		UpdateMapping:                  ssot.AttributeMappedValueUpdateSetOnlyAlways("sdk.ToWarehouseSize"),
 		Type:                           ssot.AttrEnum,
 		Description:                    "Specifies the size of the interactive warehouse.",
@@ -42,6 +44,7 @@ var WarehouseInteractiveAttrs = struct {
 	MaxClusterCount: ssot.Attribute{
 		Name:                "max_cluster_count",
 		HasSnowflakeDefault: true,
+		Default:             ssot.DefaultValue(1),
 		Type:                ssot.AttrInt,
 		Description:         "Specifies the maximum number of server clusters for the interactive warehouse.",
 		Min:                 new(1),
@@ -49,6 +52,7 @@ var WarehouseInteractiveAttrs = struct {
 	MinClusterCount: ssot.Attribute{
 		Name:                "min_cluster_count",
 		HasSnowflakeDefault: true,
+		Default:             ssot.DefaultValue(1),
 		Type:                ssot.AttrInt,
 		Description:         "Specifies the minimum number of server clusters for the interactive warehouse (only applies to multi-cluster warehouses).",
 		Min:                 new(1),
@@ -59,14 +63,17 @@ var WarehouseInteractiveAttrs = struct {
 	AutoSuspend: ssot.Attribute{
 		Name:                "auto_suspend",
 		HasSnowflakeDefault: true,
-		UpdateMapping:       ssot.IntAttributeWithSpecialDefaultUnsetFallbackUpdate("interactiveWarehouseDefaultAutoSuspend"),
-		Type:                ssot.AttrInt,
-		Description:         "Specifies the number of seconds of inactivity after which an interactive warehouse is automatically suspended.",
-		Min:                 new(0),
+		// Snowflake rejects an AUTO_SUSPEND below 3600 seconds, which Min does not state.
+		Default:       ssot.DefaultValue(3600),
+		UpdateMapping: ssot.IntAttributeWithSpecialDefaultUnsetFallbackUpdate("interactiveWarehouseDefaultAutoSuspend"),
+		Type:          ssot.AttrInt,
+		Description:   "Specifies the number of seconds of inactivity after which an interactive warehouse is automatically suspended.",
+		Min:           new(0),
 	},
 	AutoResume: ssot.Attribute{
 		Name:                "auto_resume",
 		HasSnowflakeDefault: true,
+		Default:             ssot.DefaultValue(true),
 		Type:                ssot.AttrBool,
 		Description:         "Specifies whether to automatically resume an interactive warehouse when a SQL statement (e.g. query) is submitted to it.",
 	},
@@ -129,6 +136,11 @@ var WarehouseInteractive = ssot.Object{
 	// A started interactive warehouse is suspended while its size changes, through SuspendIfStarted of the base warehouse.
 	SuspendForAlter: &ssot.SuspendForAlter{When: []*ssot.Attribute{&WarehouseInteractiveAttrs.WarehouseSize}},
 	Generators: []ssot.GeneratorOption{
+		ssot.WithIntegrationTests(
+			// CREATE INTERACTIVE WAREHOUSE switches the session to the new warehouse, which has a 5 second statement timeout.
+			ssot.IntegrationTestsUseMethod(ssot.IntegrationTestOperationCreate, "CreateInteractivePreservingSession"),
+			ssot.IntegrationTestsSkipField(&WarehouseInteractiveAttrs.WarehouseSize, "UNSET is not supported for the size of an interactive warehouse; ext sets it"),
+		),
 		ssot.WithAllGenerators(
 			// show_output.tables was released as a list. A set would break indexing, so SHOW stays TypeList.
 			ssot.WithSchema(ssot.SchemaShow(ssot.SchemaShowListFields(&WarehouseInteractiveAttrs.Tables)), ssot.SchemaDescribe()),

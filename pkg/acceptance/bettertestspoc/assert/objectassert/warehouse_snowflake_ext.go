@@ -48,3 +48,13 @@ func (w *WarehouseAssert) HasStateOneOf(expected ...sdk.WarehouseState) *Warehou
 	})
 	return w
 }
+
+// HasNoResourceMonitor asserts that the warehouse has no resource monitor, which SHOW reports as an empty identifier.
+func (w *WarehouseAssert) HasNoResourceMonitor() *WarehouseAssert {
+	return w.HasResourceMonitor(sdk.NewAccountObjectIdentifier(""))
+}
+
+// HasNoTables asserts that the warehouse has no tables.
+func (w *WarehouseAssert) HasNoTables() *WarehouseAssert {
+	return w.HasTables()
+}

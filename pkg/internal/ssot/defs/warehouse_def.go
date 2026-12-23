@@ -63,6 +63,8 @@ var WarehouseState = ssot.NewEnum(
 // initially_suspended is a create-only native bool (CreateOnly and NativeBool). It is not a SHOW column.
 // show_output stays on schemas.ShowWarehouseRegularSchema. The resource has no describe_output.
 // DESCRIBE columns match sdk.WarehouseDetails.
+// Default is the default of a standard warehouse in https://docs.snowflake.com/en/sql-reference/sql/create-warehouse.
+// State has no default: it depends on the request and on when SHOW runs, so ext asserts it.
 var WarehouseAttrs = struct {
 	WarehouseType                   ssot.Attribute
 	WarehouseSize                   ssot.Attribute
@@ -98,8 +100,12 @@ var WarehouseAttrs = struct {
 	WaitForCompletion               ssot.Attribute
 }{
 	WarehouseType: ssot.Attribute{
-		Name:                  "warehouse_type",
-		HasSnowflakeDefault:   true,
+		Name:                "warehouse_type",
+		HasSnowflakeDefault: true,
+		Default:             ssot.DefaultValue("STANDARD"),
+		// STANDARD goes with the other fields of the request: a SNOWPARK-OPTIMIZED warehouse needs at least a MEDIUM size,
+		// and has no generation.
+		TestValue:             ssot.TestValue("STANDARD"),
 		UpdateMapping:         ssot.CustomUpdate("warehouseTypeUpdate"),
 		Type:                  ssot.AttrEnum,
 		Description:           "Specifies warehouse type.",
@@ -116,6 +122,7 @@ var WarehouseAttrs = struct {
 	WarehouseSize: ssot.Attribute{
 		Name:                           "warehouse_size",
 		HasSnowflakeDefault:            true,
+		Default:                        ssot.DefaultValue("XSMALL"),
 		UpdateMapping:                  ssot.CustomUpdate("warehouseSizeUpdate"),
 		Type:                           ssot.AttrEnum,
 		Description:                    "Specifies the size of the virtual warehouse.",
@@ -131,6 +138,7 @@ var WarehouseAttrs = struct {
 	MaxClusterCount: ssot.Attribute{
 		Name:                "max_cluster_count",
 		HasSnowflakeDefault: true,
+		Default:             ssot.DefaultValue(1),
 		Type:                ssot.AttrInt,
 		Description:         "Specifies the maximum number of server clusters for the warehouse.",
 		Min:                 new(1),
@@ -140,6 +148,7 @@ var WarehouseAttrs = struct {
 	MinClusterCount: ssot.Attribute{
 		Name:                "min_cluster_count",
 		HasSnowflakeDefault: true,
+		Default:             ssot.DefaultValue(1),
 		Type:                ssot.AttrInt,
 		Description:         "Specifies the minimum number of server clusters for the warehouse (only applies to multi-cluster warehouses).",
 		Min:                 new(1),
@@ -149,6 +158,7 @@ var WarehouseAttrs = struct {
 	ScalingPolicy: ssot.Attribute{
 		Name:                "scaling_policy",
 		HasSnowflakeDefault: true,
+		Default:             ssot.DefaultValue("STANDARD"),
 		Type:                ssot.AttrEnum,
 		Description:         "Specifies the policy for automatically starting and shutting down clusters in a multi-cluster warehouse running in Auto-scale mode.",
 		Enum:                ScalingPolicy,
@@ -160,16 +170,19 @@ var WarehouseAttrs = struct {
 	AutoSuspend: ssot.Attribute{
 		Name:                "auto_suspend",
 		HasSnowflakeDefault: true,
-		UpdateMapping:       ssot.IntAttributeWithSpecialDefaultUnsetFallbackUpdate("600"),
-		Type:                ssot.AttrInt,
-		Description:         "Specifies the number of seconds of inactivity after which a warehouse is automatically suspended.",
-		Min:                 new(0),
-		OptionalInShow:      true,
-		OptionalInDb:        true,
+		Default:             ssot.DefaultValue(600),
+		// TODO [SNOW-1473453]: UNSET leaves no value instead of 600, so the resource sets 600 instead.
+		UpdateMapping:  ssot.IntAttributeWithSpecialDefaultUnsetFallbackUpdate("600"),
+		Type:           ssot.AttrInt,
+		Description:    "Specifies the number of seconds of inactivity after which a warehouse is automatically suspended.",
+		Min:            new(0),
+		OptionalInShow: true,
+		OptionalInDb:   true,
 	},
 	AutoResume: ssot.Attribute{
 		Name:                "auto_resume",
 		HasSnowflakeDefault: true,
+		Default:             ssot.DefaultValue(true),
 		Type:                ssot.AttrBool,
 		Description:         "Specifies whether to automatically resume a warehouse when a SQL statement (e.g. query) is submitted to it.",
 	},
@@ -198,6 +211,7 @@ var WarehouseAttrs = struct {
 	EnableQueryAcceleration: ssot.Attribute{
 		Name:                "enable_query_acceleration",
 		HasSnowflakeDefault: true,
+		Default:             ssot.DefaultValue(true),
 		Type:                ssot.AttrBool,
 		Description:         "Specifies whether to enable the query acceleration service for queries that rely on this warehouse for compute resources.",
 		OptionalInShow:      true,
@@ -206,6 +220,7 @@ var WarehouseAttrs = struct {
 	QueryAccelerationMaxScaleFactor: ssot.Attribute{
 		Name:                "query_acceleration_max_scale_factor",
 		HasSnowflakeDefault: true,
+		Default:             ssot.DefaultValue(8),
 		Type:                ssot.AttrInt,
 		Description:         "Specifies the maximum scale factor for leasing compute resources for query acceleration. The scale factor is used as a multiplier based on warehouse size.",
 		Min:                 new(0),
@@ -230,6 +245,7 @@ var WarehouseAttrs = struct {
 	Generation: ssot.Attribute{
 		Name:                  "generation",
 		HasSnowflakeDefault:   true,
+		Default:               ssot.DefaultValue("2"),
 		UpdateMapping:         ssot.CustomUpdate("warehouseGenerationUpdate"),
 		Type:                  ssot.AttrEnum,
 		Description:           "Specifies the generation for the warehouse. Only available for standard warehouses.",
@@ -250,9 +266,9 @@ var WarehouseAttrs = struct {
 	Name:            ssot.Attribute{Name: "name", Type: ssot.AttrString, Readonly: true},
 	State:           ssot.Attribute{Name: "state", Type: ssot.AttrEnum, Enum: WarehouseState, Readonly: true, ManualConvert: true},
 	StartedClusters: ssot.Attribute{Name: "started_clusters", Type: ssot.AttrInt, Readonly: true, OptionalInShow: true, OptionalInDb: true},
-	Running:         ssot.Attribute{Name: "running", Type: ssot.AttrInt, Readonly: true, OptionalInShow: true, OptionalInDb: true},
-	Queued:          ssot.Attribute{Name: "queued", Type: ssot.AttrInt, Readonly: true, OptionalInShow: true, OptionalInDb: true},
-	IsDefault:       ssot.Attribute{Name: "is_default", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
+	Running:         ssot.Attribute{Name: "running", Type: ssot.AttrInt, Readonly: true, OptionalInShow: true, OptionalInDb: true, Default: ssot.DefaultValue(0)},
+	Queued:          ssot.Attribute{Name: "queued", Type: ssot.AttrInt, Readonly: true, OptionalInShow: true, OptionalInDb: true, Default: ssot.DefaultValue(0)},
+	IsDefault:       ssot.Attribute{Name: "is_default", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true, Default: ssot.DefaultValue(false)},
 	IsCurrent:       ssot.Attribute{Name: "is_current", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
 	Available:       ssot.Attribute{Name: "available", Type: ssot.AttrFloat, Readonly: true},
 	Provisioning:    ssot.Attribute{Name: "provisioning", Type: ssot.AttrFloat, Readonly: true},
@@ -262,8 +278,8 @@ var WarehouseAttrs = struct {
 	ResumedOn:       ssot.Attribute{Name: "resumed_on", Type: ssot.AttrTime, Readonly: true},
 	UpdatedOn:       ssot.Attribute{Name: "updated_on", Type: ssot.AttrTime, Readonly: true},
 	Owner:           ssot.Attribute{Name: "owner", Type: ssot.AttrString, Readonly: true},
-	OwnerRoleType:   ssot.Attribute{Name: "owner_role_type", Type: ssot.AttrString, Readonly: true, OptionalInDb: true},
-	Kind:            ssot.Attribute{Name: "kind", Type: ssot.AttrString, Readonly: true},
+	OwnerRoleType:   ssot.Attribute{Name: "owner_role_type", Type: ssot.AttrString, Readonly: true, OptionalInDb: true, Default: ssot.DefaultValue("ROLE")},
+	Kind:            ssot.Attribute{Name: "kind", Type: ssot.AttrString, Readonly: true, Default: ssot.DefaultValue("WAREHOUSE")},
 }
 
 // ShowVariants points back at objects that are declared after Warehouse, so it is set here.
@@ -313,6 +329,15 @@ var Warehouse = ssot.Object{
 		},
 	},
 	Generators: []ssot.GeneratorOption{
+		ssot.WithIntegrationTests(
+			ssot.IntegrationTestsAccountLevel(),
+			// A started warehouse must be suspended while its type changes, which AlterWithSuspend does.
+			ssot.IntegrationTestsUseMethod(ssot.IntegrationTestOperationAlter, "AlterWithSuspend"),
+			ssot.IntegrationTestsManualCase(ssot.CaseShowStartsWith, "SHOW WAREHOUSES ignores STARTS WITH, see SNOW-4491301"),
+			ssot.IntegrationTestsManualCase(ssot.CaseShowLimit, "SHOW WAREHOUSES ignores LIMIT, see SNOW-4491301"),
+			ssot.IntegrationTestsSkipField(&WarehouseAttrs.ResourceConstraint, "it is only available for snowpark-optimized warehouses and conflicts with generation, which only standard warehouses have; UNSET is rejected for a standard warehouse"),
+			ssot.IntegrationTestsSkipField(&WarehouseAttrs.WaitForCompletion, "it only changes how the statement waits, no column reports it"),
+		),
 		ssot.WithAllGenerators(
 			ssot.WithShowOutputAssert(
 				ssot.ShowOutputShow(ssot.ShowOutputShowSkipFields(&WarehouseInteractiveAttrs.Tables)),

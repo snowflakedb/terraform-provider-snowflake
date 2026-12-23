@@ -3,6 +3,7 @@ package helpers
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/stretchr/testify/require"
@@ -33,6 +34,24 @@ func (c *WarehouseClient) UseWarehouse(t *testing.T, id sdk.AccountObjectIdentif
 		err = c.context.client.Sessions.UseWarehouse(ctx, sdk.NewUseWarehouseSessionRequest(c.ids.WarehouseId()))
 		require.NoError(t, err)
 	}
+}
+
+// CreateWithRequest creates a warehouse from request and returns it with its cleanup.
+func (c *WarehouseClient) CreateWithRequest(t *testing.T, request *sdk.CreateWarehouseRequest) (*sdk.Warehouse, func()) {
+	t.Helper()
+	return c.CreateWarehouseWithRequest(t, request)
+}
+
+// DropFunc drops the warehouse if it exists.
+func (c *WarehouseClient) DropFunc(t *testing.T, id sdk.AccountObjectIdentifier) func() {
+	t.Helper()
+	return c.DropWarehouseFunc(t, id)
+}
+
+// Create creates a warehouse with the basic request and returns it with its cleanup.
+func (c *WarehouseClient) Create(t *testing.T) (*sdk.Warehouse, func()) {
+	t.Helper()
+	return c.CreateWarehouse(t)
 }
 
 func (c *WarehouseClient) CreateWarehouse(t *testing.T) (*sdk.Warehouse, func()) {
@@ -179,6 +198,17 @@ func (c *WarehouseClient) Suspend(t *testing.T, id sdk.AccountObjectIdentifier) 
 
 	err := c.client().Alter(ctx, sdk.NewAlterWarehouseRequest(id).WithSuspend(true))
 	require.NoError(t, err)
+}
+
+// WaitForState waits until SHOW reports the warehouse in the state.
+func (c *WarehouseClient) WaitForState(t *testing.T, id sdk.AccountObjectIdentifier, state sdk.WarehouseState) {
+	t.Helper()
+	ctx := context.Background()
+
+	require.Eventually(t, func() bool {
+		warehouse, err := c.client().ShowByID(ctx, id)
+		return err == nil && warehouse.State == state
+	}, 10*time.Second, time.Second)
 }
 
 func (c *WarehouseClient) Show(t *testing.T, id sdk.AccountObjectIdentifier) (*sdk.Warehouse, error) {

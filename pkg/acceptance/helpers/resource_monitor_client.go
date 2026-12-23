@@ -24,6 +24,12 @@ func (c *ResourceMonitorClient) client() sdk.ResourceMonitors {
 	return c.context.client.ResourceMonitors
 }
 
+// Create creates a resource monitor and returns it with its cleanup. Generated integration tests use it for a fixture.
+func (c *ResourceMonitorClient) Create(t *testing.T) (*sdk.ResourceMonitor, func()) {
+	t.Helper()
+	return c.CreateResourceMonitor(t)
+}
+
 func (c *ResourceMonitorClient) CreateResourceMonitor(t *testing.T) (*sdk.ResourceMonitor, func()) {
 	t.Helper()
 	id := c.ids.RandomAccountObjectIdentifier()

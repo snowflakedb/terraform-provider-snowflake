@@ -85,6 +85,17 @@ func (c *ContextClient) CurrentRegionWithGroup(t *testing.T) string {
 	return region
 }
 
+// CurrentWarehouse is the name of the warehouse the session uses, empty when it uses none.
+func (c *ContextClient) CurrentWarehouse(t *testing.T) string {
+	t.Helper()
+	ctx := context.Background()
+
+	currentWarehouse, err := c.client().CurrentWarehouse(ctx)
+	require.NoError(t, err)
+
+	return currentWarehouse.Value
+}
+
 func (c *ContextClient) CurrentUser(t *testing.T) sdk.AccountObjectIdentifier {
 	t.Helper()
 	ctx := context.Background()
