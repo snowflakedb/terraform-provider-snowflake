@@ -37,7 +37,7 @@ func IdentityFields(obj Object) []ClassifiedField {
 		return []ClassifiedField{name}
 	case "DatabaseObjectIdentifier":
 		return []ClassifiedField{database, name}
-	case "SchemaObjectIdentifier":
+	case "SchemaObjectIdentifier", "SchemaObjectIdentifierWithArguments":
 		return []ClassifiedField{database, schemaName, name}
 	default:
 		panic(fmt.Sprintf("object %q: unsupported IdType %q", obj.Name, obj.IdType))

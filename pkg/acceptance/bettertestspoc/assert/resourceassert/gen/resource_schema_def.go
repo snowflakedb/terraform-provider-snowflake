@@ -310,10 +310,6 @@ var allResourceSchemaDefs = []ResourceSchemaDef{
 		schema: resources.ProcedureJava().Schema,
 	},
 	{
-		name:   "ProcedureJavascript",
-		schema: resources.ProcedureJavascript().Schema,
-	},
-	{
 		name:   "ProcedurePython",
 		schema: resources.ProcedurePython().Schema,
 	},

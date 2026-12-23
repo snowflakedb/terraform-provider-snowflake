@@ -51,7 +51,6 @@ type FunctionReturnsRequest struct {
 
 type FunctionReturnsResultDataTypeRequest struct {
 	ResultDataType datatypes.DataType // required
-	Null           *bool
 	NotNull        *bool
 }
 
@@ -126,7 +125,6 @@ type CreateScalaFunctionRequest struct {
 
 type FunctionScalaReturnsRequest struct {
 	ResultDataType datatypes.DataType // required
-	Null           *bool
 	NotNull        *bool
 }
 

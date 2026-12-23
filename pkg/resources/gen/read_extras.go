@@ -20,7 +20,7 @@ func (m ResourceModel) IdentityStateSets() []string {
 		return []string{`d.Set("name", id.Name())`}
 	case "DatabaseObjectIdentifier":
 		return []string{`d.Set("name", id.Name())`, `d.Set("database", id.DatabaseName())`}
-	case "SchemaObjectIdentifier":
+	case "SchemaObjectIdentifier", "SchemaObjectIdentifierWithArguments":
 		return []string{`d.Set("name", id.Name())`, `d.Set("database", id.DatabaseName())`, `d.Set("schema", id.SchemaName())`}
 	default:
 		panic(fmt.Sprintf("object %q: SetFieldsNotSetByRead is generated only for an account, database, or schema object identifier, not %q", m.Name, m.IdType))

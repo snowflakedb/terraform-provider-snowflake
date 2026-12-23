@@ -8,10 +8,15 @@
 {{- $unique = printf "database in which the %s is created" $words -}}
 {{- else if eq .IdType "SchemaObjectIdentifier" -}}
 {{- $unique = printf "schema in which the %s is created" $words -}}
+{{- else if eq .IdType "SchemaObjectIdentifierWithArguments" -}}
+{{- $unique = printf "schema in which the %s is created" $words -}}
 {{- else -}}
 {{- Unimplemented (printf "object %s: unsupported IdType %s" .Name .IdType) -}}
 {{- end -}}
 {{- $nameText := printf "Specifies the identifier for the %s; must be unique for the %s." $words $unique -}}
+{{- if eq .IdType "SchemaObjectIdentifierWithArguments" -}}
+{{- $nameText = printf "The name of the %s; the identifier does not need to be unique for the %s because the %s is [identified and resolved by the combination of the name and argument types](https://docs.snowflake.com/en/developer-guide/udf-stored-procedure-naming-conventions.html#label-procedure-function-name-overloading)." $words $unique $words -}}
+{{- end -}}
 {{- if .AdditionalIdentityNameDescription -}}
 {{- $nameText = printf "%s %s" $nameText .AdditionalIdentityNameDescription -}}
 {{- end -}}
@@ -27,7 +32,7 @@
 			Description: blocklistedCharactersFieldDescription({{ Quote $nameText }}),
 			DiffSuppressFunc: suppressIdentifierQuoting,
 		},
-{{- if or (eq .IdType "DatabaseObjectIdentifier") (eq .IdType "SchemaObjectIdentifier") }}
+{{- if or (eq .IdType "DatabaseObjectIdentifier") (eq .IdType "SchemaObjectIdentifier") (eq .IdType "SchemaObjectIdentifierWithArguments") }}
 		"database": {
 			Type:             tfschema.TypeString,
 			Required:         true,
@@ -38,7 +43,7 @@
 			DiffSuppressFunc: suppressIdentifierQuoting,
 		},
 {{- end }}
-{{- if eq .IdType "SchemaObjectIdentifier" }}
+{{- if or (eq .IdType "SchemaObjectIdentifier") (eq .IdType "SchemaObjectIdentifierWithArguments") }}
 		"schema": {
 			Type:             tfschema.TypeString,
 			Required:         true,

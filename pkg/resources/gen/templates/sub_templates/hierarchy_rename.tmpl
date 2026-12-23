@@ -1,9 +1,21 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/ -}}
 {{- if .Hooks.HierarchyRename.Generate -}}
-{{- if not (or (eq .IdType "AccountObjectIdentifier") (eq .IdType "DatabaseObjectIdentifier") (eq .IdType "SchemaObjectIdentifier")) -}}
+{{- if not (or (eq .IdType "AccountObjectIdentifier") (eq .IdType "DatabaseObjectIdentifier") (eq .IdType "SchemaObjectIdentifier") (eq .IdType "SchemaObjectIdentifierWithArguments")) -}}
 {{ Unimplemented "HierarchyRename" }}
 {{- end -}}
-{{- if .HierarchyRenameParents }}
+{{- if and .HierarchyRenameParents (eq .IdType "SchemaObjectIdentifierWithArguments") }}
+	client := meta.(*provider.Context).Client
+	if diags := handleThreeLevelHierarchyRenameWithArgumentsIfEnabled(
+		ctx, d, meta, &id,
+		func(currentId, targetId sdk.SchemaObjectIdentifierWithArguments) error {
+			return client.{{ .NamePlural }}.{{ .SdkMethods.Alter }}(ctx, sdk.NewAlter{{ .SdkMethods.AlterRequestStem }}Request(currentId).WithRenameTo(targetId.SchemaObjectId()))
+		},
+		client.{{ .NamePlural }}.ShowByID,
+		sdk.ObjectType{{ .ShowObjectName }},
+	); diags != nil {
+		return diags
+	}
+{{ else if .HierarchyRenameParents }}
 	client := meta.(*provider.Context).Client
 	if diags := handleThreeLevelHierarchyRenameIfEnabledWithEncoding(
 		ctx, d, meta, &id,
@@ -19,8 +31,8 @@
 {{ end -}}
 {{- if .HierarchyRenameName }}
 	if d.HasChange("name") {
-		newId := {{ if eq .IdType "AccountObjectIdentifier" }}sdk.NewAccountObjectIdentifier(d.Get("name").(string)){{ else if eq .IdType "DatabaseObjectIdentifier" }}sdk.NewDatabaseObjectIdentifier(id.DatabaseName(), d.Get("name").(string)){{ else }}sdk.NewSchemaObjectIdentifierInSchema(id.SchemaId(), d.Get("name").(string)){{ end }}
-		if err := meta.(*provider.Context).Client.{{ .NamePlural }}.Alter(ctx, sdk.NewAlter{{ .Name }}Request(id).WithRenameTo(newId)); err != nil {
+		newId := {{ if eq .IdType "AccountObjectIdentifier" }}sdk.NewAccountObjectIdentifier(d.Get("name").(string)){{ else if eq .IdType "DatabaseObjectIdentifier" }}sdk.NewDatabaseObjectIdentifier(id.DatabaseName(), d.Get("name").(string)){{ else if eq .IdType "SchemaObjectIdentifierWithArguments" }}sdk.NewSchemaObjectIdentifierWithArgumentsInSchema(id.SchemaId(), d.Get("name").(string), id.ArgumentDataTypes()...){{ else }}sdk.NewSchemaObjectIdentifierInSchema(id.SchemaId(), d.Get("name").(string)){{ end }}
+		if err := meta.(*provider.Context).Client.{{ .NamePlural }}.{{ .SdkMethods.Alter }}(ctx, sdk.NewAlter{{ .SdkMethods.AlterRequestStem }}Request(id).WithRenameTo(newId{{ if eq .IdType "SchemaObjectIdentifierWithArguments" }}.SchemaObjectId(){{ end }})); err != nil {
 			return diag.FromErr(err)
 		}
 		d.SetId(helpers.EncodeResourceIdentifier(newId))

@@ -131,7 +131,6 @@ func (r *CreateJavaFunctionRequest) toOpts() *CreateJavaFunctionOptions {
 	if r.Returns.ResultDataType != nil {
 		opts.Returns.ResultDataType = &FunctionReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
-			Null:           r.Returns.ResultDataType.Null,
 			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}
@@ -179,7 +178,6 @@ func (r *CreateJavascriptFunctionRequest) toOpts() *CreateJavascriptFunctionOpti
 	if r.Returns.ResultDataType != nil {
 		opts.Returns.ResultDataType = &FunctionReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
-			Null:           r.Returns.ResultDataType.Null,
 			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}
@@ -235,7 +233,6 @@ func (r *CreatePythonFunctionRequest) toOpts() *CreatePythonFunctionOptions {
 	if r.Returns.ResultDataType != nil {
 		opts.Returns.ResultDataType = &FunctionReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
-			Null:           r.Returns.ResultDataType.Null,
 			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}
@@ -288,7 +285,6 @@ func (r *CreateScalaFunctionRequest) toOpts() *CreateScalaFunctionOptions {
 	}
 	opts.Returns = FunctionScalaReturns{
 		ResultDataType: r.Returns.ResultDataType,
-		Null:           r.Returns.Null,
 		NotNull:        r.Returns.NotNull,
 	}
 	return opts
@@ -322,7 +318,6 @@ func (r *CreateSqlFunctionRequest) toOpts() *CreateSqlFunctionOptions {
 	if r.Returns.ResultDataType != nil {
 		opts.Returns.ResultDataType = &FunctionReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
-			Null:           r.Returns.ResultDataType.Null,
 			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}

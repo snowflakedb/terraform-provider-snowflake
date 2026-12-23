@@ -4,9 +4,11 @@ package model
 
 import (
 	"encoding/json"
+	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -18,15 +20,13 @@ type ProcedureJavascriptModel struct {
 	Comment             tfconfig.Variable `json:"comment,omitempty"`
 	EnableConsoleOutput tfconfig.Variable `json:"enable_console_output,omitempty"`
 	ExecuteAs           tfconfig.Variable `json:"execute_as,omitempty"`
-	FullyQualifiedName  tfconfig.Variable `json:"fully_qualified_name,omitempty"`
-	IsSecure            tfconfig.Variable `json:"is_secure,omitempty"`
 	LogEventLevel       tfconfig.Variable `json:"log_event_level,omitempty"`
 	LogLevel            tfconfig.Variable `json:"log_level,omitempty"`
 	MetricLevel         tfconfig.Variable `json:"metric_level,omitempty"`
 	NullInputBehavior   tfconfig.Variable `json:"null_input_behavior,omitempty"`
 	ProcedureDefinition tfconfig.Variable `json:"procedure_definition,omitempty"`
-	ProcedureLanguage   tfconfig.Variable `json:"procedure_language,omitempty"`
-	ReturnType          tfconfig.Variable `json:"return_type,omitempty"`
+	Returns             tfconfig.Variable `json:"returns,omitempty"`
+	Secure              tfconfig.Variable `json:"secure,omitempty"`
 	TraceLevel          tfconfig.Variable `json:"trace_level,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
@@ -44,14 +44,14 @@ func ProcedureJavascript(
 	schema string,
 	name string,
 	procedureDefinition string,
-	returnType string,
+	returns sdk.ProcedureJavascriptReturnsRequest,
 ) *ProcedureJavascriptModel {
 	p := &ProcedureJavascriptModel{ResourceModelMeta: config.Meta(resourceName, resources.ProcedureJavascript)}
 	p.WithDatabase(database)
 	p.WithSchema(schema)
 	p.WithName(name)
 	p.WithProcedureDefinition(procedureDefinition)
-	p.WithReturnType(returnType)
+	p.WithReturns(returns)
 	return p
 }
 
@@ -60,14 +60,14 @@ func ProcedureJavascriptWithDefaultMeta(
 	schema string,
 	name string,
 	procedureDefinition string,
-	returnType string,
+	returns sdk.ProcedureJavascriptReturnsRequest,
 ) *ProcedureJavascriptModel {
 	p := &ProcedureJavascriptModel{ResourceModelMeta: config.DefaultMeta(resources.ProcedureJavascript)}
 	p.WithDatabase(database)
 	p.WithSchema(schema)
 	p.WithName(name)
 	p.WithProcedureDefinition(procedureDefinition)
-	p.WithReturnType(returnType)
+	p.WithReturns(returns)
 	return p
 }
 
@@ -139,13 +139,8 @@ func (p *ProcedureJavascriptModel) WithExecuteAs(executeAs string) *ProcedureJav
 	return p
 }
 
-func (p *ProcedureJavascriptModel) WithFullyQualifiedName(fullyQualifiedName string) *ProcedureJavascriptModel {
-	p.FullyQualifiedName = tfconfig.StringVariable(fullyQualifiedName)
-	return p
-}
-
-func (p *ProcedureJavascriptModel) WithIsSecure(isSecure string) *ProcedureJavascriptModel {
-	p.IsSecure = tfconfig.StringVariable(isSecure)
+func (p *ProcedureJavascriptModel) WithExecuteAsEnum(executeAs sdk.ExecuteAs) *ProcedureJavascriptModel {
+	p.ExecuteAs = tfconfig.StringVariable(string(executeAs))
 	return p
 }
 
@@ -154,8 +149,18 @@ func (p *ProcedureJavascriptModel) WithLogEventLevel(logEventLevel string) *Proc
 	return p
 }
 
+func (p *ProcedureJavascriptModel) WithLogEventLevelEnum(logEventLevel sdk.LogLevel) *ProcedureJavascriptModel {
+	p.LogEventLevel = tfconfig.StringVariable(string(logEventLevel))
+	return p
+}
+
 func (p *ProcedureJavascriptModel) WithLogLevel(logLevel string) *ProcedureJavascriptModel {
 	p.LogLevel = tfconfig.StringVariable(logLevel)
+	return p
+}
+
+func (p *ProcedureJavascriptModel) WithLogLevelEnum(logLevel sdk.LogLevel) *ProcedureJavascriptModel {
+	p.LogLevel = tfconfig.StringVariable(string(logLevel))
 	return p
 }
 
@@ -164,8 +169,18 @@ func (p *ProcedureJavascriptModel) WithMetricLevel(metricLevel string) *Procedur
 	return p
 }
 
+func (p *ProcedureJavascriptModel) WithMetricLevelEnum(metricLevel sdk.MetricLevel) *ProcedureJavascriptModel {
+	p.MetricLevel = tfconfig.StringVariable(string(metricLevel))
+	return p
+}
+
 func (p *ProcedureJavascriptModel) WithNullInputBehavior(nullInputBehavior string) *ProcedureJavascriptModel {
 	p.NullInputBehavior = tfconfig.StringVariable(nullInputBehavior)
+	return p
+}
+
+func (p *ProcedureJavascriptModel) WithNullInputBehaviorEnum(nullInputBehavior sdk.NullInputBehavior) *ProcedureJavascriptModel {
+	p.NullInputBehavior = tfconfig.StringVariable(string(nullInputBehavior))
 	return p
 }
 
@@ -174,18 +189,25 @@ func (p *ProcedureJavascriptModel) WithProcedureDefinition(procedureDefinition s
 	return p
 }
 
-func (p *ProcedureJavascriptModel) WithProcedureLanguage(procedureLanguage string) *ProcedureJavascriptModel {
-	p.ProcedureLanguage = tfconfig.StringVariable(procedureLanguage)
+// returns attribute type is not yet supported, so WithReturns can't be generated
+
+func (p *ProcedureJavascriptModel) WithSecure(secure string) *ProcedureJavascriptModel {
+	p.Secure = tfconfig.StringVariable(secure)
 	return p
 }
 
-func (p *ProcedureJavascriptModel) WithReturnType(returnType string) *ProcedureJavascriptModel {
-	p.ReturnType = tfconfig.StringVariable(returnType)
+func (p *ProcedureJavascriptModel) WithSecureBool(secure bool) *ProcedureJavascriptModel {
+	p.Secure = tfconfig.StringVariable(strconv.FormatBool(secure))
 	return p
 }
 
 func (p *ProcedureJavascriptModel) WithTraceLevel(traceLevel string) *ProcedureJavascriptModel {
 	p.TraceLevel = tfconfig.StringVariable(traceLevel)
+	return p
+}
+
+func (p *ProcedureJavascriptModel) WithTraceLevelEnum(traceLevel sdk.TraceLevel) *ProcedureJavascriptModel {
+	p.TraceLevel = tfconfig.StringVariable(string(traceLevel))
 	return p
 }
 
@@ -228,16 +250,6 @@ func (p *ProcedureJavascriptModel) WithExecuteAsValue(value tfconfig.Variable) *
 	return p
 }
 
-func (p *ProcedureJavascriptModel) WithFullyQualifiedNameValue(value tfconfig.Variable) *ProcedureJavascriptModel {
-	p.FullyQualifiedName = value
-	return p
-}
-
-func (p *ProcedureJavascriptModel) WithIsSecureValue(value tfconfig.Variable) *ProcedureJavascriptModel {
-	p.IsSecure = value
-	return p
-}
-
 func (p *ProcedureJavascriptModel) WithLogEventLevelValue(value tfconfig.Variable) *ProcedureJavascriptModel {
 	p.LogEventLevel = value
 	return p
@@ -263,13 +275,13 @@ func (p *ProcedureJavascriptModel) WithProcedureDefinitionValue(value tfconfig.V
 	return p
 }
 
-func (p *ProcedureJavascriptModel) WithProcedureLanguageValue(value tfconfig.Variable) *ProcedureJavascriptModel {
-	p.ProcedureLanguage = value
+func (p *ProcedureJavascriptModel) WithReturnsValue(value tfconfig.Variable) *ProcedureJavascriptModel {
+	p.Returns = value
 	return p
 }
 
-func (p *ProcedureJavascriptModel) WithReturnTypeValue(value tfconfig.Variable) *ProcedureJavascriptModel {
-	p.ReturnType = value
+func (p *ProcedureJavascriptModel) WithSecureValue(value tfconfig.Variable) *ProcedureJavascriptModel {
+	p.Secure = value
 	return p
 }
 

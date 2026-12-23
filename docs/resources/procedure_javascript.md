@@ -2,32 +2,24 @@
 page_title: "snowflake_procedure_javascript Resource - terraform-provider-snowflake"
 subcategory: "Preview"
 description: |-
-  Resource used to manage javascript procedure objects. For more information, check procedure documentation https://docs.snowflake.com/en/sql-reference/sql/create-procedure.
+  <preview_feature>Resource used to manage JavaScript procedure objects. For more information, check procedure documentation https://docs.snowflake.com/en/sql-reference/sql/create-procedure.
 ---
 
 !> **Caution: Preview Feature** This feature is considered a preview feature in the provider, regardless of the state of the resource in Snowflake. We do not guarantee its stability. It will be reworked and marked as a stable feature in future releases. Breaking changes are expected, even without bumping the major version. To use this feature, add the relevant feature name to `preview_features_enabled` field in the [provider configuration](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs#schema). Please always refer to the [Getting Help](https://github.com/snowflakedb/terraform-provider-snowflake?tab=readme-ov-file#getting-help) section in our Github repo to best determine how to get help for your questions.
 
-!> **Sensitive values** This resource's `procedure_definition` and `show_output.arguments_raw` fields are not marked as sensitive in the provider. Ensure that no personal data, sensitive data, export-controlled data, or other regulated data is entered as metadata when using the provider. If you use one of these fields, they may be present in logs, so ensure that the provider logs are properly restricted. For more information, see [Sensitive values limitations](../#sensitive-values-limitations) and [Metadata fields in Snowflake](https://docs.snowflake.com/en/sql-reference/metadata).
-
--> **Note** External changes to `is_secure` and `null_input_behavior` are not currently supported. They will be handled in the following versions of the provider which may still affect this resource.
-
--> **Note** `COPY GRANTS` and `OR REPLACE` are not currently supported.
-
--> **Note** `RETURN... [[ NOT ] NULL]` is not currently supported. It will be improved in the following versions of the provider which may still affect this resource.
-
--> **Note** Use of return type `TABLE` is currently limited. It will be improved in the following versions of the provider which may still affect this resource.
+!> **Sensitive values** This resource's `procedure_definition` and `describe_output.body` fields are not marked as sensitive in the provider. Ensure that no personal data, sensitive data, export-controlled data, or other regulated data is entered as metadata when using the provider. If you use one of these fields, they may be present in logs, so ensure that the provider logs are properly restricted. For more information, see [Sensitive values limitations](../#sensitive-values-limitations) and [Metadata fields in Snowflake](https://docs.snowflake.com/en/sql-reference/metadata).
 
 -> **Note** Snowflake is not returning full data type information for arguments which may lead to unexpected plan outputs. Diff suppression for such cases will be improved.
 
 -> **Note** Snowflake is not returning the default values for arguments so argument's `arg_default_value` external changes cannot be tracked.
 
--> **Note** Limit the use of special characters (`.`, `'`, `/`, `"`, `(`, `)`, `[`, `]`, `{`, `}`, ` `) in argument names, stage ids, and secret ids. It's best to limit to only alphanumeric and underscores. There is a lot of parsing of SHOW/DESCRIBE outputs involved and using special characters may limit the possibility to achieve the correct results.
+-> **Note** Limit the use of special characters (`.`, `'`, `/`, `"`, `(`, `)`, `[`, `]`, `{`, `}`, ` `) in argument names. It's best to limit to only alphanumeric and underscores. There is a lot of parsing of SHOW/DESCRIBE outputs involved and using special characters may limit the possibility to achieve the correct results.
 
 ~> **Required warehouse** This resource may require active warehouse. Please, make sure you have either set a DEFAULT_WAREHOUSE for the user, or specified a warehouse in the provider configuration.
 
 # snowflake_procedure_javascript (Resource)
 
-Resource used to manage javascript procedure objects. For more information, check [procedure documentation](https://docs.snowflake.com/en/sql-reference/sql/create-procedure).
+<preview_feature>Resource used to manage JavaScript procedure objects. For more information, check [procedure documentation](https://docs.snowflake.com/en/sql-reference/sql/create-procedure).
 
 ## Example Usage
 
@@ -41,13 +33,39 @@ resource "snowflake_procedure_javascript" "basic" {
     arg_data_type = "VARCHAR(100)"
     arg_name      = "x"
   }
-  return_type          = "VARCHAR(100)"
+  returns {
+    result_data_type = "VARCHAR(100)"
+  }
   procedure_definition = <<EOT
   if (x == 0) {
     return 1;
   } else {
     return 2;
   }
+EOT
+}
+
+# complete
+resource "snowflake_procedure_javascript" "complete" {
+  database = "Database"
+  schema   = "Schema"
+  name     = "Name"
+  arguments {
+    arg_data_type     = "VARCHAR(100)"
+    arg_name          = "x"
+    arg_default_value = "'default'"
+  }
+  returns {
+    result_data_type = "VARCHAR(100)"
+    not_null         = "true"
+  }
+  secure               = "false"
+  null_input_behavior  = "CALLED ON NULL INPUT"
+  execute_as           = "CALLER"
+  comment              = "Example JavaScript procedure"
+  log_level            = "INFO"
+  procedure_definition = <<EOT
+  return x;
 EOT
 }
 ```
@@ -61,33 +79,46 @@ EOT
 
 ### Required
 
-- `database` (String) The database in which to create the procedure. Due to technical limitations (read more [here](../guides/identifiers_rework_design_decisions#known-limitations-and-identifier-recommendations)), avoid using the following characters: `|`, `.`, `"`.
-- `name` (String) The name of the procedure; the identifier does not need to be unique for the schema in which the procedure is created because stored procedures are [identified and resolved by the combination of the name and argument types](https://docs.snowflake.com/en/developer-guide/udf-stored-procedure-naming-conventions.html#label-procedure-function-name-overloading). Due to technical limitations (read more [here](../guides/identifiers_rework_design_decisions#known-limitations-and-identifier-recommendations)), avoid using the following characters: `|`, `.`, `"`.
-- `procedure_definition` (String) Defines the code executed by the stored procedure. The definition can consist of any valid code. Wrapping `$$` signs are added by the provider automatically; do not include them. The `procedure_definition` value must be JavaScript source code. For more information, see [JavaScript](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-javascript). To mitigate permadiff on this field, the provider replaces blank characters with a space. This can lead to false positives in cases where a change in case or run of whitespace is semantically significant.
-- `return_type` (String) Specifies the type of the result returned by the stored procedure. For `<result_data_type>`, use the Snowflake data type that corresponds to the type of the language that you are using (see [SQL and JavaScript data type mapping](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-javascript.html#label-stored-procedure-data-type-mapping)). For `RETURNS TABLE ( [ col_name col_data_type [ , ... ] ] )`, if you know the Snowflake data types of the columns in the returned table, specify the column names and types. Otherwise (e.g. if you are determining the column types during run time), you can omit the column names and types (i.e. `TABLE ()`).
-- `schema` (String) The schema in which to create the procedure. Due to technical limitations (read more [here](../guides/identifiers_rework_design_decisions#known-limitations-and-identifier-recommendations)), avoid using the following characters: `|`, `.`, `"`.
+- `database` (String) The database in which to create the procedure javascript. Due to technical limitations (read more [here](../guides/identifiers_rework_design_decisions#known-limitations-and-identifier-recommendations)), avoid using the following characters: `|`, `.`, `"`.
+- `name` (String) The name of the procedure javascript; the identifier does not need to be unique for the schema in which the procedure javascript is created because the procedure javascript is [identified and resolved by the combination of the name and argument types](https://docs.snowflake.com/en/developer-guide/udf-stored-procedure-naming-conventions.html#label-procedure-function-name-overloading). Due to technical limitations (read more [here](../guides/identifiers_rework_design_decisions#known-limitations-and-identifier-recommendations)), avoid using the following characters: `|`, `.`, `"`.
+- `procedure_definition` (String) Defines the code executed by the stored procedure. The definition can consist of any valid code. Wrapping `$$` signs are added by the provider automatically; do not include them. The `procedure_definition` value must be JavaScript source code. For more information, see [JavaScript](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-javascript).
+- `returns` (Block List, Min: 1, Max: 1) Specifies the type of the result returned by the stored procedure. For more information, see [SQL and JavaScript data type mapping](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-javascript.html#label-stored-procedure-data-type-mapping). (see [below for nested schema](#nestedblock--returns))
+- `schema` (String) The schema in which to create the procedure javascript. Due to technical limitations (read more [here](../guides/identifiers_rework_design_decisions#known-limitations-and-identifier-recommendations)), avoid using the following characters: `|`, `.`, `"`.
 
 ### Optional
 
 - `arguments` (Block List) List of the arguments for the procedure. Consult the [docs](https://docs.snowflake.com/en/sql-reference/sql/create-procedure#all-languages) for more details. (see [below for nested schema](#nestedblock--arguments))
-- `comment` (String) (Default: `user-defined procedure`) Specifies a comment for the procedure.
+- `comment` (String) Specifies a comment for the procedure.
 - `enable_console_output` (Boolean) If true, enables stdout/stderr fast path logging for anonymous stored procedures. For more information, check [ENABLE_CONSOLE_OUTPUT docs](https://docs.snowflake.com/en/sql-reference/parameters#enable-console-output).
 - `execute_as` (String) Specifies whether the stored procedure executes with the privileges of the owner (an “owner’s rights” stored procedure) or with the privileges of the caller (a “caller’s rights” stored procedure). If you execute the statement CREATE PROCEDURE … EXECUTE AS CALLER, then in the future the procedure will execute as a caller’s rights procedure. If you execute CREATE PROCEDURE … EXECUTE AS OWNER, then the procedure will execute as an owner’s rights procedure. For more information, see [Understanding caller’s rights and owner’s rights stored procedures](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights). Valid values are (case-insensitive): `OWNER` | `CALLER` | `RESTRICTED CALLER`.
-- `is_secure` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Specifies that the procedure is secure. For more information about secure procedures, see [Protecting Sensitive Information with Secure UDFs and Stored Procedures](https://docs.snowflake.com/en/developer-guide/secure-udf-procedure). Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
 - `log_event_level` (String) Specifies the severity level of log events (rows with record type EVENT) that should be ingested and made available in the active event table. Log events at the specified level (and at more severe levels) are ingested. Valid values are (case-insensitive): `TRACE` | `DEBUG` | `INFO` | `WARN` | `ERROR` | `FATAL` | `OFF`. For more information, check [LOG_EVENT_LEVEL docs](https://docs.snowflake.com/en/sql-reference/parameters#log-event-level).
 - `log_level` (String) Specifies the severity level of messages that should be ingested and made available in the active event table. Messages at the specified level (and at more severe levels) are ingested. Valid values are (case-insensitive): `TRACE` | `DEBUG` | `INFO` | `WARN` | `ERROR` | `FATAL` | `OFF`. For more information, check [LOG_LEVEL docs](https://docs.snowflake.com/en/sql-reference/parameters#log-level).
 - `metric_level` (String) Controls how metrics data is ingested into the event table. For more information about metric levels, see [Setting levels for logging, metrics, and tracing](https://docs.snowflake.com/en/developer-guide/logging-tracing/telemetry-levels). Valid values are (case-insensitive): `ALL` | `NONE`. For more information, check [METRIC_LEVEL docs](https://docs.snowflake.com/en/sql-reference/parameters#metric-level).
 - `null_input_behavior` (String) Specifies the behavior of the procedure when called with null inputs. Valid values are (case-insensitive): `CALLED ON NULL INPUT` | `RETURNS NULL ON NULL INPUT`.
+- `secure` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Specifies that the procedure is secure. For more information about secure procedures, see [Protecting Sensitive Information with Secure UDFs and Stored Procedures](https://docs.snowflake.com/en/developer-guide/secure-udf-procedure). Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 - `trace_level` (String) Controls how trace events are ingested into the event table. Valid values are (case-insensitive): `ALWAYS` | `ON_EVENT` | `PROPAGATE` | `OFF`. For more information, check [TRACE_LEVEL docs](https://docs.snowflake.com/en/sql-reference/parameters#trace-level).
 
 ### Read-Only
 
+- `describe_output` (List of Object) Holds the output of `DESCRIBE PROCEDURE` for the given procedure. (see [below for nested schema](#nestedatt--describe_output))
 - `fully_qualified_name` (String) Fully qualified name of the resource. For more information, see [object name resolution](https://docs.snowflake.com/en/sql-reference/name-resolution).
 - `id` (String) The ID of this resource.
-- `parameters` (List of Object) Outputs the result of `SHOW PARAMETERS IN PROCEDURE` for the given procedure. (see [below for nested schema](#nestedatt--parameters))
-- `procedure_language` (String) Specifies language for the procedure. Used to detect external changes.
-- `show_output` (List of Object) Outputs the result of `SHOW PROCEDURE` for the given procedure. (see [below for nested schema](#nestedatt--show_output))
+- `language` (String) Specifies the language of the procedure. It is always JAVASCRIPT. It is used to detect that the procedure was replaced with one in another language outside of Terraform.
+- `parameters` (List of Object) Holds the output of `SHOW PARAMETERS FOR PROCEDURE` for the given procedure. (see [below for nested schema](#nestedatt--parameters))
+- `show_output` (List of Object) Holds the output of `SHOW PROCEDURES` for the given procedure. (see [below for nested schema](#nestedatt--show_output))
+
+<a id="nestedblock--returns"></a>
+### Nested Schema for `returns`
+
+Required:
+
+- `result_data_type` (String) The Snowflake data type of the result. Use the Snowflake data type that corresponds to the type of the language that you are using.
+
+Optional:
+
+- `not_null` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Specifies that the procedure must not return NULL. Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
+
 
 <a id="nestedblock--arguments"></a>
 ### Nested Schema for `arguments`
@@ -95,7 +126,7 @@ EOT
 Required:
 
 - `arg_data_type` (String) The argument type.
-- `arg_name` (String) The argument name. The provider wraps it in double quotes by default, so be aware of that while referencing the argument in the procedure definition.
+- `arg_name` (String) The argument name. The provider wraps it in double quotes by default, so be aware of that while referencing the argument in the function or procedure definition.
 
 Optional:
 
@@ -111,6 +142,76 @@ Optional:
 - `delete` (String)
 - `read` (String)
 - `update` (String)
+
+
+<a id="nestedatt--describe_output"></a>
+### Nested Schema for `describe_output`
+
+Read-Only:
+
+- `artifact_repository` (String)
+- `artifact_repository_installed_packages` (List of String)
+- `artifact_repository_packages` (List of String)
+- `body` (String)
+- `execute_as` (String)
+- `external_access_integrations` (List of String)
+- `handler` (String)
+- `imports` (List of Object) (see [below for nested schema](#nestedobjatt--describe_output--imports))
+- `installed_packages` (List of String)
+- `language` (String)
+- `null_handling` (String)
+- `packages` (List of String)
+- `returns` (List of Object) (see [below for nested schema](#nestedobjatt--describe_output--returns))
+- `runtime_version` (String)
+- `secrets` (List of Object) (see [below for nested schema](#nestedobjatt--describe_output--secrets))
+- `signature` (List of Object) (see [below for nested schema](#nestedobjatt--describe_output--signature))
+- `target_path` (List of Object) (see [below for nested schema](#nestedobjatt--describe_output--target_path))
+- `volatility` (String)
+
+<a id="nestedobjatt--describe_output--imports"></a>
+### Nested Schema for `describe_output.imports`
+
+Read-Only:
+
+- `path_on_stage` (String)
+- `stage_location` (String)
+
+
+<a id="nestedobjatt--describe_output--returns"></a>
+### Nested Schema for `describe_output.returns`
+
+Read-Only:
+
+- `not_null` (Boolean)
+- `type` (String)
+
+
+<a id="nestedobjatt--describe_output--secrets"></a>
+### Nested Schema for `describe_output.secrets`
+
+Read-Only:
+
+- `secret_id` (String)
+- `secret_variable_name` (String)
+
+
+<a id="nestedobjatt--describe_output--signature"></a>
+### Nested Schema for `describe_output.signature`
+
+Read-Only:
+
+- `name` (String)
+- `type` (String)
+
+
+<a id="nestedobjatt--describe_output--target_path"></a>
+### Nested Schema for `describe_output.target_path`
+
+Read-Only:
+
+- `path_on_stage` (String)
+- `stage_location` (String)
+
 
 
 <a id="nestedatt--parameters"></a>
@@ -234,8 +335,9 @@ Read-Only:
 Import is supported using the following syntax:
 
 ```shell
-terraform import snowflake_procedure_javascript.example '"<database_name>"."<schema_name>"."<function_name>"(varchar, varchar, varchar)'
+terraform import snowflake_procedure_javascript.example '"<database_name>"."<schema_name>"."<procedure_name>"(varchar, number)'
 ```
 
-Note: Snowflake is not returning all information needed to populate the state correctly after import (e.g. data types with attributes like NUMBER(32, 10) are returned as NUMBER, default values for arguments are not returned at all).
-Also, `ALTER` for functions is very limited so most of the attributes on this resource are marked as force new. Because of that, in multiple situations plan won't be empty after importing and manual state operations may be required.
+Note: Snowflake does not return all the information needed to populate the state after import: data types are returned without their attributes (e.g. `NUMBER(32, 10)` is returned as `NUMBER`), and the default values of arguments are not returned at all.
+Also, `ALTER PROCEDURE` can change only a few attributes, so most of the attributes of this resource are marked as force new. Because of that, in multiple situations the plan won't be empty after importing, and manual state operations may be required.
+Importing a procedure written in a language other than JavaScript fails.

@@ -50,10 +50,10 @@ func TestAcc_ProcedureJavascript_InlineBasic(t *testing.T) {
 					t,
 					resourceassert.ProcedureJavascriptResource(t, procedureModel.ResourceReference()).
 						HasNameString(id.Name()).
-						HasIsSecureString(r.BooleanDefault).
-						HasCommentString(sdk.DefaultProcedureComment).
+						HasSecureString(r.BooleanDefault).
+						HasNoComment().
 						HasProcedureDefinitionString(definition).
-						HasProcedureLanguageString("JAVASCRIPT").
+						HasLanguage("JAVASCRIPT").
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
 					resourceshowoutputassert.ProcedureShowOutput(t, procedureModel.ResourceReference()).
 						HasIsSecure(false),
@@ -84,13 +84,13 @@ func TestAcc_ProcedureJavascript_InlineBasic(t *testing.T) {
 				ResourceName:            procedureModel.ResourceReference(),
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"is_secure", "arguments.0.arg_data_type", "null_input_behavior", "execute_as"},
+				ImportStateVerifyIgnore: []string{"secure", "comment", "arguments.0.arg_data_type", "returns.0.result_data_type", "null_input_behavior", "execute_as"},
 				ImportStateCheck: assertThatImport(
 					t,
 					resourceassert.ImportedProcedureJavascriptResource(t, id.FullyQualifiedName()).
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
 					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "arguments.0.arg_name", argName)),
-					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "arguments.0.arg_data_type", "VARCHAR(16777216)")),
+					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "arguments.0.arg_data_type", "VARCHAR")),
 					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "arguments.0.arg_default_value", "")),
 				),
 			},
@@ -118,14 +118,14 @@ func TestAcc_ProcedureJavascript_InlineFull(t *testing.T) {
 
 	procedureModel := model.ProcedureJavascriptBasicInline("w", id, dataType, definition).
 		WithArgument(argName, dataType).
-		WithIsSecure("false").
+		WithSecure("false").
 		WithNullInputBehavior(string(sdk.NullInputBehaviorCalledOnNullInput)).
 		WithExecuteAs(string(sdk.ExecuteAsCaller)).
 		WithComment("some comment")
 
 	procedureModelUpdateWithoutRecreation := model.ProcedureJavascriptBasicInline("w", id, dataType, definition).
 		WithArgument(argName, dataType).
-		WithIsSecure("false").
+		WithSecure("false").
 		WithNullInputBehavior(string(sdk.NullInputBehaviorCalledOnNullInput)).
 		WithExecuteAs(string(sdk.ExecuteAsOwner)).
 		WithComment("some other comment")
@@ -144,10 +144,10 @@ func TestAcc_ProcedureJavascript_InlineFull(t *testing.T) {
 					t,
 					resourceassert.ProcedureJavascriptResource(t, procedureModel.ResourceReference()).
 						HasNameString(id.Name()).
-						HasIsSecureString(r.BooleanFalse).
+						HasSecureString(r.BooleanFalse).
 						HasProcedureDefinitionString(definition).
 						HasCommentString("some comment").
-						HasProcedureLanguageString("JAVASCRIPT").
+						HasLanguage("JAVASCRIPT").
 						HasExecuteAsString(string(sdk.ExecuteAsCaller)).
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
 					resourceshowoutputassert.ProcedureShowOutput(t, procedureModel.ResourceReference()).
@@ -159,13 +159,13 @@ func TestAcc_ProcedureJavascript_InlineFull(t *testing.T) {
 				ResourceName:            procedureModel.ResourceReference(),
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"arguments.0.arg_data_type"},
+				ImportStateVerifyIgnore: []string{"arguments.0.arg_data_type", "returns.0.result_data_type"},
 				ImportStateCheck: assertThatImport(
 					t,
 					resourceassert.ImportedProcedureJavascriptResource(t, id.FullyQualifiedName()).
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
 					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "arguments.0.arg_name", argName)),
-					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "arguments.0.arg_data_type", "VARCHAR(16777216)")),
+					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "arguments.0.arg_data_type", "VARCHAR")),
 					assert.CheckImport(importchecks.TestCheckResourceAttrInstanceState(helpers.EncodeResourceIdentifier(id), "arguments.0.arg_default_value", "")),
 				),
 			},
@@ -181,10 +181,10 @@ func TestAcc_ProcedureJavascript_InlineFull(t *testing.T) {
 					t,
 					resourceassert.ProcedureJavascriptResource(t, procedureModelUpdateWithoutRecreation.ResourceReference()).
 						HasNameString(id.Name()).
-						HasIsSecureString(r.BooleanFalse).
+						HasSecureString(r.BooleanFalse).
 						HasProcedureDefinitionString(definition).
 						HasCommentString("some other comment").
-						HasProcedureLanguageString("JAVASCRIPT").
+						HasLanguage("JAVASCRIPT").
 						HasExecuteAsString(string(sdk.ExecuteAsOwner)).
 						HasFullyQualifiedNameString(id.FullyQualifiedName()),
 					resourceshowoutputassert.ProcedureShowOutput(t, procedureModelUpdateWithoutRecreation.ResourceReference()).

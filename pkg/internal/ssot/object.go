@@ -27,7 +27,7 @@ type Object struct {
 	DescribeUsesShowId                  bool
 	HasPartialOnUpdate                  bool
 	AdditionalDescribeOutputDescription string
-	// DescribeDetailsName is the SDK type in schemas.Describe<Name>Schema.
+	// DescribeDetailsName is the SDK type of the DESCRIBE details, which names schemas.Describe<DescribeDetailsName>Schema and schemas.<DescribeDetailsName>ToSchema.
 	// Empty uses Name plus Details.
 	DescribeDetailsName string
 	IdType              string
@@ -116,6 +116,8 @@ type ObjectVariant struct {
 	// RequestObjectName is the CREATE and ALTER query-struct stem when it differs from Name.
 	// Empty uses Name. AdaptiveWarehouse yields CreateAdaptiveWarehouse.
 	RequestObjectName string
+	// ParametersFromBase takes the parameters of the base catalog level instead of the level named after the variant.
+	ParametersFromBase bool
 	// SchemaShowFromBase reuses the base SHOW schema. SchemaShow stays on.
 	// No Show<Variant>Schema is generated. The variant resource uses Show<Base>Schema.
 	SchemaShowFromBase bool
@@ -652,9 +654,12 @@ func (obj Object) ResourceAttributes() []Attribute {
 func (obj Object) ObjectName() string { return obj.Name }
 
 // ParameterLevel is the catalog level for this object, derived from Name (Schema is ParameterLevelSchema).
-// Variant.Of does not change this level. A variant that needs a different catalog level
-// will require an explicit SSOT parameter-level override.
+// Variant.Of does not change this level, unless Variant.ParametersFromBase is set: then the level is that of the base.
+// A variant that needs a different catalog level has its own level in the catalog.
 func (obj Object) ParameterLevel() ParameterLevel {
+	if obj.Variant != nil && obj.Variant.ParametersFromBase && obj.Variant.Of != nil {
+		return obj.Variant.Of.ParameterLevel()
+	}
 	return ParameterLevel(strings.ToUpper(genhelpers.ToSnakeCase(obj.Name)))
 }
 

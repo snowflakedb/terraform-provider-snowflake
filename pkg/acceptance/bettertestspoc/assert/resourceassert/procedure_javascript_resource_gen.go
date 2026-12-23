@@ -3,9 +3,11 @@
 package resourceassert
 
 import (
+	"strconv"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type ProcedureJavascriptResourceAssert struct {
@@ -47,7 +49,7 @@ func (p *ProcedureJavascriptResourceAssert) HasName(expected string) *ProcedureJ
 	return p
 }
 
-// typed assert for "arguments" (type: List, subtype: Map) is not currently supported
+// typed assert for "arguments" (type: List) is not currently supported
 
 func (p *ProcedureJavascriptResourceAssert) HasComment(expected string) *ProcedureJavascriptResourceAssert {
 	p.StringValueSet("comment", expected)
@@ -64,13 +66,18 @@ func (p *ProcedureJavascriptResourceAssert) HasExecuteAs(expected string) *Proce
 	return p
 }
 
+func (p *ProcedureJavascriptResourceAssert) HasExecuteAsEnum(expected sdk.ExecuteAs) *ProcedureJavascriptResourceAssert {
+	p.StringValueSet("execute_as", string(expected))
+	return p
+}
+
 func (p *ProcedureJavascriptResourceAssert) HasFullyQualifiedName(expected string) *ProcedureJavascriptResourceAssert {
 	p.StringValueSet("fully_qualified_name", expected)
 	return p
 }
 
-func (p *ProcedureJavascriptResourceAssert) HasIsSecure(expected string) *ProcedureJavascriptResourceAssert {
-	p.StringValueSet("is_secure", expected)
+func (p *ProcedureJavascriptResourceAssert) HasLanguage(expected string) *ProcedureJavascriptResourceAssert {
+	p.StringValueSet("language", expected)
 	return p
 }
 
@@ -79,8 +86,18 @@ func (p *ProcedureJavascriptResourceAssert) HasLogEventLevel(expected string) *P
 	return p
 }
 
+func (p *ProcedureJavascriptResourceAssert) HasLogEventLevelEnum(expected sdk.LogLevel) *ProcedureJavascriptResourceAssert {
+	p.StringValueSet("log_event_level", string(expected))
+	return p
+}
+
 func (p *ProcedureJavascriptResourceAssert) HasLogLevel(expected string) *ProcedureJavascriptResourceAssert {
 	p.StringValueSet("log_level", expected)
+	return p
+}
+
+func (p *ProcedureJavascriptResourceAssert) HasLogLevelEnum(expected sdk.LogLevel) *ProcedureJavascriptResourceAssert {
+	p.StringValueSet("log_level", string(expected))
 	return p
 }
 
@@ -89,8 +106,18 @@ func (p *ProcedureJavascriptResourceAssert) HasMetricLevel(expected string) *Pro
 	return p
 }
 
+func (p *ProcedureJavascriptResourceAssert) HasMetricLevelEnum(expected sdk.MetricLevel) *ProcedureJavascriptResourceAssert {
+	p.StringValueSet("metric_level", string(expected))
+	return p
+}
+
 func (p *ProcedureJavascriptResourceAssert) HasNullInputBehavior(expected string) *ProcedureJavascriptResourceAssert {
 	p.StringValueSet("null_input_behavior", expected)
+	return p
+}
+
+func (p *ProcedureJavascriptResourceAssert) HasNullInputBehaviorEnum(expected sdk.NullInputBehavior) *ProcedureJavascriptResourceAssert {
+	p.StringValueSet("null_input_behavior", string(expected))
 	return p
 }
 
@@ -99,18 +126,25 @@ func (p *ProcedureJavascriptResourceAssert) HasProcedureDefinition(expected stri
 	return p
 }
 
-func (p *ProcedureJavascriptResourceAssert) HasProcedureLanguage(expected string) *ProcedureJavascriptResourceAssert {
-	p.StringValueSet("procedure_language", expected)
+// typed assert for "returns" (type: List) is not currently supported
+
+func (p *ProcedureJavascriptResourceAssert) HasSecure(expected string) *ProcedureJavascriptResourceAssert {
+	p.StringValueSet("secure", expected)
 	return p
 }
 
-func (p *ProcedureJavascriptResourceAssert) HasReturnType(expected string) *ProcedureJavascriptResourceAssert {
-	p.StringValueSet("return_type", expected)
+func (p *ProcedureJavascriptResourceAssert) HasSecureBool(expected bool) *ProcedureJavascriptResourceAssert {
+	p.StringValueSet("secure", strconv.FormatBool(expected))
 	return p
 }
 
 func (p *ProcedureJavascriptResourceAssert) HasTraceLevel(expected string) *ProcedureJavascriptResourceAssert {
 	p.StringValueSet("trace_level", expected)
+	return p
+}
+
+func (p *ProcedureJavascriptResourceAssert) HasTraceLevelEnum(expected sdk.TraceLevel) *ProcedureJavascriptResourceAssert {
+	p.StringValueSet("trace_level", string(expected))
 	return p
 }
 
@@ -153,8 +187,8 @@ func (p *ProcedureJavascriptResourceAssert) HasFullyQualifiedNameString(expected
 	return p
 }
 
-func (p *ProcedureJavascriptResourceAssert) HasIsSecureString(expected string) *ProcedureJavascriptResourceAssert {
-	p.ValueSet("is_secure", expected)
+func (p *ProcedureJavascriptResourceAssert) HasLanguageString(expected string) *ProcedureJavascriptResourceAssert {
+	p.ValueSet("language", expected)
 	return p
 }
 
@@ -183,13 +217,8 @@ func (p *ProcedureJavascriptResourceAssert) HasProcedureDefinitionString(expecte
 	return p
 }
 
-func (p *ProcedureJavascriptResourceAssert) HasProcedureLanguageString(expected string) *ProcedureJavascriptResourceAssert {
-	p.ValueSet("procedure_language", expected)
-	return p
-}
-
-func (p *ProcedureJavascriptResourceAssert) HasReturnTypeString(expected string) *ProcedureJavascriptResourceAssert {
-	p.ValueSet("return_type", expected)
+func (p *ProcedureJavascriptResourceAssert) HasSecureString(expected string) *ProcedureJavascriptResourceAssert {
+	p.ValueSet("secure", expected)
 	return p
 }
 
@@ -237,8 +266,8 @@ func (p *ProcedureJavascriptResourceAssert) HasNoFullyQualifiedName() *Procedure
 	return p
 }
 
-func (p *ProcedureJavascriptResourceAssert) HasNoIsSecure() *ProcedureJavascriptResourceAssert {
-	p.ValueNotSet("is_secure")
+func (p *ProcedureJavascriptResourceAssert) HasNoLanguage() *ProcedureJavascriptResourceAssert {
+	p.ValueNotSet("language")
 	return p
 }
 
@@ -267,13 +296,8 @@ func (p *ProcedureJavascriptResourceAssert) HasNoProcedureDefinition() *Procedur
 	return p
 }
 
-func (p *ProcedureJavascriptResourceAssert) HasNoProcedureLanguage() *ProcedureJavascriptResourceAssert {
-	p.ValueNotSet("procedure_language")
-	return p
-}
-
-func (p *ProcedureJavascriptResourceAssert) HasNoReturnType() *ProcedureJavascriptResourceAssert {
-	p.ValueNotSet("return_type")
+func (p *ProcedureJavascriptResourceAssert) HasNoSecure() *ProcedureJavascriptResourceAssert {
+	p.ValueNotSet("secure")
 	return p
 }
 
@@ -311,8 +335,8 @@ func (p *ProcedureJavascriptResourceAssert) HasFullyQualifiedNameEmpty() *Proced
 	return p
 }
 
-func (p *ProcedureJavascriptResourceAssert) HasIsSecureEmpty() *ProcedureJavascriptResourceAssert {
-	p.ValueSet("is_secure", "")
+func (p *ProcedureJavascriptResourceAssert) HasLanguageEmpty() *ProcedureJavascriptResourceAssert {
+	p.ValueSet("language", "")
 	return p
 }
 
@@ -336,8 +360,8 @@ func (p *ProcedureJavascriptResourceAssert) HasNullInputBehaviorEmpty() *Procedu
 	return p
 }
 
-func (p *ProcedureJavascriptResourceAssert) HasProcedureLanguageEmpty() *ProcedureJavascriptResourceAssert {
-	p.ValueSet("procedure_language", "")
+func (p *ProcedureJavascriptResourceAssert) HasSecureEmpty() *ProcedureJavascriptResourceAssert {
+	p.ValueSet("secure", "")
 	return p
 }
 
@@ -385,8 +409,8 @@ func (p *ProcedureJavascriptResourceAssert) HasFullyQualifiedNameNotEmpty() *Pro
 	return p
 }
 
-func (p *ProcedureJavascriptResourceAssert) HasIsSecureNotEmpty() *ProcedureJavascriptResourceAssert {
-	p.ValuePresent("is_secure")
+func (p *ProcedureJavascriptResourceAssert) HasLanguageNotEmpty() *ProcedureJavascriptResourceAssert {
+	p.ValuePresent("language")
 	return p
 }
 
@@ -415,13 +439,8 @@ func (p *ProcedureJavascriptResourceAssert) HasProcedureDefinitionNotEmpty() *Pr
 	return p
 }
 
-func (p *ProcedureJavascriptResourceAssert) HasProcedureLanguageNotEmpty() *ProcedureJavascriptResourceAssert {
-	p.ValuePresent("procedure_language")
-	return p
-}
-
-func (p *ProcedureJavascriptResourceAssert) HasReturnTypeNotEmpty() *ProcedureJavascriptResourceAssert {
-	p.ValuePresent("return_type")
+func (p *ProcedureJavascriptResourceAssert) HasSecureNotEmpty() *ProcedureJavascriptResourceAssert {
+	p.ValuePresent("secure")
 	return p
 }
 

@@ -128,11 +128,6 @@ func NewProcedureReturnsResultDataTypeRequest(
 	return &s
 }
 
-func (s *ProcedureReturnsResultDataTypeRequest) WithNull(null bool) *ProcedureReturnsResultDataTypeRequest {
-	s.Null = &null
-	return s
-}
-
 func (s *ProcedureReturnsResultDataTypeRequest) WithNotNull(notNull bool) *ProcedureReturnsResultDataTypeRequest {
 	s.NotNull = &notNull
 	return s
@@ -216,11 +211,6 @@ func NewProcedureJavascriptReturnsRequest(
 	s := ProcedureJavascriptReturnsRequest{}
 	s.ResultDataType = resultDataType
 	return &s
-}
-
-func (s *ProcedureJavascriptReturnsRequest) WithNull(null bool) *ProcedureJavascriptReturnsRequest {
-	s.Null = &null
-	return s
 }
 
 func (s *ProcedureJavascriptReturnsRequest) WithNotNull(notNull bool) *ProcedureJavascriptReturnsRequest {

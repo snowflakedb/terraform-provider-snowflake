@@ -4,6 +4,52 @@ This document describes the changes between v2.25.x and v2.26.0. For the general
 
 ## v2.25.x ➞ v2.26.0
 
+### *(breaking change)* Function and procedure resources refresh
+
+We are refreshing the function and procedure resources one by one. The refreshed resources are listed below. The other ones keep their current behavior until they are refreshed.
+
+#### [`snowflake_procedure_javascript`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/procedure_javascript)
+
+Things to know:
+- `return_type` is replaced with the `returns` block. `result_data_type` is the data type, and the optional `not_null` sets `RETURNS ... NOT NULL`.
+- `procedure_language` is renamed to `language`.
+- `is_secure` is renamed to `secure`. Changing it recreates the procedure, because [`ALTER PROCEDURE`](https://docs.snowflake.com/en/sql-reference/sql/alter-procedure) cannot change it. Previously, the change was accepted but never applied.
+- `comment` no longer defaults to `user-defined procedure`. When it is not set, the comment that Snowflake reports does not cause a diff.
+- `describe_output` holds the output of `DESCRIBE PROCEDURE`.
+- External changes to `secure`, `null_input_behavior`, and `execute_as` are detected. Previously, the provider did not read them.
+- With the [`HIERARCHY_RENAMES` experiment](../MIGRATION_GUIDE.md#new-feature-a-new-experiment-for-handling-renames-in-object-hierarchy), changing `database` or `schema` moves the procedure instead of recreating it.
+- Importing a procedure written in another language fails. Import supports the [`IMPORT_PERMISSIVE_MODE` experiment](../MIGRATION_GUIDE.md#new-feature-opt-in-experiment-permissive-import-mode).
+
+Before:
+
+```terraform
+resource "snowflake_procedure_javascript" "example" {
+  # ...
+  return_type = "VARCHAR(100)"
+  is_secure   = "true"
+}
+```
+
+After:
+
+```terraform
+resource "snowflake_procedure_javascript" "example" {
+  # ...
+  returns {
+    result_data_type = "VARCHAR(100)"
+  }
+  secure = "true"
+}
+```
+
+The state is upgraded automatically: `return_type`, `procedure_language`, and `is_secure` are moved to the new fields, and a `comment` equal to `user-defined procedure` is removed. Update your configuration as above before running `terraform plan`, otherwise it fails on the removed fields.
+
+#### All function and procedure resources
+
+- `show_output` has typed values: lists and objects instead of strings, for example `secrets` is a list of objects, and `arguments_raw` is replaced with `arguments`. If you reference these fields, update the references. The state is upgraded automatically, and the next refresh reads `show_output` again.
+- The procedure resources accept `RESTRICTED CALLER` in `execute_as`.
+- The `parameters` output of the procedure resources has the [`AUTO_EVENT_LOGGING`](https://docs.snowflake.com/en/sql-reference/parameters#label-auto-event-logging) parameter. Snowflake accepts it only for SQL procedures.
+
 ### *(breaking change)* `snowflake_pipe` `error_integration` is treated as an identifier
 
 Previously, [`snowflake_pipe`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/pipe) sent `error_integration` to Snowflake as it was written, without quotes, so Snowflake turned the name into upper case. Every other identifier in the provider is quoted and case-sensitive. The provider now handles `error_integration` the same way, so the value has to match the name of the [notification integration](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration) exactly. A name in double quotes is still the same name, and the quoting difference in the configuration is ignored. This resource is still in preview.
@@ -31,6 +77,12 @@ State is upgraded automatically. The next refresh reads the name that Snowflake 
 ### *(new feature)* Permissive import mode rolled out to more resources
 
 The [`IMPORT_PERMISSIVE_MODE` opt-in experiment](../MIGRATION_GUIDE.md#new-feature-opt-in-experiment-permissive-import-mode) now supports more resources, including the Git repository OAuth 2.0 and token API integration resources. The linked entry explains the enforcing and permissive import modes and how to enable the experiment. The [experimental features section of the v2.26.0 documentation](https://registry.terraform.io/providers/snowflakedb/snowflake/2.26.0/docs#experimental-features) lists all the supported resources.
+
+Without the experiment, the behavior of these resources does not change. No configuration changes are required unless you want to enable the experiment.
+
+### *(new feature)* Hierarchy renames rolled out to more resources
+
+The [`HIERARCHY_RENAMES` opt-in experiment](../MIGRATION_GUIDE.md#new-feature-a-new-experiment-for-handling-renames-in-object-hierarchy) now supports more resources, including [`snowflake_procedure_javascript`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/procedure_javascript). With the experiment enabled, changing `database` or `schema` on a supported resource no longer recreates the object. The linked entry describes every case the provider handles and how to enable the experiment. The [experimental features section of the v2.26.0 documentation](https://registry.terraform.io/providers/snowflakedb/snowflake/2.26.0/docs#experimental-features) lists all the supported resources.
 
 Without the experiment, the behavior of these resources does not change. No configuration changes are required unless you want to enable the experiment.
 

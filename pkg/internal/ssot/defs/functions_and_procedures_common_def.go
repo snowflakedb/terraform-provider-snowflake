@@ -1,6 +1,10 @@
 package defs
 
-import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
+import (
+	"strings"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
+)
 
 // NullInputBehavior is how a function or procedure is called with null arguments. Snowflake accepts STRICT and reports it
 // as RETURNS NULL ON NULL INPUT.
@@ -31,12 +35,14 @@ var functionAndProcedureAttrs = struct {
 	ColumnDataType             ssot.Attribute
 }{
 	IsSecure: ssot.Attribute{
-		Name:          "is_secure",
-		Type:          ssot.AttrBool,
-		CreateSql:     ssot.BoolKeyword(ssot.Sql("SECURE")),
-		StoredAsText:  true,
-		BoolTrueValue: "Y",
-		OptionalInDb:  true,
+		Name:                "secure",
+		ShowName:            "is_secure",
+		Type:                ssot.AttrBool,
+		CreateSql:           ssot.BoolKeyword(),
+		StoredAsText:        true,
+		BoolTrueValue:       "Y",
+		OptionalInDb:        true,
+		HasSnowflakeDefault: true,
 	},
 	CopyGrants: ssot.Attribute{
 		Name:      "copy_grants",
@@ -45,29 +51,37 @@ var functionAndProcedureAttrs = struct {
 		CreateSql: ssot.BoolKeyword(ssot.Sql("COPY GRANTS")),
 	},
 	ArgName: ssot.Attribute{
-		Name:      "arg_name",
-		Type:      ssot.AttrString,
-		Required:  true,
-		CreateSql: ssot.TextKeyword(ssot.DoubleQuotes()),
+		Name:        "arg_name",
+		Type:        ssot.AttrString,
+		Required:    true,
+		ForceNew:    true,
+		CreateSql:   ssot.TextKeyword(ssot.DoubleQuotes()),
+		Description: "The argument name. The provider wraps it in double quotes by default, so be aware of that while referencing the argument in the function or procedure definition.",
 	},
 	ArgDataType: ssot.Attribute{
-		Name:      "arg_data_type",
-		Type:      ssot.AttrString,
-		Required:  true,
-		CreateSql: ssot.PredefinedType("datatypes.DataType", ssot.NoQuotes(), ssot.NoEquals()),
+		Name:        "arg_data_type",
+		Type:        ssot.AttrString,
+		Required:    true,
+		ForceNew:    true,
+		CreateSql:   ssot.PredefinedType("datatypes.DataType", ssot.NoQuotes(), ssot.NoEquals()),
+		Description: "The argument type.",
 	},
 	ArgDefaultValue: ssot.Attribute{
-		Name:      "arg_default_value",
-		Type:      ssot.AttrString,
-		CreateSql: ssot.PlainParameter(ssot.Sql("DEFAULT"), ssot.NoEquals(), ssot.FieldName("DefaultValue")),
+		Name:        "arg_default_value",
+		Type:        ssot.AttrString,
+		ForceNew:    true,
+		CreateSql:   ssot.PlainParameter(ssot.Sql("DEFAULT"), ssot.NoEquals(), ssot.FieldName("DefaultValue")),
+		Description: "Optional default value for the argument. For text values use single quotes. Numeric values can be unquoted. External changes for this field won't be detected. In case you want to apply external changes, you can re-create the resource manually using \"terraform taint\".",
 	},
 	NullInputBehavior: ssot.Attribute{
-		Name:           "null_input_behavior",
-		Type:           ssot.AttrEnum,
-		Enum:           NullInputBehavior,
-		CreateSql:      ssot.EnumKeyword(),
-		ShowName:       "null handling",
-		OptionalInShow: true,
+		Name:                "null_input_behavior",
+		Type:                ssot.AttrEnum,
+		Enum:                NullInputBehavior,
+		CreateSql:           ssot.EnumKeyword(),
+		ShowName:            "null handling",
+		OptionalInShow:      true,
+		ForceNew:            true,
+		HasSnowflakeDefault: true,
 	},
 	RuntimeVersion: ssot.Attribute{
 		Name:           "runtime_version",
@@ -128,14 +142,15 @@ var functionAndProcedureAttrs = struct {
 		OptionalInShow: true,
 	},
 	Comment: ssot.Attribute{
-		Name:     "comment",
-		Type:     ssot.AttrString,
-		ShowName: "description",
+		Name:                "comment",
+		Type:                ssot.AttrString,
+		ShowName:            "description",
+		HasSnowflakeDefault: true,
 	},
 	ReturnNotNull: ssot.Attribute{
 		Name:      "not_null",
 		Type:      ssot.AttrBool,
-		SqlOnly:   true,
+		ForceNew:  true,
 		CreateSql: ssot.BoolKeyword(ssot.Sql("NOT NULL")),
 	},
 	ColumnName: ssot.Attribute{
@@ -156,10 +171,13 @@ var functionAndProcedureAttrs = struct {
 // the list is empty.
 func functionAndProcedureArguments(structName string) ssot.Attribute {
 	return ssot.Attribute{
-		Name: "arguments",
-		Type: ssot.AttrList,
+		Name:       "arguments",
+		Type:       ssot.AttrList,
+		ForceNew:   true,
+		SkipCreate: true,
 		Elem: &ssot.Attribute{
 			Type:      ssot.AttrObject,
+			ForceNew:  true,
 			CreateSql: ssot.ObjectParameter(),
 			Children: []ssot.Attribute{
 				functionAndProcedureAttrs.ArgName,
@@ -173,7 +191,7 @@ func functionAndProcedureArguments(structName string) ssot.Attribute {
 
 func handlerLanguage(language string) ssot.Attribute {
 	return ssot.Attribute{
-		Name:      "language",
+		Name:      "language_" + strings.ToLower(language),
 		SqlOnly:   true,
 		CreateSql: ssot.StaticSQL("language", "LANGUAGE "+language),
 	}
@@ -181,7 +199,7 @@ func handlerLanguage(language string) ssot.Attribute {
 
 // functionAndProcedureReturns is RETURNS of owner, such as Procedure: a type that may be NULL or NOT NULL, or a table.
 func functionAndProcedureReturns(owner string) ssot.Attribute {
-	resultDataType := resultDataTypeWithNulls("result_data_type", ssot.ObjectParameter(ssot.KeywordShape(), ssot.StructName(owner+"ReturnsResultDataType")))
+	resultDataType := resultDataTypeWithNotNull("result_data_type", ssot.ObjectParameter(ssot.KeywordShape(), ssot.StructName(owner+"ReturnsResultDataType")))
 	table := returnsTable(owner)
 	return ssot.Attribute{
 		Name:        "returns",
@@ -194,22 +212,36 @@ func functionAndProcedureReturns(owner string) ssot.Attribute {
 	}
 }
 
-// resultDataTypeWithNulls is a result type that may be NULL or NOT NULL.
-func resultDataTypeWithNulls(name string, clause ssot.SqlClause) ssot.Attribute {
-	null := ssot.Attribute{Name: "null", Type: ssot.AttrBool, CreateSql: ssot.BoolKeyword()}
-	notNull := ssot.Attribute{Name: "not_null", Type: ssot.AttrBool, CreateSql: ssot.BoolKeyword(ssot.Sql("NOT NULL"))}
+// resultDataTypeWithNotNull is a result type that may be NOT NULL.
+func resultDataTypeWithNotNull(name string, clause ssot.SqlClause) ssot.Attribute {
 	return ssot.Attribute{
-		Name:      name,
-		Type:      ssot.AttrObject,
-		SqlOnly:   true,
-		CreateSql: clause,
+		Name:       name,
+		Type:       ssot.AttrObject,
+		SqlOnly:    true,
+		ForceNew:   true,
+		SkipCreate: true,
+		CreateSql:  clause,
 		Children: []ssot.Attribute{
-			{Name: "result_data_type", Type: ssot.AttrString, Required: true, CreateSql: ssot.PredefinedType("datatypes.DataType", ssot.NoQuotes(), ssot.NoEquals())},
-			null,
-			notNull,
+			{
+				Name:        "result_data_type",
+				Type:        ssot.AttrString,
+				Required:    true,
+				ForceNew:    true,
+				CreateSql:   ssot.PredefinedType("datatypes.DataType", ssot.NoQuotes(), ssot.NoEquals()),
+				Description: "The Snowflake data type of the result. Use the Snowflake data type that corresponds to the type of the language that you are using.",
+			},
+			functionAndProcedureAttrs.ReturnNotNull,
 		},
-		Validations: []ssot.Validation{ssot.Conflicting(null, notNull)},
 	}
+}
+
+// returnsResultDataType is RETURNS of a language that returns a result data type only, with no table: a required resource block
+// of the result data type and not_null.
+func returnsResultDataType(clause ssot.SqlClause) ssot.Attribute {
+	attr := resultDataTypeWithNotNull("returns", clause)
+	attr.SqlOnly = false
+	attr.Required = true
+	return attr
 }
 
 // returnsTable is RETURNS TABLE of owner, such as Procedure. Snowflake requires the parentheses when the column list is
@@ -262,9 +294,9 @@ var functionAndProcedureShowAttrs = struct {
 	MinNumArguments:    ssot.Attribute{Name: "min_num_arguments", Type: ssot.AttrInt, Readonly: true},
 	MaxNumArguments:    ssot.Attribute{Name: "max_num_arguments", Type: ssot.AttrInt, Readonly: true},
 	Arguments:          ssot.Attribute{Name: "arguments", Type: ssot.AttrString, Readonly: true, ManualConvert: true, PairedPlainKind: "[]datatypes.DataType"},
-	ArgumentsRaw:       ssot.Attribute{Name: "arguments_raw", Type: ssot.AttrString, Readonly: true},
+	ArgumentsRaw:       ssot.Attribute{Name: "arguments_raw", Type: ssot.AttrString, Readonly: true, SkipInSchema: true},
 	ReturnType:         ssot.Attribute{Name: "return_type", Type: ssot.AttrString, Readonly: true},
-	ReturnTypeRaw:      ssot.Attribute{Name: "return_type_raw", Type: ssot.AttrString, Readonly: true},
+	ReturnTypeRaw:      ssot.Attribute{Name: "return_type_raw", Type: ssot.AttrString, Readonly: true, SkipInSchema: true},
 	CatalogName:        ssot.Attribute{Name: "catalog_name", Type: ssot.AttrString, Readonly: true, ManualConvert: true},
 	IsTableFunction:    ssot.Attribute{Name: "is_table_function", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
 	ValidForClustering: ssot.Attribute{Name: "valid_for_clustering", Type: ssot.AttrBool, StoredAsText: true, BoolTrueValue: "Y", Readonly: true},
@@ -287,7 +319,7 @@ var functionAndProcedureDescribeAttrs = struct {
 	Property:   ssot.Attribute{Name: "property", Type: ssot.AttrString, Readonly: true},
 	Value:      ssot.Attribute{Name: "value", Type: ssot.AttrString, Readonly: true, OptionalInDb: true},
 	Signature:  ssot.Attribute{Name: "signature", Type: ssot.AttrString, Readonly: true, PairedPlainKind: "[]NormalizedArgument"},
-	Returns:    ssot.Attribute{Name: "returns", Type: ssot.AttrString, Readonly: true, PairedPlainKind: "NormalizedReturns"},
+	Returns:    ssot.Attribute{Name: "returns", Type: ssot.AttrString, SdkString: true, Readonly: true, PairedPlainKind: "NormalizedReturns"},
 	Language:   ssot.Attribute{Name: "language", Type: ssot.AttrString, Readonly: true},
 	Volatility: ssot.Attribute{Name: "volatility", Type: ssot.AttrEnum, Enum: ReturnResultsBehavior, Readonly: true, OptionalInShow: true},
 	// TargetPath is the stage and the path of functionAndProcedureAttrs.TargetPath, which CREATE sends as one string.
@@ -308,4 +340,9 @@ var functionAndProcedureDescribeAttrs = struct {
 
 func describePackageList(name string) ssot.Attribute {
 	return ssot.Attribute{Name: name, Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrString}, Readonly: true}
+}
+
+func describedAttr(attr ssot.Attribute, description string) ssot.Attribute {
+	attr.Description = description
+	return attr
 }

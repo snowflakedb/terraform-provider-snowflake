@@ -9,11 +9,8 @@ var functionScalaAttrs = struct {
 	RuntimeVersion ssot.Attribute
 	Handler        ssot.Attribute
 }{
-	Arguments: functionAndProcedureArguments("FunctionArgument"),
-	Returns: requiredAttr(resultDataTypeWithNulls(
-		"returns",
-		ssot.ObjectParameter(ssot.Sql("RETURNS"), ssot.KeywordShape(), ssot.StructName("FunctionScalaReturns")),
-	)),
+	Arguments:      functionAndProcedureArguments("FunctionArgument"),
+	Returns:        returnsResultDataType(ssot.ObjectParameter(ssot.Sql("RETURNS"), ssot.KeywordShape(), ssot.StructName("FunctionScalaReturns"))),
 	Language:       handlerLanguage("SCALA"),
 	RuntimeVersion: requiredAttr(functionAndProcedureAttrs.RuntimeVersion),
 	Handler:        requiredAttr(functionAndProcedureAttrs.Handler),

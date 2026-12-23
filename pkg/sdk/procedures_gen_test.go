@@ -23,13 +23,11 @@ const (
 	case_Procedures_validation_CreateJava_opts_ConflictingFields                           testCaseName = "validation_CreateJava_opts_ConflictingFields"
 	case_Procedures_validation_CreateJava_opts_Returns_ExactlyOneValueSet_NoneSet          testCaseName = "validation_CreateJava_opts_Returns_ExactlyOneValueSet_NoneSet"
 	case_Procedures_validation_CreateJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet   testCaseName = "validation_CreateJava_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields    testCaseName = "validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields"
 	case_Procedures_validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier       testCaseName = "validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier"
 	case_Procedures_sql_CreateJava_basic                                                   testCaseName = "sql_CreateJava_basic"
 	case_Procedures_sql_CreateJava_all                                                     testCaseName = "sql_CreateJava_all"
 	case_Procedures_validation_CreateJavascript_name_ValidIdentifier                       testCaseName = "validation_CreateJavascript_name_ValidIdentifier"
 	case_Procedures_validation_CreateJavascript_opts_ConflictingFields                     testCaseName = "validation_CreateJavascript_opts_ConflictingFields"
-	case_Procedures_validation_CreateJavascript_opts_Returns_ConflictingFields             testCaseName = "validation_CreateJavascript_opts_Returns_ConflictingFields"
 	case_Procedures_sql_CreateJavascript_basic                                             testCaseName = "sql_CreateJavascript_basic"
 	case_Procedures_sql_CreateJavascript_all                                               testCaseName = "sql_CreateJavascript_all"
 	case_Procedures_validation_CreatePython_ArtifactRepository_ValidIdentifierIfSet        testCaseName = "validation_CreatePython_ArtifactRepository_ValidIdentifierIfSet"
@@ -37,7 +35,6 @@ const (
 	case_Procedures_validation_CreatePython_opts_ConflictingFields                         testCaseName = "validation_CreatePython_opts_ConflictingFields"
 	case_Procedures_validation_CreatePython_opts_Returns_ExactlyOneValueSet_NoneSet        testCaseName = "validation_CreatePython_opts_Returns_ExactlyOneValueSet_NoneSet"
 	case_Procedures_validation_CreatePython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet testCaseName = "validation_CreatePython_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields  testCaseName = "validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields"
 	case_Procedures_validation_CreatePython_ExternalAccessIntegrations_ValidIdentifier     testCaseName = "validation_CreatePython_ExternalAccessIntegrations_ValidIdentifier"
 	case_Procedures_sql_CreatePython_basic                                                 testCaseName = "sql_CreatePython_basic"
 	case_Procedures_sql_CreatePython_all                                                   testCaseName = "sql_CreatePython_all"
@@ -46,7 +43,6 @@ const (
 	case_Procedures_validation_CreateScala_opts_ConflictingFields                          testCaseName = "validation_CreateScala_opts_ConflictingFields"
 	case_Procedures_validation_CreateScala_opts_Returns_ExactlyOneValueSet_NoneSet         testCaseName = "validation_CreateScala_opts_Returns_ExactlyOneValueSet_NoneSet"
 	case_Procedures_validation_CreateScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet  testCaseName = "validation_CreateScala_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateScala_opts_Returns_ResultDataType_ConflictingFields   testCaseName = "validation_CreateScala_opts_Returns_ResultDataType_ConflictingFields"
 	case_Procedures_validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier      testCaseName = "validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier"
 	case_Procedures_sql_CreateScala_basic                                                  testCaseName = "sql_CreateScala_basic"
 	case_Procedures_sql_CreateScala_all                                                    testCaseName = "sql_CreateScala_all"
@@ -54,7 +50,6 @@ const (
 	case_Procedures_validation_CreateSql_opts_ConflictingFields                            testCaseName = "validation_CreateSql_opts_ConflictingFields"
 	case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet           testCaseName = "validation_CreateSql_opts_Returns_ExactlyOneValueSet_NoneSet"
 	case_Procedures_validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet    testCaseName = "validation_CreateSql_opts_Returns_ExactlyOneValueSet_MoreThanOneSet"
-	case_Procedures_validation_CreateSql_opts_Returns_ResultDataType_ConflictingFields     testCaseName = "validation_CreateSql_opts_Returns_ResultDataType_ConflictingFields"
 	case_Procedures_sql_CreateSql_basic                                                    testCaseName = "sql_CreateSql_basic"
 	case_Procedures_sql_CreateSql_all                                                      testCaseName = "sql_CreateSql_all"
 	case_Procedures_validation_Alter_name_ValidIdentifier                                  testCaseName = "validation_Alter_name_ValidIdentifier"
@@ -143,15 +138,6 @@ var proceduresTests = ProceduresTestsContext{
 				},
 			},
 			validationCase[*CreateJavaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateJava_opts_Returns_ResultDataType_ConflictingFields,
-				ExpectedErr: errOneOf("CreateJavaProcedureOptions.Returns.ResultDataType", "Null", "NotNull"),
-				DefaultModify: func(opts *CreateJavaProcedureOptions) {
-					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
-					opts.Returns.ResultDataType.Null = new(true)
-					opts.Returns.ResultDataType.NotNull = new(true)
-				},
-			},
-			validationCase[*CreateJavaProcedureOptions]{
 				Name:        case_Procedures_validation_CreateJava_ExternalAccessIntegrations_ValidIdentifier,
 				ExpectedErr: errInvalidIdentifier("CreateJavaProcedureOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
 				DefaultModify: func(opts *CreateJavaProcedureOptions) {
@@ -190,14 +176,6 @@ var proceduresTests = ProceduresTestsContext{
 				DefaultModify: func(opts *CreateJavascriptProcedureOptions) {
 					opts.OrReplace = new(true)
 					opts.IfNotExists = new(true)
-				},
-			},
-			validationCase[*CreateJavascriptProcedureOptions]{
-				Name:        case_Procedures_validation_CreateJavascript_opts_Returns_ConflictingFields,
-				ExpectedErr: errOneOf("CreateJavascriptProcedureOptions.Returns", "Null", "NotNull"),
-				DefaultModify: func(opts *CreateJavascriptProcedureOptions) {
-					opts.Returns.Null = new(true)
-					opts.Returns.NotNull = new(true)
 				},
 			},
 		).
@@ -255,15 +233,6 @@ var proceduresTests = ProceduresTestsContext{
 				DefaultModify: func(opts *CreatePythonProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
 					opts.Returns.Table = &ProcedureReturnsTable{}
-				},
-			},
-			validationCase[*CreatePythonProcedureOptions]{
-				Name:        case_Procedures_validation_CreatePython_opts_Returns_ResultDataType_ConflictingFields,
-				ExpectedErr: errOneOf("CreatePythonProcedureOptions.Returns.ResultDataType", "Null", "NotNull"),
-				DefaultModify: func(opts *CreatePythonProcedureOptions) {
-					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
-					opts.Returns.ResultDataType.Null = new(true)
-					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
 			validationCase[*CreatePythonProcedureOptions]{
@@ -331,15 +300,6 @@ var proceduresTests = ProceduresTestsContext{
 				},
 			},
 			validationCase[*CreateScalaProcedureOptions]{
-				Name:        case_Procedures_validation_CreateScala_opts_Returns_ResultDataType_ConflictingFields,
-				ExpectedErr: errOneOf("CreateScalaProcedureOptions.Returns.ResultDataType", "Null", "NotNull"),
-				DefaultModify: func(opts *CreateScalaProcedureOptions) {
-					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
-					opts.Returns.ResultDataType.Null = new(true)
-					opts.Returns.ResultDataType.NotNull = new(true)
-				},
-			},
-			validationCase[*CreateScalaProcedureOptions]{
 				Name:        case_Procedures_validation_CreateScala_ExternalAccessIntegrations_ValidIdentifier,
 				ExpectedErr: errInvalidIdentifier("CreateScalaProcedureOptions.ExternalAccessIntegrations[0]", "ExternalAccessIntegrations"),
 				DefaultModify: func(opts *CreateScalaProcedureOptions) {
@@ -394,15 +354,6 @@ var proceduresTests = ProceduresTestsContext{
 				DefaultModify: func(opts *CreateSqlProcedureOptions) {
 					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
 					opts.Returns.Table = &ProcedureReturnsTable{}
-				},
-			},
-			validationCase[*CreateSqlProcedureOptions]{
-				Name:        case_Procedures_validation_CreateSql_opts_Returns_ResultDataType_ConflictingFields,
-				ExpectedErr: errOneOf("CreateSqlProcedureOptions.Returns.ResultDataType", "Null", "NotNull"),
-				DefaultModify: func(opts *CreateSqlProcedureOptions) {
-					opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{}
-					opts.Returns.ResultDataType.Null = new(true)
-					opts.Returns.ResultDataType.NotNull = new(true)
 				},
 			},
 		).

@@ -91,8 +91,6 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	{ObjectStruct: sdk.PolicyReference{}},
 	{ObjectStruct: sdk.PostgresInstance{}, ManualFields: []string{"is_highly_available"}},
 	{ObjectStruct: sdk.PostgresMirror{}},
-	// ManualFields `arguments` and `return_type`: public mapping is ArgumentsStrings() and ReturnTypeString() (raw SHOW fallback when parse fails), not ToSql().
-	{ObjectStruct: sdk.Procedure{}, SkipFields: []string{"arguments_raw", "return_type_raw"}, ManualFields: []string{"arguments", "return_type", "secrets"}},
 	{ObjectStruct: sdk.Quota{}},
 	{ObjectStruct: sdk.ReplicationAccount{}},
 	{ObjectStruct: sdk.ReplicationDatabase{}},
@@ -248,10 +246,6 @@ var SdkShowResultStructs = []ShowResultSchemaDef{
 	// SkipFields omits SDK parse helpers (not DESCRIBE columns; keep omitted).
 	{ObjectStruct: sdk.PostgresInstanceDetails{}, IsDescribe: true, SkipFields: []string{"has_any_running_operations", "operation_errors"}},
 	{ObjectStruct: sdk.PostgresMirrorDetails{}, IsDescribe: true},
-	// ManualFields: the parsed structs and slices of structs, mapped in ext.
-	{ObjectStruct: sdk.ProcedureDetails{}, IsDescribe: true, SkipFields: []string{"id"}, ManualFields: []string{
-		"signature", "returns", "secrets", "imports", "target_path",
-	}},
 	// ManualFields: the GET_* results are nested structs and slices of structs, mapped in ext.
 	// SkipFields: the notifications and actions are not managed by the resource, so they are not read (see DescribeScopeAndConfig).
 	{ObjectStruct: sdk.QuotaDetails{}, IsDescribe: true, SkipFields: []string{

@@ -20,7 +20,6 @@ import (
 
 func init() {
 	javaProcedureSchema = setUpProcedureSchema(javaProcedureSchemaDefinition)
-	javascriptProcedureSchema = setUpProcedureSchema(javascriptProcedureSchemaDefinition)
 	pythonProcedureSchema = setUpProcedureSchema(pythonProcedureSchemaDefinition)
 	scalaProcedureSchema = setUpProcedureSchema(scalaProcedureSchemaDefinition)
 	sqlProcedureSchema = setUpProcedureSchema(sqlProcedureSchemaDefinition)
@@ -115,13 +114,6 @@ var (
 		handlerDescription:             "Use the fully qualified name of the method or function for the stored procedure. This is typically in the following form `com.my_company.my_package.MyClass.myMethod` where `com.my_company.my_package` corresponds to the package containing the object or class: `package com.my_company.my_package;`.",
 		targetPathDescription:          "For stored procedures with inline handler code, specifies the location to which Snowflake should write the compiled code (JAR file) after compiling the source code specified in the `<procedure_definition>`. If this clause is omitted, Snowflake re-compiles the source code each time the code is needed. If you specify this clause uou cannot set this to an existing file. Snowflake returns an error if the TARGET_PATH points to an existing file. If you specify both the IMPORTS and TARGET_PATH clauses, the file name in the TARGET_PATH clause must be different from each file name in the IMPORTS clause, even if the files are in different subdirectories or different stages. If you no longer need to use the stored procedure (e.g. if you drop the stored procedure), you must manually remove this JAR file.",
 	}
-	javascriptProcedureSchemaDefinition = procedureSchemaDef{
-		additionalArguments:            []string{},
-		returnTypeLinkName:             "SQL and JavaScript data type mapping",
-		returnTypeLinkUrl:              "https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-javascript.html#label-stored-procedure-data-type-mapping",
-		procedureDefinitionDescription: procedureDefinitionTemplate("JavaScript", "JavaScript", "https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-javascript"),
-		procedureDefinitionRequired:    true,
-	}
 	pythonProcedureSchemaDefinition = procedureSchemaDef{
 		additionalArguments: []string{
 			"runtime_version",
@@ -168,11 +160,10 @@ var (
 )
 
 var (
-	javaProcedureSchema       map[string]*schema.Schema
-	javascriptProcedureSchema map[string]*schema.Schema
-	pythonProcedureSchema     map[string]*schema.Schema
-	scalaProcedureSchema      map[string]*schema.Schema
-	sqlProcedureSchema        map[string]*schema.Schema
+	javaProcedureSchema   map[string]*schema.Schema
+	pythonProcedureSchema map[string]*schema.Schema
+	scalaProcedureSchema  map[string]*schema.Schema
+	sqlProcedureSchema    map[string]*schema.Schema
 )
 
 // TODO [SNOW-1348103]: add null/not null

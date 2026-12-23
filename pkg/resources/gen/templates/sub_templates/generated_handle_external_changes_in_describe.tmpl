@@ -1,6 +1,6 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/ -}}
 {{- $changes := .DescribeExternalChanges -}}
-func {{ .Prefix }}HandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.{{ .Name }}Details, withExternalChangesMarking bool) diag.Diagnostics {
+func {{ .Prefix }}HandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.{{ .DescribeDetailsType }}, withExternalChangesMarking bool) diag.Diagnostics {
 	if details == nil {
 		return nil
 	}

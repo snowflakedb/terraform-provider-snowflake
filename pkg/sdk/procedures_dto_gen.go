@@ -50,7 +50,6 @@ type ProcedureReturnsRequest struct {
 
 type ProcedureReturnsResultDataTypeRequest struct {
 	ResultDataType datatypes.DataType // required
-	Null           *bool
 	NotNull        *bool
 }
 
@@ -79,7 +78,6 @@ type CreateJavascriptProcedureRequest struct {
 
 type ProcedureJavascriptReturnsRequest struct {
 	ResultDataType datatypes.DataType // required
-	Null           *bool
 	NotNull        *bool
 }
 

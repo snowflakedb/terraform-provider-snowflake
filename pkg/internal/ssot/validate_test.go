@@ -1712,6 +1712,14 @@ func Test_ValidateObject_describeDetailsObjectColumnsAndVariants(t *testing.T) {
 		})
 	})
 
+	t.Run("a variant without details of its own uses the details of its base for an object column", func(t *testing.T) {
+		withDetails := base
+		withDetails.Generators = []GeneratorOption{WithSdk(SdkDescribe(SdkDescribeDetails()))}
+		obj := newVariant(false)
+		obj.Variant = &ObjectVariant{Of: &withDetails}
+		require.NotPanics(t, func() { ValidateObject(obj) })
+	})
+
 	t.Run("an object without a variant needs rows", func(t *testing.T) {
 		obj := newVariant(true)
 		obj.Variant = nil

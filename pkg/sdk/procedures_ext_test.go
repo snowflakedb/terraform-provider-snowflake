@@ -101,14 +101,6 @@ func init() {
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
-			"sql_CreateJavascript_null",
-			func(opts *CreateJavascriptProcedureOptions) {
-				opts.Returns = ProcedureJavascriptReturns{ResultDataType: dataTypeFloat, Null: new(true)}
-			},
-			`CREATE PROCEDURE %s () RETURNS FLOAT NULL LANGUAGE JAVASCRIPT AS return 1;`,
-			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
-		).
-		withAdditionalSqlCasef(
 			"sql_CreateJavascript_orReplace",
 			func(opts *CreateJavascriptProcedureOptions) {
 				opts.OrReplace = new(true)
@@ -138,7 +130,7 @@ func init() {
 				opts.IfNotExists = new(true)
 				opts.Secure = new(true)
 				opts.Arguments = []ProcedureArgument{{ArgName: "i", ArgDataType: dataTypeNumber_36_2, DefaultValue: new("1")}}
-				opts.Returns = ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeVariant, Null: new(true)}}
+				opts.Returns = ProcedureReturns{ResultDataType: &ProcedureReturnsResultDataType{ResultDataType: dataTypeVariant}}
 				opts.ArtifactRepository = &artifactRepositoryId
 				opts.Packages = []string{"numpy", "pandas"}
 				opts.Imports = []string{"numpy", "pandas"}
@@ -149,7 +141,7 @@ func init() {
 				opts.ExecuteAs = new(ExecuteAsCaller)
 				opts.ProcedureDefinition = new("import numpy as np")
 			},
-			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("i" NUMBER(36, 2) DEFAULT 1) RETURNS VARIANT NULL LANGUAGE PYTHON RETURNS NULL ON NULL INPUT RUNTIME_VERSION = '3.9' ARTIFACT_REPOSITORY = %s PACKAGES = ('numpy', 'pandas') IMPORTS = ('numpy', 'pandas') HANDLER = 'udf' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) COMMENT = 'test comment' EXECUTE AS CALLER AS import numpy as np`,
+			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("i" NUMBER(36, 2) DEFAULT 1) RETURNS VARIANT LANGUAGE PYTHON RETURNS NULL ON NULL INPUT RUNTIME_VERSION = '3.9' ARTIFACT_REPOSITORY = %s PACKAGES = ('numpy', 'pandas') IMPORTS = ('numpy', 'pandas') HANDLER = 'udf' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) COMMENT = 'test comment' EXECUTE AS CALLER AS import numpy as np`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(), artifactRepositoryId.FullyQualifiedName(), secretId.FullyQualifiedName(), secretId2.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(

@@ -1400,6 +1400,10 @@ func validateColumnList(obj Object, kind string, list []*Attribute, attrs map[st
 		_, nestedAttr := nested[a.Name]
 		asString := (kind == "SHOW" && a.ShowString) || (kind == "DESCRIBE" && a.DescribeString)
 		sdk := ObjectGenerators(obj.Generators...).Sdk
+		// The details of a variant are the details of its base.
+		if base := obj.VariantBase(); base != nil && !sdk.DescribeDetails {
+			sdk = base.SdkConfig()
+		}
 		detailsStruct := kind == "DESCRIBE" && sdk.DescribeDetails && (a.Type == AttrObject || slices.Contains(sdk.DescribeDetailsNestedFields, a))
 		// A list or set parsed by CustomParser is one text column that the SDK parses into a slice, also of objects.
 		parsedCollection := a.CustomParser != "" && (a.Type == AttrList || a.Type == AttrSet)

@@ -130,7 +130,6 @@ func (r *CreateJavaProcedureRequest) toOpts() *CreateJavaProcedureOptions {
 	if r.Returns.ResultDataType != nil {
 		opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
-			Null:           r.Returns.ResultDataType.Null,
 			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}
@@ -175,7 +174,6 @@ func (r *CreateJavascriptProcedureRequest) toOpts() *CreateJavascriptProcedureOp
 	}
 	opts.Returns = ProcedureJavascriptReturns{
 		ResultDataType: r.Returns.ResultDataType,
-		Null:           r.Returns.Null,
 		NotNull:        r.Returns.NotNull,
 	}
 	return opts
@@ -215,7 +213,6 @@ func (r *CreatePythonProcedureRequest) toOpts() *CreatePythonProcedureOptions {
 	if r.Returns.ResultDataType != nil {
 		opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
-			Null:           r.Returns.ResultDataType.Null,
 			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}
@@ -269,7 +266,6 @@ func (r *CreateScalaProcedureRequest) toOpts() *CreateScalaProcedureOptions {
 	if r.Returns.ResultDataType != nil {
 		opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
-			Null:           r.Returns.ResultDataType.Null,
 			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}
@@ -317,7 +313,6 @@ func (r *CreateSqlProcedureRequest) toOpts() *CreateSqlProcedureOptions {
 	if r.Returns.ResultDataType != nil {
 		opts.Returns.ResultDataType = &ProcedureReturnsResultDataType{
 			ResultDataType: r.Returns.ResultDataType.ResultDataType,
-			Null:           r.Returns.ResultDataType.Null,
 			NotNull:        r.Returns.ResultDataType.NotNull,
 		}
 	}

@@ -139,11 +139,6 @@ func NewFunctionReturnsResultDataTypeRequest(
 	return &s
 }
 
-func (s *FunctionReturnsResultDataTypeRequest) WithNull(null bool) *FunctionReturnsResultDataTypeRequest {
-	s.Null = &null
-	return s
-}
-
 func (s *FunctionReturnsResultDataTypeRequest) WithNotNull(notNull bool) *FunctionReturnsResultDataTypeRequest {
 	s.NotNull = &notNull
 	return s
@@ -415,11 +410,6 @@ func NewFunctionScalaReturnsRequest(
 	s := FunctionScalaReturnsRequest{}
 	s.ResultDataType = resultDataType
 	return &s
-}
-
-func (s *FunctionScalaReturnsRequest) WithNull(null bool) *FunctionScalaReturnsRequest {
-	s.Null = &null
-	return s
 }
 
 func (s *FunctionScalaReturnsRequest) WithNotNull(notNull bool) *FunctionScalaReturnsRequest {

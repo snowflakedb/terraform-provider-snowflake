@@ -32,11 +32,6 @@ func (opts *CreateJavaFunctionOptions) validate() error {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
 			errs = append(errs, errExactlyOneOf("CreateJavaFunctionOptions.Returns", "ResultDataType", "Table"))
 		}
-		if valueSet(opts.Returns.ResultDataType) {
-			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
-				errs = append(errs, errOneOf("CreateJavaFunctionOptions.Returns.ResultDataType", "Null", "NotNull"))
-			}
-		}
 	}
 	if valueSet(opts.ExternalAccessIntegrations) {
 		for externalAccessIntegrationIdx, externalAccessIntegration := range opts.ExternalAccessIntegrations {
@@ -63,11 +58,6 @@ func (opts *CreateJavascriptFunctionOptions) validate() error {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
 			errs = append(errs, errExactlyOneOf("CreateJavascriptFunctionOptions.Returns", "ResultDataType", "Table"))
 		}
-		if valueSet(opts.Returns.ResultDataType) {
-			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
-				errs = append(errs, errOneOf("CreateJavascriptFunctionOptions.Returns.ResultDataType", "Null", "NotNull"))
-			}
-		}
 	}
 	return JoinErrors(errs...)
 }
@@ -90,11 +80,6 @@ func (opts *CreatePythonFunctionOptions) validate() error {
 	if valueSet(opts.Returns) {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
 			errs = append(errs, errExactlyOneOf("CreatePythonFunctionOptions.Returns", "ResultDataType", "Table"))
-		}
-		if valueSet(opts.Returns.ResultDataType) {
-			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
-				errs = append(errs, errOneOf("CreatePythonFunctionOptions.Returns.ResultDataType", "Null", "NotNull"))
-			}
 		}
 	}
 	if valueSet(opts.ExternalAccessIntegrations) {
@@ -119,11 +104,6 @@ func (opts *CreateScalaFunctionOptions) validate() error {
 		errs = append(errs, errOneOf("CreateScalaFunctionOptions", "OrReplace", "IfNotExists"))
 	}
 	errs = append(errs, opts.additionalValidations())
-	if valueSet(opts.Returns) {
-		if everyValueSet(opts.Returns.Null, opts.Returns.NotNull) {
-			errs = append(errs, errOneOf("CreateScalaFunctionOptions.Returns", "Null", "NotNull"))
-		}
-	}
 	if valueSet(opts.ExternalAccessIntegrations) {
 		for externalAccessIntegrationIdx, externalAccessIntegration := range opts.ExternalAccessIntegrations {
 			if !ValidObjectIdentifier(externalAccessIntegration) {
@@ -148,11 +128,6 @@ func (opts *CreateSqlFunctionOptions) validate() error {
 	if valueSet(opts.Returns) {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
 			errs = append(errs, errExactlyOneOf("CreateSqlFunctionOptions.Returns", "ResultDataType", "Table"))
-		}
-		if valueSet(opts.Returns.ResultDataType) {
-			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
-				errs = append(errs, errOneOf("CreateSqlFunctionOptions.Returns.ResultDataType", "Null", "NotNull"))
-			}
 		}
 	}
 	return JoinErrors(errs...)

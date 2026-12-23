@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -317,4 +318,40 @@ func handleHierarchyMove[T sdk.ObjectIdentifier](d *schema.ResourceData, encodeI
 	}
 	d.SetId(encodeIdFn())
 	return nil
+}
+
+// handleThreeLevelHierarchyRenameWithArgumentsIfEnabled is handleThreeLevelHierarchyRenameIfEnabled for an object that is
+// identified by its name and the types of its arguments, such as a procedure. The arguments never change with the
+// hierarchy, so the identifiers of the rename are built from the name and the parents, and keep the argument types of id.
+func handleThreeLevelHierarchyRenameWithArgumentsIfEnabled[OR any](
+	ctx context.Context,
+	d *schema.ResourceData,
+	meta any,
+	id *sdk.SchemaObjectIdentifierWithArguments,
+	objectRenameFn func(currentId, targetId sdk.SchemaObjectIdentifierWithArguments) error,
+	objectShowByIDFn func(context.Context, sdk.SchemaObjectIdentifierWithArguments) (OR, error),
+	objectType sdk.ObjectType,
+) diag.Diagnostics {
+	argumentDataTypes := id.ArgumentDataTypes()
+	withArguments := func(objectId sdk.SchemaObjectIdentifier) sdk.SchemaObjectIdentifierWithArguments {
+		return sdk.NewSchemaObjectIdentifierWithArgumentsInSchema(objectId.SchemaId(), objectId.Name(), argumentDataTypes...)
+	}
+	objectId := id.SchemaObjectId()
+	diags := handleThreeLevelHierarchyRenameIfEnabledWithEncoding(
+		ctx, d, meta, &objectId,
+		func(currentId, targetId sdk.SchemaObjectIdentifier) error {
+			return objectRenameFn(withArguments(currentId), withArguments(targetId))
+		},
+		func(ctx context.Context, objectId sdk.SchemaObjectIdentifier) (OR, error) {
+			return objectShowByIDFn(ctx, withArguments(objectId))
+		},
+		func(objectIds ...sdk.SchemaObjectIdentifier) string {
+			return helpers.EncodeResourceIdentifier(collections.Map(objectIds, withArguments)...)
+		},
+		objectType,
+	)
+	if diags == nil {
+		*id = withArguments(objectId)
+	}
+	return diags
 }

@@ -82,6 +82,10 @@ func newSdkMethodsModel(obj ssot.Object) SdkMethodsModel {
 		methods.Describe = "DescribeDetails"
 	}
 	base := obj.VariantBase()
+	// Describe returns the raw rows of a property-list DESCRIBE, and DescribeDetails the parsed details that the resource reads.
+	if obj.SdkConfig().DescribeDetailsMethod || (base != nil && base.SdkConfig().DescribeDetailsMethod) {
+		methods.Describe = "DescribeDetails"
+	}
 	if base == nil {
 		return methods
 	}
@@ -250,9 +254,17 @@ func (m ResourceModel) ExternalChangesInDescribe() bool {
 	return m.Hooks.HandleExternalChangesInDescribe.Present && m.Hooks.DescribeInSdk.Present
 }
 
+// DescribeDetailsType is the SDK type of the DESCRIBE details that the resource reads.
+func (m ResourceModel) DescribeDetailsType() string {
+	if m.DescribeDetailsName != "" {
+		return m.DescribeDetailsName
+	}
+	return m.Name + "Details"
+}
+
 // HierarchyRenameParents reports whether the generated Update moves a schema object to another database or schema.
 func (m ResourceModel) HierarchyRenameParents() bool {
-	return m.HierarchyRenameName() && m.IdType == "SchemaObjectIdentifier"
+	return m.HierarchyRenameName() && (m.IdType == "SchemaObjectIdentifier" || m.IdType == "SchemaObjectIdentifierWithArguments")
 }
 
 // HierarchyRenameName reports whether the generated Update renames the object name.
@@ -283,8 +295,12 @@ func (m ResourceModel) EffectiveSdkParametersObjectName() string {
 }
 
 // EffectiveSdkAlterObjectName is the SET and UNSET request stem.
-// A variant uses its own name, so WarehouseAdaptive is WarehouseAdaptiveSetRequest.
+// A variant of a base that emits an ALTER for each variant (SdkAlterForVariants) uses its own name, so WarehouseAdaptive is WarehouseAdaptiveSetRequest.
+// A variant of a base that does not uses the requests of the base ALTER, so ProcedureJavascript is ProcedureSetRequest.
 func (m ResourceModel) EffectiveSdkAlterObjectName() string {
+	if m.VariantOf != nil && !m.VariantOf.SdkConfig().AlterForVariants {
+		return m.SdkMethods.AlterRequestStem
+	}
 	return m.Name
 }
 

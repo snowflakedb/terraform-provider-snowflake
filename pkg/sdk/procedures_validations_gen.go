@@ -35,11 +35,6 @@ func (opts *CreateJavaProcedureOptions) validate() error {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
 			errs = append(errs, errExactlyOneOf("CreateJavaProcedureOptions.Returns", "ResultDataType", "Table"))
 		}
-		if valueSet(opts.Returns.ResultDataType) {
-			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
-				errs = append(errs, errOneOf("CreateJavaProcedureOptions.Returns.ResultDataType", "Null", "NotNull"))
-			}
-		}
 	}
 	if valueSet(opts.ExternalAccessIntegrations) {
 		for externalAccessIntegrationIdx, externalAccessIntegration := range opts.ExternalAccessIntegrations {
@@ -62,11 +57,6 @@ func (opts *CreateJavascriptProcedureOptions) validate() error {
 	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
 		errs = append(errs, errOneOf("CreateJavascriptProcedureOptions", "OrReplace", "IfNotExists"))
 	}
-	if valueSet(opts.Returns) {
-		if everyValueSet(opts.Returns.Null, opts.Returns.NotNull) {
-			errs = append(errs, errOneOf("CreateJavascriptProcedureOptions.Returns", "Null", "NotNull"))
-		}
-	}
 	return JoinErrors(errs...)
 }
 
@@ -87,11 +77,6 @@ func (opts *CreatePythonProcedureOptions) validate() error {
 	if valueSet(opts.Returns) {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
 			errs = append(errs, errExactlyOneOf("CreatePythonProcedureOptions.Returns", "ResultDataType", "Table"))
-		}
-		if valueSet(opts.Returns.ResultDataType) {
-			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
-				errs = append(errs, errOneOf("CreatePythonProcedureOptions.Returns.ResultDataType", "Null", "NotNull"))
-			}
 		}
 	}
 	if valueSet(opts.ExternalAccessIntegrations) {
@@ -123,11 +108,6 @@ func (opts *CreateScalaProcedureOptions) validate() error {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
 			errs = append(errs, errExactlyOneOf("CreateScalaProcedureOptions.Returns", "ResultDataType", "Table"))
 		}
-		if valueSet(opts.Returns.ResultDataType) {
-			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
-				errs = append(errs, errOneOf("CreateScalaProcedureOptions.Returns.ResultDataType", "Null", "NotNull"))
-			}
-		}
 	}
 	if valueSet(opts.ExternalAccessIntegrations) {
 		for externalAccessIntegrationIdx, externalAccessIntegration := range opts.ExternalAccessIntegrations {
@@ -153,11 +133,6 @@ func (opts *CreateSqlProcedureOptions) validate() error {
 	if valueSet(opts.Returns) {
 		if !exactlyOneValueSet(opts.Returns.ResultDataType, opts.Returns.Table) {
 			errs = append(errs, errExactlyOneOf("CreateSqlProcedureOptions.Returns", "ResultDataType", "Table"))
-		}
-		if valueSet(opts.Returns.ResultDataType) {
-			if everyValueSet(opts.Returns.ResultDataType.Null, opts.Returns.ResultDataType.NotNull) {
-				errs = append(errs, errOneOf("CreateSqlProcedureOptions.Returns.ResultDataType", "Null", "NotNull"))
-			}
 		}
 	}
 	return JoinErrors(errs...)

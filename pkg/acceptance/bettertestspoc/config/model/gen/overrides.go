@@ -11,7 +11,6 @@ var multilineAttributesOverrides = map[string][]string{
 	"FunctionScala":                    {"function_definition"},
 	"FunctionSql":                      {"function_definition"},
 	"ProcedureJava":                    {"procedure_definition"},
-	"ProcedureJavascript":              {"procedure_definition"},
 	"ProcedurePython":                  {"procedure_definition"},
 	"ProcedureScala":                   {"procedure_definition"},
 	"ProcedureSql":                     {"procedure_definition"},

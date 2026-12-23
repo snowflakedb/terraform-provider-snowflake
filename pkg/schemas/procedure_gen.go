@@ -47,6 +47,9 @@ var ShowProcedureSchema = mergeSchema(map[string]*schema.Schema{
 		Computed: true,
 	},
 	// arguments: manual addition and mapping is needed
+	// arguments_raw is skipped and won't be generated
+	// return_type: manual addition and mapping is needed
+	// return_type_raw is skipped and won't be generated
 	"description": {
 		Type:     schema.TypeString,
 		Computed: true,
@@ -73,9 +76,6 @@ var ShowProcedureSchema = mergeSchema(map[string]*schema.Schema{
 		Elem:     &schema.Schema{Type: schema.TypeString},
 		Computed: true,
 	},
-	// arguments_raw is skipped and won't be generated
-	// return_type: manual addition and mapping is needed
-	// return_type_raw is skipped and won't be generated
 }, procedureToSchemaMapper{}.additionalSchema())
 
 var _ = ShowProcedureSchema
@@ -91,6 +91,9 @@ func ProcedureToSchema(procedure *sdk.Procedure) map[string]any {
 	procedureSchema["min_num_arguments"] = procedure.MinNumArguments
 	procedureSchema["max_num_arguments"] = procedure.MaxNumArguments
 	// arguments: manual addition and mapping is needed
+	// arguments_raw is skipped and won't be generated
+	// return_type: manual addition and mapping is needed
+	// return_type_raw is skipped and won't be generated
 	procedureSchema["description"] = procedure.Description
 	procedureSchema["catalog_name"] = procedure.CatalogName
 	procedureSchema["is_table_function"] = procedure.IsTableFunction
@@ -98,9 +101,6 @@ func ProcedureToSchema(procedure *sdk.Procedure) map[string]any {
 	procedureSchema["is_secure"] = procedure.IsSecure
 	// secrets: manual addition and mapping is needed
 	procedureSchema["external_access_integrations"] = collections.Map(procedure.ExternalAccessIntegrations, sdk.AccountObjectIdentifier.Name)
-	// arguments_raw is skipped and won't be generated
-	// return_type: manual addition and mapping is needed
-	// return_type_raw is skipped and won't be generated
 	procedureToSchemaMapper{}.additionalToSchema(procedure, procedureSchema)
 	return procedureSchema
 }

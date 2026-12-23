@@ -14,7 +14,6 @@ var _ additionalSchemaMapper[sdk.ProcedureDetails] = procedureDetailsToSchemaMap
 
 // DescribeProcedureDetailsSchema represents output of DESCRIBE query for the single ProcedureDetails.
 var DescribeProcedureDetailsSchema = mergeSchema(map[string]*schema.Schema{
-	// id is skipped and won't be generated
 	// signature: manual addition and mapping is needed
 	// returns: manual addition and mapping is needed
 	"language": {
@@ -83,7 +82,6 @@ var _ = DescribeProcedureDetailsSchema
 
 func ProcedureDetailsToSchema(procedureDetails *sdk.ProcedureDetails) map[string]any {
 	procedureDetailsSchema := make(map[string]any)
-	// id is skipped and won't be generated
 	// signature: manual addition and mapping is needed
 	// returns: manual addition and mapping is needed
 	procedureDetailsSchema["language"] = procedureDetails.Language

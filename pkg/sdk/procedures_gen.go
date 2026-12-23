@@ -76,7 +76,6 @@ type ProcedureReturns struct {
 
 type ProcedureReturnsResultDataType struct {
 	ResultDataType datatypes.DataType `ddl:"parameter,no_quotes,no_equals"`
-	Null           *bool              `ddl:"keyword" sql:"NULL"`
 	NotNull        *bool              `ddl:"keyword" sql:"NOT NULL"`
 }
 
@@ -109,7 +108,6 @@ type CreateJavascriptProcedureOptions struct {
 
 type ProcedureJavascriptReturns struct {
 	ResultDataType datatypes.DataType `ddl:"parameter,no_quotes,no_equals"`
-	Null           *bool              `ddl:"keyword" sql:"NULL"`
 	NotNull        *bool              `ddl:"keyword" sql:"NOT NULL"`
 }
 
