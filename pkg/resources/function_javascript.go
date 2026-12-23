@@ -68,7 +68,7 @@ func CreateContextFunctionJavascript(ctx context.Context, d *schema.ResourceData
 
 	argumentDataTypes := collections.Map(argumentRequests, func(r sdk.FunctionArgumentRequest) datatypes.DataType { return r.ArgDataType })
 	id := sdk.NewSchemaObjectIdentifierWithArguments(database, sc, name, argumentDataTypes...)
-	request := sdk.NewCreateJavascriptFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, functionDefinition).
+	request := sdk.NewCreateJavascriptFunctionRequest(id.SchemaObjectId(), *returns, functionDefinition).
 		WithArguments(argumentRequests)
 
 	errs := errors.Join(

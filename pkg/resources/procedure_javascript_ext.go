@@ -26,7 +26,6 @@ func procedureJavascriptParseIdFromConfigExt(d *schema.ResourceData) (sdk.Schema
 }
 
 // procedureJavascriptNewCreateRequestExt parses the arguments and the returns block, which are not plain values.
-// The procedure definition is wrapped in $$ by the SDK request constructor.
 func procedureJavascriptNewCreateRequestExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifierWithArguments) (*sdk.CreateJavascriptProcedureRequest, error) {
 	arguments, err := parseProcedureArgumentsCommon(d)
 	if err != nil {
@@ -36,7 +35,7 @@ func procedureJavascriptNewCreateRequestExt(d *schema.ResourceData, id sdk.Schem
 	if err != nil {
 		return nil, err
 	}
-	return sdk.NewCreateJavascriptProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, d.Get("procedure_definition").(string)).
+	return sdk.NewCreateJavascriptProcedureRequest(id.SchemaObjectId(), *returns, d.Get("procedure_definition").(string)).
 		WithArguments(arguments), nil
 }
 

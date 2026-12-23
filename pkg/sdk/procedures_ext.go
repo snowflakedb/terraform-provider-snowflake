@@ -198,45 +198,6 @@ func (v *procedures) ShowParameters(ctx context.Context, id SchemaObjectIdentifi
 	})
 }
 
-func (s *CreateJavaProcedureRequest) WithProcedureDefinitionWrapped(procedureDefinition string) *CreateJavaProcedureRequest {
-	s.ProcedureDefinition = String(fmt.Sprintf(`$$%s$$`, procedureDefinition))
-	return s
-}
-
-func (s *CreatePythonProcedureRequest) WithProcedureDefinitionWrapped(procedureDefinition string) *CreatePythonProcedureRequest {
-	s.ProcedureDefinition = String(fmt.Sprintf(`$$%s$$`, procedureDefinition))
-	return s
-}
-
-func (s *CreateScalaProcedureRequest) WithProcedureDefinitionWrapped(procedureDefinition string) *CreateScalaProcedureRequest {
-	s.ProcedureDefinition = String(fmt.Sprintf(`$$%s$$`, procedureDefinition))
-	return s
-}
-
-func NewCreateSqlProcedureRequestDefinitionWrapped(
-	name SchemaObjectIdentifier,
-	returns ProcedureReturnsRequest,
-	procedureDefinition string,
-) *CreateSqlProcedureRequest {
-	s := CreateSqlProcedureRequest{}
-	s.name = name
-	s.Returns = returns
-	s.ProcedureDefinition = fmt.Sprintf(`$$%s$$`, procedureDefinition)
-	return &s
-}
-
-func NewCreateJavascriptProcedureRequestDefinitionWrapped(
-	name SchemaObjectIdentifier,
-	returns ProcedureJavascriptReturnsRequest,
-	procedureDefinition string,
-) *CreateJavascriptProcedureRequest {
-	s := CreateJavascriptProcedureRequest{}
-	s.name = name
-	s.Returns = returns
-	s.ProcedureDefinition = fmt.Sprintf(`$$%s$$`, procedureDefinition)
-	return &s
-}
-
 func (opts *CreateJavaProcedureOptions) additionalValidations() error {
 	var errs []error
 	if opts.ProcedureDefinition == nil && opts.TargetPath != nil {

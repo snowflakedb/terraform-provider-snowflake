@@ -47,7 +47,7 @@ func (c *ProcedureClient) CreateSqlWithIdentifierAndArgument(t *testing.T, id sd
 	returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 	argument := sdk.NewProcedureSqlArgumentRequest(argName, dataType)
 
-	request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id, *returns, definition).
+	request := sdk.NewCreateSqlProcedureRequest(id, *returns, definition).
 		WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument})
 
 	err := c.client().CreateSql(ctx, request)
@@ -111,7 +111,7 @@ func (c *ProcedureClient) CreateJava(t *testing.T) (*sdk.Procedure, func()) {
 
 	request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 		WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-		WithProcedureDefinitionWrapped(definition)
+		WithProcedureDefinition(definition)
 
 	err := c.client().CreateJava(ctx, request)
 	require.NoError(t, err)
@@ -139,7 +139,7 @@ func (c *ProcedureClient) CreatePythonInSchema(t *testing.T, schemaId sdk.Databa
 	request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 		WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 		WithPackages(packages).
-		WithProcedureDefinitionWrapped(definition)
+		WithProcedureDefinition(definition)
 
 	err := c.client().CreatePython(ctx, request)
 	require.NoError(t, err)
@@ -193,7 +193,7 @@ func (c *ProcedureClient) CreateWithIdentifier(t *testing.T, id sdk.SchemaObject
 	}
 	err := c.client().CreateSql(
 		ctx,
-		sdk.NewCreateSqlProcedureRequestDefinitionWrapped(
+		sdk.NewCreateSqlProcedureRequest(
 			id.SchemaObjectId(),
 			*sdk.NewProcedureReturnsRequest().WithResultDataType(*sdk.NewProcedureReturnsResultDataTypeRequest(testdatatypes.DataTypeInteger)),
 			`BEGIN RETURN 1; END`,

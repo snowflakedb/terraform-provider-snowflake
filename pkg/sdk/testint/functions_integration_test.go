@@ -89,7 +89,7 @@ func TestInt_Functions(t *testing.T) {
 
 		request := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
-			WithFunctionDefinitionWrapped(definition)
+			WithFunctionDefinition(definition)
 
 		err := client.Functions.CreateJava(ctx, request)
 		require.NoError(t, err)
@@ -177,7 +177,7 @@ func TestInt_Functions(t *testing.T) {
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration, externalAccessIntegration2}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}, {VariableName: "def", Name: secretId2}}).
 			WithTargetPath(targetPath).
-			WithFunctionDefinitionWrapped(definition)
+			WithFunctionDefinition(definition)
 
 		err := client.Functions.CreateJava(ctx, request)
 		require.NoError(t, err)
@@ -436,7 +436,7 @@ func TestInt_Functions(t *testing.T) {
 
 		request := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
-			WithFunctionDefinitionWrapped(definition)
+			WithFunctionDefinition(definition)
 
 		err := client.Functions.CreateJava(ctx, request)
 		require.NoError(t, err)
@@ -466,7 +466,7 @@ func TestInt_Functions(t *testing.T) {
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
 
-		request := sdk.NewCreateJavascriptFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateJavascriptFunctionRequest(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument})
 
 		err := client.Functions.CreateJavascript(ctx, request)
@@ -533,7 +533,7 @@ func TestInt_Functions(t *testing.T) {
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
 		secondArgument := sdk.NewFunctionArgumentRequest(secondArgName, secondDataType)
-		request := sdk.NewCreateJavascriptFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateJavascriptFunctionRequest(id.SchemaObjectId(), *returns, definition).
 			WithOrReplace(true).
 			WithSecure(true).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument, *secondArgument}).
@@ -605,7 +605,7 @@ func TestInt_Functions(t *testing.T) {
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
 		request := sdk.NewCreatePythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
-			WithFunctionDefinitionWrapped(definition)
+			WithFunctionDefinition(definition)
 
 		err := client.Functions.CreatePython(ctx, request)
 		require.NoError(t, err)
@@ -687,7 +687,7 @@ func TestInt_Functions(t *testing.T) {
 			}).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration, externalAccessIntegration2}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}, {VariableName: "def", Name: secretId2}}).
-			WithFunctionDefinitionWrapped(definition)
+			WithFunctionDefinition(definition)
 
 		err := client.Functions.CreatePython(ctx, request)
 		require.NoError(t, err)
@@ -899,7 +899,7 @@ func TestInt_Functions(t *testing.T) {
 		handler := fmt.Sprintf("%s.%s", className, funcName)
 		request := sdk.NewCreateScalaFunctionRequest(id.SchemaObjectId(), *sdk.NewFunctionScalaReturnsRequest(dataType), "2.12", handler).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
-			WithFunctionDefinitionWrapped(definition)
+			WithFunctionDefinition(definition)
 
 		err := client.Functions.CreateScala(ctx, request)
 		require.NoError(t, err)
@@ -984,7 +984,7 @@ func TestInt_Functions(t *testing.T) {
 			WithTargetPath(targetPath).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration, externalAccessIntegration2}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}, {VariableName: "def", Name: secretId2}}).
-			WithFunctionDefinitionWrapped(definition)
+			WithFunctionDefinition(definition)
 
 		err := client.Functions.CreateScala(ctx, request)
 		require.NoError(t, err)
@@ -1194,7 +1194,7 @@ func TestInt_Functions(t *testing.T) {
 		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-		request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlFunctionRequest(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument})
 
 		err := client.Functions.CreateSql(ctx, request)
@@ -1258,7 +1258,7 @@ func TestInt_Functions(t *testing.T) {
 		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType).WithDefaultValue("3.123")
-		request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlFunctionRequest(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument})
 
 		err := client.Functions.CreateSql(ctx, request)
@@ -1291,7 +1291,7 @@ func TestInt_Functions(t *testing.T) {
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, dataType)
 		secondArgument := sdk.NewFunctionArgumentRequest(secondArgName, secondDataType)
-		request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlFunctionRequest(id.SchemaObjectId(), *returns, definition).
 			WithOrReplace(true).
 			WithSecure(true).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument, *secondArgument}).
@@ -1362,7 +1362,7 @@ func TestInt_Functions(t *testing.T) {
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*sdk.NewFunctionReturnsResultDataTypeRequest(dataType))
 		definition := testClientHelper().Function.SampleSqlDefinition(t)
 
-		request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlFunctionRequest(id.SchemaObjectId(), *returns, definition).
 			WithIfNotExists(true).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 			WithComment("original comment")
@@ -1396,7 +1396,7 @@ func TestInt_Functions(t *testing.T) {
 
 		createOrReplace := func(id sdk.SchemaObjectIdentifierWithArguments, argDataType datatypes.DataType, comment string) {
 			t.Helper()
-			request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(
+			request := sdk.NewCreateSqlFunctionRequest(
 				id.SchemaObjectId(),
 				*sdk.NewFunctionReturnsRequest().WithResultDataType(*sdk.NewFunctionReturnsResultDataTypeRequest(dataType)),
 				definition,
@@ -1455,7 +1455,7 @@ func TestInt_Functions(t *testing.T) {
 		definition := testClientHelper().Function.SampleSqlDefinition(t)
 		dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
-		request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition)
+		request := sdk.NewCreateSqlFunctionRequest(id.SchemaObjectId(), *returns, definition)
 
 		err := client.Functions.CreateSql(ctx, request)
 		require.NoError(t, err)
@@ -2061,7 +2061,7 @@ func TestInt_Functions(t *testing.T) {
 			}
 
 			err = client.Functions.CreateSql(
-				ctx, sdk.NewCreateSqlFunctionRequestDefinitionWrapped(
+				ctx, sdk.NewCreateSqlFunctionRequest(
 					id,
 					*sdk.NewFunctionReturnsRequest().WithResultDataType(*sdk.NewFunctionReturnsResultDataTypeRequest(dataType)),
 					testClientHelper().Function.SampleSqlDefinitionWithArgument(t, argName),
@@ -2106,7 +2106,7 @@ SELECT 2.2::float, 'abc');` // the ending parenthesis has to be there (otherwise
 		dt := sdk.NewFunctionReturnsResultDataTypeRequest(returnDataType)
 		returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewFunctionArgumentRequest(argName, testdatatypes.DataTypeVarchar)
-		request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlFunctionRequest(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.FunctionArgumentRequest{*argument})
 
 		err = client.Functions.CreateSql(ctx, request)

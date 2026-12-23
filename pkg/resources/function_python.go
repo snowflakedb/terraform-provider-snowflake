@@ -81,7 +81,7 @@ func CreateContextFunctionPython(ctx context.Context, d *schema.ResourceData, me
 		setFunctionPackagesInBuilder(d, request.WithPackages),
 		setExternalAccessIntegrationsInBuilder(d, request.WithExternalAccessIntegrations),
 		setSecretsInBuilder(d, request.WithSecrets),
-		stringAttributeCreateBuilder(d, "function_definition", request.WithFunctionDefinitionWrapped),
+		stringAttributeCreateBuilder(d, "function_definition", request.WithFunctionDefinition),
 	)
 	if errs != nil {
 		return diag.FromErr(errs)

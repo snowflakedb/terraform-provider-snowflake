@@ -68,7 +68,7 @@ func CreateContextProcedureSql(ctx context.Context, d *schema.ResourceData, meta
 
 	argumentDataTypes := collections.Map(argumentRequests, func(r sdk.ProcedureArgumentRequest) datatypes.DataType { return r.ArgDataType })
 	id := sdk.NewSchemaObjectIdentifierWithArguments(database, sc, name, argumentDataTypes...)
-	request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, procedureDefinition).
+	request := sdk.NewCreateSqlProcedureRequest(id.SchemaObjectId(), *returns, procedureDefinition).
 		WithArguments(collections.Map(argumentRequests, procedureSqlArgumentRequest))
 
 	errs := errors.Join(

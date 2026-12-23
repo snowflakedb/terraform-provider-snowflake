@@ -10,10 +10,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 )
 
-func wrapFunctionDefinition(def string) string {
-	return fmt.Sprintf(`$$%s$$`, def)
-}
-
 func init() {
 	newId := randomSchemaObjectIdentifier()
 	secretId := randomSchemaObjectIdentifier()
@@ -66,7 +62,7 @@ func init() {
 				opts.ExternalAccessIntegrations = []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")}
 				opts.Secrets = []SecretReference{{VariableName: "variable1", Name: secretId}, {VariableName: "variable2", Name: secretId2}}
 				opts.TargetPath = new("@~/testfunc.jar")
-				opts.FunctionDefinition = new(wrapFunctionDefinition("return id + name;"))
+				opts.FunctionDefinition = new("return id + name;")
 			},
 			`CREATE TEMPORARY SECURE FUNCTION IF NOT EXISTS %s ("id" NUMBER(36, 2), "name" VARCHAR(100) DEFAULT 'test') RETURNS TABLE ("country_code" VARCHAR(100), "country_name" VARCHAR(100)) LANGUAGE JAVA CALLED ON NULL INPUT IMMUTABLE RUNTIME_VERSION = '2.0' COMMENT = 'comment' IMPORTS = ('@~/my_decrement_udf_package_dir/my_decrement_udf_jar.jar') PACKAGES = ('com.snowflake:snowpark:1.2.0') HANDLER = 'TestFunc.echoVarchar' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) TARGET_PATH = '@~/testfunc.jar' AS $$return id + name;$$`,
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(), secretId.FullyQualifiedName(), secretId2.FullyQualifiedName(),
@@ -88,7 +84,7 @@ func init() {
 				Returns: FunctionReturns{
 					ResultDataType: &FunctionReturnsResultDataType{ResultDataType: dataTypeFloat},
 				},
-				FunctionDefinition: wrapFunctionDefinition("return 1;"),
+				FunctionDefinition: "return 1;",
 			}
 		}).
 		withExpectedSqlf(
@@ -161,7 +157,7 @@ func init() {
 				opts.ArtifactRepository = &artifactRepositoryId
 				opts.ExternalAccessIntegrations = []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")}
 				opts.Secrets = []SecretReference{{VariableName: "variable1", Name: secretId}, {VariableName: "variable2", Name: secretId2}}
-				opts.FunctionDefinition = new(wrapFunctionDefinition("import numpy as np"))
+				opts.FunctionDefinition = new("import numpy as np")
 			},
 			`CREATE TEMPORARY SECURE FUNCTION IF NOT EXISTS %s ("i" NUMBER(36, 2) DEFAULT 1) RETURNS VARIANT NOT NULL LANGUAGE PYTHON CALLED ON NULL INPUT IMMUTABLE RUNTIME_VERSION = '3.9' COMMENT = 'comment' IMPORTS = ('numpy', 'pandas') PACKAGES = ('numpy', 'pandas') ARTIFACT_REPOSITORY = %s HANDLER = 'udf' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) AS $$import numpy as np$$`,
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(), artifactRepositoryId.FullyQualifiedName(), secretId.FullyQualifiedName(), secretId2.FullyQualifiedName(),
@@ -219,7 +215,7 @@ func init() {
 				opts.RuntimeVersion = "2.0"
 				opts.Comment = new("comment")
 				opts.Imports = []string{"@udf_libs/echohandler.jar"}
-				opts.FunctionDefinition = new(wrapFunctionDefinition("return x"))
+				opts.FunctionDefinition = new("return x")
 			},
 			`CREATE TEMPORARY SECURE FUNCTION IF NOT EXISTS %s ("x" VARCHAR(100) DEFAULT 'test') RETURNS VARCHAR(100) NOT NULL LANGUAGE SCALA CALLED ON NULL INPUT IMMUTABLE RUNTIME_VERSION = '2.0' COMMENT = 'comment' IMPORTS = ('@udf_libs/echohandler.jar') HANDLER = 'Echo.echoVarchar' AS $$return x$$`,
 			functionsTestIdSchemaObjectIdentifier.FullyQualifiedName(),
@@ -239,7 +235,7 @@ func init() {
 			return &CreateSqlFunctionOptions{
 				name:               functionsTestIdSchemaObjectIdentifier,
 				Returns:            FunctionReturns{ResultDataType: &FunctionReturnsResultDataType{ResultDataType: dataTypeFloat}},
-				FunctionDefinition: wrapFunctionDefinition("3.141592654::FLOAT"),
+				FunctionDefinition: "3.141592654::FLOAT",
 			}
 		}).
 		withExpectedSqlf(

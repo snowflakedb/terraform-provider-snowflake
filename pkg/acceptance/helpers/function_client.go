@@ -39,7 +39,7 @@ func (c *FunctionClient) CreateWithIdentifier(t *testing.T, id sdk.SchemaObjectI
 
 	return c.CreateWithRequest(
 		t, id,
-		sdk.NewCreateSqlFunctionRequestDefinitionWrapped(
+		sdk.NewCreateSqlFunctionRequest(
 			id.SchemaObjectId(),
 			*sdk.NewFunctionReturnsRequest().WithResultDataType(*sdk.NewFunctionReturnsResultDataTypeRequest(testdatatypes.DataTypeInteger)),
 			"SELECT 1",
@@ -54,7 +54,7 @@ func (c *FunctionClient) CreateSecure(t *testing.T, arguments ...datatypes.DataT
 
 	return c.CreateWithRequest(
 		t, id,
-		sdk.NewCreateSqlFunctionRequestDefinitionWrapped(
+		sdk.NewCreateSqlFunctionRequest(
 			id.SchemaObjectId(),
 			*sdk.NewFunctionReturnsRequest().WithResultDataType(*sdk.NewFunctionReturnsResultDataTypeRequest(testdatatypes.DataTypeInteger)),
 			"SELECT 1",
@@ -79,7 +79,7 @@ func (c *FunctionClient) CreateSqlWithIdentifierAndArgument(t *testing.T, id sdk
 	dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 	returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
 	argument := sdk.NewFunctionArgumentRequest(argName, dataType)
-	request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id, *returns, definition).
+	request := sdk.NewCreateSqlFunctionRequest(id, *returns, definition).
 		WithArguments([]sdk.FunctionArgumentRequest{*argument})
 
 	err := c.client().CreateSql(ctx, request)
@@ -101,7 +101,7 @@ func (c *FunctionClient) CreateSqlNoArgs(t *testing.T) (*sdk.Function, func()) {
 	definition := c.SampleSqlDefinition(t)
 	dt := sdk.NewFunctionReturnsResultDataTypeRequest(dataType)
 	returns := sdk.NewFunctionReturnsRequest().WithResultDataType(*dt)
-	request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition)
+	request := sdk.NewCreateSqlFunctionRequest(id.SchemaObjectId(), *returns, definition)
 
 	err := c.client().CreateSql(ctx, request)
 	require.NoError(t, err)
@@ -131,7 +131,7 @@ func (c *FunctionClient) CreateJava(t *testing.T) (*sdk.Function, func()) {
 
 	request := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 		WithArguments([]sdk.FunctionArgumentRequest{*argument}).
-		WithFunctionDefinitionWrapped(definition)
+		WithFunctionDefinition(definition)
 
 	err := c.client().CreateJava(ctx, request)
 	require.NoError(t, err)
@@ -158,7 +158,7 @@ func (c *FunctionClient) CreatePythonInSchema(t *testing.T, schemaId sdk.Databas
 	argument := sdk.NewFunctionArgumentRequest(argName, dataType)
 	request := sdk.NewCreatePythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 		WithArguments([]sdk.FunctionArgumentRequest{*argument}).
-		WithFunctionDefinitionWrapped(definition)
+		WithFunctionDefinition(definition)
 
 	err := c.client().CreatePython(ctx, request)
 	require.NoError(t, err)

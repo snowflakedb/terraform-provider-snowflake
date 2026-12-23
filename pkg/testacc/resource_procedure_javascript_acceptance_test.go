@@ -211,7 +211,7 @@ func TestAcc_ProcedureJavascript_BasicUseCase_Import(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifierWithArguments(dataType)
 	definition := testClient().Procedure.SampleJavascriptDefinition(t, argName)
 
-	createRequest := sdk.NewCreateJavascriptProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *sdk.NewProcedureJavascriptReturnsRequest(dataType), definition).
+	createRequest := sdk.NewCreateJavascriptProcedureRequest(id.SchemaObjectId(), *sdk.NewProcedureJavascriptReturnsRequest(dataType), definition).
 		WithArguments([]sdk.ProcedureArgumentRequest{*sdk.NewProcedureArgumentRequest(argName, dataType)})
 	testClient().Procedure.CreateJavascriptWithRequest(t, id, createRequest)
 	resourceId := helpers.EncodeResourceIdentifier(id)
@@ -600,8 +600,8 @@ func procedureJavascriptSnowflakeAssertions(
 			HasNoExternalAccessIntegrations().
 			HasNoSecrets().
 			HasNoImports().
-			HasEmptyHandler().
-			HasEmptyRuntimeVersion().
+			HasHandler("").
+			HasRuntimeVersion("").
 			HasNoPackages().
 			HasEmptyTargetPath().
 			HasNoInstalledPackages().

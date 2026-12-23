@@ -88,7 +88,7 @@ func CreateContextProcedurePython(ctx context.Context, d *schema.ResourceData, m
 		setProcedureImportsInBuilder(d, request.WithImports),
 		setExternalAccessIntegrationsInBuilder(d, request.WithExternalAccessIntegrations),
 		setSecretsInBuilder(d, request.WithSecrets),
-		stringAttributeCreateBuilder(d, "procedure_definition", request.WithProcedureDefinitionWrapped),
+		stringAttributeCreateBuilder(d, "procedure_definition", request.WithProcedureDefinition),
 	)
 	if errs != nil {
 		return diag.FromErr(errs)

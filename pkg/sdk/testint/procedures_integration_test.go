@@ -88,7 +88,7 @@ func TestInt_Procedures(t *testing.T) {
 
 		request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-			WithProcedureDefinitionWrapped(definition)
+			WithProcedureDefinition(definition)
 
 		err := client.Procedures.CreateJava(ctx, request)
 		require.NoError(t, err)
@@ -174,7 +174,7 @@ func TestInt_Procedures(t *testing.T) {
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration, externalAccessIntegration2}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}, {VariableName: "def", Name: secretId2}}).
 			WithTargetPath(targetPath).
-			WithProcedureDefinitionWrapped(definition)
+			WithProcedureDefinition(definition)
 
 		err := client.Procedures.CreateJava(ctx, request)
 		require.NoError(t, err)
@@ -437,7 +437,7 @@ func TestInt_Procedures(t *testing.T) {
 
 		request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-			WithProcedureDefinitionWrapped(definition)
+			WithProcedureDefinition(definition)
 
 		err := client.Procedures.CreateJava(ctx, request)
 		require.NoError(t, err)
@@ -465,7 +465,7 @@ func TestInt_Procedures(t *testing.T) {
 		definition := testClientHelper().Procedure.SampleJavascriptDefinition(t, argName)
 		argument := sdk.NewProcedureArgumentRequest(argName, dataType)
 
-		request := sdk.NewCreateJavascriptProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *sdk.NewProcedureJavascriptReturnsRequest(dataType), definition).
+		request := sdk.NewCreateJavascriptProcedureRequest(id.SchemaObjectId(), *sdk.NewProcedureJavascriptReturnsRequest(dataType), definition).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument})
 
 		err := client.Procedures.CreateJavascript(ctx, request)
@@ -528,7 +528,7 @@ func TestInt_Procedures(t *testing.T) {
 		definition := testClientHelper().Procedure.SampleJavascriptDefinition(t, argName)
 		argument := sdk.NewProcedureArgumentRequest(argName, dataType)
 		secondArgument := sdk.NewProcedureArgumentRequest(secondArgName, secondDataType)
-		request := sdk.NewCreateJavascriptProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *sdk.NewProcedureJavascriptReturnsRequest(dataType).WithNotNull(true), definition).
+		request := sdk.NewCreateJavascriptProcedureRequest(id.SchemaObjectId(), *sdk.NewProcedureJavascriptReturnsRequest(dataType).WithNotNull(true), definition).
 			WithOrReplace(true).
 			WithSecure(true).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument, *secondArgument}).
@@ -602,7 +602,7 @@ func TestInt_Procedures(t *testing.T) {
 		request := sdk.NewCreatePythonProcedureRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 			WithPackages(packages).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-			WithProcedureDefinitionWrapped(definition)
+			WithProcedureDefinition(definition)
 
 		err := client.Procedures.CreatePython(ctx, request)
 		require.NoError(t, err)
@@ -691,7 +691,7 @@ func TestInt_Procedures(t *testing.T) {
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration, externalAccessIntegration2}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}, {VariableName: "def", Name: secretId2}}).
 			WithExecuteAs(sdk.ExecuteAsCaller).
-			WithProcedureDefinitionWrapped(definition)
+			WithProcedureDefinition(definition)
 
 		err := client.Procedures.CreatePython(ctx, request)
 		require.NoError(t, err)
@@ -921,7 +921,7 @@ func TestInt_Procedures(t *testing.T) {
 
 		request := sdk.NewCreateScalaProcedureRequest(id.SchemaObjectId(), *returns, "2.12", packages, handler).
 			WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
-			WithProcedureDefinitionWrapped(definition)
+			WithProcedureDefinition(definition)
 
 		err := client.Procedures.CreateScala(ctx, request)
 		require.NoError(t, err)
@@ -1009,7 +1009,7 @@ func TestInt_Procedures(t *testing.T) {
 			WithExecuteAs(sdk.ExecuteAsCaller).
 			WithExternalAccessIntegrations([]sdk.AccountObjectIdentifier{externalAccessIntegration, externalAccessIntegration2}).
 			WithSecrets([]sdk.SecretReference{{VariableName: "abc", Name: secretId}, {VariableName: "def", Name: secretId2}}).
-			WithProcedureDefinitionWrapped(definition)
+			WithProcedureDefinition(definition)
 
 		err := client.Procedures.CreateScala(ctx, request)
 		require.NoError(t, err)
@@ -1223,7 +1223,7 @@ func TestInt_Procedures(t *testing.T) {
 		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureSqlArgumentRequest(argName, dataType)
-		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlProcedureRequest(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument})
 
 		err := client.Procedures.CreateSql(ctx, request)
@@ -1285,7 +1285,7 @@ func TestInt_Procedures(t *testing.T) {
 		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureSqlArgumentRequest(argName, dataType).WithDefaultValue("3.123")
-		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlProcedureRequest(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument})
 
 		err := client.Procedures.CreateSql(ctx, request)
@@ -1318,7 +1318,7 @@ func TestInt_Procedures(t *testing.T) {
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
 		argument := sdk.NewProcedureSqlArgumentRequest(argName, dataType)
 		secondArgument := sdk.NewProcedureSqlArgumentRequest(secondArgName, secondDataType)
-		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlProcedureRequest(id.SchemaObjectId(), *returns, definition).
 			WithOrReplace(true).
 			WithSecure(true).
 			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument, *secondArgument}).
@@ -1387,7 +1387,7 @@ func TestInt_Procedures(t *testing.T) {
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifierWithArguments(firstDataType, secondDataType, thirdDataType)
 
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*sdk.NewProcedureReturnsResultDataTypeRequest(returnDataType))
-		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlProcedureRequest(id.SchemaObjectId(), *returns, definition).
 			WithArguments([]sdk.ProcedureSqlArgumentRequest{
 				*sdk.NewProcedureSqlArgumentRequest("FIRST", firstDataType).WithArgMode(sdk.ProcedureArgumentModeIn),
 				*sdk.NewProcedureSqlArgumentRequest("SECOND", secondDataType).WithArgMode(sdk.ProcedureArgumentModeOut),
@@ -1427,7 +1427,7 @@ func TestInt_Procedures(t *testing.T) {
 		definition := testClientHelper().Procedure.SampleSqlDefinition(t)
 		dt := sdk.NewProcedureReturnsResultDataTypeRequest(dataType)
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*dt)
-		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition)
+		request := sdk.NewCreateSqlProcedureRequest(id.SchemaObjectId(), *returns, definition)
 
 		err := client.Procedures.CreateSql(ctx, request)
 		require.NoError(t, err)
@@ -1487,7 +1487,7 @@ func TestInt_Procedures(t *testing.T) {
 		returns := sdk.NewProcedureReturnsRequest().WithResultDataType(*sdk.NewProcedureReturnsResultDataTypeRequest(dataType))
 		definition := testClientHelper().Procedure.SampleSqlDefinition(t)
 
-		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlProcedureRequest(id.SchemaObjectId(), *returns, definition).
 			WithIfNotExists(true).
 			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument}).
 			WithComment("original comment")
@@ -1521,7 +1521,7 @@ func TestInt_Procedures(t *testing.T) {
 
 		createOrReplace := func(id sdk.SchemaObjectIdentifierWithArguments, argDataType datatypes.DataType, comment string) {
 			t.Helper()
-			request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(
+			request := sdk.NewCreateSqlProcedureRequest(
 				id.SchemaObjectId(),
 				*sdk.NewProcedureReturnsRequest().WithResultDataType(*sdk.NewProcedureReturnsResultDataTypeRequest(dataType)),
 				definition,
@@ -1590,7 +1590,7 @@ func TestInt_Procedures(t *testing.T) {
 		END;`
 		returns := sdk.NewProcedureReturnsRequest().WithTable(*returnsTable)
 		argument := sdk.NewProcedureSqlArgumentRequest("id", testdatatypes.DataTypeVarchar)
-		request := sdk.NewCreateSqlProcedureRequestDefinitionWrapped(id.SchemaObjectId(), *returns, definition).
+		request := sdk.NewCreateSqlProcedureRequest(id.SchemaObjectId(), *returns, definition).
 			WithOrReplace(true).
 			WithNullInputBehavior(sdk.NullInputBehaviorReturnsNullInput).
 			WithArguments([]sdk.ProcedureSqlArgumentRequest{*argument})
@@ -2236,7 +2236,7 @@ func TestInt_Procedures(t *testing.T) {
 				).
 					WithPackages(packages).
 					WithArguments(args).
-					WithProcedureDefinitionWrapped(definition),
+					WithProcedureDefinition(definition),
 			)
 			require.NoError(t, err)
 

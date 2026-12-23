@@ -24,18 +24,8 @@ func (p *ProcedureDescribeOutputAssert) HasReturns(dataType datatypes.DataType, 
 	return p
 }
 
-// The generated HasNoX assertions require the attribute to be absent from the state, but the unset string attributes are stored as empty strings,
-// and the unset target_path as an empty list.
-
-func (p *ProcedureDescribeOutputAssert) HasEmptyHandler() *ProcedureDescribeOutputAssert {
-	p.ValueSet("handler", "")
-	return p
-}
-
-func (p *ProcedureDescribeOutputAssert) HasEmptyRuntimeVersion() *ProcedureDescribeOutputAssert {
-	p.ValueSet("runtime_version", "")
-	return p
-}
+// The generated HasNoX assertions require the attribute to be absent from the state, but an unset artifact_repository is stored as an empty string,
+// and an unset target_path as an empty list.
 
 func (p *ProcedureDescribeOutputAssert) HasEmptyArtifactRepository() *ProcedureDescribeOutputAssert {
 	p.ValueSet("artifact_repository", "")

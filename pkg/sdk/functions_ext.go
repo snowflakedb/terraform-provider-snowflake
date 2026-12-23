@@ -189,45 +189,6 @@ func (v *functions) ShowParameters(ctx context.Context, id SchemaObjectIdentifie
 	})
 }
 
-func (s *CreateJavaFunctionRequest) WithFunctionDefinitionWrapped(functionDefinition string) *CreateJavaFunctionRequest {
-	s.FunctionDefinition = String(fmt.Sprintf(`$$%s$$`, functionDefinition))
-	return s
-}
-
-func (s *CreatePythonFunctionRequest) WithFunctionDefinitionWrapped(functionDefinition string) *CreatePythonFunctionRequest {
-	s.FunctionDefinition = String(fmt.Sprintf(`$$%s$$`, functionDefinition))
-	return s
-}
-
-func (s *CreateScalaFunctionRequest) WithFunctionDefinitionWrapped(functionDefinition string) *CreateScalaFunctionRequest {
-	s.FunctionDefinition = String(fmt.Sprintf(`$$%s$$`, functionDefinition))
-	return s
-}
-
-func NewCreateSqlFunctionRequestDefinitionWrapped(
-	name SchemaObjectIdentifier,
-	returns FunctionReturnsRequest,
-	functionDefinition string,
-) *CreateSqlFunctionRequest {
-	s := CreateSqlFunctionRequest{}
-	s.name = name
-	s.Returns = returns
-	s.FunctionDefinition = fmt.Sprintf(`$$%s$$`, functionDefinition)
-	return &s
-}
-
-func NewCreateJavascriptFunctionRequestDefinitionWrapped(
-	name SchemaObjectIdentifier,
-	returns FunctionReturnsRequest,
-	functionDefinition string,
-) *CreateJavascriptFunctionRequest {
-	s := CreateJavascriptFunctionRequest{}
-	s.name = name
-	s.Returns = returns
-	s.FunctionDefinition = fmt.Sprintf(`$$%s$$`, functionDefinition)
-	return &s
-}
-
 func (r functionsRow) additionalConvert(result *Function) error {
 	result.SchemaName = strings.Trim(r.SchemaName, `"`)
 	result.CatalogName = strings.Trim(r.CatalogName, `"`)

@@ -44,7 +44,7 @@ var procedureAttrs = struct {
 	ProcedureDefinition: ssot.Attribute{
 		Name:           "procedure_definition",
 		Type:           ssot.AttrString,
-		CreateSql:      ssot.PlainParameter(ssot.Sql("AS"), ssot.NoEquals(), ssot.FieldName("ProcedureDefinition")),
+		CreateSql:      ssot.StringParameter(ssot.Sql("AS"), ssot.NoEquals(), ssot.DoubleDollarQuotes(), ssot.FieldName("ProcedureDefinition")),
 		ShowName:       "body",
 		OptionalInShow: true,
 		ForceNew:       true,

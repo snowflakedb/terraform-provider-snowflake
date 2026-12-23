@@ -60,7 +60,7 @@ type CreateJavaFunctionOptions struct {
 	ExternalAccessIntegrations []AccountObjectIdentifier `ddl:"parameter,parentheses" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
 	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`
 	TargetPath                 *string                   `ddl:"parameter,single_quotes" sql:"TARGET_PATH"`
-	FunctionDefinition         *string                   `ddl:"parameter,no_equals" sql:"AS"`
+	FunctionDefinition         *string                   `ddl:"parameter,double_dollar_quotes,no_equals" sql:"AS"`
 }
 
 type FunctionArgument struct {
@@ -104,7 +104,7 @@ type CreateJavascriptFunctionOptions struct {
 	NullInputBehavior     *NullInputBehavior     `ddl:"keyword"`
 	ReturnResultsBehavior *ReturnResultsBehavior `ddl:"keyword"`
 	Comment               *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	FunctionDefinition    string                 `ddl:"parameter,no_equals" sql:"AS"`
+	FunctionDefinition    string                 `ddl:"parameter,double_dollar_quotes,no_equals" sql:"AS"`
 }
 
 // CreatePythonFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-function#python-handler.
@@ -131,7 +131,7 @@ type CreatePythonFunctionOptions struct {
 	Handler                    string                    `ddl:"parameter,single_quotes" sql:"HANDLER"`
 	ExternalAccessIntegrations []AccountObjectIdentifier `ddl:"parameter,parentheses" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
 	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`
-	FunctionDefinition         *string                   `ddl:"parameter,no_equals" sql:"AS"`
+	FunctionDefinition         *string                   `ddl:"parameter,double_dollar_quotes,no_equals" sql:"AS"`
 }
 
 // CreateScalaFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-function#scala-handler.
@@ -157,7 +157,7 @@ type CreateScalaFunctionOptions struct {
 	ExternalAccessIntegrations []AccountObjectIdentifier `ddl:"parameter,parentheses" sql:"EXTERNAL_ACCESS_INTEGRATIONS"`
 	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`
 	TargetPath                 *string                   `ddl:"parameter,single_quotes" sql:"TARGET_PATH"`
-	FunctionDefinition         *string                   `ddl:"parameter,no_equals" sql:"AS"`
+	FunctionDefinition         *string                   `ddl:"parameter,double_dollar_quotes,no_equals" sql:"AS"`
 }
 
 type FunctionScalaReturns struct {
@@ -180,7 +180,7 @@ type CreateSqlFunctionOptions struct {
 	ReturnResultsBehavior *ReturnResultsBehavior `ddl:"keyword"`
 	Memoizable            *bool                  `ddl:"keyword" sql:"MEMOIZABLE"`
 	Comment               *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	FunctionDefinition    string                 `ddl:"parameter,no_equals" sql:"AS"`
+	FunctionDefinition    string                 `ddl:"parameter,double_dollar_quotes,no_equals" sql:"AS"`
 }
 
 // AlterFunctionOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-function.

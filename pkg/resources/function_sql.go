@@ -68,7 +68,7 @@ func CreateContextFunctionSql(ctx context.Context, d *schema.ResourceData, meta 
 
 	argumentDataTypes := collections.Map(argumentRequests, func(r sdk.FunctionArgumentRequest) datatypes.DataType { return r.ArgDataType })
 	id := sdk.NewSchemaObjectIdentifierWithArguments(database, sc, name, argumentDataTypes...)
-	request := sdk.NewCreateSqlFunctionRequestDefinitionWrapped(id.SchemaObjectId(), *returns, functionDefinition).
+	request := sdk.NewCreateSqlFunctionRequest(id.SchemaObjectId(), *returns, functionDefinition).
 		WithArguments(argumentRequests)
 
 	errs := errors.Join(

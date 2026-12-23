@@ -82,7 +82,7 @@ func CreateContextFunctionJava(ctx context.Context, d *schema.ResourceData, meta
 		setExternalAccessIntegrationsInBuilder(d, request.WithExternalAccessIntegrations),
 		setSecretsInBuilder(d, request.WithSecrets),
 		setFunctionTargetPathInBuilder(d, request.WithTargetPath),
-		stringAttributeCreateBuilder(d, "function_definition", request.WithFunctionDefinitionWrapped),
+		stringAttributeCreateBuilder(d, "function_definition", request.WithFunctionDefinition),
 	)
 	if errs != nil {
 		return diag.FromErr(errs)

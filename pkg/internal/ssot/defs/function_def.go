@@ -43,7 +43,7 @@ var functionAttrs = struct {
 	FunctionDefinition: ssot.Attribute{
 		Name:           "function_definition",
 		Type:           ssot.AttrString,
-		CreateSql:      ssot.PlainParameter(ssot.Sql("AS"), ssot.NoEquals(), ssot.FieldName("FunctionDefinition")),
+		CreateSql:      ssot.StringParameter(ssot.Sql("AS"), ssot.NoEquals(), ssot.DoubleDollarQuotes(), ssot.FieldName("FunctionDefinition")),
 		ShowName:       "body",
 		OptionalInShow: true,
 	},

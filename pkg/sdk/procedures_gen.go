@@ -60,7 +60,7 @@ type CreateJavaProcedureOptions struct {
 	TargetPath                 *string                   `ddl:"parameter,single_quotes" sql:"TARGET_PATH"`
 	Comment                    *string                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
 	ExecuteAs                  *ExecuteAs                `ddl:"parameter,no_quotes,no_equals" sql:"EXECUTE AS"`
-	ProcedureDefinition        *string                   `ddl:"parameter,no_equals" sql:"AS"`
+	ProcedureDefinition        *string                   `ddl:"parameter,double_dollar_quotes,no_equals" sql:"AS"`
 }
 
 type ProcedureArgument struct {
@@ -103,7 +103,7 @@ type CreateJavascriptProcedureOptions struct {
 	NullInputBehavior   *NullInputBehavior         `ddl:"keyword"`
 	Comment             *string                    `ddl:"parameter,single_quotes" sql:"COMMENT"`
 	ExecuteAs           *ExecuteAs                 `ddl:"parameter,no_quotes,no_equals" sql:"EXECUTE AS"`
-	ProcedureDefinition string                     `ddl:"parameter,no_equals" sql:"AS"`
+	ProcedureDefinition string                     `ddl:"parameter,double_dollar_quotes,no_equals" sql:"AS"`
 }
 
 type ProcedureJavascriptReturns struct {
@@ -133,7 +133,7 @@ type CreatePythonProcedureOptions struct {
 	Secrets                    []SecretReference         `ddl:"parameter,parentheses" sql:"SECRETS"`
 	Comment                    *string                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
 	ExecuteAs                  *ExecuteAs                `ddl:"parameter,no_quotes,no_equals" sql:"EXECUTE AS"`
-	ProcedureDefinition        *string                   `ddl:"parameter,no_equals" sql:"AS"`
+	ProcedureDefinition        *string                   `ddl:"parameter,double_dollar_quotes,no_equals" sql:"AS"`
 }
 
 // CreateScalaProcedureOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-procedure.
@@ -158,7 +158,7 @@ type CreateScalaProcedureOptions struct {
 	TargetPath                 *string                   `ddl:"parameter,single_quotes" sql:"TARGET_PATH"`
 	Comment                    *string                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
 	ExecuteAs                  *ExecuteAs                `ddl:"parameter,no_quotes,no_equals" sql:"EXECUTE AS"`
-	ProcedureDefinition        *string                   `ddl:"parameter,no_equals" sql:"AS"`
+	ProcedureDefinition        *string                   `ddl:"parameter,double_dollar_quotes,no_equals" sql:"AS"`
 }
 
 // CreateSqlProcedureOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-procedure.
@@ -176,7 +176,7 @@ type CreateSqlProcedureOptions struct {
 	NullInputBehavior   *NullInputBehavior     `ddl:"keyword"`
 	Comment             *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
 	ExecuteAs           *ExecuteAs             `ddl:"parameter,no_quotes,no_equals" sql:"EXECUTE AS"`
-	ProcedureDefinition string                 `ddl:"parameter,no_equals" sql:"AS"`
+	ProcedureDefinition string                 `ddl:"parameter,double_dollar_quotes,no_equals" sql:"AS"`
 }
 
 type ProcedureSqlArgument struct {

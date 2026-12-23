@@ -50,7 +50,7 @@ func (c *TestClient) CreateSampleJavaFunctionAndJarInLocation(t *testing.T, stag
 	request := sdk.NewCreateJavaFunctionRequest(id.SchemaObjectId(), *returns, handler).
 		WithArguments([]sdk.FunctionArgumentRequest{*argument}).
 		WithTargetPath(targetPath).
-		WithFunctionDefinitionWrapped(definition)
+		WithFunctionDefinition(definition)
 
 	err := c.context.client.Functions.CreateJava(ctx, request)
 	require.NoError(t, err)
@@ -102,7 +102,7 @@ func (c *TestClient) CreateSampleJavaProcedureAndJarInLocation(t *testing.T, sta
 	request := sdk.NewCreateJavaProcedureRequest(id.SchemaObjectId(), *returns, "11", packages, handler).
 		WithArguments([]sdk.ProcedureArgumentRequest{*argument}).
 		WithTargetPath(targetPath).
-		WithProcedureDefinitionWrapped(definition)
+		WithProcedureDefinition(definition)
 
 	err := c.context.client.Procedures.CreateJava(ctx, request)
 	require.NoError(t, err)
@@ -148,7 +148,7 @@ func (c *TestClient) CreateSamplePythonFunctionAndModuleInLocation(t *testing.T,
 
 	request := sdk.NewCreatePythonFunctionRequest(id.SchemaObjectId(), *returns, testvars.PythonRuntime, funcName).
 		WithArguments([]sdk.FunctionArgumentRequest{*argument}).
-		WithFunctionDefinitionWrapped(definition)
+		WithFunctionDefinition(definition)
 
 	err := c.context.client.Functions.CreatePython(ctx, request)
 	require.NoError(t, err)

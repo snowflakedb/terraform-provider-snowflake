@@ -60,7 +60,7 @@ func init() {
 				opts.ExecuteAs = new(ExecuteAsRestrictedCaller)
 				opts.ProcedureDefinition = new("return id + name;")
 			},
-			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("id" NUMBER(36, 2), "name" VARCHAR(100) DEFAULT 'test') RETURNS TABLE ("country_code" VARCHAR(100)) LANGUAGE JAVA RETURNS NULL ON NULL INPUT RUNTIME_VERSION = '1.8' PACKAGES = ('com.snowflake:snowpark:1.2.0') IMPORTS = ('test_jar.jar') HANDLER = 'TestFunc.echoVarchar' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) TARGET_PATH = '@~/testfunc.jar' COMMENT = 'test comment' EXECUTE AS RESTRICTED CALLER AS return id + name;`,
+			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("id" NUMBER(36, 2), "name" VARCHAR(100) DEFAULT 'test') RETURNS TABLE ("country_code" VARCHAR(100)) LANGUAGE JAVA RETURNS NULL ON NULL INPUT RUNTIME_VERSION = '1.8' PACKAGES = ('com.snowflake:snowpark:1.2.0') IMPORTS = ('test_jar.jar') HANDLER = 'TestFunc.echoVarchar' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) TARGET_PATH = '@~/testfunc.jar' COMMENT = 'test comment' EXECUTE AS RESTRICTED CALLER AS $$return id + name;$$`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(), secretId.FullyQualifiedName(), secretId2.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
@@ -83,7 +83,7 @@ func init() {
 		}).
 		withExpectedSqlf(
 			case_Procedures_sql_CreateJavascript_basic,
-			`CREATE PROCEDURE %s () RETURNS FLOAT LANGUAGE JAVASCRIPT AS return 1;`,
+			`CREATE PROCEDURE %s () RETURNS FLOAT LANGUAGE JAVASCRIPT AS $$return 1;$$`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
@@ -97,7 +97,7 @@ func init() {
 				opts.Comment = new("test comment")
 				opts.ExecuteAs = new(ExecuteAsCaller)
 			},
-			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("d" FLOAT DEFAULT 1.0) RETURNS FLOAT NOT NULL LANGUAGE JAVASCRIPT RETURNS NULL ON NULL INPUT COMMENT = 'test comment' EXECUTE AS CALLER AS return 1;`,
+			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("d" FLOAT DEFAULT 1.0) RETURNS FLOAT NOT NULL LANGUAGE JAVASCRIPT RETURNS NULL ON NULL INPUT COMMENT = 'test comment' EXECUTE AS CALLER AS $$return 1;$$`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
@@ -106,7 +106,7 @@ func init() {
 				opts.OrReplace = new(true)
 				opts.CopyGrants = new(true)
 			},
-			`CREATE OR REPLACE PROCEDURE %s () COPY GRANTS RETURNS FLOAT LANGUAGE JAVASCRIPT AS return 1;`,
+			`CREATE OR REPLACE PROCEDURE %s () COPY GRANTS RETURNS FLOAT LANGUAGE JAVASCRIPT AS $$return 1;$$`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		)
 
@@ -141,7 +141,7 @@ func init() {
 				opts.ExecuteAs = new(ExecuteAsCaller)
 				opts.ProcedureDefinition = new("import numpy as np")
 			},
-			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("i" NUMBER(36, 2) DEFAULT 1) RETURNS VARIANT LANGUAGE PYTHON RETURNS NULL ON NULL INPUT RUNTIME_VERSION = '3.9' ARTIFACT_REPOSITORY = %s PACKAGES = ('numpy', 'pandas') IMPORTS = ('numpy', 'pandas') HANDLER = 'udf' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) COMMENT = 'test comment' EXECUTE AS CALLER AS import numpy as np`,
+			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("i" NUMBER(36, 2) DEFAULT 1) RETURNS VARIANT LANGUAGE PYTHON RETURNS NULL ON NULL INPUT RUNTIME_VERSION = '3.9' ARTIFACT_REPOSITORY = %s PACKAGES = ('numpy', 'pandas') IMPORTS = ('numpy', 'pandas') HANDLER = 'udf' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s, 'variable2' = %s) COMMENT = 'test comment' EXECUTE AS CALLER AS $$import numpy as np$$`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(), artifactRepositoryId.FullyQualifiedName(), secretId.FullyQualifiedName(), secretId2.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
@@ -190,7 +190,7 @@ func init() {
 				opts.ExecuteAs = new(ExecuteAsCaller)
 				opts.ProcedureDefinition = new("return x")
 			},
-			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("x" VARCHAR(100) DEFAULT 'test') RETURNS VARCHAR(100) NOT NULL LANGUAGE SCALA RETURNS NULL ON NULL INPUT RUNTIME_VERSION = '2.0' PACKAGES = ('com.snowflake:snowpark:1.2.0') IMPORTS = ('@udf_libs/echohandler.jar') HANDLER = 'Echo.echoVarchar' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s) TARGET_PATH = '@~/testfunc.jar' COMMENT = 'test comment' EXECUTE AS CALLER AS return x`,
+			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("x" VARCHAR(100) DEFAULT 'test') RETURNS VARCHAR(100) NOT NULL LANGUAGE SCALA RETURNS NULL ON NULL INPUT RUNTIME_VERSION = '2.0' PACKAGES = ('com.snowflake:snowpark:1.2.0') IMPORTS = ('@udf_libs/echohandler.jar') HANDLER = 'Echo.echoVarchar' EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration") SECRETS = ('variable1' = %s) TARGET_PATH = '@~/testfunc.jar' COMMENT = 'test comment' EXECUTE AS CALLER AS $$return x$$`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(), secretId.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
@@ -213,7 +213,7 @@ func init() {
 		}).
 		withExpectedSqlf(
 			case_Procedures_sql_CreateSql_basic,
-			`CREATE PROCEDURE %s () RETURNS VARCHAR(100) LANGUAGE SQL AS 3.141592654::FLOAT`,
+			`CREATE PROCEDURE %s () RETURNS VARCHAR(100) LANGUAGE SQL AS $$3.141592654::FLOAT$$`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
@@ -230,7 +230,7 @@ func init() {
 				opts.Comment = new("test comment")
 				opts.ExecuteAs = new(ExecuteAsCaller)
 			},
-			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("message" IN VARCHAR(100) DEFAULT 'test', "result" OUT VARCHAR(100)) RETURNS VARCHAR(100) NOT NULL LANGUAGE SQL RETURNS NULL ON NULL INPUT COMMENT = 'test comment' EXECUTE AS CALLER AS 3.141592654::FLOAT`,
+			`CREATE SECURE PROCEDURE IF NOT EXISTS %s ("message" IN VARCHAR(100) DEFAULT 'test', "result" OUT VARCHAR(100)) RETURNS VARCHAR(100) NOT NULL LANGUAGE SQL RETURNS NULL ON NULL INPUT COMMENT = 'test comment' EXECUTE AS CALLER AS $$3.141592654::FLOAT$$`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
@@ -238,7 +238,7 @@ func init() {
 			func(opts *CreateSqlProcedureOptions) {
 				opts.Returns = ProcedureReturns{Table: &ProcedureReturnsTable{}}
 			},
-			`CREATE PROCEDURE %s () RETURNS TABLE () LANGUAGE SQL AS 3.141592654::FLOAT`,
+			`CREATE PROCEDURE %s () RETURNS TABLE () LANGUAGE SQL AS $$3.141592654::FLOAT$$`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
@@ -247,7 +247,7 @@ func init() {
 				opts.OrReplace = new(true)
 				opts.CopyGrants = new(true)
 			},
-			`CREATE OR REPLACE PROCEDURE %s () COPY GRANTS RETURNS VARCHAR(100) LANGUAGE SQL AS 3.141592654::FLOAT`,
+			`CREATE OR REPLACE PROCEDURE %s () COPY GRANTS RETURNS VARCHAR(100) LANGUAGE SQL AS $$3.141592654::FLOAT$$`,
 			proceduresTestIdSchemaObjectIdentifier.FullyQualifiedName(),
 		)
 

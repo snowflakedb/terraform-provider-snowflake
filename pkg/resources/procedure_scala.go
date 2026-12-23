@@ -88,7 +88,7 @@ func CreateContextProcedureScala(ctx context.Context, d *schema.ResourceData, me
 		setExternalAccessIntegrationsInBuilder(d, request.WithExternalAccessIntegrations),
 		setSecretsInBuilder(d, request.WithSecrets),
 		setProcedureTargetPathInBuilder(d, request.WithTargetPath),
-		stringAttributeCreateBuilder(d, "procedure_definition", request.WithProcedureDefinitionWrapped),
+		stringAttributeCreateBuilder(d, "procedure_definition", request.WithProcedureDefinition),
 	)
 	if errs != nil {
 		return diag.FromErr(errs)
