@@ -86,4 +86,44 @@ func TestSetSaml2IdpFields(t *testing.T) {
 			require.False(t, ok, field)
 		}
 	})
+
+	t.Run("manual IdP with empty METADATA_URL keeps top-level fields", func(t *testing.T) {
+		d := schema.TestResourceDataRaw(t, saml2IntegrationSchema, map[string]any{
+			"saml2_issuer":    "configured issuer",
+			"saml2_sso_url":   "https://configured.example.com/sso",
+			"saml2_provider":  "CUSTOM",
+			"saml2_x509_cert": "configured cert",
+		})
+		manualProperties := append(
+			[]sdk.SecurityIntegrationProperty{{Name: "METADATA_URL", Value: ""}},
+			properties[1:]...,
+		)
+
+		require.NoError(t, setSaml2IdpFields(d, manualProperties))
+		require.Equal(t, "observed issuer", d.Get("saml2_issuer"))
+		require.Equal(t, "https://observed.example.com/sso", d.Get("saml2_sso_url"))
+		require.Equal(t, string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionOkta), d.Get("saml2_provider"))
+		require.Equal(t, "observed cert", d.Get("saml2_x509_cert"))
+		_, ok := d.GetOk("metadata_url")
+		require.False(t, ok)
+	})
+
+	t.Run("empty state with empty METADATA_URL is treated as manual IdP", func(t *testing.T) {
+		d := schema.TestResourceDataRaw(t, saml2IntegrationSchema, map[string]any{})
+		manualProperties := []sdk.SecurityIntegrationProperty{
+			{Name: "METADATA_URL", Value: ""},
+			{Name: "SAML2_ISSUER", Value: "observed issuer"},
+			{Name: "SAML2_SSO_URL", Value: "https://observed.example.com/sso"},
+			{Name: "SAML2_PROVIDER", Value: "CUSTOM"},
+			{Name: "SAML2_X509_CERT", Value: "observed cert"},
+		}
+
+		require.NoError(t, setSaml2IdpFields(d, manualProperties))
+		require.Equal(t, "observed issuer", d.Get("saml2_issuer"))
+		require.Equal(t, "https://observed.example.com/sso", d.Get("saml2_sso_url"))
+		require.Equal(t, "CUSTOM", d.Get("saml2_provider"))
+		require.Equal(t, "observed cert", d.Get("saml2_x509_cert"))
+		_, ok := d.GetOk("metadata_url")
+		require.False(t, ok)
+	})
 }

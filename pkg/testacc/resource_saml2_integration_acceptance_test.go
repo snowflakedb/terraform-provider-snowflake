@@ -4,7 +4,6 @@ package testacc
 
 import (
 	"fmt"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -14,11 +13,13 @@ import (
 	r "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	tfjson "github.com/hashicorp/terraform-json"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/importchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -1153,15 +1154,6 @@ func TestAcc_Saml2Integration_IdentifierQuotingDiffSuppression(t *testing.T) {
 	})
 }
 
-func saml2MetadataUrlFromEnv(t *testing.T) string {
-	t.Helper()
-	metadataUrl := os.Getenv("TEST_SF_TF_SAML2_METADATA_URL")
-	if metadataUrl == "" {
-		t.Skip("TEST_SF_TF_SAML2_METADATA_URL is not set")
-	}
-	return metadataUrl
-}
-
 func TestAcc_Saml2Integration_metadataUrlConflictsWithManualIdpParameters(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 	issuer := testClient().Ids.Alpha()
@@ -1210,12 +1202,18 @@ func TestAcc_Saml2Integration_missingMetadataUrlAndManualIdpParameters(t *testin
 	})
 }
 
+func saml2MetadataUrlModel(id sdk.AccountObjectIdentifier, metadataUrl, acsURL, issuerURL string) *model.Saml2SecurityIntegrationModel {
+	return model.Saml2SecurityIntegrationWithMetadataUrl("test", id.Name(), metadataUrl).
+		WithEnabled(r.BooleanTrue).
+		WithSaml2EnableSpInitiated(r.BooleanTrue).
+		WithSaml2SignRequest(r.BooleanTrue).
+		WithSaml2ForceAuthn(r.BooleanTrue).
+		WithSaml2SnowflakeAcsUrl(acsURL).
+		WithSaml2SnowflakeIssuerUrl(issuerURL)
+}
+
 func TestAcc_Saml2Integration_metadataUrl(t *testing.T) {
-	metadataUrl := saml2MetadataUrlFromEnv(t)
-	updatedMetadataUrl := os.Getenv("TEST_SF_TF_SAML2_METADATA_URL_UPDATED")
-	if updatedMetadataUrl == "" {
-		updatedMetadataUrl = metadataUrl
-	}
+	metadataUrl := testenvs.GetOrSkipTest(t, testenvs.Saml2MetadataUrl)
 
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 	issuer := testClient().Ids.Alpha()
@@ -1227,16 +1225,7 @@ func TestAcc_Saml2Integration_metadataUrl(t *testing.T) {
 	temporaryVariableName := "saml2_x509_cert"
 	temporaryVariableModel, configVariables := accconfig.SecretStringVariableModelWithConfigVariables(temporaryVariableName, cert)
 
-	metadataModel := model.Saml2SecurityIntegrationWithMetadataUrl("test", id.Name(), metadataUrl).
-		WithEnabled(r.BooleanTrue).
-		WithSaml2EnableSpInitiated(r.BooleanTrue).
-		WithSaml2SnowflakeAcsUrl(acsURL).
-		WithSaml2SnowflakeIssuerUrl(issuerURL)
-	updatedMetadataModel := model.Saml2SecurityIntegrationWithMetadataUrl("test", id.Name(), updatedMetadataUrl).
-		WithEnabled(r.BooleanTrue).
-		WithSaml2EnableSpInitiated(r.BooleanTrue).
-		WithSaml2SnowflakeAcsUrl(acsURL).
-		WithSaml2SnowflakeIssuerUrl(issuerURL)
+	metadataModel := saml2MetadataUrlModel(id, metadataUrl, acsURL, issuerURL)
 	manualModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom), validUrl, temporaryVariableName)
 
 	resource.Test(t, resource.TestCase{
@@ -1249,13 +1238,14 @@ func TestAcc_Saml2Integration_metadataUrl(t *testing.T) {
 			{
 				Config: accconfig.FromModels(t, metadataModel),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(metadataModel.ResourceReference(), "name", id.Name()),
-					resource.TestCheckResourceAttr(metadataModel.ResourceReference(), "metadata_url", metadataUrl),
-					resource.TestCheckResourceAttr(metadataModel.ResourceReference(), "enabled", "true"),
-					resource.TestCheckNoResourceAttr(metadataModel.ResourceReference(), "saml2_issuer"),
-					resource.TestCheckNoResourceAttr(metadataModel.ResourceReference(), "saml2_sso_url"),
-					resource.TestCheckNoResourceAttr(metadataModel.ResourceReference(), "saml2_provider"),
-					resource.TestCheckNoResourceAttr(metadataModel.ResourceReference(), "saml2_x509_cert"),
+					assertThat(t, resourceassert.Saml2SecurityIntegrationResource(t, metadataModel.ResourceReference()).
+						HasNameString(id.Name()).
+						HasMetadataUrlString(metadataUrl).
+						HasEnabledString(r.BooleanTrue).
+						HasNoSaml2Issuer().
+						HasNoSaml2SsoUrl().
+						HasNoSaml2Provider().
+						HasNoSaml2X509Cert()),
 					resource.TestCheckResourceAttr(metadataModel.ResourceReference(), "describe_output.#", "1"),
 					resource.TestCheckResourceAttrSet(metadataModel.ResourceReference(), "describe_output.0.saml2_issuer.0.value"),
 					resource.TestCheckResourceAttrSet(metadataModel.ResourceReference(), "describe_output.0.saml2_sso_url.0.value"),
@@ -1266,20 +1256,19 @@ func TestAcc_Saml2Integration_metadataUrl(t *testing.T) {
 				ResourceName:      metadataModel.ResourceReference(),
 				ImportState:       true,
 				ImportStateVerify: true,
-				ImportStateVerifyIgnore: []string{
-					"metadata_url",
-				},
 			},
 			{
-				Config: accconfig.FromModels(t, updatedMetadataModel),
+				Config:             accconfig.FromModels(t, metadataModel),
+				ResourceName:       metadataModel.ResourceReference(),
+				ImportState:        true,
+				ImportStateId:      id.FullyQualifiedName(),
+				ImportStatePersist: true,
+			},
+			{
+				Config: accconfig.FromModels(t, metadataModel),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(updatedMetadataModel.ResourceReference(), plancheck.ResourceActionUpdate),
-					},
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
-				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(updatedMetadataModel.ResourceReference(), "metadata_url", updatedMetadataUrl),
-				),
 			},
 			{
 				Config:          accconfig.FromModels(t, manualModel, temporaryVariableModel),
@@ -1290,9 +1279,80 @@ func TestAcc_Saml2Integration_metadataUrl(t *testing.T) {
 					},
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(manualModel.ResourceReference(), "saml2_issuer", issuer),
-					resource.TestCheckResourceAttr(manualModel.ResourceReference(), "saml2_sso_url", validUrl),
-					resource.TestCheckNoResourceAttr(manualModel.ResourceReference(), "metadata_url"),
+					assertThat(t, resourceassert.Saml2SecurityIntegrationResource(t, manualModel.ResourceReference()).
+						HasSaml2IssuerString(issuer).
+						HasSaml2SsoUrlString(validUrl).
+						HasSaml2ProviderString(string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom)).
+						HasNoMetadataUrl()),
+				),
+			},
+			{
+				Config: accconfig.FromModels(t, metadataModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(metadataModel.ResourceReference(), plancheck.ResourceActionDestroyBeforeCreate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					assertThat(t, resourceassert.Saml2SecurityIntegrationResource(t, metadataModel.ResourceReference()).
+						HasNameString(id.Name()).
+						HasMetadataUrlString(metadataUrl).
+						HasEnabledString(r.BooleanTrue).
+						HasNoSaml2Issuer().
+						HasNoSaml2SsoUrl().
+						HasNoSaml2Provider().
+						HasNoSaml2X509Cert()),
+				),
+			},
+		},
+	})
+}
+
+func TestAcc_Saml2Integration_metadataUrlUpdate(t *testing.T) {
+	metadataUrl := testenvs.GetOrSkipTest(t, testenvs.Saml2MetadataUrl)
+	updatedMetadataUrl := testenvs.GetOrSkipTest(t, testenvs.Saml2MetadataUrlUpdated)
+
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	acsURL := testClient().Context.ACSURL(t)
+	issuerURL := testClient().Context.IssuerURL(t)
+
+	metadataModel := saml2MetadataUrlModel(id, metadataUrl, acsURL, issuerURL)
+	updatedMetadataModel := saml2MetadataUrlModel(id, updatedMetadataUrl, acsURL, issuerURL)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Saml2SecurityIntegration),
+		Steps: []resource.TestStep{
+			{
+				Config: accconfig.FromModels(t, metadataModel),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					assertThat(t, resourceassert.Saml2SecurityIntegrationResource(t, metadataModel.ResourceReference()).
+						HasNameString(id.Name()).
+						HasMetadataUrlString(metadataUrl).
+						HasEnabledString(r.BooleanTrue).
+						HasNoSaml2Issuer().
+						HasNoSaml2SsoUrl().
+						HasNoSaml2Provider().
+						HasNoSaml2X509Cert()),
+				),
+			},
+			{
+				Config: accconfig.FromModels(t, updatedMetadataModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(updatedMetadataModel.ResourceReference(), plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					assertThat(t, resourceassert.Saml2SecurityIntegrationResource(t, updatedMetadataModel.ResourceReference()).
+						HasMetadataUrlString(updatedMetadataUrl).
+						HasNoSaml2Issuer().
+						HasNoSaml2SsoUrl().
+						HasNoSaml2Provider().
+						HasNoSaml2X509Cert()),
 				),
 			},
 		},

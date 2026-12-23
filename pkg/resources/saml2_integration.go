@@ -842,64 +842,53 @@ func forceNewIfSaml2MetadataUrlModeChanged() schema.CustomizeDiffFunc {
 	})
 }
 
-func setOptionalSaml2MetadataUrl(d *schema.ResourceData, properties []sdk.SecurityIntegrationProperty) error {
-	metadataUrl, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool {
-		return property.Name == "METADATA_URL"
-	})
-	if err != nil {
-		log.Printf("[DEBUG] failed to find METADATA_URL in object properties, err = %v", err)
-		return d.Set("metadata_url", nil)
-	}
-	return d.Set("metadata_url", metadataUrl.Value)
-}
-
 func setSaml2IdpFields(d *schema.ResourceData, properties []sdk.SecurityIntegrationProperty) error {
-	_, metadataUrlErr := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool {
-		return property.Name == "METADATA_URL"
-	})
-	if metadataUrlErr == nil {
+	metadataUrl, err := collections.FindFirst(properties, func(p sdk.SecurityIntegrationProperty) bool { return p.Name == "METADATA_URL" })
+	isMetadataMode := err == nil && metadataUrl.Value != ""
+	if isMetadataMode {
 		for _, field := range []string{"saml2_issuer", "saml2_sso_url", "saml2_provider", "saml2_x509_cert"} {
 			if err := d.Set(field, nil); err != nil {
 				return err
 			}
 		}
-	} else {
-		samlIssuer, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_ISSUER" })
-		if err != nil {
-			return fmt.Errorf("failed to find saml2 saml issuer, err = %w", err)
-		}
-		if err := d.Set("saml2_issuer", samlIssuer.Value); err != nil {
-			return err
-		}
-
-		ssoUrl, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_SSO_URL" })
-		if err != nil {
-			return fmt.Errorf("failed to find saml2 sso url, err = %w", err)
-		}
-		if err := d.Set("saml2_sso_url", ssoUrl.Value); err != nil {
-			return err
-		}
-
-		samlProvider, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_PROVIDER" })
-		if err != nil {
-			return fmt.Errorf("failed to find saml2 provider, err = %w", err)
-		}
-		samlProviderValue, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(samlProvider.Value)
-		if err != nil {
-			return err
-		}
-		if err := d.Set("saml2_provider", samlProviderValue); err != nil {
-			return err
-		}
-
-		x509Cert, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_X509_CERT" })
-		if err != nil {
-			return fmt.Errorf("failed to find saml2 x509 cert, err = %w", err)
-		}
-		if err := d.Set("saml2_x509_cert", x509Cert.Value); err != nil {
-			return err
-		}
+		return d.Set("metadata_url", metadataUrl.Value)
 	}
 
-	return setOptionalSaml2MetadataUrl(d, properties)
+	samlIssuer, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_ISSUER" })
+	if err != nil {
+		return fmt.Errorf("failed to find saml2 saml issuer, err = %w", err)
+	}
+	if err := d.Set("saml2_issuer", samlIssuer.Value); err != nil {
+		return err
+	}
+
+	ssoUrl, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_SSO_URL" })
+	if err != nil {
+		return fmt.Errorf("failed to find saml2 sso url, err = %w", err)
+	}
+	if err := d.Set("saml2_sso_url", ssoUrl.Value); err != nil {
+		return err
+	}
+
+	samlProvider, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_PROVIDER" })
+	if err != nil {
+		return fmt.Errorf("failed to find saml2 provider, err = %w", err)
+	}
+	samlProviderValue, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(samlProvider.Value)
+	if err != nil {
+		return err
+	}
+	if err := d.Set("saml2_provider", samlProviderValue); err != nil {
+		return err
+	}
+
+	x509Cert, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_X509_CERT" })
+	if err != nil {
+		return fmt.Errorf("failed to find saml2 x509 cert, err = %w", err)
+	}
+	if err := d.Set("saml2_x509_cert", x509Cert.Value); err != nil {
+		return err
+	}
+
+	return d.Set("metadata_url", nil)
 }
