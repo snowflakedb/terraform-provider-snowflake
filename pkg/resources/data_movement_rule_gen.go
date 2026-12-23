@@ -161,8 +161,8 @@ func UpdateDataMovementRule(ctx context.Context, d *tfschema.ResourceData, meta 
 var dataMovementRuleCustomizeDiff = TrackingCustomDiffWrapper(resources.DataMovementRule, customdiff.All(
 	TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("database"),
 	TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("schema"),
-	ComputedIfAnyAttributeChanged(dataMovementRuleSchema, ShowOutputAttributeName, "name", "comment", "type"),
-	ComputedIfAnyAttributeChanged(dataMovementRuleSchema, DescribeOutputAttributeName, "name", "comment", "type", "max_rows"),
+	ComputedIfAnyAttributeChanged(dataMovementRuleSchema, ShowOutputAttributeName, "name", "comment"),
+	ComputedIfAnyAttributeChanged(dataMovementRuleSchema, DescribeOutputAttributeName, "name", "comment", "max_rows"),
 	ComputedIfAnyAttributeChanged(dataMovementRuleSchema, FullyQualifiedNameAttributeName, "database", "schema", "name"),
 ))
 

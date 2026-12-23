@@ -118,9 +118,11 @@ func (m ResourceModel) hookSymbol(base string, hook ssot.ResourceHook) string {
 // changedAttributeKeys keeps show or describe columns that are top-level resource attributes.
 // Nested columns are excluded. A column whose name is not a resource attribute is excluded, except for a read-only column
 // whose ShowName is one (a DESCRIBE-only column that reads the property of that attribute in another type).
+// A ForceNew attribute and a fixed attribute are excluded too, see unchangeableAttributeNames.
 // The key is the resource attribute name, which is what ComputedIfAnyAttributeChanged watches.
 func (m ResourceModel) changedAttributeKeys(columns []ssot.Column) []string {
 	names := m.diffAttributeNames()
+	unchangeable := m.unchangeableAttributeNames()
 	keys := make([]string, 0, len(columns))
 	for _, column := range columns {
 		col := column.Attr
@@ -140,9 +142,30 @@ func (m ResourceModel) changedAttributeKeys(columns []ssot.Column) []string {
 		if _, ok := names[key]; !ok {
 			continue
 		}
+		if _, skip := unchangeable[key]; skip {
+			continue
+		}
 		keys = append(keys, key)
 	}
 	return keys
+}
+
+// unchangeableAttributeNames are the attributes whose change never needs the output to be marked computed: a ForceNew
+// attribute (including an identity field of an object that cannot be renamed) replaces the resource, and a fixed attribute
+// only changes through the recreation of the resource.
+func (m ResourceModel) unchangeableAttributeNames() map[string]struct{} {
+	names := make(map[string]struct{})
+	for _, field := range m.Identity {
+		if field.ForceNew {
+			names[field.Name] = struct{}{}
+		}
+	}
+	for _, attr := range m.Attributes {
+		if attr.ForceNew || attr.FixedValue != "" {
+			names[attr.Name] = struct{}{}
+		}
+	}
+	return names
 }
 
 // diffAttributeNames is the resource schema keys a diff can change:

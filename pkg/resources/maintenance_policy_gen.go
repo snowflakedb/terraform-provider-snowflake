@@ -132,8 +132,8 @@ func UpdateMaintenancePolicy(ctx context.Context, d *tfschema.ResourceData, meta
 }
 
 var maintenancePolicyCustomizeDiff = TrackingCustomDiffWrapper(resources.MaintenancePolicy, customdiff.All(
-	ComputedIfAnyAttributeChanged(maintenancePolicySchema, ShowOutputAttributeName, "name", "comment"),
-	ComputedIfAnyAttributeChanged(maintenancePolicySchema, DescribeOutputAttributeName, "name", "comment", "schedule"),
+	ComputedIfAnyAttributeChanged(maintenancePolicySchema, ShowOutputAttributeName, "comment"),
+	ComputedIfAnyAttributeChanged(maintenancePolicySchema, DescribeOutputAttributeName, "comment", "schedule"),
 ))
 
 func maintenancePolicyParseIdFromConfig(d *tfschema.ResourceData) (sdk.SchemaObjectIdentifier, error) {

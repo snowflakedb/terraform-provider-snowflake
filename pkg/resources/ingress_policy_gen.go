@@ -137,8 +137,8 @@ func UpdateIngressPolicy(ctx context.Context, d *tfschema.ResourceData, meta any
 }
 
 var ingressPolicyCustomizeDiff = TrackingCustomDiffWrapper(resources.IngressPolicy, customdiff.All(
-	ComputedIfAnyAttributeChanged(ingressPolicySchema, ShowOutputAttributeName, "name", "comment"),
-	ComputedIfAnyAttributeChanged(ingressPolicySchema, DescribeOutputAttributeName, "name", "comment", "policy_definition"),
+	ComputedIfAnyAttributeChanged(ingressPolicySchema, ShowOutputAttributeName, "comment"),
+	ComputedIfAnyAttributeChanged(ingressPolicySchema, DescribeOutputAttributeName, "comment", "policy_definition"),
 ))
 
 func ingressPolicyParseIdFromConfig(d *tfschema.ResourceData) (sdk.SchemaObjectIdentifier, error) {

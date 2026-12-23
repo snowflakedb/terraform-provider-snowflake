@@ -165,8 +165,7 @@ func UpdateShare(ctx context.Context, d *tfschema.ResourceData, meta any) diag.D
 }
 
 var shareCustomizeDiff = TrackingCustomDiffWrapper(resources.Share, customdiff.All(
-	ComputedIfAnyAttributeChanged(shareSchema, ShowOutputAttributeName, "name", "comment", "secure_objects_only"),
-	ComputedIfAnyAttributeChanged(shareSchema, DescribeOutputAttributeName, "name"),
+	ComputedIfAnyAttributeChanged(shareSchema, ShowOutputAttributeName, "comment"),
 ))
 
 func shareParseIdFromConfig(d *tfschema.ResourceData) (sdk.AccountObjectIdentifier, error) {

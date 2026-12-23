@@ -7,7 +7,6 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -19,23 +18,16 @@ import (
 // Constructor
 // =============================================================================
 
-var warehouseInteractiveCustomizeDiffExt = TrackingCustomDiffWrapper(resources.WarehouseInteractive, customdiff.All(
-	ComputedIfAnyAttributeChanged(warehouseInteractiveSchema, ShowOutputAttributeName, "name", "warehouse_size", "max_cluster_count", "min_cluster_count", "auto_suspend", "auto_resume", "resource_monitor", "comment", "tables"),
-	ComputedIfAnyAttributeChanged(
-		warehouseInteractiveParametersAttributesSchema, ParametersAttributeName,
-		warehouseInteractiveParametersFieldNames...,
-	),
-	ComputedIfAnyAttributeChanged(warehouseInteractiveSchema, FullyQualifiedNameAttributeName, "name"),
-	// A resize between two concrete sizes is applied in place via suspend/alter/resume (see
-	// UpdateWarehouseInteractive), mirroring how a regular warehouse handles it. Only removing
-	// the size forces replacement: Snowflake has no UNSET WAREHOUSE_SIZE, so recreation is the
-	// only way to fall back to the account default.
-	customdiff.ForceNewIfChange("warehouse_size", func(ctx context.Context, old, new, meta any) bool {
-		return old.(string) != "" && new.(string) == ""
-	}),
-	warehouseInteractiveParametersCustomDiff,
-	HandleWarehouseExternalTypeChange(sdk.WarehouseTypeInteractive),
-))
+// The generated computed-if call leaves out the set columns, so a change of tables marks show_output as computed here.
+var warehouseInteractiveTablesMarkShowOutputComputed = ComputedIfAnyAttributeChanged(warehouseInteractiveSchema, ShowOutputAttributeName, "tables")
+
+// A resize between two concrete sizes is applied in place via suspend/alter/resume (see
+// UpdateWarehouseInteractive), mirroring how a regular warehouse handles it. Only removing
+// the size forces replacement: Snowflake has no UNSET WAREHOUSE_SIZE, so recreation is the
+// only way to fall back to the account default.
+var warehouseInteractiveWarehouseSizeRemovedForcesNew = customdiff.ForceNewIfChange("warehouse_size", func(ctx context.Context, old, new, meta any) bool {
+	return old.(string) != "" && new.(string) == ""
+})
 
 // =============================================================================
 // Request / mapping / Read-Update-Import helpers
@@ -92,13 +84,6 @@ func warehouseInteractiveOutputMappingsExt(w *sdk.WarehouseInteractive) []output
 }
 
 func warehouseInteractiveAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, w *sdk.WarehouseInteractive) error {
-	// Overwrites the generated write of the SHOW type: only INTERACTIVE counts, any other type is STANDARD, so a conversion made
-	// outside of Terraform is detected as a change of the type.
-	effectiveType := string(sdk.WarehouseTypeStandard)
-	if w.Type == sdk.WarehouseTypeInteractive {
-		effectiveType = string(sdk.WarehouseTypeInteractive)
-	}
-
 	tables := make([]string, len(w.Tables))
 	for i, table := range w.Tables {
 		tables[i] = table.FullyQualifiedName()
@@ -106,7 +91,6 @@ func warehouseInteractiveAfterSetConfigFieldsExt(_ context.Context, d *schema.Re
 
 	return errors.Join(
 		d.Set("name", w.Name),
-		d.Set("warehouse_type", effectiveType),
 		d.Set("tables", tables),
 		d.Set(ShowOutputAttributeName, []map[string]any{schemas.WarehouseInteractiveToSchema(w)}),
 	)

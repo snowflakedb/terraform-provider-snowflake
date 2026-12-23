@@ -163,6 +163,7 @@ var WarehouseInteractive = ssot.Object{
 		ssot.WithSuspendForAlter(ssot.Generated()),
 		ssot.WithBeforeAlter(ssot.ExtCall()),
 		ssot.WithConstructor(ssot.Generated()),
+		ssot.WithCustomizeDiff(ssot.Generated()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithApplyParametersCreate(ssot.Generated()),
 		ssot.WithShowParametersInSdk(ssot.Generated()),
@@ -174,6 +175,10 @@ var WarehouseInteractive = ssot.Object{
 		ssot.WithParametersOutputSchema(ssot.ExtCall()),
 		ssot.WithParametersFieldNames(ssot.Generated()),
 		ssot.WithParametersCustomDiff(ssot.Generated()),
+	},
+	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
+		"warehouseInteractiveTablesMarkShowOutputComputed",
+		"warehouseInteractiveWarehouseSizeRemovedForcesNew",
 	},
 	Attributes: []ssot.Attribute{
 		WarehouseInteractiveAttrs.WarehouseSize,

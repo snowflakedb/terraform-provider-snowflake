@@ -144,8 +144,8 @@ func UpdateNotificationIntegrationInboundAzureStorageQueue(ctx context.Context, 
 }
 
 var notificationIntegrationInboundAzureStorageQueueCustomizeDiff = TrackingCustomDiffWrapper(resources.NotificationIntegrationInboundAzureStorageQueue, customdiff.All(
-	ComputedIfAnyAttributeChanged(notificationIntegrationInboundAzureStorageQueueSchema, ShowOutputAttributeName, "name", "enabled", "comment"),
-	ComputedIfAnyAttributeChanged(notificationIntegrationInboundAzureStorageQueueSchema, DescribeOutputAttributeName, "enabled", "notification_provider", "comment", "azure_storage_queue_primary_uri", "use_privatelink_endpoint"),
+	ComputedIfAnyAttributeChanged(notificationIntegrationInboundAzureStorageQueueSchema, ShowOutputAttributeName, "enabled", "comment"),
+	ComputedIfAnyAttributeChanged(notificationIntegrationInboundAzureStorageQueueSchema, DescribeOutputAttributeName, "enabled", "comment"),
 	RecreateWhenResourceStringFieldChangedExternally("notification_provider", "AZURE_STORAGE_QUEUE"),
 ))
 

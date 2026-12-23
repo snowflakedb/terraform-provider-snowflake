@@ -16,6 +16,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
@@ -30,7 +31,7 @@ func CatalogIntegrationIcebergRest() *tfschema.Resource {
 		DeleteContext: TrackingDeleteWrapper(resources.CatalogIntegrationIcebergRest, DeleteCatalogIntegrationIcebergRest),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.CatalogIntegrationIcebergRest, ImportCatalogIntegrationIcebergRest)},
 
-		CustomizeDiff: catalogIntegrationIcebergRestCustomizeDiffExt,
+		CustomizeDiff: catalogIntegrationIcebergRestCustomizeDiff,
 		Timeouts:      defaultTimeouts,
 		SchemaVersion: 1,
 		// setting type to cty.EmptyObject is a bit hacky here but following https://developer.hashicorp.com/terraform/plugin/framework/migrating/resources/state-upgrade#sdkv2-1 would require lots of repetitive code; this should work with cty.EmptyObject
@@ -155,6 +156,12 @@ func UpdateCatalogIntegrationIcebergRest(ctx context.Context, d *tfschema.Resour
 	}
 	return ReadCatalogIntegrationIcebergRestFunc(false)(ctx, d, meta)
 }
+
+var catalogIntegrationIcebergRestCustomizeDiff = TrackingCustomDiffWrapper(resources.CatalogIntegrationIcebergRest, customdiff.All(
+	ComputedIfAnyAttributeChanged(catalogIntegrationIcebergRestSchema, ShowOutputAttributeName, "enabled", "comment"),
+	ComputedIfAnyAttributeChanged(catalogIntegrationIcebergRestSchema, DescribeOutputAttributeName, "enabled", "refresh_interval_seconds", "comment"),
+	RecreateWhenResourceStringFieldChangedExternally("catalog_source", "ICEBERG_REST"),
+))
 
 func catalogIntegrationIcebergRestParseIdFromConfig(d *tfschema.ResourceData) (sdk.AccountObjectIdentifier, error) {
 	return sdk.NewAccountObjectIdentifier(d.Get("name").(string)), nil

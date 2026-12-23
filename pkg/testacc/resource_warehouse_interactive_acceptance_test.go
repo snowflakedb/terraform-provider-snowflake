@@ -146,6 +146,23 @@ func TestAcc_WarehouseInteractive_BasicUseCase(t *testing.T) {
 				},
 				Check: assertThat(t, basicAssertions...),
 			},
+			// change "warehouse_type" externally to a type other than standard
+			{
+				ProtoV6ProviderFactories: interactiveWarehouseProviderFactory,
+				PreConfig: func() {
+					testClient().Warehouse.DropWarehouseFunc(t, warehouseId)()
+					testClient().Warehouse.CreateAdaptiveWithRequest(t, sdk.NewCreateAdaptiveWarehouseRequest(warehouseId))
+				},
+				Config: accconfig.FromModels(t, basic),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionDestroyBeforeCreate),
+						planchecks.ExpectDrift(ref, "warehouse_type", new(string(sdk.WarehouseTypeInteractive)), new(string(sdk.WarehouseTypeAdaptive))),
+						planchecks.ExpectChange(ref, "warehouse_type", tfjson.ActionDelete, new(string(sdk.WarehouseTypeAdaptive)), nil),
+					},
+				},
+				Check: assertThat(t, basicAssertions...),
+			},
 		},
 	})
 }

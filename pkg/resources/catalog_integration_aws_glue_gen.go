@@ -15,6 +15,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
@@ -29,7 +30,7 @@ func CatalogIntegrationAwsGlue() *tfschema.Resource {
 		DeleteContext: TrackingDeleteWrapper(resources.CatalogIntegrationAwsGlue, DeleteCatalogIntegrationAwsGlue),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.CatalogIntegrationAwsGlue, ImportCatalogIntegrationAwsGlue)},
 
-		CustomizeDiff: catalogIntegrationAwsGlueCustomizeDiffExt,
+		CustomizeDiff: catalogIntegrationAwsGlueCustomizeDiff,
 		Timeouts:      defaultTimeouts,
 	}
 }
@@ -144,6 +145,12 @@ func UpdateCatalogIntegrationAwsGlue(ctx context.Context, d *tfschema.ResourceDa
 	}
 	return ReadCatalogIntegrationAwsGlueFunc(false)(ctx, d, meta)
 }
+
+var catalogIntegrationAwsGlueCustomizeDiff = TrackingCustomDiffWrapper(resources.CatalogIntegrationAwsGlue, customdiff.All(
+	ComputedIfAnyAttributeChanged(catalogIntegrationAwsGlueSchema, ShowOutputAttributeName, "enabled", "comment"),
+	ComputedIfAnyAttributeChanged(catalogIntegrationAwsGlueSchema, DescribeOutputAttributeName, "enabled", "refresh_interval_seconds", "comment"),
+	RecreateWhenResourceStringFieldChangedExternally("catalog_source", "GLUE"),
+))
 
 func catalogIntegrationAwsGlueParseIdFromConfig(d *tfschema.ResourceData) (sdk.AccountObjectIdentifier, error) {
 	return sdk.NewAccountObjectIdentifier(d.Get("name").(string)), nil

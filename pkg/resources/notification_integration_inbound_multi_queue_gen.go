@@ -134,8 +134,8 @@ func UpdateNotificationIntegrationInboundMultiQueue(ctx context.Context, d *tfsc
 }
 
 var notificationIntegrationInboundMultiQueueCustomizeDiff = TrackingCustomDiffWrapper(resources.NotificationIntegrationInboundMultiQueue, customdiff.All(
-	ComputedIfAnyAttributeChanged(notificationIntegrationInboundMultiQueueSchema, ShowOutputAttributeName, "name", "type", "enabled", "comment", "direction"),
-	ComputedIfAnyAttributeChanged(notificationIntegrationInboundMultiQueueSchema, DescribeOutputAttributeName, "enabled", "direction", "comment", "active"),
+	ComputedIfAnyAttributeChanged(notificationIntegrationInboundMultiQueueSchema, ShowOutputAttributeName, "enabled", "comment"),
+	ComputedIfAnyAttributeChanged(notificationIntegrationInboundMultiQueueSchema, DescribeOutputAttributeName, "enabled", "comment", "active"),
 	RecreateWhenResourceStringFieldChangedExternally("type", "MULTI_QUEUE"),
 	RecreateWhenResourceStringFieldChangedExternally("direction", "INBOUND"),
 	notificationIntegrationInboundMultiQueueValidateQueues,

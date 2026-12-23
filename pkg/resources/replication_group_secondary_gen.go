@@ -101,7 +101,6 @@ func ReadReplicationGroupSecondaryFunc(withExternalChangesMarking bool) tfschema
 }
 
 var replicationGroupSecondaryCustomizeDiff = TrackingCustomDiffWrapper(resources.ReplicationGroupSecondary, customdiff.All(
-	ComputedIfAnyAttributeChanged(replicationGroupSecondarySchema, ShowOutputAttributeName, "name", "primary"),
 	replicationGroupSecondaryRecreateWhenPrimary,
 ))
 

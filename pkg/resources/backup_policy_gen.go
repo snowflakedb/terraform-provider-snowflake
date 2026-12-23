@@ -170,8 +170,8 @@ func UpdateBackupPolicy(ctx context.Context, d *tfschema.ResourceData, meta any)
 var backupPolicyCustomizeDiff = TrackingCustomDiffWrapper(resources.BackupPolicy, customdiff.All(
 	TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("database"),
 	TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("schema"),
-	ComputedIfAnyAttributeChanged(backupPolicySchema, ShowOutputAttributeName, "name", "comment", "schedule", "expire_after_days", "with_retention_lock"),
-	ComputedIfAnyAttributeChanged(backupPolicySchema, DescribeOutputAttributeName, "name", "comment", "schedule", "expire_after_days", "with_retention_lock"),
+	ComputedIfAnyAttributeChanged(backupPolicySchema, ShowOutputAttributeName, "name", "comment", "schedule", "expire_after_days"),
+	ComputedIfAnyAttributeChanged(backupPolicySchema, DescribeOutputAttributeName, "name", "comment", "schedule", "expire_after_days"),
 	ComputedIfAnyAttributeChanged(backupPolicySchema, FullyQualifiedNameAttributeName, "database", "schema", "name"),
 ))
 

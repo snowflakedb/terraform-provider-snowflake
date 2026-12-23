@@ -151,7 +151,7 @@ func UpdateNotificationIntegrationWebhook(ctx context.Context, d *tfschema.Resou
 }
 
 var notificationIntegrationWebhookCustomizeDiff = TrackingCustomDiffWrapper(resources.NotificationIntegrationWebhook, customdiff.All(
-	ComputedIfAnyAttributeChanged(notificationIntegrationWebhookSchema, ShowOutputAttributeName, "name", "type", "enabled", "comment"),
+	ComputedIfAnyAttributeChanged(notificationIntegrationWebhookSchema, ShowOutputAttributeName, "enabled", "comment"),
 	ComputedIfAnyAttributeChanged(notificationIntegrationWebhookSchema, DescribeOutputAttributeName, "enabled", "comment", "webhook_url", "webhook_secret", "webhook_body_template"),
 	RecreateWhenResourceStringFieldChangedExternally("type", "WEBHOOK"),
 ))

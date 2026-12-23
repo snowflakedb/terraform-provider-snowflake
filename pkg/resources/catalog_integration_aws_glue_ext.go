@@ -9,19 +9,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-)
-
-// =============================================================================
-// Constructor
-// =============================================================================
-
-// CustomizeDiff was not wrapped in TrackingCustomDiffWrapper.
-var catalogIntegrationAwsGlueCustomizeDiffExt = customdiff.All(
-	ComputedIfAnyAttributeChanged(catalogIntegrationAwsGlueSchema, ShowOutputAttributeName, "enabled", "comment"),
-	ComputedIfAnyAttributeChanged(catalogIntegrationAwsGlueSchema, DescribeOutputAttributeName, "enabled", "refresh_interval_seconds", "comment"),
-	RecreateWhenCatalogSourceChangedExternally(sdk.CatalogIntegrationCatalogSourceTypeGlue),
 )
 
 // =============================================================================

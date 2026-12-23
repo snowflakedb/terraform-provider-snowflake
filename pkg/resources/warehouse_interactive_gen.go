@@ -14,6 +14,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas/parameterschemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
@@ -28,7 +29,7 @@ func WarehouseInteractive() *tfschema.Resource {
 		DeleteContext: TrackingDeleteWrapper(resources.WarehouseInteractive, DeleteWarehouseInteractive),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.WarehouseInteractive, ImportWarehouseInteractive)},
 
-		CustomizeDiff: warehouseInteractiveCustomizeDiffExt,
+		CustomizeDiff: warehouseInteractiveCustomizeDiff,
 		Timeouts:      defaultTimeouts,
 	}
 }
@@ -177,6 +178,16 @@ func UpdateWarehouseInteractive(ctx context.Context, d *tfschema.ResourceData, m
 
 	return append(diags, ReadWarehouseInteractiveFunc(false)(ctx, d, meta)...)
 }
+
+var warehouseInteractiveCustomizeDiff = TrackingCustomDiffWrapper(resources.WarehouseInteractive, customdiff.All(
+	ComputedIfAnyAttributeChanged(warehouseInteractiveSchema, ShowOutputAttributeName, "name", "warehouse_size", "min_cluster_count", "max_cluster_count", "auto_suspend", "auto_resume", "comment", "resource_monitor"),
+	ComputedIfAnyAttributeChanged(warehouseInteractiveParametersAttributesSchema, ParametersAttributeName, warehouseInteractiveParametersFieldNames...),
+	ComputedIfAnyAttributeChanged(warehouseInteractiveSchema, FullyQualifiedNameAttributeName, "name"),
+	warehouseInteractiveParametersCustomDiff,
+	RecreateWhenResourceStringFieldChangedExternally("warehouse_type", "INTERACTIVE"),
+	warehouseInteractiveTablesMarkShowOutputComputed,
+	warehouseInteractiveWarehouseSizeRemovedForcesNew,
+))
 
 func warehouseInteractiveParseId(id string) (sdk.AccountObjectIdentifier, error) {
 	return sdk.ParseAccountObjectIdentifier(id)

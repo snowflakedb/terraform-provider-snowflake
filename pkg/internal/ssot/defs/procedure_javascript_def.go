@@ -54,10 +54,6 @@ var ProcedureJavascript = ssot.Object{
 		ssot.WithSchema(ssot.SchemaShow()),
 	},
 	AttributesModification: true,
-	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
-		// An object in another language that replaced this one outside of Terraform must be recreated.
-		"procedureJavascriptRecreateWhenLanguageChanged",
-	},
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithStateUpgraders(ssot.Generated()),

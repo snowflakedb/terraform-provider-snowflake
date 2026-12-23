@@ -98,6 +98,7 @@ var CatalogIntegrationObjectStorage = ssot.Object{
 	},
 	ResourceDescription: "Resource used to manage catalog integration objects for Apache Iceberg™ table files or Delta table files in object storage. For more information, check [catalog integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-object-storage).",
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithCustomizeDiff(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
 		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),

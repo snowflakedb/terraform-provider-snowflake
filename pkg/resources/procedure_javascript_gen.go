@@ -218,12 +218,12 @@ func UpdateProcedureJavascript(ctx context.Context, d *tfschema.ResourceData, me
 var procedureJavascriptCustomizeDiff = TrackingCustomDiffWrapper(resources.ProcedureJavascript, customdiff.All(
 	TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("database"),
 	TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("schema"),
-	ComputedIfAnyAttributeChanged(procedureJavascriptSchema, ShowOutputAttributeName, "name", "comment", "secure"),
-	ComputedIfAnyAttributeChanged(procedureJavascriptSchema, DescribeOutputAttributeName, "language", "null_input_behavior", "procedure_definition", "execute_as"),
+	ComputedIfAnyAttributeChanged(procedureJavascriptSchema, ShowOutputAttributeName, "name", "comment"),
+	ComputedIfAnyAttributeChanged(procedureJavascriptSchema, DescribeOutputAttributeName, "execute_as"),
 	ComputedIfAnyAttributeChanged(procedureJavascriptParametersAttributesSchema, ParametersAttributeName, procedureJavascriptParametersFieldNames...),
 	ComputedIfAnyAttributeChanged(procedureJavascriptSchema, FullyQualifiedNameAttributeName, "database", "schema", "name"),
 	procedureJavascriptParametersCustomDiff,
-	procedureJavascriptRecreateWhenLanguageChanged,
+	RecreateWhenResourceStringFieldChangedExternally("language", "JAVASCRIPT"),
 ))
 
 func procedureJavascriptParseId(id string) (sdk.SchemaObjectIdentifierWithArguments, error) {

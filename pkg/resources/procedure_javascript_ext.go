@@ -15,9 +15,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-// procedureJavascriptRecreateWhenLanguageChanged recreates the procedure that was replaced outside of Terraform with one in another language.
-var procedureJavascriptRecreateWhenLanguageChanged = RecreateWhenResourceStringFieldChangedExternally("language", "JAVASCRIPT")
-
 // procedureJavascriptParseIdFromConfigExt builds the identifier from the name and the argument data types, because a procedure is identified by both.
 func procedureJavascriptParseIdFromConfigExt(d *schema.ResourceData) (sdk.SchemaObjectIdentifierWithArguments, error) {
 	arguments, err := parseProcedureArgumentsCommon(d)

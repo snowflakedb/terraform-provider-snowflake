@@ -165,8 +165,8 @@ func UpdatePipe(ctx context.Context, d *tfschema.ResourceData, meta any) diag.Di
 }
 
 var pipeCustomizeDiff = TrackingCustomDiffWrapper(resources.Pipe, customdiff.All(
-	ComputedIfAnyAttributeChanged(pipeSchema, ShowOutputAttributeName, "name", "copy_statement", "comment", "integration", "error_integration"),
-	ComputedIfAnyAttributeChanged(pipeSchema, DescribeOutputAttributeName, "name", "copy_statement", "comment", "integration", "error_integration"),
+	ComputedIfAnyAttributeChanged(pipeSchema, ShowOutputAttributeName, "comment", "error_integration"),
+	ComputedIfAnyAttributeChanged(pipeSchema, DescribeOutputAttributeName, "comment", "error_integration"),
 	ComputedIfAnyAttributeChanged(pipeParametersAttributesSchema, ParametersAttributeName, pipeParametersFieldNames...),
 	pipeParametersCustomDiff,
 ))

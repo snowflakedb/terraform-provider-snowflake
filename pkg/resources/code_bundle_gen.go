@@ -131,8 +131,8 @@ func UpdateCodeBundle(ctx context.Context, d *tfschema.ResourceData, meta any) d
 }
 
 var codeBundleCustomizeDiff = TrackingCustomDiffWrapper(resources.CodeBundle, customdiff.All(
-	ComputedIfAnyAttributeChanged(codeBundleSchema, ShowOutputAttributeName, "name", "comment"),
-	ComputedIfAnyAttributeChanged(codeBundleSchema, DescribeOutputAttributeName, "name", "comment"),
+	ComputedIfAnyAttributeChanged(codeBundleSchema, ShowOutputAttributeName, "comment"),
+	ComputedIfAnyAttributeChanged(codeBundleSchema, DescribeOutputAttributeName, "comment"),
 ))
 
 func codeBundleParseIdFromConfig(d *tfschema.ResourceData) (sdk.SchemaObjectIdentifier, error) {

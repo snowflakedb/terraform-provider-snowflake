@@ -159,8 +159,8 @@ func UpdateAlert(ctx context.Context, d *tfschema.ResourceData, meta any) (diags
 }
 
 var alertCustomizeDiff = TrackingCustomDiffWrapper(resources.Alert, customdiff.All(
-	ComputedIfAnyAttributeChanged(alertSchema, ShowOutputAttributeName, "name", "comment", "warehouse", "alert_schedule", "condition", "action"),
-	ComputedIfAnyAttributeChanged(alertSchema, DescribeOutputAttributeName, "name", "comment", "warehouse", "alert_schedule", "condition", "action"),
+	ComputedIfAnyAttributeChanged(alertSchema, ShowOutputAttributeName, "comment", "warehouse", "alert_schedule", "condition", "action"),
+	ComputedIfAnyAttributeChanged(alertSchema, DescribeOutputAttributeName, "comment", "warehouse", "alert_schedule", "condition", "action"),
 	alertForceNewIfScheduleAddedOrRemoved,
 ))
 

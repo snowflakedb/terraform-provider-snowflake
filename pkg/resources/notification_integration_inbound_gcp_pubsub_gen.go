@@ -139,8 +139,8 @@ func UpdateNotificationIntegrationInboundGcpPubsub(ctx context.Context, d *tfsch
 }
 
 var notificationIntegrationInboundGcpPubsubCustomizeDiff = TrackingCustomDiffWrapper(resources.NotificationIntegrationInboundGcpPubsub, customdiff.All(
-	ComputedIfAnyAttributeChanged(notificationIntegrationInboundGcpPubsubSchema, ShowOutputAttributeName, "name", "enabled", "comment", "direction"),
-	ComputedIfAnyAttributeChanged(notificationIntegrationInboundGcpPubsubSchema, DescribeOutputAttributeName, "enabled", "direction", "notification_provider", "comment", "gcp_pubsub_subscription_name"),
+	ComputedIfAnyAttributeChanged(notificationIntegrationInboundGcpPubsubSchema, ShowOutputAttributeName, "enabled", "comment"),
+	ComputedIfAnyAttributeChanged(notificationIntegrationInboundGcpPubsubSchema, DescribeOutputAttributeName, "enabled", "comment"),
 	RecreateWhenResourceStringFieldChangedExternally("notification_provider", "GCP_PUBSUB"),
 	RecreateWhenResourceStringFieldChangedExternally("direction", "INBOUND"),
 ))

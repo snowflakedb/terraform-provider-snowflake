@@ -15,6 +15,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
@@ -29,7 +30,7 @@ func CatalogIntegrationOpenCatalog() *tfschema.Resource {
 		DeleteContext: TrackingDeleteWrapper(resources.CatalogIntegrationOpenCatalog, DeleteCatalogIntegrationOpenCatalog),
 		Importer:      &tfschema.ResourceImporter{StateContext: TrackingImportWrapper(resources.CatalogIntegrationOpenCatalog, ImportCatalogIntegrationOpenCatalog)},
 
-		CustomizeDiff: catalogIntegrationOpenCatalogCustomizeDiffExt,
+		CustomizeDiff: catalogIntegrationOpenCatalogCustomizeDiff,
 		Timeouts:      defaultTimeouts,
 	}
 }
@@ -143,6 +144,12 @@ func UpdateCatalogIntegrationOpenCatalog(ctx context.Context, d *tfschema.Resour
 	}
 	return ReadCatalogIntegrationOpenCatalogFunc(false)(ctx, d, meta)
 }
+
+var catalogIntegrationOpenCatalogCustomizeDiff = TrackingCustomDiffWrapper(resources.CatalogIntegrationOpenCatalog, customdiff.All(
+	ComputedIfAnyAttributeChanged(catalogIntegrationOpenCatalogSchema, ShowOutputAttributeName, "enabled", "comment"),
+	ComputedIfAnyAttributeChanged(catalogIntegrationOpenCatalogSchema, DescribeOutputAttributeName, "enabled", "refresh_interval_seconds", "comment"),
+	RecreateWhenResourceStringFieldChangedExternally("catalog_source", "POLARIS"),
+))
 
 func catalogIntegrationOpenCatalogParseIdFromConfig(d *tfschema.ResourceData) (sdk.AccountObjectIdentifier, error) {
 	return sdk.NewAccountObjectIdentifier(d.Get("name").(string)), nil

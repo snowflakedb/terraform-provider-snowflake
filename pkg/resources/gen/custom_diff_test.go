@@ -228,3 +228,33 @@ func Test_CustomDiffCalls_recreateWhenFixed(t *testing.T) {
 	require.NotContains(t, strings.Join(calls, "\n"), `"other"`, "a fixed attribute that no column reports is never read")
 	require.Equal(t, "poolCustom", calls[len(calls)-1], "the additional diffs come after the recreation")
 }
+
+func Test_CustomDiffEntries_skipUnchangeable(t *testing.T) {
+	enabled := ssot.Attribute{Name: "enabled", Type: ssot.AttrBool}
+	namespace := ssot.Attribute{Name: "catalog_namespace", Type: ssot.AttrString, ForceNew: true}
+	source := ssot.Attribute{Name: "catalog_source", Type: ssot.AttrString, FixedValue: "GLUE"}
+	name := ssot.Attribute{Name: "name", Type: ssot.AttrString, Readonly: true}
+	object := func(supportsRenameTo bool) ResourceModel {
+		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:             "Pool",
+			NamePlural:       "Pools",
+			IdType:           "AccountObjectIdentifier",
+			SupportsRenameTo: supportsRenameTo,
+			Attributes:       []ssot.Attribute{enabled, namespace, source},
+			Show:             ssot.OutputSpec{Columns: []*ssot.Attribute{&name, &enabled}},
+			Describe:         ssot.OutputSpec{Columns: []*ssot.Attribute{&enabled, &namespace, &source}},
+		}}, nil, nil)
+	}
+
+	t.Run("a ForceNew attribute, a fixed attribute, and the name of an object that cannot be renamed are skipped", func(t *testing.T) {
+		entries := object(false).CustomDiffEntries()
+		require.Equal(t, []CustomDiffEntry{
+			{Key: "ShowOutputAttributeName", Attrs: []string{"enabled"}},
+			{Key: "DescribeOutputAttributeName", Attrs: []string{"enabled"}},
+		}, entries)
+	})
+
+	t.Run("the name of an object that can be renamed is kept", func(t *testing.T) {
+		require.Equal(t, []string{"name", "enabled"}, object(true).CustomDiffEntries()[0].Attrs)
+	})
+}
