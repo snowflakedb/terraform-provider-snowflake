@@ -62,7 +62,7 @@ func TestAcc_AccountParameter_BasicUseCase(t *testing.T) {
 
 	for _, tt := range testCases {
 		t.Run(string(tt.param), func(t *testing.T) {
-			accountParameterModel := model.AccountParameter("test", string(tt.param), tt.value)
+			accountParameterModel := model.AccountParameter("test", tt.param, tt.value)
 
 			resource.Test(t, resource.TestCase{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
@@ -75,7 +75,7 @@ func TestAcc_AccountParameter_BasicUseCase(t *testing.T) {
 						Config: config.FromModels(t, accountParameterModel),
 						Check: assertThat(
 							t, resourceassert.AccountParameterResource(t, accountParameterModel.ResourceReference()).
-								HasKeyString(string(tt.param)).
+								HasKeyEnum(tt.param).
 								HasValueString(tt.value),
 						),
 					},
@@ -88,7 +88,7 @@ func TestAcc_AccountParameter_BasicUseCase(t *testing.T) {
 // Proves https://github.com/Snowflake-Labs/terraform-provider-snowflake/issues/2573 is solved.
 // Instead of TIMEZONE, we used INITIAL_REPLICATION_SIZE_LIMIT_IN_TB which is only settable on account so it does not mess with other tests.
 func TestAcc_AccountParameter_Issue2573(t *testing.T) {
-	accountParameterModel := model.AccountParameter("test", string(sdk.AccountParameterInitialReplicationSizeLimitInTb), "3.0")
+	accountParameterModel := model.AccountParameter("test", sdk.AccountParameterInitialReplicationSizeLimitInTb, "3.0")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -100,7 +100,7 @@ func TestAcc_AccountParameter_Issue2573(t *testing.T) {
 				Config: config.FromModels(t, accountParameterModel),
 				Check: assertThat(
 					t, resourceassert.AccountParameterResource(t, accountParameterModel.ResourceReference()).
-						HasKeyString(string(sdk.AccountParameterInitialReplicationSizeLimitInTb)).
+						HasKeyEnum(sdk.AccountParameterInitialReplicationSizeLimitInTb).
 						HasValueString("3.0"),
 				),
 			},
@@ -115,7 +115,7 @@ func TestAcc_AccountParameter_Issue2573(t *testing.T) {
 }
 
 func TestAcc_AccountParameter_Issue3025(t *testing.T) {
-	accountParameterModel := model.AccountParameter("test", string(sdk.AccountParameterOauthAddPrivilegedRolesToBlockedList), "true")
+	accountParameterModel := model.AccountParameter("test", sdk.AccountParameterOauthAddPrivilegedRolesToBlockedList, "true")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -127,7 +127,7 @@ func TestAcc_AccountParameter_Issue3025(t *testing.T) {
 				Config: config.FromModels(t, accountParameterModel),
 				Check: assertThat(
 					t, resourceassert.AccountParameterResource(t, accountParameterModel.ResourceReference()).
-						HasKeyString(string(sdk.AccountParameterOauthAddPrivilegedRolesToBlockedList)).
+						HasKeyEnum(sdk.AccountParameterOauthAddPrivilegedRolesToBlockedList).
 						HasValueString("true"),
 				),
 			},
@@ -146,11 +146,11 @@ func TestAcc_AccountParameter_GenericWritePath_UnknownParameter(t *testing.T) {
 	param := sdk.AccountParameter("DEFAULT_MAX_PER_USER_CONCURRENT_STATEMENT_LIMIT")
 	t.Cleanup(func() { testClient().Parameter.UnsetAccountParameter(t, param) })
 
-	withoutType := model.AccountParameter("unknown", string(param), "2400")
-	withType := model.AccountParameter("unknown", string(param), "2400").WithValueType("integer")
-	withTypeInOtherCase := model.AccountParameter("unknown", string(param), "2400").WithValueType("INTEGER")
-	changedValue := model.AccountParameter("unknown", string(param), "2300").WithValueType("INTEGER")
-	invalidValue := model.AccountParameter("unknown", string(param), "abc").WithValueType("INTEGER")
+	withoutType := model.AccountParameter("unknown", param, "2400")
+	withType := model.AccountParameter("unknown", param, "2400").WithValueType("integer")
+	withTypeInOtherCase := model.AccountParameter("unknown", param, "2400").WithValueType("INTEGER")
+	changedValue := model.AccountParameter("unknown", param, "2300").WithValueType("INTEGER")
+	invalidValue := model.AccountParameter("unknown", param, "abc").WithValueType("INTEGER")
 	experimentsDisabledProviderModel := providermodel.SnowflakeProvider().
 		WithAllEnabledByDefaultExperimentsDisabled()
 
@@ -185,7 +185,7 @@ func TestAcc_AccountParameter_GenericWritePath_UnknownParameter(t *testing.T) {
 				},
 				Check: assertThat(t,
 					resourceassert.AccountParameterResource(t, withType.ResourceReference()).
-						HasKeyString(string(param)).
+						HasKeyEnum(param).
 						HasValueString("2400").
 						HasValueTypeString("integer"),
 				),
@@ -216,9 +216,9 @@ func TestAcc_AccountParameter_GenericWritePath_ValueTypeIsIgnoredForSupportedPar
 	param := sdk.AccountParameterInitialReplicationSizeLimitInTb
 	t.Cleanup(func() { testClient().Parameter.UnsetAccountParameter(t, param) })
 
-	withType := model.AccountParameter("supported", string(param), "3.0").WithValueType("STRING")
-	withOtherType := model.AccountParameter("supported", string(param), "3.0").WithValueType("INTEGER")
-	withoutType := model.AccountParameter("supported", string(param), "3.0")
+	withType := model.AccountParameter("supported", param, "3.0").WithValueType("STRING")
+	withOtherType := model.AccountParameter("supported", param, "3.0").WithValueType("INTEGER")
+	withoutType := model.AccountParameter("supported", param, "3.0")
 
 	resource.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{

@@ -156,12 +156,11 @@ var FailoverGroupAttrs = struct {
 	IsOptimizedRefreshEnabled     ssot.Attribute
 }{
 	ObjectTypes: ssot.Attribute{
-		Name:          "object_types",
-		Type:          ssot.AttrSet,
-		Required:      true,
-		CreateMapping: ssot.ListValueCreate("toFailoverGroupObjectTypes"),
-		Description:   "Types of objects for which replication and failover from the source account to the target accounts is enabled.",
-		Elem:          &ssot.Attribute{Type: ssot.AttrEnum, Enum: FailoverGroupObjectType},
+		Name:        "object_types",
+		Type:        ssot.AttrSet,
+		Required:    true,
+		Description: "Types of objects for which replication and failover from the source account to the target accounts is enabled.",
+		Elem:        &ssot.Attribute{Type: ssot.AttrEnum, Enum: FailoverGroupObjectType},
 		// CSV. NULL or empty when a secondary group lists none. The plain field stays a slice.
 		// SHOW uses PARAMETERS for account parameters. That token is mapped to ACCOUNT PARAMETERS.
 		// The SHOW schema generator does not map an enum slice, so the schema ext maps the column.
@@ -421,9 +420,7 @@ var FailoverGroup = ssot.Object{
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
 			ssot.WithSchema(ssot.SchemaShow(ssot.SchemaShowManualFields(&FailoverGroupAttrs.ObjectTypes, &FailoverGroupAttrs.AllowedIntegrationTypes))),
-			ssot.WithModel(
-				ssot.ModelRequestType(&FailoverGroupAttrs.AllowedAccounts, "[]string"),
-			),
+			ssot.WithModel(),
 		),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
@@ -542,6 +539,7 @@ var FailoverGroup = ssot.Object{
 		ssot.WithAlterSetInSdk(ssot.ExtCall()),
 		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
 		// SHOW stores identifier lists as SDK values, and the allowed databases and shares come from separate SHOW commands.
+		// TODO [next PRs]: Generate it once SetConfigFields converts a list of identifiers and a list of enums (see config_fields.go).
 		ssot.WithSetConfigFields(ssot.ExtCall()),
 		ssot.WithHandleExternalChanges(ssot.Omitted()),
 		ssot.WithHierarchyRename(ssot.Generated()),

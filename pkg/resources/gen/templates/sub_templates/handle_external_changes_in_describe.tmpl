@@ -8,8 +8,8 @@
 		if diags.HasError() {
 			return diags
 		}
-{{ if .Hooks.HandleExternalChangesInDescribe.Generate -}}
-		diags = {{ .Prefix }}HandleExternalChangesInDescribeExt(ctx, d, meta, {{ .Prefix }}Details, withExternalChangesMarking)
+{{ if .Hooks.AfterHandleExternalChangesInDescribe.Present -}}
+		diags = {{ .Prefix }}AfterHandleExternalChangesInDescribeExt(ctx, d, meta, {{ .Prefix }}Details, withExternalChangesMarking)
 		if diags.HasError() {
 			return diags
 		}

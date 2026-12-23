@@ -2,6 +2,7 @@ package gen
 
 import (
 	"log"
+	"slices"
 
 	resourceassertgen "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceassert/gen"
 
@@ -15,10 +16,15 @@ import (
 // same name. The resource assertion generator reads the same resource schemas, so an object moved to ssot here may stay
 // in them.
 func ModelBuilderModels() []ResourceConfigBuilderModel {
-	reflected := collections.Map(resourceassertgen.GetResourceSchemaDetails(), func(details genhelpers.ResourceSchemaDetails) ResourceConfigBuilderModel {
-		return ModelFromResourceSchemaDetails(details, nil, log.Default())
+	schemas := resourceassertgen.GetResourceSchemaDetails()
+	ssotObjects := defs.SelectObjects(func(g ssot.Generators) bool { return g.Model.Enabled }, ssot.Object.IsResource)
+	legacySdkTypes.Validate(schemas, func(resource string) bool {
+		return slices.ContainsFunc(ssotObjects, func(obj ssot.Object) bool { return obj.Name == resource })
 	})
-	ssotModels := collections.Map(defs.SelectObjects(func(g ssot.Generators) bool { return g.Model.Enabled }, ssot.Object.IsResource), ModelFromSsotObject)
+	reflected := collections.Map(schemas, func(details genhelpers.ResourceSchemaDetails) ResourceConfigBuilderModel {
+		return modelFromResourceSchemaDetails(details, legacySdkTypes, nil, log.Default())
+	})
+	ssotModels := collections.Map(ssotObjects, ModelFromSsotObject)
 	return ssot.MergeSharedByName(reflected, ssotModels, func(model ResourceConfigBuilderModel) string { return model.Name }, "config model builder")
 }
 

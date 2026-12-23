@@ -279,7 +279,7 @@ func TestAcc_GrantPrivilegesToShare_BasicUseCase_OnView(t *testing.T) {
 
 	resourceName := "snowflake_grant_privileges_to_share.test"
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: viewsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -329,7 +329,7 @@ func TestAcc_GrantPrivilegesToShare_BasicUseCase_OnTag(t *testing.T) {
 	resourceName := "snowflake_grant_privileges_to_share.test"
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: tagsProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},

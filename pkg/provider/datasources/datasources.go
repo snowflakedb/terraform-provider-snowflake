@@ -40,6 +40,7 @@ const (
 	HybridTables                     datasource = "snowflake_hybrid_tables"
 	IcebergTables                    datasource = "snowflake_iceberg_tables"
 	ImageRepositories                datasource = "snowflake_image_repositories"
+	IngressPolicies                  datasource = "snowflake_ingress_policies"
 	JoinPolicies                     datasource = "snowflake_join_policies"
 	Listings                         datasource = "snowflake_listings"
 	MaintenancePolicies              datasource = "snowflake_maintenance_policies"

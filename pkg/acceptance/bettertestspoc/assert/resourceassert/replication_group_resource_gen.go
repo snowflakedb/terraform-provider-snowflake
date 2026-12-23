@@ -45,13 +45,34 @@ func (r *ReplicationGroupResourceAssert) HasAllowedAccounts(expected ...string) 
 	return r
 }
 
+func (r *ReplicationGroupResourceAssert) HasAllowedAccountsSdk(expected ...sdk.AccountIdentifier) *ReplicationGroupResourceAssert {
+	r.SetContainsExactlyStringValues("allowed_accounts", collections.Map(expected, func(value sdk.AccountIdentifier) string {
+		return value.FullyQualifiedName()
+	})...)
+	return r
+}
+
 func (r *ReplicationGroupResourceAssert) HasAllowedDatabases(expected ...string) *ReplicationGroupResourceAssert {
 	r.ListContainsExactlyStringValuesInOrder("allowed_databases", expected...)
 	return r
 }
 
+func (r *ReplicationGroupResourceAssert) HasAllowedDatabasesSdk(expected ...sdk.AccountObjectIdentifier) *ReplicationGroupResourceAssert {
+	r.ListContainsExactlyStringValuesInOrder("allowed_databases", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
+	return r
+}
+
 func (r *ReplicationGroupResourceAssert) HasAllowedExternalVolumes(expected ...string) *ReplicationGroupResourceAssert {
 	r.ListContainsExactlyStringValuesInOrder("allowed_external_volumes", expected...)
+	return r
+}
+
+func (r *ReplicationGroupResourceAssert) HasAllowedExternalVolumesSdk(expected ...sdk.AccountObjectIdentifier) *ReplicationGroupResourceAssert {
+	r.ListContainsExactlyStringValuesInOrder("allowed_external_volumes", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return r
 }
 
@@ -69,6 +90,13 @@ func (r *ReplicationGroupResourceAssert) HasAllowedIntegrationTypesEnum(expected
 
 func (r *ReplicationGroupResourceAssert) HasAllowedShares(expected ...string) *ReplicationGroupResourceAssert {
 	r.ListContainsExactlyStringValuesInOrder("allowed_shares", expected...)
+	return r
+}
+
+func (r *ReplicationGroupResourceAssert) HasAllowedSharesSdk(expected ...sdk.AccountObjectIdentifier) *ReplicationGroupResourceAssert {
+	r.ListContainsExactlyStringValuesInOrder("allowed_shares", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return r
 }
 

@@ -133,6 +133,8 @@ func init() {
 					AllowedAuthenticationSecrets: &ApiIntegrationAllowedAuthenticationSecrets{
 						AllSecrets: new(true),
 					},
+					UsePrivatelinkEndpoint: new(true),
+					TlsTrustedCertificates: []SchemaObjectIdentifier{cert},
 				}
 				opts.ApiAllowedPrefixes = []ApiIntegrationEndpointPrefix{{Path: gitAllowedPrefix}}
 				opts.ApiBlockedPrefixes = []ApiIntegrationEndpointPrefix{{Path: awsAllowedPrefix}}
@@ -143,11 +145,13 @@ func init() {
 				"CREATE API INTEGRATION IF NOT EXISTS %s",
 				"API_PROVIDER = git_https_api",
 				"ALLOWED_AUTHENTICATION_SECRETS = ALL",
+				"USE_PRIVATELINK_ENDPOINT = true",
+				"TLS_TRUSTED_CERTIFICATES = (%s)",
 				"API_ALLOWED_PREFIXES = ('%s')",
 				"API_BLOCKED_PREFIXES = ('%s')",
 				"ENABLED = false",
 				"COMMENT = 'some comment'",
-			}, " "), id.FullyQualifiedName(), gitAllowedPrefix, awsAllowedPrefix,
+			}, " "), id.FullyQualifiedName(), cert.FullyQualifiedName(), gitAllowedPrefix, awsAllowedPrefix,
 		).
 		withAdditionalSqlCasef(
 			"sql_Create_git_github_app",
@@ -190,6 +194,8 @@ func init() {
 				}
 				opts.ApiAllowedPrefixes = []ApiIntegrationEndpointPrefix{{Path: gitAllowedPrefix}}
 				opts.ApiBlockedPrefixes = []ApiIntegrationEndpointPrefix{{Path: awsAllowedPrefix}}
+				opts.GitHttpsApiOAuth2ProviderParams.UsePrivatelinkEndpoint = new(true)
+				opts.GitHttpsApiOAuth2ProviderParams.TlsTrustedCertificates = []SchemaObjectIdentifier{cert}
 				opts.Enabled = false
 				opts.Comment = new("some comment")
 			},
@@ -207,11 +213,13 @@ func init() {
 					"OAUTH_ALLOWED_SCOPES = ('read_api', 'https://app.vssps.visualstudio.com/vso.code_write')",
 					"OAUTH_USERNAME = 'user@example.com'",
 				}, " ") + ")",
+				"USE_PRIVATELINK_ENDPOINT = true",
+				"TLS_TRUSTED_CERTIFICATES = (%s)",
 				"API_ALLOWED_PREFIXES = ('%s')",
 				"API_BLOCKED_PREFIXES = ('%s')",
 				"ENABLED = false",
 				"COMMENT = 'some comment'",
-			}, " "), id.FullyQualifiedName(), oauthAuthorizationEndpoint, oauthTokenEndpoint, oauthClientId, oauthClientSecret, gitAllowedPrefix, awsAllowedPrefix,
+			}, " "), id.FullyQualifiedName(), oauthAuthorizationEndpoint, oauthTokenEndpoint, oauthClientId, oauthClientSecret, cert.FullyQualifiedName(), gitAllowedPrefix, awsAllowedPrefix,
 		).
 		withAdditionalSqlCasef(
 			"sql_Create_git_private_link",
@@ -446,10 +454,12 @@ func init() {
 						AllowedAuthenticationSecrets: &ApiIntegrationAllowedAuthenticationSecrets{
 							NoSecrets: new(true),
 						},
+						UsePrivatelinkEndpoint: new(true),
+						TlsTrustedCertificates: []SchemaObjectIdentifier{cert},
 					},
 				}
 			},
-			"ALTER API INTEGRATION %s SET ALLOWED_AUTHENTICATION_SECRETS = NONE", id.FullyQualifiedName(),
+			"ALTER API INTEGRATION %s SET ALLOWED_AUTHENTICATION_SECRETS = NONE USE_PRIVATELINK_ENDPOINT = true TLS_TRUSTED_CERTIFICATES = (%s)", id.FullyQualifiedName(), cert.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
 			"sql_Alter_set_git_private_link",
@@ -467,6 +477,22 @@ func init() {
 			strings.Join([]string{
 				"ALTER API INTEGRATION %s SET",
 				"ALLOWED_AUTHENTICATION_SECRETS = ALL",
+				"USE_PRIVATELINK_ENDPOINT = true",
+				"TLS_TRUSTED_CERTIFICATES = (%s)",
+			}, " "), id.FullyQualifiedName(), cert.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Alter_set_git_oauth2",
+			func(opts *AlterApiIntegrationOptions) {
+				opts.Set = &ApiIntegrationSet{
+					GitHttpsApiOAuth2Params: &SetGitHttpsApiOAuth2Params{
+						UsePrivatelinkEndpoint: new(true),
+						TlsTrustedCertificates: []SchemaObjectIdentifier{cert},
+					},
+				}
+			},
+			strings.Join([]string{
+				"ALTER API INTEGRATION %s SET",
 				"USE_PRIVATELINK_ENDPOINT = true",
 				"TLS_TRUSTED_CERTIFICATES = (%s)",
 			}, " "), id.FullyQualifiedName(), cert.FullyQualifiedName(),
@@ -520,9 +546,13 @@ func init() {
 		withAdditionalSqlCasef(
 			"sql_Alter_unset_git_token",
 			func(opts *AlterApiIntegrationOptions) {
-				opts.Unset = &ApiIntegrationUnset{GitHttpsApiTokenBasedParams: &UnsetGitHttpsApiTokenBasedParams{AllowedAuthenticationSecrets: new(true)}}
+				opts.Unset = &ApiIntegrationUnset{GitHttpsApiTokenBasedParams: &UnsetGitHttpsApiTokenBasedParams{
+					AllowedAuthenticationSecrets: new(true),
+					TlsTrustedCertificates:       new(true),
+					UsePrivatelinkEndpoint:       new(true),
+				}}
 			},
-			"ALTER API INTEGRATION %s UNSET ALLOWED_AUTHENTICATION_SECRETS", id.FullyQualifiedName(),
+			"ALTER API INTEGRATION %s UNSET ALLOWED_AUTHENTICATION_SECRETS, TLS_TRUSTED_CERTIFICATES, USE_PRIVATELINK_ENDPOINT", id.FullyQualifiedName(),
 		).
 		withAdditionalSqlCasef(
 			"sql_Alter_unset_git_private_link",
@@ -536,6 +566,18 @@ func init() {
 				}
 			},
 			"ALTER API INTEGRATION %s UNSET ALLOWED_AUTHENTICATION_SECRETS, TLS_TRUSTED_CERTIFICATES, USE_PRIVATELINK_ENDPOINT", id.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Alter_unset_git_oauth2",
+			func(opts *AlterApiIntegrationOptions) {
+				opts.Unset = &ApiIntegrationUnset{
+					GitHttpsApiOAuth2Params: &UnsetGitHttpsApiOAuth2Params{
+						TlsTrustedCertificates: new(true),
+						UsePrivatelinkEndpoint: new(true),
+					},
+				}
+			},
+			"ALTER API INTEGRATION %s UNSET TLS_TRUSTED_CERTIFICATES, USE_PRIVATELINK_ENDPOINT", id.FullyQualifiedName(),
 		)
 
 	apiIntegrationsTests.Drop.
@@ -585,7 +627,7 @@ func TestApiIntegrationDescribeProjections(t *testing.T) {
 		OauthAssertionIssuer:         "issuer",
 		OauthResourceUrl:             "https://resource.example.com",
 		UsePrivatelinkEndpoint:       true,
-		TlsTrustedCertificates:       []string{"DB.SCH.CERT"},
+		TlsTrustedCertificates:       []SchemaObjectIdentifier{NewSchemaObjectIdentifier("DB", "SCH", "CERT")},
 		AllowedPrefixes:              []string{"https://github.com/org/"},
 		BlockedPrefixes:              []string{"https://github.com/blocked/"},
 		Comment:                      "git comment",
@@ -598,6 +640,8 @@ func TestApiIntegrationDescribeProjections(t *testing.T) {
 	require.Equal(t, git.AllowedPrefixes, token.AllowedPrefixes)
 	require.Equal(t, git.BlockedPrefixes, token.BlockedPrefixes)
 	require.Equal(t, git.Comment, token.Comment)
+	require.Equal(t, git.UsePrivatelinkEndpoint, token.UsePrivatelinkEndpoint)
+	require.Equal(t, git.TlsTrustedCertificates, token.TlsTrustedCertificates)
 	require.Nil(t, (*ApiIntegrationGitHttpsApiDetails)(nil).AsToken())
 
 	githubApp := git.AsGithubApp()
@@ -609,6 +653,8 @@ func TestApiIntegrationDescribeProjections(t *testing.T) {
 	require.Equal(t, git.OauthClientId, oauth2.OauthClientId)
 	require.Equal(t, git.OauthAllowedScopes, oauth2.OauthAllowedScopes)
 	require.Equal(t, git.OauthUsername, oauth2.OauthUsername)
+	require.Equal(t, git.UsePrivatelinkEndpoint, oauth2.UsePrivatelinkEndpoint)
+	require.Equal(t, git.TlsTrustedCertificates, oauth2.TlsTrustedCertificates)
 	require.Nil(t, (*ApiIntegrationGitHttpsApiDetails)(nil).AsOauth2())
 
 	privateLink := git.AsPrivateLink()
@@ -650,4 +696,48 @@ func TestApiIntegrationDescribeProjections(t *testing.T) {
 	require.Equal(t, mcp.UserAuthType, dynamicClient.UserAuthType)
 	require.Equal(t, mcp.AllowedPrefixes, dynamicClient.AllowedPrefixes)
 	require.Nil(t, (*ApiIntegrationExternalMcpDetails)(nil).AsDynamicClient())
+}
+
+func TestApiIntegrationDescribeTlsTrustedCertificates(t *testing.T) {
+	id := NewAccountObjectIdentifier("API_INT")
+	cert1 := NewSchemaObjectIdentifier("db", "sch", "CERT")
+	cert2 := NewSchemaObjectIdentifier("DB2", "SCH2", "cert2")
+
+	t.Run("git https api details: parses mixed-quote identifiers", func(t *testing.T) {
+		details, err := parseApiIntegrationGitHttpsApiDetails([]ApiIntegrationProperty{
+			{Name: "TLS_TRUSTED_CERTIFICATES", Value: `["db"."sch".CERT, DB2.SCH2."cert2"]`},
+		}, id)
+		require.NoError(t, err)
+		require.Equal(t, []SchemaObjectIdentifier{cert1, cert2}, details.TlsTrustedCertificates)
+	})
+
+	t.Run("git https api details: empty value", func(t *testing.T) {
+		details, err := parseApiIntegrationGitHttpsApiDetails([]ApiIntegrationProperty{
+			{Name: "TLS_TRUSTED_CERTIFICATES", Value: ""},
+		}, id)
+		require.NoError(t, err)
+		require.Empty(t, details.TlsTrustedCertificates)
+	})
+
+	t.Run("git https api details: invalid identifier", func(t *testing.T) {
+		_, err := parseApiIntegrationGitHttpsApiDetails([]ApiIntegrationProperty{
+			{Name: "TLS_TRUSTED_CERTIFICATES", Value: "NOT_QUALIFIED"},
+		}, id)
+		require.Error(t, err)
+	})
+
+	t.Run("all details: parses mixed-quote identifiers", func(t *testing.T) {
+		details, err := parseApiIntegrationAllDetails([]ApiIntegrationProperty{
+			{Name: "TLS_TRUSTED_CERTIFICATES", Value: `["db"."sch".CERT, DB2.SCH2."cert2"]`},
+		}, id)
+		require.NoError(t, err)
+		require.Equal(t, []SchemaObjectIdentifier{cert1, cert2}, details.TlsTrustedCertificates)
+	})
+
+	t.Run("all details: invalid identifier", func(t *testing.T) {
+		_, err := parseApiIntegrationAllDetails([]ApiIntegrationProperty{
+			{Name: "TLS_TRUSTED_CERTIFICATES", Value: "NOT_QUALIFIED"},
+		}, id)
+		require.Error(t, err)
+	})
 }

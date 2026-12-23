@@ -48,7 +48,13 @@ func ImportDataMovementPolicy(ctx context.Context, d *tfschema.ResourceData, met
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := dataMovementPolicySetFieldsNotSetByReadExt(d, id, dataMovementPolicy, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		d.Set("database", id.DatabaseName()),
+		d.Set("schema", id.SchemaName()),
+		dataMovementPolicyAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, dataMovementPolicy, importPermissiveMode),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

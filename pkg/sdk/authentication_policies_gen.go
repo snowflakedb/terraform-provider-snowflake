@@ -27,10 +27,10 @@ type CreateAuthenticationPolicyOptions struct {
 	authenticationPolicy   bool                                            `ddl:"static" sql:"AUTHENTICATION POLICY"`
 	IfNotExists            *bool                                           `ddl:"keyword" sql:"IF NOT EXISTS"`
 	name                   SchemaObjectIdentifier                          `ddl:"identifier"`
-	AuthenticationMethods  []AuthenticationMethodsOptionListItem           `ddl:"parameter,parentheses" sql:"AUTHENTICATION_METHODS"`
+	AuthenticationMethods  []AuthenticationMethodsOption                   `ddl:"parameter,single_quotes,parentheses" sql:"AUTHENTICATION_METHODS"`
 	MfaEnrollment          *MfaEnrollmentOption                            `ddl:"parameter" sql:"MFA_ENROLLMENT"`
 	MfaPolicy              *AuthenticationPolicyMfaPolicy                  `ddl:"list,parentheses,no_comma" sql:"MFA_POLICY ="`
-	ClientTypes            []ClientTypesOptionListItem                     `ddl:"parameter,parentheses" sql:"CLIENT_TYPES"`
+	ClientTypes            []ClientTypesOption                             `ddl:"parameter,single_quotes,parentheses" sql:"CLIENT_TYPES"`
 	ClientPolicy           []AuthenticationPolicyClientPolicy              `ddl:"parameter,parentheses" sql:"CLIENT_POLICY"`
 	SecurityIntegrations   *AuthenticationPolicySecurityIntegrationsOption `ddl:"parameter" sql:"SECURITY_INTEGRATIONS"`
 	PatPolicy              *AuthenticationPolicyPatPolicy                  `ddl:"list,parentheses,no_comma" sql:"PAT_POLICY ="`
@@ -38,25 +38,9 @@ type CreateAuthenticationPolicyOptions struct {
 	Comment                *string                                         `ddl:"parameter,single_quotes" sql:"COMMENT"`
 }
 
-type AuthenticationMethodsOptionListItem struct {
-	Value AuthenticationMethodsOption `ddl:"keyword,single_quotes"`
-}
-
-type MfaPolicyAllowedMethodsOptionListItem struct {
-	Value MfaPolicyAllowedMethodsOption `ddl:"keyword,single_quotes"`
-}
-
-type ClientTypesOptionListItem struct {
-	Value ClientTypesOption `ddl:"keyword,single_quotes"`
-}
-
-type AllowedProviderOptionListItem struct {
-	Value AllowedProviderOption `ddl:"keyword,single_quotes"`
-}
-
 type AuthenticationPolicyMfaPolicy struct {
 	EnforceMfaOnExternalAuthentication *EnforceMfaOnExternalAuthenticationOption `ddl:"parameter" sql:"ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION"`
-	AllowedMethods                     []MfaPolicyAllowedMethodsOptionListItem   `ddl:"parameter,parentheses" sql:"ALLOWED_METHODS"`
+	AllowedMethods                     []MfaPolicyAllowedMethodsOption           `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_METHODS"`
 }
 
 type AuthenticationPolicyClientPolicy struct {
@@ -83,10 +67,10 @@ type AuthenticationPolicyPatPolicy struct {
 }
 
 type AuthenticationPolicyWorkloadIdentityPolicy struct {
-	AllowedProviders    []AllowedProviderOptionListItem `ddl:"parameter,parentheses" sql:"ALLOWED_PROVIDERS"`
-	AllowedAwsAccounts  []string                        `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_AWS_ACCOUNTS"`
-	AllowedAzureIssuers []string                        `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_AZURE_ISSUERS"`
-	AllowedOidcIssuers  []string                        `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_OIDC_ISSUERS"`
+	AllowedProviders    []AllowedProviderOption `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_PROVIDERS"`
+	AllowedAwsAccounts  []string                `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_AWS_ACCOUNTS"`
+	AllowedAzureIssuers []string                `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_AZURE_ISSUERS"`
+	AllowedOidcIssuers  []string                `ddl:"parameter,single_quotes,parentheses" sql:"ALLOWED_OIDC_ISSUERS"`
 }
 
 // AlterAuthenticationPolicyOptions is based on https://docs.snowflake.com/en/sql-reference/sql/alter-authentication-policy.
@@ -101,10 +85,10 @@ type AlterAuthenticationPolicyOptions struct {
 }
 
 type AuthenticationPolicySet struct {
-	AuthenticationMethods  []AuthenticationMethodsOptionListItem           `ddl:"parameter,parentheses" sql:"AUTHENTICATION_METHODS"`
+	AuthenticationMethods  []AuthenticationMethodsOption                   `ddl:"parameter,single_quotes,parentheses" sql:"AUTHENTICATION_METHODS"`
 	MfaEnrollment          *MfaEnrollmentOption                            `ddl:"parameter" sql:"MFA_ENROLLMENT"`
 	MfaPolicy              *AuthenticationPolicyMfaPolicy                  `ddl:"list,parentheses,no_comma" sql:"MFA_POLICY ="`
-	ClientTypes            []ClientTypesOptionListItem                     `ddl:"parameter,parentheses" sql:"CLIENT_TYPES"`
+	ClientTypes            []ClientTypesOption                             `ddl:"parameter,single_quotes,parentheses" sql:"CLIENT_TYPES"`
 	ClientPolicy           []AuthenticationPolicyClientPolicy              `ddl:"parameter,parentheses" sql:"CLIENT_POLICY"`
 	SecurityIntegrations   *AuthenticationPolicySecurityIntegrationsOption `ddl:"parameter" sql:"SECURITY_INTEGRATIONS"`
 	PatPolicy              *AuthenticationPolicyPatPolicy                  `ddl:"list,parentheses,no_comma" sql:"PAT_POLICY ="`

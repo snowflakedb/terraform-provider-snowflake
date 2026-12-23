@@ -129,12 +129,7 @@ var DatabaseRole = ssot.Object{
 			ssot.SdkCustomOperations(),
 			ssot.SdkCustomInterfaceMethods(),
 		),
-		ssot.WithObjectAssert(ssot.ObjectAssertShow()),
-		ssot.WithSchema(ssot.SchemaShow()),
-		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
-		ssot.WithShowOutputAssert(ssot.ShowOutputShow()),
+		ssot.WithAllGenerators(ssot.WithoutDataSource(), ssot.WithoutDataSourceModel()),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseIdFromConfig(ssot.Generated()),

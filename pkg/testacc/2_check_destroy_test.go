@@ -318,6 +318,9 @@ var showByIdFunctions = map[resources.Resource]runShowByIdFunc{
 	resources.FileFormat: func(ctx context.Context, client *sdk.Client, id sdk.ObjectIdentifier) error {
 		return runShowById(ctx, id, client.FileFormatsLegacy.ShowByID)
 	},
+	resources.IngressPolicy: func(ctx context.Context, client *sdk.Client, id sdk.ObjectIdentifier) error {
+		return runShowById(ctx, id, client.IngressPolicies.ShowByID)
+	},
 	resources.FunctionJava: func(ctx context.Context, client *sdk.Client, id sdk.ObjectIdentifier) error {
 		return runShowById(ctx, id, client.Functions.ShowByID)
 	},

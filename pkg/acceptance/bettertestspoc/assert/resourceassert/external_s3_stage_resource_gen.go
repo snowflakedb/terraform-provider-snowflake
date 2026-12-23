@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type ExternalS3StageResourceAssert struct {
@@ -57,6 +58,11 @@ func (e *ExternalS3StageResourceAssert) HasCloud(expected string) *ExternalS3Sta
 	return e
 }
 
+func (e *ExternalS3StageResourceAssert) HasCloudEnum(expected sdk.StageCloud) *ExternalS3StageResourceAssert {
+	e.StringValueSet("cloud", string(expected))
+	return e
+}
+
 func (e *ExternalS3StageResourceAssert) HasComment(expected string) *ExternalS3StageResourceAssert {
 	e.StringValueSet("comment", expected)
 	return e
@@ -77,6 +83,11 @@ func (e *ExternalS3StageResourceAssert) HasFullyQualifiedName(expected string) *
 
 func (e *ExternalS3StageResourceAssert) HasStageType(expected string) *ExternalS3StageResourceAssert {
 	e.StringValueSet("stage_type", expected)
+	return e
+}
+
+func (e *ExternalS3StageResourceAssert) HasStageTypeEnum(expected sdk.StageType) *ExternalS3StageResourceAssert {
+	e.StringValueSet("stage_type", string(expected))
 	return e
 }
 

@@ -20,6 +20,7 @@ func Test_parseFunctionOrProcedureShowArguments(t *testing.T) {
 		arguments             string
 		expectedArgumentsRaw  []string
 		expectedArguments     []datatypes.DataType
+		expectedModes         []*ProcedureArgumentMode
 		expectedReturnType    datatypes.DataType
 		expectedReturnTypeRaw string
 	}{
@@ -40,6 +41,24 @@ func Test_parseFunctionOrProcedureShowArguments(t *testing.T) {
 			expectedReturnTypeRaw: "TABLE ()",
 		},
 		{
+			name:                  "arguments with modes",
+			arguments:             "NAME(NUMBER, OUT VARCHAR, IN FLOAT) RETURN FLOAT",
+			expectedArgumentsRaw:  []string{"NUMBER", "VARCHAR", "FLOAT"},
+			expectedArguments:     []datatypes.DataType{mustParse("NUMBER"), mustParse("VARCHAR"), mustParse("FLOAT")},
+			expectedModes:         []*ProcedureArgumentMode{nil, new(ProcedureArgumentModeOut), new(ProcedureArgumentModeIn)},
+			expectedReturnType:    mustParse("FLOAT"),
+			expectedReturnTypeRaw: "FLOAT",
+		},
+		{
+			name:                  "argument mode aliases",
+			arguments:             "NAME(INPUT NUMBER, OUTPUT VARCHAR) RETURN FLOAT",
+			expectedArgumentsRaw:  []string{"NUMBER", "VARCHAR"},
+			expectedArguments:     []datatypes.DataType{mustParse("NUMBER"), mustParse("VARCHAR")},
+			expectedModes:         []*ProcedureArgumentMode{new(ProcedureArgumentModeIn), new(ProcedureArgumentModeOut)},
+			expectedReturnType:    mustParse("FLOAT"),
+			expectedReturnTypeRaw: "FLOAT",
+		},
+		{
 			name:                  "unparseable argument and return type fall back to nil",
 			arguments:             "NAME(UNKNOWN_TYPE, FLOAT) RETURN UNKNOWN_TYPE",
 			expectedArgumentsRaw:  []string{"UNKNOWN_TYPE", "FLOAT"},
@@ -55,6 +74,11 @@ func Test_parseFunctionOrProcedureShowArguments(t *testing.T) {
 			require.NoError(t, err)
 
 			assert.Equal(t, tc.expectedArgumentsRaw, showArguments.ArgumentsRaw)
+			if tc.expectedModes == nil {
+				assert.Equal(t, make([]*ProcedureArgumentMode, len(tc.expectedArgumentsRaw)), showArguments.ArgumentModes)
+			} else {
+				assert.Equal(t, tc.expectedModes, showArguments.ArgumentModes)
+			}
 			require.Len(t, showArguments.Arguments, len(tc.expectedArguments))
 			for i, expected := range tc.expectedArguments {
 				assert.True(t, datatypes.AreTheSame(expected, showArguments.Arguments[i]), "argument %d: expected %v, got %v", i, expected, showArguments.Arguments[i])
@@ -63,4 +87,9 @@ func Test_parseFunctionOrProcedureShowArguments(t *testing.T) {
 			assert.Equal(t, tc.expectedReturnTypeRaw, showArguments.ReturnTypeRaw)
 		})
 	}
+}
+
+func Test_parseFunctionOrProcedureShowArguments_invalidMode(t *testing.T) {
+	_, err := parseFunctionOrProcedureShowArguments("NAME", "NAME(INOUT NUMBER) RETURN FLOAT")
+	require.ErrorContains(t, err, "invalid procedure argument mode")
 }

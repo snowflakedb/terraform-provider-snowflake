@@ -4,7 +4,7 @@ import "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot
 
 var AuthenticationMethodsOption = ssot.NewEnum(
 	"AuthenticationMethodsOption", "AuthenticationMethodsOptions",
-	"ALL", "SAML", "PASSWORD", "OAUTH", "KEYPAIR", "PROGRAMMATIC_ACCESS_TOKEN", "WORKLOAD_IDENTITY",
+	"ALL", "SAML", "OIDC", "PASSWORD", "OAUTH", "KEYPAIR", "PROGRAMMATIC_ACCESS_TOKEN", "WORKLOAD_IDENTITY",
 )
 
 var MfaAuthenticationMethodsOption = ssot.NewEnum(
@@ -221,7 +221,7 @@ var authenticationPolicySecurityIntegrationsOption = ssot.Attribute{
 // Nested enum sets stay case-sensitive: the generator normalizes them, and the ext clears
 // that and keeps the case-sensitive wording.
 //
-// Sets are created through hand-written per-element mappers named to<Stem><Field>. The
+// Sets of enums are mapped by enumFromAny(sdk.To<Enum>). The
 // security integrations option is mapped as a whole, because the SDK takes one option request.
 // The nested blocks are omitted from DESCRIBE Columns. A writable column must be in
 // Attributes, and the raw DESCRIBE property strings are not a separate attribute.
@@ -254,10 +254,9 @@ var AuthenticationPolicyAttrs = struct {
 	PropertyDescription ssot.Attribute
 }{
 	AuthenticationMethods: ssot.Attribute{
-		Name:          "authentication_methods",
-		UpdateMapping: ssot.SetValueUpdate("toAuthenticationPolicyAuthenticationMethods"),
-		Type:          ssot.AttrSet,
-		Description:   "A list of authentication methods that are allowed during login.",
+		Name:        "authentication_methods",
+		Type:        ssot.AttrSet,
+		Description: "A list of authentication methods that are allowed during login.",
 		Elem: &ssot.Attribute{
 			Type: ssot.AttrEnum,
 			Enum: AuthenticationMethodsOption,
@@ -284,17 +283,17 @@ var AuthenticationPolicyAttrs = struct {
 			"If this value is used, then the `client_types` parameter must include `snowflake_ui`, because Snowsight is the only place users can enroll in multi-factor authentication (MFA). " +
 			"Note that when you set this value to OPTIONAL, and your account setup forces users to enroll in MFA, then Snowflake may set quietly this value to `REQUIRED_PASSWORD_ONLY`, which may cause permadiff. " +
 			"In this case, you may want to adjust this field value.",
-		Enum:         MfaEnrollmentOption,
-		DescribeEnum: MfaEnrollmentReadOption,
-		DiffSuppress: ssot.SuppressDescribe,
-		CreateSql:    ssot.PlainParameter(),
-		SetSql:       ssot.PlainParameter(),
+		Enum:                MfaEnrollmentOption,
+		DescribeEnum:        MfaEnrollmentReadOption,
+		DiffSuppress:        ssot.SuppressDescribe,
+		HasSnowflakeDefault: true,
+		CreateSql:           ssot.PlainParameter(),
+		SetSql:              ssot.PlainParameter(),
 	},
 	ClientTypes: ssot.Attribute{
-		Name:          "client_types",
-		UpdateMapping: ssot.SetValueUpdate("toAuthenticationPolicyClientTypes"),
-		Type:          ssot.AttrSet,
-		Description:   "A list of clients that can authenticate with Snowflake. If a client tries to connect, and the client is not one of the valid `client_types`, then the login attempt fails.",
+		Name:        "client_types",
+		Type:        ssot.AttrSet,
+		Description: "A list of clients that can authenticate with Snowflake. If a client tries to connect, and the client is not one of the valid `client_types`, then the login attempt fails.",
 		AdditionalDescription: "The `client_types` property of an authentication policy is a best effort method to block user logins based on specific clients. " +
 			"It should not be used as the sole control to establish a security boundary.",
 		Elem: &ssot.Attribute{
@@ -471,6 +470,9 @@ var AuthenticationPolicy = ssot.Object{
 		),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithShowByIdInSdk(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.ExtCall()),
@@ -487,6 +489,7 @@ var AuthenticationPolicy = ssot.Object{
 		// TODO(SNOW-1818849): unassign policies before dropping. Generated Delete does not do that yet.
 		ssot.WithConstructor(ssot.Generated()),
 	},
+	ImportPermissiveModeInExt: true,
 	SchemaStateUpgraders: []ssot.StateUpgraderFunc{
 		"v2_9_0_AuthenticationPolicyStateUpgrader",
 	},

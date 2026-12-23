@@ -242,6 +242,14 @@ func listBlockAttributeCreate[T any](d *schema.ResourceData, key string, createF
 	return nil
 }
 
+// enumFromAny adapts an enum converter such as sdk.ToWarehouseSize to the per-element mapper of a schema.Set or
+// TypeList attribute, whose elements are strings held as any. Generated code passes enumFromAny(sdk.To<Enum>).
+func enumFromAny[T ~string](toEnum func(string) (T, error)) func(any) (T, error) {
+	return func(v any) (T, error) {
+		return toEnum(v.(string))
+	}
+}
+
 // setValueCreate maps each element of a schema.Set attribute and assigns the mapped slice when the
 // attribute is set. An absent or empty set leaves createField untouched.
 func setValueCreate[T any](d *schema.ResourceData, key string, createField *[]T, mapper func(any) (T, error)) error {

@@ -94,7 +94,7 @@ func ReadComputePoolFunc(withExternalChangesMarking bool) tfschema.ReadContextFu
 		if err != nil {
 			return diag.FromErr(err)
 		}
-		if err = computePoolHandleExternalChangesExt(d, computePool, withExternalChangesMarking); err != nil {
+		if err = computePoolHandleExternalChanges(d, computePool, withExternalChangesMarking); err != nil {
 			return diag.FromErr(err)
 		}
 
@@ -160,7 +160,7 @@ func computePoolNewCreateRequest(d *tfschema.ResourceData, id sdk.AccountObjectI
 func computePoolApplyCreateOptionals(d *tfschema.ResourceData, request *sdk.CreateComputePoolRequest) error {
 	return errors.Join(
 		accountObjectIdentifierAttributeCreateBuilder(d, "for_application", request.WithForApplication),
-		listValueCreate(d, "backup_instance_families", &request.BackupInstanceFamilies, toComputePoolBackupInstanceFamilies),
+		listValueCreate(d, "backup_instance_families", &request.BackupInstanceFamilies, enumFromAny(sdk.ToComputePoolInstanceFamily)),
 		booleanStringAttributeCreateBuilder(d, "auto_resume", request.WithAutoResume),
 		booleanStringAttributeCreateBuilder(d, "initially_suspended", request.WithInitiallySuspended),
 		intAttributeWithSpecialDefaultCreateBuilder(d, "auto_suspend_secs", request.WithAutoSuspendSecs),
@@ -179,7 +179,7 @@ func computePoolApplySetUnset(d *tfschema.ResourceData) (*computePoolAlterReques
 	errs := errors.Join(
 		intAttributeUpdateSetOnlyBuilder(d, "min_nodes", set.WithMinNodes),
 		intAttributeUpdateSetOnlyBuilder(d, "max_nodes", set.WithMaxNodes),
-		listValueUpdateBuilder(d, "backup_instance_families", set.WithBackupInstanceFamilies, unset.WithBackupInstanceFamilies, toComputePoolBackupInstanceFamilies),
+		listValueUpdateBuilder(d, "backup_instance_families", set.WithBackupInstanceFamilies, unset.WithBackupInstanceFamilies, enumFromAny(sdk.ToComputePoolInstanceFamily)),
 		booleanStringAttributeUpdateBuilder(d, "auto_resume", set.WithAutoResume, unset.WithAutoResume),
 		intAttributeWithSpecialDefaultUpdateBuilder(d, "auto_suspend_secs", set.WithAutoSuspendSecs, unset.WithAutoSuspendSecs),
 		stringAttributeUpdateBuilder(d, "comment", set.WithComment, unset.WithComment),
@@ -188,6 +188,16 @@ func computePoolApplySetUnset(d *tfschema.ResourceData) (*computePoolAlterReques
 		return nil, errs
 	}
 	return &computePoolAlterRequests{set: set, unset: unset}, nil
+}
+
+func computePoolHandleExternalChanges(d *tfschema.ResourceData, computePool *sdk.ComputePool, withExternalChangesMarking bool) error {
+	if !withExternalChangesMarking {
+		return nil
+	}
+	return handleExternalChangesToObjectInShow(d,
+		outputMapping{"auto_suspend_secs", "auto_suspend_secs", computePool.AutoSuspendSecs, computePool.AutoSuspendSecs, nil},
+		outputMapping{"auto_resume", "auto_resume", computePool.AutoResume, booleanStringFromBool(computePool.AutoResume), nil},
+	)
 }
 
 func DeleteComputePool(ctx context.Context, d *tfschema.ResourceData, meta any) diag.Diagnostics {

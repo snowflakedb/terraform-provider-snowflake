@@ -58,18 +58,11 @@ func catalogIntegrationIcebergRestApplyCreateOptionalsExt(d *schema.ResourceData
 	)
 }
 
-func catalogIntegrationIcebergRestHandleExternalChangesInDescribeExt(_ context.Context, d *schema.ResourceData, _ any, details *sdk.CatalogIntegrationIcebergRestDetails, withExternalChangesMarking bool) diag.Diagnostics {
+func catalogIntegrationIcebergRestAfterHandleExternalChangesInDescribeExt(_ context.Context, d *schema.ResourceData, _ any, details *sdk.CatalogIntegrationIcebergRestDetails, withExternalChangesMarking bool) diag.Diagnostics {
 	if withExternalChangesMarking {
 		if err := handleExternalChangesToIcebergRestNestedAttrs(d, details); err != nil {
 			return diag.FromErr(err)
 		}
-	}
-	// refresh_interval_seconds is a generated external change, not copied here.
-	if err := errors.Join(
-		d.Set("catalog_source", string(details.CatalogSource)),
-		d.Set("catalog_namespace", details.CatalogNamespace),
-	); err != nil {
-		return diag.FromErr(err)
 	}
 	return nil
 }
@@ -80,9 +73,8 @@ func catalogIntegrationIcebergRestAfterSetConfigFieldsExt(_ context.Context, d *
 	)
 }
 
-func catalogIntegrationIcebergRestSetFieldsNotSetByReadExt(d *schema.ResourceData, _ sdk.AccountObjectIdentifier, details *sdk.CatalogIntegrationIcebergRestDetails, importPermissiveMode bool) error {
+func catalogIntegrationIcebergRestAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.AccountObjectIdentifier, details *sdk.CatalogIntegrationIcebergRestDetails, importPermissiveMode bool) error {
 	return errors.Join(
-		importIntAttribute(d, "refresh_interval_seconds", importPermissiveMode, details.RefreshIntervalSeconds),
 		setIcebergRestConfigInState(d, details, importPermissiveMode),
 		setIcebergRestAuthInState(d, details, importPermissiveMode),
 	)
@@ -117,19 +109,6 @@ func catalogIntegrationIcebergRestShowByIdSafelyInSdkExt(ctx context.Context, d 
 		return nil, diag.FromErr(err)
 	}
 	return s, nil
-}
-
-// Describe plus the ICEBERG_REST catalog-source guard. Import does not call ShowByID.
-func catalogIntegrationIcebergRestShowByIdInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.CatalogIntegrationIcebergRestDetails, error) {
-	client := meta.(*provider.Context).Client
-	details, err := client.CatalogIntegrations.DescribeIcebergRestDetails(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	if details.CatalogSource != sdk.CatalogIntegrationCatalogSourceTypeIcebergRest {
-		return nil, fmt.Errorf("invalid catalog source type, expected %s, got %s", sdk.CatalogIntegrationCatalogSourceTypeIcebergRest, details.CatalogSource)
-	}
-	return details, nil
 }
 
 func catalogIntegrationIcebergRestDescribeInSdkExt(ctx context.Context, meta any, id sdk.AccountObjectIdentifier) (*sdk.CatalogIntegrationIcebergRestDetails, error) {

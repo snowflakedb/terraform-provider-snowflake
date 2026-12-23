@@ -96,20 +96,20 @@ func TestInt_AuthenticationPolicies(t *testing.T) {
 						samlIntegration.ID(),
 					}),
 			).
-			WithClientTypes([]sdk.ClientTypesOptionListItem{
-				{Value: sdk.ClientTypesOptionDrivers},
-				{Value: sdk.ClientTypesOptionSnowsql},
+			WithClientTypes([]sdk.ClientTypesOption{
+				sdk.ClientTypesOptionDrivers,
+				sdk.ClientTypesOptionSnowsql,
 			}).
-			WithAuthenticationMethods([]sdk.AuthenticationMethodsOptionListItem{
-				{Value: sdk.AuthenticationMethodsOptionPassword},
-				{Value: sdk.AuthenticationMethodsOptionSaml},
+			WithAuthenticationMethods([]sdk.AuthenticationMethodsOption{
+				sdk.AuthenticationMethodsOptionPassword,
+				sdk.AuthenticationMethodsOptionSaml,
 			}).
 			WithMfaPolicy(
 				*sdk.NewAuthenticationPolicyMfaPolicyRequest().
 					WithEnforceMfaOnExternalAuthentication(sdk.EnforceMfaOnExternalAuthenticationOptionAll).
-					WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOptionListItem{
-						{Value: sdk.MfaPolicyAllowedMethodsOptionPasskey},
-						{Value: sdk.MfaPolicyAllowedMethodsOptionDuo},
+					WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOption{
+						sdk.MfaPolicyAllowedMethodsOptionPasskey,
+						sdk.MfaPolicyAllowedMethodsOptionDuo,
 					}),
 			).
 			WithPatPolicy(
@@ -123,8 +123,8 @@ func TestInt_AuthenticationPolicies(t *testing.T) {
 			).
 			WithWorkloadIdentityPolicy(
 				*sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest().
-					WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
-						{Value: sdk.AllowedProviderOptionAll},
+					WithAllowedProviders([]sdk.AllowedProviderOption{
+						sdk.AllowedProviderOptionAll,
 					}).
 					WithAllowedAwsAccounts([]string{
 						"111122223333",
@@ -190,7 +190,7 @@ func TestInt_AuthenticationPolicies(t *testing.T) {
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifier()
 		err := client.AuthenticationPolicies.Create(
 			ctx, sdk.NewCreateAuthenticationPolicyRequest(id).
-				WithClientTypes([]sdk.ClientTypesOptionListItem{{Value: sdk.ClientTypesOptionSnowflakeUi}}).
+				WithClientTypes([]sdk.ClientTypesOption{sdk.ClientTypesOptionSnowflakeUi}).
 				WithClientPolicy([]sdk.AuthenticationPolicyClientPolicyRequest{
 					{
 						ClientType: sdk.ClientPolicyDriverTypeGoDriver,
@@ -223,21 +223,21 @@ func TestInt_AuthenticationPolicies(t *testing.T) {
 									samlIntegration.ID(),
 								}),
 						).
-						WithClientTypes([]sdk.ClientTypesOptionListItem{
-							{Value: sdk.ClientTypesOptionDrivers},
-							{Value: sdk.ClientTypesOptionSnowsql},
-							{Value: sdk.ClientTypesOptionSnowflakeUi},
+						WithClientTypes([]sdk.ClientTypesOption{
+							sdk.ClientTypesOptionDrivers,
+							sdk.ClientTypesOptionSnowsql,
+							sdk.ClientTypesOptionSnowflakeUi,
 						}).
-						WithAuthenticationMethods([]sdk.AuthenticationMethodsOptionListItem{
-							{Value: sdk.AuthenticationMethodsOptionPassword},
-							{Value: sdk.AuthenticationMethodsOptionSaml},
+						WithAuthenticationMethods([]sdk.AuthenticationMethodsOption{
+							sdk.AuthenticationMethodsOptionPassword,
+							sdk.AuthenticationMethodsOptionSaml,
 						}).
 						WithMfaPolicy(
 							*sdk.NewAuthenticationPolicyMfaPolicyRequest().
 								WithEnforceMfaOnExternalAuthentication(sdk.EnforceMfaOnExternalAuthenticationOptionAll).
-								WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOptionListItem{
-									{Value: sdk.MfaPolicyAllowedMethodsOptionPasskey},
-									{Value: sdk.MfaPolicyAllowedMethodsOptionDuo},
+								WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOption{
+									sdk.MfaPolicyAllowedMethodsOptionPasskey,
+									sdk.MfaPolicyAllowedMethodsOptionDuo,
 								}),
 						).
 						WithPatPolicy(
@@ -248,8 +248,8 @@ func TestInt_AuthenticationPolicies(t *testing.T) {
 						).
 						WithWorkloadIdentityPolicy(
 							*sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest().
-								WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
-									{Value: sdk.AllowedProviderOptionAll},
+								WithAllowedProviders([]sdk.AllowedProviderOption{
+									sdk.AllowedProviderOptionAll,
 								}).
 								WithAllowedAwsAccounts([]string{
 									"111122223333",

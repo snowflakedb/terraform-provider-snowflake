@@ -258,7 +258,7 @@ func TestAcc_ImageRepository_BasicUseCase(t *testing.T) {
 					t,
 					resourceassert.ImageRepositoryResource(t, imageRepositoryModelBasic.ResourceReference()).
 						HasNameString(id.Name()).
-						HasEncryptionString(string(sdk.ImageRepositoryEncryptionTypeSnowflakeSse)),
+						HasEncryptionEnum(sdk.ImageRepositoryEncryptionTypeSnowflakeSse),
 					resourceshowoutputassert.ImageRepositoryShowOutput(t, imageRepositoryModelBasic.ResourceReference()).
 						HasName(id.Name()).
 						HasEncryption(sdk.ImageRepositoryEncryptionTypeSnowflakeSse),
@@ -276,7 +276,7 @@ func TestAcc_ImageRepository_BasicUseCase(t *testing.T) {
 					t,
 					resourceassert.ImageRepositoryResource(t, imageRepositoryModelBasic.ResourceReference()).
 						HasNameString(id.Name()).
-						HasEncryptionString(string(sdk.ImageRepositoryEncryptionTypeSnowflakeSse)),
+						HasEncryptionEnum(sdk.ImageRepositoryEncryptionTypeSnowflakeSse),
 					resourceshowoutputassert.ImageRepositoryShowOutput(t, imageRepositoryModelBasic.ResourceReference()).
 						HasName(id.Name()).
 						HasEncryption(sdk.ImageRepositoryEncryptionTypeSnowflakeSse),
@@ -318,7 +318,7 @@ func TestAcc_ImageRepository_CompleteUseCase(t *testing.T) {
 						HasDatabaseString(id.DatabaseName()).
 						HasSchemaString(id.SchemaName()).
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
-						HasEncryptionString(string(sdk.ImageRepositoryEncryptionTypeSnowflakeSse)),
+						HasEncryptionEnum(sdk.ImageRepositoryEncryptionTypeSnowflakeSse),
 					resourceshowoutputassert.ImageRepositoryShowOutput(t, modelComplete.ResourceReference()).
 						HasCreatedOnNotEmpty().
 						HasName(id.Name()).

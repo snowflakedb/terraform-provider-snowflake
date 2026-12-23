@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type AccountResourceAssert struct {
@@ -57,6 +58,11 @@ func (a *AccountResourceAssert) HasAdminUserType(expected string) *AccountResour
 	return a
 }
 
+func (a *AccountResourceAssert) HasAdminUserTypeEnum(expected sdk.UserType) *AccountResourceAssert {
+	a.StringValueSet("admin_user_type", string(expected))
+	return a
+}
+
 func (a *AccountResourceAssert) HasComment(expected string) *AccountResourceAssert {
 	a.StringValueSet("comment", expected)
 	return a
@@ -74,6 +80,11 @@ func (a *AccountResourceAssert) HasContractNumber(expected int) *AccountResource
 
 func (a *AccountResourceAssert) HasEdition(expected string) *AccountResourceAssert {
 	a.StringValueSet("edition", expected)
+	return a
+}
+
+func (a *AccountResourceAssert) HasEditionEnum(expected sdk.AccountEdition) *AccountResourceAssert {
+	a.StringValueSet("edition", string(expected))
 	return a
 }
 

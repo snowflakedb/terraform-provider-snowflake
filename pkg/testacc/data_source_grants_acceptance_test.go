@@ -386,7 +386,7 @@ func TestAcc_Grants_Of_Share(t *testing.T) {
 	require.NotNil(t, accountId)
 
 	shareModel := model.Share("test", shareId.Name()).
-		WithAccounts(accountId.Name())
+		WithAccountsSdk(accountId)
 	grantPrivilegesToShareModel := model.GrantPrivilegesToShare("test", []string{"USAGE"}, shareId.Name()).
 		WithOnDatabase(TestDatabaseName).
 		WithDependsOn(shareModel.ResourceReference())

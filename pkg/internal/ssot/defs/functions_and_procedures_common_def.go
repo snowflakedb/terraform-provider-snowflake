@@ -80,9 +80,10 @@ var functionAndProcedureAttrs = struct {
 		Elem: &ssot.Attribute{Type: ssot.AttrString},
 	},
 	Imports: ssot.Attribute{
-		Name: "imports",
-		Type: ssot.AttrSet,
-		Elem: &ssot.Attribute{Type: ssot.AttrString},
+		Name:            "imports",
+		Type:            ssot.AttrSet,
+		Elem:            &ssot.Attribute{Type: ssot.AttrString},
+		PairedPlainKind: "[]NormalizedPath",
 	},
 	Handler: ssot.Attribute{
 		Name:           "handler",
@@ -109,7 +110,10 @@ var functionAndProcedureAttrs = struct {
 			},
 		},
 		CreateSql: ssot.PredefinedType("[]SecretReference", ssot.Sql("SECRETS"), ssot.Parentheses()),
-		SetSql:    ssot.PredefinedType("[]SecretReference", ssot.Sql("SECRETS"), ssot.Parentheses()),
+		// UNSET SECRETS does nothing in Snowflake, so ALTER has no UNSET for the secrets. To remove them, SET sends
+		// SECRETS = (). That needs the SecretsList wrapper: an empty SecretsList is sent as SECRETS = (), and no
+		// SecretsList leaves SECRETS out of the statement. A plain list could not tell these two apart.
+		SetSql: ssot.PredefinedType("*SecretsList", ssot.Sql("SECRETS"), ssot.Parentheses()),
 	},
 	TargetPath: ssot.Attribute{
 		Name:           "target_path",
@@ -231,7 +235,7 @@ func returnsTable(owner string) ssot.Attribute {
 	}
 }
 
-// functionAndProcedureShowAttrs are the columns that SHOW USER FUNCTIONS and SHOW PROCEDURES share.
+// functionAndProcedureShowAttrs are the columns that SHOW USER FUNCTIONS and SHOW USER PROCEDURES share.
 var functionAndProcedureShowAttrs = struct {
 	CreatedOn          ssot.Attribute
 	Name               ssot.Attribute

@@ -2,8 +2,6 @@ package resourceassert
 
 import (
 	"strconv"
-
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 // ExternalS3StageDirectoryTableAssert is used for S3 stage directory table assertions.
@@ -69,16 +67,6 @@ func (e *ExternalS3StageResourceAssert) HasEncryptionNone() *ExternalS3StageReso
 	e.ValueSet("encryption.0.aws_sse_s3.#", "0")
 	e.ValueSet("encryption.0.aws_sse_kms.#", "0")
 	e.ValueSet("encryption.0.none.#", "1")
-	return e
-}
-
-func (e *ExternalS3StageResourceAssert) HasStageTypeEnum(expected sdk.StageType) *ExternalS3StageResourceAssert {
-	e.ValueSet("stage_type", string(expected))
-	return e
-}
-
-func (e *ExternalS3StageResourceAssert) HasCloudEnum(expected sdk.StageCloud) *ExternalS3StageResourceAssert {
-	e.ValueSet("cloud", string(expected))
 	return e
 }
 

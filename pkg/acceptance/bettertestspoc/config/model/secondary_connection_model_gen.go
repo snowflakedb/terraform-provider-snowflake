@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -90,6 +91,11 @@ func (s *SecondaryConnectionModel) WithName(name string) *SecondaryConnectionMod
 
 func (s *SecondaryConnectionModel) WithAsReplicaOf(asReplicaOf string) *SecondaryConnectionModel {
 	s.AsReplicaOf = tfconfig.StringVariable(asReplicaOf)
+	return s
+}
+
+func (s *SecondaryConnectionModel) WithAsReplicaOfSdk(asReplicaOf sdk.ExternalObjectIdentifier) *SecondaryConnectionModel {
+	s.AsReplicaOf = tfconfig.StringVariable(asReplicaOf.FullyQualifiedName())
 	return s
 }
 

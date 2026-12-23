@@ -212,6 +212,11 @@ func (i *IcebergTableModel) WithPathLayout(pathLayout string) *IcebergTableModel
 	return i
 }
 
+func (i *IcebergTableModel) WithPathLayoutEnum(pathLayout sdk.IcebergTablePathLayout) *IcebergTableModel {
+	i.PathLayout = tfconfig.StringVariable(string(pathLayout))
+	return i
+}
+
 // primary_key_constraint attribute type is not yet supported, so WithPrimaryKeyConstraint can't be generated
 
 // row_access_policy attribute type is not yet supported, so WithRowAccessPolicy can't be generated
@@ -221,8 +226,18 @@ func (i *IcebergTableModel) WithStorageSerializationPolicy(storageSerializationP
 	return i
 }
 
+func (i *IcebergTableModel) WithStorageSerializationPolicyEnum(storageSerializationPolicy sdk.StorageSerializationPolicy) *IcebergTableModel {
+	i.StorageSerializationPolicy = tfconfig.StringVariable(string(storageSerializationPolicy))
+	return i
+}
+
 func (i *IcebergTableModel) WithTargetFileSize(targetFileSize string) *IcebergTableModel {
 	i.TargetFileSize = tfconfig.StringVariable(targetFileSize)
+	return i
+}
+
+func (i *IcebergTableModel) WithTargetFileSizeEnum(targetFileSize sdk.IcebergTableTargetFileSize) *IcebergTableModel {
+	i.TargetFileSize = tfconfig.StringVariable(string(targetFileSize))
 	return i
 }
 

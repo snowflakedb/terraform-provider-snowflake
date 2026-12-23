@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type SessionPolicyShowOutputAssert struct {
@@ -106,6 +107,11 @@ func (s *SessionPolicyShowOutputAssert) HasOwnerRoleType(expected string) *Sessi
 
 func (s *SessionPolicyShowOutputAssert) HasOptions(expected string) *SessionPolicyShowOutputAssert {
 	s.StringValueSet("options", expected)
+	return s
+}
+
+func (s *SessionPolicyShowOutputAssert) HasKindEnum(expected sdk.PolicyKind) *SessionPolicyShowOutputAssert {
+	s.StringValueSet("kind", string(expected))
 	return s
 }
 

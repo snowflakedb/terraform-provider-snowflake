@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type StorageLifecyclePolicyResourceAssert struct {
@@ -54,6 +55,11 @@ func (s *StorageLifecyclePolicyResourceAssert) HasArchiveForDays(expected int) *
 
 func (s *StorageLifecyclePolicyResourceAssert) HasArchiveTier(expected string) *StorageLifecyclePolicyResourceAssert {
 	s.StringValueSet("archive_tier", expected)
+	return s
+}
+
+func (s *StorageLifecyclePolicyResourceAssert) HasArchiveTierEnum(expected sdk.StorageLifecyclePolicyArchiveTier) *StorageLifecyclePolicyResourceAssert {
+	s.StringValueSet("archive_tier", string(expected))
 	return s
 }
 

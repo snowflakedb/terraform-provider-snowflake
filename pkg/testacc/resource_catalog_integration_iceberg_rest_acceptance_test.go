@@ -1803,7 +1803,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCase_ImportValidation(t *test
 				ResourceName:    catalogIntegrationIcebergRest2.ResourceReference(),
 				ImportState:     true,
 				ImportStateId:   catalogIntegrationObjectStorageId.Name(),
-				ExpectError:     regexp.MustCompile(fmt.Sprintf(`invalid catalog source type, expected %s, got %s`, sdk.CatalogIntegrationCatalogSourceTypeIcebergRest, sdk.CatalogIntegrationCatalogSourceTypeObjectStore)),
+				ExpectError:     regexp.MustCompile(fmt.Sprintf(`invalid catalog_source, expected %s, got %s`, sdk.CatalogIntegrationCatalogSourceTypeIcebergRest, sdk.CatalogIntegrationCatalogSourceTypeObjectStore)),
 			},
 		},
 	})

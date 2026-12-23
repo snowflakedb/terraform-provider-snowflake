@@ -160,7 +160,8 @@ type AlterProcedureRequest struct {
 type ProcedureSetRequest struct {
 	Comment                    *string
 	ExternalAccessIntegrations []AccountObjectIdentifier
-	Secrets                    []SecretReference
+	Secrets                    *SecretsList
+	AutoEventLogging           *AutoEventLogging
 	EnableConsoleOutput        *bool
 	LogEventLevel              *LogLevel
 	LogLevel                   *LogLevel
@@ -171,7 +172,7 @@ type ProcedureSetRequest struct {
 type ProcedureUnsetRequest struct {
 	Comment                    *bool
 	ExternalAccessIntegrations *bool
-	Secrets                    *bool
+	AutoEventLogging           *bool
 	EnableConsoleOutput        *bool
 	LogEventLevel              *bool
 	LogLevel                   *bool

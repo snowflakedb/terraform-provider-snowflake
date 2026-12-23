@@ -114,6 +114,11 @@ var catalogIntegrationOpenCatalogAttributesSchema = catalogIntegrationOpenCatalo
 		},
 		Description: "Specifies authentication details that Snowflake uses to connect to Open Catalog.",
 	},
+	"catalog_source": {
+		Type:        tfschema.TypeString,
+		Computed:    true,
+		Description: "Specifies the type of catalog source. This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens. " + enumValuesDescription(sdk.AllCatalogIntegrationCatalogSourceTypesSupported),
+	},
 })
 
 var catalogIntegrationOpenCatalogSchema = collections.MergeMaps(

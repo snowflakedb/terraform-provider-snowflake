@@ -102,7 +102,7 @@ func TestAcc_FileFormats_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 
 	csvModel := model.FileFormatCsv("test", id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithCompression(string(sdk.CsvCompressionGzip)).
+		WithCompressionEnum(sdk.CsvCompressionGzip).
 		WithFieldDelimiter(";").
 		WithComment(comment)
 

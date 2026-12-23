@@ -92,7 +92,7 @@ func (f *FailoverGroupSecondaryModel) WithPrimary(primary string) *FailoverGroup
 }
 
 func (f *FailoverGroupSecondaryModel) WithPrimarySdk(primary sdk.ExternalObjectIdentifier) *FailoverGroupSecondaryModel {
-	f.Primary = tfconfig.StringVariable(primary.Name())
+	f.Primary = tfconfig.StringVariable(primary.FullyQualifiedName())
 	return f
 }
 

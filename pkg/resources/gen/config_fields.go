@@ -35,6 +35,11 @@ func configFieldSets(obj ssot.Object, m ResourceModel) []ConfigFieldSet {
 		if _, skip := excluded[attr.Name]; skip {
 			continue
 		}
+		// TODO [next PRs]: Support a list of identifiers and a list of enums, as collections.Map(obj.<Column>, <Identifier>.Name or
+		// FullyQualifiedName) and enumStrings(obj.<Column>). Until then, the failover and replication groups write their lists in
+		// SetConfigFieldsExt, because a generated d.Set cannot write a slice of SDK values into a list of strings. A SHOW column
+		// that the ext fills from another query (allowed_accounts, allowed_databases, allowed_shares) also needs a way to be left out
+		// of the generated write.
 		expr, mapper := configFieldCode(obj, col)
 		// TODO [next PRs]: An attribute that is only in DESCRIBE and has no default is not read directly yet, its ext writes it.
 		// Generate that read from the DESCRIBE column too, keyed on its OptionalInShow.
@@ -52,6 +57,52 @@ func configFieldSets(obj ssot.Object, m ResourceModel) []ConfigFieldSet {
 		return nil
 	}
 	return sets
+}
+
+// describeFieldSets are the DESCRIBE values that the generated HandleExternalChangesInDescribe writes into state on every
+// read, as SetConfigFields does for SHOW. An attribute is included when DESCRIBE reports it and SHOW does not, it is not
+// required (SetDescribeOutput reads those), it has no Snowflake default (those are compared as external changes), and it is
+// a plain string, enum, int, or set of strings.
+func describeFieldSets(obj ssot.Object, m ResourceModel) []ConfigFieldSet {
+	if !m.Hooks.HandleExternalChangesInDescribe.Generate || !m.Hooks.DescribeInSdk.Present {
+		return nil
+	}
+	identity := m.identityNames()
+	var sets []ConfigFieldSet
+	for _, attr := range m.Attributes {
+		if attr.Required || attr.HasSnowflakeDefault || attr.CreateOnly || len(attr.Children) > 0 {
+			continue
+		}
+		if _, skip := identity[attr.Name]; skip {
+			continue
+		}
+		if _, inShow := findColumn(m.ShowColumns, attr.Name); inShow {
+			continue
+		}
+		col, ok := findColumn(m.DescribeColumns, attr.Name)
+		if !ok || col.Attr.OptionalInShow || !describeColumnSupported(col) {
+			continue
+		}
+		field := "details." + col.GoName()
+		expr := field
+		if col.Attr.Type != ssot.AttrSet {
+			expr = valueConversionFromClassified(ssot.ClassifyAttribute(obj, *col.Attr)).StateExpression(field)
+		}
+		sets = append(sets, ConfigFieldSet{Name: attr.Name, Expr: expr})
+	}
+	return sets
+}
+
+// describeColumnSupported is a column whose value is written as it is: a string, an enum, an int, or a set of strings.
+func describeColumnSupported(col ssot.Column) bool {
+	switch col.Attr.Type {
+	case ssot.AttrString, ssot.AttrEnum, ssot.AttrInt:
+		return true
+	case ssot.AttrSet:
+		return col.Attr.Elem != nil && col.Attr.Elem.Type == ssot.AttrString
+	default:
+		return false
+	}
 }
 
 // configFieldCode is the state expression of a SHOW column. An identifier is written as its name, and an optional one is

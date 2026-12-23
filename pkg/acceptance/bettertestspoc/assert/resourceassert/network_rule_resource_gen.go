@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type NetworkRuleResourceAssert struct {
@@ -62,8 +63,18 @@ func (n *NetworkRuleResourceAssert) HasMode(expected string) *NetworkRuleResourc
 	return n
 }
 
+func (n *NetworkRuleResourceAssert) HasModeEnum(expected sdk.NetworkRuleMode) *NetworkRuleResourceAssert {
+	n.StringValueSet("mode", string(expected))
+	return n
+}
+
 func (n *NetworkRuleResourceAssert) HasType(expected string) *NetworkRuleResourceAssert {
 	n.StringValueSet("type", expected)
+	return n
+}
+
+func (n *NetworkRuleResourceAssert) HasTypeEnum(expected sdk.NetworkRuleType) *NetworkRuleResourceAssert {
+	n.StringValueSet("type", string(expected))
 	return n
 }
 

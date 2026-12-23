@@ -1473,6 +1473,22 @@ func TestInt_Warehouses_Interactive(t *testing.T) {
 
 		assertThatObject(t, objectassert.WarehouseInteractive(t, id).HasType(sdk.WarehouseTypeInteractive))
 	})
+
+	t.Run("auto suspend: 0 is rejected on create and on alter", func(t *testing.T) {
+		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
+		err := client.Warehouses.CreateInteractive(ctx, sdk.NewCreateInteractiveWarehouseRequest(id).WithAutoSuspend(0))
+		require.ErrorContains(t, err, "AUTO_SUSPEND for interactive warehouses must be at least 3600 seconds.")
+
+		err = client.Warehouses.CreateInteractive(ctx, sdk.NewCreateInteractiveWarehouseRequest(id))
+		require.NoError(t, err)
+		t.Cleanup(testClientHelper().Warehouse.DropWarehouseFunc(t, id))
+
+		err = client.Warehouses.AlterInteractive(ctx, sdk.NewAlterInteractiveWarehouseRequest(id).
+			WithSet(*sdk.NewWarehouseInteractiveSetRequest().WithAutoSuspend(0)))
+		require.ErrorContains(t, err, "AUTO_SUSPEND for interactive warehouses must be at least 3600 seconds.")
+
+		assertThatObject(t, objectassert.WarehouseInteractive(t, id).HasAutoSuspend(3600))
+	})
 }
 
 // warehouseQueryHistoryLimit is large enough to keep the statements of a single test in the window

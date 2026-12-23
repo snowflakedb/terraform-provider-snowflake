@@ -22,16 +22,6 @@ func (e *ExternalS3CompatibleStageResourceAssert) HasDirectory(opts sdk.StageS3C
 	return e
 }
 
-func (e *ExternalS3CompatibleStageResourceAssert) HasStageTypeEnum(expected sdk.StageType) *ExternalS3CompatibleStageResourceAssert {
-	e.ValueSet("stage_type", string(expected))
-	return e
-}
-
-func (e *ExternalS3CompatibleStageResourceAssert) HasCloudEnum(expected sdk.StageCloud) *ExternalS3CompatibleStageResourceAssert {
-	e.ValueSet("cloud", string(expected))
-	return e
-}
-
 func (e *ExternalS3CompatibleStageResourceAssert) HasFileFormatFormatName(expected string) *ExternalS3CompatibleStageResourceAssert {
 	stageApplyFileFormatFormatNameChecks(e.ResourceAssert, expected)
 	return e

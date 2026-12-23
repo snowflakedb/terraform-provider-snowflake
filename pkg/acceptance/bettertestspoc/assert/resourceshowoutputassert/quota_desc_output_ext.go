@@ -102,3 +102,41 @@ func (q *QuotaDescribeOutputAssert) HasNotificationThresholds(thresholds ...mode
 	}
 	return q
 }
+
+// HasCustomActions asserts the exact list of custom actions, in any order. Calling it without arguments asserts that there are none.
+func (q *QuotaDescribeOutputAssert) HasCustomActions(actions ...model.QuotaCustomActionModel) *QuotaDescribeOutputAssert {
+	const path = "custom_actions"
+	q.CollectionLength(path, len(actions))
+	for _, action := range actions {
+		attributes := map[string]string{
+			"procedure":             action.Procedure.FullyQualifiedName(),
+			"spend_strategy":        string(action.SpendStrategy),
+			"threshold":             strconv.Itoa(action.Threshold),
+			"procedure_arguments.#": strconv.Itoa(len(action.Arguments)),
+		}
+		for i, argument := range action.Arguments {
+			attributes[fmt.Sprintf("procedure_arguments.%d", i)] = argument
+		}
+		q.SetContainsElemNested(path, attributes)
+	}
+	return q
+}
+
+// HasCycleStartAction asserts the cycle-start action. Calling it with a nil procedure asserts that there is none.
+func (q *QuotaDescribeOutputAssert) HasCycleStartAction(procedure *sdk.SchemaObjectIdentifierWithArguments, arguments ...string) *QuotaDescribeOutputAssert {
+	const path = "cycle_start_action"
+	if procedure == nil {
+		q.CollectionLength(path, 0)
+		return q
+	}
+	q.CollectionLength(path, 1)
+	attributes := map[string]string{
+		"procedure":             procedure.FullyQualifiedName(),
+		"procedure_arguments.#": strconv.Itoa(len(arguments)),
+	}
+	for i, argument := range arguments {
+		attributes[fmt.Sprintf("procedure_arguments.%d", i)] = argument
+	}
+	q.SetContainsElemNested(path, attributes)
+	return q
+}

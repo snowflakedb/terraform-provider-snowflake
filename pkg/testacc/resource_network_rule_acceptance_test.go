@@ -350,8 +350,8 @@ func TestAcc_NetworkRule_CompleteUseCase(t *testing.T) {
 func TestAcc_NetworkRule_Validations(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 
-	modelInvalidType := model.NetworkRule("test", id.DatabaseName(), id.SchemaName(), id.Name(), string(sdk.NetworkRuleModeIngress), "invalid", []string{})
-	modelInvalidMode := model.NetworkRule("test", id.DatabaseName(), id.SchemaName(), id.Name(), "invalid", string(sdk.NetworkRuleTypeIpv4), []string{})
+	modelInvalidType := model.NetworkRule("test", id.DatabaseName(), id.SchemaName(), id.Name(), sdk.NetworkRuleModeIngress, "invalid", []string{})
+	modelInvalidMode := model.NetworkRule("test", id.DatabaseName(), id.SchemaName(), id.Name(), "invalid", sdk.NetworkRuleTypeIpv4, []string{})
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,

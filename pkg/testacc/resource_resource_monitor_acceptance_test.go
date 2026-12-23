@@ -77,7 +77,7 @@ func TestAcc_ResourceMonitor_BasicUseCase(t *testing.T) {
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
 						HasCreditQuotaString("0").
 						HasNotifyUsers().
-						HasFrequencyString(string(sdk.FrequencyMonthly)).
+						HasFrequencyEnum(sdk.FrequencyMonthly).
 						HasStartTimestampNotEmpty().
 						HasEndTimestampString("").
 						HasNotifyTriggersEmpty().
@@ -94,7 +94,7 @@ func TestAcc_ResourceMonitor_CompleteUseCase(t *testing.T) {
 	configModel := model.ResourceMonitor("test", id.Name()).
 		WithNotifyUsersValue(configvariable.SetVariable(configvariable.StringVariable("TEST_CI_SERVICE_USER"))).
 		WithCreditQuota(10).
-		WithFrequency(string(sdk.FrequencyWeekly)).
+		WithFrequencyEnum(sdk.FrequencyWeekly).
 		WithStartTimestamp(time.Now().Add(time.Hour * 24 * 30).Format("2006-01-02 15:01")).
 		WithEndTimestamp(time.Now().Add(time.Hour * 24 * 60).Format("2006-01-02 15:01")).
 		WithNotifyTriggersValue(configvariable.SetVariable(
@@ -120,7 +120,7 @@ func TestAcc_ResourceMonitor_CompleteUseCase(t *testing.T) {
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
 						HasCreditQuotaString("10").
 						HasNotifyUsers("TEST_CI_SERVICE_USER").
-						HasFrequencyString(string(sdk.FrequencyWeekly)).
+						HasFrequencyEnum(sdk.FrequencyWeekly).
 						HasStartTimestampString(time.Now().Add(time.Hour*24*30).Format("2006-01-02 15:01")).
 						HasEndTimestampString(time.Now().Add(time.Hour*24*60).Format("2006-01-02 15:01")).
 						HasNotifyTriggers(100, 110).
@@ -153,7 +153,7 @@ func TestAcc_ResourceMonitor_CompleteUseCase(t *testing.T) {
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
 						HasCreditQuotaString("10").
 						HasNotifyUsers("TEST_CI_SERVICE_USER").
-						HasFrequencyString(string(sdk.FrequencyWeekly)).
+						HasFrequencyEnum(sdk.FrequencyWeekly).
 						HasStartTimestampNotEmpty().
 						HasEndTimestampNotEmpty().
 						HasNotifyTriggers(100, 110).
@@ -173,7 +173,7 @@ func TestAcc_ResourceMonitor_Updates(t *testing.T) {
 	configModelEverythingSet := model.ResourceMonitor("test", id.Name()).
 		WithNotifyUsersValue(configvariable.SetVariable(configvariable.StringVariable("TEST_CI_SERVICE_USER"))).
 		WithCreditQuota(10).
-		WithFrequency(string(sdk.FrequencyWeekly)).
+		WithFrequencyEnum(sdk.FrequencyWeekly).
 		WithStartTimestamp(time.Now().Add(time.Hour * 24 * 30).Format("2006-01-02 15:01")).
 		WithEndTimestamp(time.Now().Add(time.Hour * 24 * 60).Format("2006-01-02 15:01")).
 		WithNotifyTriggersValue(configvariable.SetVariable(
@@ -186,7 +186,7 @@ func TestAcc_ResourceMonitor_Updates(t *testing.T) {
 	configModelUpdated := model.ResourceMonitor("test", id.Name()).
 		WithNotifyUsersValue(configvariable.SetVariable(configvariable.StringVariable("TEST_CI_SERVICE_USER"))).
 		WithCreditQuota(20).
-		WithFrequency(string(sdk.FrequencyMonthly)).
+		WithFrequencyEnum(sdk.FrequencyMonthly).
 		WithStartTimestamp(time.Now().Add(time.Hour * 24 * 40).Format("2006-01-02 15:01")).
 		WithEndTimestamp(time.Now().Add(time.Hour * 24 * 70).Format("2006-01-02 15:01")).
 		WithNotifyTriggersValue(configvariable.SetVariable(
@@ -247,7 +247,7 @@ func TestAcc_ResourceMonitor_Updates(t *testing.T) {
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
 						HasCreditQuotaString("10").
 						HasNotifyUsers("TEST_CI_SERVICE_USER").
-						HasFrequencyString(string(sdk.FrequencyWeekly)).
+						HasFrequencyEnum(sdk.FrequencyWeekly).
 						HasStartTimestampString(time.Now().Add(time.Hour*24*30).Format("2006-01-02 15:01")).
 						HasEndTimestampString(time.Now().Add(time.Hour*24*60).Format("2006-01-02 15:01")).
 						HasNotifyTriggers(100, 110).
@@ -279,7 +279,7 @@ func TestAcc_ResourceMonitor_Updates(t *testing.T) {
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
 						HasCreditQuotaString("20").
 						HasNotifyUsers("TEST_CI_SERVICE_USER").
-						HasFrequencyString(string(sdk.FrequencyMonthly)).
+						HasFrequencyEnum(sdk.FrequencyMonthly).
 						HasStartTimestampString(time.Now().Add(time.Hour*24*40).Format("2006-01-02 15:01")).
 						HasEndTimestampString(time.Now().Add(time.Hour*24*70).Format("2006-01-02 15:01")).
 						HasNotifyTriggers(110, 120).
@@ -343,7 +343,7 @@ func TestAcc_ResourceMonitor_ExternalChanges(t *testing.T) {
 	configModelEverythingSet := model.ResourceMonitor("test", id.Name()).
 		WithNotifyUsersValue(configvariable.SetVariable(configvariable.StringVariable("TEST_CI_SERVICE_USER"))).
 		WithCreditQuota(10).
-		WithFrequency(string(sdk.FrequencyWeekly)).
+		WithFrequencyEnum(sdk.FrequencyWeekly).
 		WithStartTimestamp(startTimestamp).
 		WithEndTimestamp(endTimestamp).
 		WithNotifyTriggersValue(configvariable.SetVariable(
@@ -356,7 +356,7 @@ func TestAcc_ResourceMonitor_ExternalChanges(t *testing.T) {
 	configModelUpdated := model.ResourceMonitor("test", id.Name()).
 		WithNotifyUsersValue(configvariable.SetVariable(configvariable.StringVariable("TEST_CI_SERVICE_USER"))).
 		WithCreditQuota(20).
-		WithFrequency(string(sdk.FrequencyMonthly)).
+		WithFrequencyEnum(sdk.FrequencyMonthly).
 		WithStartTimestamp(startTimestamp).
 		WithEndTimestamp(endTimestamp).
 		WithNotifyTriggersValue(configvariable.SetVariable(
@@ -549,11 +549,11 @@ func TestAcc_ResourceMonitor_Issue_TimestampInfinitePlan(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 	configModel := model.ResourceMonitor("test", id.Name())
 	configModelWithDateStartTimestamp := model.ResourceMonitor("test", id.Name()).
-		WithFrequency(string(sdk.FrequencyWeekly)).
+		WithFrequencyEnum(sdk.FrequencyWeekly).
 		WithStartTimestamp(time.Now().Add(time.Hour * 24 * 30).Format("2006-01-02")).
 		WithEndTimestamp(time.Now().Add(time.Hour * 24 * 60).Format("2006-01-02"))
 	configModelWithDateTimeFormat := model.ResourceMonitor("test", id.Name()).
-		WithFrequency(string(sdk.FrequencyWeekly)).
+		WithFrequencyEnum(sdk.FrequencyWeekly).
 		WithStartTimestamp(time.Now().Add(time.Hour * 24 * 30).Format("2006-01-02 15:04")).
 		WithEndTimestamp(time.Now().Add(time.Hour * 24 * 60).Format("2006-01-02 15:04"))
 	providerConfigModel := providermodel.V097CompatibleProviderConfig(t)
@@ -864,7 +864,7 @@ resource "snowflake_resource_monitor" "test" {
 func TestAcc_ResourceMonitor_StartTimestampImmediately(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 	configModel := model.ResourceMonitor("test", id.Name()).
-		WithFrequency(string(sdk.FrequencyWeekly)).
+		WithFrequencyEnum(sdk.FrequencyWeekly).
 		WithStartTimestamp("IMMEDIATELY")
 
 	resource.Test(t, resource.TestCase{
@@ -881,7 +881,7 @@ func TestAcc_ResourceMonitor_StartTimestampImmediately(t *testing.T) {
 					resourceassert.ResourceMonitorResource(t, "snowflake_resource_monitor.test").
 						HasNameString(id.Name()).
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
-						HasFrequencyString(string(sdk.FrequencyWeekly)).
+						HasFrequencyEnum(sdk.FrequencyWeekly).
 						HasStartTimestampString("IMMEDIATELY"),
 					resourceshowoutputassert.ResourceMonitorShowOutput(t, "snowflake_resource_monitor.test").
 						HasName(id.Name()).
@@ -898,7 +898,7 @@ func TestAcc_ResourceMonitor_StartTimestampImmediately(t *testing.T) {
 					resourceassert.ImportedResourceMonitorResource(t, helpers.EncodeResourceIdentifier(id)).
 						HasNameString(id.Name()).
 						HasFullyQualifiedNameString(id.FullyQualifiedName()).
-						HasFrequencyString(string(sdk.FrequencyWeekly)).
+						HasFrequencyEnum(sdk.FrequencyWeekly).
 						HasStartTimestampNotEmpty(),
 				),
 			},

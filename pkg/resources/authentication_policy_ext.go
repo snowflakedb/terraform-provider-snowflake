@@ -57,13 +57,9 @@ func authenticationPolicyEnumStrings[T ~string](values []T) []string {
 	return out
 }
 
-func authenticationPolicySetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, details *sdk.AuthenticationPolicyDetails, importPermissiveMode bool) error {
+func authenticationPolicyAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.SchemaObjectIdentifier, details *sdk.AuthenticationPolicyDetails, importPermissiveMode bool) error {
 	return errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
 		importSetAttribute(d, "authentication_methods", importPermissiveMode, details.AuthenticationMethods),
-		importStringAttribute(d, "mfa_enrollment", importPermissiveMode, details.MfaEnrollment),
 		importSetAttribute(d, "client_types", importPermissiveMode, details.ClientTypes),
 		importSetAttribute(d, "security_integrations", importPermissiveMode, authenticationPolicySecurityIntegrationNames(details.SecurityIntegrations)),
 		importBlockAttribute(d, "mfa_policy", importPermissiveMode, authenticationPolicyMfaPolicyToSchema(details.MfaPolicy)),
@@ -87,11 +83,6 @@ func accountObjectIdentifierNames(ids []sdk.AccountObjectIdentifier) []string {
 // SDK incision points
 // =============================================================================
 
-// Import does not SHOW. This returns the same DESCRIBE details Read already uses, in one query.
-func authenticationPolicyShowByIdInSdkExt(ctx context.Context, meta any, id sdk.SchemaObjectIdentifier) (*sdk.AuthenticationPolicyDetails, error) {
-	return authenticationPolicyDescribeInSdkExt(ctx, meta, id)
-}
-
 func authenticationPolicyDescribeInSdkExt(ctx context.Context, meta any, id sdk.SchemaObjectIdentifier) (*sdk.AuthenticationPolicyDetails, error) {
 	client := meta.(*provider.Context).Client
 	return client.AuthenticationPolicies.DescribeDetails(ctx, id)
@@ -101,37 +92,11 @@ func authenticationPolicyDescribeInSdkExt(ctx context.Context, meta any, id sdk.
 // Pre-existing mappers
 // =============================================================================
 
-func toAuthenticationPolicyAuthenticationMethods(v any) (sdk.AuthenticationMethodsOptionListItem, error) {
-	option, err := sdk.ToAuthenticationMethodsOption(v.(string))
-	if err != nil {
-		return sdk.AuthenticationMethodsOptionListItem{}, err
-	}
-	return sdk.AuthenticationMethodsOptionListItem{Value: option}, nil
-}
-
-func toAuthenticationPolicyClientTypes(v any) (sdk.ClientTypesOptionListItem, error) {
-	option, err := sdk.ToClientTypesOption(v.(string))
-	if err != nil {
-		return sdk.ClientTypesOptionListItem{}, err
-	}
-	return sdk.ClientTypesOptionListItem{Value: option}, nil
-}
-
 func applyMfaPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.AuthenticationPolicyMfaPolicyRequest) error {
 	return errors.Join(
 		attributeMappedValueUpdateSetOnlyFallback(d, prefix+"enforce_mfa_on_external_authentication", &req.EnforceMfaOnExternalAuthentication, sdk.ToEnforceMfaOnExternalAuthenticationOption, sdk.EnforceMfaOnExternalAuthenticationOptionNone),
-		setValueUpdateFallback(d, prefix+"allowed_methods", &req.AllowedMethods, toAuthenticationPolicyMfaPolicyAllowedMethods, []sdk.MfaPolicyAllowedMethodsOptionListItem{{
-			Value: sdk.MfaPolicyAllowedMethodsOptionAll,
-		}}),
+		setValueUpdateFallback(d, prefix+"allowed_methods", &req.AllowedMethods, enumFromAny(sdk.ToMfaPolicyAllowedMethodsOption), []sdk.MfaPolicyAllowedMethodsOption{sdk.MfaPolicyAllowedMethodsOptionAll}),
 	)
-}
-
-func toAuthenticationPolicyMfaPolicyAllowedMethods(v any) (sdk.MfaPolicyAllowedMethodsOptionListItem, error) {
-	option, err := sdk.ToMfaPolicyAllowedMethodsOption(v.(string))
-	if err != nil {
-		return sdk.MfaPolicyAllowedMethodsOptionListItem{}, err
-	}
-	return sdk.MfaPolicyAllowedMethodsOptionListItem{Value: option}, nil
 }
 
 func applyPatPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.AuthenticationPolicyPatPolicyRequest) error {
@@ -147,21 +112,11 @@ func applyPatPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.Authen
 
 func applyWorkloadIdentityPolicyUpdate(d *schema.ResourceData, prefix string, req *sdk.AuthenticationPolicyWorkloadIdentityPolicyRequest) error {
 	return errors.Join(
-		setValueUpdateFallback(d, prefix+"allowed_providers", &req.AllowedProviders, toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders, []sdk.AllowedProviderOptionListItem{{
-			Value: sdk.AllowedProviderOptionAll,
-		}}),
+		setValueUpdateFallback(d, prefix+"allowed_providers", &req.AllowedProviders, enumFromAny(sdk.ToAllowedProviderOption), []sdk.AllowedProviderOption{sdk.AllowedProviderOptionAll}),
 		stringSetUpdateFallback(d, prefix+"allowed_aws_accounts", &req.AllowedAwsAccounts, []string{"ALL"}),
 		stringSetUpdateFallback(d, prefix+"allowed_azure_issuers", &req.AllowedAzureIssuers, []string{"ALL"}),
 		stringSetUpdateFallback(d, prefix+"allowed_oidc_issuers", &req.AllowedOidcIssuers, []string{"ALL"}),
 	)
-}
-
-func toAuthenticationPolicyWorkloadIdentityPolicyAllowedProviders(v any) (sdk.AllowedProviderOptionListItem, error) {
-	option, err := sdk.ToAllowedProviderOption(v.(string))
-	if err != nil {
-		return sdk.AllowedProviderOptionListItem{}, err
-	}
-	return sdk.AllowedProviderOptionListItem{Value: option}, nil
 }
 
 func toAuthenticationPolicyPatPolicyBlockedRolesList(v any) (string, error) {

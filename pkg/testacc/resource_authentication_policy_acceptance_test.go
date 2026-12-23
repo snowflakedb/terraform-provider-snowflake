@@ -182,16 +182,16 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().
 				WithEnforceMfaOnExternalAuthentication(sdk.EnforceMfaOnExternalAuthenticationOptionAll).
-				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOptionListItem{
-					{Value: sdk.MfaPolicyAllowedMethodsOptionPasskey},
-					{Value: sdk.MfaPolicyAllowedMethodsOptionDuo},
+				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOption{
+					sdk.MfaPolicyAllowedMethodsOptionPasskey,
+					sdk.MfaPolicyAllowedMethodsOptionDuo,
 				}),
 		).
 		WithPatPolicy(completePatPolicy).
 		WithWorkloadIdentityPolicy(
 			*sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest().
-				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
-					{Value: sdk.AllowedProviderOptionAll},
+				WithAllowedProviders([]sdk.AllowedProviderOption{
+					sdk.AllowedProviderOptionAll,
 				}).
 				WithAllowedAwsAccounts([]string{
 					"111122223333",
@@ -203,7 +203,7 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 					"https://example.com",
 				}),
 		).
-		WithSecurityIntegrations("ALL").
+		WithSecurityIntegrationsValue(tfconfig.SetVariable(tfconfig.StringVariable("ALL"))).
 		WithClientPolicy(completeModelClientPolicy...)
 
 	completeModelWithDifferentValues := model.AuthenticationPolicy("test", id2.DatabaseName(), id2.SchemaName(), id2.Name()).
@@ -214,15 +214,15 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().
 				WithEnforceMfaOnExternalAuthentication(sdk.EnforceMfaOnExternalAuthenticationOptionNone).
-				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOptionListItem{
-					{Value: sdk.MfaPolicyAllowedMethodsOptionTotp},
+				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOption{
+					sdk.MfaPolicyAllowedMethodsOptionTotp,
 				}),
 		).
 		WithPatPolicy(differentPatPolicy).
 		WithWorkloadIdentityPolicy(
 			*sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest().
-				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
-					{Value: sdk.AllowedProviderOptionAzure},
+				WithAllowedProviders([]sdk.AllowedProviderOption{
+					sdk.AllowedProviderOptionAzure,
 				}).
 				WithAllowedAwsAccounts([]string{
 					"444455556666",
@@ -234,7 +234,7 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 					"https://example2.com",
 				}),
 		).
-		WithSecurityIntegrations(samlIntegration.ID().Name()).
+		WithSecurityIntegrationsSdk(samlIntegration.ID()).
 		WithClientPolicy(differentModelClientPolicy...)
 	completeWithDifferentValuesRef := completeModelWithDifferentValues.ResourceReference()
 
@@ -350,7 +350,7 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 						HasAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionSaml).
 						HasMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequiredPasswordOnly).
 						HasClientTypesEnum(sdk.ClientTypesOptionSnowflakeCli, sdk.ClientTypesOptionDrivers).
-						HasSecurityIntegrations(samlIntegration.ID().Name()).
+						HasSecurityIntegrationsSdk(samlIntegration.ID()).
 						HasClientPolicyEntries(differentModelClientPolicy...).
 						HasPatPolicy(differentPatPolicy),
 					resourceshowoutputassert.AuthenticationPolicyShowOutput(t, completeModelWithDifferentValues.ResourceReference()).
@@ -385,13 +385,13 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 					testClient().AuthenticationPolicy.Alter(t, sdk.NewAlterAuthenticationPolicyRequest(id2).WithSet(
 						*sdk.NewAuthenticationPolicySetRequest().
 							WithComment(random.Comment()).
-							WithAuthenticationMethods([]sdk.AuthenticationMethodsOptionListItem{{Value: sdk.AuthenticationMethodsOptionPassword}}).
+							WithAuthenticationMethods([]sdk.AuthenticationMethodsOption{sdk.AuthenticationMethodsOptionPassword}).
 							WithMfaEnrollment(sdk.MfaEnrollmentOptionRequired).
-							WithClientTypes([]sdk.ClientTypesOptionListItem{{Value: sdk.ClientTypesOptionSnowflakeUi}, {Value: sdk.ClientTypesOptionDrivers}}).
+							WithClientTypes([]sdk.ClientTypesOption{sdk.ClientTypesOptionSnowflakeUi, sdk.ClientTypesOptionDrivers}).
 							WithSecurityIntegrations(*sdk.NewAuthenticationPolicySecurityIntegrationsOptionRequest().WithAll(true)).
 							WithMfaPolicy(*sdk.NewAuthenticationPolicyMfaPolicyRequest().
 								WithEnforceMfaOnExternalAuthentication(sdk.EnforceMfaOnExternalAuthenticationOptionAll).
-								WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOptionListItem{{Value: sdk.MfaPolicyAllowedMethodsOptionPasskey}}),
+								WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOption{sdk.MfaPolicyAllowedMethodsOptionPasskey}),
 							).
 							WithPatPolicy(*sdk.NewAuthenticationPolicyPatPolicyRequest().
 								WithDefaultExpiryInDays(5).
@@ -405,7 +405,7 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 								WithNetworkPolicyEvaluation(sdk.NetworkPolicyEvaluationOptionNotEnforced),
 							).
 							WithWorkloadIdentityPolicy(*sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest().
-								WithAllowedProviders([]sdk.AllowedProviderOptionListItem{{Value: sdk.AllowedProviderOptionAws}}).
+								WithAllowedProviders([]sdk.AllowedProviderOption{sdk.AllowedProviderOptionAws}).
 								WithAllowedAwsAccounts([]string{"111122223333"}).
 								WithAllowedAzureIssuers([]string{"https://login.microsoftonline.com/tenantid/v2.0"}).
 								WithAllowedOidcIssuers([]string{"https://example.com"}),
@@ -442,7 +442,7 @@ func TestAcc_AuthenticationPolicy_BasicUseCase(t *testing.T) {
 						HasAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionSaml).
 						HasMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequiredPasswordOnly).
 						HasClientTypesEnum(sdk.ClientTypesOptionSnowflakeCli, sdk.ClientTypesOptionDrivers).
-						HasSecurityIntegrations(samlIntegration.ID().Name()).
+						HasSecurityIntegrationsSdk(samlIntegration.ID()).
 						HasClientPolicyEntries(differentModelClientPolicy...).
 						HasPatPolicy(differentPatPolicy),
 					resourceshowoutputassert.AuthenticationPolicyShowOutput(t, completeModelWithDifferentValues.ResourceReference()).
@@ -541,20 +541,20 @@ func TestAcc_AuthenticationPolicy_CompleteUseCase(t *testing.T) {
 		WithAuthenticationMethodsEnum(sdk.AuthenticationMethodsOptionPassword).
 		WithMfaEnrollmentEnum(sdk.MfaEnrollmentOptionRequired).
 		WithClientTypesEnum(sdk.ClientTypesOptionSnowflakeUi, sdk.ClientTypesOptionDrivers).
-		WithSecurityIntegrations("ALL").
+		WithSecurityIntegrationsValue(tfconfig.SetVariable(tfconfig.StringVariable("ALL"))).
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().
 				WithEnforceMfaOnExternalAuthentication(sdk.EnforceMfaOnExternalAuthenticationOptionAll).
-				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOptionListItem{
-					{Value: sdk.MfaPolicyAllowedMethodsOptionPasskey},
-					{Value: sdk.MfaPolicyAllowedMethodsOptionDuo},
+				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOption{
+					sdk.MfaPolicyAllowedMethodsOptionPasskey,
+					sdk.MfaPolicyAllowedMethodsOptionDuo,
 				}),
 		).
 		WithPatPolicy(completePatPolicy).
 		WithWorkloadIdentityPolicy(
 			*sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest().
-				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
-					{Value: sdk.AllowedProviderOptionAll},
+				WithAllowedProviders([]sdk.AllowedProviderOption{
+					sdk.AllowedProviderOptionAll,
 				}).
 				WithAllowedAwsAccounts([]string{
 					"111122223333",
@@ -787,15 +787,15 @@ func TestAcc_AuthenticationPolicy_handlingLists(t *testing.T) {
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().
 				WithEnforceMfaOnExternalAuthentication(sdk.EnforceMfaOnExternalAuthenticationOptionNone).
-				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOptionListItem{
-					{Value: sdk.MfaPolicyAllowedMethodsOptionTotp},
-					{Value: sdk.MfaPolicyAllowedMethodsOptionDuo},
+				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOption{
+					sdk.MfaPolicyAllowedMethodsOptionTotp,
+					sdk.MfaPolicyAllowedMethodsOptionDuo,
 				}),
 		).
 		WithWorkloadIdentityPolicy(
 			*sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest().
-				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
-					{Value: sdk.AllowedProviderOptionAzure},
+				WithAllowedProviders([]sdk.AllowedProviderOption{
+					sdk.AllowedProviderOptionAzure,
 				}).
 				WithAllowedAwsAccounts([]string{
 					"111111111111", "222222222222",
@@ -821,15 +821,15 @@ func TestAcc_AuthenticationPolicy_handlingLists(t *testing.T) {
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().
 				WithEnforceMfaOnExternalAuthentication(sdk.EnforceMfaOnExternalAuthenticationOptionNone).
-				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOptionListItem{
-					{Value: sdk.MfaPolicyAllowedMethodsOptionDuo},
-					{Value: sdk.MfaPolicyAllowedMethodsOptionTotp},
+				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOption{
+					sdk.MfaPolicyAllowedMethodsOptionDuo,
+					sdk.MfaPolicyAllowedMethodsOptionTotp,
 				}),
 		).
 		WithWorkloadIdentityPolicy(
 			*sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest().
-				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
-					{Value: sdk.AllowedProviderOptionAzure},
+				WithAllowedProviders([]sdk.AllowedProviderOption{
+					sdk.AllowedProviderOptionAzure,
 				}).
 				WithAllowedAwsAccounts([]string{
 					"222222222222", "111111111111",
@@ -1025,8 +1025,8 @@ func TestAcc_AuthenticationPolicy_Validations(t *testing.T) {
 	modelInvalidAllowedMethods := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
 		WithMfaPolicy(
 			*sdk.NewAuthenticationPolicyMfaPolicyRequest().
-				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOptionListItem{
-					{Value: "invalid"},
+				WithAllowedMethods([]sdk.MfaPolicyAllowedMethodsOption{
+					"invalid",
 				}),
 		)
 	modelInvalidDefaultExpiryInDays := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
@@ -1047,8 +1047,8 @@ func TestAcc_AuthenticationPolicy_Validations(t *testing.T) {
 	modelInvalidAllowedProviders := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).
 		WithWorkloadIdentityPolicy(
 			*sdk.NewAuthenticationPolicyWorkloadIdentityPolicyRequest().
-				WithAllowedProviders([]sdk.AllowedProviderOptionListItem{
-					{Value: "invalid"},
+				WithAllowedProviders([]sdk.AllowedProviderOption{
+					"invalid",
 				}),
 		)
 	modelInvalidClientPolicyDriverType := model.AuthenticationPolicy("test", id.DatabaseName(), id.SchemaName(), id.Name()).

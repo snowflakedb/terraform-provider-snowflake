@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -270,8 +271,18 @@ func (c *CurrentOrganizationAccountModel) WithBinaryInputFormat(binaryInputForma
 	return c
 }
 
+func (c *CurrentOrganizationAccountModel) WithBinaryInputFormatEnum(binaryInputFormat sdk.BinaryInputFormat) *CurrentOrganizationAccountModel {
+	c.BinaryInputFormat = tfconfig.StringVariable(string(binaryInputFormat))
+	return c
+}
+
 func (c *CurrentOrganizationAccountModel) WithBinaryOutputFormat(binaryOutputFormat string) *CurrentOrganizationAccountModel {
 	c.BinaryOutputFormat = tfconfig.StringVariable(binaryOutputFormat)
+	return c
+}
+
+func (c *CurrentOrganizationAccountModel) WithBinaryOutputFormatEnum(binaryOutputFormat sdk.BinaryOutputFormat) *CurrentOrganizationAccountModel {
+	c.BinaryOutputFormat = tfconfig.StringVariable(string(binaryOutputFormat))
 	return c
 }
 
@@ -337,6 +348,11 @@ func (c *CurrentOrganizationAccountModel) WithClientSessionKeepAliveHeartbeatFre
 
 func (c *CurrentOrganizationAccountModel) WithClientTimestampTypeMapping(clientTimestampTypeMapping string) *CurrentOrganizationAccountModel {
 	c.ClientTimestampTypeMapping = tfconfig.StringVariable(clientTimestampTypeMapping)
+	return c
+}
+
+func (c *CurrentOrganizationAccountModel) WithClientTimestampTypeMappingEnum(clientTimestampTypeMapping sdk.ClientTimestampTypeMapping) *CurrentOrganizationAccountModel {
+	c.ClientTimestampTypeMapping = tfconfig.StringVariable(string(clientTimestampTypeMapping))
 	return c
 }
 
@@ -417,6 +433,11 @@ func (c *CurrentOrganizationAccountModel) WithDefaultNotebookComputePoolGpu(defa
 
 func (c *CurrentOrganizationAccountModel) WithDefaultNullOrdering(defaultNullOrdering string) *CurrentOrganizationAccountModel {
 	c.DefaultNullOrdering = tfconfig.StringVariable(defaultNullOrdering)
+	return c
+}
+
+func (c *CurrentOrganizationAccountModel) WithDefaultNullOrderingEnum(defaultNullOrdering sdk.DefaultNullOrdering) *CurrentOrganizationAccountModel {
+	c.DefaultNullOrdering = tfconfig.StringVariable(string(defaultNullOrdering))
 	return c
 }
 
@@ -575,8 +596,18 @@ func (c *CurrentOrganizationAccountModel) WithGeographyOutputFormat(geographyOut
 	return c
 }
 
+func (c *CurrentOrganizationAccountModel) WithGeographyOutputFormatEnum(geographyOutputFormat sdk.GeographyOutputFormat) *CurrentOrganizationAccountModel {
+	c.GeographyOutputFormat = tfconfig.StringVariable(string(geographyOutputFormat))
+	return c
+}
+
 func (c *CurrentOrganizationAccountModel) WithGeometryOutputFormat(geometryOutputFormat string) *CurrentOrganizationAccountModel {
 	c.GeometryOutputFormat = tfconfig.StringVariable(geometryOutputFormat)
+	return c
+}
+
+func (c *CurrentOrganizationAccountModel) WithGeometryOutputFormatEnum(geometryOutputFormat sdk.GeometryOutputFormat) *CurrentOrganizationAccountModel {
+	c.GeometryOutputFormat = tfconfig.StringVariable(string(geometryOutputFormat))
 	return c
 }
 
@@ -635,8 +666,18 @@ func (c *CurrentOrganizationAccountModel) WithLogEventLevel(logEventLevel string
 	return c
 }
 
+func (c *CurrentOrganizationAccountModel) WithLogEventLevelEnum(logEventLevel sdk.LogLevel) *CurrentOrganizationAccountModel {
+	c.LogEventLevel = tfconfig.StringVariable(string(logEventLevel))
+	return c
+}
+
 func (c *CurrentOrganizationAccountModel) WithLogLevel(logLevel string) *CurrentOrganizationAccountModel {
 	c.LogLevel = tfconfig.StringVariable(logLevel)
+	return c
+}
+
+func (c *CurrentOrganizationAccountModel) WithLogLevelEnum(logLevel sdk.LogLevel) *CurrentOrganizationAccountModel {
+	c.LogLevel = tfconfig.StringVariable(string(logLevel))
 	return c
 }
 
@@ -652,6 +693,11 @@ func (c *CurrentOrganizationAccountModel) WithMaxDataExtensionTimeInDays(maxData
 
 func (c *CurrentOrganizationAccountModel) WithMetricLevel(metricLevel string) *CurrentOrganizationAccountModel {
 	c.MetricLevel = tfconfig.StringVariable(metricLevel)
+	return c
+}
+
+func (c *CurrentOrganizationAccountModel) WithMetricLevelEnum(metricLevel sdk.MetricLevel) *CurrentOrganizationAccountModel {
+	c.MetricLevel = tfconfig.StringVariable(string(metricLevel))
 	return c
 }
 
@@ -780,8 +826,18 @@ func (c *CurrentOrganizationAccountModel) WithServerlessTaskMaxStatementSize(ser
 	return c
 }
 
+func (c *CurrentOrganizationAccountModel) WithServerlessTaskMaxStatementSizeEnum(serverlessTaskMaxStatementSize sdk.WarehouseSize) *CurrentOrganizationAccountModel {
+	c.ServerlessTaskMaxStatementSize = tfconfig.StringVariable(string(serverlessTaskMaxStatementSize))
+	return c
+}
+
 func (c *CurrentOrganizationAccountModel) WithServerlessTaskMinStatementSize(serverlessTaskMinStatementSize string) *CurrentOrganizationAccountModel {
 	c.ServerlessTaskMinStatementSize = tfconfig.StringVariable(serverlessTaskMinStatementSize)
+	return c
+}
+
+func (c *CurrentOrganizationAccountModel) WithServerlessTaskMinStatementSizeEnum(serverlessTaskMinStatementSize sdk.WarehouseSize) *CurrentOrganizationAccountModel {
+	c.ServerlessTaskMinStatementSize = tfconfig.StringVariable(string(serverlessTaskMinStatementSize))
 	return c
 }
 
@@ -822,6 +878,11 @@ func (c *CurrentOrganizationAccountModel) WithStatementTimeoutInSeconds(statemen
 
 func (c *CurrentOrganizationAccountModel) WithStorageSerializationPolicy(storageSerializationPolicy string) *CurrentOrganizationAccountModel {
 	c.StorageSerializationPolicy = tfconfig.StringVariable(storageSerializationPolicy)
+	return c
+}
+
+func (c *CurrentOrganizationAccountModel) WithStorageSerializationPolicyEnum(storageSerializationPolicy sdk.StorageSerializationPolicy) *CurrentOrganizationAccountModel {
+	c.StorageSerializationPolicy = tfconfig.StringVariable(string(storageSerializationPolicy))
 	return c
 }
 
@@ -880,6 +941,11 @@ func (c *CurrentOrganizationAccountModel) WithTimestampTypeMapping(timestampType
 	return c
 }
 
+func (c *CurrentOrganizationAccountModel) WithTimestampTypeMappingEnum(timestampTypeMapping sdk.TimestampTypeMapping) *CurrentOrganizationAccountModel {
+	c.TimestampTypeMapping = tfconfig.StringVariable(string(timestampTypeMapping))
+	return c
+}
+
 func (c *CurrentOrganizationAccountModel) WithTimestampTzOutputFormat(timestampTzOutputFormat string) *CurrentOrganizationAccountModel {
 	c.TimestampTzOutputFormat = tfconfig.StringVariable(timestampTzOutputFormat)
 	return c
@@ -895,6 +961,11 @@ func (c *CurrentOrganizationAccountModel) WithTraceLevel(traceLevel string) *Cur
 	return c
 }
 
+func (c *CurrentOrganizationAccountModel) WithTraceLevelEnum(traceLevel sdk.TraceLevel) *CurrentOrganizationAccountModel {
+	c.TraceLevel = tfconfig.StringVariable(string(traceLevel))
+	return c
+}
+
 func (c *CurrentOrganizationAccountModel) WithTransactionAbortOnError(transactionAbortOnError bool) *CurrentOrganizationAccountModel {
 	c.TransactionAbortOnError = tfconfig.BoolVariable(transactionAbortOnError)
 	return c
@@ -905,6 +976,11 @@ func (c *CurrentOrganizationAccountModel) WithTransactionDefaultIsolationLevel(t
 	return c
 }
 
+func (c *CurrentOrganizationAccountModel) WithTransactionDefaultIsolationLevelEnum(transactionDefaultIsolationLevel sdk.TransactionDefaultIsolationLevel) *CurrentOrganizationAccountModel {
+	c.TransactionDefaultIsolationLevel = tfconfig.StringVariable(string(transactionDefaultIsolationLevel))
+	return c
+}
+
 func (c *CurrentOrganizationAccountModel) WithTwoDigitCenturyStart(twoDigitCenturyStart int) *CurrentOrganizationAccountModel {
 	c.TwoDigitCenturyStart = tfconfig.IntegerVariable(twoDigitCenturyStart)
 	return c
@@ -912,6 +988,11 @@ func (c *CurrentOrganizationAccountModel) WithTwoDigitCenturyStart(twoDigitCentu
 
 func (c *CurrentOrganizationAccountModel) WithUnsupportedDdlAction(unsupportedDdlAction string) *CurrentOrganizationAccountModel {
 	c.UnsupportedDdlAction = tfconfig.StringVariable(unsupportedDdlAction)
+	return c
+}
+
+func (c *CurrentOrganizationAccountModel) WithUnsupportedDdlActionEnum(unsupportedDdlAction sdk.UnsupportedDDLAction) *CurrentOrganizationAccountModel {
+	c.UnsupportedDdlAction = tfconfig.StringVariable(string(unsupportedDdlAction))
 	return c
 }
 
@@ -927,6 +1008,11 @@ func (c *CurrentOrganizationAccountModel) WithUseWorkspacesForSql(useWorkspacesF
 
 func (c *CurrentOrganizationAccountModel) WithUserTaskManagedInitialWarehouseSize(userTaskManagedInitialWarehouseSize string) *CurrentOrganizationAccountModel {
 	c.UserTaskManagedInitialWarehouseSize = tfconfig.StringVariable(userTaskManagedInitialWarehouseSize)
+	return c
+}
+
+func (c *CurrentOrganizationAccountModel) WithUserTaskManagedInitialWarehouseSizeEnum(userTaskManagedInitialWarehouseSize sdk.WarehouseSize) *CurrentOrganizationAccountModel {
+	c.UserTaskManagedInitialWarehouseSize = tfconfig.StringVariable(string(userTaskManagedInitialWarehouseSize))
 	return c
 }
 

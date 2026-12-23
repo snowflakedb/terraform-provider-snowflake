@@ -174,7 +174,7 @@ func TestAcc_Schemas_CompleteUseCase(t *testing.T) {
 		WithDependsOn(schemaModel.ResourceReference(), viewModel.ResourceReference())
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: activeWarehouseSetOnUserProviderFactory,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},

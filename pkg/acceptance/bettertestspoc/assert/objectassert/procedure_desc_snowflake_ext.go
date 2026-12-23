@@ -48,12 +48,45 @@ func (f *ProcedureDetailsAssert) HasInstalledPackagesNotEmpty() *ProcedureDetail
 	return f
 }
 
+func (f *ProcedureDetailsAssert) HasArtifactRepositoryInstalledPackagesNotEmpty() *ProcedureDetailsAssert {
+	f.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
+		t.Helper()
+		if len(o.ArtifactRepositoryInstalledPackages) == 0 {
+			return fmt.Errorf("expected artifact repository installed packages to not be empty")
+		}
+		return nil
+	})
+	return f
+}
+
 // HasEmptyPackages checks that there are no packages other than the Snowpark package, see HasSnowparkVersion.
 func (f *ProcedureDetailsAssert) HasEmptyPackages() *ProcedureDetailsAssert {
 	f.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
 		t.Helper()
 		if packages := o.PackagesWithoutSnowpark(); len(packages) > 0 {
 			return fmt.Errorf("expected no packages other than Snowpark; got: %v", packages)
+		}
+		return nil
+	})
+	return f
+}
+
+func (f *ProcedureDetailsAssert) HasExternalAccessIntegrationsInAnyOrder(expected ...sdk.AccountObjectIdentifier) *ProcedureDetailsAssert {
+	f.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
+		t.Helper()
+		if !assert2.ElementsMatch(t, expected, o.ExternalAccessIntegrations) {
+			return fmt.Errorf("expected external access integrations (in any order): %v; got: %v", expected, o.ExternalAccessIntegrations)
+		}
+		return nil
+	})
+	return f
+}
+
+func (f *ProcedureDetailsAssert) HasImportsInAnyOrder(expected ...sdk.NormalizedPath) *ProcedureDetailsAssert {
+	f.AddAssertion(func(t *testing.T, o *sdk.ProcedureDetails) error {
+		t.Helper()
+		if !assert2.ElementsMatch(t, expected, o.Imports) {
+			return fmt.Errorf("expected imports (in any order): %v; got: %v", expected, o.Imports)
 		}
 		return nil
 	})

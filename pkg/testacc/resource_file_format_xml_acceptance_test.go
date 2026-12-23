@@ -322,7 +322,7 @@ func TestAcc_FileFormatXml_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 
 	completeModel := model.FileFormatXmlWithDefaultMeta(id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithCompression(string(sdk.XmlCompressionGzip)).
+		WithCompressionEnum(sdk.XmlCompressionGzip).
 		WithPreserveSpace("true").
 		WithStripOuterElement("true").
 		WithDisableAutoConvert("true").

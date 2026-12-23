@@ -13,6 +13,7 @@ import (
 )
 
 var ShowProcedureParametersSchema = map[string]*schema.Schema{
+	"auto_event_logging":    schemas.ParameterListSchema,
 	"enable_console_output": schemas.ParameterListSchema,
 	"log_event_level":       schemas.ParameterListSchema,
 	"log_level":             schemas.ParameterListSchema,
@@ -21,6 +22,7 @@ var ShowProcedureParametersSchema = map[string]*schema.Schema{
 }
 
 var procedureParameterNames = []string{
+	"AUTO_EVENT_LOGGING",
 	"ENABLE_CONSOLE_OUTPUT",
 	"LOG_EVENT_LEVEL",
 	"LOG_LEVEL",

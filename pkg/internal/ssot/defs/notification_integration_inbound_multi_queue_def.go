@@ -121,7 +121,6 @@ var NotificationIntegrationInboundMultiQueue = ssot.Object{
 		ssot.WithDescribeInSdk(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
-		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithSetDescribeOutput(ssot.Generated()),
 		ssot.WithDescribeOutputSet(ssot.ExtCall()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),

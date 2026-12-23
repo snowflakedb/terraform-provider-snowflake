@@ -128,7 +128,8 @@ var OrganizationListing = ssot.Object{
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithShowByIdInSdk(ssot.Generated()),
 		ssot.WithDropSafelyInSdk(ssot.Generated()),
-		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithDescribeInSdk(ssot.Omitted()),
 		ssot.WithDescribeOutputSchema(ssot.Omitted()),
 		ssot.WithShowOutputSchema(ssot.ExtCall()),
@@ -141,6 +142,7 @@ var OrganizationListing = ssot.Object{
 		ssot.WithBeforeAlter(ssot.ExtCall()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
+	ImportPermissiveModeInExt: true,
 	Attributes: []ssot.Attribute{
 		OrganizationListingAttrs.Manifest,
 		OrganizationListingAttrs.Share,

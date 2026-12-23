@@ -112,13 +112,8 @@ func ReadNotificationIntegrationEmailFunc(withExternalChangesMarking bool) tfsch
 		if diags.HasError() {
 			return diags
 		}
-		diags = notificationIntegrationEmailHandleExternalChangesInDescribeExt(ctx, d, meta, notificationIntegrationEmailDetails, withExternalChangesMarking)
-		if diags.HasError() {
-			return diags
-		}
 
 		if err = setStateToValuesFromConfig(d, notificationIntegrationEmailSchema, []string{
-			"type",
 			"allowed_recipients",
 			"default_recipients",
 			"default_subject",
@@ -130,7 +125,6 @@ func ReadNotificationIntegrationEmailFunc(withExternalChangesMarking bool) tfsch
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.NotificationIntegrationEmailDetailsToSchema(notificationIntegrationEmailDetails)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			notificationIntegrationEmailSetConfigFields(d, notificationIntegrationEmail),
-			notificationIntegrationEmailAfterSetConfigFieldsExt(ctx, d, meta, notificationIntegrationEmail),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -211,7 +205,16 @@ func notificationIntegrationEmailApplySetUnset(d *tfschema.ResourceData) (*notif
 }
 
 func notificationIntegrationEmailHandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.NotificationIntegrationEmailDetails, withExternalChangesMarking bool) diag.Diagnostics {
-	if !withExternalChangesMarking || details == nil {
+	if details == nil {
+		return nil
+	}
+	if err := errors.Join(
+		d.Set("allowed_recipients", details.AllowedRecipients),
+		d.Set("default_recipients", details.DefaultRecipients),
+	); err != nil {
+		return diag.FromErr(err)
+	}
+	if !withExternalChangesMarking {
 		return nil
 	}
 	if err := handleExternalChangesToObjectInFlatDescribe(d,
@@ -234,6 +237,7 @@ func DeleteNotificationIntegrationEmail(ctx context.Context, d *tfschema.Resourc
 func notificationIntegrationEmailSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
 		d.Set("enabled", obj.Enabled),
+		d.Set("type", obj.Type),
 		d.Set("comment", obj.Comment),
 	)
 }

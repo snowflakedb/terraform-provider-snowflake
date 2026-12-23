@@ -230,7 +230,7 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_CompleteUseCase(t *testin
 		WithComment(comment).
 		WithOauthAccessTokenValidity(42).
 		WithOauthAuthorizationEndpoint("https://example.com").
-		WithOauthClientAuthMethod(string(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost)).
+		WithOauthClientAuthMethodEnum(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost).
 		WithOauthRefreshTokenValidity(12345).
 		WithOauthTokenEndpoint("https://example.com")
 
@@ -264,7 +264,7 @@ func TestAcc_ApiAuthenticationIntegrationWithJwtBearer_CompleteUseCase(t *testin
 						HasCommentString(comment).
 						HasOauthAccessTokenValidityString("42").
 						HasOauthAuthorizationEndpointString("https://example.com").
-						HasOauthClientAuthMethodString(string(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost)).
+						HasOauthClientAuthMethodEnum(sdk.ApiAuthenticationSecurityIntegrationOauthClientAuthMethodOptionClientSecretPost).
 						HasOauthRefreshTokenValidityString("12345").
 						HasOauthTokenEndpointString("https://example.com"),
 

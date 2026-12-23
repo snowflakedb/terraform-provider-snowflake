@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type OpenflowDeploymentByocResourceAssert struct {
@@ -67,6 +68,11 @@ func (o *OpenflowDeploymentByocResourceAssert) HasType(expected string) *Openflo
 	return o
 }
 
+func (o *OpenflowDeploymentByocResourceAssert) HasTypeEnum(expected sdk.OpenflowDeploymentType) *OpenflowDeploymentByocResourceAssert {
+	o.StringValueSet("type", string(expected))
+	return o
+}
+
 func (o *OpenflowDeploymentByocResourceAssert) HasUsePrivateLink(expected string) *OpenflowDeploymentByocResourceAssert {
 	o.StringValueSet("use_private_link", expected)
 	return o
@@ -79,6 +85,11 @@ func (o *OpenflowDeploymentByocResourceAssert) HasUseUserAuthOverPrivatelink(exp
 
 func (o *OpenflowDeploymentByocResourceAssert) HasVpcType(expected string) *OpenflowDeploymentByocResourceAssert {
 	o.StringValueSet("vpc_type", expected)
+	return o
+}
+
+func (o *OpenflowDeploymentByocResourceAssert) HasVpcTypeEnum(expected sdk.OpenflowVpcType) *OpenflowDeploymentByocResourceAssert {
+	o.StringValueSet("vpc_type", string(expected))
 	return o
 }
 

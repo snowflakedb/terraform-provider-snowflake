@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type DynamicTableResourceAssert struct {
@@ -87,6 +88,11 @@ func (d *DynamicTableResourceAssert) HasInitialize(expected string) *DynamicTabl
 	return d
 }
 
+func (d *DynamicTableResourceAssert) HasInitializeEnum(expected sdk.DynamicTableInitialize) *DynamicTableResourceAssert {
+	d.StringValueSet("initialize", string(expected))
+	return d
+}
+
 func (d *DynamicTableResourceAssert) HasIsClone(expected bool) *DynamicTableResourceAssert {
 	d.BoolValueSet("is_clone", expected)
 	return d
@@ -119,6 +125,11 @@ func (d *DynamicTableResourceAssert) HasQuery(expected string) *DynamicTableReso
 
 func (d *DynamicTableResourceAssert) HasRefreshMode(expected string) *DynamicTableResourceAssert {
 	d.StringValueSet("refresh_mode", expected)
+	return d
+}
+
+func (d *DynamicTableResourceAssert) HasRefreshModeEnum(expected sdk.DynamicTableRefreshMode) *DynamicTableResourceAssert {
+	d.StringValueSet("refresh_mode", string(expected))
 	return d
 }
 

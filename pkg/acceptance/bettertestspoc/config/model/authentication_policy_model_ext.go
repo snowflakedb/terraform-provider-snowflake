@@ -17,16 +17,6 @@ func (a *AuthenticationPolicyModel) WithClientPolicy(entries ...sdk.Authenticati
 	return a.WithClientPolicyValue(tfconfig.SetVariable(blocks...))
 }
 
-func (a *AuthenticationPolicyModel) WithSecurityIntegrations(securityIntegrations ...string) *AuthenticationPolicyModel {
-	return a.WithSecurityIntegrationsValue(
-		tfconfig.SetVariable(
-			collections.Map(securityIntegrations, func(securityIntegration string) tfconfig.Variable {
-				return tfconfig.StringVariable(securityIntegration)
-			})...,
-		),
-	)
-}
-
 func (a *AuthenticationPolicyModel) WithMfaPolicy(mfaPolicy sdk.AuthenticationPolicyMfaPolicyRequest) *AuthenticationPolicyModel {
 	m := make(map[string]tfconfig.Variable)
 	if mfaPolicy.EnforceMfaOnExternalAuthentication != nil {
@@ -34,8 +24,8 @@ func (a *AuthenticationPolicyModel) WithMfaPolicy(mfaPolicy sdk.AuthenticationPo
 	}
 	if mfaPolicy.AllowedMethods != nil {
 		m["allowed_methods"] = tfconfig.ListVariable(
-			collections.Map(mfaPolicy.AllowedMethods, func(allowedMethod sdk.MfaPolicyAllowedMethodsOptionListItem) tfconfig.Variable {
-				return tfconfig.StringVariable(string(allowedMethod.Value))
+			collections.Map(mfaPolicy.AllowedMethods, func(allowedMethod sdk.MfaPolicyAllowedMethodsOption) tfconfig.Variable {
+				return tfconfig.StringVariable(string(allowedMethod))
 			})...,
 		)
 	}
@@ -73,8 +63,8 @@ func (a *AuthenticationPolicyModel) WithWorkloadIdentityPolicy(workloadIdentityP
 	m := make(map[string]tfconfig.Variable)
 	if workloadIdentityPolicy.AllowedProviders != nil {
 		m["allowed_providers"] = tfconfig.SetVariable(
-			collections.Map(workloadIdentityPolicy.AllowedProviders, func(allowedProvider sdk.AllowedProviderOptionListItem) tfconfig.Variable {
-				return tfconfig.StringVariable(string(allowedProvider.Value))
+			collections.Map(workloadIdentityPolicy.AllowedProviders, func(allowedProvider sdk.AllowedProviderOption) tfconfig.Variable {
+				return tfconfig.StringVariable(string(allowedProvider))
 			})...,
 		)
 	}

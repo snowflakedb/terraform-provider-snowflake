@@ -64,7 +64,7 @@ func TestAcc_SecondaryConnection_BasicUseCase(t *testing.T) {
 						resourceassert.SecondaryConnectionResource(t, secondaryConnectionModel.ResourceReference()).
 							HasNameString(connection.ID().Name()).
 							HasFullyQualifiedNameString(connection.ID().FullyQualifiedName()).
-							HasAsReplicaOfIdentifier(primaryConnectionAsExternalId).
+							HasAsReplicaOfSdk(primaryConnectionAsExternalId).
 							HasIsPrimaryString("false").
 							HasCommentString(""),
 						resourceshowoutputassert.ConnectionShowOutput(t, secondaryConnectionModel.ResourceReference()).

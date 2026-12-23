@@ -66,14 +66,6 @@ func notificationIntegrationInboundMultiQueueValidateQueues(_ context.Context, d
 // Request / mapping / Read-Update-Import helpers
 // =============================================================================
 
-// direction and type are fixed at creation, so they are only read. The queues are read from DESCRIBE, so an integration replaced outside of Terraform is recreated.
-func notificationIntegrationInboundMultiQueueAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, obj *sdk.NotificationIntegration) error {
-	return errors.Join(
-		d.Set("type", obj.Type),
-		d.Set("direction", string(obj.Direction)),
-	)
-}
-
 // The queues are sorted by name, because the order of a set is not defined.
 func notificationIntegrationInboundMultiQueueNewCreateRequestExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier) (*sdk.CreateInboundMultiQueueNotificationIntegrationRequest, error) {
 	rawQueues := d.Get("queues").(*schema.Set).List()

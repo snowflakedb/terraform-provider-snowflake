@@ -116,6 +116,8 @@ type GoogleApiParams struct {
 type GitHttpsApiTokenBasedParams struct {
 	apiProvider                  bool                                        `ddl:"static" sql:"API_PROVIDER = git_https_api"`
 	AllowedAuthenticationSecrets *ApiIntegrationAllowedAuthenticationSecrets `ddl:"keyword" sql:"ALLOWED_AUTHENTICATION_SECRETS ="`
+	UsePrivatelinkEndpoint       *bool                                       `ddl:"parameter" sql:"USE_PRIVATELINK_ENDPOINT"`
+	TlsTrustedCertificates       []SchemaObjectIdentifier                    `ddl:"parameter,parentheses" sql:"TLS_TRUSTED_CERTIFICATES"`
 }
 
 type GitHttpsApiGithubAppParams struct {
@@ -124,8 +126,10 @@ type GitHttpsApiGithubAppParams struct {
 }
 
 type GitHttpsApiOAuth2Params struct {
-	apiProvider           bool                        `ddl:"static" sql:"API_PROVIDER = git_https_api"`
-	ApiUserAuthentication OAuth2GitUserAuthentication `ddl:"list,parentheses,no_comma" sql:"API_USER_AUTHENTICATION ="`
+	apiProvider            bool                        `ddl:"static" sql:"API_PROVIDER = git_https_api"`
+	ApiUserAuthentication  OAuth2GitUserAuthentication `ddl:"list,parentheses,no_comma" sql:"API_USER_AUTHENTICATION ="`
+	UsePrivatelinkEndpoint *bool                       `ddl:"parameter" sql:"USE_PRIVATELINK_ENDPOINT"`
+	TlsTrustedCertificates []SchemaObjectIdentifier    `ddl:"parameter,parentheses" sql:"TLS_TRUSTED_CERTIFICATES"`
 }
 
 type GitHttpsApiPrivateLinkParams struct {
@@ -163,6 +167,7 @@ type ApiIntegrationSet struct {
 	GoogleParams                 *SetGoogleApiParams              `ddl:"keyword"`
 	GitHttpsApiTokenBasedParams  *SetGitHttpsApiTokenBasedParams  `ddl:"keyword"`
 	GitHttpsApiPrivateLinkParams *SetGitHttpsApiPrivateLinkParams `ddl:"keyword"`
+	GitHttpsApiOAuth2Params      *SetGitHttpsApiOAuth2Params      `ddl:"keyword"`
 	ExternalMcpOAuth2Params      *SetExternalMcpOAuth2Params      `ddl:"keyword"`
 	Enabled                      *bool                            `ddl:"parameter" sql:"ENABLED"`
 	ApiAllowedPrefixes           []ApiIntegrationEndpointPrefix   `ddl:"parameter,parentheses" sql:"API_ALLOWED_PREFIXES"`
@@ -187,12 +192,19 @@ type SetGoogleApiParams struct {
 
 type SetGitHttpsApiTokenBasedParams struct {
 	AllowedAuthenticationSecrets *ApiIntegrationAllowedAuthenticationSecrets `ddl:"keyword" sql:"ALLOWED_AUTHENTICATION_SECRETS ="`
+	UsePrivatelinkEndpoint       *bool                                       `ddl:"parameter" sql:"USE_PRIVATELINK_ENDPOINT"`
+	TlsTrustedCertificates       []SchemaObjectIdentifier                    `ddl:"parameter,parentheses" sql:"TLS_TRUSTED_CERTIFICATES"`
 }
 
 type SetGitHttpsApiPrivateLinkParams struct {
 	AllowedAuthenticationSecrets *ApiIntegrationAllowedAuthenticationSecrets `ddl:"keyword" sql:"ALLOWED_AUTHENTICATION_SECRETS ="`
 	UsePrivatelinkEndpoint       *bool                                       `ddl:"parameter" sql:"USE_PRIVATELINK_ENDPOINT"`
 	TlsTrustedCertificates       []SchemaObjectIdentifier                    `ddl:"parameter,parentheses" sql:"TLS_TRUSTED_CERTIFICATES"`
+}
+
+type SetGitHttpsApiOAuth2Params struct {
+	UsePrivatelinkEndpoint *bool                    `ddl:"parameter" sql:"USE_PRIVATELINK_ENDPOINT"`
+	TlsTrustedCertificates []SchemaObjectIdentifier `ddl:"parameter,parentheses" sql:"TLS_TRUSTED_CERTIFICATES"`
 }
 
 type SetExternalMcpOAuth2Params struct {
@@ -204,6 +216,7 @@ type ApiIntegrationUnset struct {
 	AzureParams                  *UnsetAzureApiParams               `ddl:"list,no_parentheses"`
 	GitHttpsApiTokenBasedParams  *UnsetGitHttpsApiTokenBasedParams  `ddl:"list,no_parentheses"`
 	GitHttpsApiPrivateLinkParams *UnsetGitHttpsApiPrivateLinkParams `ddl:"list,no_parentheses"`
+	GitHttpsApiOAuth2Params      *UnsetGitHttpsApiOAuth2Params      `ddl:"list,no_parentheses"`
 	Enabled                      *bool                              `ddl:"keyword" sql:"ENABLED"`
 	ApiBlockedPrefixes           *bool                              `ddl:"keyword" sql:"API_BLOCKED_PREFIXES"`
 	Comment                      *bool                              `ddl:"keyword" sql:"COMMENT"`
@@ -219,12 +232,19 @@ type UnsetAzureApiParams struct {
 
 type UnsetGitHttpsApiTokenBasedParams struct {
 	AllowedAuthenticationSecrets *bool `ddl:"keyword" sql:"ALLOWED_AUTHENTICATION_SECRETS"`
+	TlsTrustedCertificates       *bool `ddl:"keyword" sql:"TLS_TRUSTED_CERTIFICATES"`
+	UsePrivatelinkEndpoint       *bool `ddl:"keyword" sql:"USE_PRIVATELINK_ENDPOINT"`
 }
 
 type UnsetGitHttpsApiPrivateLinkParams struct {
 	AllowedAuthenticationSecrets *bool `ddl:"keyword" sql:"ALLOWED_AUTHENTICATION_SECRETS"`
 	TlsTrustedCertificates       *bool `ddl:"keyword" sql:"TLS_TRUSTED_CERTIFICATES"`
 	UsePrivatelinkEndpoint       *bool `ddl:"keyword" sql:"USE_PRIVATELINK_ENDPOINT"`
+}
+
+type UnsetGitHttpsApiOAuth2Params struct {
+	TlsTrustedCertificates *bool `ddl:"keyword" sql:"TLS_TRUSTED_CERTIFICATES"`
+	UsePrivatelinkEndpoint *bool `ddl:"keyword" sql:"USE_PRIVATELINK_ENDPOINT"`
 }
 
 // DropApiIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/drop-integration.
@@ -346,7 +366,7 @@ type ApiIntegrationGitHttpsApiDetails struct {
 	OauthAssertionIssuer         string
 	OauthResourceUrl             string
 	UsePrivatelinkEndpoint       bool
-	TlsTrustedCertificates       []string
+	TlsTrustedCertificates       []SchemaObjectIdentifier
 	AllowedPrefixes              []string
 	BlockedPrefixes              []string
 	Comment                      string
@@ -401,7 +421,7 @@ type ApiIntegrationAllDetails struct {
 	OauthAssertionIssuer         string
 	OauthResourceUrl             string
 	UsePrivatelinkEndpoint       bool
-	TlsTrustedCertificates       []string
+	TlsTrustedCertificates       []SchemaObjectIdentifier
 	AllowedPrefixes              []string
 	BlockedPrefixes              []string
 	Comment                      string
@@ -411,6 +431,8 @@ type ApiIntegrationGitRepositoryToken struct {
 	Enabled                      bool
 	ApiProvider                  string
 	AllowedAuthenticationSecrets string
+	UsePrivatelinkEndpoint       bool
+	TlsTrustedCertificates       []SchemaObjectIdentifier
 	AllowedPrefixes              []string
 	BlockedPrefixes              []string
 	Comment                      string
@@ -435,6 +457,8 @@ type ApiIntegrationGitRepositoryOauth2 struct {
 	OauthRefreshTokenValidity  int
 	OauthAllowedScopes         []string
 	OauthUsername              string
+	UsePrivatelinkEndpoint     bool
+	TlsTrustedCertificates     []SchemaObjectIdentifier
 	AllowedPrefixes            []string
 	BlockedPrefixes            []string
 	Comment                    string
@@ -445,7 +469,7 @@ type ApiIntegrationGitRepositoryPrivateLink struct {
 	ApiProvider                  string
 	AllowedAuthenticationSecrets string
 	UsePrivatelinkEndpoint       bool
-	TlsTrustedCertificates       []string
+	TlsTrustedCertificates       []SchemaObjectIdentifier
 	AllowedPrefixes              []string
 	BlockedPrefixes              []string
 	Comment                      string

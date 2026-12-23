@@ -118,7 +118,7 @@ func (f *FeaturePolicyModel) WithComment(comment string) *FeaturePolicyModel {
 }
 
 func (f *FeaturePolicyModel) WithPolicyDefinition(policyDefinition string) *FeaturePolicyModel {
-	f.PolicyDefinition = tfconfig.StringVariable(policyDefinition)
+	f.PolicyDefinition = config.MultilineWrapperVariable(policyDefinition)
 	return f
 }
 

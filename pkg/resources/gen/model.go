@@ -42,13 +42,16 @@ type ResourceModel struct {
 	// ConfigFieldSets and ComputedFieldSets are the SHOW values that SetConfigFields copies into state, see configFieldSets.
 	ConfigFieldSets   []ConfigFieldSet
 	ComputedFieldSets []ConfigFieldSet
+	// DescribeFieldSets are the DESCRIBE values that the generated HandleExternalChangesInDescribe writes into state, see describeFieldSets.
+	DescribeFieldSets []ConfigFieldSet
 	// ShowSchemaOwner is the object whose generated SHOW schema and mapper this resource uses. A variant that reuses its base uses the base.
-	ShowSchemaOwner          string
-	AttributesModification   bool
-	ObjectType               string
-	Hooks                    ssot.ResourceHooks
-	SchemaStateUpgraders     []ssot.StateUpgraderFunc
-	AdditionalCustomizeDiffs []ssot.CustomizeDiffFunc
+	ShowSchemaOwner           string
+	AttributesModification    bool
+	ObjectType                string
+	Hooks                     ssot.ResourceHooks
+	SchemaStateUpgraders      []ssot.StateUpgraderFunc
+	AdditionalCustomizeDiffs  []ssot.CustomizeDiffFunc
+	ImportPermissiveModeInExt bool
 	// ParameterHooks are the catalog parameters of the resource, in catalog order.
 	ParameterHooks    []ParameterHookModel
 	BeforeCreateSteps BeforeCreateSteps
@@ -74,6 +77,10 @@ type SdkMethodsModel struct {
 
 func newSdkMethodsModel(obj ssot.Object) SdkMethodsModel {
 	methods := SdkMethodsModel{Create: "Create", Describe: "Describe", Alter: "Alter", AlterRequestStem: obj.AlterOwner().Name}
+	// With SdkDescribeDetailsMethod, Describe returns the rows and DescribeDetails the parsed details.
+	if obj.SdkConfig().DescribeDetailsMethod {
+		methods.Describe = "DescribeDetails"
+	}
 	base := obj.VariantBase()
 	if base == nil {
 		return methods
@@ -369,6 +376,7 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 		Hooks:                               hooks,
 		SchemaStateUpgraders:                input.SchemaStateUpgraders,
 		AdditionalCustomizeDiffs:            input.AdditionalCustomizeDiffs,
+		ImportPermissiveModeInExt:           input.ImportPermissiveModeInExt,
 		ParameterHooks:                      parameterHooks(input.Object),
 		BeforeCreateSteps:                   beforeCreateSteps(input.Object),
 		SuspendForAlter:                     suspendForAlterModel(input.Object),
@@ -389,6 +397,7 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 	model.applyReadFromShow(pairs)
 	model.applyDerivedOutputDiffSuppress(pairs)
 	model.ConfigFieldSets = configFieldSets(input.Object, model)
+	model.DescribeFieldSets = describeFieldSets(input.Object, model)
 	if model.comparesNoShowColumn() {
 		model.Hooks = input.Hooks(ssot.WithHandleExternalChanges(ssot.Omitted()))
 	}
@@ -459,5 +468,7 @@ func (m ResourceModel) applyReadFromShow(pairs []attributePair) {
 		pair.out.ReadFromShow = readFromShow(pair.def, hasShowColumn)
 		pair.out.HasSnowflakeDefault = pair.def.HasSnowflakeDefault
 		pair.out.FixedValue = pair.def.FixedValue
+		pair.out.ShowKey = pair.def.EffectiveShowName()
+		pair.out.ConvertsInPlace = pair.def.UpdateMapping != nil
 	}
 }

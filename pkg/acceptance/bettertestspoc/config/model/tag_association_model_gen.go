@@ -30,13 +30,13 @@ type TagAssociationModel struct {
 func TagAssociation(
 	resourceName string,
 	objectIdentifiers []sdk.ObjectIdentifier,
-	objectType string,
+	objectType sdk.ObjectType,
 	tagId string,
 	tagValue string,
 ) *TagAssociationModel {
 	t := &TagAssociationModel{ResourceModelMeta: config.Meta(resourceName, resources.TagAssociation)}
 	t.WithObjectIdentifiers(objectIdentifiers)
-	t.WithObjectType(objectType)
+	t.WithObjectTypeEnum(objectType)
 	t.WithTagId(tagId)
 	t.WithTagValue(tagValue)
 	return t
@@ -44,13 +44,13 @@ func TagAssociation(
 
 func TagAssociationWithDefaultMeta(
 	objectIdentifiers []sdk.ObjectIdentifier,
-	objectType string,
+	objectType sdk.ObjectType,
 	tagId string,
 	tagValue string,
 ) *TagAssociationModel {
 	t := &TagAssociationModel{ResourceModelMeta: config.DefaultMeta(resources.TagAssociation)}
 	t.WithObjectIdentifiers(objectIdentifiers)
-	t.WithObjectType(objectType)
+	t.WithObjectTypeEnum(objectType)
 	t.WithTagId(tagId)
 	t.WithTagValue(tagValue)
 	return t
@@ -96,6 +96,11 @@ func (t *TagAssociationModel) WithTimeout(timeout config.Timeouts) *TagAssociati
 
 func (t *TagAssociationModel) WithObjectType(objectType string) *TagAssociationModel {
 	t.ObjectType = tfconfig.StringVariable(objectType)
+	return t
+}
+
+func (t *TagAssociationModel) WithObjectTypeEnum(objectType sdk.ObjectType) *TagAssociationModel {
+	t.ObjectType = tfconfig.StringVariable(string(objectType))
 	return t
 }
 

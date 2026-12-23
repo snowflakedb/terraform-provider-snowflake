@@ -2,7 +2,6 @@ package resources
 
 import (
 	"context"
-	"errors"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -36,11 +35,6 @@ func projectionPolicySetDescribeOutputExt(d *schema.ResourceData, _ sdk.SchemaOb
 	return d.Set("body", details.Body)
 }
 
-func projectionPolicySetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, projectionPolicy *sdk.ProjectionPolicy, _ bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
-		d.Set("comment", projectionPolicy.Comment),
-	)
+func projectionPolicyAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.SchemaObjectIdentifier, projectionPolicy *sdk.ProjectionPolicy, _ bool) error {
+	return d.Set("comment", projectionPolicy.Comment)
 }

@@ -58,7 +58,12 @@ func ImportShare(ctx context.Context, d *tfschema.ResourceData, meta any) ([]*tf
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := shareSetFieldsNotSetByReadExt(d, id, share, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		importOptionalBooleanStringAttribute(d, "secure_objects_only", importPermissiveMode, share.SecureObjectsOnly),
+		shareAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, share, importPermissiveMode),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

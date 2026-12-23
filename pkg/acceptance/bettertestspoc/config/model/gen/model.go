@@ -33,6 +33,19 @@ func (a ResourceConfigBuilderAttributeModel) IsList() bool { return a.OriginalTy
 // IsSet reports a set attribute. Its SdkType is the type of one element.
 func (a ResourceConfigBuilderAttributeModel) IsSet() bool { return a.OriginalType == schema.TypeSet }
 
+// TypedConstructorArg reports a required attribute whose constructor argument takes the SDK type: an enum, or a list or set of identifiers.
+// A scalar identifier stays a string, because the identity fields already cover the identifiers of the object itself.
+func (a ResourceConfigBuilderAttributeModel) TypedConstructorArg() bool {
+	switch a.SdkKind {
+	case "enum":
+		return a.SdkType != ""
+	case "identifier":
+		return a.SdkType != "" && (a.IsList() || a.IsSet())
+	default:
+		return false
+	}
+}
+
 var excludedAttributeNames = []string{
 	resources.ShowOutputAttributeName,
 	resources.ParametersAttributeName,
@@ -42,7 +55,13 @@ var excludedAttributeNames = []string{
 
 func (m ResourceConfigBuilderModel) ObjectName() string { return m.Name }
 
+// ModelFromResourceSchemaDetails builds the model of a resource schema without SDK types. The data sources and the provider use it.
 func ModelFromResourceSchemaDetails(resourceSchemaDetails genhelpers.ResourceSchemaDetails, preamble *genhelpers.PreambleModel, logger *log.Logger) ResourceConfigBuilderModel {
+	return modelFromResourceSchemaDetails(resourceSchemaDetails, nil, preamble, logger)
+}
+
+// modelFromResourceSchemaDetails also types the attributes that have an SDK type hint. A resource generated from ssot gets the types from its definition instead.
+func modelFromResourceSchemaDetails(resourceSchemaDetails genhelpers.ResourceSchemaDetails, hints genhelpers.SdkTypeHints, preamble *genhelpers.PreambleModel, logger *log.Logger) ResourceConfigBuilderModel {
 	attributes := make([]ResourceConfigBuilderAttributeModel, 0)
 	for _, attr := range resourceSchemaDetails.Attributes {
 		if slices.Contains(excludedAttributeNames, attr.Name) {
@@ -96,6 +115,7 @@ func ModelFromResourceSchemaDetails(resourceSchemaDetails genhelpers.ResourceSch
 			VariableMethod: variableMethod,
 			MethodImport:   "tfconfig",
 			OriginalType:   attr.AttributeType,
+			SdkValueType:   hints.For(resourceSchemaDetails.Name, attr.Name),
 		})
 	}
 

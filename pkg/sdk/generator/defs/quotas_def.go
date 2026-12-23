@@ -157,8 +157,9 @@ var quotaAddCustomActionArgs = g.NewQueryStruct("AddCustomActionArgs").
 	PredefinedQueryStructField("Threshold", "int", g.ParameterOptions().NoEquals().Required()).
 	WithValidation(g.ValidIdentifier, "Procedure")
 
-// The arguments are positional, and removing by procedure removes the actions of both spend strategies. The procedure is passed
-// as the unquoted PROCEDURE_FQN returned by GET_CUSTOM_ACTIONS.
+// The arguments are positional, and removing by procedure removes the actions of both spend strategies. The procedure is matched by
+// exact string and has to be partially quoted, with only the identifiers that need quotes quoted (e.g. "db".SCH.PROC(VARCHAR)); the
+// request builds it from an identifier, see WithProcedureId in quotas_ext.go.
 var quotaRemoveCustomActionsArgs = g.NewQueryStruct("RemoveCustomActionsArgs").
 	OptionalNumber("Threshold", g.KeywordOptions()).
 	OptionalText("ProcedureFqn", g.KeywordOptions().SingleQuotes()).
@@ -195,10 +196,11 @@ var quotaNotificationIntegrationResult = g.StructPair("quotaNotificationIntegrat
 	OptionalText("LAST_NOTIFICATION_TIME").
 	Time("ADDED_TIMESTAMP")
 
-// PROCEDURE_FQN is returned unquoted (e.g. DB.SCH.PROC(VARCHAR)), and PROCEDURE_ARGS is a JSON array.
+// PROCEDURE_FQN is returned partially quoted, with only the identifiers that need quotes quoted (e.g. "db".SCH.PROC(VARCHAR)), and
+// it's parsed into an identifier. PROCEDURE_ARGS is a JSON array.
 var quotaCustomActionResult = g.StructPair("quotaCustomActionRow", "QuotaCustomAction").
 	Text("ACTION_ID").
-	Text("PROCEDURE_FQN").
+	SchemaObjectIdentifierWithArguments("PROCEDURE_FQN", g.WithPlainFieldName("ProcedureId")).
 	Field("PROCEDURE_ARGS", "string", "[]string", g.WithCustomParser("ParseQuotaProcedureArguments")).
 	Enum("SPEND_STRATEGY", QuotaSpendStrategyEnumDef).
 	Number("THRESHOLD").

@@ -199,7 +199,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 		WithDbtVersion(dbtVersion).
 		WithDefaultTarget(defaultTarget).
 		WithDefaultEnvironment(defaultEnvironment).
-		WithExternalAccessIntegrations(integrations...).
+		WithExternalAccessIntegrationsSdk(integrations...).
 		WithAutoCompileBool(false).
 		WithDefaultWritebackBool(false).
 		WithComment(comment)
@@ -207,7 +207,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 		WithDbtVersion(dbtVersion).
 		WithDefaultTarget(defaultTarget).
 		WithDefaultEnvironment(defaultEnvironment).
-		WithExternalAccessIntegrations(integrations...).
+		WithExternalAccessIntegrationsSdk(integrations...).
 		WithAutoCompileBool(false).
 		WithDefaultWritebackBool(false).
 		WithComment(comment)
@@ -215,7 +215,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 		WithDbtVersion(dbtVersion).
 		WithDefaultTarget(defaultTarget).
 		WithDefaultEnvironment(defaultEnvironment).
-		WithExternalAccessIntegrations(integrations...).
+		WithExternalAccessIntegrationsSdk(integrations...).
 		WithAutoCompileBool(false).
 		WithDefaultWritebackBool(false).
 		WithComment(comment)
@@ -270,7 +270,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 		Steps: []resource.TestStep{
 			// Create with only the required fields.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionCreate),
@@ -289,7 +289,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 			},
 			// Set the optional fields.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
@@ -308,7 +308,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 			},
 			// Import with the optional fields configured in enforcing mode. Import writes the Snowflake values.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   config.FromModels(t, withOptionals),
 				ResourceName:             ref,
 				ImportState:              true,
@@ -325,7 +325,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 						HasDefaultEnvironmentString(defaultEnvironment).
 						HasAutoCompileBool(false).
 						HasDefaultWritebackBool(false).
-						HasExternalAccessIntegrations(collections.Map(integrations, sdk.AccountObjectIdentifier.Name)...),
+						HasExternalAccessIntegrationsSdk(integrations...),
 					resourceshowoutputassert.ImportedDbtProjectShowOutput(t, helpers.EncodeResourceIdentifier(id)).
 						HasName(id.Name()).
 						HasComment(comment).
@@ -339,7 +339,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 			},
 			// Deploy the project from another source. The other fields are not changed.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
@@ -353,7 +353,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 			},
 			// Rename in place.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
@@ -365,7 +365,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 			},
 			// Unset the optional fields.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
@@ -380,7 +380,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 			},
 			// Set the booleans to their default values explicitly. The values in Snowflake are the same, so nothing is changed there.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionNoop),
@@ -391,13 +391,13 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 			},
 			// Destroy.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   config.FromModels(t, renamedBasic),
 				Destroy:                  true,
 			},
 			// Verify the project is gone, then create it with all fields configured.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				PreConfig: func() {
 					_, err := testClient().DbtProject.Show(t, renamedId)
 					require.ErrorIs(t, err, sdk.ErrObjectNotFound)
@@ -421,7 +421,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 			},
 			// Apply the configured values after changing them outside Terraform.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				PreConfig: func() {
 					testClient().DbtProject.Alter(t, sdk.NewAlterDbtProjectRequest(renamedId).
 						WithSet(*sdk.NewDbtProjectSetRequest().
@@ -457,7 +457,7 @@ func TestAcc_DbtProject_BasicUseCase(t *testing.T) {
 			},
 			// Apply the configured values after unsetting them outside Terraform.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				PreConfig: func() {
 					testClient().DbtProject.Alter(t, sdk.NewAlterDbtProjectRequest(renamedId).
 						WithUnset(*sdk.NewDbtProjectUnsetRequest().
@@ -505,7 +505,7 @@ func TestAcc_DbtProject_BasicUseCase_Import(t *testing.T) {
 		Steps: []resource.TestStep{
 			// Import - without optionals (enforcing mode: the Snowflake values are imported)
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   config.FromModels(t, basic),
 				ResourceName:             ref,
 				ImportState:              true,
@@ -515,7 +515,7 @@ func TestAcc_DbtProject_BasicUseCase_Import(t *testing.T) {
 			// The attributes with a Snowflake default are reset, because the configuration omits them. The default of the version
 			// is the DEFAULT_DBT_VERSION account parameter, so it is the same after the reset.
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
@@ -557,7 +557,7 @@ func TestAcc_DbtProject_Validations(t *testing.T) {
 		WithExternalAccessIntegrationsValue(tfconfig.SetVariable(tfconfig.StringVariable("")))
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -728,7 +728,7 @@ func dbtProjectAssertions(t *testing.T, ref string, s dbtProjectState) []assert.
 		resourceAsserts.HasDefaultEnvironmentEmpty()
 	}
 	if c.integrations {
-		resourceAsserts.HasExternalAccessIntegrations(collections.Map(s.integrations, sdk.AccountObjectIdentifier.Name)...)
+		resourceAsserts.HasExternalAccessIntegrationsSdk(s.integrations...)
 	} else {
 		resourceAsserts.HasExternalAccessIntegrationsEmpty()
 	}
@@ -781,7 +781,7 @@ func dbtProjectSourceStep(t *testing.T, id sdk.SchemaObjectIdentifier, source db
 	configured := model.DbtProjectFromId("t", id, source.source).WithAutoCompileBool(false)
 	ref := configured.ResourceReference()
 	return resource.TestStep{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		PreConfig:                preConfig,
 		ConfigPlanChecks: resource.ConfigPlanChecks{
 			PreApply: []plancheck.PlanCheck{
@@ -826,7 +826,7 @@ func TestAcc_DbtProject_Sources_Transitions(t *testing.T) {
 			// The same source again changes nothing.
 			dbtProjectSourceStep(t, id, stage, plancheck.ResourceActionNoop, nil),
 			{
-				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 				Config:                   config.FromModels(t, model.DbtProjectFromId("t", id, stage.source).WithAutoCompileBool(false)),
 				ResourceName:             ref,
 				Destroy:                  true,
@@ -900,7 +900,7 @@ func testAccDbtProjectImport(t *testing.T, source dbtProjectTestSource) {
 			CheckDestroy: CheckDestroy(t, resources.DbtProject),
 			Steps: []resource.TestStep{
 				{
-					ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+					ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 					Config:                   config.FromModels(t, configured),
 					ResourceName:             configured.ResourceReference(),
 					ImportState:              true,
@@ -1000,7 +1000,7 @@ func TestAcc_DbtProject_Validations_From(t *testing.T) {
 	})
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: warehouseRequiredProviderFactory,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},

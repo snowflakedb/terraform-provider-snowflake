@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -194,8 +195,18 @@ func (u *UserModel) WithBinaryInputFormat(binaryInputFormat string) *UserModel {
 	return u
 }
 
+func (u *UserModel) WithBinaryInputFormatEnum(binaryInputFormat sdk.BinaryInputFormat) *UserModel {
+	u.BinaryInputFormat = tfconfig.StringVariable(string(binaryInputFormat))
+	return u
+}
+
 func (u *UserModel) WithBinaryOutputFormat(binaryOutputFormat string) *UserModel {
 	u.BinaryOutputFormat = tfconfig.StringVariable(binaryOutputFormat)
+	return u
+}
+
+func (u *UserModel) WithBinaryOutputFormatEnum(binaryOutputFormat sdk.BinaryOutputFormat) *UserModel {
+	u.BinaryOutputFormat = tfconfig.StringVariable(string(binaryOutputFormat))
 	return u
 }
 
@@ -249,6 +260,11 @@ func (u *UserModel) WithClientTimestampTypeMapping(clientTimestampTypeMapping st
 	return u
 }
 
+func (u *UserModel) WithClientTimestampTypeMappingEnum(clientTimestampTypeMapping sdk.ClientTimestampTypeMapping) *UserModel {
+	u.ClientTimestampTypeMapping = tfconfig.StringVariable(string(clientTimestampTypeMapping))
+	return u
+}
+
 func (u *UserModel) WithComment(comment string) *UserModel {
 	u.Comment = tfconfig.StringVariable(comment)
 	return u
@@ -286,6 +302,11 @@ func (u *UserModel) WithDefaultRole(defaultRole string) *UserModel {
 
 func (u *UserModel) WithDefaultSecondaryRolesOption(defaultSecondaryRolesOption string) *UserModel {
 	u.DefaultSecondaryRolesOption = tfconfig.StringVariable(defaultSecondaryRolesOption)
+	return u
+}
+
+func (u *UserModel) WithDefaultSecondaryRolesOptionEnum(defaultSecondaryRolesOption sdk.SecondaryRolesOption) *UserModel {
+	u.DefaultSecondaryRolesOption = tfconfig.StringVariable(string(defaultSecondaryRolesOption))
 	return u
 }
 
@@ -354,8 +375,18 @@ func (u *UserModel) WithGeographyOutputFormat(geographyOutputFormat string) *Use
 	return u
 }
 
+func (u *UserModel) WithGeographyOutputFormatEnum(geographyOutputFormat sdk.GeographyOutputFormat) *UserModel {
+	u.GeographyOutputFormat = tfconfig.StringVariable(string(geographyOutputFormat))
+	return u
+}
+
 func (u *UserModel) WithGeometryOutputFormat(geometryOutputFormat string) *UserModel {
 	u.GeometryOutputFormat = tfconfig.StringVariable(geometryOutputFormat)
+	return u
+}
+
+func (u *UserModel) WithGeometryOutputFormatEnum(geometryOutputFormat sdk.GeometryOutputFormat) *UserModel {
+	u.GeometryOutputFormat = tfconfig.StringVariable(string(geometryOutputFormat))
 	return u
 }
 
@@ -404,8 +435,18 @@ func (u *UserModel) WithLogEventLevel(logEventLevel string) *UserModel {
 	return u
 }
 
+func (u *UserModel) WithLogEventLevelEnum(logEventLevel sdk.LogLevel) *UserModel {
+	u.LogEventLevel = tfconfig.StringVariable(string(logEventLevel))
+	return u
+}
+
 func (u *UserModel) WithLogLevel(logLevel string) *UserModel {
 	u.LogLevel = tfconfig.StringVariable(logLevel)
+	return u
+}
+
+func (u *UserModel) WithLogLevelEnum(logLevel sdk.LogLevel) *UserModel {
+	u.LogLevel = tfconfig.StringVariable(string(logLevel))
 	return u
 }
 
@@ -441,6 +482,11 @@ func (u *UserModel) WithMustChangePassword(mustChangePassword string) *UserModel
 
 func (u *UserModel) WithNetworkPolicy(networkPolicy string) *UserModel {
 	u.NetworkPolicy = tfconfig.StringVariable(networkPolicy)
+	return u
+}
+
+func (u *UserModel) WithNetworkPolicySdk(networkPolicy sdk.AccountObjectIdentifier) *UserModel {
+	u.NetworkPolicy = tfconfig.StringVariable(networkPolicy.Name())
 	return u
 }
 
@@ -589,6 +635,11 @@ func (u *UserModel) WithTimestampTypeMapping(timestampTypeMapping string) *UserM
 	return u
 }
 
+func (u *UserModel) WithTimestampTypeMappingEnum(timestampTypeMapping sdk.TimestampTypeMapping) *UserModel {
+	u.TimestampTypeMapping = tfconfig.StringVariable(string(timestampTypeMapping))
+	return u
+}
+
 func (u *UserModel) WithTimestampTzOutputFormat(timestampTzOutputFormat string) *UserModel {
 	u.TimestampTzOutputFormat = tfconfig.StringVariable(timestampTzOutputFormat)
 	return u
@@ -604,6 +655,11 @@ func (u *UserModel) WithTraceLevel(traceLevel string) *UserModel {
 	return u
 }
 
+func (u *UserModel) WithTraceLevelEnum(traceLevel sdk.TraceLevel) *UserModel {
+	u.TraceLevel = tfconfig.StringVariable(string(traceLevel))
+	return u
+}
+
 func (u *UserModel) WithTransactionAbortOnError(transactionAbortOnError bool) *UserModel {
 	u.TransactionAbortOnError = tfconfig.BoolVariable(transactionAbortOnError)
 	return u
@@ -611,6 +667,11 @@ func (u *UserModel) WithTransactionAbortOnError(transactionAbortOnError bool) *U
 
 func (u *UserModel) WithTransactionDefaultIsolationLevel(transactionDefaultIsolationLevel string) *UserModel {
 	u.TransactionDefaultIsolationLevel = tfconfig.StringVariable(transactionDefaultIsolationLevel)
+	return u
+}
+
+func (u *UserModel) WithTransactionDefaultIsolationLevelEnum(transactionDefaultIsolationLevel sdk.TransactionDefaultIsolationLevel) *UserModel {
+	u.TransactionDefaultIsolationLevel = tfconfig.StringVariable(string(transactionDefaultIsolationLevel))
 	return u
 }
 
@@ -624,6 +685,11 @@ func (u *UserModel) WithUnsupportedDdlAction(unsupportedDdlAction string) *UserM
 	return u
 }
 
+func (u *UserModel) WithUnsupportedDdlActionEnum(unsupportedDdlAction sdk.UnsupportedDDLAction) *UserModel {
+	u.UnsupportedDdlAction = tfconfig.StringVariable(string(unsupportedDdlAction))
+	return u
+}
+
 func (u *UserModel) WithUseCachedResult(useCachedResult bool) *UserModel {
 	u.UseCachedResult = tfconfig.BoolVariable(useCachedResult)
 	return u
@@ -631,6 +697,11 @@ func (u *UserModel) WithUseCachedResult(useCachedResult bool) *UserModel {
 
 func (u *UserModel) WithUserType(userType string) *UserModel {
 	u.UserType = tfconfig.StringVariable(userType)
+	return u
+}
+
+func (u *UserModel) WithUserTypeEnum(userType sdk.UserType) *UserModel {
+	u.UserType = tfconfig.StringVariable(string(userType))
 	return u
 }
 

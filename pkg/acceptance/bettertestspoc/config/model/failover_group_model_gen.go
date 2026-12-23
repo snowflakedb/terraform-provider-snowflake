@@ -40,24 +40,24 @@ type FailoverGroupModel struct {
 func FailoverGroup(
 	resourceName string,
 	name string,
-	allowedAccounts []string,
+	allowedAccounts []sdk.AccountIdentifier,
 	objectTypes []sdk.FailoverGroupObjectType,
 ) *FailoverGroupModel {
 	f := &FailoverGroupModel{ResourceModelMeta: config.Meta(resourceName, resources.FailoverGroup)}
 	f.WithName(name)
-	f.WithAllowedAccounts(allowedAccounts)
+	f.WithAllowedAccountsSdk(allowedAccounts...)
 	f.WithObjectTypesEnum(objectTypes...)
 	return f
 }
 
 func FailoverGroupWithDefaultMeta(
 	name string,
-	allowedAccounts []string,
+	allowedAccounts []sdk.AccountIdentifier,
 	objectTypes []sdk.FailoverGroupObjectType,
 ) *FailoverGroupModel {
 	f := &FailoverGroupModel{ResourceModelMeta: config.DefaultMeta(resources.FailoverGroup)}
 	f.WithName(name)
-	f.WithAllowedAccounts(allowedAccounts)
+	f.WithAllowedAccountsSdk(allowedAccounts...)
 	f.WithObjectTypesEnum(objectTypes...)
 	return f
 }
@@ -103,11 +103,26 @@ func (f *FailoverGroupModel) WithName(name string) *FailoverGroupModel {
 	return f
 }
 
-// allowed_accounts attribute type is not yet supported, so WithAllowedAccounts can't be generated
+func (f *FailoverGroupModel) WithAllowedAccountsSdk(allowedAccounts ...sdk.AccountIdentifier) *FailoverGroupModel {
+	f.AllowedAccounts = tfconfig.SetVariable(collections.Map(allowedAccounts, func(value sdk.AccountIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(value.FullyQualifiedName())
+	})...)
+	return f
+}
 
-// allowed_databases attribute type is not yet supported, so WithAllowedDatabases can't be generated
+func (f *FailoverGroupModel) WithAllowedDatabasesSdk(allowedDatabases ...sdk.AccountObjectIdentifier) *FailoverGroupModel {
+	f.AllowedDatabases = tfconfig.SetVariable(collections.Map(allowedDatabases, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(value.Name())
+	})...)
+	return f
+}
 
-// allowed_external_volumes attribute type is not yet supported, so WithAllowedExternalVolumes can't be generated
+func (f *FailoverGroupModel) WithAllowedExternalVolumesSdk(allowedExternalVolumes ...sdk.AccountObjectIdentifier) *FailoverGroupModel {
+	f.AllowedExternalVolumes = tfconfig.SetVariable(collections.Map(allowedExternalVolumes, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(value.Name())
+	})...)
+	return f
+}
 
 func (f *FailoverGroupModel) WithAllowedIntegrationTypesEnum(allowedIntegrationTypes ...sdk.FailoverGroupIntegrationType) *FailoverGroupModel {
 	f.AllowedIntegrationTypes = tfconfig.SetVariable(collections.Map(allowedIntegrationTypes, func(value sdk.FailoverGroupIntegrationType) tfconfig.Variable {
@@ -116,7 +131,12 @@ func (f *FailoverGroupModel) WithAllowedIntegrationTypesEnum(allowedIntegrationT
 	return f
 }
 
-// allowed_shares attribute type is not yet supported, so WithAllowedShares can't be generated
+func (f *FailoverGroupModel) WithAllowedSharesSdk(allowedShares ...sdk.AccountObjectIdentifier) *FailoverGroupModel {
+	f.AllowedShares = tfconfig.SetVariable(collections.Map(allowedShares, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(value.Name())
+	})...)
+	return f
+}
 
 func (f *FailoverGroupModel) WithComment(comment string) *FailoverGroupModel {
 	f.Comment = tfconfig.StringVariable(comment)

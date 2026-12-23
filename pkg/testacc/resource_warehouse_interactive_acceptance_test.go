@@ -11,6 +11,7 @@ import (
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	r "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	tfjson "github.com/hashicorp/terraform-json"
+	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/invokeactionassert"
@@ -175,7 +176,7 @@ func TestAcc_WarehouseInteractive_CompleteUseCase(t *testing.T) {
 		WithMaxConcurrencyLevel(8).
 		WithStatementQueuedTimeoutInSeconds(30).
 		WithStatementTimeoutInSeconds(4).
-		WithTables(table.ID().FullyQualifiedName())
+		WithTablesSdk(table.ID())
 
 	ref := complete.ResourceReference()
 
@@ -208,7 +209,7 @@ func TestAcc_WarehouseInteractive_CompleteUseCase(t *testing.T) {
 						HasMaxConcurrencyLevel(8).
 						HasStatementQueuedTimeoutInSeconds(30).
 						HasStatementTimeoutInSeconds(4).
-						HasTables(table.ID().FullyQualifiedName()).
+						HasTablesSdk(table.ID()).
 						HasFullyQualifiedNameString(warehouseId.FullyQualifiedName()),
 					resourceshowoutputassert.WarehouseInteractiveShowOutput(t, ref).
 						HasName(warehouseId.Name()).
@@ -409,10 +410,10 @@ func TestAcc_WarehouseInteractive_TablesDelta(t *testing.T) {
 	t.Cleanup(table3Cleanup)
 
 	modelWithTwoTables := model.WarehouseInteractiveWithId(warehouseId).
-		WithTables(table1.ID().FullyQualifiedName(), table2.ID().FullyQualifiedName())
+		WithTablesSdk(table1.ID(), table2.ID())
 	// Drop table2, add table3 — should result in a single ADD + single DROP, no full replace.
 	modelWithSwappedTable := model.WarehouseInteractiveWithId(warehouseId).
-		WithTables(table1.ID().FullyQualifiedName(), table3.ID().FullyQualifiedName())
+		WithTablesSdk(table1.ID(), table3.ID())
 
 	ref := modelWithTwoTables.ResourceReference()
 
@@ -428,7 +429,7 @@ func TestAcc_WarehouseInteractive_TablesDelta(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseInteractiveResource(t, ref).
-						HasTables(table1.ID().FullyQualifiedName(), table2.ID().FullyQualifiedName()),
+						HasTablesSdk(table1.ID(), table2.ID()),
 				),
 			},
 			{
@@ -441,7 +442,7 @@ func TestAcc_WarehouseInteractive_TablesDelta(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.WarehouseInteractiveResource(t, ref).
-						HasTables(table1.ID().FullyQualifiedName(), table3.ID().FullyQualifiedName()),
+						HasTablesSdk(table1.ID(), table3.ID()),
 				),
 			},
 		},
@@ -472,7 +473,7 @@ func TestAcc_WarehouseInteractive_Import_WrongWarehouseType(t *testing.T) {
 				ResourceName:  interactiveModel.ResourceReference(),
 				ImportState:   true,
 				ImportStateId: regularId.Name(),
-				ExpectError:   regexp.MustCompile("is not an interactive warehouse"),
+				ExpectError:   regexp.MustCompile("invalid warehouse_type, expected INTERACTIVE, got STANDARD"),
 			},
 		},
 	})
@@ -492,12 +493,13 @@ func TestAcc_WarehouseInteractive_Validations(t *testing.T) {
 		WithMaxClusterCount(0)
 	modelInvalidMinClusterCount := model.WarehouseInteractiveWithId(warehouseId).
 		WithMinClusterCount(0)
+	// 0 is accepted by the validation, because Snowflake is expected to support it. -1 is the sentinel for an unset value.
 	modelInvalidAutoSuspend := model.WarehouseInteractiveWithId(warehouseId).
-		WithAutoSuspend(0)
+		WithAutoSuspend(-1)
 	modelInvalidAutoResume := model.WarehouseInteractiveWithId(warehouseId).
 		WithAutoResume("other")
 	modelInvalidTables := model.WarehouseInteractiveWithId(warehouseId).
-		WithTables("db.schema.table.column")
+		WithTablesValue(tfconfig.SetVariable(tfconfig.StringVariable("db.schema.table.column")))
 	modelInvalidMaxConcurrencyLevel := model.WarehouseInteractiveWithId(warehouseId).
 		WithMaxConcurrencyLevel(0)
 	modelInvalidStatementQueuedTimeout := model.WarehouseInteractiveWithId(warehouseId).
@@ -529,7 +531,7 @@ func TestAcc_WarehouseInteractive_Validations(t *testing.T) {
 			{
 				Config:      accconfig.FromModels(t, modelInvalidAutoSuspend),
 				PlanOnly:    true,
-				ExpectError: regexp.MustCompile(`expected auto_suspend to be at least \(1\), got 0`),
+				ExpectError: regexp.MustCompile(`expected auto_suspend to be at least \(0\), got -1`),
 			},
 			{
 				Config:      accconfig.FromModels(t, modelInvalidAutoResume),

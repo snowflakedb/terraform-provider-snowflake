@@ -99,8 +99,9 @@ func quotePlaceholders(s string) (string, error) {
 	return argumentRegex.ReplaceAllString(s, `"$1"`), nil
 }
 
-// jsonHtmlEscapes undoes the HTML escaping of encoding/json, which a heredoc would otherwise keep literally (e.g. `=>` as `=\u003e`).
-var jsonHtmlEscapes = strings.NewReplacer(`\u003c`, `<`, `\u003e`, `>`, `\u0026`, `&`)
+// jsonHtmlEscapes undoes the escaping of encoding/json, which a heredoc would otherwise keep literally
+// (e.g. `=>` as `=\u003e` and `"` as `\"`).
+var jsonHtmlEscapes = strings.NewReplacer(`\u003c`, `<`, `\u003e`, `>`, `\u0026`, `&`, `\"`, `"`)
 
 // TODO [SNOW-1501905]: fix new lines replacement totally in this method
 func replaceMultilinePlaceholders(s string) (string, error) {

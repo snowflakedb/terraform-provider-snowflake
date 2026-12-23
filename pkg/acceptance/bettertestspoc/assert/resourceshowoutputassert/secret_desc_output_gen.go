@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type SecretDescribeOutputAssert struct {
@@ -117,6 +118,11 @@ func (s *SecretDescribeOutputAssert) HasOauthRefreshTokenExpiryTime(expected tim
 
 func (s *SecretDescribeOutputAssert) HasIntegrationName(expected string) *SecretDescribeOutputAssert {
 	s.StringValueSet("integration_name", expected)
+	return s
+}
+
+func (s *SecretDescribeOutputAssert) HasSecretTypeEnum(expected sdk.SecretType) *SecretDescribeOutputAssert {
+	s.StringValueSet("secret_type", string(expected))
 	return s
 }
 

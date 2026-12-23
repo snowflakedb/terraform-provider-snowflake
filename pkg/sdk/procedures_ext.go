@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 )
 
 const (
@@ -13,16 +16,28 @@ const (
 	PythonSnowparkPackageString = "snowflake-snowpark-python=="
 )
 
+// ShowArgument is an argument from the SHOW USER PROCEDURES arguments column. DataType is nil if it could not be parsed,
+// and Mode is nil if the argument has no explicit mode.
+type ShowArgument struct {
+	DataType datatypes.DataType
+	Mode     *ProcedureArgumentMode
+}
+
 func (v *Procedure) ID() SchemaObjectIdentifierWithArguments {
-	return NewSchemaObjectIdentifierWithArguments(v.CatalogName, v.SchemaName, v.Name, v.Arguments...)
+	return NewSchemaObjectIdentifierWithArguments(v.CatalogName, v.SchemaName, v.Name, v.ArgumentDataTypes()...)
+}
+
+// ArgumentDataTypes returns the data types of Arguments, without the modes.
+func (v *Procedure) ArgumentDataTypes() []datatypes.DataType {
+	return collections.Map(v.Arguments, func(a ShowArgument) datatypes.DataType { return a.DataType })
 }
 
 // ArgumentsStrings returns the SQL of each parsed argument type, falling back to the raw SHOW value when parsing failed.
 func (v *Procedure) ArgumentsStrings() []string {
 	result := make([]string, len(v.ArgumentsRaw))
 	for i, raw := range v.ArgumentsRaw {
-		if i < len(v.Arguments) && v.Arguments[i] != nil {
-			result[i] = v.Arguments[i].ToSql()
+		if i < len(v.Arguments) && v.Arguments[i].DataType != nil {
+			result[i] = v.Arguments[i].DataType.ToSql()
 		} else {
 			result[i] = raw
 		}
@@ -38,10 +53,7 @@ func (v *Procedure) ReturnTypeString() string {
 	return v.ReturnTypeRaw
 }
 
-type (
-	ProcedureImportDetails = NormalizedPath
-	ProcedureSecretDetails = SecretReference
-)
+type ProcedureSecretDetails = SecretReference
 
 func (v *ProcedureDetails) ID() SchemaObjectIdentifierWithArguments {
 	return v.Id
@@ -81,13 +93,7 @@ func (v *ProcedureDetails) splitSnowparkPackage() (version string, packages []st
 	return version, packages, found
 }
 
-func validateProcedureDescribed(details ProcedureDetails) error {
-	switch strings.ToUpper(details.Language) {
-	case "JAVA", "SCALA", "PYTHON":
-		if _, packages, found := details.splitSnowparkPackage(); !found {
-			return fmt.Errorf("could not parse package from Snowflake, expected at least snowpark package, got %v", packages)
-		}
-	}
+func validateProcedureDescribed(ProcedureDetails) error {
 	return nil
 }
 
@@ -132,7 +138,7 @@ func ParseProcedureSecretsDescribed(value string) ([]ProcedureSecretDetails, err
 	return parseFunctionOrProcedureSecrets(value)
 }
 
-func ParseProcedureImportsDescribed(value string) ([]ProcedureImportDetails, error) {
+func ParseProcedureImportsDescribed(value string) ([]NormalizedPath, error) {
 	return parseFunctionOrProcedureImports(&value)
 }
 
@@ -254,8 +260,11 @@ func (r proceduresRow) additionalConvert(result *Procedure) error {
 	if err != nil {
 		return fmt.Errorf("failed to parse procedure arguments: %w", err)
 	}
-	result.Arguments = showArguments.Arguments
 	result.ArgumentsRaw = showArguments.ArgumentsRaw
+	result.Arguments = make([]ShowArgument, len(showArguments.Arguments))
+	for i, dataType := range showArguments.Arguments {
+		result.Arguments[i] = ShowArgument{DataType: dataType, Mode: showArguments.ArgumentModes[i]}
+	}
 	result.ReturnType = showArguments.ReturnType
 	result.ReturnTypeRaw = showArguments.ReturnTypeRaw
 	return nil

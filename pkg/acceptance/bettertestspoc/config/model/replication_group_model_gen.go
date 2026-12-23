@@ -38,24 +38,24 @@ type ReplicationGroupModel struct {
 func ReplicationGroup(
 	resourceName string,
 	name string,
-	allowedAccounts []string,
+	allowedAccounts []sdk.AccountIdentifier,
 	objectTypes []sdk.ReplicationGroupObjectType,
 ) *ReplicationGroupModel {
 	r := &ReplicationGroupModel{ResourceModelMeta: config.Meta(resourceName, resources.ReplicationGroup)}
 	r.WithName(name)
-	r.WithAllowedAccounts(allowedAccounts)
+	r.WithAllowedAccountsSdk(allowedAccounts...)
 	r.WithObjectTypesEnum(objectTypes...)
 	return r
 }
 
 func ReplicationGroupWithDefaultMeta(
 	name string,
-	allowedAccounts []string,
+	allowedAccounts []sdk.AccountIdentifier,
 	objectTypes []sdk.ReplicationGroupObjectType,
 ) *ReplicationGroupModel {
 	r := &ReplicationGroupModel{ResourceModelMeta: config.DefaultMeta(resources.ReplicationGroup)}
 	r.WithName(name)
-	r.WithAllowedAccounts(allowedAccounts)
+	r.WithAllowedAccountsSdk(allowedAccounts...)
 	r.WithObjectTypesEnum(objectTypes...)
 	return r
 }
@@ -101,11 +101,34 @@ func (r *ReplicationGroupModel) WithName(name string) *ReplicationGroupModel {
 	return r
 }
 
-// allowed_accounts attribute type is not yet supported, so WithAllowedAccounts can't be generated
+func (r *ReplicationGroupModel) WithAllowedAccountsSdk(allowedAccounts ...sdk.AccountIdentifier) *ReplicationGroupModel {
+	r.AllowedAccounts = tfconfig.SetVariable(collections.Map(allowedAccounts, func(value sdk.AccountIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(value.FullyQualifiedName())
+	})...)
+	return r
+}
 
-// allowed_databases attribute type is not yet supported, so WithAllowedDatabases can't be generated
+func (r *ReplicationGroupModel) WithAllowedDatabasesSdk(allowedDatabases ...sdk.AccountObjectIdentifier) *ReplicationGroupModel {
+	if len(allowedDatabases) == 0 {
+		r.AllowedDatabases = config.EmptyListVariable()
+		return r
+	}
+	r.AllowedDatabases = tfconfig.ListVariable(collections.Map(allowedDatabases, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(value.Name())
+	})...)
+	return r
+}
 
-// allowed_external_volumes attribute type is not yet supported, so WithAllowedExternalVolumes can't be generated
+func (r *ReplicationGroupModel) WithAllowedExternalVolumesSdk(allowedExternalVolumes ...sdk.AccountObjectIdentifier) *ReplicationGroupModel {
+	if len(allowedExternalVolumes) == 0 {
+		r.AllowedExternalVolumes = config.EmptyListVariable()
+		return r
+	}
+	r.AllowedExternalVolumes = tfconfig.ListVariable(collections.Map(allowedExternalVolumes, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(value.Name())
+	})...)
+	return r
+}
 
 func (r *ReplicationGroupModel) WithAllowedIntegrationTypesEnum(allowedIntegrationTypes ...sdk.ReplicationGroupIntegrationType) *ReplicationGroupModel {
 	if len(allowedIntegrationTypes) == 0 {
@@ -118,7 +141,16 @@ func (r *ReplicationGroupModel) WithAllowedIntegrationTypesEnum(allowedIntegrati
 	return r
 }
 
-// allowed_shares attribute type is not yet supported, so WithAllowedShares can't be generated
+func (r *ReplicationGroupModel) WithAllowedSharesSdk(allowedShares ...sdk.AccountObjectIdentifier) *ReplicationGroupModel {
+	if len(allowedShares) == 0 {
+		r.AllowedShares = config.EmptyListVariable()
+		return r
+	}
+	r.AllowedShares = tfconfig.ListVariable(collections.Map(allowedShares, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(value.Name())
+	})...)
+	return r
+}
 
 func (r *ReplicationGroupModel) WithComment(comment string) *ReplicationGroupModel {
 	r.Comment = tfconfig.StringVariable(comment)

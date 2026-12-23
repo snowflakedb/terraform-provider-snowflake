@@ -2,6 +2,7 @@ package model
 
 import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -20,5 +21,13 @@ func (a *ApiIntegrationGitRepositoryTokenModel) WithApiBlockedPrefixes(apiBlocke
 func (a *ApiIntegrationGitRepositoryTokenModel) WithAllowedAuthenticationSecrets(secrets []string) *ApiIntegrationGitRepositoryTokenModel {
 	secretVars := collections.Map(secrets, func(s string) tfconfig.Variable { return tfconfig.StringVariable(s) })
 	a.WithAllowedAuthenticationSecretsValue(tfconfig.SetVariable(secretVars...))
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryTokenModel) WithTlsTrustedCertificates(certs []sdk.SchemaObjectIdentifier) *ApiIntegrationGitRepositoryTokenModel {
+	certVars := collections.Map(certs, func(id sdk.SchemaObjectIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(id.FullyQualifiedName())
+	})
+	a.WithTlsTrustedCertificatesValue(tfconfig.ListVariable(certVars...))
 	return a
 }

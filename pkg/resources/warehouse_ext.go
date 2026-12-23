@@ -109,7 +109,6 @@ func warehouseHandleExternalChangesExt(d *schema.ResourceData, warehouse *sdk.Wa
 	if warehouse.Generation != nil {
 		generation = string(*warehouse.Generation)
 	}
-	normalizeGeneration := warehouseGenerationNormalizer(warehouse.Type)
 	if warehouse.ResourceConstraint != nil {
 		resourceConstraint = string(*warehouse.ResourceConstraint)
 	}
@@ -131,9 +130,19 @@ func warehouseHandleExternalChangesExt(d *schema.ResourceData, warehouse *sdk.Wa
 		outputMapping{"auto_resume", "auto_resume", autoResumeVal, autoResumeStr, nil},
 		outputMapping{"enable_query_acceleration", "enable_query_acceleration", enableQAVal, enableQAStr, nil},
 		outputMapping{"query_acceleration_max_scale_factor", "query_acceleration_max_scale_factor", queryAccelerationMaxScaleFactor, queryAccelerationMaxScaleFactor, nil},
-		outputMapping{"generation", "generation", normalizeGeneration(generation), generation, normalizeGeneration},
+		outputMapping{"generation", "generation", warehouseGenerationNormalizer(warehouse.Type)(generation), generation, warehouseGenerationNormalizer(previousWarehouseType(d, warehouse.Type))},
 		outputMapping{"resource_constraint", "resource_constraint", resourceConstraint, resourceConstraint, nil},
 	)
+}
+
+// previousWarehouseType returns the type saved in the show output, so the generation saved there is normalized according
+// to the type it was read from, not to the current one (the type may have changed outside of Terraform). The current type
+// is the fallback for a show output without a type.
+func previousWarehouseType(d *schema.ResourceData, currentType sdk.WarehouseType) sdk.WarehouseType {
+	if previousType, ok := d.Get("show_output.0.type").(string); ok && previousType != "" {
+		return sdk.WarehouseType(previousType)
+	}
+	return currentType
 }
 
 // warehouseGenerationNormalizer maps an empty generation of a standard warehouse to gen1. Show outputs saved before

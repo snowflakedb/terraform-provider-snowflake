@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -34,16 +35,16 @@ func NetworkRule(
 	database string,
 	schema string,
 	name string,
-	mode string,
-	type_ string,
+	mode sdk.NetworkRuleMode,
+	type_ sdk.NetworkRuleType,
 	valueList []string,
 ) *NetworkRuleModel {
 	n := &NetworkRuleModel{ResourceModelMeta: config.Meta(resourceName, resources.NetworkRule)}
 	n.WithDatabase(database)
 	n.WithSchema(schema)
 	n.WithName(name)
-	n.WithMode(mode)
-	n.WithType(type_)
+	n.WithModeEnum(mode)
+	n.WithTypeEnum(type_)
 	n.WithValueList(valueList)
 	return n
 }
@@ -52,16 +53,16 @@ func NetworkRuleWithDefaultMeta(
 	database string,
 	schema string,
 	name string,
-	mode string,
-	type_ string,
+	mode sdk.NetworkRuleMode,
+	type_ sdk.NetworkRuleType,
 	valueList []string,
 ) *NetworkRuleModel {
 	n := &NetworkRuleModel{ResourceModelMeta: config.DefaultMeta(resources.NetworkRule)}
 	n.WithDatabase(database)
 	n.WithSchema(schema)
 	n.WithName(name)
-	n.WithMode(mode)
-	n.WithType(type_)
+	n.WithModeEnum(mode)
+	n.WithTypeEnum(type_)
 	n.WithValueList(valueList)
 	return n
 }
@@ -132,8 +133,18 @@ func (n *NetworkRuleModel) WithMode(mode string) *NetworkRuleModel {
 	return n
 }
 
+func (n *NetworkRuleModel) WithModeEnum(mode sdk.NetworkRuleMode) *NetworkRuleModel {
+	n.Mode = tfconfig.StringVariable(string(mode))
+	return n
+}
+
 func (n *NetworkRuleModel) WithType(type_ string) *NetworkRuleModel {
 	n.Type_ = tfconfig.StringVariable(type_)
+	return n
+}
+
+func (n *NetworkRuleModel) WithTypeEnum(type_ sdk.NetworkRuleType) *NetworkRuleModel {
+	n.Type_ = tfconfig.StringVariable(string(type_))
 	return n
 }
 

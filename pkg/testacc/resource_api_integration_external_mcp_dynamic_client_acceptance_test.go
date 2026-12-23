@@ -52,7 +52,7 @@ func TestAcc_ApiIntegrationExternalMcpDynamicClient_BasicUseCase(t *testing.T) {
 			HasComment(""),
 		resourceshowoutputassert.ApiIntegrationExternalMcpDescribeOutput(t, ref).
 			HasApiProvider(apiProvider).
-			HasUserAuthType(string(sdk.ApiIntegrationUserAuthTypeOauthDynamicClient)).
+			HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauthDynamicClient).
 			HasOauthResourceUrl(mcpOauthResourceUrl).
 			HasNoBlockedPrefixes().
 			HasComment(""),
@@ -80,7 +80,7 @@ func TestAcc_ApiIntegrationExternalMcpDynamicClient_BasicUseCase(t *testing.T) {
 			HasComment(comment),
 		resourceshowoutputassert.ApiIntegrationExternalMcpDescribeOutput(t, ref).
 			HasApiProvider(apiProvider).
-			HasUserAuthType(string(sdk.ApiIntegrationUserAuthTypeOauthDynamicClient)).
+			HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauthDynamicClient).
 			HasOauthResourceUrl(mcpOauthResourceUrl).
 			HasComment(comment),
 		objectassert.ApiIntegrationExternalMcpDetails(t, id).

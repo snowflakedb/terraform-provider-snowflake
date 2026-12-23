@@ -53,7 +53,7 @@ func TestAcc_SecretWithGenericString_BasicUseCase(t *testing.T) {
 			HasName(id.Name()).
 			HasDatabaseName(id.DatabaseName()).
 			HasSchemaName(id.SchemaName()).
-			HasSecretType(string(sdk.SecretTypeGenericString)).
+			HasSecretTypeEnum(sdk.SecretTypeGenericString).
 			HasOwner(currentRole).
 			HasComment("").
 			HasOwnerRoleType("ROLE"),
@@ -94,7 +94,7 @@ func TestAcc_SecretWithGenericString_BasicUseCase(t *testing.T) {
 			HasName(id.Name()).
 			HasDatabaseName(id.DatabaseName()).
 			HasSchemaName(id.SchemaName()).
-			HasSecretType(string(sdk.SecretTypeGenericString)).
+			HasSecretTypeEnum(sdk.SecretTypeGenericString).
 			HasOwner(currentRole).
 			HasComment(comment).
 			HasOwnerRoleType("ROLE"),
@@ -211,7 +211,7 @@ func TestAcc_SecretWithGenericString_CompleteUseCase(t *testing.T) {
 			HasName(id.Name()).
 			HasDatabaseName(id.DatabaseName()).
 			HasSchemaName(id.SchemaName()).
-			HasSecretType(string(sdk.SecretTypeGenericString)).
+			HasSecretTypeEnum(sdk.SecretTypeGenericString).
 			HasOwner(currentRole).
 			HasComment(comment).
 			HasOwnerRoleType("ROLE"),
@@ -293,7 +293,7 @@ func TestAcc_SecretWithGenericString_EmptySecretString(t *testing.T) {
 						HasName(id.Name()).
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()).
-						HasSecretType(string(sdk.SecretTypeGenericString)).
+						HasSecretTypeEnum(sdk.SecretTypeGenericString).
 						HasOwner(testClient().Context.CurrentRole(t).Name()).
 						HasComment("").
 						HasOwnerRoleType("ROLE"),
@@ -343,9 +343,9 @@ func TestAcc_SecretWithGenericString_ExternalSecretTypeChange(t *testing.T) {
 					assertThat(
 						t,
 						resourceassert.SecretWithGenericStringResource(t, secretModel.ResourceReference()).
-							HasSecretTypeString(string(sdk.SecretTypeGenericString)),
+							HasSecretTypeEnum(sdk.SecretTypeGenericString),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
-							HasSecretType(string(sdk.SecretTypeGenericString)),
+							HasSecretTypeEnum(sdk.SecretTypeGenericString),
 					),
 				),
 			},
@@ -366,9 +366,9 @@ func TestAcc_SecretWithGenericString_ExternalSecretTypeChange(t *testing.T) {
 					assertThat(
 						t,
 						resourceassert.SecretWithGenericStringResource(t, secretModel.ResourceReference()).
-							HasSecretTypeString(string(sdk.SecretTypeGenericString)),
+							HasSecretTypeEnum(sdk.SecretTypeGenericString),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
-							HasSecretType(string(sdk.SecretTypeGenericString)),
+							HasSecretTypeEnum(sdk.SecretTypeGenericString),
 					),
 				),
 			},

@@ -8,15 +8,8 @@ import (
 
 // catalogIntegrationOpenCatalogAttributesModificationExt adds fields the generator does not emit.
 // Nested blocks are generated, including Sensitive. Empty-string checks and describe diffs stay here.
-// catalog_source is describe-only.
 func catalogIntegrationOpenCatalogAttributesModificationExt(s map[string]*schema.Schema) map[string]*schema.Schema {
 	s["catalog_namespace"].ValidateFunc = validation.StringIsNotEmpty
-	s["catalog_source"] = &schema.Schema{
-		Type:     schema.TypeString,
-		Computed: true,
-		Description: joinWithSpace("Specifies the type of catalog source.",
-			"This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens."),
-	}
 	// TODO: dotted keys below never match. describe_output stores these blocks as nested lists, and
 	// IgnoreChangeToCurrentSnowflakeValueInDescribe looks up one flat key. Drop them or switch to
 	// IgnoreChangeToCurrentSnowflakePlainValueInOutput on the parent block.

@@ -158,7 +158,7 @@ func TestAcc_RowAccessPolicies_CompleteUseCase(t *testing.T) {
 		return resourceshowoutputassert.RowAccessPoliciesDatasourceShowOutput(t, datasourceReference).
 			HasCreatedOnNotEmpty().
 			HasDatabaseName(id.DatabaseName()).
-			HasKind(string(sdk.PolicyKindRowAccessPolicy)).
+			HasKindEnum(sdk.PolicyKindRowAccessPolicy).
 			HasName(id.Name()).
 			HasOptions("").
 			HasOwner(snowflakeroles.Accountadmin.Name()).

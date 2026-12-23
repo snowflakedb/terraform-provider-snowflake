@@ -63,7 +63,7 @@ func TestAcc_PasswordPolicies_BasicUseCase(t *testing.T) {
 						HasCreatedOnNotEmpty().
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()).
-						HasKind(string(sdk.PolicyKindPasswordPolicy)).
+						HasKindEnum(sdk.PolicyKindPasswordPolicy).
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasComment(comment).
 						HasOwnerRoleType("ROLE").
@@ -97,7 +97,7 @@ func TestAcc_PasswordPolicies_BasicUseCase(t *testing.T) {
 						HasCreatedOnNotEmpty().
 						HasDatabaseName(id.DatabaseName()).
 						HasSchemaName(id.SchemaName()).
-						HasKind(string(sdk.PolicyKindPasswordPolicy)).
+						HasKindEnum(sdk.PolicyKindPasswordPolicy).
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasComment(comment).
 						HasOwnerRoleType("ROLE").

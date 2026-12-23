@@ -45,7 +45,11 @@ func ImportOrganizationListing(ctx context.Context, d *tfschema.ResourceData, me
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := organizationListingSetFieldsNotSetByReadExt(d, id, organizationListing, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		organizationListingAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, organizationListing, importPermissiveMode),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

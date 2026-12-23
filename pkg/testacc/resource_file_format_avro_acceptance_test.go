@@ -88,7 +88,7 @@ func TestAcc_FileFormatAvro_BasicUseCase(t *testing.T) {
 			HasNameString(id.Name()).
 			HasDatabaseString(id.DatabaseName()).
 			HasSchemaString(id.SchemaName()).
-			HasCompressionString(string(sdk.AvroCompressionGzip)).
+			HasCompressionEnum(sdk.AvroCompressionGzip).
 			HasTrimSpace(r.BooleanTrue).
 			HasReplaceInvalidCharacters(r.BooleanTrue).
 			HasNullIf("NULL_A", "NULL_B").
@@ -245,7 +245,7 @@ func TestAcc_FileFormatAvro_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 
 	completeModel := model.FileFormatAvroWithDefaultMeta(id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithCompression(string(sdk.AvroCompressionGzip)).
+		WithCompressionEnum(sdk.AvroCompressionGzip).
 		WithTrimSpace("true").
 		WithReplaceInvalidCharacters("true").
 		WithNullIf("NULL_A", "NULL_B").

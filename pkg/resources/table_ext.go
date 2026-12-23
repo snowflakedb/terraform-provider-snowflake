@@ -127,17 +127,8 @@ func tableSetDescribeOutputExt(d *schema.ResourceData, _ sdk.SchemaObjectIdentif
 
 // tableSetFieldsNotSetByReadExt sets the fields Read does not write from the configuration. Import calls it. In enforcing
 // mode the optional boolean fields get the values Snowflake reports; in permissive mode they get their unset values.
-func tableSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, table *sdk.Table, importPermissiveMode bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
-		importBooleanAttribute(d, "change_tracking", importPermissiveMode, table.ChangeTracking),
-		importBooleanStringAttribute(d, "enable_schema_evolution", importPermissiveMode, table.EnableSchemaEvolution),
-		importBooleanStringAttribute(d, "error_logging", importPermissiveMode, table.ErrorLogging),
-		importBooleanStringAttribute(d, "row_timestamp", importPermissiveMode, table.RowTimestamp),
-		importBooleanStringAttribute(d, "is_transient", importPermissiveMode, table.Kind == string(sdk.TableKindTransient)),
-	)
+func tableAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.SchemaObjectIdentifier, table *sdk.Table, importPermissiveMode bool) error {
+	return importBooleanStringAttribute(d, "is_transient", importPermissiveMode, table.Kind == string(sdk.TableKindTransient))
 }
 
 func tableAfterAlterExt(ctx context.Context, d *schema.ResourceData, meta any, id sdk.SchemaObjectIdentifier) diag.Diagnostics {

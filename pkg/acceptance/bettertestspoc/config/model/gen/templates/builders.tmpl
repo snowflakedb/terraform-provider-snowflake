@@ -29,13 +29,13 @@
             }
             {{- end }}
             {{ $modelVar }}.{{ $attributeNameCamel }} = tfconfig.{{ if .IsList }}List{{ else }}Set{{ end }}Variable(collections.Map({{ $param }}, func(value {{ .SdkType }}) tfconfig.Variable {
-                return tfconfig.StringVariable({{ RunMapper (SdkValueMapper .SdkKind) "value" }})
+                return tfconfig.StringVariable({{ RunMapper (SdkValueMapper .SdkKind .SdkType) "value" }})
             })...)
             return {{ $modelVar }}
         }
         {{ else }}
         func ({{ $modelVar }} *{{ $modelName }}) With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ SdkMethodSuffix .SdkKind }}({{ $param }} {{ .SdkType }}) *{{ $modelName }} {
-            {{ $modelVar }}.{{ $attributeNameCamel }} = tfconfig.StringVariable({{ RunMapper (SdkValueMapper .SdkKind) $param }})
+            {{ $modelVar }}.{{ $attributeNameCamel }} = tfconfig.StringVariable({{ RunMapper (SdkValueMapper .SdkKind .SdkType) $param }})
             return {{ $modelVar }}
         }
         {{ end }}

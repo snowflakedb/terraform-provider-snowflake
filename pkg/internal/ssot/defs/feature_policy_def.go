@@ -78,11 +78,10 @@ var FeaturePolicyAttrs = struct {
 	PropertyValue                 ssot.Attribute
 }{
 	BlockedObjectTypesForCreation: ssot.Attribute{
-		Name:          "blocked_object_types_for_creation",
-		UpdateMapping: ssot.SetValueUpdate("toFeaturePolicyBlockedObjectTypesForCreation"),
-		Type:          ssot.AttrSet,
-		Description:   "Specifies the object types that can't be created.",
-		Elem:          &ssot.Attribute{Type: ssot.AttrEnum, Enum: FeaturePolicyObjectType},
+		Name:        "blocked_object_types_for_creation",
+		Type:        ssot.AttrSet,
+		Description: "Specifies the object types that can't be created.",
+		Elem:        &ssot.Attribute{Type: ssot.AttrEnum, Enum: FeaturePolicyObjectType},
 	},
 	Comment: ssot.Attribute{
 		Name:        "comment",
@@ -134,7 +133,7 @@ var FeaturePolicy = ssot.Object{
 	SupportsRenameTo: true,
 	PreviewFeature:   true,
 	Generators: []ssot.GeneratorOption{
-		ssot.WithAllGenerators(),
+		ssot.WithAllGenerators(ssot.WithModel(ssot.ModelMultiline(&FeaturePolicyAttrs.PolicyDefinition))),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkCreate(),

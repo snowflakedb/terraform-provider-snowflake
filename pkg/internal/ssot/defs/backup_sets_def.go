@@ -258,6 +258,8 @@ var BackupSet = ssot.Object{
 		ssot.WithApplyCreateOptionals(ssot.ExtCall()),
 		ssot.WithCreateInSdk(ssot.Generated()),
 		ssot.WithShowByIdInSdk(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithDescribeInSdk(ssot.Generated()),
 		ssot.WithDropSafelyInSdk(ssot.Generated()),
@@ -269,6 +271,7 @@ var BackupSet = ssot.Object{
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
+	ImportPermissiveModeInExt: true,
 	Validations: []ssot.Validation{ssot.ExactlyOneOf(
 		BackupSetAttrs.ForTable,
 		BackupSetAttrs.ForDynamicTable,

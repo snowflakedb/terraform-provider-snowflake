@@ -107,6 +107,8 @@ const (
 	IcebergTablesDatasource                                 feature = "snowflake_iceberg_tables_datasource"
 	ImageRepositoryResource                                 feature = "snowflake_image_repository_resource"
 	ImageRepositoriesDatasource                             feature = "snowflake_image_repositories_datasource"
+	IngressPoliciesDatasource                               feature = "snowflake_ingress_policies_datasource"
+	IngressPolicyResource                                   feature = "snowflake_ingress_policy_resource"
 	IntelligenceCortexAgentAttachmentResource               feature = "snowflake_intelligence_cortex_agent_attachment_resource"
 	InternalStageResource                                   feature = "snowflake_stage_internal_resource"
 	JobServiceResource                                      feature = "snowflake_job_service_resource"
@@ -264,6 +266,8 @@ var allPreviewFeatures = []feature{
 	IcebergTableFromFilesResource,
 	IcebergTableFromRestResource,
 	IcebergTablesDatasource,
+	IngressPoliciesDatasource,
+	IngressPolicyResource,
 	IntelligenceCortexAgentAttachmentResource,
 	JobServiceResource,
 	JoinPoliciesDatasource,

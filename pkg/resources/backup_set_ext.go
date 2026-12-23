@@ -7,7 +7,6 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -22,7 +21,7 @@ var (
 	backupSetUpdateExt      = PreviewFeatureUpdateContextWrapper(string(previewfeatures.BackupSetResource), TrackingUpdateWrapper(resources.BackupSet, UpdateBackupSet))
 	backupSetDescriptionExt = docs.WithPreviewFeatureMark() + "Resource used to manage backup sets. For more information, check [backup set documentation](https://docs.snowflake.com/en/user-guide/backups)."
 	backupSetImporterExt    = &schema.ResourceImporter{
-		StateContext: TrackingImportWrapper(resources.BackupSet, importBackupSet),
+		StateContext: TrackingImportWrapper(resources.BackupSet, ImportBackupSet),
 	}
 )
 
@@ -77,23 +76,6 @@ func backupSetBeforeAlterExt(ctx context.Context, d *schema.ResourceData, meta a
 	return nil
 }
 
-func importBackupSet(ctx context.Context, d *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
-	id, err := backupSetParseId(d.Id())
-	if err != nil {
-		return nil, err
-	}
-	client := meta.(*provider.Context).Client
-	backupSet, err := client.BackupSets.ShowByID(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := backupSetSetImportedFields(ctx, client, d, id, backupSet, importPermissiveMode); err != nil {
-		return nil, err
-	}
-	return []*schema.ResourceData{d}, nil
-}
-
 // The generated Read copies the FOR attributes from config, because SHOW splits the target
 // across object_kind and the object name columns, which the generator cannot map to one
 // attribute. Overwrite them with what SHOW actually reports, same as import does, so an
@@ -119,19 +101,12 @@ func readBackupSet(ctx context.Context, d *schema.ResourceData, meta any) diag.D
 	return nil
 }
 
-func backupSetSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.SchemaObjectIdentifier, backupSet *sdk.BackupSet, importPermissiveMode bool) error {
-	return backupSetSetImportedFields(context.Background(), nil, d, id, backupSet, importPermissiveMode)
-}
-
-func backupSetSetImportedFields(ctx context.Context, client *sdk.Client, d *schema.ResourceData, id sdk.SchemaObjectIdentifier, backupSet *sdk.BackupSet, importPermissiveMode bool) error {
+func backupSetAfterSetFieldsNotSetByReadExt(ctx context.Context, d *schema.ResourceData, meta any, id sdk.SchemaObjectIdentifier, backupSet *sdk.BackupSet, importPermissiveMode bool) error {
 	return errors.Join(
-		d.Set("name", id.Name()),
-		d.Set("database", id.DatabaseName()),
-		d.Set("schema", id.SchemaName()),
 		// Read sets comment from SHOW in both modes.
 		d.Set("comment", backupSet.Comment),
 		importOptionalStringAttribute(d, "backup_policy", importPermissiveMode, backupSetBackupPolicy(backupSet)),
-		backupSetSetTarget(ctx, client, d, id, backupSet),
+		backupSetSetTarget(ctx, meta.(*provider.Context).Client, d, id, backupSet),
 	)
 }
 

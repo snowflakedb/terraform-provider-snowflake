@@ -86,18 +86,18 @@ func TestAcc_SecondaryDatabase_BasicUseCase(t *testing.T) {
 		WithDefaultDdlCollation("en_US").
 		WithDefaultNotebookComputePoolCpu("CPU_X64_S").
 		WithDefaultNotebookComputePoolGpu("GPU_NV_S").
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyCompatible)).
-		WithLogLevel(string(sdk.LogLevelDebug)).
-		WithLogEventLevel(string(sdk.LogLevelDebug)).
-		WithTraceLevel(string(sdk.TraceLevelAlways)).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
+		WithLogLevelEnum(sdk.LogLevelDebug).
+		WithLogEventLevelEnum(sdk.LogLevelDebug).
+		WithTraceLevelEnum(sdk.TraceLevelAlways).
 		WithSuspendTaskAfterNumFailures(20).
 		WithTaskAutoRetryAttempts(20).
-		WithUserTaskManagedInitialWarehouseSize(string(sdk.WarehouseSizeLarge)).
+		WithUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeLarge).
 		WithUserTaskTimeoutMs(1200000).
 		WithUserTaskMinimumTriggerIntervalInSeconds(60).
 		WithQuotedIdentifiersIgnoreCase(true).
 		WithEnableConsoleOutput(true).
-		WithMetricLevel(string(sdk.MetricLevelAll)).
+		WithMetricLevelEnum(sdk.MetricLevelAll).
 		WithServiceCallerTokenValiditySecs(1800)
 
 	assertComplete := []assert.TestCheckFuncProvider{
@@ -143,10 +143,10 @@ func TestAcc_SecondaryDatabase_BasicUseCase(t *testing.T) {
 			HasDefaultDdlCollationString("en_US").
 			HasDefaultNotebookComputePoolCpuString("CPU_X64_S").
 			HasDefaultNotebookComputePoolGpuString("GPU_NV_S").
-			HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyCompatible)).
-			HasLogLevelString(string(sdk.LogLevelDebug)).
-			HasLogEventLevelString(string(sdk.LogLevelDebug)).
-			HasTraceLevelString(string(sdk.TraceLevelAlways)).
+			HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
+			HasLogLevelEnum(sdk.LogLevelDebug).
+			HasLogEventLevelEnum(sdk.LogLevelDebug).
+			HasTraceLevelEnum(sdk.TraceLevelAlways).
 			HasSuspendTaskAfterNumFailuresString("20").
 			HasTaskAutoRetryAttemptsString("20").
 			HasUserTaskManagedInitialWarehouseSizeString("LARGE").
@@ -154,7 +154,7 @@ func TestAcc_SecondaryDatabase_BasicUseCase(t *testing.T) {
 			HasUserTaskMinimumTriggerIntervalInSecondsString("60").
 			HasQuotedIdentifiersIgnoreCaseString("true").
 			HasEnableConsoleOutputString("true").
-			HasMetricLevelString(string(sdk.MetricLevelAll)).
+			HasMetricLevelEnum(sdk.MetricLevelAll).
 			HasServiceCallerTokenValiditySecsString("1800"),
 	}
 
@@ -287,18 +287,18 @@ func TestAcc_SecondaryDatabase_CompleteUseCase(t *testing.T) {
 		WithDefaultDdlCollation("en_US").
 		WithDefaultNotebookComputePoolCpu("CPU_X64_S").
 		WithDefaultNotebookComputePoolGpu("GPU_NV_S").
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyCompatible)).
-		WithLogLevel(string(sdk.LogLevelDebug)).
-		WithLogEventLevel(string(sdk.LogLevelDebug)).
-		WithTraceLevel(string(sdk.TraceLevelAlways)).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
+		WithLogLevelEnum(sdk.LogLevelDebug).
+		WithLogEventLevelEnum(sdk.LogLevelDebug).
+		WithTraceLevelEnum(sdk.TraceLevelAlways).
 		WithSuspendTaskAfterNumFailures(20).
 		WithTaskAutoRetryAttempts(20).
-		WithUserTaskManagedInitialWarehouseSize(string(sdk.WarehouseSizeLarge)).
+		WithUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeLarge).
 		WithUserTaskTimeoutMs(1200000).
 		WithUserTaskMinimumTriggerIntervalInSeconds(60).
 		WithQuotedIdentifiersIgnoreCase(true).
 		WithEnableConsoleOutput(true).
-		WithMetricLevel(string(sdk.MetricLevelAll)).
+		WithMetricLevelEnum(sdk.MetricLevelAll).
 		WithServiceCallerTokenValiditySecs(1800)
 
 	resource.Test(t, resource.TestCase{
@@ -352,10 +352,10 @@ func TestAcc_SecondaryDatabase_CompleteUseCase(t *testing.T) {
 						HasDefaultDdlCollationString("en_US").
 						HasDefaultNotebookComputePoolCpuString("CPU_X64_S").
 						HasDefaultNotebookComputePoolGpuString("GPU_NV_S").
-						HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyCompatible)).
-						HasLogLevelString(string(sdk.LogLevelDebug)).
-						HasLogEventLevelString(string(sdk.LogLevelDebug)).
-						HasTraceLevelString(string(sdk.TraceLevelAlways)).
+						HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyCompatible).
+						HasLogLevelEnum(sdk.LogLevelDebug).
+						HasLogEventLevelEnum(sdk.LogLevelDebug).
+						HasTraceLevelEnum(sdk.TraceLevelAlways).
 						HasSuspendTaskAfterNumFailuresString("20").
 						HasTaskAutoRetryAttemptsString("20").
 						HasUserTaskManagedInitialWarehouseSizeString("LARGE").
@@ -363,7 +363,7 @@ func TestAcc_SecondaryDatabase_CompleteUseCase(t *testing.T) {
 						HasUserTaskMinimumTriggerIntervalInSecondsString("60").
 						HasQuotedIdentifiersIgnoreCaseString("true").
 						HasEnableConsoleOutputString("true").
-						HasMetricLevelString(string(sdk.MetricLevelAll)).
+						HasMetricLevelEnum(sdk.MetricLevelAll).
 						HasServiceCallerTokenValiditySecsString("1800")),
 			},
 			// Import - with all parameters
@@ -404,17 +404,17 @@ func TestAcc_CreateSecondaryDatabase_DataRetentionTimeInDays(t *testing.T) {
 			WithCatalog(catalogId.Name()).
 			WithReplaceInvalidCharacters(true).
 			WithDefaultDdlCollation("en_US").
-			WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyOptimized)).
-			WithLogLevel(string(sdk.LogLevelOff)).
-			WithTraceLevel(string(sdk.LogLevelOff)).
+			WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
+			WithLogLevelEnum(sdk.LogLevelOff).
+			WithTraceLevelEnum(sdk.TraceLevelOff).
 			WithSuspendTaskAfterNumFailures(10).
 			WithTaskAutoRetryAttempts(10).
-			WithUserTaskManagedInitialWarehouseSize(string(sdk.WarehouseSizeSmall)).
+			WithUserTaskManagedInitialWarehouseSizeEnum(sdk.WarehouseSizeSmall).
 			WithUserTaskTimeoutMs(1200000).
 			WithUserTaskMinimumTriggerIntervalInSeconds(120).
 			WithQuotedIdentifiersIgnoreCase(true).
 			WithEnableConsoleOutput(true).
-			WithMetricLevel(string(sdk.MetricLevelAll)).
+			WithMetricLevelEnum(sdk.MetricLevelAll).
 			WithServiceCallerTokenValiditySecs(1800)
 
 		if dataRetentionTimeInDays != nil {

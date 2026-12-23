@@ -103,13 +103,12 @@ func ReadNotificationIntegrationWebhookFunc(withExternalChangesMarking bool) tfs
 		if diags.HasError() {
 			return diags
 		}
-		diags = notificationIntegrationWebhookHandleExternalChangesInDescribeExt(ctx, d, meta, notificationIntegrationWebhookDetails, withExternalChangesMarking)
+		diags = notificationIntegrationWebhookAfterHandleExternalChangesInDescribeExt(ctx, d, meta, notificationIntegrationWebhookDetails, withExternalChangesMarking)
 		if diags.HasError() {
 			return diags
 		}
 
 		if err = setStateToValuesFromConfig(d, notificationIntegrationWebhookSchema, []string{
-			"type",
 			"webhook_secret",
 			"webhook_body_template",
 		}); err != nil {
@@ -121,7 +120,6 @@ func ReadNotificationIntegrationWebhookFunc(withExternalChangesMarking bool) tfs
 			d.Set("webhook_url", notificationIntegrationWebhookDetails.WebhookUrl),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			notificationIntegrationWebhookSetConfigFields(d, notificationIntegrationWebhook),
-			notificationIntegrationWebhookAfterSetConfigFieldsExt(ctx, d, meta, notificationIntegrationWebhook),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -204,7 +202,15 @@ func notificationIntegrationWebhookApplySetUnset(d *tfschema.ResourceData) (*not
 }
 
 func notificationIntegrationWebhookHandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.NotificationIntegrationWebhookDetails, withExternalChangesMarking bool) diag.Diagnostics {
-	if !withExternalChangesMarking || details == nil {
+	if details == nil {
+		return nil
+	}
+	if err := errors.Join(
+		d.Set("webhook_body_template", details.WebhookBodyTemplate),
+	); err != nil {
+		return diag.FromErr(err)
+	}
+	if !withExternalChangesMarking {
 		return nil
 	}
 	return nil
@@ -222,6 +228,7 @@ func DeleteNotificationIntegrationWebhook(ctx context.Context, d *tfschema.Resou
 func notificationIntegrationWebhookSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
 		d.Set("enabled", obj.Enabled),
+		d.Set("type", obj.Type),
 		d.Set("comment", obj.Comment),
 	)
 }

@@ -63,7 +63,17 @@ func ImportTable(ctx context.Context, d *tfschema.ResourceData, meta any) ([]*tf
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := tableSetFieldsNotSetByReadExt(d, id, table, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		d.Set("database", id.DatabaseName()),
+		d.Set("schema", id.SchemaName()),
+		importBooleanAttribute(d, "change_tracking", importPermissiveMode, table.ChangeTracking),
+		importBooleanStringAttribute(d, "enable_schema_evolution", importPermissiveMode, table.EnableSchemaEvolution),
+		importBooleanStringAttribute(d, "error_logging", importPermissiveMode, table.ErrorLogging),
+		importBooleanStringAttribute(d, "row_timestamp", importPermissiveMode, table.RowTimestamp),
+		tableAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, table, importPermissiveMode),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil

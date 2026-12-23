@@ -44,6 +44,12 @@ resource "snowflake_saml2_integration" "saml_integration_metadata_url" {
 }
 ```
 
+### *(new feature)* Permissive import mode rolled out to more resources
+
+The [`IMPORT_PERMISSIVE_MODE` opt-in experiment](../MIGRATION_GUIDE.md#new-feature-opt-in-experiment-permissive-import-mode) now supports more resources, including the Git repository OAuth 2.0 and token API integration resources. The linked entry explains the enforcing and permissive import modes and how to enable the experiment. The [experimental features section of the v2.26.0 documentation](https://registry.terraform.io/providers/snowflakedb/snowflake/2.26.0/docs#experimental-features) lists all the supported resources.
+
+Without the experiment, the behavior of these resources does not change. No configuration changes are required unless you want to enable the experiment.
+
 ### *(new feature)* snowflake_account: new `contract_number` field
 
 We have added the optional `contract_number` field (type `int`) to the [`snowflake_account`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/account) resource. It maps the account to one of the contracts of your organization. The number is also available as `contract_number` in the `show_output` of the resource and of the [`snowflake_accounts`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/accounts) data source (as returned by [`SHOW ACCOUNTS`](https://docs.snowflake.com/en/sql-reference/sql/show-accounts); it is empty when Snowflake does not return it for your account).
@@ -118,6 +124,14 @@ To use these features, add the corresponding value to `preview_features_enabled`
 - `snowflake_feature_policy_resource` for [`snowflake_feature_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/feature_policy).
 - `snowflake_feature_policies_datasource` for [`snowflake_feature_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/feature_policies).
 
+### *(new feature)* `OIDC` value in `snowflake_authentication_policy` `authentication_methods`
+
+The `authentication_methods` field of [`snowflake_authentication_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/authentication_policy) now accepts `OIDC`, as in Snowflake's [`CREATE AUTHENTICATION POLICY`](https://docs.snowflake.com/en/sql-reference/sql/create-authentication-policy). Previously, the provider rejected the value at plan time.
+
+No configuration changes are required.
+
+Reference: [#5417](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5417).
+
 ### *(new feature)* `UUID` data type support
 
 We have added support for the [`UUID`](https://docs.snowflake.com/en/sql-reference/data-types-uuid) data type. You can now use it as a column type in [`snowflake_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/table), also nested in structured types such as `ARRAY(UUID)`, `OBJECT(a UUID)`, and `MAP(VARCHAR, UUID)`. Previously, the provider rejected it before the plan was built with `invalid data type: UUID`.
@@ -125,6 +139,16 @@ We have added support for the [`UUID`](https://docs.snowflake.com/en/sql-referen
 No configuration changes are required.
 
 Reference: [#5415](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5415).
+### *(new feature)* Ingress policy resource and data source
+
+We have added a preview resource for managing [ingress policies](https://docs.snowflake.com/en/sql-reference/sql/create-ingress-policy) and a preview data source for listing them.
+
+To use these features, add the corresponding value to `preview_features_enabled` in the provider configuration.
+
+- `snowflake_ingress_policy_resource` for [`snowflake_ingress_policy`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/ingress_policy).
+- `snowflake_ingress_policies_datasource` for [`snowflake_ingress_policies`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/ingress_policies).
+
+The `policy_definition` is the YAML body of the policy, handled the same way as in `snowflake_feature_policy`. Snowflake does not support renaming an ingress policy, so changing `name`, `database`, or `schema` recreates it.
 
 ### *(new feature)* snowflake_system_get_privatelink_config: new `streaming_rowset_privatelink_url` attribute
 
@@ -132,13 +156,76 @@ The [`snowflake_system_get_privatelink_config`](https://registry.terraform.io/pr
 
 No changes are required for existing configurations.
 
+### *(new feature)* `use_privatelink_endpoint` and `tls_trusted_certificates` on the Git repository OAuth 2.0 and token API integration resources
+
+We added optional [`use_privatelink_endpoint`](https://docs.snowflake.com/en/sql-reference/sql/create-api-integration) and `tls_trusted_certificates` fields to the stable [`snowflake_api_integration_git_repository_oauth2`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_oauth2) and [`snowflake_api_integration_git_repository_token`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_token) resources. `snowflake_api_integration_git_repository_github_app` does not have them, because Snowflake does not support Private Link for GitHub App authentication.
+
+For Git over Private Link, use `snowflake_api_integration_git_repository_oauth2` for OAuth 2.0 and `snowflake_api_integration_git_repository_token` for a personal access token. `snowflake_api_integration_git_repository_private_link` cannot set OAuth fields.
+
+`use_privatelink_endpoint` accepts `true` or `false`. You can write them as booleans (`true`, `false`) instead of strings (`"true"`, `"false"`), because Terraform converts them. When the field is not set, the provider stores the special value `default` in the state, which means Snowflake uses its own default and the provider does not send the parameter. You cannot set `default` explicitly in the configuration.
+### *(improvement)* `snowflake_share` stores `accounts` fully qualified
+
+[`snowflake_share`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/share) now stores each account of `accounts` in the state as `"ORGANIZATION_NAME"."ACCOUNT_NAME"`, like [`snowflake_failover_group`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/failover_group) and [`snowflake_replication_group`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/replication_group) already do for `allowed_accounts`. Previously, it stored `ORGANIZATION_NAME.ACCOUNT_NAME`. This resource is still in preview and will be reworked in the future.
+
+The configuration does not change: `ORGANIZATION_NAME.ACCOUNT_NAME`, the quoted form, and a value that differs only in case are still the same account, so the first plan after upgrading has no changes. The new value shows up in the state after the next refresh, and in an imported share. If you pass `snowflake_share.<name>.accounts` to an output, a local value, or another resource, it now contains the quotes.
+
+No configuration changes are required. Only an expression that compares or parses the value of `accounts` read from the state needs an update.
+
 ### *(improvement)* Import rejects an integration of another type with a uniform error
 
-Importing an integration of another type into a catalog or notification integration resource fails, as it did before. The check is now generated from the type that the resource always creates, so the error names the checked attribute and has the same form for these resources: `invalid <attribute>, expected <value>, got <value>`. This applies to:
+Both resources support the [import modes](../MIGRATION_GUIDE.md#new-feature-opt-in-experiment-permissive-import-mode). In the enforcing mode, an import writes the `use_privatelink_endpoint` value that Snowflake reports, so the plan after an import shows a change for it when the configuration omits it. In the permissive mode, an omitted `use_privatelink_endpoint` stays `default`, so the plan after an import shows no change for it.
 
-- [`snowflake_catalog_integration_aws_glue`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/catalog_integration_aws_glue) and [`snowflake_catalog_integration_object_storage`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/catalog_integration_object_storage): `invalid catalog_source, expected GLUE, got OBJECT_STORE` (it was `invalid catalog source type, expected GLUE, got OBJECT_STORE`);
+The existing `describe_output` blocks show as changed in the next plan after upgrading. No configuration changes are required unless you want to set these fields.
+
+### *(deprecation)* `snowflake_api_integration_git_repository_private_link` is deprecated
+
+The [`snowflake_api_integration_git_repository_private_link`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_private_link) resource is deprecated and will be removed in a future major version. It supported only personal access token authentication, and the [`snowflake_api_integration_git_repository_token`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_token) and [`snowflake_api_integration_git_repository_oauth2`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/api_integration_git_repository_oauth2) resources now have the `use_privatelink_endpoint` and `tls_trusted_certificates` fields. Use `snowflake_api_integration_git_repository_token` for personal access token authentication and `snowflake_api_integration_git_repository_oauth2` for OAuth 2.0.
+
+To migrate, replace the resource type, convert `use_privatelink_endpoint` from a boolean to a string, and keep the other fields as they are.
+
+Before:
+
+```terraform
+resource "snowflake_api_integration_git_repository_private_link" "example" {
+  name                               = "my_git_integration"
+  use_privatelink_endpoint           = true
+  tls_trusted_certificates           = ["my_db.my_schema.my_cert_secret"]
+  all_allowed_authentication_secrets = true
+  api_allowed_prefixes               = ["https://github.example.internal/my-org/"]
+  enabled                            = true
+}
+```
+
+After:
+
+```terraform
+resource "snowflake_api_integration_git_repository_token" "example" {
+  name                               = "my_git_integration"
+  use_privatelink_endpoint           = "true"
+  tls_trusted_certificates           = ["my_db.my_schema.my_cert_secret"]
+  all_allowed_authentication_secrets = true
+  api_allowed_prefixes               = ["https://github.example.internal/my-org/"]
+  enabled                            = true
+}
+```
+
+The two resources are different resource types, so the state is not moved automatically. Remove the old resource from the state without destroying the integration, and import the existing integration into the new resource:
+
+```shell
+terraform state rm snowflake_api_integration_git_repository_private_link.example
+terraform import snowflake_api_integration_git_repository_token.example '"my_git_integration"'
+```
+
+The import writes the `use_privatelink_endpoint` and `tls_trusted_certificates` values that Snowflake reports, so the configuration above matches them. The import writes the `use_privatelink_endpoint` and `tls_trusted_certificates` values that Snowflake reports, so the configuration above matches them. The next plan can show an update for `all_allowed_authentication_secrets`, `no_allowed_authentication_secrets`, or `allowed_authentication_secrets`, because the import does not read them. Applying it sets the same values that Snowflake already has. If you keep the old resource, it continues to work, and Terraform shows a deprecation warning.
+
+### *(improvement)* Import rejects an integration or a warehouse of another type with a uniform error
+
+Importing an integration of another type into a catalog or notification integration resource, or a warehouse of another type into `snowflake_warehouse_interactive`, fails, as it did before. The check is now generated from the type that the resource always creates, so the error names the checked attribute and has the same form for these resources: `invalid <attribute>, expected <value>, got <value>`. This applies to:
+
+- [`snowflake_catalog_integration_aws_glue`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/catalog_integration_aws_glue), [`snowflake_catalog_integration_object_storage`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/catalog_integration_object_storage), [`snowflake_catalog_integration_iceberg_rest`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/catalog_integration_iceberg_rest) and [`snowflake_catalog_integration_open_catalog`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/catalog_integration_open_catalog): `invalid catalog_source, expected GLUE, got OBJECT_STORE` (it was `invalid catalog source type, expected GLUE, got OBJECT_STORE`);
 - [`snowflake_notification_integration_email`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_email), [`snowflake_notification_integration_webhook`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_webhook) and [`snowflake_notification_integration_inbound_multi_queue`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/notification_integration_inbound_multi_queue): `invalid type, expected EMAIL, got QUEUE - AWS_SNS` (it was `invalid notification integration type, expected EMAIL, got QUEUE - AWS_SNS`);
-- the queue notification integrations (Azure storage queue, GCP Pub/Sub inbound and outbound, AWS SNS, Azure Event Grid): `invalid direction, expected OUTBOUND, got INBOUND` or `invalid notification_provider, expected GCP_PUBSUB, got AWS_SNS`.
+- the queue notification integrations (Azure storage queue, GCP Pub/Sub inbound and outbound, AWS SNS, Azure Event Grid): `invalid direction, expected OUTBOUND, got INBOUND` or `invalid notification_provider, expected GCP_PUBSUB, got AWS_SNS`;
+- [`snowflake_warehouse_interactive`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/warehouse_interactive): `invalid warehouse_type, expected INTERACTIVE, got STANDARD` (it was `warehouse X is not an interactive warehouse; use snowflake_warehouse or snowflake_warehouse_adaptive instead`).
 
 `snowflake_notification_integration_inbound_multi_queue` also has a new computed `type` field with the value `MULTI_QUEUE`, set from the integration on every read. It is not configurable and does not change the plan.
 

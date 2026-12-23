@@ -113,11 +113,24 @@ Optional:
 
 Read-Only:
 
+- `auto_event_logging` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--auto_event_logging))
 - `enable_console_output` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--enable_console_output))
 - `log_event_level` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--log_event_level))
 - `log_level` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--log_level))
 - `metric_level` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--metric_level))
 - `trace_level` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--trace_level))
+
+<a id="nestedobjatt--parameters--auto_event_logging"></a>
+### Nested Schema for `parameters.auto_event_logging`
+
+Read-Only:
+
+- `default` (String)
+- `description` (String)
+- `key` (String)
+- `level` (String)
+- `value` (String)
+
 
 <a id="nestedobjatt--parameters--enable_console_output"></a>
 ### Nested Schema for `parameters.enable_console_output`

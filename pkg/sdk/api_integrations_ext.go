@@ -45,6 +45,8 @@ func (d *ApiIntegrationGitHttpsApiDetails) AsToken() *ApiIntegrationGitRepositor
 		Enabled:                      d.Enabled,
 		ApiProvider:                  d.ApiProvider,
 		AllowedAuthenticationSecrets: d.AllowedAuthenticationSecrets,
+		UsePrivatelinkEndpoint:       d.UsePrivatelinkEndpoint,
+		TlsTrustedCertificates:       d.TlsTrustedCertificates,
 		AllowedPrefixes:              d.AllowedPrefixes,
 		BlockedPrefixes:              d.BlockedPrefixes,
 		Comment:                      d.Comment,
@@ -81,6 +83,8 @@ func (d *ApiIntegrationGitHttpsApiDetails) AsOauth2() *ApiIntegrationGitReposito
 		OauthRefreshTokenValidity:  d.OauthRefreshTokenValidity,
 		OauthAllowedScopes:         d.OauthAllowedScopes,
 		OauthUsername:              d.OauthUsername,
+		UsePrivatelinkEndpoint:     d.UsePrivatelinkEndpoint,
+		TlsTrustedCertificates:     d.TlsTrustedCertificates,
 		AllowedPrefixes:            d.AllowedPrefixes,
 		BlockedPrefixes:            d.BlockedPrefixes,
 		Comment:                    d.Comment,
@@ -312,7 +316,11 @@ func parseApiIntegrationGitHttpsApiDetails(properties []ApiIntegrationProperty, 
 				details.UsePrivatelinkEndpoint = v
 			}
 		case "TLS_TRUSTED_CERTIFICATES":
-			details.TlsTrustedCertificates = ParseCommaSeparatedStringArray(prop.Value, false)
+			if ids, err := ParseCommaSeparatedSchemaObjectIdentifierArray(prop.Value); err != nil {
+				errs = append(errs, err)
+			} else {
+				details.TlsTrustedCertificates = ids
+			}
 		case "API_ALLOWED_PREFIXES":
 			details.AllowedPrefixes = ParseCommaSeparatedStringArray(prop.Value, false)
 		case "API_BLOCKED_PREFIXES":
@@ -497,7 +505,11 @@ func parseApiIntegrationAllDetails(properties []ApiIntegrationProperty, id Accou
 				details.UsePrivatelinkEndpoint = v
 			}
 		case "TLS_TRUSTED_CERTIFICATES":
-			details.TlsTrustedCertificates = ParseCommaSeparatedStringArray(prop.Value, false)
+			if ids, err := ParseCommaSeparatedSchemaObjectIdentifierArray(prop.Value); err != nil {
+				errs = append(errs, err)
+			} else {
+				details.TlsTrustedCertificates = ids
+			}
 		case "API_ALLOWED_PREFIXES":
 			details.AllowedPrefixes = ParseCommaSeparatedStringArray(prop.Value, false)
 		case "API_BLOCKED_PREFIXES":

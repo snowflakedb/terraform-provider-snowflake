@@ -45,17 +45,6 @@ func catalogIntegrationObjectStorageApplyCreateOptionalsExt(d *schema.ResourceDa
 	)
 }
 
-func catalogIntegrationObjectStorageHandleExternalChangesInDescribeExt(_ context.Context, d *schema.ResourceData, _ any, details *sdk.CatalogIntegrationObjectStorageDetails, _ bool) diag.Diagnostics {
-	// refresh_interval_seconds is a generated external change, not copied here.
-	if err := errors.Join(
-		d.Set("catalog_source", string(details.CatalogSource)),
-		d.Set("table_format", string(details.TableFormat)),
-	); err != nil {
-		return diag.FromErr(err)
-	}
-	return nil
-}
-
 func catalogIntegrationObjectStorageAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, catalogIntegration *sdk.CatalogIntegration) error {
 	return errors.Join(
 		d.Set("name", catalogIntegration.Name),

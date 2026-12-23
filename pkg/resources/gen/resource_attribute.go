@@ -23,6 +23,10 @@ type ResourceAttribute struct {
 	HasSnowflakeDefault bool
 	// FixedValue is copied from the definition: the constant the resource always creates, so an import of another value is rejected.
 	FixedValue string
+	// ConvertsInPlace is true when the definition has an update mapping, so an object of another type is converted with ALTER.
+	ConvertsInPlace bool
+	// ShowKey is the SHOW and DESCRIBE key of the attribute, which differs from Name when the definition sets ShowName.
+	ShowKey string
 	// ReadFromShow is an attribute that Read takes from SHOW instead of the config, see readFromShow.
 	ReadFromShow bool
 	// CreateOnly is a top-level field applied only on create. Its changes are ignored afterwards.

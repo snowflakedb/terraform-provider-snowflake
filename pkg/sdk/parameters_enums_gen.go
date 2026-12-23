@@ -889,6 +889,7 @@ const (
 	ObjectParameterAllowIdToken                                             ObjectParameter = "ALLOW_ID_TOKEN"
 	ObjectParameterAllowRowTimestamp                                        ObjectParameter = "ALLOW_ROW_TIMESTAMP"
 	ObjectParameterAllowedSpcsWorkloadTypes                                 ObjectParameter = "ALLOWED_SPCS_WORKLOAD_TYPES"
+	ObjectParameterAutoEventLogging                                         ObjectParameter = "AUTO_EVENT_LOGGING"
 	ObjectParameterAutocommit                                               ObjectParameter = "AUTOCOMMIT"
 	ObjectParameterBaseLocationPrefix                                       ObjectParameter = "BASE_LOCATION_PREFIX"
 	ObjectParameterBinaryInputFormat                                        ObjectParameter = "BINARY_INPUT_FORMAT"
@@ -1042,6 +1043,7 @@ var AllObjectParameters = []ObjectParameter{
 	ObjectParameterAllowIdToken,
 	ObjectParameterAllowRowTimestamp,
 	ObjectParameterAllowedSpcsWorkloadTypes,
+	ObjectParameterAutoEventLogging,
 	ObjectParameterAutocommit,
 	ObjectParameterBaseLocationPrefix,
 	ObjectParameterBinaryInputFormat,
@@ -1204,6 +1206,8 @@ func ToObjectParameter(s string) (ObjectParameter, error) {
 		return ObjectParameterAllowRowTimestamp, nil
 	case string(ObjectParameterAllowedSpcsWorkloadTypes):
 		return ObjectParameterAllowedSpcsWorkloadTypes, nil
+	case string(ObjectParameterAutoEventLogging):
+		return ObjectParameterAutoEventLogging, nil
 	case string(ObjectParameterAutocommit):
 		return ObjectParameterAutocommit, nil
 	case string(ObjectParameterBaseLocationPrefix):
@@ -2310,6 +2314,7 @@ func ToFunctionParameter(s string) (FunctionParameter, error) {
 type ProcedureParameter string
 
 const (
+	ProcedureParameterAutoEventLogging    ProcedureParameter = "AUTO_EVENT_LOGGING"
 	ProcedureParameterEnableConsoleOutput ProcedureParameter = "ENABLE_CONSOLE_OUTPUT"
 	ProcedureParameterLogEventLevel       ProcedureParameter = "LOG_EVENT_LEVEL"
 	ProcedureParameterLogLevel            ProcedureParameter = "LOG_LEVEL"
@@ -2318,6 +2323,7 @@ const (
 )
 
 var AllProcedureParameters = []ProcedureParameter{
+	ProcedureParameterAutoEventLogging,
 	ProcedureParameterEnableConsoleOutput,
 	ProcedureParameterLogEventLevel,
 	ProcedureParameterLogLevel,
@@ -2328,6 +2334,8 @@ var AllProcedureParameters = []ProcedureParameter{
 func ToProcedureParameter(s string) (ProcedureParameter, error) {
 	s = strings.ToUpper(s)
 	switch s {
+	case string(ProcedureParameterAutoEventLogging):
+		return ProcedureParameterAutoEventLogging, nil
 	case string(ProcedureParameterEnableConsoleOutput):
 		return ProcedureParameterEnableConsoleOutput, nil
 	case string(ProcedureParameterLogEventLevel):

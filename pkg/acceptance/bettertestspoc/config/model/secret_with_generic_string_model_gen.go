@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -125,6 +126,11 @@ func (s *SecretWithGenericStringModel) WithSecretString(secretString string) *Se
 
 func (s *SecretWithGenericStringModel) WithSecretType(secretType string) *SecretWithGenericStringModel {
 	s.SecretType = tfconfig.StringVariable(secretType)
+	return s
+}
+
+func (s *SecretWithGenericStringModel) WithSecretTypeEnum(secretType sdk.SecretType) *SecretWithGenericStringModel {
+	s.SecretType = tfconfig.StringVariable(string(secretType))
 	return s
 }
 

@@ -70,10 +70,7 @@ func (v *Function) ReturnTypeString() string {
 	return v.ReturnTypeRaw
 }
 
-type (
-	FunctionImportDetails = NormalizedPath
-	FunctionSecretDetails = SecretReference
-)
+type FunctionSecretDetails = SecretReference
 
 func (v *FunctionDetails) ID() SchemaObjectIdentifierWithArguments {
 	return v.Id
@@ -124,7 +121,7 @@ func ParseFunctionSecretsDescribed(value string) ([]FunctionSecretDetails, error
 	return parseFunctionOrProcedureSecrets(value)
 }
 
-func ParseFunctionImportsDescribed(value string) ([]FunctionImportDetails, error) {
+func ParseFunctionImportsDescribed(value string) ([]NormalizedPath, error) {
 	return parseFunctionOrProcedureImports(&value)
 }
 

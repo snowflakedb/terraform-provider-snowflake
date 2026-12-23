@@ -194,11 +194,12 @@ var CatalogIntegrationIcebergRestAttrs = struct {
 	ApiAwsIamUserArn: ssot.Attribute{Name: "api_aws_iam_user_arn", Type: ssot.AttrString, Readonly: true},
 	Id:               ssot.Attribute{Name: "id", Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier", Readonly: true},
 	CatalogSource: ssot.Attribute{
-		Name:        "catalog_source",
-		Type:        ssot.AttrEnum,
-		Description: "Specifies the type of catalog source. This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens.",
-		Enum:        CatalogIntegrationCatalogSourceType,
-		Readonly:    true,
+		Name:         "catalog_source",
+		Type:         ssot.AttrEnum,
+		Description:  "Specifies the type of catalog source. This field is used to detect when the catalog source was changed outside of Terraform and to recreate the resource when that happens.",
+		Enum:         CatalogIntegrationCatalogSourceTypeSupported,
+		DescribeEnum: CatalogIntegrationCatalogSourceType,
+		FixedValue:   "ICEBERG_REST",
 	},
 	TableFormat: ssot.Attribute{Name: "table_format", Type: ssot.AttrEnum, Enum: CatalogIntegrationTableFormat, Readonly: true},
 	Name:        ssot.Attribute{Name: "name", Type: ssot.AttrString, Readonly: true},
@@ -237,10 +238,6 @@ var CatalogIntegrationIcebergRest = ssot.Object{
 	DescribeFailRead:       true,
 	IdType:                 "AccountObjectIdentifier",
 	AttributesModification: true,
-	// catalog_source is describe-only. The schema ext adds it; assertions read it from here.
-	ComputedAttributes: []ssot.Attribute{
-		CatalogIntegrationIcebergRestAttrs.CatalogSource,
-	},
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
 			ssot.WithSchema(
@@ -280,6 +277,9 @@ var CatalogIntegrationIcebergRest = ssot.Object{
 	},
 	ResourceDescription: "Resource used to manage catalog integration objects for Apache Iceberg™ tables managed in a remote catalog that complies with the open source Apache Iceberg™ REST OpenAPI specification. For more information, check [catalog integration documentation](https://docs.snowflake.com/en/sql-reference/sql/create-catalog-integration-rest).",
 	ResourceHooks: []ssot.ResourceHookOption{
+		ssot.WithShowByIdInSdk(ssot.Generated()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithSetConfigFields(ssot.Generated()),
 		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
@@ -287,6 +287,7 @@ var CatalogIntegrationIcebergRest = ssot.Object{
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),
+		ssot.WithAfterHandleExternalChangesInDescribe(ssot.ExtCall()),
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithStateUpgraders(ssot.Generated()),
 	},
@@ -302,6 +303,7 @@ var CatalogIntegrationIcebergRest = ssot.Object{
 		CatalogIntegrationIcebergRestAttrs.OauthRestAuthentication,
 		CatalogIntegrationIcebergRestAttrs.BearerRestAuthentication,
 		CatalogIntegrationIcebergRestAttrs.Sigv4RestAuthentication,
+		CatalogIntegrationIcebergRestAttrs.CatalogSource,
 	},
 	Validations: []ssot.Validation{ssot.ExactlyOneOf(
 		CatalogIntegrationIcebergRestAttrs.OauthRestAuthentication,

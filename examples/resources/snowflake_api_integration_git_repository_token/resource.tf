@@ -23,3 +23,13 @@ resource "snowflake_api_integration_git_repository_token" "complete" {
   enabled                            = true
   comment                            = "Example Git Repository Token integration"
 }
+
+# with Private Link and trusted TLS certificates
+resource "snowflake_api_integration_git_repository_token" "private_link" {
+  name                               = "git_repository_token_integration_private_link"
+  all_allowed_authentication_secrets = true
+  api_allowed_prefixes               = ["https://github.example.com/my-org/"]
+  enabled                            = true
+  use_privatelink_endpoint           = "true"
+  tls_trusted_certificates           = ["my_db.my_schema.my_certificate_secret"]
+}

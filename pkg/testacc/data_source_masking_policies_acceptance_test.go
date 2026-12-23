@@ -135,7 +135,7 @@ func TestAcc_MaskingPolicies_CompleteUseCase(t *testing.T) {
 					resourceshowoutputassert.MaskingPoliciesDatasourceShowOutput(t, withoutDescribe.DatasourceReference()).
 						HasCreatedOnNotEmpty().
 						HasDatabaseName(maskingPolicyId.DatabaseName()).
-						HasKind(string(sdk.PolicyKindMaskingPolicy)).
+						HasKindEnum(sdk.PolicyKindMaskingPolicy).
 						HasName(maskingPolicyId.Name()).
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasOwnerRoleTypeNotEmpty().
@@ -153,7 +153,7 @@ func TestAcc_MaskingPolicies_CompleteUseCase(t *testing.T) {
 					resourceshowoutputassert.MaskingPoliciesDatasourceShowOutput(t, withDescribe.DatasourceReference()).
 						HasCreatedOnNotEmpty().
 						HasDatabaseName(maskingPolicyId.DatabaseName()).
-						HasKind(string(sdk.PolicyKindMaskingPolicy)).
+						HasKindEnum(sdk.PolicyKindMaskingPolicy).
 						HasName(maskingPolicyId.Name()).
 						HasOwner(snowflakeroles.Accountadmin.Name()).
 						HasOwnerRoleTypeNotEmpty().

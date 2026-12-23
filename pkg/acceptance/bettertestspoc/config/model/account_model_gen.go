@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -43,14 +44,14 @@ func Account(
 	resourceName string,
 	name string,
 	adminName string,
-	edition string,
+	edition sdk.AccountEdition,
 	email string,
 	gracePeriodInDays int,
 ) *AccountModel {
 	a := &AccountModel{ResourceModelMeta: config.Meta(resourceName, resources.Account)}
 	a.WithName(name)
 	a.WithAdminName(adminName)
-	a.WithEdition(edition)
+	a.WithEditionEnum(edition)
 	a.WithEmail(email)
 	a.WithGracePeriodInDays(gracePeriodInDays)
 	return a
@@ -59,14 +60,14 @@ func Account(
 func AccountWithDefaultMeta(
 	name string,
 	adminName string,
-	edition string,
+	edition sdk.AccountEdition,
 	email string,
 	gracePeriodInDays int,
 ) *AccountModel {
 	a := &AccountModel{ResourceModelMeta: config.DefaultMeta(resources.Account)}
 	a.WithName(name)
 	a.WithAdminName(adminName)
-	a.WithEdition(edition)
+	a.WithEditionEnum(edition)
 	a.WithEmail(email)
 	a.WithGracePeriodInDays(gracePeriodInDays)
 	return a
@@ -133,6 +134,11 @@ func (a *AccountModel) WithAdminUserType(adminUserType string) *AccountModel {
 	return a
 }
 
+func (a *AccountModel) WithAdminUserTypeEnum(adminUserType sdk.UserType) *AccountModel {
+	a.AdminUserType = tfconfig.StringVariable(string(adminUserType))
+	return a
+}
+
 func (a *AccountModel) WithComment(comment string) *AccountModel {
 	a.Comment = tfconfig.StringVariable(comment)
 	return a
@@ -150,6 +156,11 @@ func (a *AccountModel) WithContractNumber(contractNumber int) *AccountModel {
 
 func (a *AccountModel) WithEdition(edition string) *AccountModel {
 	a.Edition = tfconfig.StringVariable(edition)
+	return a
+}
+
+func (a *AccountModel) WithEditionEnum(edition sdk.AccountEdition) *AccountModel {
+	a.Edition = tfconfig.StringVariable(string(edition))
 	return a
 }
 

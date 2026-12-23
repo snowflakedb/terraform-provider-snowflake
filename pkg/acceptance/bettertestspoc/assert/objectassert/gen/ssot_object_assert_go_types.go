@@ -9,7 +9,8 @@ import (
 
 // columnGoType is the Go type, with the sdk package prefix, and the underlying kind of the field that the SDK struct holds
 // for the column. It is the type of Field, except where the SDK generator stores the column in another way: a SHOW
-// plain-only column has its plain kind, and a list or set of enums in the DESCRIBE details is a slice of the enum.
+// plain-only column has its plain kind, a column with a paired kind has that kind, and a list or set
+// of enums in the DESCRIBE details is a slice of the enum.
 func columnGoType(obj ssot.Object, c ssot.Column) (concrete, underlying string) {
 	sdk := ssot.ObjectGenerators(obj.Generators...).Sdk
 	if c.Kind == ssot.ShowOutput {
@@ -18,6 +19,10 @@ func columnGoType(obj ssot.Object, c ssot.Column) (concrete, underlying string) 
 				return goTypeKinds(plain.Kind)
 			}
 		}
+	}
+	if c.Attr.PairedPlainKind != "" {
+		// The SDK struct holds the override, while the database column stays a string.
+		return goTypeKinds(c.Attr.PairedPlainKind)
 	}
 	if c.Kind == ssot.DescribeOutput && sdk.DescribeDetails && c.Attr.IsEnumCollection() && c.Attr.Elem.ColumnEnum() != nil {
 		concrete, underlying = "[]sdk."+c.Attr.Elem.ColumnEnum().Name, "slice"

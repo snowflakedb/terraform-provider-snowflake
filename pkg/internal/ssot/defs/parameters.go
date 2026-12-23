@@ -58,6 +58,14 @@ var (
 		Levels:      ssot.AccountLevels,
 		Description: "Used to specify the workload types that are allowed in your account to deploy to Snowpark Container Services.",
 	}
+	AutoEventLogging = ssot.ParameterDef{
+		SqlName:      "AUTO_EVENT_LOGGING",
+		Kind:         "AutoEventLogging",
+		Levels:       []ssot.ParameterLevel{ssot.ParameterLevelProcedure},
+		Description:  "Controls the kind of events that are automatically logged to the event table when a Snowflake Scripting (SQL) stored procedure runs.",
+		DefaultValue: "sdk.AutoEventLoggingOff",
+		DefaultLevel: parameterTypeSnowflakeDefault,
+	}
 	Autocommit = ssot.ParameterDef{
 		SqlName:      "AUTOCOMMIT",
 		Kind:         string(ssot.AttrBool),
@@ -1118,6 +1126,7 @@ var AllParameters = []ssot.ParameterDef{
 	AllowIdToken,
 	AllowRowTimestamp,
 	AllowedSpcsWorkloadTypes,
+	AutoEventLogging,
 	Autocommit,
 	BaseLocationPrefix,
 	BinaryInputFormat,

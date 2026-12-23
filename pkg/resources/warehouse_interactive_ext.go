@@ -92,7 +92,8 @@ func warehouseInteractiveOutputMappingsExt(w *sdk.WarehouseInteractive) []output
 }
 
 func warehouseInteractiveAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, w *sdk.WarehouseInteractive) error {
-	// Snowflake reports interactive warehouses through the type column (type = INTERACTIVE).
+	// Overwrites the generated write of the SHOW type: only INTERACTIVE counts, any other type is STANDARD, so a conversion made
+	// outside of Terraform is detected as a change of the type.
 	effectiveType := string(sdk.WarehouseTypeStandard)
 	if w.Type == sdk.WarehouseTypeInteractive {
 		effectiveType = string(sdk.WarehouseTypeInteractive)
@@ -152,19 +153,6 @@ func warehouseInteractiveBeforeAlterExt(ctx context.Context, d *schema.ResourceD
 		}
 	}
 	return nil
-}
-
-func warehouseInteractiveSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, w *sdk.WarehouseInteractive, importPermissiveMode bool) error {
-	if w.Type != sdk.WarehouseTypeInteractive {
-		return fmt.Errorf("warehouse %s is not an interactive warehouse; use snowflake_warehouse or snowflake_warehouse_adaptive instead", id.FullyQualifiedName())
-	}
-	return errors.Join(
-		importOptionalStringAttribute(d, "warehouse_size", importPermissiveMode, w.Size),
-		importOptionalIntAttribute(d, "max_cluster_count", importPermissiveMode, w.MaxClusterCount),
-		importOptionalIntAttribute(d, "min_cluster_count", importPermissiveMode, w.MinClusterCount),
-		importOptionalIntWithIntDefaultAttribute(d, "auto_suspend", importPermissiveMode, w.AutoSuspend),
-		importBooleanStringAttribute(d, "auto_resume", importPermissiveMode, w.AutoResume),
-	)
 }
 
 // =============================================================================

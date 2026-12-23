@@ -41,10 +41,10 @@ func TestAcc_OpenflowRuntime_BasicUseCase(t *testing.T) {
 	externallyChangedDisplayName := random.AlphaN(12)
 
 	basic := model.OpenflowRuntime("t", id.DatabaseName(), id.SchemaName(), id.Name(),
-		deploymentId.Name(), currentRole.Name(), 1, 1, string(sdk.OpenflowRuntimeNodeTypeSmall))
+		deploymentId.Name(), currentRole.Name(), 1, 1, sdk.OpenflowRuntimeNodeTypeSmall)
 	withOptionals := model.OpenflowRuntime("t", id.DatabaseName(), id.SchemaName(), id.Name(),
-		deploymentId.Name(), currentRole.Name(), 2, 1, string(sdk.OpenflowRuntimeNodeTypeSmall)).
-		WithNodeTypeTier(string(sdk.OpenflowRuntimeNodeTypeTierS2)).
+		deploymentId.Name(), currentRole.Name(), 2, 1, sdk.OpenflowRuntimeNodeTypeSmall).
+		WithNodeTypeTierEnum(sdk.OpenflowRuntimeNodeTypeTierS2).
 		WithDisplayName(displayName).
 		WithComment(comment).
 		WithExternalAccessIntegrations(externalAccessIntegrationId)
@@ -56,7 +56,7 @@ func TestAcc_OpenflowRuntime_BasicUseCase(t *testing.T) {
 			HasDatabaseString(id.DatabaseName()).
 			HasSchemaString(id.SchemaName()).
 			HasDeploymentString(deploymentId.Name()).
-			HasNodeTypeString(string(sdk.OpenflowRuntimeNodeTypeSmall)).
+			HasNodeTypeEnum(sdk.OpenflowRuntimeNodeTypeSmall).
 			HasNoNodeTypeTier().
 			HasMinNodesString("1").
 			HasMaxNodesString("1").
@@ -106,8 +106,8 @@ func TestAcc_OpenflowRuntime_BasicUseCase(t *testing.T) {
 			HasDatabaseString(id.DatabaseName()).
 			HasSchemaString(id.SchemaName()).
 			HasDeploymentString(deploymentId.Name()).
-			HasNodeTypeString(string(sdk.OpenflowRuntimeNodeTypeSmall)).
-			HasNodeTypeTierString(string(sdk.OpenflowRuntimeNodeTypeTierS2)).
+			HasNodeTypeEnum(sdk.OpenflowRuntimeNodeTypeSmall).
+			HasNodeTypeTierEnum(sdk.OpenflowRuntimeNodeTypeTierS2).
 			HasMinNodesString("1").
 			HasMaxNodesString("2").
 			HasExecuteAsRoleString(currentRole.Name()).
@@ -156,7 +156,7 @@ func TestAcc_OpenflowRuntime_BasicUseCase(t *testing.T) {
 			HasDatabaseString(id.DatabaseName()).
 			HasSchemaString(id.SchemaName()).
 			HasDeploymentString(deploymentId.Name()).
-			HasNodeTypeString(string(sdk.OpenflowRuntimeNodeTypeSmall)).
+			HasNodeTypeEnum(sdk.OpenflowRuntimeNodeTypeSmall).
 			HasNodeTypeTierEmpty().
 			HasMinNodesString("1").
 			HasMaxNodesString("1").
@@ -295,9 +295,9 @@ func TestAcc_OpenflowRuntime_Rename(t *testing.T) {
 	newId := testClient().Ids.RandomSchemaObjectIdentifierInSchema(id.SchemaId())
 
 	basic := model.OpenflowRuntime("t", id.DatabaseName(), id.SchemaName(), id.Name(),
-		deploymentId.Name(), currentRole.Name(), 1, 1, string(sdk.OpenflowRuntimeNodeTypeSmall))
+		deploymentId.Name(), currentRole.Name(), 1, 1, sdk.OpenflowRuntimeNodeTypeSmall)
 	renamed := model.OpenflowRuntime("t", newId.DatabaseName(), newId.SchemaName(), newId.Name(),
-		deploymentId.Name(), currentRole.Name(), 1, 1, string(sdk.OpenflowRuntimeNodeTypeSmall))
+		deploymentId.Name(), currentRole.Name(), 1, 1, sdk.OpenflowRuntimeNodeTypeSmall)
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
@@ -344,13 +344,13 @@ func TestAcc_OpenflowRuntime_Validations(t *testing.T) {
 	invalidNodeType := model.OpenflowRuntime("t", id.DatabaseName(), id.SchemaName(), id.Name(),
 		deployment.Name(), role.Name(), 1, 1, "INVALID")
 	invalidMinNodes := model.OpenflowRuntime("t", id.DatabaseName(), id.SchemaName(), id.Name(),
-		deployment.Name(), role.Name(), 1, 0, string(sdk.OpenflowRuntimeNodeTypeSmall))
+		deployment.Name(), role.Name(), 1, 0, sdk.OpenflowRuntimeNodeTypeSmall)
 	invalidTier := model.OpenflowRuntime("t", id.DatabaseName(), id.SchemaName(), id.Name(),
-		deployment.Name(), role.Name(), 1, 1, string(sdk.OpenflowRuntimeNodeTypeSmall)).
+		deployment.Name(), role.Name(), 1, 1, sdk.OpenflowRuntimeNodeTypeSmall).
 		WithNodeTypeTier("INVALID")
 	mismatchedTier := model.OpenflowRuntime("t", id.DatabaseName(), id.SchemaName(), id.Name(),
-		deployment.Name(), role.Name(), 1, 1, string(sdk.OpenflowRuntimeNodeTypeSmall)).
-		WithNodeTypeTier(string(sdk.OpenflowRuntimeNodeTypeTierM4))
+		deployment.Name(), role.Name(), 1, 1, sdk.OpenflowRuntimeNodeTypeSmall).
+		WithNodeTypeTierEnum(sdk.OpenflowRuntimeNodeTypeTierM4)
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,

@@ -170,7 +170,7 @@ func TestAcc_ApiIntegrations_GitHttpsProviderType(t *testing.T) {
 					resourceshowoutputassert.ApiIntegrationsDatasourceDescribeOutput(t, datasourceModel.DatasourceReference()).
 						HasEnabled(true).
 						HasApiProvider(string(sdk.ApiIntegrationGitApiProviderTypeGitHttpsApi)).
-						HasUserAuthType(string(sdk.ApiIntegrationUserAuthTypeOauth2)).
+						HasUserAuthTypeEnum(sdk.ApiIntegrationUserAuthTypeOauth2).
 						HasOauthGrant("AUTHORIZATION_CODE").
 						HasOauthClientId(oauthClientId).
 						HasOauthTokenEndpoint(oauthTokenEndpoint).

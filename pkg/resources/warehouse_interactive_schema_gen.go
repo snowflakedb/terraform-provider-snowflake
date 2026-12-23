@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 )
 
-var warehouseInteractiveAttributesSchema = warehouseInteractiveAttributesModificationExt(map[string]*tfschema.Schema{
+var warehouseInteractiveAttributesSchema = map[string]*tfschema.Schema{
 	"warehouse_size": {
 		Type:             tfschema.TypeString,
 		Optional:         true,
@@ -36,9 +36,10 @@ var warehouseInteractiveAttributesSchema = warehouseInteractiveAttributesModific
 	"auto_suspend": {
 		Type:             tfschema.TypeInt,
 		Optional:         true,
-		ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(1)),
+		ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(0)),
 		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("auto_suspend"),
 		Description:      "Specifies the number of seconds of inactivity after which an interactive warehouse is automatically suspended.",
+		Default:          IntDefault,
 	},
 	"auto_resume": {
 		Type:             tfschema.TypeString,
@@ -81,7 +82,7 @@ var warehouseInteractiveAttributesSchema = warehouseInteractiveAttributesModific
 		Computed:    true,
 		Description: "Specifies the type for the interactive warehouse. This field is used for checking external changes and recreating the resource if needed.",
 	},
-})
+}
 
 var warehouseInteractiveSchema = collections.MergeMaps(
 	map[string]*tfschema.Schema{

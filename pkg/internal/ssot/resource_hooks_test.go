@@ -23,6 +23,8 @@ func Test_DefaultResourceExtHooks_options(t *testing.T) {
 	require.Equal(t, Omitted(), hooks.AfterAlter)
 	require.Equal(t, Omitted(), hooks.AfterShowById)
 	require.Equal(t, Omitted(), hooks.AfterSetConfigFields)
+	require.Equal(t, Omitted(), hooks.AfterSetFieldsNotSetByRead)
+	require.Equal(t, Omitted(), hooks.AfterHandleExternalChanges)
 	require.Equal(t, ExtCall(), hooks.CustomizeDiff)
 	require.Equal(t, Generated(), DefaultResourceExtHooks(WithCustomizeDiff(Generated())).CustomizeDiff)
 }
@@ -132,5 +134,34 @@ func Test_Object_Hooks_alterUnset(t *testing.T) {
 		obj := withSet
 		obj.ResourceHooks = []ResourceHookOption{WithAlterUnsetInSdk(Generated())}
 		require.Equal(t, Generated(), obj.Hooks().AlterUnsetInSdk)
+	})
+}
+
+func Test_DefaultResourceExtHooks_afterSetFieldsNotSetByRead(t *testing.T) {
+	hooks := DefaultResourceExtHooks(WithSetFieldsNotSetByRead(Generated()), WithAfterSetFieldsNotSetByRead(ExtCall()))
+	require.Equal(t, ExtCall(), hooks.AfterSetFieldsNotSetByRead)
+
+	require.Panics(t, func() {
+		DefaultResourceExtHooks(WithAfterSetFieldsNotSetByRead(ExtCall()))
+	})
+}
+
+func Test_DefaultResourceExtHooks_afterHandleExternalChanges(t *testing.T) {
+	hooks := DefaultResourceExtHooks(WithHandleExternalChanges(Generated()), WithAfterHandleExternalChanges(ExtCall()))
+	require.Equal(t, ExtCall(), hooks.AfterHandleExternalChanges)
+
+	require.Panics(t, func() {
+		DefaultResourceExtHooks(WithAfterHandleExternalChanges(ExtCall()))
+	})
+}
+
+func Test_DefaultResourceExtHooks_afterHandleExternalChangesInDescribe(t *testing.T) {
+	require.Equal(t, Omitted(), DefaultResourceExtHooks().AfterHandleExternalChangesInDescribe)
+
+	hooks := DefaultResourceExtHooks(WithHandleExternalChangesInDescribe(Generated()), WithAfterHandleExternalChangesInDescribe(ExtCall()))
+	require.Equal(t, ExtCall(), hooks.AfterHandleExternalChangesInDescribe)
+
+	require.Panics(t, func() {
+		DefaultResourceExtHooks(WithAfterHandleExternalChangesInDescribe(ExtCall()))
 	})
 }

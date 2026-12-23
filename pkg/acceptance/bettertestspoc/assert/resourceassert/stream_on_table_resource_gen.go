@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type StreamOnTableResourceAssert struct {
@@ -83,6 +84,11 @@ func (s *StreamOnTableResourceAssert) HasStale(expected bool) *StreamOnTableReso
 
 func (s *StreamOnTableResourceAssert) HasStreamType(expected string) *StreamOnTableResourceAssert {
 	s.StringValueSet("stream_type", expected)
+	return s
+}
+
+func (s *StreamOnTableResourceAssert) HasStreamTypeEnum(expected sdk.StreamSourceType) *StreamOnTableResourceAssert {
+	s.StringValueSet("stream_type", string(expected))
 	return s
 }
 

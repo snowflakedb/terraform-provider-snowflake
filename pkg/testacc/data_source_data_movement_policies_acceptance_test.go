@@ -35,8 +35,8 @@ func TestAcc_DataMovementPolicies_BasicUseCase(t *testing.T) {
 	comment := random.Comment()
 
 	policyModel := model.DataMovementPolicyFromId("test", id).
-		WithEnforceRules(enforceRule).
-		WithAlertRules(alertRule).
+		WithEnforceRulesSdk(enforceRule).
+		WithAlertRulesSdk(alertRule).
 		WithComment(comment)
 
 	dataMovementPoliciesModel := datasourcemodel.DataMovementPolicies("test").

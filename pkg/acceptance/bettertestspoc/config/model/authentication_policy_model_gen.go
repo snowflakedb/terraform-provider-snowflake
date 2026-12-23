@@ -154,7 +154,12 @@ func (a *AuthenticationPolicyModel) WithMfaEnrollmentEnum(mfaEnrollment sdk.MfaE
 
 // pat_policy attribute type is not yet supported, so WithPatPolicy can't be generated
 
-// security_integrations attribute type is not yet supported, so WithSecurityIntegrations can't be generated
+func (a *AuthenticationPolicyModel) WithSecurityIntegrationsSdk(securityIntegrations ...sdk.AccountObjectIdentifier) *AuthenticationPolicyModel {
+	a.SecurityIntegrations = tfconfig.SetVariable(collections.Map(securityIntegrations, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(value.Name())
+	})...)
+	return a
+}
 
 // workload_identity_policy attribute type is not yet supported, so WithWorkloadIdentityPolicy can't be generated
 

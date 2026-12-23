@@ -7,7 +7,9 @@ import (
 	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -84,7 +86,12 @@ func (s *ShareModel) WithName(name string) *ShareModel {
 	return s
 }
 
-// accounts attribute type is not yet supported, so WithAccounts can't be generated
+func (s *ShareModel) WithAccountsSdk(accounts ...sdk.AccountIdentifier) *ShareModel {
+	s.Accounts = tfconfig.SetVariable(collections.Map(accounts, func(value sdk.AccountIdentifier) tfconfig.Variable {
+		return tfconfig.StringVariable(value.FullyQualifiedName())
+	})...)
+	return s
+}
 
 func (s *ShareModel) WithComment(comment string) *ShareModel {
 	s.Comment = tfconfig.StringVariable(comment)

@@ -15,6 +15,10 @@ var procedureParametersSchema = make(map[string]*schema.Schema)
 
 func init() {
 	for _, p := range defs.ParameterDefsForLevel(ssot.ParameterLevelProcedure) {
+		// TODO [next PRs]: AUTO_EVENT_LOGGING is settable only on SQL procedures; it is not exposed as a resource attribute yet.
+		if p.SqlName == defs.AutoEventLogging.SqlName {
+			continue
+		}
 		procedureParametersSchema[p.FieldName()] = parameterSchema(p)
 	}
 }

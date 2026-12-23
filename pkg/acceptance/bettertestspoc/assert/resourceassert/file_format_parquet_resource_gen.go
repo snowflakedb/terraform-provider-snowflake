@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type FileFormatParquetResourceAssert struct {
@@ -59,6 +60,11 @@ func (f *FileFormatParquetResourceAssert) HasComment(expected string) *FileForma
 
 func (f *FileFormatParquetResourceAssert) HasCompression(expected string) *FileFormatParquetResourceAssert {
 	f.StringValueSet("compression", expected)
+	return f
+}
+
+func (f *FileFormatParquetResourceAssert) HasCompressionEnum(expected sdk.ParquetCompression) *FileFormatParquetResourceAssert {
+	f.StringValueSet("compression", string(expected))
 	return f
 }
 

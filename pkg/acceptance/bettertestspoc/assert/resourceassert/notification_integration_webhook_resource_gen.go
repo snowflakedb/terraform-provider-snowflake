@@ -71,7 +71,7 @@ func (n *NotificationIntegrationWebhookResourceAssert) HasWebhookSecret(expected
 }
 
 func (n *NotificationIntegrationWebhookResourceAssert) HasWebhookSecretSdk(expected sdk.SchemaObjectIdentifier) *NotificationIntegrationWebhookResourceAssert {
-	n.StringValueSet("webhook_secret", expected.Name())
+	n.StringValueSet("webhook_secret", expected.FullyQualifiedName())
 	return n
 }
 

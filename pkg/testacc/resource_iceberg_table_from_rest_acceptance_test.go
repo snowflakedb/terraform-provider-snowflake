@@ -81,9 +81,9 @@ func TestAcc_IcebergTableFromRest_BasicUseCase(t *testing.T) {
 			HasExternalVolumeString(externalVolumeId.Name()).
 			HasCatalogString(catalogId.Name()).
 			HasAutoRefreshString(r.BooleanDefault).
-			HasTargetFileSizeString(string(sdk.IcebergTableTargetFileSizeAuto)).
-			HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyOptimized)).
-			HasIcebergMergeOnReadBehaviorString(string(sdk.IcebergTableIcebergMergeOnReadBehaviorAuto)).
+			HasTargetFileSizeEnum(sdk.IcebergTableTargetFileSizeAuto).
+			HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
+			HasIcebergMergeOnReadBehaviorEnum(sdk.IcebergTableIcebergMergeOnReadBehaviorAuto).
 			HasEnableIcebergMergeOnRead(true).
 			HasCommentEmpty().
 			HasReplaceInvalidCharacters(false).
@@ -134,9 +134,9 @@ func TestAcc_IcebergTableFromRest_BasicUseCase(t *testing.T) {
 			HasComment(comment).
 			HasReplaceInvalidCharacters(true).
 			HasAutoRefreshString("true").
-			HasTargetFileSizeString(string(sdk.IcebergTableTargetFileSizeAuto)).
-			HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyOptimized)).
-			HasIcebergMergeOnReadBehaviorString(string(sdk.IcebergTableIcebergMergeOnReadBehaviorAuto)).
+			HasTargetFileSizeEnum(sdk.IcebergTableTargetFileSizeAuto).
+			HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
+			HasIcebergMergeOnReadBehaviorEnum(sdk.IcebergTableIcebergMergeOnReadBehaviorAuto).
 			HasEnableIcebergMergeOnRead(true).
 			HasFullyQualifiedNameString(id.FullyQualifiedName()),
 		resourceshowoutputassert.IcebergTableShowOutput(t, ref).
@@ -276,9 +276,9 @@ func TestAcc_IcebergTableFromRest_CompleteUseCase(t *testing.T) {
 	).WithExternalVolume(externalVolumeId.Name()).
 		WithCatalog(catalogId.Name()).
 		WithCatalogNamespace(icebergRestCatalogNamespace).
-		WithPathLayout(string(sdk.IcebergTablePathLayoutHierarchical)).
+		WithPathLayoutEnum(sdk.IcebergTablePathLayoutHierarchical).
 		WithAutoRefresh("true").
-		WithStorageSerializationPolicy(string(sdk.StorageSerializationPolicyOptimized)).
+		WithStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
 		WithEnableIcebergMergeOnRead(true).
 		WithReplaceInvalidCharacters(true).
 		WithComment(comment)
@@ -301,13 +301,13 @@ func TestAcc_IcebergTableFromRest_CompleteUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasCatalogTableNameString(icebergRestCatalogTableName).
 						HasCatalogNamespaceString(icebergRestCatalogNamespace).
-						HasPathLayoutString(string(sdk.IcebergTablePathLayoutHierarchical)).
+						HasPathLayoutEnum(sdk.IcebergTablePathLayoutHierarchical).
 						HasExternalVolumeString(externalVolumeId.FullyQualifiedName()).
 						HasCatalogString(catalogId.FullyQualifiedName()).
 						HasAutoRefreshString("true").
-						HasTargetFileSizeString(string(sdk.IcebergTableTargetFileSizeAuto)).
-						HasStorageSerializationPolicyString(string(sdk.StorageSerializationPolicyOptimized)).
-						HasIcebergMergeOnReadBehaviorString(string(sdk.IcebergTableIcebergMergeOnReadBehaviorAuto)).
+						HasTargetFileSizeEnum(sdk.IcebergTableTargetFileSizeAuto).
+						HasStorageSerializationPolicyEnum(sdk.StorageSerializationPolicyOptimized).
+						HasIcebergMergeOnReadBehaviorEnum(sdk.IcebergTableIcebergMergeOnReadBehaviorAuto).
 						HasEnableIcebergMergeOnRead(true).
 						HasComment(comment).
 						HasReplaceInvalidCharacters(true).

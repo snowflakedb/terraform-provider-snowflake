@@ -2,7 +2,9 @@ package gen
 
 import (
 	"fmt"
+	"slices"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 )
 
@@ -75,9 +77,24 @@ func (m ResourceModel) importsFrom(inShow bool) bool {
 	return false
 }
 
-// ImportShowRowIgnored is true when the generated SetFieldsNotSetByRead writes nothing from the SHOW row.
+// ImportShowRowIgnored is true when the generated SetFieldsNotSetByRead and the checks write and read nothing from the SHOW row. The ext after the writes gets the row.
 func (m ResourceModel) ImportShowRowIgnored() bool {
-	return m.Hooks.SetFieldsNotSetByRead.Generate && !m.importsFrom(true) && len(m.ImportShowGuards()) == 0
+	return m.Hooks.SetFieldsNotSetByRead.Generate && !m.importsFrom(true) && len(m.ImportShowGuards()) == 0 && !m.importPassesShowRowToExt()
+}
+
+// importPassesShowRowToExt is true when the ext after the generated writes gets the SHOW row. An import that describes
+// passes the DESCRIBE details instead, so it can skip SHOW.
+func (m ResourceModel) importPassesShowRowToExt() bool {
+	return m.Hooks.AfterSetFieldsNotSetByRead.Present && !m.ImportNeedsDescribe()
+}
+
+// ImportAfterArgument is the object that the ext after the generated writes gets: the DESCRIBE details when the import
+// describes, otherwise the SHOW row.
+func (m ResourceModel) ImportAfterArgument() string {
+	if m.ImportNeedsDescribe() {
+		return m.Prefix() + "Details"
+	}
+	return m.Prefix()
 }
 
 // ImportNeedsDescribe is true when the generated import reads the DESCRIBE details: it writes an attribute from them or guards the variant with them.
@@ -120,27 +137,38 @@ func (m ResourceModel) guardsOf(fromShow bool) []ImportGuard {
 	return guards
 }
 
-// guardColumn is the column that a guard reads. SHOW wins over DESCRIBE.
-func (m ResourceModel) guardColumn(name string) (ssot.Column, bool, bool) {
-	if col, ok := findColumn(m.ShowColumns, name); ok {
+// guardColumn is the column that a guard reads, found by the SHOW and DESCRIBE key of the attribute. SHOW wins over DESCRIBE.
+func (m ResourceModel) guardColumn(showKey string) (ssot.Column, bool, bool) {
+	if col, ok := findColumnByShowKey(m.ShowColumns, showKey); ok {
 		return col, true, true
 	}
-	col, ok := findColumn(m.DescribeColumns, name)
+	col, ok := findColumnByShowKey(m.DescribeColumns, showKey)
 	return col, false, ok
 }
 
+func findColumnByShowKey(columns []ssot.Column, showKey string) (ssot.Column, bool) {
+	for _, column := range columns {
+		if column.Attr.EffectiveShowName() == showKey {
+			return column, true
+		}
+	}
+	return ssot.Column{}, false
+}
+
 // ImportGuards are the checks of the generated import that a fixed attribute has the value that the resource always
-// creates, read from the SHOW row or, when SHOW has no such column, from the DESCRIBE details.
+// creates, read from the SHOW row or, when SHOW has no such column, from the DESCRIBE details. The SHOW row can come from
+// a ShowByIdInSdk ext. A fixed attribute with an update mapping has no guard: an object of another type is converted
+// with ALTER, so the import accepts it.
 func (m ResourceModel) ImportGuards() []ImportGuard {
-	if !m.Hooks.ShowByIdInSdk.Generate {
+	if !m.Hooks.ShowByIdInSdk.Present {
 		return nil
 	}
 	var guards []ImportGuard
 	for _, attr := range m.Attributes {
-		if attr.FixedValue == "" {
+		if attr.FixedValue == "" || attr.ConvertsInPlace {
 			continue
 		}
-		col, fromShow, ok := m.guardColumn(attr.Name)
+		col, fromShow, ok := m.guardColumn(attr.ShowKey)
 		if !ok {
 			continue
 		}
@@ -163,9 +191,29 @@ func (m ResourceModel) ImportGuards() []ImportGuard {
 	return guards
 }
 
+// SupportsImportPermissiveMode is true when the resource has a mode-dependent import: the generated import writes an
+// attribute with a Snowflake default, or the import ext does (ImportPermissiveModeInExt).
+func (m ResourceModel) SupportsImportPermissiveMode() bool {
+	return len(m.ImportAttributeSets()) > 0 || m.ImportPermissiveModeInExt
+}
+
+// ImportPermissiveModeResources are the names of the resources of the definitions that support IMPORT_PERMISSIVE_MODE,
+// sorted. They are the ones that list it in the experiment documentation.
+func ImportPermissiveModeResources() []string {
+	var names []string
+	for _, object := range GetAllObjects() {
+		model := ModelFromInputObject(object, nil, nil)
+		if model.SupportsImportPermissiveMode() {
+			names = append(names, "snowflake_"+genhelpers.ToSnakeCase(model.Name))
+		}
+	}
+	slices.Sort(names)
+	return names
+}
+
 // ImportNeedsPermissiveMode is true when the import reads the experiment: the ext call, or an attribute written from SHOW or DESCRIBE.
 func (m ResourceModel) ImportNeedsPermissiveMode() bool {
-	return (m.Hooks.SetFieldsNotSetByRead.Present && !m.Hooks.SetFieldsNotSetByRead.Generate) || len(m.ImportAttributeSets()) > 0
+	return (m.Hooks.SetFieldsNotSetByRead.Present && !m.Hooks.SetFieldsNotSetByRead.Generate) || len(m.ImportAttributeSets()) > 0 || m.Hooks.AfterSetFieldsNotSetByRead.Present
 }
 
 func (m ResourceModel) importCall(attr ResourceAttribute, col ssot.Column, row string) string {
@@ -202,7 +250,7 @@ func (m ResourceModel) importCall(attr ResourceAttribute, col ssot.Column, row s
 
 // DescribeStateSets are the d.Set calls of a generated SetDescribeOutput: the required attributes that SHOW does not
 // return and DESCRIBE does, copied into state on every read. A required attribute is not drift-tracked by the generated
-// external changes, so this is how Read keeps it in sync with Snowflake. Only plain string columns are supported.
+// external changes, so this is how Read keeps it in sync with Snowflake. Only plain string and enum columns are supported.
 func (m ResourceModel) DescribeStateSets() []string {
 	if !m.Hooks.SetDescribeOutput.Generate {
 		return nil
@@ -229,8 +277,8 @@ func (m ResourceModel) DescribeStateSets() []string {
 		if _, skip := identity[col.Name]; skip || col.CreateOnly {
 			continue
 		}
-		if col.Type != ssot.AttrString || col.OptionalInShow || len(col.Children) > 0 {
-			panic(fmt.Sprintf("object %q: SetDescribeOutput is not generated for column %q: only a plain string is supported", m.Name, col.Name))
+		if (col.Type != ssot.AttrString && col.Type != ssot.AttrEnum) || col.OptionalInShow || len(col.Children) > 0 {
+			panic(fmt.Sprintf("object %q: SetDescribeOutput is not generated for column %q: only a plain string or enum is supported", m.Name, col.Name))
 		}
 		sets = append(sets, fmt.Sprintf("d.Set(%q, %sDetails.%s)", col.Name, m.Prefix(), column.GoName()))
 	}

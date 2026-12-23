@@ -287,14 +287,121 @@ func Test_ImportGuards(t *testing.T) {
 		require.NotContains(t, lifecycle, "Details, err :=")
 	})
 
-	t.Run("no guard when SHOW by id is an ext", func(t *testing.T) {
-		model := object(nil, []*ssot.Attribute{&source})
+	t.Run("the guard reads the row of a SHOW by id ext", func(t *testing.T) {
+		model := object([]*ssot.Attribute{&source}, nil)
+		require.Equal(t, []ImportGuard{{Attribute: "source", Value: "GLUE", Actual: "pool.Source", FromShow: true}}, model.ImportGuards())
+	})
+
+	t.Run("no guard for a fixed attribute that is converted in place", func(t *testing.T) {
+		converted := ssot.Attribute{Name: "source", Type: ssot.AttrString, FixedValue: "GLUE", UpdateMapping: ssot.CustomUpdate("convert")}
+		model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:       "Pool",
+			NamePlural: "Pools",
+			IdType:     "AccountObjectIdentifier",
+			Attributes: []ssot.Attribute{converted},
+			Show:       ssot.OutputSpec{Columns: []*ssot.Attribute{&source}},
+		}}, nil, nil)
 		require.Empty(t, model.ImportGuards())
 	})
 
-	t.Run("a fixed attribute reported only by DESCRIBE is not copied from the config", func(t *testing.T) {
+	t.Run("a fixed attribute is not copied from the config", func(t *testing.T) {
 		model := object([]*ssot.Attribute{&comment}, []*ssot.Attribute{&source}, ssot.WithShowByIdInSdk(ssot.Generated()))
 		require.NotContains(t, model.SetStateToValueFromConfigFields(), "source")
-		require.Contains(t, model.SetStateToValueFromConfigFields(), "kind")
+		require.NotContains(t, model.SetStateToValueFromConfigFields(), "kind")
 	})
+
+	t.Run("a fixed attribute reported by SHOW is written by SetConfigFields", func(t *testing.T) {
+		model := object([]*ssot.Attribute{&comment, &source}, nil, ssot.WithSetConfigFields(ssot.Generated()))
+		names := make([]string, 0, len(model.ConfigFieldSets))
+		for _, set := range model.ConfigFieldSets {
+			names = append(names, set.Name)
+		}
+		require.Contains(t, names, "source")
+	})
+
+	t.Run("the column is found by the SHOW key of the attribute", func(t *testing.T) {
+		poolType := ssot.Attribute{Name: "pool_type", ShowName: "type", Type: ssot.AttrString, FixedValue: "A"}
+		showType := ssot.Attribute{Name: "type", Type: ssot.AttrString}
+		model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:          "Pool",
+			NamePlural:    "Pools",
+			IdType:        "AccountObjectIdentifier",
+			Attributes:    []ssot.Attribute{poolType},
+			Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&showType}},
+			ResourceHooks: []ssot.ResourceHookOption{ssot.WithShowByIdInSdk(ssot.Generated())},
+		}}, nil, nil)
+		require.Equal(t, []ImportGuard{{Attribute: "pool_type", Value: "A", Actual: "pool.Type", FromShow: true}}, model.ImportGuards())
+	})
+}
+
+func Test_AfterSetFieldsNotSetByRead(t *testing.T) {
+	object := func(hooks ...ssot.ResourceHookOption) ResourceModel {
+		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:          "Pool",
+			NamePlural:    "Pools",
+			IdType:        "AccountObjectIdentifier",
+			Attributes:    []ssot.Attribute{{Name: "comment", Type: ssot.AttrString}},
+			Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{{Name: "comment", Type: ssot.AttrString}}},
+			ResourceHooks: append([]ssot.ResourceHookOption{ssot.WithSetFieldsNotSetByRead(ssot.Generated()), ssot.WithShowByIdInSdk(ssot.Generated())}, hooks...),
+		}}, nil, nil)
+	}
+
+	t.Run("the ext is called after the generated writes with the SHOW row", func(t *testing.T) {
+		model := object(ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()))
+		require.False(t, model.ImportShowRowIgnored())
+		require.True(t, model.ImportNeedsPermissiveMode())
+		lifecycle := renderLifecycle(t, model)
+		require.Contains(t, lifecycle, "pool, err := meta.(*provider.Context).Client.Pools.ShowByID(ctx, id)")
+		require.Contains(t, lifecycle, "poolAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, pool, importPermissiveMode),")
+	})
+
+	t.Run("no call without the hook", func(t *testing.T) {
+		require.NotContains(t, renderLifecycle(t, object()), "AfterSetFieldsNotSetByReadExt")
+	})
+
+	t.Run("an import that describes passes the details to the ext and skips SHOW", func(t *testing.T) {
+		kind := ssot.Attribute{Name: "kind", Type: ssot.AttrString, FixedValue: "A"}
+		model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:       "Pool",
+			NamePlural: "Pools",
+			IdType:     "AccountObjectIdentifier",
+			Attributes: []ssot.Attribute{kind},
+			Describe:   ssot.OutputSpec{Columns: []*ssot.Attribute{&kind}},
+			ResourceHooks: []ssot.ResourceHookOption{
+				ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+				ssot.WithShowByIdInSdk(ssot.Generated()),
+				ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
+			},
+		}}, nil, nil)
+		require.True(t, model.ImportShowRowIgnored())
+		require.True(t, model.ImportSkipsShow())
+		require.Equal(t, "poolDetails", model.ImportAfterArgument())
+		lifecycle := renderLifecycle(t, model)
+		require.Contains(t, lifecycle, "poolAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, poolDetails, importPermissiveMode),")
+		require.NotContains(t, lifecycle, "ShowByID(ctx, id)")
+	})
+}
+
+func Test_SupportsImportPermissiveMode(t *testing.T) {
+	withDefault := ssot.Attribute{Name: "enabled", Type: ssot.AttrBool, HasSnowflakeDefault: true}
+	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
+	object := func(attributes []ssot.Attribute, inExt bool) ResourceModel {
+		columns := make([]*ssot.Attribute, len(attributes))
+		for i := range attributes {
+			columns[i] = &attributes[i]
+		}
+		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:                      "Pool",
+			NamePlural:                "Pools",
+			IdType:                    "AccountObjectIdentifier",
+			Attributes:                attributes,
+			Show:                      ssot.OutputSpec{Columns: columns},
+			ImportPermissiveModeInExt: inExt,
+			ResourceHooks:             []ssot.ResourceHookOption{ssot.WithSetFieldsNotSetByRead(ssot.Generated())},
+		}}, nil, nil)
+	}
+
+	require.True(t, object([]ssot.Attribute{withDefault}, false).SupportsImportPermissiveMode())
+	require.False(t, object([]ssot.Attribute{comment}, false).SupportsImportPermissiveMode())
+	require.True(t, object([]ssot.Attribute{comment}, true).SupportsImportPermissiveMode())
 }

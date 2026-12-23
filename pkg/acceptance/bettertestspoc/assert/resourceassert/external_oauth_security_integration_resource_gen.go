@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type ExternalOauthSecurityIntegrationResourceAssert struct {
@@ -57,6 +58,11 @@ func (e *ExternalOauthSecurityIntegrationResourceAssert) HasExternalOauthAnyRole
 	return e
 }
 
+func (e *ExternalOauthSecurityIntegrationResourceAssert) HasExternalOauthAnyRoleModeEnum(expected sdk.ExternalOauthSecurityIntegrationAnyRoleModeOption) *ExternalOauthSecurityIntegrationResourceAssert {
+	e.StringValueSet("external_oauth_any_role_mode", string(expected))
+	return e
+}
+
 func (e *ExternalOauthSecurityIntegrationResourceAssert) HasExternalOauthAudienceList(expected ...string) *ExternalOauthSecurityIntegrationResourceAssert {
 	e.SetContainsExactlyStringValues("external_oauth_audience_list", expected...)
 	return e
@@ -102,6 +108,11 @@ func (e *ExternalOauthSecurityIntegrationResourceAssert) HasExternalOauthSnowfla
 	return e
 }
 
+func (e *ExternalOauthSecurityIntegrationResourceAssert) HasExternalOauthSnowflakeUserMappingAttributeEnum(expected sdk.ExternalOauthSecurityIntegrationSnowflakeUserMappingAttributeOption) *ExternalOauthSecurityIntegrationResourceAssert {
+	e.StringValueSet("external_oauth_snowflake_user_mapping_attribute", string(expected))
+	return e
+}
+
 func (e *ExternalOauthSecurityIntegrationResourceAssert) HasExternalOauthTokenUserMappingClaim(expected ...string) *ExternalOauthSecurityIntegrationResourceAssert {
 	e.SetContainsExactlyStringValues("external_oauth_token_user_mapping_claim", expected...)
 	return e
@@ -109,6 +120,11 @@ func (e *ExternalOauthSecurityIntegrationResourceAssert) HasExternalOauthTokenUs
 
 func (e *ExternalOauthSecurityIntegrationResourceAssert) HasExternalOauthType(expected string) *ExternalOauthSecurityIntegrationResourceAssert {
 	e.StringValueSet("external_oauth_type", expected)
+	return e
+}
+
+func (e *ExternalOauthSecurityIntegrationResourceAssert) HasExternalOauthTypeEnum(expected sdk.ExternalOauthSecurityIntegrationTypeOption) *ExternalOauthSecurityIntegrationResourceAssert {
+	e.StringValueSet("external_oauth_type", string(expected))
 	return e
 }
 

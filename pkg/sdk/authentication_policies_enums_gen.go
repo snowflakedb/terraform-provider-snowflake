@@ -40,6 +40,7 @@ type AuthenticationMethodsOption string
 const (
 	AuthenticationMethodsOptionAll                     AuthenticationMethodsOption = "ALL"
 	AuthenticationMethodsOptionSaml                    AuthenticationMethodsOption = "SAML"
+	AuthenticationMethodsOptionOidc                    AuthenticationMethodsOption = "OIDC"
 	AuthenticationMethodsOptionPassword                AuthenticationMethodsOption = "PASSWORD"
 	AuthenticationMethodsOptionOauth                   AuthenticationMethodsOption = "OAUTH"
 	AuthenticationMethodsOptionKeypair                 AuthenticationMethodsOption = "KEYPAIR"
@@ -50,6 +51,7 @@ const (
 var AllAuthenticationMethodsOptions = []AuthenticationMethodsOption{
 	AuthenticationMethodsOptionAll,
 	AuthenticationMethodsOptionSaml,
+	AuthenticationMethodsOptionOidc,
 	AuthenticationMethodsOptionPassword,
 	AuthenticationMethodsOptionOauth,
 	AuthenticationMethodsOptionKeypair,
@@ -64,6 +66,8 @@ func ToAuthenticationMethodsOption(s string) (AuthenticationMethodsOption, error
 		return AuthenticationMethodsOptionAll, nil
 	case string(AuthenticationMethodsOptionSaml):
 		return AuthenticationMethodsOptionSaml, nil
+	case string(AuthenticationMethodsOptionOidc):
+		return AuthenticationMethodsOptionOidc, nil
 	case string(AuthenticationMethodsOptionPassword):
 		return AuthenticationMethodsOptionPassword, nil
 	case string(AuthenticationMethodsOptionOauth):

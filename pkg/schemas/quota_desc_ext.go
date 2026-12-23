@@ -1,6 +1,9 @@
 package schemas
 
 import (
+	"time"
+
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -59,6 +62,22 @@ func (quotaDetailsToSchemaMapper) additionalSchema() map[string]*schema.Schema {
 			"last_notification_time": quotaComputedValue(schema.TypeString),
 			"added_timestamp":        quotaComputedValue(schema.TypeString),
 		}),
+		"custom_actions": quotaComputedNestedList(map[string]*schema.Schema{
+			"action_id":                 quotaComputedValue(schema.TypeString),
+			"procedure":                 quotaComputedValue(schema.TypeString),
+			"procedure_arguments":       quotaComputedStringList(),
+			"spend_strategy":            quotaComputedValue(schema.TypeString),
+			"threshold":                 quotaComputedValue(schema.TypeInt),
+			"last_trigger_attempt_time": quotaComputedValue(schema.TypeString),
+			"added_timestamp":           quotaComputedValue(schema.TypeString),
+		}),
+		"cycle_start_action": quotaComputedNestedList(map[string]*schema.Schema{
+			"action_id":                 quotaComputedValue(schema.TypeString),
+			"procedure":                 quotaComputedValue(schema.TypeString),
+			"procedure_arguments":       quotaComputedStringList(),
+			"added_timestamp":           quotaComputedValue(schema.TypeString),
+			"last_trigger_attempt_time": quotaComputedValue(schema.TypeString),
+		}),
 	}
 }
 
@@ -69,6 +88,8 @@ func (quotaDetailsToSchemaMapper) additionalToSchema(src *sdk.QuotaDetails, dst 
 	dst["config"] = []any{quotaConfigToSchema(src.Config)}
 	dst["notification_thresholds"] = quotaNotificationThresholdsToDescribe(src.NotificationThresholds)
 	dst["notification_integrations"] = quotaNotificationIntegrationsToDescribe(src.NotificationIntegrations)
+	dst["custom_actions"] = quotaCustomActionsToDescribe(src.CustomActions)
+	dst["cycle_start_action"] = quotaCycleStartActionToDescribe(src.CycleStartAction)
 }
 
 func quotaNotificationThresholdsToDescribe(thresholds []sdk.QuotaNotificationThreshold) []any {
@@ -99,6 +120,52 @@ func quotaNotificationIntegrationsToDescribe(integrations []sdk.QuotaNotificatio
 		}
 	}
 	return result
+}
+
+func quotaTimeToDescribe(value *time.Time) string {
+	if value == nil {
+		return ""
+	}
+	return value.String()
+}
+
+func quotaCustomActionsToDescribe(actions []sdk.QuotaCustomAction) []any {
+	result := make([]any, len(actions))
+	for i, action := range actions {
+		result[i] = map[string]any{
+			"action_id":                 action.ActionId,
+			"procedure":                 action.ProcedureId.FullyQualifiedName(),
+			"procedure_arguments":       collections.ToAnySlice(action.ProcedureArgs),
+			"spend_strategy":            string(action.SpendStrategy),
+			"threshold":                 action.Threshold,
+			"last_trigger_attempt_time": quotaTimeToDescribe(action.LastTriggerAttemptTime),
+			"added_timestamp":           action.AddedTimestamp.String(),
+		}
+	}
+	return result
+}
+
+func quotaCycleStartActionToDescribe(action *sdk.QuotaCycleStartAction) []any {
+	if action == nil {
+		return []any{}
+	}
+	stringOrEmpty := func(value *string) string {
+		if value == nil {
+			return ""
+		}
+		return *value
+	}
+	procedure := stringOrEmpty(action.ProcedureFqn)
+	if id, err := action.ProcedureId(); err == nil {
+		procedure = id.FullyQualifiedName()
+	}
+	return []any{map[string]any{
+		"action_id":                 stringOrEmpty(action.ActionId),
+		"procedure":                 procedure,
+		"procedure_arguments":       collections.ToAnySlice(action.ProcedureArgs),
+		"added_timestamp":           quotaTimeToDescribe(action.AddedTimestamp),
+		"last_trigger_attempt_time": quotaTimeToDescribe(action.LastTriggerAttemptTime),
+	}}
 }
 
 func quotaScopeToSchema(scope sdk.QuotaScope) map[string]any {

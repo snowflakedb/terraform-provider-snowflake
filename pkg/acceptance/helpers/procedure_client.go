@@ -203,19 +203,22 @@ func (c *ProcedureClient) formatProcedureDefinition(definition string) string {
 	return strings.Replace(strings.ReplaceAll(definition, "\t", "  "), "\n", "", 1)
 }
 
+// SampleJavaDefinition returns the first argument; additionalArgNames are declared as additional (unused) parameters.
 // Session argument is needed: https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-java#data-access-example
 // More references: https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-java
-func (c *ProcedureClient) SampleJavaDefinition(t *testing.T, className string, funcName string, argName string) string {
+func (c *ProcedureClient) SampleJavaDefinition(t *testing.T, className string, funcName string, argName string, additionalArgNames ...string) string {
 	t.Helper()
+
+	params := "String " + strings.Join(append([]string{argName}, additionalArgNames...), ", String ")
 
 	return c.formatProcedureDefinition(fmt.Sprintf(`
 	import com.snowflake.snowpark_java.*;
 	class %[1]s {
-		public static String %[2]s(Session session, String %[3]s) {
+		public static String %[2]s(Session session, %[4]s) {
 			return %[3]s;
 		}
 	}
-`, className, funcName, argName))
+`, className, funcName, argName, params))
 }
 
 func (c *ProcedureClient) SampleJavaDefinitionNoArgs(t *testing.T, className string, funcName string) string {
@@ -244,30 +247,36 @@ func (c *ProcedureClient) SampleJavascriptDefinition(t *testing.T, argName strin
 `, argName))
 }
 
-func (c *ProcedureClient) SamplePythonDefinition(t *testing.T, funcName string, argName string) string {
+// SamplePythonDefinition uses the first argument; additionalArgNames are declared as additional (unused) parameters.
+func (c *ProcedureClient) SamplePythonDefinition(t *testing.T, funcName string, argName string, additionalArgNames ...string) string {
 	t.Helper()
 
+	params := strings.Join(append([]string{argName}, additionalArgNames...), ", ")
+
 	return c.formatProcedureDefinition(fmt.Sprintf(`
-def %[1]s(%[2]s):
+def %[1]s(%[3]s):
 	result = ''
 	for a in range(5):
 		result += %[2]s
 	return result
-`, funcName, argName))
+`, funcName, argName, params))
 }
 
+// SampleScalaDefinition returns the first argument; additionalArgNames are declared as additional (unused) parameters.
 // https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-scala
-func (c *ProcedureClient) SampleScalaDefinition(t *testing.T, className string, funcName string, argName string) string {
+func (c *ProcedureClient) SampleScalaDefinition(t *testing.T, className string, funcName string, argName string, additionalArgNames ...string) string {
 	t.Helper()
+
+	params := strings.Join(append([]string{argName}, additionalArgNames...), " : String, ") + " : String"
 
 	return c.formatProcedureDefinition(fmt.Sprintf(`
 	import com.snowflake.snowpark_java.Session
 	class %[1]s {
-		def %[2]s(session : Session, %[3]s : String): String = {
+		def %[2]s(session : Session, %[4]s): String = {
 			return %[3]s
 		}
 	}
-`, className, funcName, argName))
+`, className, funcName, argName, params))
 }
 
 func (c *ProcedureClient) SampleSqlDefinition(t *testing.T) string {

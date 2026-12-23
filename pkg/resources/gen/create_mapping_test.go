@@ -45,7 +45,7 @@ func Test_ComputePoolCreateMappings_renderCreateFuncs(t *testing.T) {
 	require.Equal(t, `func computePoolApplyCreateOptionals(d *tfschema.ResourceData, request *sdk.CreateComputePoolRequest) error {
 	return errors.Join(
 		accountObjectIdentifierAttributeCreateBuilder(d, "for_application", request.WithForApplication),
-		listValueCreate(d, "backup_instance_families", &request.BackupInstanceFamilies, toComputePoolBackupInstanceFamilies),
+		listValueCreate(d, "backup_instance_families", &request.BackupInstanceFamilies, enumFromAny(sdk.ToComputePoolInstanceFamily)),
 		booleanStringAttributeCreateBuilder(d, "auto_resume", request.WithAutoResume),
 		booleanStringAttributeCreateBuilder(d, "initially_suspended", request.WithInitiallySuspended),
 		intAttributeWithSpecialDefaultCreateBuilder(d, "auto_suspend_secs", request.WithAutoSuspendSecs),
@@ -263,7 +263,7 @@ func Test_attachCreateMappings_collectionsUseElementMappers(t *testing.T) {
 
 	require.Equal(t, `func widgetApplyCreateOptionals(d *tfschema.ResourceData, request *sdk.CreateWidgetRequest) error {
 	return errors.Join(
-		setMappedValueCreateBuilder(d, "modes", request.WithModes, toWidgetModes),
+		setMappedValueCreateBuilder(d, "modes", request.WithModes, enumFromAny(sdk.ToWidgetMode)),
 		listValueCreate(d, "labels", &request.Labels, toWidgetLabels),
 		stringSetCreateBuilder(d, "emails", request.WithEmails),
 		setMappedValueCreateBuilder(d, "client_policy", request.WithClientPolicy, toWidgetClientPolicy),
@@ -363,7 +363,7 @@ func Test_attachCreateMappings_nestedListBlocks(t *testing.T) {
 	errs := errors.Join(
 		stringAttributeCreateBuilder(d, prefix+"comment", request.WithComment),
 		attributeMappedValueCreateBuilder(d, prefix+"level", request.WithLevel, sdk.ToWidgetLevel),
-		listValueCreate(d, prefix+"kinds", &request.Kinds, toWidgetPolicyKinds),
+		listValueCreate(d, prefix+"kinds", &request.Kinds, enumFromAny(sdk.ToWidgetMode)),
 		accountObjectIdentifierAttributeCreateBuilder(d, prefix+"integration", request.WithIntegration),
 		singleBlockAttributeCreate(d, prefix+"limit", request.WithLimit, parseWidgetPolicyLimit),
 	)

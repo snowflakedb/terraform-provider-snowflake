@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type TaskResourceAssert struct {
@@ -57,6 +59,13 @@ func (t *TaskResourceAssert) HasAfter(expected ...string) *TaskResourceAssert {
 	return t
 }
 
+func (t *TaskResourceAssert) HasAfterSdk(expected ...sdk.SchemaObjectIdentifier) *TaskResourceAssert {
+	t.SetContainsExactlyStringValues("after", collections.Map(expected, func(value sdk.SchemaObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})...)
+	return t
+}
+
 func (t *TaskResourceAssert) HasAllowOverlappingExecution(expected string) *TaskResourceAssert {
 	t.StringValueSet("allow_overlapping_execution", expected)
 	return t
@@ -72,8 +81,18 @@ func (t *TaskResourceAssert) HasBinaryInputFormat(expected string) *TaskResource
 	return t
 }
 
+func (t *TaskResourceAssert) HasBinaryInputFormatEnum(expected sdk.BinaryInputFormat) *TaskResourceAssert {
+	t.StringValueSet("binary_input_format", string(expected))
+	return t
+}
+
 func (t *TaskResourceAssert) HasBinaryOutputFormat(expected string) *TaskResourceAssert {
 	t.StringValueSet("binary_output_format", expected)
+	return t
+}
+
+func (t *TaskResourceAssert) HasBinaryOutputFormatEnum(expected sdk.BinaryOutputFormat) *TaskResourceAssert {
+	t.StringValueSet("binary_output_format", string(expected))
 	return t
 }
 
@@ -114,6 +133,11 @@ func (t *TaskResourceAssert) HasClientSessionKeepAliveHeartbeatFrequency(expecte
 
 func (t *TaskResourceAssert) HasClientTimestampTypeMapping(expected string) *TaskResourceAssert {
 	t.StringValueSet("client_timestamp_type_mapping", expected)
+	return t
+}
+
+func (t *TaskResourceAssert) HasClientTimestampTypeMappingEnum(expected sdk.ClientTimestampTypeMapping) *TaskResourceAssert {
+	t.StringValueSet("client_timestamp_type_mapping", string(expected))
 	return t
 }
 
@@ -177,8 +201,18 @@ func (t *TaskResourceAssert) HasGeographyOutputFormat(expected string) *TaskReso
 	return t
 }
 
+func (t *TaskResourceAssert) HasGeographyOutputFormatEnum(expected sdk.GeographyOutputFormat) *TaskResourceAssert {
+	t.StringValueSet("geography_output_format", string(expected))
+	return t
+}
+
 func (t *TaskResourceAssert) HasGeometryOutputFormat(expected string) *TaskResourceAssert {
 	t.StringValueSet("geometry_output_format", expected)
+	return t
+}
+
+func (t *TaskResourceAssert) HasGeometryOutputFormatEnum(expected sdk.GeometryOutputFormat) *TaskResourceAssert {
+	t.StringValueSet("geometry_output_format", string(expected))
 	return t
 }
 
@@ -207,8 +241,18 @@ func (t *TaskResourceAssert) HasLogEventLevel(expected string) *TaskResourceAsse
 	return t
 }
 
+func (t *TaskResourceAssert) HasLogEventLevelEnum(expected sdk.LogLevel) *TaskResourceAssert {
+	t.StringValueSet("log_event_level", string(expected))
+	return t
+}
+
 func (t *TaskResourceAssert) HasLogLevel(expected string) *TaskResourceAssert {
 	t.StringValueSet("log_level", expected)
+	return t
+}
+
+func (t *TaskResourceAssert) HasLogLevelEnum(expected sdk.LogLevel) *TaskResourceAssert {
+	t.StringValueSet("log_level", string(expected))
 	return t
 }
 
@@ -259,8 +303,18 @@ func (t *TaskResourceAssert) HasServerlessTaskMaxStatementSize(expected string) 
 	return t
 }
 
+func (t *TaskResourceAssert) HasServerlessTaskMaxStatementSizeEnum(expected sdk.WarehouseSize) *TaskResourceAssert {
+	t.StringValueSet("serverless_task_max_statement_size", string(expected))
+	return t
+}
+
 func (t *TaskResourceAssert) HasServerlessTaskMinStatementSize(expected string) *TaskResourceAssert {
 	t.StringValueSet("serverless_task_min_statement_size", expected)
+	return t
+}
+
+func (t *TaskResourceAssert) HasServerlessTaskMinStatementSizeEnum(expected sdk.WarehouseSize) *TaskResourceAssert {
+	t.StringValueSet("serverless_task_min_statement_size", string(expected))
 	return t
 }
 
@@ -341,6 +395,11 @@ func (t *TaskResourceAssert) HasTimestampTypeMapping(expected string) *TaskResou
 	return t
 }
 
+func (t *TaskResourceAssert) HasTimestampTypeMappingEnum(expected sdk.TimestampTypeMapping) *TaskResourceAssert {
+	t.StringValueSet("timestamp_type_mapping", string(expected))
+	return t
+}
+
 func (t *TaskResourceAssert) HasTimestampTzOutputFormat(expected string) *TaskResourceAssert {
 	t.StringValueSet("timestamp_tz_output_format", expected)
 	return t
@@ -356,6 +415,11 @@ func (t *TaskResourceAssert) HasTraceLevel(expected string) *TaskResourceAssert 
 	return t
 }
 
+func (t *TaskResourceAssert) HasTraceLevelEnum(expected sdk.TraceLevel) *TaskResourceAssert {
+	t.StringValueSet("trace_level", string(expected))
+	return t
+}
+
 func (t *TaskResourceAssert) HasTransactionAbortOnError(expected bool) *TaskResourceAssert {
 	t.BoolValueSet("transaction_abort_on_error", expected)
 	return t
@@ -363,6 +427,11 @@ func (t *TaskResourceAssert) HasTransactionAbortOnError(expected bool) *TaskReso
 
 func (t *TaskResourceAssert) HasTransactionDefaultIsolationLevel(expected string) *TaskResourceAssert {
 	t.StringValueSet("transaction_default_isolation_level", expected)
+	return t
+}
+
+func (t *TaskResourceAssert) HasTransactionDefaultIsolationLevelEnum(expected sdk.TransactionDefaultIsolationLevel) *TaskResourceAssert {
+	t.StringValueSet("transaction_default_isolation_level", string(expected))
 	return t
 }
 
@@ -376,6 +445,11 @@ func (t *TaskResourceAssert) HasUnsupportedDdlAction(expected string) *TaskResou
 	return t
 }
 
+func (t *TaskResourceAssert) HasUnsupportedDdlActionEnum(expected sdk.UnsupportedDDLAction) *TaskResourceAssert {
+	t.StringValueSet("unsupported_ddl_action", string(expected))
+	return t
+}
+
 func (t *TaskResourceAssert) HasUseCachedResult(expected bool) *TaskResourceAssert {
 	t.BoolValueSet("use_cached_result", expected)
 	return t
@@ -383,6 +457,11 @@ func (t *TaskResourceAssert) HasUseCachedResult(expected bool) *TaskResourceAsse
 
 func (t *TaskResourceAssert) HasUserTaskManagedInitialWarehouseSize(expected string) *TaskResourceAssert {
 	t.StringValueSet("user_task_managed_initial_warehouse_size", expected)
+	return t
+}
+
+func (t *TaskResourceAssert) HasUserTaskManagedInitialWarehouseSizeEnum(expected sdk.WarehouseSize) *TaskResourceAssert {
+	t.StringValueSet("user_task_managed_initial_warehouse_size", string(expected))
 	return t
 }
 

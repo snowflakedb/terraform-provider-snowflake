@@ -1,7 +1,19 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/ -}}
 {{- $changes := .DescribeExternalChanges -}}
 func {{ .Prefix }}HandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.{{ .Name }}Details, withExternalChangesMarking bool) diag.Diagnostics {
-	if !withExternalChangesMarking || details == nil {
+	if details == nil {
+		return nil
+	}
+{{- with .DescribeFieldSets }}
+	if err := errors.Join(
+{{- range . }}
+		d.Set("{{ .Name }}", {{ .Expr }}),
+{{- end }}
+	); err != nil {
+		return diag.FromErr(err)
+	}
+{{- end }}
+	if !withExternalChangesMarking {
 		return nil
 	}
 {{- if $changes.Prepare }}

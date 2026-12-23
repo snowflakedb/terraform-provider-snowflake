@@ -68,30 +68,29 @@ func ToExecuteAs(s string) (ExecuteAs, error) {
 type ProcedureArgumentMode string
 
 const (
-	ProcedureArgumentModeIn     ProcedureArgumentMode = "IN"
-	ProcedureArgumentModeInput  ProcedureArgumentMode = "INPUT"
-	ProcedureArgumentModeOut    ProcedureArgumentMode = "OUT"
-	ProcedureArgumentModeOutput ProcedureArgumentMode = "OUTPUT"
+	ProcedureArgumentModeIn  ProcedureArgumentMode = "IN"
+	ProcedureArgumentModeOut ProcedureArgumentMode = "OUT"
 )
 
 var AllProcedureArgumentModes = []ProcedureArgumentMode{
 	ProcedureArgumentModeIn,
-	ProcedureArgumentModeInput,
 	ProcedureArgumentModeOut,
-	ProcedureArgumentModeOutput,
+}
+
+var AllProcedureArgumentModesString = []string{
+	string(ProcedureArgumentModeIn),
+	"INPUT",
+	string(ProcedureArgumentModeOut),
+	"OUTPUT",
 }
 
 func ToProcedureArgumentMode(s string) (ProcedureArgumentMode, error) {
 	s = strings.ToUpper(s)
 	switch s {
-	case string(ProcedureArgumentModeIn):
+	case string(ProcedureArgumentModeIn), "INPUT":
 		return ProcedureArgumentModeIn, nil
-	case string(ProcedureArgumentModeInput):
-		return ProcedureArgumentModeInput, nil
-	case string(ProcedureArgumentModeOut):
+	case string(ProcedureArgumentModeOut), "OUTPUT":
 		return ProcedureArgumentModeOut, nil
-	case string(ProcedureArgumentModeOutput):
-		return ProcedureArgumentModeOutput, nil
 	default:
 		return "", fmt.Errorf("invalid procedure argument mode: %s", s)
 	}

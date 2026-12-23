@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type ApiIntegrationExternalMcpOAuth2ResourceAssert struct {
@@ -69,6 +70,11 @@ func (a *ApiIntegrationExternalMcpOAuth2ResourceAssert) HasOauthAuthorizationEnd
 
 func (a *ApiIntegrationExternalMcpOAuth2ResourceAssert) HasOauthClientAuthMethod(expected string) *ApiIntegrationExternalMcpOAuth2ResourceAssert {
 	a.StringValueSet("oauth_client_auth_method", expected)
+	return a
+}
+
+func (a *ApiIntegrationExternalMcpOAuth2ResourceAssert) HasOauthClientAuthMethodEnum(expected sdk.ApiIntegrationOauthClientAuthMethod) *ApiIntegrationExternalMcpOAuth2ResourceAssert {
+	a.StringValueSet("oauth_client_auth_method", string(expected))
 	return a
 }
 

@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -43,24 +44,24 @@ func StorageIntegration(
 	resourceName string,
 	name string,
 	storageAllowedLocations []string,
-	storageProvider string,
+	storageProvider sdk.StorageProvider,
 ) *StorageIntegrationModel {
 	s := &StorageIntegrationModel{ResourceModelMeta: config.Meta(resourceName, resources.StorageIntegration)}
 	s.WithName(name)
 	s.WithStorageAllowedLocations(storageAllowedLocations)
-	s.WithStorageProvider(storageProvider)
+	s.WithStorageProviderEnum(storageProvider)
 	return s
 }
 
 func StorageIntegrationWithDefaultMeta(
 	name string,
 	storageAllowedLocations []string,
-	storageProvider string,
+	storageProvider sdk.StorageProvider,
 ) *StorageIntegrationModel {
 	s := &StorageIntegrationModel{ResourceModelMeta: config.DefaultMeta(resources.StorageIntegration)}
 	s.WithName(name)
 	s.WithStorageAllowedLocations(storageAllowedLocations)
-	s.WithStorageProvider(storageProvider)
+	s.WithStorageProviderEnum(storageProvider)
 	return s
 }
 
@@ -171,6 +172,11 @@ func (s *StorageIntegrationModel) WithStorageGcpServiceAccount(storageGcpService
 
 func (s *StorageIntegrationModel) WithStorageProvider(storageProvider string) *StorageIntegrationModel {
 	s.StorageProvider = tfconfig.StringVariable(storageProvider)
+	return s
+}
+
+func (s *StorageIntegrationModel) WithStorageProviderEnum(storageProvider sdk.StorageProvider) *StorageIntegrationModel {
+	s.StorageProvider = tfconfig.StringVariable(string(storageProvider))
 	return s
 }
 

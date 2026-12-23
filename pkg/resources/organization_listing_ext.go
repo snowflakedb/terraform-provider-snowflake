@@ -120,11 +120,8 @@ func organizationListingSetConfigFieldsExt(ctx context.Context, d *schema.Resour
 }
 
 // organizationListingSetFieldsNotSetByReadExt sets the name and the publish state on import.
-func organizationListingSetFieldsNotSetByReadExt(d *schema.ResourceData, id sdk.AccountObjectIdentifier, listing *sdk.Listing, importPermissiveMode bool) error {
-	return errors.Join(
-		d.Set("name", id.Name()),
-		importBooleanStringAttribute(d, "publish", importPermissiveMode, listing.State == sdk.ListingStatePublished),
-	)
+func organizationListingAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.AccountObjectIdentifier, listing *sdk.Listing, importPermissiveMode bool) error {
+	return importBooleanStringAttribute(d, "publish", importPermissiveMode, listing.State == sdk.ListingStatePublished)
 }
 
 // organizationListingHierarchyRenameExt renames the listing when its name changed.

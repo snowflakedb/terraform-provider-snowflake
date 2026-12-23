@@ -137,10 +137,6 @@ func ParseQuotaAdminEmails(value string) ([]string, error) {
 	return ParseCommaSeparatedStringArray(trimmed, true), nil
 }
 
-func (a QuotaCustomAction) ProcedureId() (SchemaObjectIdentifierWithArguments, error) {
-	return ParseSchemaObjectIdentifierWithArguments(a.ProcedureFqn)
-}
-
 func (a QuotaCycleStartAction) IsSet() bool {
 	return a.ProcedureFqn != nil && *a.ProcedureFqn != ""
 }
@@ -177,9 +173,15 @@ func ParseQuotaScope(value string) (*QuotaScope, error) {
 	return scope, nil
 }
 
-// DescribeManagedFields fills only what the quota resource manages: the scope, the config, and the notifications (thresholds and
-// integrations). DescribeDetails fills everything that the GET functions return.
+// DescribeManagedFields fills what the quota resource manages: the scope, the config, the notifications (thresholds and integrations),
+// the custom actions, and the cycle-start action. That is everything the GET functions return today, so it is the same as
+// DescribeDetails; it stays separate so that a GET function the resource doesn't manage can be added to DescribeDetails only.
 func (v *quotas) DescribeManagedFields(ctx context.Context, id SchemaObjectIdentifier) (*QuotaDetails, error) {
+	return v.DescribeDetails(ctx, id)
+}
+
+// DescribeDetails calls all the GET functions of a quota.
+func (v *quotas) DescribeDetails(ctx context.Context, id SchemaObjectIdentifier) (*QuotaDetails, error) {
 	details := &QuotaDetails{Id: id}
 
 	scope, err := v.GetQuotaScope(ctx, NewGetQuotaScopeQuotaRequest(id))
@@ -202,16 +204,6 @@ func (v *quotas) DescribeManagedFields(ctx context.Context, id SchemaObjectIdent
 		return nil, err
 	}
 	if details.NotificationIntegrations, err = v.GetNotificationIntegrations(ctx, NewGetNotificationIntegrationsQuotaRequest(id)); err != nil {
-		return nil, err
-	}
-
-	return details, nil
-}
-
-// DescribeDetails calls all the GET functions of a quota.
-func (v *quotas) DescribeDetails(ctx context.Context, id SchemaObjectIdentifier) (*QuotaDetails, error) {
-	details, err := v.DescribeManagedFields(ctx, id)
-	if err != nil {
 		return nil, err
 	}
 	if details.CustomActions, err = v.GetCustomActions(ctx, NewGetCustomActionsQuotaRequest(id)); err != nil {
@@ -326,4 +318,22 @@ func NewQuotaExcludeUsersByUserRequestFromIds(users ...AccountObjectIdentifier) 
 
 func NewQuotaSetAdminEmailsArgsRequestFromEmails(emails ...string) *QuotaSetAdminEmailsArgsRequest {
 	return NewQuotaSetAdminEmailsArgsRequest(strings.Join(emails, ", "))
+}
+
+// WithProcedureId sets the procedure of REMOVE_CUSTOM_ACTIONS from its identifier, rendered the way Snowflake matches it, e.g.
+// "db"."sch".PROC(VARCHAR), with only the identifiers that need it quoted. The procedure is matched by exact string: the fully quoted
+// FullyQualifiedName() or a fully unquoted form removes nothing and returns no error. REMOVE_CUSTOM_ACTIONS also has no spend
+// strategy argument, so it removes the actions of both strategies at the threshold.
+func (s *QuotaRemoveCustomActionsArgsRequest) WithProcedureId(procedureId SchemaObjectIdentifierWithArguments) *QuotaRemoveCustomActionsArgsRequest {
+	s.ProcedureFqn = String(quotaProcedureFqn(procedureId))
+	return s
+}
+
+func quotaProcedureFqn(id SchemaObjectIdentifierWithArguments) string {
+	return fmt.Sprintf("%s.%s.%s(%s)",
+		quoteIdentifierPartIfNeeded(id.DatabaseName()),
+		quoteIdentifierPartIfNeeded(id.SchemaName()),
+		quoteIdentifierPartIfNeeded(id.Name()),
+		id.argumentsSignature(),
+	)
 }

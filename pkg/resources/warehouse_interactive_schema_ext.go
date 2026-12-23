@@ -5,14 +5,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-// warehouseInteractiveAttributesModificationExt applies schema details the attribute generator does not emit.
-// auto_suspend keeps the IntDefault sentinel even though 0 is invalid (min 1).
-// A top-level set of identifiers, including tables, is generated.
-func warehouseInteractiveAttributesModificationExt(s map[string]*schema.Schema) map[string]*schema.Schema {
-	s["auto_suspend"].Default = IntDefault
-	return s
-}
-
 var warehouseInteractiveShowOutputSchemaExt = map[string]*schema.Schema{
 	ShowOutputAttributeName: {
 		Type:        schema.TypeList,

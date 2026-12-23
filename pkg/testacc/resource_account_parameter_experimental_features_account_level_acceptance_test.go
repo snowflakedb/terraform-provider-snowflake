@@ -32,11 +32,11 @@ func TestAcc_Experimental_AccountParameter_CatalogWritePath(t *testing.T) {
 	})
 
 	stageName := stage.ID().FullyQualifiedName()
-	legacyStringModel := model.AccountParameter("string_type", string(stringParam), "'module_a,module_b'")
-	identifierModel := model.AccountParameter("identifier_type", string(identifierParam), stageName)
-	floatModel := model.AccountParameter("float_type", string(floatParam), "3.0")
+	legacyStringModel := model.AccountParameter("string_type", stringParam, "'module_a,module_b'")
+	identifierModel := model.AccountParameter("identifier_type", identifierParam, stageName)
+	floatModel := model.AccountParameter("float_type", floatParam, "3.0")
 
-	catalogStringModel := model.AccountParameter("string_type", string(stringParam), "module_a,module_b")
+	catalogStringModel := model.AccountParameter("string_type", stringParam, "module_a,module_b")
 
 	experimentsDisabledProviderModel := providermodel.SnowflakeProvider().
 		WithAllEnabledByDefaultExperimentsDisabled()
@@ -69,13 +69,13 @@ func TestAcc_Experimental_AccountParameter_CatalogWritePath(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.AccountParameterResource(t, legacyStringModel.ResourceReference()).
-						HasKeyString(string(stringParam)).
+						HasKeyEnum(stringParam).
 						HasValueString("module_a,module_b"),
 					resourceassert.AccountParameterResource(t, identifierModel.ResourceReference()).
-						HasKeyString(string(identifierParam)).
+						HasKeyEnum(identifierParam).
 						HasValueString(stageName),
 					resourceassert.AccountParameterResource(t, floatModel.ResourceReference()).
-						HasKeyString(string(floatParam)).
+						HasKeyEnum(floatParam).
 						HasValueString("3.0"),
 				),
 			},
@@ -90,13 +90,13 @@ func TestAcc_Experimental_AccountParameter_CatalogWritePath(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.AccountParameterResource(t, catalogStringModel.ResourceReference()).
-						HasKeyString(string(stringParam)).
+						HasKeyEnum(stringParam).
 						HasValueString("module_a,module_b"),
 					resourceassert.AccountParameterResource(t, identifierModel.ResourceReference()).
-						HasKeyString(string(identifierParam)).
+						HasKeyEnum(identifierParam).
 						HasValueString(stageName),
 					resourceassert.AccountParameterResource(t, floatModel.ResourceReference()).
-						HasKeyString(string(floatParam)).
+						HasKeyEnum(floatParam).
 						HasValueString("3.0"),
 				),
 			},
@@ -108,7 +108,7 @@ func TestAcc_Experimental_AccountParameter_CatalogWritePath_NewParameters(t *tes
 	param := sdk.AccountParameterDisableUiDownloadButton
 	t.Cleanup(func() { testClient().Parameter.UnsetAccountParameter(t, param) })
 
-	parameterModel := model.AccountParameter("new_parameter", string(param), "true")
+	parameterModel := model.AccountParameter("new_parameter", param, "true")
 	experimentsDisabledProviderModel := providermodel.SnowflakeProvider().
 		WithAllEnabledByDefaultExperimentsDisabled()
 
@@ -129,7 +129,7 @@ func TestAcc_Experimental_AccountParameter_CatalogWritePath_NewParameters(t *tes
 				Check: assertThat(
 					t,
 					resourceassert.AccountParameterResource(t, parameterModel.ResourceReference()).
-						HasKeyString(string(param)).
+						HasKeyEnum(param).
 						HasValueString("true"),
 				),
 			},

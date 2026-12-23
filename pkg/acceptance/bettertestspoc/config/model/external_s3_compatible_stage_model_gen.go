@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -122,6 +123,11 @@ func (e *ExternalS3CompatibleStageModel) WithCloud(cloud string) *ExternalS3Comp
 	return e
 }
 
+func (e *ExternalS3CompatibleStageModel) WithCloudEnum(cloud sdk.StageCloud) *ExternalS3CompatibleStageModel {
+	e.Cloud = tfconfig.StringVariable(string(cloud))
+	return e
+}
+
 func (e *ExternalS3CompatibleStageModel) WithComment(comment string) *ExternalS3CompatibleStageModel {
 	e.Comment = tfconfig.StringVariable(comment)
 	return e
@@ -145,6 +151,11 @@ func (e *ExternalS3CompatibleStageModel) WithFullyQualifiedName(fullyQualifiedNa
 
 func (e *ExternalS3CompatibleStageModel) WithStageType(stageType string) *ExternalS3CompatibleStageModel {
 	e.StageType = tfconfig.StringVariable(stageType)
+	return e
+}
+
+func (e *ExternalS3CompatibleStageModel) WithStageTypeEnum(stageType sdk.StageType) *ExternalS3CompatibleStageModel {
+	e.StageType = tfconfig.StringVariable(string(stageType))
 	return e
 }
 

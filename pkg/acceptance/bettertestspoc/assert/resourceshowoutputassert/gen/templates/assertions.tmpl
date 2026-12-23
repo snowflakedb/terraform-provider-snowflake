@@ -23,6 +23,16 @@
 {{ end -}}
 
 {{ range .Attributes -}}
+    {{ if and .EnumType (not .SkipGeneration) -}}
+        {{/* Typed variant for a string field that holds an SDK enum. */}}
+        func ({{ $assertVar }} *{{ $assertName }}) Has{{ .Name }}{{ SdkMethodSuffix "enum" }}(expected {{ .EnumType }}) *{{ $assertName }} {
+            {{ $assertVar }}.{{ .AssertionCreator }}("{{ SnakeCase .Name }}", string(expected))
+            return {{ $assertVar }}
+        }
+    {{ end }}
+{{ end -}}
+
+{{ range .Attributes -}}
     {{ if and .EnumCollectionType (not .SkipGeneration) -}}
         {{/* Typed variant for a list or a set of enums. The slice itself gets no string assertion. */}}
         func ({{ $assertVar }} *{{ $assertName }}) Has{{ .Name }}{{ SdkMethodSuffix "enum" }}(expected ...{{ .EnumCollectionType }}) *{{ $assertName }} {

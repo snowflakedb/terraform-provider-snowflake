@@ -116,6 +116,13 @@ func (a *AuthenticationPolicyResourceAssert) HasSecurityIntegrations(expected ..
 	return a
 }
 
+func (a *AuthenticationPolicyResourceAssert) HasSecurityIntegrationsSdk(expected ...sdk.AccountObjectIdentifier) *AuthenticationPolicyResourceAssert {
+	a.SetContainsExactlyStringValues("security_integrations", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
+	return a
+}
+
 // typed assert for "workload_identity_policy" (type: List) is not currently supported
 
 ///////////////////////////////////

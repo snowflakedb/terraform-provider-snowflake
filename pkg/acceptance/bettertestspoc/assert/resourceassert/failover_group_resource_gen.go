@@ -44,13 +44,34 @@ func (f *FailoverGroupResourceAssert) HasAllowedAccounts(expected ...string) *Fa
 	return f
 }
 
+func (f *FailoverGroupResourceAssert) HasAllowedAccountsSdk(expected ...sdk.AccountIdentifier) *FailoverGroupResourceAssert {
+	f.SetContainsExactlyStringValues("allowed_accounts", collections.Map(expected, func(value sdk.AccountIdentifier) string {
+		return value.FullyQualifiedName()
+	})...)
+	return f
+}
+
 func (f *FailoverGroupResourceAssert) HasAllowedDatabases(expected ...string) *FailoverGroupResourceAssert {
 	f.SetContainsExactlyStringValues("allowed_databases", expected...)
 	return f
 }
 
+func (f *FailoverGroupResourceAssert) HasAllowedDatabasesSdk(expected ...sdk.AccountObjectIdentifier) *FailoverGroupResourceAssert {
+	f.SetContainsExactlyStringValues("allowed_databases", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
+	return f
+}
+
 func (f *FailoverGroupResourceAssert) HasAllowedExternalVolumes(expected ...string) *FailoverGroupResourceAssert {
 	f.SetContainsExactlyStringValues("allowed_external_volumes", expected...)
+	return f
+}
+
+func (f *FailoverGroupResourceAssert) HasAllowedExternalVolumesSdk(expected ...sdk.AccountObjectIdentifier) *FailoverGroupResourceAssert {
+	f.SetContainsExactlyStringValues("allowed_external_volumes", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return f
 }
 
@@ -68,6 +89,13 @@ func (f *FailoverGroupResourceAssert) HasAllowedIntegrationTypesEnum(expected ..
 
 func (f *FailoverGroupResourceAssert) HasAllowedShares(expected ...string) *FailoverGroupResourceAssert {
 	f.SetContainsExactlyStringValues("allowed_shares", expected...)
+	return f
+}
+
+func (f *FailoverGroupResourceAssert) HasAllowedSharesSdk(expected ...sdk.AccountObjectIdentifier) *FailoverGroupResourceAssert {
+	f.SetContainsExactlyStringValues("allowed_shares", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return f
 }
 

@@ -37,6 +37,8 @@ resource "snowflake_api_integration_git_repository_oauth2" "complete" {
   oauth_refresh_token_validity = 86400
   oauth_allowed_scopes         = ["read_repository"]
   oauth_username               = "my-git-user"
+  use_privatelink_endpoint     = "true"
+  tls_trusted_certificates     = ["my_db.my_schema.my_ca_secret"]
   api_allowed_prefixes         = ["https://gitlab.com/my-org/"]
   api_blocked_prefixes         = ["https://gitlab.com/my-org/private-repo/"]
   enabled                      = true
@@ -68,6 +70,8 @@ resource "snowflake_api_integration_git_repository_oauth2" "complete" {
 - `oauth_refresh_token_validity` (Number) Specifies the validity period (in seconds) for the OAuth 2.0 refresh token.
 - `oauth_username` (String) Specifies the username to authenticate with the Git repository using OAuth 2.0.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
+- `tls_trusted_certificates` (List of String) Specifies secrets containing certificates Snowflake trusts when connecting to a Git host over private link. Needed when the host uses a self-signed certificate or a private CA. Each entry must be a fully-qualified name of a Snowflake secret of type generic string.
+- `use_privatelink_endpoint` (String) (Default: fallback to Snowflake default - uses special value that cannot be set in the configuration manually (`default`)) Specifies whether to use the private link endpoint for Git HTTPS. Set this on the API integration, not inside the OAuth user authentication block. Available options are: "true" or "false". When the value is not set in the configuration the provider will put "default" there which means to use the Snowflake default for this value.
 
 ### Read-Only
 
@@ -103,6 +107,8 @@ Read-Only:
 - `oauth_refresh_token_validity` (Number)
 - `oauth_token_endpoint` (String)
 - `oauth_username` (String)
+- `tls_trusted_certificates` (List of String)
+- `use_privatelink_endpoint` (Boolean)
 - `user_auth_type` (String)
 
 

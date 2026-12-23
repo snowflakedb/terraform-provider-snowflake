@@ -134,11 +134,11 @@ func TestAcc_FileFormatJson_BasicUseCase(t *testing.T) {
 			HasNameString(id.Name()).
 			HasDatabaseString(id.DatabaseName()).
 			HasSchemaString(id.SchemaName()).
-			HasCompressionString(string(sdk.CsvCompressionGzip)).
+			HasCompressionEnum(sdk.JsonCompressionGzip).
 			HasDateFormatString("YYYY-MM-DD").
 			HasTimeFormatString("HH24:MI:SS").
 			HasTimestampFormatString("YYYY-MM-DD HH24:MI:SS.FF3").
-			HasBinaryFormatString(string(sdk.BinaryFormatBase64)).
+			HasBinaryFormatEnum(sdk.BinaryFormatBase64).
 			HasTrimSpace(r.BooleanTrue).
 			HasMultiLine(r.BooleanFalse).
 			HasFileExtensionString(".json").
@@ -256,7 +256,7 @@ func TestAcc_FileFormatJson_BasicUseCase(t *testing.T) {
 						HasDateFormat("AUTO").
 						HasTimeFormat("AUTO").
 						HasTimestampFormat("AUTO").
-						HasBinaryFormat(string(sdk.BinaryFormatHex)).
+						HasBinaryFormatEnum(sdk.BinaryFormatHex).
 						HasFileExtension("").
 						HasNullIfEmpty(),
 				),
@@ -349,11 +349,11 @@ func TestAcc_FileFormatJson_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 
 	completeModel := model.FileFormatJsonWithDefaultMeta(id.DatabaseName(), id.SchemaName(), id.Name()).
-		WithCompression(string(sdk.CsvCompressionGzip)).
+		WithCompressionEnum(sdk.JsonCompressionGzip).
 		WithDateFormat("YYYY-MM-DD").
 		WithTimeFormat("HH24:MI:SS").
 		WithTimestampFormat("YYYY-MM-DD HH24:MI:SS.FF3").
-		WithBinaryFormat(string(sdk.BinaryFormatBase64)).
+		WithBinaryFormatEnum(sdk.BinaryFormatBase64).
 		WithTrimSpace("true").
 		WithMultiLine("false").
 		WithFileExtension(".json").

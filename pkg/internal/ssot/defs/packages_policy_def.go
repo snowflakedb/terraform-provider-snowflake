@@ -127,7 +127,8 @@ var PackagesPolicy = ssot.Object{
 		ssot.WithDescribeInSdk(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
 		ssot.WithSetDescribeOutput(ssot.Generated()),
-		ssot.WithSetFieldsNotSetByRead(ssot.ExtCall()),
+		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
+		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithHierarchyRename(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
@@ -136,6 +137,7 @@ var PackagesPolicy = ssot.Object{
 		ssot.WithHandleExternalChangesInDescribe(ssot.ExtCall()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
 	},
+	ImportPermissiveModeInExt: true,
 	Attributes: []ssot.Attribute{
 		PackagesPolicyAttrs.Allowlist,
 		PackagesPolicyAttrs.Blocklist,

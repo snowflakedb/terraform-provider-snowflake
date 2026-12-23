@@ -55,7 +55,7 @@ func TestAcc_SecretWithBasicAuthentication_BasicUseCase(t *testing.T) {
 			HasName(id.Name()).
 			HasDatabaseName(id.DatabaseName()).
 			HasSchemaName(id.SchemaName()).
-			HasSecretType(string(sdk.SecretTypePassword)).
+			HasSecretTypeEnum(sdk.SecretTypePassword).
 			HasOwner(currentRole).
 			HasComment("").
 			HasOwnerRoleType("ROLE"),
@@ -97,7 +97,7 @@ func TestAcc_SecretWithBasicAuthentication_BasicUseCase(t *testing.T) {
 			HasName(id.Name()).
 			HasDatabaseName(id.DatabaseName()).
 			HasSchemaName(id.SchemaName()).
-			HasSecretType(string(sdk.SecretTypePassword)).
+			HasSecretTypeEnum(sdk.SecretTypePassword).
 			HasOwner(currentRole).
 			HasComment(comment).
 			HasOwnerRoleType("ROLE"),
@@ -227,7 +227,7 @@ func TestAcc_SecretWithBasicAuthentication_CompleteUseCase(t *testing.T) {
 			HasName(id.Name()).
 			HasDatabaseName(id.DatabaseName()).
 			HasSchemaName(id.SchemaName()).
-			HasSecretType(string(sdk.SecretTypePassword)).
+			HasSecretTypeEnum(sdk.SecretTypePassword).
 			HasOwner(currentRole).
 			HasComment(comment).
 			HasOwnerRoleType("ROLE"),
@@ -321,9 +321,9 @@ func TestAcc_SecretWithBasicAuthentication_ExternalSecretTypeChange(t *testing.T
 					assertThat(
 						t,
 						resourceassert.SecretWithBasicAuthenticationResource(t, secretModel.ResourceReference()).
-							HasSecretTypeString(string(sdk.SecretTypePassword)),
+							HasSecretTypeEnum(sdk.SecretTypePassword),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
-							HasSecretType(string(sdk.SecretTypePassword)),
+							HasSecretTypeEnum(sdk.SecretTypePassword),
 					),
 				),
 			},
@@ -344,9 +344,9 @@ func TestAcc_SecretWithBasicAuthentication_ExternalSecretTypeChange(t *testing.T
 					assertThat(
 						t,
 						resourceassert.SecretWithBasicAuthenticationResource(t, secretModel.ResourceReference()).
-							HasSecretTypeString(string(sdk.SecretTypePassword)),
+							HasSecretTypeEnum(sdk.SecretTypePassword),
 						resourceshowoutputassert.SecretShowOutput(t, secretModel.ResourceReference()).
-							HasSecretType(string(sdk.SecretTypePassword)),
+							HasSecretTypeEnum(sdk.SecretTypePassword),
 					),
 				),
 			},

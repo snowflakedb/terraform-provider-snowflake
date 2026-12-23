@@ -2,8 +2,6 @@ package resourceassert
 
 import (
 	"strconv"
-
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 func (e *ExternalGcsStageResourceAssert) HasDirectory(opts ExternalStageDirectoryTableAssert) *ExternalGcsStageResourceAssert {
@@ -38,16 +36,6 @@ func (e *ExternalGcsStageResourceAssert) HasEncryptionNone() *ExternalGcsStageRe
 	e.ValueSet("encryption.#", "1")
 	e.ValueSet("encryption.0.gcs_sse_kms.#", "0")
 	e.ValueSet("encryption.0.none.#", "1")
-	return e
-}
-
-func (e *ExternalGcsStageResourceAssert) HasStageTypeEnum(expected sdk.StageType) *ExternalGcsStageResourceAssert {
-	e.ValueSet("stage_type", string(expected))
-	return e
-}
-
-func (e *ExternalGcsStageResourceAssert) HasCloudEnum(expected sdk.StageCloud) *ExternalGcsStageResourceAssert {
-	e.ValueSet("cloud", string(expected))
 	return e
 }
 

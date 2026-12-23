@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -110,6 +111,11 @@ func (i *ImageRepositoryModel) WithComment(comment string) *ImageRepositoryModel
 
 func (i *ImageRepositoryModel) WithEncryption(encryption string) *ImageRepositoryModel {
 	i.Encryption = tfconfig.StringVariable(encryption)
+	return i
+}
+
+func (i *ImageRepositoryModel) WithEncryptionEnum(encryption sdk.ImageRepositoryEncryptionType) *ImageRepositoryModel {
+	i.Encryption = tfconfig.StringVariable(string(encryption))
 	return i
 }
 

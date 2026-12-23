@@ -74,8 +74,9 @@ func NestedDetailsElem(obj Object, attr *Attribute) string {
 }
 
 // ColumnFieldName is the Go field name of a column. It comes from EffectiveShowName.
+// A DESCRIBE property such as "null handling" has spaces, which are word separators like underscores.
 func ColumnFieldName(attr Attribute) string {
-	return genhelpers.SnakeCaseToCamel(attr.EffectiveShowName())
+	return genhelpers.SnakeCaseToCamel(strings.Join(strings.Fields(attr.EffectiveShowName()), "_"))
 }
 
 // ColumnField is the field ExtractStructDetails would report for one column.

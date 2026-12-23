@@ -160,7 +160,7 @@ type AlterFunctionRequest struct {
 type FunctionSetRequest struct {
 	Comment                    *string
 	ExternalAccessIntegrations []AccountObjectIdentifier
-	Secrets                    []SecretReference
+	Secrets                    *SecretsList
 	EnableConsoleOutput        *bool
 	LogEventLevel              *LogLevel
 	LogLevel                   *LogLevel
@@ -171,7 +171,6 @@ type FunctionSetRequest struct {
 type FunctionUnsetRequest struct {
 	Comment                    *bool
 	ExternalAccessIntegrations *bool
-	Secrets                    *bool
 	EnableConsoleOutput        *bool
 	LogEventLevel              *bool
 	LogLevel                   *bool

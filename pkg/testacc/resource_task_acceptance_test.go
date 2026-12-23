@@ -277,7 +277,7 @@ func TestAcc_Task_UpdatesInComplexDAG(t *testing.T) {
 						HasSchemaString(child3Id.SchemaName()).
 						HasNameString(child3Id.Name()).
 						HasStartedString(r.BooleanTrue).
-						HasAfterIdentifier(child1.ID(), child2.ID()).
+						HasAfterSdk(child1.ID(), child2.ID()).
 						HasSqlStatementString("SELECT 1"),
 					resourceshowoutputassert.TaskShowOutput(t, basicConfigModel.ResourceReference()).
 						HasCreatedOnNotEmpty().
@@ -300,7 +300,7 @@ func TestAcc_Task_UpdatesInComplexDAG(t *testing.T) {
 						HasNameString(child3Id.Name()).
 						HasStartedString(r.BooleanTrue).
 						HasCommentString(comment).
-						HasAfterIdentifier(child1.ID(), child2.ID()).
+						HasAfterSdk(child1.ID(), child2.ID()).
 						HasSqlStatementString("SELECT 123"),
 					resourceshowoutputassert.TaskShowOutput(t, basicConfigModelAfterUpdate.ResourceReference()).
 						HasCreatedOnNotEmpty().
@@ -1338,7 +1338,7 @@ func TestAcc_Task_ConvertStandaloneTaskToSubtask(t *testing.T) {
 						HasScheduleMinutes(5).
 						HasState(sdk.TaskStateStarted),
 					resourceassert.TaskResource(t, childTaskModel.ResourceReference()).
-						HasAfterIdentifier(id).
+						HasAfterSdk(id).
 						HasStartedString(r.BooleanTrue),
 					resourceshowoutputassert.TaskShowOutput(t, childTaskModel.ResourceReference()).
 						HasPredecessors(id).
@@ -1533,7 +1533,7 @@ func TestAcc_Task_SwitchScheduledWithAfter(t *testing.T) {
 					resourceassert.TaskResource(t, childTaskConfigModelWithAfter.ResourceReference()).
 						HasStartedString(r.BooleanTrue).
 						HasNoScheduleSet().
-						HasAfterIdentifier(rootId).
+						HasAfterSdk(rootId).
 						HasSuspendTaskAfterNumFailuresString("10"),
 				),
 			},
@@ -1611,7 +1611,7 @@ func TestAcc_Task_WithAfter(t *testing.T) {
 						HasScheduleMinutes(schedule),
 					resourceassert.TaskResource(t, childTaskConfigModelWithAfter.ResourceReference()).
 						HasStartedString(r.BooleanTrue).
-						HasAfterIdentifier(rootId),
+						HasAfterSdk(rootId),
 				),
 			},
 			{
@@ -1682,7 +1682,7 @@ func TestAcc_Task_WithAfter_issue4001(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.TaskResource(t, childTaskConfigModelWithAfter.ResourceReference()).
-						HasAfterIdentifier(rootId),
+						HasAfterSdk(rootId),
 				),
 			},
 		},
@@ -1927,7 +1927,7 @@ func TestAcc_Task_UpdateAfterExternally(t *testing.T) {
 					t,
 					resourceassert.TaskResource(t, childTaskConfigModelWithAfter.ResourceReference()).
 						HasStartedString(r.BooleanTrue).
-						HasAfterIdentifier(rootId),
+						HasAfterSdk(rootId),
 					resourceshowoutputassert.TaskShowOutput(t, childTaskConfigModelWithAfter.ResourceReference()).
 						HasState(sdk.TaskStateStarted).
 						HasTaskRelations(sdk.TaskRelations{Predecessors: []sdk.SchemaObjectIdentifier{rootId}}),
@@ -1951,7 +1951,7 @@ func TestAcc_Task_UpdateAfterExternally(t *testing.T) {
 					t,
 					resourceassert.TaskResource(t, childTaskConfigModelWithAfter.ResourceReference()).
 						HasStartedString(r.BooleanTrue).
-						HasAfterIdentifier(rootId),
+						HasAfterSdk(rootId),
 					resourceshowoutputassert.TaskShowOutput(t, childTaskConfigModelWithAfter.ResourceReference()).
 						HasState(sdk.TaskStateStarted).
 						HasTaskRelations(sdk.TaskRelations{Predecessors: []sdk.SchemaObjectIdentifier{rootId}}),
@@ -2011,7 +2011,7 @@ func TestAcc_Task_UpdateChildInQuotedDatabase(t *testing.T) {
 					t,
 					resourceassert.TaskResource(t, childTaskConfigModel.ResourceReference()).
 						HasStartedString(r.BooleanTrue).
-						HasAfterIdentifier(rootId).
+						HasAfterSdk(rootId).
 						HasSqlStatementString(statement),
 					objectassert.Task(t, rootId).HasState(sdk.TaskStateStarted),
 					objectassert.Task(t, childId).
@@ -2032,7 +2032,7 @@ func TestAcc_Task_UpdateChildInQuotedDatabase(t *testing.T) {
 					t,
 					resourceassert.TaskResource(t, childTaskConfigModelUpdatedStatement.ResourceReference()).
 						HasStartedString(r.BooleanTrue).
-						HasAfterIdentifier(rootId).
+						HasAfterSdk(rootId).
 						HasSqlStatementString(updatedStatement),
 					objectassert.Task(t, rootId).HasState(sdk.TaskStateStarted),
 					objectassert.Task(t, childId).
@@ -2085,7 +2085,7 @@ func TestAcc_Task_issue2207(t *testing.T) {
 						HasScheduleMinutes(schedule),
 					resourceassert.TaskResource(t, childTaskConfigModel.ResourceReference()).
 						HasStartedString(r.BooleanTrue).
-						HasAfterIdentifier(rootId).
+						HasAfterSdk(rootId).
 						HasCommentString("abc"),
 				),
 			},
@@ -2105,7 +2105,7 @@ func TestAcc_Task_issue2207(t *testing.T) {
 						HasScheduleMinutes(schedule),
 					resourceassert.TaskResource(t, childTaskConfigModelWithDifferentComment.ResourceReference()).
 						HasStartedString(r.BooleanTrue).
-						HasAfterIdentifier(rootId).
+						HasAfterSdk(rootId).
 						HasCommentString("def"),
 				),
 			},
@@ -2404,10 +2404,10 @@ func TestAcc_Task_StateUpgradeWithAfter(t *testing.T) {
 						HasNameString(id.Name()).
 						HasStartedString(r.BooleanFalse).
 						HasSqlStatementString(statement).
-						HasAfterIdentifier(rootTask.ID()).
+						HasAfterSdk(rootTask.ID()).
 						HasWarehouseString(testClient().Ids.WarehouseId().Name()).
 						HasUserTaskTimeoutMsString("50").
-						HasLogLevelString(string(sdk.LogLevelInfo)).
+						HasLogLevelEnum(sdk.LogLevelInfo).
 						HasAutocommitString("true").
 						HasJsonIndentString("4").
 						HasCommentString(comment),

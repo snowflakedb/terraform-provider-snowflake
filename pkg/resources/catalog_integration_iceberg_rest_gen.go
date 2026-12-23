@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -49,13 +50,21 @@ func ImportCatalogIntegrationIcebergRest(ctx context.Context, d *tfschema.Resour
 		return nil, err
 	}
 
-	catalogIntegrationIcebergRest, err := catalogIntegrationIcebergRestShowByIdInSdkExt(ctx, meta, id)
+	catalogIntegrationIcebergRestDetails, err := meta.(*provider.Context).Client.CatalogIntegrations.DescribeIcebergRestDetails(ctx, id)
 	if err != nil {
 		return nil, err
 	}
+	if string(catalogIntegrationIcebergRestDetails.CatalogSource) != "ICEBERG_REST" {
+		return nil, fmt.Errorf("invalid catalog_source, expected ICEBERG_REST, got %s", string(catalogIntegrationIcebergRestDetails.CatalogSource))
+	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
-	if err := catalogIntegrationIcebergRestSetFieldsNotSetByReadExt(d, id, catalogIntegrationIcebergRest, importPermissiveMode); err != nil {
+
+	if err := errors.Join(
+		d.Set("name", id.Name()),
+		importIntAttribute(d, "refresh_interval_seconds", importPermissiveMode, catalogIntegrationIcebergRestDetails.RefreshIntervalSeconds),
+		catalogIntegrationIcebergRestAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, catalogIntegrationIcebergRestDetails, importPermissiveMode),
+	); err != nil {
 		return nil, err
 	}
 	return []*tfschema.ResourceData{d}, nil
@@ -105,7 +114,7 @@ func ReadCatalogIntegrationIcebergRestFunc(withExternalChangesMarking bool) tfsc
 		if diags.HasError() {
 			return diags
 		}
-		diags = catalogIntegrationIcebergRestHandleExternalChangesInDescribeExt(ctx, d, meta, catalogIntegrationIcebergRestDetails, withExternalChangesMarking)
+		diags = catalogIntegrationIcebergRestAfterHandleExternalChangesInDescribeExt(ctx, d, meta, catalogIntegrationIcebergRestDetails, withExternalChangesMarking)
 		if diags.HasError() {
 			return diags
 		}
@@ -176,7 +185,16 @@ func catalogIntegrationIcebergRestApplySetUnset(d *tfschema.ResourceData) (*cata
 }
 
 func catalogIntegrationIcebergRestHandleExternalChangesInDescribe(d *tfschema.ResourceData, details *sdk.CatalogIntegrationIcebergRestDetails, withExternalChangesMarking bool) diag.Diagnostics {
-	if !withExternalChangesMarking || details == nil {
+	if details == nil {
+		return nil
+	}
+	if err := errors.Join(
+		d.Set("catalog_namespace", details.CatalogNamespace),
+		d.Set("catalog_source", details.CatalogSource),
+	); err != nil {
+		return diag.FromErr(err)
+	}
+	if !withExternalChangesMarking {
 		return nil
 	}
 	if err := handleExternalChangesToObjectInFlatDescribe(d,

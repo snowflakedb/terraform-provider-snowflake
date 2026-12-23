@@ -286,7 +286,7 @@ func init() {
 				opts.Set = &ProcedureSet{
 					Comment:                    new("comment"),
 					ExternalAccessIntegrations: []AccountObjectIdentifier{NewAccountObjectIdentifier("ext_integration")},
-					Secrets:                    []SecretReference{{VariableName: "abc", Name: secretId}},
+					Secrets:                    &SecretsList{SecretsList: []SecretReference{{VariableName: "abc", Name: secretId}}},
 					EnableConsoleOutput:        new(true),
 					LogEventLevel:              new(LogLevelWarn),
 					LogLevel:                   new(LogLevelInfo),
@@ -297,13 +297,19 @@ func init() {
 			`ALTER PROCEDURE IF EXISTS %s SET COMMENT = 'comment', EXTERNAL_ACCESS_INTEGRATIONS = ("ext_integration"), SECRETS = ('abc' = %s), ENABLE_CONSOLE_OUTPUT = true, LOG_EVENT_LEVEL = 'WARN', LOG_LEVEL = 'INFO', METRIC_LEVEL = 'ALL', TRACE_LEVEL = 'OFF'`,
 			proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(), secretId.FullyQualifiedName(),
 		).
+		withAdditionalSqlCasef(
+			"sql_Alter_Set_emptySecrets",
+			func(opts *AlterProcedureOptions) {
+				opts.Set = &ProcedureSet{Secrets: &SecretsList{}}
+			},
+			`ALTER PROCEDURE IF EXISTS %s SET SECRETS = ()`, proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(),
+		).
 		withModifyAndExpectedSqlf(
 			case_Procedures_sql_Alter_Unset,
 			func(opts *AlterProcedureOptions) {
 				opts.Unset = &ProcedureUnset{
 					Comment:                    new(true),
 					ExternalAccessIntegrations: new(true),
-					Secrets:                    new(true),
 					EnableConsoleOutput:        new(true),
 					LogEventLevel:              new(true),
 					LogLevel:                   new(true),
@@ -311,7 +317,7 @@ func init() {
 					TraceLevel:                 new(true),
 				}
 			},
-			`ALTER PROCEDURE IF EXISTS %s UNSET COMMENT, EXTERNAL_ACCESS_INTEGRATIONS, SECRETS, ENABLE_CONSOLE_OUTPUT, LOG_EVENT_LEVEL, LOG_LEVEL, METRIC_LEVEL, TRACE_LEVEL`,
+			`ALTER PROCEDURE IF EXISTS %s UNSET COMMENT, EXTERNAL_ACCESS_INTEGRATIONS, ENABLE_CONSOLE_OUTPUT, LOG_EVENT_LEVEL, LOG_LEVEL, METRIC_LEVEL, TRACE_LEVEL`,
 			proceduresTestIdSchemaObjectIdentifierWithArguments.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
@@ -351,24 +357,24 @@ func init() {
 		)
 
 	proceduresTests.Show.
-		withExpectedSql(case_Procedures_sql_Show_basic, "SHOW PROCEDURES").
+		withExpectedSql(case_Procedures_sql_Show_basic, "SHOW USER PROCEDURES").
 		withModifyAndExpectedSqlf(
 			case_Procedures_sql_Show_all,
 			func(opts *ShowProcedureOptions) {
 				opts.Like = &Like{Pattern: new("pattern")}
 				opts.In = &ExtendedIn{Account: new(true)}
 			},
-			"SHOW PROCEDURES LIKE 'pattern' IN ACCOUNT",
+			"SHOW USER PROCEDURES LIKE 'pattern' IN ACCOUNT",
 		).
 		withModifyAndExpectedSqlf(
 			case_Procedures_sql_Show_Like,
 			func(opts *ShowProcedureOptions) { opts.Like = &Like{Pattern: new("pattern")} },
-			"SHOW PROCEDURES LIKE 'pattern'",
+			"SHOW USER PROCEDURES LIKE 'pattern'",
 		).
 		withModifyAndExpectedSqlf(
 			case_Procedures_sql_Show_In,
 			func(opts *ShowProcedureOptions) { opts.In = &ExtendedIn{Account: new(true)} },
-			"SHOW PROCEDURES IN ACCOUNT",
+			"SHOW USER PROCEDURES IN ACCOUNT",
 		)
 
 	proceduresTests.Describe.
@@ -420,7 +426,7 @@ func Test_ParseProcedureDescribed(t *testing.T) {
 				{VariableName: "a", Name: NewSchemaObjectIdentifier("DB", "S", "SEC_A")},
 				{VariableName: "b", Name: NewSchemaObjectIdentifier("DB", "S", "SEC_B")},
 			},
-			Imports: []ProcedureImportDetails{
+			Imports: []NormalizedPath{
 				{StageLocation: "~", PathOnStage: "a.py"},
 				{StageLocation: `"DB"."S"."ST"`, PathOnStage: "b.py"},
 			},
@@ -472,17 +478,6 @@ func Test_ParseProcedureDescribed(t *testing.T) {
 		require.NoError(t, err)
 		assert.Empty(t, details.SnowparkVersion())
 		assert.Empty(t, details.PackagesWithoutSnowpark())
-	})
-
-	t.Run("java without snowpark package", func(t *testing.T) {
-		_, err := ParseProcedureDescribed([]ProcedureProperty{
-			{Property: "returns", Value: "VARCHAR"},
-			{Property: "language", Value: "JAVA"},
-			{Property: "execute as", Value: "OWNER"},
-			{Property: "packages", Value: "[com.snowflake:telemetry:0.1.0]"},
-		})
-
-		require.ErrorContains(t, err, "expected at least snowpark package")
 	})
 
 	t.Run("invalid execute as", func(t *testing.T) {

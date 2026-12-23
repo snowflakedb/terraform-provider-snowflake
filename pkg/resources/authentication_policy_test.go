@@ -38,9 +38,9 @@ func Test_parseAuthenticationPolicyNestedBlocks(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, mfa.EnforceMfaOnExternalAuthentication)
 	assert.Equal(t, sdk.EnforceMfaOnExternalAuthenticationOptionAll, *mfa.EnforceMfaOnExternalAuthentication)
-	assert.ElementsMatch(t, []sdk.MfaPolicyAllowedMethodsOptionListItem{
-		{Value: sdk.MfaPolicyAllowedMethodsOptionPasskey},
-		{Value: sdk.MfaPolicyAllowedMethodsOptionDuo},
+	assert.ElementsMatch(t, []sdk.MfaPolicyAllowedMethodsOption{
+		sdk.MfaPolicyAllowedMethodsOptionPasskey,
+		sdk.MfaPolicyAllowedMethodsOptionDuo,
 	}, mfa.AllowedMethods)
 
 	pat, err := parseAuthenticationPolicyPatPolicy(d, "pat_policy.0.")
@@ -58,9 +58,9 @@ func Test_parseAuthenticationPolicyNestedBlocks(t *testing.T) {
 
 	workload, err := parseAuthenticationPolicyWorkloadIdentityPolicy(d, "workload_identity_policy.0.")
 	require.NoError(t, err)
-	assert.ElementsMatch(t, []sdk.AllowedProviderOptionListItem{
-		{Value: sdk.AllowedProviderOptionAws},
-		{Value: sdk.AllowedProviderOptionOidc},
+	assert.ElementsMatch(t, []sdk.AllowedProviderOption{
+		sdk.AllowedProviderOptionAws,
+		sdk.AllowedProviderOptionOidc,
 	}, workload.AllowedProviders)
 	assert.Equal(t, []string{"123"}, workload.AllowedAwsAccounts)
 	assert.Nil(t, workload.AllowedAzureIssuers)

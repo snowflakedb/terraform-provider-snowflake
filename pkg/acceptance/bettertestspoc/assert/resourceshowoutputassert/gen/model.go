@@ -39,6 +39,8 @@ type ResourceShowOutputAssertionModel struct {
 	EnumCollectionType string
 	// EnumCollectionOrdered is true for a list, whose order is asserted.
 	EnumCollectionOrdered bool
+	// EnumType is the Go type of a string field that holds an SDK enum, such as sdk.PolicyKind. Empty otherwise.
+	EnumType string
 }
 
 func ModelFromSdkObjectDetails(sdkObject SdkObjectShowOutputDetails, preamble *genhelpers.PreambleModel, _ *log.Logger) ResourceShowOutputAssertionsModel {
@@ -47,6 +49,9 @@ func ModelFromSdkObjectDetails(sdkObject SdkObjectShowOutputDetails, preamble *g
 		attr := MapToResourceShowOutputAssertion(field)
 		if slices.Contains(sdkObject.SkipFields, field.Name) {
 			attr.SkipGeneration = true
+		}
+		if enum, ok := sdkObject.enumFields[field.Name]; ok {
+			attr.EnumType = enum
 		}
 		if collection, ok := sdkObject.enumCollections[field.Name]; ok {
 			attr.EnumCollectionType = collection.sdkType

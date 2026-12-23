@@ -102,7 +102,7 @@ func ReadExternalVolumeFunc(withExternalChangesMarking bool) tfschema.ReadContex
 		if err != nil {
 			return diag.FromErr(err)
 		}
-		if err = externalVolumeHandleExternalChangesExt(d, externalVolume, withExternalChangesMarking); err != nil {
+		if err = externalVolumeHandleExternalChanges(d, externalVolume, withExternalChangesMarking); err != nil {
 			return diag.FromErr(err)
 		}
 
@@ -170,6 +170,15 @@ func externalVolumeApplySetUnset(d *tfschema.ResourceData) (*externalVolumeAlter
 		return nil, errs
 	}
 	return &externalVolumeAlterRequests{set: set}, nil
+}
+
+func externalVolumeHandleExternalChanges(d *tfschema.ResourceData, externalVolume *sdk.ExternalVolume, withExternalChangesMarking bool) error {
+	if !withExternalChangesMarking {
+		return nil
+	}
+	return handleExternalChangesToObjectInShow(d,
+		outputMapping{"allow_writes", "allow_writes", externalVolume.AllowWrites, booleanStringFromBool(externalVolume.AllowWrites), nil},
+	)
 }
 
 func DeleteExternalVolume(ctx context.Context, d *tfschema.ResourceData, meta any) diag.Diagnostics {

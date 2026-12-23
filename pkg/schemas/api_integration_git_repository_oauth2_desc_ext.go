@@ -10,10 +10,12 @@ func (apiIntegrationGitRepositoryOauth2ToSchemaMapper) additionalSchema() map[st
 	return collections.MergeMaps(
 		apiIntegrationAllowedBlockedPrefixesSchema(),
 		apiIntegrationOauthAllowedScopesSchema(),
+		apiIntegrationTlsTrustedCertificatesSchema(),
 	)
 }
 
 func (apiIntegrationGitRepositoryOauth2ToSchemaMapper) additionalToSchema(src *sdk.ApiIntegrationGitRepositoryOauth2, dst map[string]any) {
 	apiIntegrationAllowedBlockedPrefixesToSchema(src.AllowedPrefixes, src.BlockedPrefixes, dst)
 	dst["oauth_allowed_scopes"] = src.OauthAllowedScopes
+	dst["tls_trusted_certificates"] = collections.Map(src.TlsTrustedCertificates, sdk.SchemaObjectIdentifier.FullyQualifiedName)
 }

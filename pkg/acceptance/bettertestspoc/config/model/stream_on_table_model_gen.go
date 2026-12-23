@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -150,6 +151,11 @@ func (s *StreamOnTableModel) WithStale(stale bool) *StreamOnTableModel {
 
 func (s *StreamOnTableModel) WithStreamType(streamType string) *StreamOnTableModel {
 	s.StreamType = tfconfig.StringVariable(streamType)
+	return s
+}
+
+func (s *StreamOnTableModel) WithStreamTypeEnum(streamType sdk.StreamSourceType) *StreamOnTableModel {
+	s.StreamType = tfconfig.StringVariable(string(streamType))
 	return s
 }
 
