@@ -117,6 +117,7 @@ func ReadNotificationIntegrationInboundAzureStorageQueueFunc(withExternalChanges
 			d.Set("azure_storage_queue_primary_uri", notificationIntegrationInboundAzureStorageQueueDetails.AzureStorageQueuePrimaryUri),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			notificationIntegrationInboundAzureStorageQueueSetConfigFields(d, notificationIntegrationInboundAzureStorageQueue),
+			notificationIntegrationInboundAzureStorageQueueAfterSetConfigFieldsExt(ctx, d, meta, notificationIntegrationInboundAzureStorageQueue),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -145,7 +146,7 @@ func UpdateNotificationIntegrationInboundAzureStorageQueue(ctx context.Context, 
 var notificationIntegrationInboundAzureStorageQueueCustomizeDiff = TrackingCustomDiffWrapper(resources.NotificationIntegrationInboundAzureStorageQueue, customdiff.All(
 	ComputedIfAnyAttributeChanged(notificationIntegrationInboundAzureStorageQueueSchema, ShowOutputAttributeName, "name", "enabled", "comment"),
 	ComputedIfAnyAttributeChanged(notificationIntegrationInboundAzureStorageQueueSchema, DescribeOutputAttributeName, "enabled", "notification_provider", "comment", "azure_storage_queue_primary_uri", "use_privatelink_endpoint"),
-	notificationIntegrationInboundAzureStorageQueueRecreateWhenProviderChanged,
+	RecreateWhenResourceStringFieldChangedExternally("notification_provider", "AZURE_STORAGE_QUEUE"),
 ))
 
 func notificationIntegrationInboundAzureStorageQueueParseIdFromConfig(d *tfschema.ResourceData) (sdk.AccountObjectIdentifier, error) {

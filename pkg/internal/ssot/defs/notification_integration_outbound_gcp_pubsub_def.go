@@ -30,10 +30,6 @@ var NotificationIntegrationOutboundGcpPubsub = ssot.Object{
 		" In production, Snowflake creates it only on an account hosted on Google Cloud, and rejects it on an account hosted on another cloud. `gcp_pubsub_service_account` in `describe_output` is the service account to grant access to the topic. The direction and the provider cannot be changed, so an integration replaced outside of Terraform with one of another direction or provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 	DescribeFailRead: true,
 	// The integration is recreated when it is replaced outside of Terraform with one of another direction or provider. Listed in the extension.
-	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
-		"notificationIntegrationOutboundGcpPubsubRecreateWhenProviderChanged",
-		"notificationIntegrationOutboundGcpPubsubRecreateWhenDirectionChanged",
-	},
 	// The CREATE request of a variant is named after the variant first, as in CreateOutboundGcpPubsubNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "OutboundGcpPubsubNotificationIntegration",
 	Generators: []ssot.GeneratorOption{

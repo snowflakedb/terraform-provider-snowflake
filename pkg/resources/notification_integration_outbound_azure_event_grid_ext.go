@@ -12,15 +12,6 @@ import (
 )
 
 // =============================================================================
-// Constructor
-// =============================================================================
-
-var (
-	notificationIntegrationOutboundAzureEventGridRecreateWhenProviderChanged  = RecreateWhenResourceStringFieldChangedExternally("notification_provider", string(sdk.NotificationIntegrationNotificationProviderAzureEventGrid))
-	notificationIntegrationOutboundAzureEventGridRecreateWhenDirectionChanged = RecreateWhenResourceTypeChangedExternally("direction", sdk.NotificationIntegrationDirectionOutbound, sdk.ToNotificationIntegrationDirection)
-)
-
-// =============================================================================
 // Request / mapping / Read-Update-Import helpers
 // =============================================================================
 
@@ -41,7 +32,3 @@ func notificationIntegrationOutboundAzureEventGridHandleExternalChangesInDescrib
 	}
 	return diag.FromErr(d.Set("azure_tenant_id", tenantId))
 }
-
-// =============================================================================
-// SDK incision points
-// =============================================================================

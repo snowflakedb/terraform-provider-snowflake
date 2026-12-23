@@ -38,10 +38,6 @@ var NotificationIntegrationOutboundAzureEventGrid = ssot.Object{
 		" In production, Snowflake creates it only on an account hosted on Azure, and rejects it on an account hosted on another cloud. `azure_consent_url` and `azure_multi_tenant_app_name` in `describe_output` are the values for granting access to the topic. DESCRIBE does not return the tenant, so `azure_tenant_id` is read from the consent URL. The direction and the provider cannot be changed, so an integration replaced outside of Terraform with one of another direction or provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 	DescribeFailRead: true,
 	// The integration is recreated when it is replaced outside of Terraform with one of another direction or provider. Listed in the extension.
-	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
-		"notificationIntegrationOutboundAzureEventGridRecreateWhenProviderChanged",
-		"notificationIntegrationOutboundAzureEventGridRecreateWhenDirectionChanged",
-	},
 	// The CREATE request of a variant is named after the variant first, as in CreateOutboundAzureEventGridNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "OutboundAzureEventGridNotificationIntegration",
 	Generators: []ssot.GeneratorOption{

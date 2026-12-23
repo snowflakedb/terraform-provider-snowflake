@@ -35,7 +35,8 @@ func appendDiffEntry(entries []CustomDiffEntry, present bool, key string, attrs 
 // CustomDiffCalls is every generated customdiff.All argument, in call order:
 // the hierarchy-rename ForceNew workaround for database and schema when the generated
 // hierarchy rename moves a schema object, then show_output, describe_output, parameters computed-if,
-// fully_qualified_name, the parameters custom diff, then AdditionalCustomizeDiffs in list order.
+// fully_qualified_name, the parameters custom diff, the recreation for a fixed attribute, then
+// AdditionalCustomizeDiffs in list order.
 func (m ResourceModel) CustomDiffCalls() []string {
 	schema := m.Prefix() + "Schema"
 	calls := make([]string, 0, 6)
@@ -57,6 +58,7 @@ func (m ResourceModel) CustomDiffCalls() []string {
 	if m.Hooks.ParametersCustomDiff.Present {
 		calls = append(calls, m.hookSymbol("ParametersCustomDiff", m.Hooks.ParametersCustomDiff))
 	}
+	calls = append(calls, m.recreateWhenFixedCalls()...)
 	for _, diff := range m.AdditionalCustomizeDiffs {
 		calls = append(calls, string(diff))
 	}
@@ -65,6 +67,23 @@ func (m ResourceModel) CustomDiffCalls() []string {
 			`TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("database")`,
 			`TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("schema")`,
 		}, calls...)
+	}
+	return calls
+}
+
+// recreateWhenFixedCalls recreate the resource when a fixed attribute changed outside of Terraform: the state holds the value
+// that SHOW or DESCRIBE reports, and a value other than FixedValue means the object was replaced with one of another type.
+// An attribute with an update mapping has none, because the resource converts other types in place.
+func (m ResourceModel) recreateWhenFixedCalls() []string {
+	var calls []string
+	for _, attr := range m.Attributes {
+		if attr.FixedValue == "" || attr.ConvertsInPlace {
+			continue
+		}
+		if _, _, ok := m.guardColumn(attr.ShowKey); !ok {
+			continue
+		}
+		calls = append(calls, fmt.Sprintf("RecreateWhenResourceStringFieldChangedExternally(%q, %q)", attr.Name, attr.FixedValue))
 	}
 	return calls
 }

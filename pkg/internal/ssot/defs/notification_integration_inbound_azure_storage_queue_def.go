@@ -46,9 +46,6 @@ var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
 		" `azure_storage_queue_primary_uri` and `use_privatelink_endpoint` cannot be changed, so a change recreates the integration; `use_privatelink_endpoint = true` needs a private link endpoint and has not been tested. `azure_tenant_id` is updated in place, which the ALTER page does not list but Snowflake accepts, and DESCRIBE does not return it, so it is read from the consent URL. `azure_consent_url` and `azure_multi_tenant_app_name` in `describe_output` are the values for granting access to the queue. An integration replaced outside of Terraform with one of another provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 	DescribeFailRead: true,
 	// The integration is recreated when it is replaced outside of Terraform with one of another provider. Listed in the extension.
-	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
-		"notificationIntegrationInboundAzureStorageQueueRecreateWhenProviderChanged",
-	},
 	// The CREATE request of a variant is named after the variant first, as in CreateInboundAzureStorageQueueNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "InboundAzureStorageQueueNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
@@ -69,6 +66,7 @@ var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
 		ssot.WithDescribeInSdk(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
+		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithSetDescribeOutput(ssot.Generated()),
 		ssot.WithSetStateToValuesFromConfig(ssot.Omitted()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),

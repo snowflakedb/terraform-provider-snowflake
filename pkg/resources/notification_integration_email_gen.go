@@ -158,7 +158,7 @@ func UpdateNotificationIntegrationEmail(ctx context.Context, d *tfschema.Resourc
 var notificationIntegrationEmailCustomizeDiff = TrackingCustomDiffWrapper(resources.NotificationIntegrationEmail, customdiff.All(
 	ComputedIfAnyAttributeChanged(notificationIntegrationEmailSchema, ShowOutputAttributeName, "name", "type", "enabled", "comment"),
 	ComputedIfAnyAttributeChanged(notificationIntegrationEmailSchema, DescribeOutputAttributeName, "enabled", "comment", "default_subject"),
-	notificationIntegrationEmailRecreateWhenTypeChanged,
+	RecreateWhenResourceStringFieldChangedExternally("type", "EMAIL"),
 ))
 
 func notificationIntegrationEmailParseIdFromConfig(d *tfschema.ResourceData) (sdk.AccountObjectIdentifier, error) {

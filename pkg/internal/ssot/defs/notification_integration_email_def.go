@@ -55,9 +55,6 @@ var NotificationIntegrationEmail = ssot.Object{
 		" The recipients have to be verified email addresses of the current account, and an empty list is the same as an omitted one. Snowflake keeps `default_subject` empty until it is set, and reports `Snowflake Email Notification` after it is removed from the configuration, which does not cause a diff. Snowflake does not rename notification integrations, so a change of `name` recreates the integration. An integration replaced outside of Terraform with one of another type is recreated.",
 	DescribeFailRead: true,
 	// The integration is recreated when it is replaced outside of Terraform with one of another type. Listed in the extension.
-	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
-		"notificationIntegrationEmailRecreateWhenTypeChanged",
-	},
 	// The CREATE request of a variant is named after the variant first, as in CreateEmailNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "EmailNotificationIntegration",
 	Generators: []ssot.GeneratorOption{

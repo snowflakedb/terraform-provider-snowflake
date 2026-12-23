@@ -10,15 +10,6 @@ import (
 )
 
 // =============================================================================
-// Constructor
-// =============================================================================
-
-var (
-	notificationIntegrationInboundGcpPubsubRecreateWhenProviderChanged  = RecreateWhenResourceStringFieldChangedExternally("notification_provider", string(sdk.NotificationIntegrationNotificationProviderGcpPubsub))
-	notificationIntegrationInboundGcpPubsubRecreateWhenDirectionChanged = RecreateWhenResourceTypeChangedExternally("direction", sdk.NotificationIntegrationDirectionInbound, sdk.ToNotificationIntegrationDirection)
-)
-
-// =============================================================================
 // Request / mapping / Read-Update-Import helpers
 // =============================================================================
 
@@ -29,7 +20,3 @@ func notificationIntegrationInboundGcpPubsubAfterSetConfigFieldsExt(_ context.Co
 		d.Set("notification_provider", strings.TrimPrefix(obj.Type, "QUEUE - ")),
 	)
 }
-
-// =============================================================================
-// SDK incision points
-// =============================================================================

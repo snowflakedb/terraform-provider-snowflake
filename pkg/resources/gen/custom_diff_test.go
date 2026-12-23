@@ -200,3 +200,31 @@ func Test_lifecycle_customizeDiff(t *testing.T) {
 		require.NotContains(t, got, "CustomizeDiff: poolCustomizeDiffExt,")
 	})
 }
+
+func Test_CustomDiffCalls_recreateWhenFixed(t *testing.T) {
+	kind := ssot.Attribute{Name: "kind", Type: ssot.AttrString, FixedValue: "EMAIL"}
+	direction := ssot.Attribute{Name: "direction", Type: ssot.AttrEnum, Enum: ssot.NewEnum("Direction", "Directions", "OUTBOUND"), FixedValue: "OUTBOUND"}
+	converted := ssot.Attribute{Name: "warehouse_type", Type: ssot.AttrString, FixedValue: "ADAPTIVE", UpdateMapping: ssot.CustomUpdate("convert")}
+	unreported := ssot.Attribute{Name: "other", Type: ssot.AttrString, FixedValue: "X"}
+	object := func(extra ...string) ResourceModel {
+		diffs := make([]ssot.CustomizeDiffFunc, 0, len(extra))
+		for _, e := range extra {
+			diffs = append(diffs, ssot.CustomizeDiffFunc(e))
+		}
+		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:                     "Pool",
+			NamePlural:               "Pools",
+			IdType:                   "AccountObjectIdentifier",
+			Attributes:               []ssot.Attribute{kind, direction, converted, unreported},
+			Show:                     ssot.OutputSpec{Columns: []*ssot.Attribute{&kind, &direction, &converted}},
+			AdditionalCustomizeDiffs: diffs,
+		}}, nil, nil)
+	}
+
+	calls := object("poolCustom").CustomDiffCalls()
+	require.Contains(t, calls, `RecreateWhenResourceStringFieldChangedExternally("kind", "EMAIL")`)
+	require.Contains(t, calls, `RecreateWhenResourceStringFieldChangedExternally("direction", "OUTBOUND")`)
+	require.NotContains(t, strings.Join(calls, "\n"), `RecreateWhenResourceStringFieldChangedExternally("warehouse_type"`, "a fixed attribute with an update mapping is converted in place")
+	require.NotContains(t, strings.Join(calls, "\n"), `"other"`, "a fixed attribute that no column reports is never read")
+	require.Equal(t, "poolCustom", calls[len(calls)-1], "the additional diffs come after the recreation")
+}

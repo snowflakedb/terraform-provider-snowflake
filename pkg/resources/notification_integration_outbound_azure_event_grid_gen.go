@@ -147,8 +147,8 @@ func UpdateNotificationIntegrationOutboundAzureEventGrid(ctx context.Context, d 
 var notificationIntegrationOutboundAzureEventGridCustomizeDiff = TrackingCustomDiffWrapper(resources.NotificationIntegrationOutboundAzureEventGrid, customdiff.All(
 	ComputedIfAnyAttributeChanged(notificationIntegrationOutboundAzureEventGridSchema, ShowOutputAttributeName, "name", "enabled", "comment", "direction"),
 	ComputedIfAnyAttributeChanged(notificationIntegrationOutboundAzureEventGridSchema, DescribeOutputAttributeName, "enabled", "direction", "notification_provider", "comment", "azure_event_grid_topic_endpoint"),
-	notificationIntegrationOutboundAzureEventGridRecreateWhenProviderChanged,
-	notificationIntegrationOutboundAzureEventGridRecreateWhenDirectionChanged,
+	RecreateWhenResourceStringFieldChangedExternally("notification_provider", "AZURE_EVENT_GRID"),
+	RecreateWhenResourceStringFieldChangedExternally("direction", "OUTBOUND"),
 ))
 
 func notificationIntegrationOutboundAzureEventGridParseIdFromConfig(d *tfschema.ResourceData) (sdk.AccountObjectIdentifier, error) {

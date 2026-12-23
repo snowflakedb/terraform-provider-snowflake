@@ -36,10 +36,6 @@ var NotificationIntegrationOutboundAwsSns = ssot.Object{
 		" `aws_sns_iam_user_arn` and `aws_sns_external_id` in `describe_output` are the values for the trust policy of the IAM role. The direction and the provider cannot be changed, so an integration replaced outside of Terraform with one of another direction or provider is recreated. Snowflake ignores `UNSET COMMENT` for queue integrations, so removing `comment` sets it to an empty string. Snowflake does not rename notification integrations, so a change of `name` recreates the integration.",
 	DescribeFailRead: true,
 	// The integration is recreated when it is replaced outside of Terraform with one of another direction or provider. Listed in the extension.
-	AdditionalCustomizeDiffs: []ssot.CustomizeDiffFunc{
-		"notificationIntegrationOutboundAwsSnsRecreateWhenProviderChanged",
-		"notificationIntegrationOutboundAwsSnsRecreateWhenDirectionChanged",
-	},
 	// The CREATE request of a variant is named after the variant first, as in CreateOutboundAwsSnsNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "OutboundAwsSnsNotificationIntegration",
 	Generators: []ssot.GeneratorOption{

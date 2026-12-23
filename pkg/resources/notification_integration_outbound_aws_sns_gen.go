@@ -142,8 +142,8 @@ func UpdateNotificationIntegrationOutboundAwsSns(ctx context.Context, d *tfschem
 var notificationIntegrationOutboundAwsSnsCustomizeDiff = TrackingCustomDiffWrapper(resources.NotificationIntegrationOutboundAwsSns, customdiff.All(
 	ComputedIfAnyAttributeChanged(notificationIntegrationOutboundAwsSnsSchema, ShowOutputAttributeName, "name", "enabled", "comment", "direction"),
 	ComputedIfAnyAttributeChanged(notificationIntegrationOutboundAwsSnsSchema, DescribeOutputAttributeName, "enabled", "direction", "notification_provider", "comment", "aws_sns_topic_arn", "aws_sns_role_arn"),
-	notificationIntegrationOutboundAwsSnsRecreateWhenProviderChanged,
-	notificationIntegrationOutboundAwsSnsRecreateWhenDirectionChanged,
+	RecreateWhenResourceStringFieldChangedExternally("notification_provider", "AWS_SNS"),
+	RecreateWhenResourceStringFieldChangedExternally("direction", "OUTBOUND"),
 ))
 
 func notificationIntegrationOutboundAwsSnsParseIdFromConfig(d *tfschema.ResourceData) (sdk.AccountObjectIdentifier, error) {
