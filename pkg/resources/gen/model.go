@@ -194,7 +194,7 @@ func newAlterStatementsModel(obj ssot.Object) AlterStatementsModel {
 		return names
 	}
 	model := AlterStatementsModel{
-		Stem:  obj.Name,
+		Stem:  obj.SdkAlterStem(),
 		Set:   fields("set", obj.AlterSetGroups(), obj.HasAlterSetBlock()),
 		Unset: fields("unset", obj.AlterUnsetGroups(), obj.HasAlterUnsetBlock()),
 	}

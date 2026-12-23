@@ -277,6 +277,7 @@ type Generators struct {
 	ResourceParametersAssert ResourceParametersAssertGenerator
 	ParametersSchema         ParametersSchemaGenerator
 	DataSourceModel          DataSourceModelGenerator
+	IntegrationTests         IntegrationTestsGenerator
 }
 
 type GeneratorOption func(*Generators)

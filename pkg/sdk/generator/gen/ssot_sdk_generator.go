@@ -1053,7 +1053,7 @@ func AlterSetQueryStruct(obj ssot.Object, cfg ssot.SdkGenerator) *QueryStruct {
 
 func newAlterSetQueryStruct(obj ssot.Object, cfg ssot.SdkGenerator, supplied map[string]*QueryStruct) *QueryStruct {
 	setParams := parametersForStatement(obj, obj.SetAttributes(), "SET")
-	setStruct := NewQueryStruct(obj.Name + "Set")
+	setStruct := NewQueryStruct(obj.SdkSetStructName())
 	setStruct.owner = obj.Name
 	setStruct.suppliedStructs = supplied
 	setStruct = setStruct.appendSqlSequenceParams(obj.SetAttributes(), attributeSqlSet, setParams)
@@ -1080,7 +1080,7 @@ func appendAlterUnset(q *QueryStruct, obj ssot.Object) *QueryStruct {
 // so the fields are comma-separated. An object can call it before ALTER itself is generated.
 func AlterUnsetQueryStruct(obj ssot.Object) *QueryStruct {
 	unsetParams := parametersForStatement(obj, obj.UnsetAttributes(), "UNSET")
-	unsetStruct := NewQueryStruct(obj.Name + "Unset")
+	unsetStruct := NewQueryStruct(obj.SdkUnsetStructName())
 	unsetStruct.owner = obj.Name
 	unsetStruct = unsetStruct.appendSqlSequenceParams(obj.UnsetAttributes(), attributeSqlUnset, unsetParams)
 	unsetStruct = unsetStruct.WithValidation(AtLeastOneValueSet, atLeastOneFields(unsetStruct, unsetParams)...)

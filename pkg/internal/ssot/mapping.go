@@ -100,6 +100,13 @@ type UpdateMapping interface {
 	UpdateCall(objectName string, attr Attribute) UpdateCall
 }
 
+// unsetFallbackMapping is an UpdateMapping that sets a fallback value when the configuration removes the attribute,
+// instead of UNSET. See Attribute.HasUnsetFallback.
+type unsetFallbackMapping interface {
+	UpdateMapping
+	unsetFallback()
+}
+
 // UpdateCall is one generated ApplySetUnset call.
 // Set and Unset say which setters the helper receives from the SET and UNSET request that holds the attribute: the
 // With<Field> methods, or with Fields the request fields (&set.<Field>). Mapper is the extra argument after the setters,
@@ -320,6 +327,8 @@ func (m BooleanStringAttributeUnsetFallbackUpdateMapping) UpdateCall(_ string, _
 	}
 }
 
+func (BooleanStringAttributeUnsetFallbackUpdateMapping) unsetFallback() {}
+
 func BooleanStringAttributeUnsetFallbackUpdate(fallback bool) BooleanStringAttributeUnsetFallbackUpdateMapping {
 	return BooleanStringAttributeUnsetFallbackUpdateMapping{Fallback: fallback}
 }
@@ -361,6 +370,8 @@ func (m IntAttributeUnsetFallbackUpdateWithZeroDefaultMapping) UpdateCall(_ stri
 	}
 }
 
+func (IntAttributeUnsetFallbackUpdateWithZeroDefaultMapping) unsetFallback() {}
+
 func IntAttributeUnsetFallbackUpdateWithZeroDefault(fallback int) IntAttributeUnsetFallbackUpdateWithZeroDefaultMapping {
 	return IntAttributeUnsetFallbackUpdateWithZeroDefaultMapping{Fallback: fallback}
 }
@@ -383,6 +394,8 @@ func (m IntAttributeWithSpecialDefaultUnsetFallbackUpdateMapping) UpdateCall(obj
 		Mapper: m.Fallback,
 	}
 }
+
+func (IntAttributeWithSpecialDefaultUnsetFallbackUpdateMapping) unsetFallback() {}
 
 func IntAttributeWithSpecialDefaultUnsetFallbackUpdate(fallback string) IntAttributeWithSpecialDefaultUnsetFallbackUpdateMapping {
 	return IntAttributeWithSpecialDefaultUnsetFallbackUpdateMapping{Fallback: fallback}
