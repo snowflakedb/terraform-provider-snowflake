@@ -68,7 +68,7 @@ func ClassifyAttribute(obj Object, attr Attribute) ClassifiedField {
 	case AttrEnum:
 		sdkType := ""
 		if attr.Enum != nil {
-			sdkType = "sdk." + attr.Enum.sdkTypeName()
+			sdkType = "sdk." + attr.Enum.SdkTypeName()
 		}
 		return ClassifiedField{
 			Name:         attr.Name,
@@ -149,7 +149,7 @@ func collectionField(obj Object, attr Attribute, storage AttributeType) Classifi
 	// TODO [next PRs]: type collections of bools too. No definition has one yet. The templates map elements by SdkKind, so only string-backed ones work: int and float collections stay untyped.
 	switch {
 	case attr.Elem.Type == AttrEnum && attr.Elem.Enum != nil:
-		field.SdkValueType = genhelpers.SdkValueType{SdkType: "sdk." + attr.Elem.Enum.sdkTypeName(), SdkKind: "enum"}
+		field.SdkValueType = genhelpers.SdkValueType{SdkType: "sdk." + attr.Elem.Enum.SdkTypeName(), SdkKind: "enum"}
 	case attr.Elem.Type == AttrIdentifier && attr.Elem.IdentifierType != "":
 		field.SdkValueType = genhelpers.SdkValueType{SdkType: "sdk." + attr.Elem.IdentifierType, SdkKind: "identifier"}
 	}

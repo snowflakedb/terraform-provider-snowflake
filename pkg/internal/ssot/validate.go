@@ -132,6 +132,7 @@ func ValidateObject(obj Object) {
 	validateSuspendForAlter(obj)
 	validateConstructor(obj)
 	validateDataSource(obj, g)
+	validateIntegrationTests(obj, g)
 }
 
 // validateDataSource rejects data source settings that cannot take effect.

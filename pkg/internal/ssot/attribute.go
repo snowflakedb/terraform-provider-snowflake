@@ -67,6 +67,15 @@ type Attribute struct {
 	// HasSnowflakeDefault marks an optional attribute for which Snowflake reports a value when the configuration omits it.
 	// Leave it unset when the omitted value is empty, as catalog_namespace is. A Required attribute cannot set it.
 	HasSnowflakeDefault bool
+	// TestValue is the value generated integration tests send for the attribute. It is required where the generator cannot
+	// guess one from the type, the way generated SDK unit tests cannot: an enum, a list or set of non-identifiers.
+	// It also overrides a guessed value that Snowflake rejects. See TestValue.
+	TestValue *TestValueSpec
+	// Default is the value SHOW or DESCRIBE reports when the attribute is not set: after a CREATE that does not send it,
+	// and after UNSET, unless the attribute has an unset fallback. Generated integration tests assert it. A column
+	// Snowflake fills in itself, such as a uuid, has NotEmptyValue. An optional attribute without HasSnowflakeDefault
+	// implies no value; a definition cannot state it. See ExpectedWhenNotSet and ExpectedAfterUnset.
+	Default *TestValueSpec
 	// Validations are rules over the Children of an object: a single block, an Elem, or a SqlOnly nested struct. Each names
 	// Children that are fields of the SQL struct, not fixed texts, tags, or Required. See Validation and the README.
 	Validations []Validation
@@ -294,4 +303,43 @@ func (a Attribute) IsStringCollection() bool {
 // IsEnumCollection reports a list or set whose element is an enum.
 func (a Attribute) IsEnumCollection() bool {
 	return (a.Type == AttrList || a.Type == AttrSet) && a.Elem != nil && a.Elem.Type == AttrEnum
+}
+
+// ExpectedWhenNotSet is the value generated integration tests expect for the attribute when it is not set: the Default,
+// or no value for an optional attribute without a Snowflake default. A read-only column expects a value only when it
+// states one.
+func (a Attribute) ExpectedWhenNotSet() *TestValueSpec {
+	if a.Default != nil {
+		return a.Default
+	}
+	if a.noValueByDefault() {
+		return noValue()
+	}
+	return nil
+}
+
+// noValueByDefault reports an optional attribute the resource writes and Snowflake has no default for, which SHOW and
+// DESCRIBE report as empty when it is not set.
+func (a Attribute) noValueByDefault() bool {
+	return !a.Readonly && !a.Required && !a.HasSnowflakeDefault && a.FixedValue == ""
+}
+
+// HasUnsetFallback reports an attribute whose update sets a fallback value instead of UNSET, because UNSET does not
+// restore its default or the object has no UNSET for it.
+func (a Attribute) HasUnsetFallback() bool {
+	_, ok := a.UpdateMapping.(unsetFallbackMapping)
+	return ok
+}
+
+// ExpectedAfterUnset is the value generated integration tests expect after UNSET: ExpectedWhenNotSet when it is a fixed
+// value (a state Snowflake chooses is not one). An attribute with an unset fallback has none: UNSET leaves another value
+// than the Default, so ext asserts it.
+func (a Attribute) ExpectedAfterUnset() *TestValueSpec {
+	if a.HasUnsetFallback() {
+		return nil
+	}
+	if expected := a.ExpectedWhenNotSet(); expected != nil && !expected.NotEmpty && !expected.OneOf {
+		return expected
+	}
+	return nil
 }

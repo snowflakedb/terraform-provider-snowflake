@@ -28,7 +28,8 @@ func (e *Enum) WithSdkType(sdkType string) *Enum {
 	return e
 }
 
-func (e *Enum) sdkTypeName() string {
+// SdkTypeName is the SDK type of the enum: SdkType when another enum generates it, and Name otherwise.
+func (e *Enum) SdkTypeName() string {
 	if e.SdkType != "" {
 		return e.SdkType
 	}
@@ -132,7 +133,12 @@ func (e *Enum) ConstantName(value string) (string, bool) {
 	if !slices.Contains(e.Values, value) {
 		return "", false
 	}
-	return e.valueName(value), true
+	name := e.valueName(value)
+	if e.SdkType != "" {
+		// The constants belong to the SDK type, which another enum generates.
+		name = e.SdkType + strings.TrimPrefix(name, e.Name)
+	}
+	return name, true
 }
 
 // valueName returns the constant name for a given enum value.

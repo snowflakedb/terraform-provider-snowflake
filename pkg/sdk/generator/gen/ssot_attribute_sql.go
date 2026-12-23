@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
 )
 
@@ -75,13 +74,18 @@ func statementName(statement attributeSqlStatement) string {
 }
 
 func attributeClause(attr ssot.Attribute, statement attributeSqlStatement) ssot.SqlClause {
+	return attr.EffectiveSqlClause(statementClauseUse(attr, statement))
+}
+
+// statementClauseUse is the clause use of a statement.
+func statementClauseUse(attr ssot.Attribute, statement attributeSqlStatement) ssot.ClauseUse {
 	switch statement {
 	case attributeSqlCreate:
-		return attr.EffectiveSqlClause(ssot.ClauseCreate)
+		return ssot.ClauseCreate
 	case attributeSqlSet:
-		return attr.EffectiveSqlClause(ssot.ClauseSet)
+		return ssot.ClauseSet
 	case attributeSqlUnset:
-		return attr.EffectiveSqlClause(ssot.ClauseUnset)
+		return ssot.ClauseUnset
 	default:
 		panic(fmt.Sprintf("attribute %q: unknown sql statement", attr.Name))
 	}
@@ -179,22 +183,13 @@ func (v *QueryStruct) appendPredefinedClause(attr ssot.Attribute, clause ssot.Sq
 
 // clauseGoFieldName is the Go field name of a clause: Field, or the attribute name in camel case.
 func clauseGoFieldName(attr ssot.Attribute, clause ssot.SqlClause) string {
-	if clause.Field != "" {
-		return clause.Field
-	}
-	return genhelpers.SnakeCaseToCamel(attr.Name)
+	return ssot.SdkFieldName(attr, clause)
 }
 
 // clauseRequired is Attribute.Required on create when the clause leaves Required nil.
 // Set and unset treat that nil as optional. An explicit Required or Optional wins.
 func clauseRequired(attr ssot.Attribute, clause ssot.SqlClause, statement attributeSqlStatement) bool {
-	if clause.Required != nil {
-		return *clause.Required
-	}
-	if statement == attributeSqlCreate {
-		return attr.Required
-	}
-	return false
+	return ssot.SdkClauseRequired(attr, clause, statementClauseUse(attr, statement))
 }
 
 func (v *QueryStruct) appendParameterClause(attr ssot.Attribute, clause ssot.SqlClause, required bool) *QueryStruct {
@@ -213,34 +208,10 @@ func (v *QueryStruct) appendParameterClause(attr ssot.Attribute, clause ssot.Sql
 		}
 		return "*" + kind
 	}
-	attrType := attr.SdkType()
-	enum := attr.ColumnEnum()
-	if clause.Enum != nil {
-		// The clause makes the attribute an enum parameter, such as a string that is a provider-specific enum.
-		attrType, enum = ssot.AttrEnum, clause.Enum
-	}
-	if attrType == ssot.AttrIdentifier {
-		// An identifier with a parameter clause is quoted text.
-		attrType = ssot.AttrString
-	}
+	attrType, _ := ssot.SdkParameterType(attr, clause)
 	switch attrType {
-	case ssot.AttrInt:
-		return scalar(pointer("int"))
-	case ssot.AttrBool:
-		return scalar(pointer("bool"))
-	case ssot.AttrString:
-		if clause.AllowEmpty {
-			return scalar(pointer("StringAllowEmpty"))
-		}
-		return scalar(pointer("string"))
-	case ssot.AttrEnum:
-		if enum == nil || enum.Name == "" {
-			panic(fmt.Sprintf("attribute %q: enum parameter has no Enum", attr.Name))
-		}
-		if required {
-			return scalar(enum.Kind())
-		}
-		return scalar(enum.KindPtr())
+	case ssot.AttrInt, ssot.AttrBool, ssot.AttrString, ssot.AttrEnum:
+		return scalar(pointer(ssot.SdkScalarKind(attr, clause)))
 	case ssot.AttrList, ssot.AttrSet:
 		if attr.IsObjectList() {
 			return v.appendObjectList(attr, clause, required)

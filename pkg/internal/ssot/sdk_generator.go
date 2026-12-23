@@ -409,7 +409,7 @@ func (obj Object) VariantAlterConfig() SdkGenerator {
 	return SdkGenerator{
 		AlterDoc:                      obj.Alter.Doc,
 		AlterSql:                      obj.variantEntityName(obj.variantAlterName()),
-		AlterQueryStructName:          "Alter" + obj.requestStem(),
+		AlterQueryStructName:          obj.variantQueryStructName("Alter"),
 		AlterAdditionalValidations:    obj.Alter.AdditionalValidations,
 		AlterSetAdditionalValidations: obj.Alter.SetAdditionalValidations,
 	}
@@ -426,7 +426,7 @@ func (obj Object) VariantCreateConfig() SdkGenerator {
 	return SdkGenerator{
 		CreateDoc:                   obj.Create.Doc,
 		CreateSql:                   obj.variantEntityName(obj.variantCreateName()),
-		CreateQueryStructName:       "Create" + obj.requestStem(),
+		CreateQueryStructName:       obj.variantQueryStructName("Create"),
 		CreateAdditionalValidations: obj.Create.AdditionalValidations,
 		CreateWithoutOrReplace:      obj.Create.WithoutOrReplace,
 	}
