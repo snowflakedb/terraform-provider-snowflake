@@ -260,3 +260,23 @@ func (a *AlertResourceAssert) HasWarehouseNotEmpty() *AlertResourceAssert {
 	a.ValuePresent("warehouse")
 	return a
 }
+
+/////////////////////////////////////////////
+// Arms of the exclusive groups are chosen //
+/////////////////////////////////////////////
+
+func (a *AlertResourceAssert) HasAlertScheduleCron(expression string, timeZone string) *AlertResourceAssert {
+	a.ValueSet("alert_schedule.#", "1")
+	a.ValueSet("alert_schedule.0.cron.#", "1")
+	a.ValueSet("alert_schedule.0.interval", "0")
+	a.StringValueSet("alert_schedule.0.cron.0.expression", expression)
+	a.StringValueSet("alert_schedule.0.cron.0.time_zone", timeZone)
+	return a
+}
+
+func (a *AlertResourceAssert) HasAlertScheduleInterval(interval int) *AlertResourceAssert {
+	a.ValueSet("alert_schedule.#", "1")
+	a.ValueSet("alert_schedule.0.cron.#", "0")
+	a.IntValueSet("alert_schedule.0.interval", interval)
+	return a
+}

@@ -127,6 +127,28 @@ func (b *BackupPolicyModel) WithWithRetentionLockBool(withRetentionLock bool) *B
 	return b
 }
 
+///////////////////////////////////////////////
+// below the arms of the exclusive groups    //
+///////////////////////////////////////////////
+
+func (b *BackupPolicyModel) WithScheduleHours(hours int) *BackupPolicyModel {
+	var armValue tfconfig.Variable = tfconfig.IntegerVariable(hours)
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"hours": armValue}))
+	return b.WithScheduleValue(armValue)
+}
+
+func (b *BackupPolicyModel) WithScheduleMinutes(minutes int) *BackupPolicyModel {
+	var armValue tfconfig.Variable = tfconfig.IntegerVariable(minutes)
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"minutes": armValue}))
+	return b.WithScheduleValue(armValue)
+}
+
+func (b *BackupPolicyModel) WithScheduleUsingCron(usingCron string) *BackupPolicyModel {
+	var armValue tfconfig.Variable = tfconfig.StringVariable(usingCron)
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"using_cron": armValue}))
+	return b.WithScheduleValue(armValue)
+}
+
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////

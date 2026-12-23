@@ -122,6 +122,34 @@ func (o *OrganizationListingModel) WithShareSdk(share sdk.AccountObjectIdentifie
 	return o
 }
 
+///////////////////////////////////////////////
+// below the arms of the exclusive groups    //
+///////////////////////////////////////////////
+
+func (o *OrganizationListingModel) WithManifestFromString(fromString string) *OrganizationListingModel {
+	var armValue tfconfig.Variable = config.MultilineWrapperVariable(fromString)
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"from_string": armValue}))
+	return o.WithManifestValue(armValue)
+}
+
+func (o *OrganizationListingModel) WithManifestFromStage(stage sdk.SchemaObjectIdentifier, location string, versionName string, versionComment string) *OrganizationListingModel {
+	armFields := map[string]tfconfig.Variable{
+		"stage": tfconfig.StringVariable(stage.FullyQualifiedName()),
+	}
+	if location != "" {
+		armFields["location"] = tfconfig.StringVariable(location)
+	}
+	if versionName != "" {
+		armFields["version_name"] = tfconfig.StringVariable(versionName)
+	}
+	if versionComment != "" {
+		armFields["version_comment"] = tfconfig.StringVariable(versionComment)
+	}
+	var armValue tfconfig.Variable = tfconfig.ListVariable(tfconfig.ObjectVariable(armFields))
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"from_stage": armValue}))
+	return o.WithManifestValue(armValue)
+}
+
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////

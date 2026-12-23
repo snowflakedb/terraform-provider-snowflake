@@ -1,5 +1,22 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceassert/gen.ResourceAssertionsModel*/ -}}
 
+{{- define "armParam" -}}
+    {{ .ParamName }} {{ .ParamType }}
+{{- end -}}
+
+{{- /* The call that compares one expected value with the state. */ -}}
+{{- define "armAssertion" -}}
+    {{- if .IsCollection -}}
+        {{ .AssertionCreator }}("{{ .Path }}", {{ if .SdkType }}collections.Map({{ .ParamName }}, func(value {{ .SdkType }}) string {
+            return {{ RunMapper (SdkValueMapper .SdkKind .SdkType) "value" }}
+        }){{ else }}{{ .ParamName }}{{ end }}...)
+    {{- else if .SdkType -}}
+        StringValueSet("{{ .Path }}", {{ RunMapper (SdkValueMapper .SdkKind .SdkType) .ParamName }})
+    {{- else -}}
+        {{ .AssertionCreator }}("{{ .Path }}", {{ .ParamName }})
+    {{- end -}}
+{{- end -}}
+
 {{- $assertName := .Name | printf "%sResourceAssert" -}}
 {{- $nameLowerCase := FirstLetterLowercase .Name -}}
 {{- $assertVar := FirstLetter $nameLowerCase }}
@@ -94,4 +111,22 @@
             return {{ $assertVar }}
         }
     {{ end }}
+{{ end -}}
+
+{{ if .ExclusiveArms -}}
+/////////////////////////////////////////////
+// Arms of the exclusive groups are chosen //
+/////////////////////////////////////////////
+
+{{ range .ExclusiveArms }}
+    func ({{ $assertVar }} *{{ $assertName }}) Has{{ SnakeCaseToCamel .ParentName }}{{ SnakeCaseToCamel .Name }}({{ range $i, $param := .Params }}{{ if $i }}, {{ end }}{{ template "armParam" $param }}{{ end }}) *{{ $assertName }} {
+        {{- range .Checks }}
+        {{ $assertVar }}.ValueSet("{{ .Path }}", "{{ .Value }}")
+        {{- end }}
+        {{- range .Params }}
+        {{ $assertVar }}.{{ template "armAssertion" . }}
+        {{- end }}
+        return {{ $assertVar }}
+    }
+{{ end }}
 {{ end -}}

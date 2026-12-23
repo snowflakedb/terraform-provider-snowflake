@@ -1,5 +1,35 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model/gen.ResourceConfigBuilderModel*/ -}}
 
+{{- define "armParam" -}}
+    {{ .ParamName }} {{ if .SdkType }}{{ if or .IsList .IsSet }}[]{{ end }}{{ .SdkType }}{{ else }}{{ .AttributeType }}{{ end }}
+{{- end -}}
+
+{{- /* How the value of a param becomes a tfconfig variable. */ -}}
+{{- define "armVariable" -}}
+    {{- if or .IsList .IsSet -}}
+        tfconfig.{{ if .IsList }}List{{ else }}Set{{ end }}Variable(collections.Map({{ .ParamName }}, func(value {{ if .SdkType }}{{ .SdkType }}{{ else }}string{{ end }}) tfconfig.Variable {
+            return tfconfig.StringVariable({{ if .SdkType }}{{ RunMapper (SdkValueMapper .SdkKind .SdkType) "value" }}{{ else }}value{{ end }})
+        })...)
+    {{- else if .SdkType -}}
+        tfconfig.StringVariable({{ RunMapper (SdkValueMapper .SdkKind .SdkType) .ParamName }})
+    {{- else -}}
+        {{ .MethodImport }}.{{ .VariableMethod }}({{ .ParamName }})
+    {{- end -}}
+{{- end -}}
+
+{{- /* The condition under which an optional param is written: its value is not the zero value. */ -}}
+{{- define "armIsSet" -}}
+    {{- if or .IsList .IsSet -}}
+        len({{ .ParamName }}) > 0
+    {{- else if eq .AttributeType "bool" -}}
+        {{ .ParamName }}
+    {{- else if eq .AttributeType "int" -}}
+        {{ .ParamName }} != 0
+    {{- else -}}
+        {{ .ParamName }} != ""
+    {{- end -}}
+{{- end -}}
+
 {{- $modelName := .Name | printf "%sModel" -}}
 {{- $nameLowerCase := FirstLetterLowercase .Name -}}
 {{- $modelVar := FirstLetter $nameLowerCase }}
@@ -41,6 +71,38 @@
         {{ end }}
     {{- end }}
 
+{{ end -}}
+
+{{ if .ExclusiveArms -}}
+///////////////////////////////////////////////
+// below the arms of the exclusive groups    //
+///////////////////////////////////////////////
+
+{{ range .ExclusiveArms -}}
+    {{- $method := printf "%s%s" (SnakeCaseToCamel .ParentName) (SnakeCaseToCamel .Name) | RemoveForbiddenAttributeNameSuffix -}}
+    func ({{ $modelVar }} *{{ $modelName }}) With{{ $method }}({{ range $i, $param := .Params }}{{ if $i }}, {{ end }}{{ template "armParam" $param }}{{ end }}) *{{ $modelName }} {
+        {{- if .Block }}
+        armFields := map[string]tfconfig.Variable{
+            {{- range .Params }}{{ if .Required }}
+            "{{ .JsonName }}": {{ template "armVariable" . }},
+            {{- end }}{{ end }}
+        }
+        {{- range .Params }}{{ if not .Required }}
+        if {{ template "armIsSet" . }} {
+            armFields["{{ .JsonName }}"] = {{ template "armVariable" . }}
+        }
+        {{- end }}{{ end }}
+        var armValue tfconfig.Variable = tfconfig.ListVariable(tfconfig.ObjectVariable(armFields))
+        {{- else }}
+        var armValue tfconfig.Variable = {{ template "armVariable" (index .Params 0) }}
+        {{- end }}
+        {{- if .ParentName }}
+        armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"{{ .Name }}": armValue}))
+        {{- end }}
+        return {{ $modelVar }}.With{{ .Target | SnakeCaseToCamel | RemoveForbiddenAttributeNameSuffix }}Value(armValue)
+    }
+
+{{ end -}}
 {{ end -}}
 
 //////////////////////////////////////////

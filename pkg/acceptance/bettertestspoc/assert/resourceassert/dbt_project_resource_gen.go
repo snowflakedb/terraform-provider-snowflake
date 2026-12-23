@@ -314,3 +314,53 @@ func (d *DbtProjectResourceAssert) HasFullyQualifiedNameNotEmpty() *DbtProjectRe
 	d.ValuePresent("fully_qualified_name")
 	return d
 }
+
+/////////////////////////////////////////////
+// Arms of the exclusive groups are chosen //
+/////////////////////////////////////////////
+
+func (d *DbtProjectResourceAssert) HasFromStage(id sdk.SchemaObjectIdentifier, path string) *DbtProjectResourceAssert {
+	d.ValueSet("from.#", "1")
+	d.ValueSet("from.0.stage.#", "1")
+	d.ValueSet("from.0.git_repository.#", "0")
+	d.ValueSet("from.0.workspace.#", "0")
+	d.ValueSet("from.0.dbt_project.#", "0")
+	d.StringValueSet("from.0.stage.0.id", id.FullyQualifiedName())
+	d.StringValueSet("from.0.stage.0.path", path)
+	return d
+}
+
+func (d *DbtProjectResourceAssert) HasFromGitRepository(id sdk.SchemaObjectIdentifier, path string) *DbtProjectResourceAssert {
+	d.ValueSet("from.#", "1")
+	d.ValueSet("from.0.git_repository.#", "1")
+	d.ValueSet("from.0.stage.#", "0")
+	d.ValueSet("from.0.workspace.#", "0")
+	d.ValueSet("from.0.dbt_project.#", "0")
+	d.StringValueSet("from.0.git_repository.0.id", id.FullyQualifiedName())
+	d.StringValueSet("from.0.git_repository.0.path", path)
+	return d
+}
+
+func (d *DbtProjectResourceAssert) HasFromWorkspace(id sdk.SchemaObjectIdentifier, version string, path string) *DbtProjectResourceAssert {
+	d.ValueSet("from.#", "1")
+	d.ValueSet("from.0.workspace.#", "1")
+	d.ValueSet("from.0.stage.#", "0")
+	d.ValueSet("from.0.git_repository.#", "0")
+	d.ValueSet("from.0.dbt_project.#", "0")
+	d.StringValueSet("from.0.workspace.0.id", id.FullyQualifiedName())
+	d.StringValueSet("from.0.workspace.0.version", version)
+	d.StringValueSet("from.0.workspace.0.path", path)
+	return d
+}
+
+func (d *DbtProjectResourceAssert) HasFromDbtProject(id sdk.SchemaObjectIdentifier, version string, path string) *DbtProjectResourceAssert {
+	d.ValueSet("from.#", "1")
+	d.ValueSet("from.0.dbt_project.#", "1")
+	d.ValueSet("from.0.stage.#", "0")
+	d.ValueSet("from.0.git_repository.#", "0")
+	d.ValueSet("from.0.workspace.#", "0")
+	d.StringValueSet("from.0.dbt_project.0.id", id.FullyQualifiedName())
+	d.StringValueSet("from.0.dbt_project.0.version", version)
+	d.StringValueSet("from.0.dbt_project.0.path", path)
+	return d
+}

@@ -186,3 +186,25 @@ func (o *OrganizationListingResourceAssert) HasShareNotEmpty() *OrganizationList
 	o.ValuePresent("share")
 	return o
 }
+
+/////////////////////////////////////////////
+// Arms of the exclusive groups are chosen //
+/////////////////////////////////////////////
+
+func (o *OrganizationListingResourceAssert) HasManifestFromString(fromString string) *OrganizationListingResourceAssert {
+	o.ValueSet("manifest.#", "1")
+	o.ValueSet("manifest.0.from_stage.#", "0")
+	o.StringValueSet("manifest.0.from_string", fromString)
+	return o
+}
+
+func (o *OrganizationListingResourceAssert) HasManifestFromStage(stage sdk.SchemaObjectIdentifier, location string, versionName string, versionComment string) *OrganizationListingResourceAssert {
+	o.ValueSet("manifest.#", "1")
+	o.ValueSet("manifest.0.from_stage.#", "1")
+	o.ValueSet("manifest.0.from_string", "")
+	o.StringValueSet("manifest.0.from_stage.0.stage", stage.FullyQualifiedName())
+	o.StringValueSet("manifest.0.from_stage.0.location", location)
+	o.StringValueSet("manifest.0.from_stage.0.version_name", versionName)
+	o.StringValueSet("manifest.0.from_stage.0.version_comment", versionComment)
+	return o
+}

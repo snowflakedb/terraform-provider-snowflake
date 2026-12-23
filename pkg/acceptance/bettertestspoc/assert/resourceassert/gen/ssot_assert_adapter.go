@@ -26,12 +26,16 @@ func AssertionsFromSsotObject(obj ssot.Object) ResourceAssertionsModel {
 		}),
 		[]ssot.ClassifiedField{{Name: resources.FullyQualifiedNameAttributeName, Storage: ssot.AttrString}},
 	)
-	return ResourceAssertionsModel{
+	model := ResourceAssertionsModel{
 		Name: obj.Name,
 		Attributes: genhelpers.OrderByNameWithPreferredFront(collections.Map(fields, assertionAttributeFromField), func(attr ResourceAttributeAssertionModel) string {
 			return attr.Name
 		}),
 	}
+	if ssot.ObjectGenerators(obj.Generators...).ResourceAssert.ExclusiveArms {
+		model.ExclusiveArms = exclusiveArmsFromSsotObject(obj)
+	}
+	return model
 }
 
 func assertionAttributeFromField(field ssot.ClassifiedField) ResourceAttributeAssertionModel {

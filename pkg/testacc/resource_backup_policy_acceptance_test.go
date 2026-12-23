@@ -321,7 +321,7 @@ func backupPolicyAssertions(t *testing.T, ref string, id sdk.SchemaObjectIdentif
 		details = details.HasComment(comment)
 	}
 	if schedule == "" {
-		resourceCheck = resourceCheck.HasNoSchedule()
+		resourceCheck = resourceCheck.HasScheduleEmpty()
 		showCheck = showCheck.HasSchedule("")
 		describeCheck = describeCheck.HasSchedule("")
 		showObject = showObject.HasNoSchedule()
@@ -370,7 +370,7 @@ func backupPolicyImportChecks(t *testing.T, id sdk.SchemaObjectIdentifier, expir
 		describeCheck = describeCheck.HasComment(comment)
 	}
 	if schedule == "" {
-		resourceCheck = resourceCheck.HasNoSchedule()
+		resourceCheck = resourceCheck.HasScheduleEmpty()
 		showCheck = showCheck.HasSchedule("")
 		describeCheck = describeCheck.HasSchedule("")
 	} else {
@@ -392,7 +392,7 @@ func TestAcc_BackupPolicy_ScheduleVariants(t *testing.T) {
 	moreHours := newModel().WithScheduleHours(3)
 	moreMinutes := newModel().WithScheduleMinutes(120)
 	minutes := newModel().WithScheduleMinutes(90)
-	usingCron := newModel().WithScheduleCron(cron)
+	usingCron := newModel().WithScheduleUsingCron(cron)
 	ref := hours.ResourceReference()
 
 	step := func(m *model.BackupPolicyModel, resourceCheck func(*resourceassert.BackupPolicyResourceAssert) *resourceassert.BackupPolicyResourceAssert, showSchedule string) resource.TestStep {
@@ -442,7 +442,7 @@ func TestAcc_BackupPolicy_ScheduleVariants(t *testing.T) {
 				return a.HasScheduleMinutes(90)
 			}, "90 MINUTE"),
 			step(usingCron, func(a *resourceassert.BackupPolicyResourceAssert) *resourceassert.BackupPolicyResourceAssert {
-				return a.HasScheduleCron(cron)
+				return a.HasScheduleUsingCron(cron)
 			}, "USING CRON "+cron),
 			{
 				Config:            config.FromModels(t, usingCron),
@@ -523,27 +523,27 @@ func TestAcc_BackupPolicy_ScheduleSchemaValidation(t *testing.T) {
 			{
 				Config:      config.FromModels(t, hoursAndMinutes),
 				PlanOnly:    true,
-				ExpectError: regexp.MustCompile("Conflicting configuration arguments"),
+				ExpectError: regexp.MustCompile("Invalid combination of arguments"),
 			},
 			{
 				Config:      config.FromModels(t, hoursAndCron),
 				PlanOnly:    true,
-				ExpectError: regexp.MustCompile("Conflicting configuration arguments"),
+				ExpectError: regexp.MustCompile("Invalid combination of arguments"),
 			},
 			{
 				Config:      config.FromModels(t, minutesAndCron),
 				PlanOnly:    true,
-				ExpectError: regexp.MustCompile("Conflicting configuration arguments"),
+				ExpectError: regexp.MustCompile("Invalid combination of arguments"),
 			},
 			{
 				Config:      config.FromModels(t, allOfThem),
 				PlanOnly:    true,
-				ExpectError: regexp.MustCompile("Conflicting configuration arguments"),
+				ExpectError: regexp.MustCompile("Invalid combination of arguments"),
 			},
 			{
 				Config:      config.FromModels(t, emptyBlock),
 				PlanOnly:    true,
-				ExpectError: regexp.MustCompile("Missing required argument"),
+				ExpectError: regexp.MustCompile("Invalid combination of arguments"),
 			},
 			{
 				Config:      config.FromModels(t, neither),
@@ -598,7 +598,7 @@ func TestAcc_BackupPolicy_SwitchBetweenScheduleAndExpiration(t *testing.T) {
 				},
 				Config: config.FromModels(t, expirationOnly),
 				Check: assertThat(t,
-					resourceassert.BackupPolicyResource(t, ref).HasNoSchedule().HasExpireAfterDays(7),
+					resourceassert.BackupPolicyResource(t, ref).HasScheduleEmpty().HasExpireAfterDays(7),
 					objectassert.BackupPolicy(t, id).HasNoSchedule().HasExpireAfterDays(7),
 				),
 			},

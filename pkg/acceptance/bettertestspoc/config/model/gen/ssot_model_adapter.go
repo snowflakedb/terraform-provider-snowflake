@@ -20,27 +20,31 @@ func ModelFromSsotObject(obj ssot.Object) ResourceConfigBuilderModel {
 	settable := collections.Filter(obj.ResourceAttributes(), func(attr ssot.Attribute) bool { return !attr.IsFixed() })
 	attrs = append(attrs, collections.Map(settable, func(attr ssot.Attribute) ResourceConfigBuilderAttributeModel {
 		field := modelAttributeFromField(ssot.ClassifyAttribute(obj, attr), g.Model.RequestTypeOverrides[attr.Name])
-		if modelMultiline(g.Model.Multiline, attr.Name) {
+		if modelAttributeListed(g.Model.Multiline, attr.Name) {
 			if attr.Type != ssot.AttrString {
 				panic("multiline model attribute must be a string")
 			}
-			field.VariableMethod, field.MethodImport = "MultilineWrapperVariable", "config"
+			field.useMultilineVariable()
 		}
 		return field
 	})...)
 	attrs = append(attrs, collections.Map(defs.ParameterAttributes(obj), func(parameter ssot.ParameterDef) ResourceConfigBuilderAttributeModel {
 		return modelAttributeFromField(ssot.ClassifyParameter(parameter.FieldName(), parameter.Kind), "")
 	})...)
-	return ResourceConfigBuilderModel{
+	model := ResourceConfigBuilderModel{
 		Name: obj.Name,
 		Attributes: genhelpers.OrderByNameWithPreferredFront(attrs, func(attr ResourceConfigBuilderAttributeModel) string {
 			return attr.Name
 		}),
 	}
+	if g.Model.ExclusiveArms {
+		model.ExclusiveArms = exclusiveArmsFromSsotObject(obj, g.Model)
+	}
+	return model
 }
 
-func modelMultiline(multiline []*ssot.Attribute, name string) bool {
-	for _, attr := range multiline {
+func modelAttributeListed(listed []*ssot.Attribute, name string) bool {
+	for _, attr := range listed {
 		if attr != nil && attr.Name == name {
 			return true
 		}

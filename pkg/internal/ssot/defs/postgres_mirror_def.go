@@ -111,10 +111,7 @@ var PostgresMirrorAttrs = struct {
 				Description: "Specifies the refresh interval in seconds. (conflicts with `hours` and `minutes`)",
 			},
 		},
-		Validations: []ssot.Validation{
-			ssot.Conflicting(postgresMirrorRefreshIntervalFields...),
-			ssot.AtLeastOneOf(postgresMirrorRefreshIntervalFields...),
-		},
+		Validations: []ssot.Validation{ssot.ExactlyOneOf(postgresMirrorRefreshIntervalFields...)},
 	},
 	TargetTableType: ssot.Attribute{
 		Name:         "target_table_type",
@@ -182,8 +179,8 @@ var PostgresMirror = ssot.Object{
 		ssot.WithObjectParametersAssert(),
 		ssot.WithResourceParametersAssert(),
 		ssot.WithResource(),
-		ssot.WithModel(),
-		ssot.WithResourceAssert(),
+		ssot.WithModel(ssot.ModelExclusiveArms()),
+		ssot.WithResourceAssert(ssot.ResourceAssertExclusiveArms()),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseId(ssot.Generated()),

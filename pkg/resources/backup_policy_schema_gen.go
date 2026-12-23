@@ -30,11 +30,7 @@ var backupPolicyAttributesSchema = map[string]*tfschema.Schema{
 					Type:             tfschema.TypeInt,
 					Optional:         true,
 					ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(1)),
-					ConflictsWith: []string{
-						"schedule.0.minutes",
-						"schedule.0.using_cron",
-					},
-					AtLeastOneOf: []string{
+					ExactlyOneOf: []string{
 						"schedule.0.hours",
 						"schedule.0.minutes",
 						"schedule.0.using_cron",
@@ -45,11 +41,7 @@ var backupPolicyAttributesSchema = map[string]*tfschema.Schema{
 					Type:             tfschema.TypeInt,
 					Optional:         true,
 					ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(60)),
-					ConflictsWith: []string{
-						"schedule.0.hours",
-						"schedule.0.using_cron",
-					},
-					AtLeastOneOf: []string{
+					ExactlyOneOf: []string{
 						"schedule.0.hours",
 						"schedule.0.minutes",
 						"schedule.0.using_cron",
@@ -59,11 +51,7 @@ var backupPolicyAttributesSchema = map[string]*tfschema.Schema{
 				"using_cron": {
 					Type:     tfschema.TypeString,
 					Optional: true,
-					ConflictsWith: []string{
-						"schedule.0.hours",
-						"schedule.0.minutes",
-					},
-					AtLeastOneOf: []string{
+					ExactlyOneOf: []string{
 						"schedule.0.hours",
 						"schedule.0.minutes",
 						"schedule.0.using_cron",

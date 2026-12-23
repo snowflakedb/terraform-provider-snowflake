@@ -57,6 +57,49 @@ func (v Validation) Names(name string) bool {
 }
 
 // ValidationFields are the top-level attributes of one Validation of the object, in Attributes order.
-func (o Object) ValidationFields(v Validation) []Attribute {
-	return collections.Filter(o.Attributes, func(attr Attribute) bool { return v.Names(attr.Name) })
+func (obj Object) ValidationFields(v Validation) []Attribute {
+	return collections.Filter(obj.Attributes, func(attr Attribute) bool { return v.Names(attr.Name) })
+}
+
+// ExclusiveGroup is an ExactlyOneOf or Conflicting rule resolved to the fields it names, so that each field is one arm of a choice.
+type ExclusiveGroup struct {
+	Kind ValidationKind
+	// Parents are the blocks that enclose the arms, outermost first. They are empty for the top-level attributes.
+	Parents []Attribute
+	Arms    []Attribute
+}
+
+// ExclusiveGroups are the choices between fields that the Terraform schema enforces. AtLeastOneOf is not one, because it
+// leaves no arm to choose. A rule without a schema form (on a SqlOnly field, or inside a list of objects) is left out.
+func (obj Object) ExclusiveGroups() []ExclusiveGroup {
+	var groups []ExclusiveGroup
+	for _, v := range obj.Validations {
+		groups = appendExclusiveGroup(groups, v, nil, obj.ValidationFields(v))
+	}
+	for _, attr := range obj.Attributes {
+		groups = append(groups, attr.exclusiveGroups(nil)...)
+	}
+	return groups
+}
+
+func (a Attribute) exclusiveGroups(parents []Attribute) []ExclusiveGroup {
+	if a.SqlOnly || !a.IsSingleBlock() {
+		return nil
+	}
+	parents = append(slices.Clone(parents), a)
+	var groups []ExclusiveGroup
+	for _, v := range a.Validations {
+		groups = appendExclusiveGroup(groups, v, parents, a.ValidationFieldsFor(v, ClauseCreate))
+	}
+	for _, child := range a.NestedFields() {
+		groups = append(groups, child.exclusiveGroups(parents)...)
+	}
+	return groups
+}
+
+func appendExclusiveGroup(groups []ExclusiveGroup, v Validation, parents []Attribute, arms []Attribute) []ExclusiveGroup {
+	if v.Kind == ValidationAtLeastOne || slices.ContainsFunc(arms, func(arm Attribute) bool { return arm.SqlOnly }) {
+		return groups
+	}
+	return append(groups, ExclusiveGroup{Kind: v.Kind, Parents: parents, Arms: arms})
 }

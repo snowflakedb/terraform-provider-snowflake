@@ -137,12 +137,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseOAuth(t *testing.T) {
 				CatalogName:          catalogName,
 				AccessDelegationMode: "",
 			}).
-			HasOauthRestAuthentication(&sdk.CatalogIntegrationIcebergRestOauthRestAuthenticationDetails{
-				OauthTokenUri:      "",
-				OauthClientId:      oAuthClientId,
-				OauthClientSecret:  oAuthClientSecret,
-				OauthAllowedScopes: []string{oAuthAllowedScope},
-			}).
+			HasOauthRestAuthentication(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}, "").
 			HasBearerRestAuthenticationEmpty().
 			HasSigv4RestAuthenticationEmpty(),
 		resourceshowoutputassert.CatalogIntegrationShowOutput(t, ref).
@@ -186,12 +181,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseOAuth(t *testing.T) {
 					CatalogName:          catalogName,
 					AccessDelegationMode: "",
 				}).
-				HasOauthRestAuthentication(&sdk.CatalogIntegrationIcebergRestOauthRestAuthenticationDetails{
-					OauthTokenUri:      "",
-					OauthClientId:      oAuthClientId,
-					OauthClientSecret:  oAuthClientSecret,
-					OauthAllowedScopes: []string{oAuthAllowedScope},
-				}).
+				HasOauthRestAuthentication(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}, "").
 				HasSigv4RestAuthenticationEmpty().
 				HasBearerRestAuthenticationEmpty(),
 		},
@@ -213,12 +203,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseOAuth(t *testing.T) {
 				CatalogName:          catalogName,
 				AccessDelegationMode: "",
 			}).
-			HasOauthRestAuthentication(&sdk.CatalogIntegrationIcebergRestOauthRestAuthenticationDetails{
-				OauthTokenUri:      "",
-				OauthClientId:      oAuthClientId,
-				OauthClientSecret:  oAuthClientSecret,
-				OauthAllowedScopes: []string{oAuthAllowedScope},
-			}).
+			HasOauthRestAuthentication(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}, "").
 			HasBearerRestAuthenticationEmpty().
 			HasSigv4RestAuthenticationEmpty(),
 		resourceshowoutputassert.CatalogIntegrationShowOutput(t, ref).
@@ -261,12 +246,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseOAuth(t *testing.T) {
 				CatalogName:          catalogName,
 				AccessDelegationMode: sdk.CatalogIntegrationAccessDelegationModeExternalVolumeCredentials,
 			}).
-			HasOauthRestAuthentication(&sdk.CatalogIntegrationIcebergRestOauthRestAuthenticationDetails{
-				OauthTokenUri:      oAuthTokenUri,
-				OauthClientId:      oAuthClientId,
-				OauthClientSecret:  oAuthClientSecret,
-				OauthAllowedScopes: []string{oAuthAllowedScope},
-			}).
+			HasOauthRestAuthentication(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}, oAuthTokenUri).
 			HasBearerRestAuthenticationEmpty().
 			HasSigv4RestAuthenticationEmpty(),
 		resourceshowoutputassert.CatalogIntegrationShowOutput(t, ref).
@@ -309,12 +289,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseOAuth(t *testing.T) {
 				CatalogName:          catalogName,
 				AccessDelegationMode: sdk.CatalogIntegrationAccessDelegationModeExternalVolumeCredentials,
 			}).
-			HasOauthRestAuthentication(&sdk.CatalogIntegrationIcebergRestOauthRestAuthenticationDetails{
-				OauthTokenUri:      oAuthTokenUri,
-				OauthClientId:      oAuthClientId,
-				OauthClientSecret:  oAuthClientSecret,
-				OauthAllowedScopes: []string{oAuthAllowedScope},
-			}).
+			HasOauthRestAuthentication(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}, oAuthTokenUri).
 			HasBearerRestAuthenticationEmpty().
 			HasSigv4RestAuthenticationEmpty(),
 		resourceshowoutputassert.CatalogIntegrationShowOutput(t, ref).
@@ -357,12 +332,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseOAuth(t *testing.T) {
 				CatalogName:          newCatalogName,
 				AccessDelegationMode: sdk.CatalogIntegrationAccessDelegationModeVendedCredentials,
 			}).
-			HasOauthRestAuthentication(&sdk.CatalogIntegrationIcebergRestOauthRestAuthenticationDetails{
-				OauthTokenUri:      "",
-				OauthClientId:      oAuthClientId,
-				OauthClientSecret:  oAuthClientSecret,
-				OauthAllowedScopes: []string{oAuthAllowedScope},
-			}).
+			HasOauthRestAuthentication(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}, "").
 			HasBearerRestAuthenticationEmpty().
 			HasSigv4RestAuthenticationEmpty(),
 		resourceshowoutputassert.CatalogIntegrationShowOutput(t, ref).
@@ -406,12 +376,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseOAuth(t *testing.T) {
 					CatalogName:          newCatalogName,
 					AccessDelegationMode: sdk.CatalogIntegrationAccessDelegationModeVendedCredentials,
 				}).
-				HasOauthRestAuthentication(&sdk.CatalogIntegrationIcebergRestOauthRestAuthenticationDetails{
-					OauthTokenUri:      "",
-					OauthClientId:      oAuthClientId,
-					OauthClientSecret:  newOAuthClientSecret,
-					OauthAllowedScopes: []string{oAuthAllowedScope},
-				}).
+				HasOauthRestAuthentication(oAuthClientId, newOAuthClientSecret, []string{oAuthAllowedScope}, "").
 				HasSigv4RestAuthenticationEmpty().
 				HasBearerRestAuthenticationEmpty(),
 		},
@@ -433,12 +398,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseOAuth(t *testing.T) {
 				CatalogName:          newCatalogName,
 				AccessDelegationMode: sdk.CatalogIntegrationAccessDelegationModeVendedCredentials,
 			}).
-			HasOauthRestAuthentication(&sdk.CatalogIntegrationIcebergRestOauthRestAuthenticationDetails{
-				OauthTokenUri:      oAuthTokenUri,
-				OauthClientId:      newOAuthClientId,
-				OauthClientSecret:  newOAuthClientSecret,
-				OauthAllowedScopes: []string{oAuthAllowedScope, additionalOAuthAllowedScope},
-			}).
+			HasOauthRestAuthentication(newOAuthClientId, newOAuthClientSecret, []string{oAuthAllowedScope, additionalOAuthAllowedScope}, oAuthTokenUri).
 			HasBearerRestAuthenticationEmpty().
 			HasSigv4RestAuthenticationEmpty(),
 		resourceshowoutputassert.CatalogIntegrationShowOutput(t, ref).
@@ -483,7 +443,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseOAuth(t *testing.T) {
 				AccessDelegationMode: sdk.CatalogIntegrationAccessDelegationModeVendedCredentials,
 			}).
 			HasOauthRestAuthenticationEmpty().
-			HasBearerRestAuthentication(&sdk.CatalogIntegrationIcebergRestBearerRestAuthenticationDetails{BearerToken: bearerToken}).
+			HasBearerRestAuthentication(bearerToken).
 			HasSigv4RestAuthenticationEmpty(),
 	}, evenMoreForceNewAssertions[1:4]...)
 
@@ -1046,7 +1006,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseBearer(t *testing.T) {
 				AccessDelegationMode: "",
 			}).
 			HasOauthRestAuthenticationEmpty().
-			HasBearerRestAuthentication(&sdk.CatalogIntegrationIcebergRestBearerRestAuthenticationDetails{BearerToken: bearerToken1}).
+			HasBearerRestAuthentication(bearerToken1).
 			HasSigv4RestAuthenticationEmpty(),
 	}, commonAssertions...)
 
@@ -1066,7 +1026,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseBearer(t *testing.T) {
 				AccessDelegationMode: "",
 			}).
 			HasOauthRestAuthenticationEmpty().
-			HasBearerRestAuthentication(&sdk.CatalogIntegrationIcebergRestBearerRestAuthenticationDetails{BearerToken: bearerToken2}).
+			HasBearerRestAuthentication(bearerToken2).
 			HasSigv4RestAuthenticationEmpty(),
 	}, commonAssertions...)
 
@@ -1085,12 +1045,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseBearer(t *testing.T) {
 				CatalogName:          catalogName,
 				AccessDelegationMode: "",
 			}).
-			HasOauthRestAuthentication(&sdk.CatalogIntegrationIcebergRestOauthRestAuthenticationDetails{
-				OauthTokenUri:      "",
-				OauthClientId:      oAuthClientId,
-				OauthClientSecret:  oAuthClientSecret,
-				OauthAllowedScopes: []string{oAuthAllowedScope},
-			}).
+			HasOauthRestAuthentication(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}, "").
 			HasBearerRestAuthenticationEmpty().
 			HasSigv4RestAuthenticationEmpty(),
 		resourceshowoutputassert.CatalogIntegrationIcebergRestDescribeOutput(t, ref).
@@ -1217,11 +1172,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseSigV4(t *testing.T) {
 			}).
 			HasOauthRestAuthenticationEmpty().
 			HasBearerRestAuthenticationEmpty().
-			HasSigV4RestAuthentication(&sdk.CatalogIntegrationIcebergRestSigv4RestAuthenticationDetails{
-				Sigv4IamRole:       sigV4IamRole,
-				Sigv4SigningRegion: sigV4SigningRegion,
-				Sigv4ExternalId:    "",
-			}),
+			HasSigv4RestAuthentication(sigV4IamRole, sigV4SigningRegion, ""),
 		resourceshowoutputassert.CatalogIntegrationIcebergRestDescribeOutput(t, ref).
 			HasSigv4RestAuthenticationSigv4IamRole(sigV4IamRole).
 			HasSigv4RestAuthenticationSigv4SigningRegion(sigV4SigningRegion).
@@ -1260,11 +1211,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseSigV4(t *testing.T) {
 			}).
 			HasOauthRestAuthenticationEmpty().
 			HasBearerRestAuthenticationEmpty().
-			HasSigV4RestAuthentication(&sdk.CatalogIntegrationIcebergRestSigv4RestAuthenticationDetails{
-				Sigv4IamRole:       newSigV4IamRole,
-				Sigv4SigningRegion: newSigV4SigningRegion,
-				Sigv4ExternalId:    newSigV4ExternalId,
-			}),
+			HasSigv4RestAuthentication(newSigV4IamRole, newSigV4SigningRegion, newSigV4ExternalId),
 		resourceshowoutputassert.CatalogIntegrationIcebergRestDescribeOutput(t, ref).
 			HasSigv4RestAuthenticationSigv4IamRole(newSigV4IamRole).
 			HasSigv4RestAuthenticationSigv4SigningRegion(newSigV4SigningRegion).
@@ -1288,7 +1235,7 @@ func TestAcc_CatalogIntegrationIcebergRest_BasicUseCaseSigV4(t *testing.T) {
 				AccessDelegationMode: "",
 			}).
 			HasOauthRestAuthenticationEmpty().
-			HasBearerRestAuthentication(&sdk.CatalogIntegrationIcebergRestBearerRestAuthenticationDetails{BearerToken: bearerToken}).
+			HasBearerRestAuthentication(bearerToken).
 			HasSigv4RestAuthenticationEmpty(),
 	}, basicAssertions[2:]...)
 
@@ -1397,10 +1344,7 @@ func TestAcc_CatalogIntegrationIcebergRest_migrateFromV2_23_0_SigV4ExternalId(t 
 				Config:            config.FromModels(t, basic),
 				Check: assertThat(t,
 					resourceassert.CatalogIntegrationIcebergRestResource(t, ref).
-						HasSigV4RestAuthentication(&sdk.CatalogIntegrationIcebergRestSigv4RestAuthenticationDetails{
-							Sigv4IamRole:       "arn:aws:iam::123456789012:role/sigv4-role",
-							Sigv4SigningRegion: "us-west-2",
-						}),
+						HasSigv4RestAuthentication("arn:aws:iam::123456789012:role/sigv4-role", "us-west-2", ""),
 				),
 			},
 			// The state upgrader fills describe_output, so the generated external ID is not reported as an external change.
@@ -1469,12 +1413,7 @@ func TestAcc_CatalogIntegrationIcebergRest_CompleteUseCase(t *testing.T) {
 				CatalogName:          catalogName,
 				AccessDelegationMode: sdk.CatalogIntegrationAccessDelegationModeExternalVolumeCredentials,
 			}).
-			HasOauthRestAuthentication(&sdk.CatalogIntegrationIcebergRestOauthRestAuthenticationDetails{
-				OauthTokenUri:      oAuthTokenUri,
-				OauthClientId:      oAuthClientId,
-				OauthClientSecret:  oAuthClientSecret,
-				OauthAllowedScopes: []string{oAuthAllowedScope},
-			}).
+			HasOauthRestAuthentication(oAuthClientId, oAuthClientSecret, []string{oAuthAllowedScope}, oAuthTokenUri).
 			HasBearerRestAuthenticationEmpty().
 			HasSigv4RestAuthenticationEmpty(),
 		resourceshowoutputassert.CatalogIntegrationShowOutput(t, ref).
@@ -1613,8 +1552,13 @@ func TestAcc_CatalogIntegrationIcebergRest_Validations(t *testing.T) {
 		WithCatalogName(catalogName).
 		WithAccessDelegationMode("invalid"), restAuth, oauthClientSecretVariableName)
 
-	emptyOAuthTokenUri := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("my_client_id", "my_client_secret", []string{"PRINCIPAL_ROLE:ALL"}).
-		WithOauthTokenUri(""), oauthClientSecretVariableName)
+	emptyOAuthTokenUri := model.CatalogIntegrationIcebergRest("t", id.Name(), false, []sdk.CatalogIntegrationIcebergRestRestConfigRequest{restConfig}).
+		WithOauthRestAuthenticationValue(tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+			"oauth_client_id":      tfconfig.StringVariable("my_client_id"),
+			"oauth_client_secret":  config.VariableReference(oauthClientSecretVariableName),
+			"oauth_allowed_scopes": tfconfig.ListVariable(tfconfig.StringVariable("PRINCIPAL_ROLE:ALL")),
+			"oauth_token_uri":      tfconfig.StringVariable(""),
+		})))
 
 	emptyOAuthClientId := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestOauthRestAuthenticationRequest("", "my_client_secret", []string{"PRINCIPAL_ROLE:ALL"}), oauthClientSecretVariableName)
 
@@ -1626,15 +1570,17 @@ func TestAcc_CatalogIntegrationIcebergRest_Validations(t *testing.T) {
 
 	emptySigV4IamRole := model.CatalogIntegrationIcebergRestSigV4("t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestSigv4RestAuthenticationRequest(""))
 
-	emptySigV4SigningRegion := model.CatalogIntegrationIcebergRestSigV4(
-		"t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestSigv4RestAuthenticationRequest("arn:aws:iam::123456789012:role/role").
-			WithSigv4SigningRegion(""),
-	)
+	emptySigV4SigningRegion := model.CatalogIntegrationIcebergRest("t", id.Name(), false, []sdk.CatalogIntegrationIcebergRestRestConfigRequest{restConfig}).
+		WithSigv4RestAuthenticationValue(tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+			"sigv4_iam_role":       tfconfig.StringVariable("arn:aws:iam::123456789012:role/role"),
+			"sigv4_signing_region": tfconfig.StringVariable(""),
+		})))
 
-	emptySigV4ExternalId := model.CatalogIntegrationIcebergRestSigV4(
-		"t", id.Name(), false, restConfig, *sdk.NewCatalogIntegrationIcebergRestSigv4RestAuthenticationRequest("arn:aws:iam::123456789012:role/role").
-			WithSigv4ExternalId(""),
-	)
+	emptySigV4ExternalId := model.CatalogIntegrationIcebergRest("t", id.Name(), false, []sdk.CatalogIntegrationIcebergRestRestConfigRequest{restConfig}).
+		WithSigv4RestAuthenticationValue(tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+			"sigv4_iam_role":    tfconfig.StringVariable("arn:aws:iam::123456789012:role/role"),
+			"sigv4_external_id": tfconfig.StringVariable(""),
+		})))
 
 	noAuthentication := model.CatalogIntegrationIcebergRest("t", id.Name(), false, []sdk.CatalogIntegrationIcebergRestRestConfigRequest{restConfig})
 
@@ -1642,11 +1588,11 @@ func TestAcc_CatalogIntegrationIcebergRest_Validations(t *testing.T) {
 		WithBearerRestAuthentication(bearerTokenVariableName)
 
 	oauthAndSigv4 := model.CatalogIntegrationIcebergRestOAuth("t", id.Name(), false, restConfig, restAuth, oauthClientSecretVariableName).
-		WithSigV4RestAuthentication(*sdk.NewCatalogIntegrationIcebergRestSigv4RestAuthenticationRequest("arn:aws:iam::123456789012:role/role"))
+		WithSigv4RestAuthentication("arn:aws:iam::123456789012:role/role", "", "")
 
 	bearerAndSigv4 := model.CatalogIntegrationIcebergRest("t", id.Name(), false, []sdk.CatalogIntegrationIcebergRestRestConfigRequest{restConfig}).
 		WithBearerRestAuthentication(bearerTokenVariableName).
-		WithSigV4RestAuthentication(*sdk.NewCatalogIntegrationIcebergRestSigv4RestAuthenticationRequest("arn:aws:iam::123456789012:role/role"))
+		WithSigv4RestAuthentication("arn:aws:iam::123456789012:role/role", "", "")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,

@@ -1,5 +1,7 @@
 package ssot
 
+import "fmt"
+
 // AttributeType is the semantic type of an object attribute, not the Terraform schema type.
 type AttributeType string
 
@@ -246,6 +248,16 @@ func (a *Attribute) EffectiveShowName() string {
 
 // IsFixed reports an attribute whose value is FixedValue. The user does not set it.
 func (a Attribute) IsFixed() bool { return a.FixedValue != "" }
+
+// ChildNamed is the Child of the attribute with the name, for an option that lists fields by pointer.
+func (a *Attribute) ChildNamed(name string) *Attribute {
+	for i := range a.Children {
+		if a.Children[i].Name == name {
+			return &a.Children[i]
+		}
+	}
+	panic(fmt.Sprintf("attribute %q has no child %q", a.Name, name))
+}
 
 // ChangesInPlace reports an attribute whose change Terraform applies without recreating the object: it is not ForceNew,
 // Readonly, fixed, CreateOnly, or SqlOnly.

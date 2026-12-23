@@ -3,6 +3,7 @@ package gen
 import (
 	"log"
 	"slices"
+	"strings"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
@@ -12,6 +13,8 @@ import (
 type ResourceAssertionsModel struct {
 	Name       string
 	Attributes []ResourceAttributeAssertionModel
+	// ExclusiveArms are the assertions of the arms of the exclusive groups of an ssot object that opts in with ssot.ResourceAssertExclusiveArms.
+	ExclusiveArms []ExclusiveArmAssertionModel
 
 	*genhelpers.PreambleModel
 }
@@ -31,6 +34,23 @@ type ResourceAttributeAssertionModel struct {
 	ShouldGenerateTypedAssertion bool
 
 	genhelpers.SdkValueType
+}
+
+// ParamName is the name of the argument that holds the expected value in a generated method.
+func (a ResourceAttributeAssertionModel) ParamName() string {
+	return genhelpers.FirstLetterLowercase(genhelpers.SnakeCaseToCamel(a.Name))
+}
+
+// ParamType is the type of the argument that holds the expected value. A collection is one slice argument.
+func (a ResourceAttributeAssertionModel) ParamType() string {
+	elem := strings.TrimPrefix(a.ExpectedType, "...")
+	if a.SdkType != "" {
+		elem = a.SdkType
+	}
+	if a.IsCollection {
+		return "[]" + elem
+	}
+	return elem
 }
 
 var excludedAttributeNames = []string{

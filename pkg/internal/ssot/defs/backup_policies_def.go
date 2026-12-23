@@ -60,10 +60,7 @@ var BackupPolicyAttrs = struct {
 				Description: "Specifies a cron expression and time zone for creating backups. Supports a subset of standard cron utility syntax. (conflicts with `hours` and `minutes`)",
 			},
 		},
-		Validations: []ssot.Validation{
-			ssot.Conflicting(backupPolicyScheduleFields...),
-			ssot.AtLeastOneOf(backupPolicyScheduleFields...),
-		},
+		Validations: []ssot.Validation{ssot.ExactlyOneOf(backupPolicyScheduleFields...)},
 	},
 	// The maximum of 3653 applies only when SCHEDULE is omitted, so Max is unset.
 	ExpireAfterDays: ssot.Attribute{
@@ -102,7 +99,10 @@ var BackupPolicy = ssot.Object{
 		ssot.AtLeastOneOf(BackupPolicyAttrs.Schedule, BackupPolicyAttrs.ExpireAfterDays),
 	},
 	Generators: []ssot.GeneratorOption{
-		ssot.WithAllGenerators(),
+		ssot.WithAllGenerators(
+			ssot.WithModel(ssot.ModelExclusiveArms()),
+			ssot.WithResourceAssert(ssot.ResourceAssertExclusiveArms()),
+		),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkCreate(),

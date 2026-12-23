@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
-	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
 func DbtProjectFromId(
@@ -15,32 +14,18 @@ func DbtProjectFromId(
 	return DbtProject(resourceName, id.DatabaseName(), id.SchemaName(), id.Name(), from)
 }
 
-// WithFrom writes the from block with the one option that matches the kind of the source.
+// WithFrom writes the from block with the arm that matches the kind of the source.
 func (d *DbtProjectModel) WithFrom(source sdk.DbtProjectSource) *DbtProjectModel {
-	option := map[string]tfconfig.Variable{}
-	var name string
 	switch source.Kind {
 	case sdk.DbtProjectSourceKindStage:
-		name = "stage"
-		option["id"] = tfconfig.StringVariable(source.Id.FullyQualifiedName())
+		return d.WithFromStage(source.Id, source.Path)
 	case sdk.DbtProjectSourceKindGitRepository:
-		name = "git_repository"
-		option["id"] = tfconfig.StringVariable(source.Id.FullyQualifiedName())
+		return d.WithFromGitRepository(source.Id, source.Path)
 	case sdk.DbtProjectSourceKindWorkspace:
-		name = "workspace"
-		option["id"] = tfconfig.StringVariable(source.Id.FullyQualifiedName())
-		option["version"] = tfconfig.StringVariable(source.Version)
+		return d.WithFromWorkspace(source.Id, source.Version, source.Path)
 	case sdk.DbtProjectSourceKindDbtProject:
-		name = "dbt_project"
-		option["id"] = tfconfig.StringVariable(source.Id.FullyQualifiedName())
-		option["version"] = tfconfig.StringVariable(source.Version)
+		return d.WithFromDbtProject(source.Id, source.Version, source.Path)
 	default:
 		panic(fmt.Sprintf("unsupported dbt project source kind: %q", source.Kind))
 	}
-	if source.Path != "" {
-		option["path"] = tfconfig.StringVariable(source.Path)
-	}
-	return d.WithFromValue(tfconfig.ListVariable(tfconfig.MapVariable(map[string]tfconfig.Variable{
-		name: tfconfig.ListVariable(tfconfig.MapVariable(option)),
-	})))
 }

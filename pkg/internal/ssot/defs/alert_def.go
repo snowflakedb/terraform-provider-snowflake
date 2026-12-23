@@ -179,7 +179,10 @@ var Alert = ssot.Object{
 		"alertForceNewIfScheduleAddedOrRemoved",
 	},
 	Generators: []ssot.GeneratorOption{
-		ssot.WithAllGenerators(),
+		ssot.WithAllGenerators(
+			ssot.WithModel(ssot.ModelExclusiveArms()),
+			ssot.WithResourceAssert(ssot.ResourceAssertExclusiveArms()),
+		),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkSuspendIfStarted(),

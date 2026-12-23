@@ -57,11 +57,7 @@ var postgresMirrorAttributesSchema = postgresMirrorAttributesModificationExt(map
 				"hours": {
 					Type:     tfschema.TypeInt,
 					Optional: true,
-					ConflictsWith: []string{
-						"refresh_interval.0.minutes",
-						"refresh_interval.0.seconds",
-					},
-					AtLeastOneOf: []string{
+					ExactlyOneOf: []string{
 						"refresh_interval.0.hours",
 						"refresh_interval.0.minutes",
 						"refresh_interval.0.seconds",
@@ -71,11 +67,7 @@ var postgresMirrorAttributesSchema = postgresMirrorAttributesModificationExt(map
 				"minutes": {
 					Type:     tfschema.TypeInt,
 					Optional: true,
-					ConflictsWith: []string{
-						"refresh_interval.0.hours",
-						"refresh_interval.0.seconds",
-					},
-					AtLeastOneOf: []string{
+					ExactlyOneOf: []string{
 						"refresh_interval.0.hours",
 						"refresh_interval.0.minutes",
 						"refresh_interval.0.seconds",
@@ -85,11 +77,7 @@ var postgresMirrorAttributesSchema = postgresMirrorAttributesModificationExt(map
 				"seconds": {
 					Type:     tfschema.TypeInt,
 					Optional: true,
-					ConflictsWith: []string{
-						"refresh_interval.0.hours",
-						"refresh_interval.0.minutes",
-					},
-					AtLeastOneOf: []string{
+					ExactlyOneOf: []string{
 						"refresh_interval.0.hours",
 						"refresh_interval.0.minutes",
 						"refresh_interval.0.seconds",

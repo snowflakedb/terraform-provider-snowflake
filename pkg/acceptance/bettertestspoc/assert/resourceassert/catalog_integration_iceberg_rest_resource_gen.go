@@ -241,3 +241,36 @@ func (c *CatalogIntegrationIcebergRestResourceAssert) HasRefreshIntervalSecondsN
 	c.ValuePresent("refresh_interval_seconds")
 	return c
 }
+
+/////////////////////////////////////////////
+// Arms of the exclusive groups are chosen //
+/////////////////////////////////////////////
+
+func (c *CatalogIntegrationIcebergRestResourceAssert) HasOauthRestAuthentication(oauthClientId string, oauthClientSecret string, oauthAllowedScopes []string, oauthTokenUri string) *CatalogIntegrationIcebergRestResourceAssert {
+	c.ValueSet("oauth_rest_authentication.#", "1")
+	c.ValueSet("bearer_rest_authentication.#", "0")
+	c.ValueSet("sigv4_rest_authentication.#", "0")
+	c.StringValueSet("oauth_rest_authentication.0.oauth_client_id", oauthClientId)
+	c.StringValueSet("oauth_rest_authentication.0.oauth_client_secret", oauthClientSecret)
+	c.ListContainsExactlyStringValuesInOrder("oauth_rest_authentication.0.oauth_allowed_scopes", oauthAllowedScopes...)
+	c.StringValueSet("oauth_rest_authentication.0.oauth_token_uri", oauthTokenUri)
+	return c
+}
+
+func (c *CatalogIntegrationIcebergRestResourceAssert) HasBearerRestAuthentication(bearerToken string) *CatalogIntegrationIcebergRestResourceAssert {
+	c.ValueSet("bearer_rest_authentication.#", "1")
+	c.ValueSet("oauth_rest_authentication.#", "0")
+	c.ValueSet("sigv4_rest_authentication.#", "0")
+	c.StringValueSet("bearer_rest_authentication.0.bearer_token", bearerToken)
+	return c
+}
+
+func (c *CatalogIntegrationIcebergRestResourceAssert) HasSigv4RestAuthentication(sigv4IamRole string, sigv4SigningRegion string, sigv4ExternalId string) *CatalogIntegrationIcebergRestResourceAssert {
+	c.ValueSet("sigv4_rest_authentication.#", "1")
+	c.ValueSet("oauth_rest_authentication.#", "0")
+	c.ValueSet("bearer_rest_authentication.#", "0")
+	c.StringValueSet("sigv4_rest_authentication.0.sigv4_iam_role", sigv4IamRole)
+	c.StringValueSet("sigv4_rest_authentication.0.sigv4_signing_region", sigv4SigningRegion)
+	c.StringValueSet("sigv4_rest_authentication.0.sigv4_external_id", sigv4ExternalId)
+	return c
+}

@@ -88,3 +88,11 @@ func Test_validateSqlClause_parametersClauseIsNotANestedField(t *testing.T) {
 		validateSqlClause(obj, Attribute{Name: "parameters"}, "CREATE", ParametersClause())
 	})
 }
+
+func Test_Attribute_ChildNamed(t *testing.T) {
+	block := Attribute{Name: "block", Type: AttrObject, Children: []Attribute{{Name: "kind", SqlOnly: true}, {Name: "id"}, {Name: "secret"}}}
+	child := block.ChildNamed("secret")
+	require.Equal(t, "secret", child.Name)
+	require.Same(t, &block.Children[2], child, "the pointer is the child in the slice")
+	require.PanicsWithValue(t, `attribute "block" has no child "missing"`, func() { block.ChildNamed("missing") })
+}

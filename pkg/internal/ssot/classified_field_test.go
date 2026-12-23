@@ -114,7 +114,31 @@ func Test_ClassifyAttribute_objectList(t *testing.T) {
 
 func Test_ClassifyAttribute_singleBlock(t *testing.T) {
 	got := ClassifyAttribute(Object{Name: "Widget"}, Attribute{Name: "block", Type: AttrObject, Required: true, Children: []Attribute{{Name: "leaf", Type: AttrString}}})
-	require.Equal(t, ClassifiedField{Name: "block", Storage: AttrList, Required: true}, got)
+	require.Equal(t, ClassifiedField{Name: "block", Storage: AttrList, Required: true, Children: []ClassifiedField{{Name: "leaf", Storage: AttrString}}}, got)
+}
+
+func Test_ClassifyAttribute_singleBlockChildren(t *testing.T) {
+	inner := Attribute{Name: "inner", Type: AttrObject, Children: []Attribute{{Name: "count", Type: AttrInt, Required: true}}}
+	block := Attribute{
+		Name: "block",
+		Type: AttrObject,
+		Children: []Attribute{
+			{Name: "secret", Type: AttrString, Required: true},
+			{Name: "stage", Type: AttrIdentifier, IdentifierType: "SchemaObjectIdentifier"},
+			{Name: "fixed_text", Type: AttrBool, SqlOnly: true},
+			inner,
+		},
+	}
+	got := ClassifyAttribute(Object{Name: "Widget"}, block)
+	require.Equal(t, []string{"secret", "stage", "inner"}, collections.Map(got.Children, func(f ClassifiedField) string { return f.Name }), "a SqlOnly child is not a field of the block")
+	require.True(t, got.Children[0].Required)
+	require.Equal(t, "sdk.SchemaObjectIdentifier", got.Children[1].SdkType)
+	require.Equal(t, []ClassifiedField{{Name: "count", Storage: AttrInt, Required: true}}, got.Children[2].Children, "a block nested in a block keeps its children")
+}
+
+func Test_ClassifyAttribute_listOfObjectsHasNoChildren(t *testing.T) {
+	list := Attribute{Name: "location", Type: AttrList, Elem: ObjectElem([]Attribute{{Name: "url", Type: AttrString}})}
+	require.Empty(t, ClassifyAttribute(Object{Name: "Widget"}, list).Children)
 }
 
 func Test_ClassifyAttribute_storage(t *testing.T) {

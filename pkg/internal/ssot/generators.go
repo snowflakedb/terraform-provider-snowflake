@@ -136,6 +136,10 @@ type ModelGenerator struct {
 	// Multiline lists string attributes whose config model builder emits MultilineWrapperVariable.
 	// Mirrors the old-list multilineAttributesOverrides, scoped to this object.
 	Multiline []*Attribute
+	// VariableReference lists the fields of an exclusive arm that the setter takes as the name of a Terraform variable, such as a secret.
+	VariableReference []*Attribute
+	// ExclusiveArms makes the config model builder emit a setter for each arm of the ExactlyOneOf and Conflicting rules of the object.
+	ExclusiveArms bool
 }
 
 // ResourceGenerator emits the Terraform resource. Enabled is set by WithResource.
@@ -173,6 +177,8 @@ const (
 
 type ResourceAssertGenerator struct {
 	Enabled bool
+	// ExclusiveArms makes the resource assertions emit an assertion for each arm of the exclusive groups of the object.
+	ExclusiveArms bool
 }
 
 type ShowOutputAssertGenerator struct {
@@ -734,6 +740,24 @@ func ModelMultiline(attrs ...*Attribute) ModelOption {
 	}
 }
 
+// ModelVariableReference marks fields of the arms of exclusive groups that the config model builder takes as the name of a Terraform
+// variable, and writes as a reference to it. Each argument is the same *Attribute listed in the Children of the arm.
+func ModelVariableReference(attrs ...*Attribute) ModelOption {
+	return func(m *ModelGenerator) {
+		for _, attr := range attrs {
+			if attr == nil {
+				panic("ModelVariableReference: nil attribute")
+			}
+			m.VariableReference = append(m.VariableReference, attr)
+		}
+	}
+}
+
+// ModelExclusiveArms makes the config model builder emit a setter for each arm of the object's exclusive groups, see Object.ExclusiveGroups.
+func ModelExclusiveArms() ModelOption {
+	return func(m *ModelGenerator) { m.ExclusiveArms = true }
+}
+
 func WithModel(opts ...ModelOption) GeneratorOption {
 	return func(g *Generators) {
 		g.Model.Enabled = true
@@ -744,6 +768,11 @@ func WithModel(opts ...ModelOption) GeneratorOption {
 }
 
 type ResourceAssertOption func(*ResourceAssertGenerator)
+
+// ResourceAssertExclusiveArms makes the resource assertions emit an assertion for each arm of the object's exclusive groups, see Object.ExclusiveArms.
+func ResourceAssertExclusiveArms() ResourceAssertOption {
+	return func(a *ResourceAssertGenerator) { a.ExclusiveArms = true }
+}
 
 func WithResourceAssert(opts ...ResourceAssertOption) GeneratorOption {
 	return func(g *Generators) {

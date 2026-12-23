@@ -653,7 +653,7 @@ func TestAcc_PostgresMirror_RefreshIntervalValidations(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config:      config.FromModels(t, twoUnits),
-				ExpectError: regexp.MustCompile("conflicts with refresh_interval.0.seconds"),
+				ExpectError: regexp.MustCompile(`only one of\s+` + "`refresh_interval.0.hours,refresh_interval.0.minutes,refresh_interval.0.seconds`" + `\s+can be specified`),
 			},
 			{
 				Config:      config.FromModels(t, noUnit),

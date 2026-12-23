@@ -12,6 +12,8 @@ import (
 type ResourceConfigBuilderModel struct {
 	Name       string
 	Attributes []ResourceConfigBuilderAttributeModel
+	// ExclusiveArms are the setters of the arms of the exclusive groups of an ssot object that opts in with ssot.ModelExclusiveArms.
+	ExclusiveArms []ExclusiveArmModel
 
 	*genhelpers.PreambleModel
 }
@@ -25,6 +27,11 @@ type ResourceConfigBuilderAttributeModel struct {
 	MethodImport   string
 	OriginalType   schema.ValueType
 	genhelpers.SdkValueType
+}
+
+// ParamName is the name of the argument that sets the attribute in a generated method.
+func (a ResourceConfigBuilderAttributeModel) ParamName() string {
+	return genhelpers.FirstLetterLowercase(genhelpers.SnakeCaseToCamel(a.Name))
 }
 
 // IsList reports a list attribute. Its SdkType is the type of one element.
@@ -44,6 +51,11 @@ func (a ResourceConfigBuilderAttributeModel) TypedConstructorArg() bool {
 	default:
 		return false
 	}
+}
+
+// useMultilineVariable makes the builder wrap the string as a multiline HCL value.
+func (a *ResourceConfigBuilderAttributeModel) useMultilineVariable() {
+	a.VariableMethod, a.MethodImport = "MultilineWrapperVariable", "config"
 }
 
 var excludedAttributeNames = []string{

@@ -147,6 +147,26 @@ func (a *AlertModel) WithWarehouseSdk(warehouse sdk.AccountObjectIdentifier) *Al
 	return a
 }
 
+///////////////////////////////////////////////
+// below the arms of the exclusive groups    //
+///////////////////////////////////////////////
+
+func (a *AlertModel) WithAlertScheduleCron(expression string, timeZone string) *AlertModel {
+	armFields := map[string]tfconfig.Variable{
+		"expression": tfconfig.StringVariable(expression),
+		"time_zone":  tfconfig.StringVariable(timeZone),
+	}
+	var armValue tfconfig.Variable = tfconfig.ListVariable(tfconfig.ObjectVariable(armFields))
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"cron": armValue}))
+	return a.WithAlertScheduleValue(armValue)
+}
+
+func (a *AlertModel) WithAlertScheduleInterval(interval int) *AlertModel {
+	var armValue tfconfig.Variable = tfconfig.IntegerVariable(interval)
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"interval": armValue}))
+	return a.WithAlertScheduleValue(armValue)
+}
+
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////

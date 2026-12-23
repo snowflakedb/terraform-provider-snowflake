@@ -368,8 +368,10 @@ var DbtProject = ssot.Object{
 	Generators: []ssot.GeneratorOption{
 		ssot.WithAllGenerators(
 			ssot.WithModel(
+				ssot.ModelExclusiveArms(),
 				ssot.ModelRequestType(&DbtProjectAttrs.From, "sdk.DbtProjectSource"),
 			),
+			ssot.WithResourceAssert(ssot.ResourceAssertExclusiveArms()),
 		),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),

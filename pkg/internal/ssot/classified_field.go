@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 )
 
@@ -19,6 +20,8 @@ type ClassifiedField struct {
 	// IntDefault marks an optional int whose Min allows 0. It is held with a sentinel default, because 0 is a value.
 	IntDefault bool
 	ForceNew   bool // set on identity fields when the object does not support RENAME TO
+	// Children are the fields of a single block, in Children order, without the SqlOnly ones.
+	Children []ClassifiedField
 	genhelpers.SdkValueType
 }
 
@@ -56,6 +59,14 @@ func (a Attribute) Classify() ClassifiedField {
 
 // ClassifyAttribute classifies one attribute: how Terraform holds it in state, and the SDK value it maps to.
 func ClassifyAttribute(obj Object, attr Attribute) ClassifiedField {
+	field := classifyStorage(obj, attr)
+	if attr.IsSingleBlock() {
+		field.Children = collections.Map(attr.NestedFields(), func(child Attribute) ClassifiedField { return ClassifyAttribute(obj, child) })
+	}
+	return field
+}
+
+func classifyStorage(obj Object, attr Attribute) ClassifiedField {
 	switch attr.Type {
 	case AttrInt:
 		return ClassifiedField{Name: attr.Name, Storage: AttrInt, Required: attr.Required, IntDefault: !attr.Required && attr.Min != nil && *attr.Min <= 0}

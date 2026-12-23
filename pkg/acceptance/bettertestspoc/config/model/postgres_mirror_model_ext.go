@@ -16,22 +16,6 @@ func (p *PostgresMirrorModel) WithPostgresSchemas(schemas ...string) *PostgresMi
 	return p
 }
 
-func (p *PostgresMirrorModel) WithRefreshIntervalSeconds(seconds int) *PostgresMirrorModel {
-	return p.WithRefreshIntervalValue(
-		tfconfig.ObjectVariable(map[string]tfconfig.Variable{
-			"seconds": tfconfig.IntegerVariable(seconds),
-		}),
-	)
-}
-
-func (p *PostgresMirrorModel) WithRefreshIntervalMinutes(minutes int) *PostgresMirrorModel {
-	return p.WithRefreshIntervalValue(
-		tfconfig.ObjectVariable(map[string]tfconfig.Variable{
-			"minutes": tfconfig.IntegerVariable(minutes),
-		}),
-	)
-}
-
 func postgresMirrorNameSet(names []string) tfconfig.Variable {
 	return tfconfig.SetVariable(collections.Map(names, func(name string) tfconfig.Variable { return tfconfig.StringVariable(name) })...)
 }

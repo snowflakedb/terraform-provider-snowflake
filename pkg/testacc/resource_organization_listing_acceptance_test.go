@@ -390,8 +390,7 @@ func TestAcc_OrganizationListing_BasicUseCase_FromStage(t *testing.T) {
 					t,
 					resourceassert.OrganizationListingResource(t, modelBasic.ResourceReference()).
 						HasNameString(id.Name()).
-						HasManifestFromStageStageId(stage.ID()).
-						HasManifestFromStageLocation("v1").
+						HasManifestFromStage(stage.ID(), "v1", "", "").
 						HasShareEmpty().
 						HasApplicationPackageEmpty().
 						HasPublishString(r.BooleanFalse),
@@ -428,10 +427,7 @@ func TestAcc_OrganizationListing_BasicUseCase_FromStage(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.OrganizationListingResource(t, modelWithNewVersion.ResourceReference()).
-						HasManifestFromStageStageId(stage.ID()).
-						HasManifestFromStageLocation("v2").
-						HasManifestFromStageVersionName("version_name").
-						HasManifestFromStageVersionComment(versionComment).
+						HasManifestFromStage(stage.ID(), "v2", "version_name", versionComment).
 						HasPublishString(r.BooleanFalse),
 					resourceshowoutputassert.ListingShowOutput(t, modelWithNewVersion.ResourceReference()).
 						HasTitle(titleWithDifferentSubtitle).

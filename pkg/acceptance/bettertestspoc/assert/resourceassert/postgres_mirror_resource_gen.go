@@ -305,3 +305,31 @@ func (p *PostgresMirrorResourceAssert) HasWarehouseNotEmpty() *PostgresMirrorRes
 	p.ValuePresent("warehouse")
 	return p
 }
+
+/////////////////////////////////////////////
+// Arms of the exclusive groups are chosen //
+/////////////////////////////////////////////
+
+func (p *PostgresMirrorResourceAssert) HasRefreshIntervalHours(hours int) *PostgresMirrorResourceAssert {
+	p.ValueSet("refresh_interval.#", "1")
+	p.ValueSet("refresh_interval.0.minutes", "0")
+	p.ValueSet("refresh_interval.0.seconds", "0")
+	p.IntValueSet("refresh_interval.0.hours", hours)
+	return p
+}
+
+func (p *PostgresMirrorResourceAssert) HasRefreshIntervalMinutes(minutes int) *PostgresMirrorResourceAssert {
+	p.ValueSet("refresh_interval.#", "1")
+	p.ValueSet("refresh_interval.0.hours", "0")
+	p.ValueSet("refresh_interval.0.seconds", "0")
+	p.IntValueSet("refresh_interval.0.minutes", minutes)
+	return p
+}
+
+func (p *PostgresMirrorResourceAssert) HasRefreshIntervalSeconds(seconds int) *PostgresMirrorResourceAssert {
+	p.ValueSet("refresh_interval.#", "1")
+	p.ValueSet("refresh_interval.0.hours", "0")
+	p.ValueSet("refresh_interval.0.minutes", "0")
+	p.IntValueSet("refresh_interval.0.seconds", seconds)
+	return p
+}

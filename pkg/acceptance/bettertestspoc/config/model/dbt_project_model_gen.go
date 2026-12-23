@@ -164,6 +164,58 @@ func (d *DbtProjectModel) WithExternalAccessIntegrationsSdk(externalAccessIntegr
 
 // from attribute type is not yet supported, so WithFrom can't be generated
 
+///////////////////////////////////////////////
+// below the arms of the exclusive groups    //
+///////////////////////////////////////////////
+
+func (d *DbtProjectModel) WithFromStage(id sdk.SchemaObjectIdentifier, path string) *DbtProjectModel {
+	armFields := map[string]tfconfig.Variable{
+		"id": tfconfig.StringVariable(id.FullyQualifiedName()),
+	}
+	if path != "" {
+		armFields["path"] = tfconfig.StringVariable(path)
+	}
+	var armValue tfconfig.Variable = tfconfig.ListVariable(tfconfig.ObjectVariable(armFields))
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"stage": armValue}))
+	return d.WithFromValue(armValue)
+}
+
+func (d *DbtProjectModel) WithFromGitRepository(id sdk.SchemaObjectIdentifier, path string) *DbtProjectModel {
+	armFields := map[string]tfconfig.Variable{
+		"id":   tfconfig.StringVariable(id.FullyQualifiedName()),
+		"path": tfconfig.StringVariable(path),
+	}
+	var armValue tfconfig.Variable = tfconfig.ListVariable(tfconfig.ObjectVariable(armFields))
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"git_repository": armValue}))
+	return d.WithFromValue(armValue)
+}
+
+func (d *DbtProjectModel) WithFromWorkspace(id sdk.SchemaObjectIdentifier, version string, path string) *DbtProjectModel {
+	armFields := map[string]tfconfig.Variable{
+		"id":      tfconfig.StringVariable(id.FullyQualifiedName()),
+		"version": tfconfig.StringVariable(version),
+	}
+	if path != "" {
+		armFields["path"] = tfconfig.StringVariable(path)
+	}
+	var armValue tfconfig.Variable = tfconfig.ListVariable(tfconfig.ObjectVariable(armFields))
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"workspace": armValue}))
+	return d.WithFromValue(armValue)
+}
+
+func (d *DbtProjectModel) WithFromDbtProject(id sdk.SchemaObjectIdentifier, version string, path string) *DbtProjectModel {
+	armFields := map[string]tfconfig.Variable{
+		"id":      tfconfig.StringVariable(id.FullyQualifiedName()),
+		"version": tfconfig.StringVariable(version),
+	}
+	if path != "" {
+		armFields["path"] = tfconfig.StringVariable(path)
+	}
+	var armValue tfconfig.Variable = tfconfig.ListVariable(tfconfig.ObjectVariable(armFields))
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"dbt_project": armValue}))
+	return d.WithFromValue(armValue)
+}
+
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////

@@ -220,3 +220,31 @@ func (b *BackupPolicyResourceAssert) HasWithRetentionLockNotEmpty() *BackupPolic
 	b.ValuePresent("with_retention_lock")
 	return b
 }
+
+/////////////////////////////////////////////
+// Arms of the exclusive groups are chosen //
+/////////////////////////////////////////////
+
+func (b *BackupPolicyResourceAssert) HasScheduleHours(hours int) *BackupPolicyResourceAssert {
+	b.ValueSet("schedule.#", "1")
+	b.ValueSet("schedule.0.minutes", "0")
+	b.ValueSet("schedule.0.using_cron", "")
+	b.IntValueSet("schedule.0.hours", hours)
+	return b
+}
+
+func (b *BackupPolicyResourceAssert) HasScheduleMinutes(minutes int) *BackupPolicyResourceAssert {
+	b.ValueSet("schedule.#", "1")
+	b.ValueSet("schedule.0.hours", "0")
+	b.ValueSet("schedule.0.using_cron", "")
+	b.IntValueSet("schedule.0.minutes", minutes)
+	return b
+}
+
+func (b *BackupPolicyResourceAssert) HasScheduleUsingCron(usingCron string) *BackupPolicyResourceAssert {
+	b.ValueSet("schedule.#", "1")
+	b.ValueSet("schedule.0.hours", "0")
+	b.ValueSet("schedule.0.minutes", "0")
+	b.StringValueSet("schedule.0.using_cron", usingCron)
+	return b
+}

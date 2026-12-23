@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -124,6 +125,47 @@ func (c *CatalogIntegrationIcebergRestModel) WithRefreshIntervalSeconds(refreshI
 // rest_config attribute type is not yet supported, so WithRestConfig can't be generated
 
 // sigv4_rest_authentication attribute type is not yet supported, so WithSigv4RestAuthentication can't be generated
+
+///////////////////////////////////////////////
+// below the arms of the exclusive groups    //
+///////////////////////////////////////////////
+
+func (c *CatalogIntegrationIcebergRestModel) WithOauthRestAuthentication(oauthClientId string, oauthClientSecretVariableName string, oauthAllowedScopes []string, oauthTokenUri string) *CatalogIntegrationIcebergRestModel {
+	armFields := map[string]tfconfig.Variable{
+		"oauth_client_id":     tfconfig.StringVariable(oauthClientId),
+		"oauth_client_secret": config.VariableReference(oauthClientSecretVariableName),
+		"oauth_allowed_scopes": tfconfig.ListVariable(collections.Map(oauthAllowedScopes, func(value string) tfconfig.Variable {
+			return tfconfig.StringVariable(value)
+		})...),
+	}
+	if oauthTokenUri != "" {
+		armFields["oauth_token_uri"] = tfconfig.StringVariable(oauthTokenUri)
+	}
+	var armValue tfconfig.Variable = tfconfig.ListVariable(tfconfig.ObjectVariable(armFields))
+	return c.WithOauthRestAuthenticationValue(armValue)
+}
+
+func (c *CatalogIntegrationIcebergRestModel) WithBearerRestAuthentication(bearerTokenVariableName string) *CatalogIntegrationIcebergRestModel {
+	armFields := map[string]tfconfig.Variable{
+		"bearer_token": config.VariableReference(bearerTokenVariableName),
+	}
+	var armValue tfconfig.Variable = tfconfig.ListVariable(tfconfig.ObjectVariable(armFields))
+	return c.WithBearerRestAuthenticationValue(armValue)
+}
+
+func (c *CatalogIntegrationIcebergRestModel) WithSigv4RestAuthentication(sigv4IamRole string, sigv4SigningRegion string, sigv4ExternalId string) *CatalogIntegrationIcebergRestModel {
+	armFields := map[string]tfconfig.Variable{
+		"sigv4_iam_role": tfconfig.StringVariable(sigv4IamRole),
+	}
+	if sigv4SigningRegion != "" {
+		armFields["sigv4_signing_region"] = tfconfig.StringVariable(sigv4SigningRegion)
+	}
+	if sigv4ExternalId != "" {
+		armFields["sigv4_external_id"] = tfconfig.StringVariable(sigv4ExternalId)
+	}
+	var armValue tfconfig.Variable = tfconfig.ListVariable(tfconfig.ObjectVariable(armFields))
+	return c.WithSigv4RestAuthenticationValue(armValue)
+}
 
 //////////////////////////////////////////
 // below it's possible to set any value //

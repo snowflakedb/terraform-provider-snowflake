@@ -249,10 +249,18 @@ var CatalogIntegrationIcebergRest = ssot.Object{
 					&CatalogIntegrationIcebergRestAttrs.Sigv4RestAuthentication,
 				)),
 			),
-			ssot.WithModel(ssot.ModelRequestType(
-				&CatalogIntegrationIcebergRestAttrs.RestConfig,
-				"[]sdk.CatalogIntegrationIcebergRestRestConfigRequest",
-			)),
+			ssot.WithModel(
+				ssot.ModelRequestType(
+					&CatalogIntegrationIcebergRestAttrs.RestConfig,
+					"[]sdk.CatalogIntegrationIcebergRestRestConfigRequest",
+				),
+				ssot.ModelExclusiveArms(),
+				ssot.ModelVariableReference(
+					CatalogIntegrationIcebergRestAttrs.OauthRestAuthentication.ChildNamed("oauth_client_secret"),
+					CatalogIntegrationIcebergRestAttrs.BearerRestAuthentication.ChildNamed("bearer_token"),
+				),
+			),
+			ssot.WithResourceAssert(ssot.ResourceAssertExclusiveArms()),
 			ssot.WithObjectAssert(
 				ssot.ObjectAssertShow(),
 				ssot.ObjectAssertDescribe(

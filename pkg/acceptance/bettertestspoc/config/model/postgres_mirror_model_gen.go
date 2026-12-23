@@ -169,6 +169,28 @@ func (p *PostgresMirrorModel) WithWarehouseSdk(warehouse sdk.AccountObjectIdenti
 	return p
 }
 
+///////////////////////////////////////////////
+// below the arms of the exclusive groups    //
+///////////////////////////////////////////////
+
+func (p *PostgresMirrorModel) WithRefreshIntervalHours(hours int) *PostgresMirrorModel {
+	var armValue tfconfig.Variable = tfconfig.IntegerVariable(hours)
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"hours": armValue}))
+	return p.WithRefreshIntervalValue(armValue)
+}
+
+func (p *PostgresMirrorModel) WithRefreshIntervalMinutes(minutes int) *PostgresMirrorModel {
+	var armValue tfconfig.Variable = tfconfig.IntegerVariable(minutes)
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"minutes": armValue}))
+	return p.WithRefreshIntervalValue(armValue)
+}
+
+func (p *PostgresMirrorModel) WithRefreshIntervalSeconds(seconds int) *PostgresMirrorModel {
+	var armValue tfconfig.Variable = tfconfig.IntegerVariable(seconds)
+	armValue = tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{"seconds": armValue}))
+	return p.WithRefreshIntervalValue(armValue)
+}
+
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////
