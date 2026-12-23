@@ -286,3 +286,13 @@ The provider now accepts such a row. The partition specs are left empty, the unp
 For [`snowflake_iceberg_table`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/iceberg_table), the read leaves `partition_by` in the state unchanged in that case, because it cannot be read and changing it would plan a replacement of the table.
 
 No configuration changes are required. The Snowflake-side cause (the partition field name that clashes with a column) is not changed by the provider. Partition specs of such a table stay unavailable until its metadata in the external catalog is fixed.
+
+### *(bug fix)* `snowflake_share` can add and remove more than 10 accounts at once
+
+Previously, creating or updating a [`snowflake_share`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/share) failed with `Cannot add or remove more than 10 accounts to a share at once` when more than 10 `accounts` were added or removed in one apply. The provider now splits them into several `ALTER SHARE` statements with at most 10 accounts each.
+
+If one of these statements fails, the accounts from the previous statements stay added or removed. Run the apply again to finish the change.
+
+No configuration changes are required.
+
+Reference: [#2189](https://github.com/snowflakedb/terraform-provider-snowflake/issues/2189).
