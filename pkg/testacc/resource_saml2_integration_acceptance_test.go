@@ -1258,6 +1258,24 @@ func TestAcc_Saml2Integration_metadataUrl(t *testing.T) {
 				ImportStateVerify: true,
 			},
 			{
+				// Import cannot target a resource that is already in state, so clear the state first.
+				// This step also drops the integration.
+				Config:  accconfig.FromModels(t, metadataModel),
+				Destroy: true,
+			},
+			{
+				PreConfig: func() {
+					_, cleanup := testClient().SecurityIntegration.CreateSaml2WithRequest(t,
+						sdk.NewCreateSaml2SecurityIntegrationRequest(id, *sdk.NewSaml2IdpConfigRequest().WithMetadataUrl(metadataUrl)).
+							WithEnabled(true).
+							WithSaml2EnableSpInitiated(true).
+							WithSaml2SignRequest(true).
+							WithSaml2ForceAuthn(true).
+							WithSaml2SnowflakeAcsUrl(acsURL).
+							WithSaml2SnowflakeIssuerUrl(issuerURL),
+					)
+					t.Cleanup(cleanup)
+				},
 				Config:             accconfig.FromModels(t, metadataModel),
 				ResourceName:       metadataModel.ResourceReference(),
 				ImportState:        true,

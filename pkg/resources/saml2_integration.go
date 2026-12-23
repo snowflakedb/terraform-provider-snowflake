@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"reflect"
+	"slices"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
@@ -66,7 +67,7 @@ var saml2IntegrationSchema = map[string]*schema.Schema{
 		Optional:      true,
 		Sensitive:     true,
 		ConflictsWith: []string{"metadata_url"},
-		Description:   "The Base64 encoded IdP signing certificate on a single line without the leading -----BEGIN CERTIFICATE----- and ending -----END CERTIFICATE----- markers. Required unless `metadata_url` is set. When `metadata_url` is set, the value retrieved from Snowflake is available in `describe_output`.",
+		Description:   "The Base64 encoded IdP signing certificate on a single line without the leading -----BEGIN CERTIFICATE----- and ending -----END CERTIFICATE----- markers. Required unless `metadata_url` is set.",
 	},
 	"saml2_sp_initiated_login_page_label": {
 		Type:             schema.TypeString,
@@ -808,26 +809,54 @@ func validateSaml2ProviderOrEmpty(value any, path cty.Path) diag.Diagnostics {
 	return sdkValidation(sdk.ToSaml2SecurityIntegrationSaml2ProviderOption)(value, path)
 }
 
-func rawConfigString(d *schema.ResourceDiff, key string) string {
-	value, ok := d.GetRawConfig().AsValueMap()[key]
-	if !ok || value.IsNull() || !value.IsKnown() || value.Type() != cty.String {
-		return ""
+var saml2ManualIdpFields = []string{"saml2_issuer", "saml2_sso_url", "saml2_provider", "saml2_x509_cert"}
+
+// saml2ConfigValueState describes a string attribute in the configuration. A value that is not known during plan
+// (e.g. an output of a resource that is not created yet) is neither set nor missing.
+type saml2ConfigValueState int
+
+const (
+	saml2ConfigValueMissing saml2ConfigValueState = iota
+	saml2ConfigValueUnknown
+	saml2ConfigValueSet
+)
+
+func getSaml2ConfigValueState(d *schema.ResourceDiff, key string) saml2ConfigValueState {
+	rawConfig := d.GetRawConfig()
+	if rawConfig.IsNull() {
+		return saml2ConfigValueMissing
 	}
-	return value.AsString()
+	if !rawConfig.IsKnown() {
+		return saml2ConfigValueUnknown
+	}
+	value, ok := rawConfig.AsValueMap()[key]
+	switch {
+	case !ok:
+		return saml2ConfigValueMissing
+	case !value.IsKnown():
+		return saml2ConfigValueUnknown
+	case value.IsNull() || value.AsString() == "":
+		return saml2ConfigValueMissing
+	default:
+		return saml2ConfigValueSet
+	}
 }
 
+func anySaml2ManualIdpFieldInState(d *schema.ResourceDiff, state saml2ConfigValueState) bool {
+	return slices.ContainsFunc(saml2ManualIdpFields, func(field string) bool {
+		return getSaml2ConfigValueState(d, field) == state
+	})
+}
+
+// validateSaml2IdpConfiguration rejects only configurations that are invalid regardless of the unknown values.
+// Terraform plans again with the known values before apply, so the remaining cases are validated then.
 func validateSaml2IdpConfiguration() schema.CustomizeDiffFunc {
 	return func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
-		metadataUrl := rawConfigString(d, "metadata_url")
-		issuer := rawConfigString(d, "saml2_issuer")
-		ssoUrl := rawConfigString(d, "saml2_sso_url")
-		provider := rawConfigString(d, "saml2_provider")
-		cert := rawConfigString(d, "saml2_x509_cert")
-		manualSet := issuer != "" || ssoUrl != "" || provider != "" || cert != ""
-		if metadataUrl != "" && manualSet {
+		metadataUrl := getSaml2ConfigValueState(d, "metadata_url")
+		if metadataUrl == saml2ConfigValueSet && anySaml2ManualIdpFieldInState(d, saml2ConfigValueSet) {
 			return fmt.Errorf("metadata_url cannot be set together with saml2_issuer, saml2_sso_url, saml2_provider, or saml2_x509_cert")
 		}
-		if metadataUrl == "" && (issuer == "" || ssoUrl == "" || provider == "" || cert == "") {
+		if metadataUrl == saml2ConfigValueMissing && anySaml2ManualIdpFieldInState(d, saml2ConfigValueMissing) {
 			return fmt.Errorf("either metadata_url or all of saml2_issuer, saml2_sso_url, saml2_provider, and saml2_x509_cert must be set")
 		}
 		return nil
@@ -835,18 +864,37 @@ func validateSaml2IdpConfiguration() schema.CustomizeDiffFunc {
 }
 
 func forceNewIfSaml2MetadataUrlModeChanged() schema.CustomizeDiffFunc {
-	return customdiff.ForceNewIfChange("metadata_url", func(ctx context.Context, oldValue, newValue, meta any) bool {
-		oldMetadataUrl, _ := oldValue.(string)
-		newMetadataUrl, _ := newValue.(string)
-		return (oldMetadataUrl == "") != (newMetadataUrl == "")
-	})
+	return func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+		if d.Id() == "" {
+			return nil
+		}
+		oldMetadataUrl, _ := d.GetChange("metadata_url")
+		oldMetadataMode := oldMetadataUrl.(string) != ""
+
+		metadataUrl := getSaml2ConfigValueState(d, "metadata_url")
+		// An unknown metadata_url has to resolve to a value when the manual IdP fields are incomplete.
+		newMetadataMode := metadataUrl == saml2ConfigValueSet ||
+			metadataUrl == saml2ConfigValueUnknown && anySaml2ManualIdpFieldInState(d, saml2ConfigValueMissing)
+		if oldMetadataMode == newMetadataMode {
+			return nil
+		}
+		// ResourceDiff does not report a change from an empty to an unknown value, so metadata_url alone is not enough.
+		for _, field := range append([]string{"metadata_url"}, saml2ManualIdpFields...) {
+			if d.HasChange(field) {
+				if err := d.ForceNew(field); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
 }
 
 func setSaml2IdpFields(d *schema.ResourceData, properties []sdk.SecurityIntegrationProperty) error {
 	metadataUrl, err := collections.FindFirst(properties, func(p sdk.SecurityIntegrationProperty) bool { return p.Name == "METADATA_URL" })
 	isMetadataMode := err == nil && metadataUrl.Value != ""
 	if isMetadataMode {
-		for _, field := range []string{"saml2_issuer", "saml2_sso_url", "saml2_provider", "saml2_x509_cert"} {
+		for _, field := range saml2ManualIdpFields {
 			if err := d.Set(field, nil); err != nil {
 				return err
 			}
