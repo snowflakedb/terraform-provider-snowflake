@@ -139,6 +139,10 @@ var allDatasourcesSchemaDefs = []DatasourceSchemaDef{
 		schema: datasources.Procedures().Schema,
 	},
 	{
+		name:   "Quotas",
+		schema: datasources.Quotas().Schema,
+	},
+	{
 		name:   "ResourceMonitors",
 		schema: datasources.ResourceMonitors().Schema,
 	},
@@ -232,6 +236,7 @@ var legacyFilterHelpers = map[string][]FilterHelper{
 	"OpenflowDeployments":          {FilterLimit},
 	"OpenflowRuntimes":             {FilterInDatabase, FilterInSchema, FilterInAccount, FilterLimit},
 	"PasswordPolicies":             {FilterEmptyIn, FilterInDatabase, FilterInSchema, FilterEmptyOn, FilterOnAccount, FilterOnUser, FilterRowsAndFrom},
+	"Quotas":                       {FilterEmptyIn, FilterInDatabase, FilterInSchema, FilterRowsAndFrom},
 	"RowAccessPolicies":            {FilterInDatabase, FilterInSchema, FilterInAccount},
 	"Secrets":                      {FilterInDatabase, FilterInSchema, FilterInAccount},
 	"SemanticViews":                {FilterEmptyIn, FilterInDatabase, FilterRowsAndFrom},

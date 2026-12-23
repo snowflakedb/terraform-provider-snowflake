@@ -55,6 +55,7 @@ var dataSourceMappingNormalized = map[string]dataSourceDef{
 	normalized(sdk.PackagesPolicy{}):              {"PackagesPolicies"},
 	normalized(sdk.PasswordPolicy{}):              {"PasswordPolicies"},
 	normalized(sdk.ProgrammaticAccessToken{}):     {"UserProgrammaticAccessTokens"},
+	normalized(sdk.Quota{}):                       {"Quotas"},
 	normalized(sdk.ResourceMonitor{}):             {"ResourceMonitors"},
 	normalized(sdk.Role{}):                        {"AccountRoles"},
 	normalized(sdk.RowAccessPolicy{}):             {"RowAccessPolicies"},
