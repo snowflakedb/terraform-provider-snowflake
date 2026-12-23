@@ -32,9 +32,9 @@ State is upgraded automatically. The next refresh reads the name that Snowflake 
 
 We have added the optional `metadata_url` field to the [`snowflake_saml2_integration`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/saml2_integration) resource. It maps to [`METADATA_URL`](https://docs.snowflake.com/en/sql-reference/sql/create-security-integration-saml2) on a SAML2 security integration. Snowflake uses the URL to retrieve IdP configuration, including certificates. This parameter is supported only for Okta and Microsoft Entra ID.
 
-`metadata_url` is mutually exclusive with the manual IdP fields `saml2_issuer`, `saml2_sso_url`, `saml2_provider`, and `saml2_x509_cert`. Those four fields are now optional and computed, so existing configurations that set them continue to work. When `metadata_url` is set, Snowflake populates the four fields from the metadata.
+`metadata_url` is mutually exclusive with the manual IdP fields `saml2_issuer`, `saml2_sso_url`, `saml2_provider`, and `saml2_x509_cert`. When `DESCRIBE INTEGRATION` returns `METADATA_URL`, the provider stores it in `metadata_url` and leaves the four manual IdP fields empty. For legacy integrations without `METADATA_URL`, the provider instead stores those four fields from `DESCRIBE INTEGRATION`.
 
-Snowflake does not return `METADATA_URL` in `DESCRIBE INTEGRATION`. After import, keep `metadata_url` in the configuration. Switching between `metadata_url` and the manual IdP fields recreates the resource. `ALTER ... REFRESH METADATA_URL` is not supported yet.
+Switching between `metadata_url` and the manual IdP fields recreates the resource. `ALTER ... REFRESH METADATA_URL` is not supported yet.
 
 ```terraform
 resource "snowflake_saml2_integration" "saml_integration_metadata_url" {
