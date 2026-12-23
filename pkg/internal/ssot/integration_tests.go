@@ -191,10 +191,10 @@ type TestValueSpec struct {
 	OneOf    bool
 }
 
-// TestValue is the value integration tests send for an attribute. The generator guesses a bool, an int, a string, and an
-// identifier from the type, like the generated SDK unit tests do. It does not guess an enum or a collection of values: the
-// definition sets TestValue for them. It also overrides a guessed value that Snowflake rejects.
-// Name the documentation source of the value next to it.
+// TestValue is the value integration tests send for an attribute. The generator chooses a bool, an int, and an enum value
+// that differs from the Default, a comment, and an identifier from the type. It does not choose another string or a
+// collection of values: the definition sets TestValue for them. It also overrides a chosen value that Snowflake rejects,
+// or that has to go with another field of the request. Name the documentation source of the value next to it.
 func TestValue(items ...any) *TestValueSpec {
 	return &TestValueSpec{Items: items}
 }
@@ -205,8 +205,9 @@ func DefaultValue(items ...any) *TestValueSpec {
 }
 
 // noValue expects that Snowflake reports no value for an attribute after a CREATE that does not send it, and after
-// UNSET: a nil pointer or an empty list. An optional attribute without HasSnowflakeDefault implies it. A definition
-// cannot state it: a read-only string that is empty has DefaultValue("").
+// UNSET: a nil pointer, an empty list, an empty plain string, or an empty account object identifier. An optional
+// attribute without HasSnowflakeDefault implies it. A definition cannot state it: a read-only string that is empty has
+// DefaultValue("").
 func noValue() *TestValueSpec {
 	return &TestValueSpec{None: true}
 }
@@ -355,7 +356,8 @@ func validateTestValueSpec(obj Object, attr Attribute, spec *TestValueSpec, fiel
 	}
 }
 
-// testValueItemMatches reports whether item is a valid value of a scalar attribute.
+// testValueItemMatches reports whether item is a valid SDK value of a scalar attribute. An enum value is a value of
+// ColumnEnum, which CREATE, SET, and SHOW read.
 func testValueItemMatches(attr Attribute, item any) error {
 	switch attr.Type {
 	case AttrInt:
@@ -382,11 +384,12 @@ func testValueItemMatches(attr Attribute, item any) error {
 		if !ok {
 			return fmt.Errorf("%v is not an enum SQL value", item)
 		}
-		if attr.Enum == nil {
+		enum := attr.ColumnEnum()
+		if enum == nil {
 			return fmt.Errorf("enum attribute has no Enum")
 		}
-		if _, ok := attr.Enum.ConstantName(value); !ok {
-			return fmt.Errorf("%q is not a value of %s", value, attr.Enum.Name)
+		if _, ok := enum.ConstantName(value); !ok {
+			return fmt.Errorf("%q is not a value of %s", value, enum.Name)
 		}
 	default:
 		return fmt.Errorf("test values of type %q are not supported", attr.Type)

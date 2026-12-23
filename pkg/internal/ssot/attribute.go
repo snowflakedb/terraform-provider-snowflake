@@ -68,8 +68,8 @@ type Attribute struct {
 	// Leave it unset when the omitted value is empty, as catalog_namespace is. A Required attribute cannot set it.
 	HasSnowflakeDefault bool
 	// TestValue is the value generated integration tests send for the attribute. It is required where the generator cannot
-	// guess one from the type, the way generated SDK unit tests cannot: an enum, a list or set of non-identifiers.
-	// It also overrides a guessed value that Snowflake rejects. See TestValue.
+	// choose one: a string other than a comment, a list or set of non-identifiers. It also overrides a chosen value that
+	// Snowflake rejects, or that has to go with another field. See TestValue.
 	TestValue *TestValueSpec
 	// Default is the value SHOW or DESCRIBE reports when the attribute is not set: after a CREATE that does not send it,
 	// and after UNSET, unless the attribute has an unset fallback. Generated integration tests assert it. A column

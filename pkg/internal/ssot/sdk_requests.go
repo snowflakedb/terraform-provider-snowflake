@@ -154,7 +154,7 @@ func (a Attribute) SdkLiteral(item any) string {
 	case AttrString:
 		return strconv.Quote(item.(string))
 	default:
-		name, _ := a.Enum.ConstantName(item.(string))
+		name, _ := a.ColumnEnum().ConstantName(item.(string))
 		return "sdk." + name
 	}
 }
