@@ -50,8 +50,9 @@ type ShowDatabaseRoleRequest struct {
 }
 
 type GrantDatabaseRoleRequest struct {
-	name DatabaseObjectIdentifier      // required
-	To   DatabaseRoleKindOfRoleRequest // required
+	name            DatabaseObjectIdentifier      // required
+	To              DatabaseRoleKindOfRoleRequest // required
+	WithGrantOption *bool
 }
 
 type DatabaseRoleKindOfRoleRequest struct {
@@ -60,8 +61,11 @@ type DatabaseRoleKindOfRoleRequest struct {
 }
 
 type RevokeDatabaseRoleRequest struct {
-	name DatabaseObjectIdentifier      // required
-	From DatabaseRoleKindOfRoleRequest // required
+	GrantOptionFor *bool
+	name           DatabaseObjectIdentifier      // required
+	From           DatabaseRoleKindOfRoleRequest // required
+	Restrict       *bool
+	Cascade        *bool
 }
 
 type GrantToShareDatabaseRoleRequest struct {

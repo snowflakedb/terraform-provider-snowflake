@@ -9,8 +9,9 @@ var (
 )
 
 type GrantApplicationRoleRequest struct {
-	name DatabaseObjectIdentifier // required
-	To   KindOfRoleRequest
+	name            DatabaseObjectIdentifier // required
+	To              KindOfRoleRequest
+	WithGrantOption *bool
 }
 
 type KindOfRoleRequest struct {
@@ -20,8 +21,11 @@ type KindOfRoleRequest struct {
 }
 
 type RevokeApplicationRoleRequest struct {
-	name DatabaseObjectIdentifier // required
-	From KindOfRoleRequest
+	GrantOptionFor *bool
+	name           DatabaseObjectIdentifier // required
+	From           KindOfRoleRequest
+	Restrict       *bool
+	Cascade        *bool
 }
 
 type ShowApplicationRoleRequest struct {

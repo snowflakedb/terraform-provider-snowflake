@@ -116,6 +116,11 @@ func NewGrantRoleRequest(
 	return &s
 }
 
+func (s *GrantRoleRequest) WithWithGrantOption(withGrantOption bool) *GrantRoleRequest {
+	s.WithGrantOption = &withGrantOption
+	return s
+}
+
 func NewGrantRoleToRequest() *GrantRoleToRequest {
 	s := GrantRoleToRequest{}
 	return &s
@@ -139,6 +144,21 @@ func NewRevokeRoleRequest(
 	s.name = name
 	s.Revoke = revoke
 	return &s
+}
+
+func (s *RevokeRoleRequest) WithGrantOptionFor(grantOptionFor bool) *RevokeRoleRequest {
+	s.GrantOptionFor = &grantOptionFor
+	return s
+}
+
+func (s *RevokeRoleRequest) WithRestrict(restrict bool) *RevokeRoleRequest {
+	s.Restrict = &restrict
+	return s
+}
+
+func (s *RevokeRoleRequest) WithCascade(cascade bool) *RevokeRoleRequest {
+	s.Cascade = &cascade
+	return s
 }
 
 func NewRevokeRoleFromRequest() *RevokeRoleFromRequest {

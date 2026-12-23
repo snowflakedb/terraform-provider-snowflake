@@ -152,7 +152,8 @@ func (r databaseRolesRow) convert() (*DatabaseRole, error) {
 
 func (r *GrantDatabaseRoleRequest) toOpts() *GrantDatabaseRoleOptions {
 	opts := &GrantDatabaseRoleOptions{
-		name: r.name,
+		name:            r.name,
+		WithGrantOption: r.WithGrantOption,
 	}
 	opts.To = DatabaseRoleKindOfRole{
 		DatabaseRoleName: r.To.DatabaseRoleName,
@@ -163,7 +164,10 @@ func (r *GrantDatabaseRoleRequest) toOpts() *GrantDatabaseRoleOptions {
 
 func (r *RevokeDatabaseRoleRequest) toOpts() *RevokeDatabaseRoleOptions {
 	opts := &RevokeDatabaseRoleOptions{
-		name: r.name,
+		GrantOptionFor: r.GrantOptionFor,
+		name:           r.name,
+		Restrict:       r.Restrict,
+		Cascade:        r.Cascade,
 	}
 	opts.From = DatabaseRoleKindOfRole{
 		DatabaseRoleName: r.From.DatabaseRoleName,

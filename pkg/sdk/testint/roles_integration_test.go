@@ -289,4 +289,71 @@ func TestInt_Roles(t *testing.T) {
 		})
 		require.ErrorIs(t, err, collections.ErrObjectNotFound)
 	})
+
+	t.Run("grant role to role with grant option", func(t *testing.T) {
+		parentRole, cleanupParentRole := testClientHelper().Role.CreateRole(t)
+		t.Cleanup(cleanupParentRole)
+		role, cleanupRole := testClientHelper().Role.CreateRole(t)
+		t.Cleanup(cleanupRole)
+
+		err := client.Roles.Grant(ctx, sdk.NewGrantRoleRequest(role.ID(), *sdk.NewGrantRoleToRequest().WithRole(parentRole.ID())).WithWithGrantOption(true))
+		require.NoError(t, err)
+
+		rows := showRoleGrantRows(t, *sdk.NewShowGrantsToRequest().WithRole(parentRole.ID()), sdk.ObjectTypeRole, role.ID())
+		require.Len(t, rows, 1)
+		assert.True(t, rows[0].GrantOption)
+	})
+
+	t.Run("revoke grant option for keeps the grant", func(t *testing.T) {
+		parentRole, cleanupParentRole := testClientHelper().Role.CreateRole(t)
+		t.Cleanup(cleanupParentRole)
+		role, cleanupRole := testClientHelper().Role.CreateRole(t)
+		t.Cleanup(cleanupRole)
+		testClientHelper().Role.GrantRoleToRoleWithGrantOption(t, role.ID(), parentRole.ID())
+
+		err := client.Roles.Revoke(ctx, sdk.NewRevokeRoleRequest(role.ID(), *sdk.NewRevokeRoleFromRequest().WithRole(parentRole.ID())).WithGrantOptionFor(true))
+		require.NoError(t, err)
+
+		rows := showRoleGrantRows(t, *sdk.NewShowGrantsToRequest().WithRole(parentRole.ID()), sdk.ObjectTypeRole, role.ID())
+		require.Len(t, rows, 1)
+		assert.False(t, rows[0].GrantOption)
+	})
+
+	t.Run("revoke grant option for fails with dependent grant (restrict)", func(t *testing.T) {
+		// The parent role must be usable by the current user so that it can re-grant the role itself.
+		parentRole, cleanupParentRole := testClientHelper().Role.CreateRoleGrantedToCurrentUser(t)
+		t.Cleanup(cleanupParentRole)
+		role, cleanupRole := testClientHelper().Role.CreateRole(t)
+		t.Cleanup(cleanupRole)
+		grandchildRole, cleanupGrandchildRole := testClientHelper().Role.CreateRole(t)
+		t.Cleanup(cleanupGrandchildRole)
+		testClientHelper().Role.GrantRoleToRoleWithGrantOption(t, role.ID(), parentRole.ID())
+
+		testClientHelper().Role.GrantRoleToRoleAsRole(t, role.ID(), grandchildRole.ID(), parentRole.ID())
+
+		revokeGrantOption := sdk.NewRevokeRoleRequest(role.ID(), *sdk.NewRevokeRoleFromRequest().WithRole(parentRole.ID())).WithGrantOptionFor(true)
+		err := client.Roles.Revoke(ctx, revokeGrantOption)
+		require.Error(t, err)
+
+		err = client.Roles.Revoke(ctx, revokeGrantOption.WithCascade(true))
+		require.NoError(t, err)
+
+		parentRows := showRoleGrantRows(t, *sdk.NewShowGrantsToRequest().WithRole(parentRole.ID()), sdk.ObjectTypeRole, role.ID())
+		require.Len(t, parentRows, 1)
+		assert.False(t, parentRows[0].GrantOption)
+		assert.Empty(t, showRoleGrantRows(t, *sdk.NewShowGrantsToRequest().WithRole(grandchildRole.ID()), sdk.ObjectTypeRole, role.ID()))
+	})
+}
+
+// showRoleGrantRows returns the USAGE rows of SHOW GRANTS TO <grantee> for the given granted role.
+// SHOW GRANTS OF ROLE has no grant_option column, so the grant option can only be read from this side.
+func showRoleGrantRows(t *testing.T, to sdk.ShowGrantsToRequest, grantedOn sdk.ObjectType, grantedId sdk.ObjectIdentifier) []sdk.Grant {
+	t.Helper()
+	grants, err := testClient(t).Grants.Show(testContext(t), sdk.NewShowGrantsRequest().WithTo(to))
+	require.NoError(t, err)
+	return collections.Filter(grants, func(grant sdk.Grant) bool {
+		return grant.Privilege == sdk.AccountObjectPrivilegeUsage.String() &&
+			grant.GrantedOn == grantedOn &&
+			grant.Name.FullyQualifiedName() == grantedId.FullyQualifiedName()
+	})
 }

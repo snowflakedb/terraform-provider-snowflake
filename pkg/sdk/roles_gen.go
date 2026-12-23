@@ -105,10 +105,11 @@ func (v *Role) ObjectType() ObjectType {
 
 // GrantRoleOptions is based on https://docs.snowflake.com/en/sql-reference/sql/grant-role.
 type GrantRoleOptions struct {
-	grant bool                    `ddl:"static" sql:"GRANT"`
-	role  bool                    `ddl:"static" sql:"ROLE"`
-	name  AccountObjectIdentifier `ddl:"identifier"`
-	Grant GrantRoleTo             `ddl:"keyword" sql:"TO"`
+	grant           bool                    `ddl:"static" sql:"GRANT"`
+	role            bool                    `ddl:"static" sql:"ROLE"`
+	name            AccountObjectIdentifier `ddl:"identifier"`
+	Grant           GrantRoleTo             `ddl:"keyword" sql:"TO"`
+	WithGrantOption *bool                   `ddl:"keyword" sql:"WITH GRANT OPTION"`
 }
 
 type GrantRoleTo struct {
@@ -118,10 +119,13 @@ type GrantRoleTo struct {
 
 // RevokeRoleOptions is based on https://docs.snowflake.com/en/sql-reference/sql/revoke-role.
 type RevokeRoleOptions struct {
-	revoke bool                    `ddl:"static" sql:"REVOKE"`
-	role   bool                    `ddl:"static" sql:"ROLE"`
-	name   AccountObjectIdentifier `ddl:"identifier"`
-	Revoke RevokeRoleFrom          `ddl:"keyword" sql:"FROM"`
+	revoke         bool                    `ddl:"static" sql:"REVOKE"`
+	GrantOptionFor *bool                   `ddl:"keyword" sql:"GRANT OPTION FOR"`
+	role           bool                    `ddl:"static" sql:"ROLE"`
+	name           AccountObjectIdentifier `ddl:"identifier"`
+	Revoke         RevokeRoleFrom          `ddl:"keyword" sql:"FROM"`
+	Restrict       *bool                   `ddl:"keyword" sql:"RESTRICT"`
+	Cascade        *bool                   `ddl:"keyword" sql:"CASCADE"`
 }
 
 type RevokeRoleFrom struct {

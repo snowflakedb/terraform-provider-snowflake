@@ -33,6 +33,14 @@ func init() {
 			},
 			`GRANT APPLICATION ROLE %s TO APPLICATION %s`,
 			id.FullyQualifiedName(), appId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Grant_toRole_withGrantOption",
+			func(opts *GrantApplicationRoleOptions) {
+				opts.WithGrantOption = new(true)
+			},
+			`GRANT APPLICATION ROLE %s TO ROLE %s WITH GRANT OPTION`,
+			id.FullyQualifiedName(), roleId.FullyQualifiedName(),
 		)
 
 	applicationRolesTests.Revoke.
@@ -62,6 +70,30 @@ func init() {
 			},
 			`REVOKE APPLICATION ROLE %s FROM APPLICATION %s`,
 			id.FullyQualifiedName(), appId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Revoke_grantOptionFor",
+			func(opts *RevokeApplicationRoleOptions) {
+				opts.GrantOptionFor = new(true)
+			},
+			`REVOKE GRANT OPTION FOR APPLICATION ROLE %s FROM ROLE %s`,
+			id.FullyQualifiedName(), roleId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Revoke_restrict",
+			func(opts *RevokeApplicationRoleOptions) {
+				opts.Restrict = new(true)
+			},
+			`REVOKE APPLICATION ROLE %s FROM ROLE %s RESTRICT`,
+			id.FullyQualifiedName(), roleId.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_Revoke_cascade",
+			func(opts *RevokeApplicationRoleOptions) {
+				opts.Cascade = new(true)
+			},
+			`REVOKE APPLICATION ROLE %s FROM ROLE %s CASCADE`,
+			id.FullyQualifiedName(), roleId.FullyQualifiedName(),
 		)
 
 	applicationRolesTests.Show.
