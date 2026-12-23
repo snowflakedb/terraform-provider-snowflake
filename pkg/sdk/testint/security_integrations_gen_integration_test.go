@@ -129,11 +129,17 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		t.Helper()
 		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
 		issuer := testClientHelper().Ids.Alpha()
-		saml2Req := sdk.NewCreateSaml2SecurityIntegrationRequest(id).
-			WithSaml2Issuer(issuer).
-			WithSaml2SsoUrl("https://example.com").
-			WithSaml2Provider(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom).
-			WithSaml2X509Cert(cert)
+		saml2Req := sdk.NewCreateSaml2SecurityIntegrationRequest(
+			id,
+			*sdk.NewSaml2IdpConfigRequest().WithIdpParameters(
+				*sdk.NewSaml2IdpParametersRequest(
+					issuer,
+					"https://example.com",
+					sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom,
+					cert,
+				),
+			),
+		)
 		if with != nil {
 			with(saml2Req)
 		}
@@ -1022,10 +1028,13 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 			WithSet(
 				*sdk.NewSaml2IntegrationSetRequest().
 					WithEnabled(true).
-					WithSaml2Issuer(issuer).
-					WithSaml2SsoUrl("http://example.com").
-					WithSaml2Provider("OKTA").
-					WithSaml2X509Cert(cert).
+					WithIdpConfig(*sdk.NewSaml2SetIdpConfigRequest().WithIdpParameters(
+						*sdk.NewSaml2SetIdpParametersRequest().
+							WithSaml2Issuer(issuer).
+							WithSaml2SsoUrl("http://example.com").
+							WithSaml2Provider("OKTA").
+							WithSaml2X509Cert(cert),
+					)).
 					WithComment("a").
 					WithSaml2EnableSpInitiated(true).
 					WithSaml2ForceAuthn(true).
@@ -1097,8 +1106,10 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		}
 
 		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
-		req := sdk.NewCreateSaml2SecurityIntegrationRequest(id).
-			WithMetadataUrl(metadataUrl).
+		req := sdk.NewCreateSaml2SecurityIntegrationRequest(
+			id,
+			*sdk.NewSaml2IdpConfigRequest().WithMetadataUrl(metadataUrl),
+		).
 			WithEnabled(true)
 		err := client.SecurityIntegrations.CreateSaml2(ctx, req)
 		require.NoError(t, err)
@@ -1120,7 +1131,9 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 			updatedMetadataUrl = metadataUrl
 		}
 		err = client.SecurityIntegrations.AlterSaml2(ctx, sdk.NewAlterSaml2SecurityIntegrationRequest(id).
-			WithSet(*sdk.NewSaml2IntegrationSetRequest().WithMetadataUrl(updatedMetadataUrl)))
+			WithSet(*sdk.NewSaml2IntegrationSetRequest().WithIdpConfig(
+				*sdk.NewSaml2SetIdpConfigRequest().WithMetadataUrl(updatedMetadataUrl),
+			)))
 		require.NoError(t, err)
 	})
 

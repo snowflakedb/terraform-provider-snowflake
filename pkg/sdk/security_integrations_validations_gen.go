@@ -194,7 +194,11 @@ func (opts *CreateSaml2SecurityIntegrationOptions) validate() error {
 	if everyValueSet(opts.OrReplace, opts.IfNotExists) {
 		errs = append(errs, errOneOf("CreateSaml2SecurityIntegrationOptions", "OrReplace", "IfNotExists"))
 	}
-	errs = append(errs, opts.additionalValidations())
+	if valueSet(opts.IdpConfig) {
+		if !exactlyOneValueSet(opts.IdpConfig.MetadataUrl, opts.IdpConfig.IdpParameters) {
+			errs = append(errs, errExactlyOneOf("CreateSaml2SecurityIntegrationOptions.IdpConfig", "MetadataUrl", "IdpParameters"))
+		}
+	}
 	return JoinErrors(errs...)
 }
 
@@ -490,10 +494,19 @@ func (opts *AlterSaml2SecurityIntegrationOptions) validate() error {
 		}
 	}
 	if valueSet(opts.Set) {
-		if !anyValueSet(opts.Set.Enabled, opts.Set.MetadataUrl, opts.Set.Saml2Issuer, opts.Set.Saml2SsoUrl, opts.Set.Saml2Provider, opts.Set.Saml2X509Cert, opts.Set.AllowedUserDomains, opts.Set.AllowedEmailPatterns, opts.Set.Saml2SpInitiatedLoginPageLabel, opts.Set.Saml2EnableSpInitiated, opts.Set.Saml2SnowflakeX509Cert, opts.Set.Saml2SignRequest, opts.Set.Saml2RequestedNameidFormat, opts.Set.Saml2PostLogoutRedirectUrl, opts.Set.Saml2ForceAuthn, opts.Set.Saml2SnowflakeIssuerUrl, opts.Set.Saml2SnowflakeAcsUrl, opts.Set.Comment) {
-			errs = append(errs, errAtLeastOneOf("AlterSaml2SecurityIntegrationOptions.Set", "Enabled", "MetadataUrl", "Saml2Issuer", "Saml2SsoUrl", "Saml2Provider", "Saml2X509Cert", "AllowedUserDomains", "AllowedEmailPatterns", "Saml2SpInitiatedLoginPageLabel", "Saml2EnableSpInitiated", "Saml2SnowflakeX509Cert", "Saml2SignRequest", "Saml2RequestedNameidFormat", "Saml2PostLogoutRedirectUrl", "Saml2ForceAuthn", "Saml2SnowflakeIssuerUrl", "Saml2SnowflakeAcsUrl", "Comment"))
+		if !anyValueSet(opts.Set.Enabled, opts.Set.IdpConfig, opts.Set.AllowedUserDomains, opts.Set.AllowedEmailPatterns, opts.Set.Saml2SpInitiatedLoginPageLabel, opts.Set.Saml2EnableSpInitiated, opts.Set.Saml2SnowflakeX509Cert, opts.Set.Saml2SignRequest, opts.Set.Saml2RequestedNameidFormat, opts.Set.Saml2PostLogoutRedirectUrl, opts.Set.Saml2ForceAuthn, opts.Set.Saml2SnowflakeIssuerUrl, opts.Set.Saml2SnowflakeAcsUrl, opts.Set.Comment) {
+			errs = append(errs, errAtLeastOneOf("AlterSaml2SecurityIntegrationOptions.Set", "Enabled", "IdpConfig", "AllowedUserDomains", "AllowedEmailPatterns", "Saml2SpInitiatedLoginPageLabel", "Saml2EnableSpInitiated", "Saml2SnowflakeX509Cert", "Saml2SignRequest", "Saml2RequestedNameidFormat", "Saml2PostLogoutRedirectUrl", "Saml2ForceAuthn", "Saml2SnowflakeIssuerUrl", "Saml2SnowflakeAcsUrl", "Comment"))
 		}
-		errs = append(errs, opts.Set.additionalValidations())
+		if valueSet(opts.Set.IdpConfig) {
+			if !exactlyOneValueSet(opts.Set.IdpConfig.MetadataUrl, opts.Set.IdpConfig.IdpParameters) {
+				errs = append(errs, errExactlyOneOf("AlterSaml2SecurityIntegrationOptions.Set.IdpConfig", "MetadataUrl", "IdpParameters"))
+			}
+			if valueSet(opts.Set.IdpConfig.IdpParameters) {
+				if !anyValueSet(opts.Set.IdpConfig.IdpParameters.Saml2Issuer, opts.Set.IdpConfig.IdpParameters.Saml2SsoUrl, opts.Set.IdpConfig.IdpParameters.Saml2Provider, opts.Set.IdpConfig.IdpParameters.Saml2X509Cert) {
+					errs = append(errs, errAtLeastOneOf("AlterSaml2SecurityIntegrationOptions.Set.IdpConfig.IdpParameters", "Saml2Issuer", "Saml2SsoUrl", "Saml2Provider", "Saml2X509Cert"))
+				}
+			}
+		}
 	}
 	if valueSet(opts.Unset) {
 		if !anyValueSet(opts.Unset.Saml2ForceAuthn, opts.Unset.Saml2RequestedNameidFormat, opts.Unset.Saml2PostLogoutRedirectUrl, opts.Unset.Comment) {

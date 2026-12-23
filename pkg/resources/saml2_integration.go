@@ -375,19 +375,24 @@ func CreateContextSAML2Integration(ctx context.Context, d *schema.ResourceData, 
 		return diag.FromErr(err)
 	}
 
-	req := sdk.NewCreateSaml2SecurityIntegrationRequest(id)
+	var idpConfig *sdk.Saml2IdpConfigRequest
 	if metadataUrl, ok := d.GetOk("metadata_url"); ok {
-		req.WithMetadataUrl(metadataUrl.(string))
+		idpConfig = sdk.NewSaml2IdpConfigRequest().WithMetadataUrl(metadataUrl.(string))
 	} else {
 		samlProvider, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(d.Get("saml2_provider").(string))
 		if err != nil {
 			return diag.FromErr(err)
 		}
-		req.WithSaml2Issuer(d.Get("saml2_issuer").(string)).
-			WithSaml2SsoUrl(d.Get("saml2_sso_url").(string)).
-			WithSaml2Provider(samlProvider).
-			WithSaml2X509Cert(d.Get("saml2_x509_cert").(string))
+		idpConfig = sdk.NewSaml2IdpConfigRequest().WithIdpParameters(
+			*sdk.NewSaml2IdpParametersRequest(
+				d.Get("saml2_issuer").(string),
+				d.Get("saml2_sso_url").(string),
+				samlProvider,
+				d.Get("saml2_x509_cert").(string),
+			),
+		)
 	}
+	req := sdk.NewCreateSaml2SecurityIntegrationRequest(id, *idpConfig)
 
 	if v := d.Get("enabled").(string); v != BooleanDefault {
 		parsed, err := booleanStringToBool(v)
@@ -698,17 +703,18 @@ func UpdateContextSAML2Integration(ctx context.Context, d *schema.ResourceData, 
 
 	if d.HasChange("metadata_url") {
 		if v, ok := d.GetOk("metadata_url"); ok {
-			set.WithMetadataUrl(v.(string))
+			set.WithIdpConfig(*sdk.NewSaml2SetIdpConfigRequest().WithMetadataUrl(v.(string)))
 		}
 	}
 
 	if _, metadataUrlConfigured := d.GetOk("metadata_url"); !metadataUrlConfigured {
+		idpParameters := sdk.NewSaml2SetIdpParametersRequest()
 		if d.HasChange("saml2_issuer") {
-			set.WithSaml2Issuer(d.Get("saml2_issuer").(string))
+			idpParameters.WithSaml2Issuer(d.Get("saml2_issuer").(string))
 		}
 
 		if d.HasChange("saml2_sso_url") {
-			set.WithSaml2SsoUrl(d.Get("saml2_sso_url").(string))
+			idpParameters.WithSaml2SsoUrl(d.Get("saml2_sso_url").(string))
 		}
 
 		if d.HasChange("saml2_provider") {
@@ -717,11 +723,15 @@ func UpdateContextSAML2Integration(ctx context.Context, d *schema.ResourceData, 
 			if err != nil {
 				return diag.FromErr(err)
 			}
-			set.WithSaml2Provider(value)
+			idpParameters.WithSaml2Provider(value)
 		}
 
 		if d.HasChange("saml2_x509_cert") {
-			set.WithSaml2X509Cert(d.Get("saml2_x509_cert").(string))
+			idpParameters.WithSaml2X509Cert(d.Get("saml2_x509_cert").(string))
+		}
+
+		if !reflect.DeepEqual(*idpParameters, sdk.Saml2SetIdpParametersRequest{}) {
+			set.WithIdpConfig(*sdk.NewSaml2SetIdpConfigRequest().WithIdpParameters(*idpParameters))
 		}
 	}
 

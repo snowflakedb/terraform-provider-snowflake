@@ -304,11 +304,6 @@ func (r *CreateSaml2SecurityIntegrationRequest) toOpts() *CreateSaml2SecurityInt
 		IfNotExists:                    r.IfNotExists,
 		name:                           r.name,
 		Enabled:                        r.Enabled,
-		MetadataUrl:                    r.MetadataUrl,
-		Saml2Issuer:                    r.Saml2Issuer,
-		Saml2SsoUrl:                    r.Saml2SsoUrl,
-		Saml2Provider:                  r.Saml2Provider,
-		Saml2X509Cert:                  r.Saml2X509Cert,
 		AllowedUserDomains:             r.AllowedUserDomains,
 		AllowedEmailPatterns:           r.AllowedEmailPatterns,
 		Saml2SpInitiatedLoginPageLabel: r.Saml2SpInitiatedLoginPageLabel,
@@ -321,6 +316,17 @@ func (r *CreateSaml2SecurityIntegrationRequest) toOpts() *CreateSaml2SecurityInt
 		Saml2SnowflakeIssuerUrl:        r.Saml2SnowflakeIssuerUrl,
 		Saml2SnowflakeAcsUrl:           r.Saml2SnowflakeAcsUrl,
 		Comment:                        r.Comment,
+	}
+	opts.IdpConfig = Saml2IdpConfig{
+		MetadataUrl: r.IdpConfig.MetadataUrl,
+	}
+	if r.IdpConfig.IdpParameters != nil {
+		opts.IdpConfig.IdpParameters = &Saml2IdpParameters{
+			Saml2Issuer:   r.IdpConfig.IdpParameters.Saml2Issuer,
+			Saml2SsoUrl:   r.IdpConfig.IdpParameters.Saml2SsoUrl,
+			Saml2Provider: r.IdpConfig.IdpParameters.Saml2Provider,
+			Saml2X509Cert: r.IdpConfig.IdpParameters.Saml2X509Cert,
+		}
 	}
 	return opts
 }
@@ -574,11 +580,6 @@ func (r *AlterSaml2SecurityIntegrationRequest) toOpts() *AlterSaml2SecurityInteg
 	if r.Set != nil {
 		opts.Set = &Saml2IntegrationSet{
 			Enabled:                        r.Set.Enabled,
-			MetadataUrl:                    r.Set.MetadataUrl,
-			Saml2Issuer:                    r.Set.Saml2Issuer,
-			Saml2SsoUrl:                    r.Set.Saml2SsoUrl,
-			Saml2Provider:                  r.Set.Saml2Provider,
-			Saml2X509Cert:                  r.Set.Saml2X509Cert,
 			AllowedUserDomains:             r.Set.AllowedUserDomains,
 			AllowedEmailPatterns:           r.Set.AllowedEmailPatterns,
 			Saml2SpInitiatedLoginPageLabel: r.Set.Saml2SpInitiatedLoginPageLabel,
@@ -591,6 +592,19 @@ func (r *AlterSaml2SecurityIntegrationRequest) toOpts() *AlterSaml2SecurityInteg
 			Saml2SnowflakeIssuerUrl:        r.Set.Saml2SnowflakeIssuerUrl,
 			Saml2SnowflakeAcsUrl:           r.Set.Saml2SnowflakeAcsUrl,
 			Comment:                        r.Set.Comment,
+		}
+		if r.Set.IdpConfig != nil {
+			opts.Set.IdpConfig = &Saml2SetIdpConfig{
+				MetadataUrl: r.Set.IdpConfig.MetadataUrl,
+			}
+			if r.Set.IdpConfig.IdpParameters != nil {
+				opts.Set.IdpConfig.IdpParameters = &Saml2SetIdpParameters{
+					Saml2Issuer:   r.Set.IdpConfig.IdpParameters.Saml2Issuer,
+					Saml2SsoUrl:   r.Set.IdpConfig.IdpParameters.Saml2SsoUrl,
+					Saml2Provider: r.Set.IdpConfig.IdpParameters.Saml2Provider,
+					Saml2X509Cert: r.Set.IdpConfig.IdpParameters.Saml2X509Cert,
+				}
+			}
 		}
 	}
 	if r.Unset != nil {

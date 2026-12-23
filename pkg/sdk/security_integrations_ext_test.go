@@ -305,11 +305,15 @@ func init() {
 	securityIntegrationsTests.CreateSaml2.
 		withDefaultOpts(func() *CreateSaml2SecurityIntegrationOptions {
 			return &CreateSaml2SecurityIntegrationOptions{
-				name:          id,
-				Saml2Issuer:   new("issuer"),
-				Saml2SsoUrl:   new("url"),
-				Saml2Provider: new(Saml2SecurityIntegrationSaml2ProviderOption("provider")),
-				Saml2X509Cert: new("cert"),
+				name: id,
+				IdpConfig: Saml2IdpConfig{
+					IdpParameters: &Saml2IdpParameters{
+						Saml2Issuer:   "issuer",
+						Saml2SsoUrl:   "url",
+						Saml2Provider: Saml2SecurityIntegrationSaml2ProviderOption("provider"),
+						Saml2X509Cert: "cert",
+					},
+				},
 			}
 		}).
 		withExpectedSqlf(
@@ -352,38 +356,12 @@ func init() {
 		withAdditionalSqlCasef(
 			"sql_CreateSaml2_metadataUrl",
 			func(opts *CreateSaml2SecurityIntegrationOptions) {
-				opts.Saml2Issuer = nil
-				opts.Saml2SsoUrl = nil
-				opts.Saml2Provider = nil
-				opts.Saml2X509Cert = nil
-				opts.MetadataUrl = new("https://idp.example.com/metadata")
+				opts.IdpConfig = Saml2IdpConfig{
+					MetadataUrl: new("https://idp.example.com/metadata"),
+				}
 			},
 			"CREATE SECURITY INTEGRATION %s TYPE = SAML2 METADATA_URL = 'https://idp.example.com/metadata'",
 			id.FullyQualifiedName(),
-		).
-		withAdditionalValidationCase(
-			"validation_CreateSaml2_metadataUrlConflictsWithManualIdpParameters",
-			func(opts *CreateSaml2SecurityIntegrationOptions) {
-				opts.MetadataUrl = new("https://idp.example.com/metadata")
-			},
-			NewError("MetadataUrl cannot be set together with Saml2Issuer, Saml2SsoUrl, Saml2Provider, or Saml2X509Cert"),
-		).
-		withAdditionalValidationCase(
-			"validation_CreateSaml2_missingMetadataUrlAndManualIdpParameters",
-			func(opts *CreateSaml2SecurityIntegrationOptions) {
-				opts.Saml2Issuer = nil
-				opts.Saml2SsoUrl = nil
-				opts.Saml2Provider = nil
-				opts.Saml2X509Cert = nil
-			},
-			NewError("Exactly one of MetadataUrl or all of Saml2Issuer, Saml2SsoUrl, Saml2Provider, and Saml2X509Cert must be set"),
-		).
-		withAdditionalValidationCase(
-			"validation_CreateSaml2_incompleteManualIdpParameters",
-			func(opts *CreateSaml2SecurityIntegrationOptions) {
-				opts.Saml2SsoUrl = nil
-			},
-			NewError("Exactly one of MetadataUrl or all of Saml2Issuer, Saml2SsoUrl, Saml2Provider, and Saml2X509Cert must be set"),
 		)
 
 	securityIntegrationsTests.CreateScim.
@@ -861,11 +839,15 @@ func init() {
 			case_SecurityIntegrations_sql_AlterSaml2_Set,
 			func(opts *AlterSaml2SecurityIntegrationOptions) {
 				opts.Set = &Saml2IntegrationSet{
-					Enabled:                        new(true),
-					Saml2Issuer:                    new("issuer"),
-					Saml2SsoUrl:                    new("url"),
-					Saml2Provider:                  new(Saml2SecurityIntegrationSaml2ProviderOptionCustom),
-					Saml2X509Cert:                  new("cert"),
+					Enabled: new(true),
+					IdpConfig: &Saml2SetIdpConfig{
+						IdpParameters: &Saml2SetIdpParameters{
+							Saml2Issuer:   new("issuer"),
+							Saml2SsoUrl:   new("url"),
+							Saml2Provider: new(Saml2SecurityIntegrationSaml2ProviderOptionCustom),
+							Saml2X509Cert: new("cert"),
+						},
+					},
 					AllowedUserDomains:             []UserDomain{{Domain: "domain"}},
 					AllowedEmailPatterns:           []EmailPattern{{Pattern: "pattern"}},
 					Saml2SpInitiatedLoginPageLabel: new("label"),
@@ -911,21 +893,13 @@ func init() {
 			"sql_AlterSaml2_Set_metadataUrl",
 			func(opts *AlterSaml2SecurityIntegrationOptions) {
 				opts.Set = &Saml2IntegrationSet{
-					MetadataUrl: new("https://idp.example.com/metadata"),
+					IdpConfig: &Saml2SetIdpConfig{
+						MetadataUrl: new("https://idp.example.com/metadata"),
+					},
 				}
 			},
 			"ALTER SECURITY INTEGRATION %s SET METADATA_URL = 'https://idp.example.com/metadata'",
 			id.FullyQualifiedName(),
-		).
-		withAdditionalValidationCase(
-			"validation_AlterSaml2_Set_metadataUrlConflictsWithManualIdpParameters",
-			func(opts *AlterSaml2SecurityIntegrationOptions) {
-				opts.Set = &Saml2IntegrationSet{
-					MetadataUrl: new("https://idp.example.com/metadata"),
-					Saml2Issuer: new("issuer"),
-				}
-			},
-			NewError("MetadataUrl cannot be set together with Saml2Issuer, Saml2SsoUrl, Saml2Provider, or Saml2X509Cert"),
 		).
 		withModifyAndExpectedSqlf(
 			case_SecurityIntegrations_sql_AlterSaml2_SetTags,
