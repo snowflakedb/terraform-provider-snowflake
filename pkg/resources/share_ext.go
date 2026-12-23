@@ -99,14 +99,12 @@ func shareBeforeAlterExt(ctx context.Context, d *schema.ResourceData, meta any, 
 	if err != nil {
 		return diag.FromErr(err)
 	}
-	// TODO [SNOW-4428377]: Snowflake rejects more than 10 accounts in one ADD or REMOVE statement. Split the accounts into batches of at most 10.
 	accountsToAdd := shareAccountsDifference(newAccounts, oldAccounts)
 	accountsToRemove := shareAccountsDifference(oldAccounts, newAccounts)
 
 	client := meta.(*provider.Context).Client
 	if len(accountsToRemove) > 0 {
-		err := client.Shares.Alter(ctx, sdk.NewAlterShareRequest(id).WithRemove(sdk.ShareRemoveRequest{Accounts: accountsToRemove}))
-		if err != nil {
+		if err := removeShareAccounts(ctx, client, id, accountsToRemove); err != nil {
 			return diag.FromErr(fmt.Errorf("error removing accounts from share (%v) err = %w", id.Name(), err))
 		}
 	}
@@ -120,7 +118,7 @@ func shareBeforeAlterExt(ctx context.Context, d *schema.ResourceData, meta any, 
 		// when no database has been granted yet — Snowflake requires at least one database
 		// on a share before accounts can be added.
 		if share.DatabaseName.Name() != "" {
-			err = client.Shares.Alter(ctx, sdk.NewAlterShareRequest(id).WithAdd(sdk.ShareAddRequest{Accounts: accountsToAdd}))
+			err = addShareAccounts(ctx, client, id, accountsToAdd)
 		} else {
 			err = setShareAccounts(ctx, client, id, accountsToAdd)
 		}
@@ -140,6 +138,29 @@ func shareAccountsDifference(a, b []sdk.AccountIdentifier) []sdk.AccountIdentifi
 		}
 	}
 	return result
+}
+
+// shareAccountsBatchSize is the maximum number of accounts that Snowflake accepts in one ADD or REMOVE statement.
+const shareAccountsBatchSize = 10
+
+// addShareAccounts adds the accounts in batches. It stops at the first error, and the accounts of the previous batches stay added.
+func addShareAccounts(ctx context.Context, client *sdk.Client, id sdk.AccountObjectIdentifier, accounts []sdk.AccountIdentifier) error {
+	for batch := range slices.Chunk(accounts, shareAccountsBatchSize) {
+		if err := client.Shares.Alter(ctx, sdk.NewAlterShareRequest(id).WithAdd(sdk.ShareAddRequest{Accounts: batch})); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// removeShareAccounts removes the accounts in batches. It stops at the first error, and the accounts of the previous batches stay removed.
+func removeShareAccounts(ctx context.Context, client *sdk.Client, id sdk.AccountObjectIdentifier, accounts []sdk.AccountIdentifier) error {
+	for batch := range slices.Chunk(accounts, shareAccountsBatchSize) {
+		if err := client.Shares.Alter(ctx, sdk.NewAlterShareRequest(id).WithRemove(sdk.ShareRemoveRequest{Accounts: batch})); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // =============================================================================
@@ -207,7 +228,7 @@ func setShareAccounts(ctx context.Context, client *sdk.Client, shareID sdk.Accou
 		}
 	}()
 	// 3. Add accounts to the share
-	err = client.Shares.Alter(ctx, sdk.NewAlterShareRequest(shareID).WithAdd(sdk.ShareAddRequest{Accounts: accounts}))
+	err = addShareAccounts(ctx, client, shareID, accounts)
 	return err
 }
 
