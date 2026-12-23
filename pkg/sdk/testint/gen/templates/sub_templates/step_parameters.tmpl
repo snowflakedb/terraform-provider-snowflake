@@ -1,0 +1,5 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/testint/gen.Request*/ -}}
+{{- range .Parameters }}.
+			Has{{ .Name }}({{ if .Identifier }}{{ template "requestVariable" $ }}.{{ .Name }}.Name(){{ else }}*{{ template "requestVariable" $ }}.{{ .Name }}{{ end }}).
+			Has{{ .Name }}Level(sdk.ParameterType{{ .Level }})
+{{- end -}}

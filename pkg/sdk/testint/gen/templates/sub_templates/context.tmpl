@@ -1,0 +1,22 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/testint/gen.Model*/ -}}
+type {{ .Prefix }}IntTestsContext struct {
+	Suite intTestSuite
+{{- with .Fixtures }}
+
+	// Fixture factories.
+{{- range . }}
+	{{ .Field }} intTestFixture[{{ template "fixtureType" . }}]
+{{- end }}
+{{- end }}
+}
+
+var {{ .Prefix }}IntTests = new{{ .NamePlural }}IntTests()
+
+func new{{ .NamePlural }}IntTests() *{{ .Prefix }}IntTestsContext {
+	c := &{{ .Prefix }}IntTestsContext{}
+{{- range .Fixtures }}
+	c.{{ .Field }} = newIntTestFixture({{ if .Helper }}{{ $.Prefix }}Create{{ .Field }}{{ else }}c.create{{ .Field }}{{ end }})
+{{- end }}
+{{- template "registrations" . }}
+	return c
+}

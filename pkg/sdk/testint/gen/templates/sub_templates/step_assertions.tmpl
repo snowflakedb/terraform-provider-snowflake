@@ -1,0 +1,16 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/testint/gen.Request*/ -}}
+{{- range .Identity }}.
+			Has{{ .Column }}(id.{{ .Part }}())
+{{- end }}
+{{- range .Assertions }}.
+{{- if eq .Shape "value" }}
+			Has{{ .Column }}({{ template "requestVariable" $ }}.{{ .Field }})
+{{- else if eq .Shape "pointer" }}
+			Has{{ .Column }}(*{{ template "requestVariable" $ }}.{{ .Field }})
+{{- else if eq .Shape "enumList" }}
+			Has{{ .Column }}(collections.Map({{ template "requestVariable" $ }}.{{ .Field }}, func(item sdk.{{ .ItemType }}) string { return string(item) })...)
+{{- end }}
+{{- end }}
+{{- range .Expected }}.
+			{{ template "expectedAssertion" . }}
+{{- end -}}

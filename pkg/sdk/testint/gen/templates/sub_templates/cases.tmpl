@@ -1,0 +1,57 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/testint/gen.Model*/ -}}
+{{- range $case := .Cases }}
+{{- with .Steps }}
+{{- $variant := $.Variant $case.Variant }}
+{{- $key := printf "case_%s_%s" (SnakeCase $.NamePlural) (SnakeCase $case.Name) }}
+
+func (c *{{ $.Prefix }}IntTestsContext) {{ FirstLetterLowercase $case.Name }}(t *testing.T, id sdk.{{ $.IdType }}) {{ $.Prefix }}{{ $case.Variant }}{{ $case.Kind }}Steps {
+	t.Helper()
+{{- range . }}
+
+	{{ template "requestVariable" .Request }} := sdk.New{{ .SdkRequest }}({{ if .Identifier }}id{{ end }}{{ range .Arguments }}, {{ .Value.Literal }}{{ end }})
+{{- range .Request.Fields }}.
+		With{{ .Name }}({{ if .Value.Fixture }}c.{{ .Value.Fixture.Field }}.get(t, {{ $key }}){{ else }}{{ .Value.Literal }}{{ end }})
+{{- end }}
+{{- end }}
+
+	return {{ $.Prefix }}{{ $case.Variant }}{{ $case.Kind }}Steps{
+{{- range . }}
+		{{ .Name }}: {{ $.Prefix }}{{ $case.Variant }}{{ .Name }}Step{
+			Request: {{ template "requestVariable" .Request }},
+{{- if .Asserted }}
+			Assert: objectassert.{{ $variant.ShowAssert }}(t, id)
+{{- template "stepAssertions" .Request }},
+{{- template "stepNotes" .Request }}
+{{- if not .Request.Asserts }}
+			RequireExt: true,
+{{- end }}
+{{- if .Request.Parameters }}
+			Parameters: objectparametersassert.{{ $variant.ShowAssert }}Parameters(t, id)
+{{- template "stepParameters" .Request }},
+{{- end }}
+{{- with .Describe }}
+			Describe: objectassert.{{ $.Name }}Details(t, id)
+{{- template "stepAssertions" . }},
+{{- template "stepNotes" . }}
+{{- end }}
+{{- end }}
+{{- with .Changed }}
+			Changed: []string{
+{{- range . }}
+				"{{ . }}",
+{{- end }}
+			},
+{{- end }}
+{{- with .RestoredParameters }}
+			RestoredParameters: parameterNames(
+{{- range . }}
+				sdk.{{ . }},
+{{- end }}
+			),
+{{- end }}
+		},
+{{- end }}
+	}
+}
+{{- end }}
+{{- end }}

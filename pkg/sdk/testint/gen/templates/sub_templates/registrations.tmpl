@@ -1,0 +1,12 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/testint/gen.Model*/ -}}
+{{- range $case := .Cases }}
+{{- with .Manual }}
+	// {{ SnakeCase $case.Name }} is written in ext: {{ . }}.
+{{- end }}
+	c.Suite.Add(newIntTest{{ .Kind }}Case(case_{{ SnakeCase $.NamePlural }}_{{ SnakeCase .Name }}
+{{- range .Operations }}, {{ $.Prefix }}{{ $case.Variant }}{{ . }}{{ end }}
+{{- if .Argument }}, {{ .Argument }}
+{{- else if .Skip }}, {{ printf "%q" .Skip }}
+{{- else if or .Steps .Manual }}, c.{{ FirstLetterLowercase .Name }}
+{{- end }}))
+{{- end }}

@@ -1,0 +1,17 @@
+{{- /*gotype: []github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/testint/gen.TypeBlock*/ -}}
+{{- range $block := . }}
+
+type (
+{{- range .Aliases }}
+	{{ $block.Prefix }}{{ $block.Variant }}{{ .Name }} = {{ .Framework }}
+{{- if .Wrapped }}[
+{{- range .Args }}
+		{{ template "typeRef" . }},
+{{- end }}
+	]
+{{- else }}
+{{- with .Args }}[{{ range $i, $arg := . }}{{ if $i }}, {{ end }}{{ template "typeRef" $arg }}{{ end }}]{{ end }}
+{{- end }}
+{{- end }}
+)
+{{- end }}

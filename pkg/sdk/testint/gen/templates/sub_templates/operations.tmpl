@@ -1,0 +1,103 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/testint/gen.Model*/ -}}
+{{- range $variant := .Variants }}
+
+func {{ $.Prefix }}{{ $variant.Name }}Create(t *testing.T) {{ $.Prefix }}{{ $variant.Name }}CreateOperation {
+	t.Helper()
+
+	return {{ $.Prefix }}{{ $variant.Name }}CreateOperation{
+		Create: testClient(t).{{ $.NamePlural }}.{{ $variant.CreateMethod }},
+	}
+}
+
+func {{ $.Prefix }}{{ $variant.Name }}Helper(t *testing.T) {{ $.Prefix }}{{ $variant.Name }}HelperOperation {
+	t.Helper()
+
+	return {{ $.Prefix }}{{ $variant.Name }}HelperOperation{
+{{- if $variant.CreateArguments }}
+		NewRequest: func(id sdk.{{ $.IdType }}) *sdk.{{ $variant.CreateRequest }} {
+			return sdk.New{{ $variant.CreateRequest }}(id{{ range $variant.CreateArguments }}, {{ .Value.Literal }}{{ end }})
+		},
+{{- else }}
+		NewRequest: sdk.New{{ $variant.CreateRequest }},
+{{- end }}
+		Create:         testClientHelper().{{ $.Name }}.Create{{ $variant.Name }}WithRequest,
+		DropSafelyFunc: testClientHelper().{{ $.Name }}.DropFunc,
+	}
+}
+{{- with $variant.Alter }}
+
+func {{ $.Prefix }}{{ $variant.Name }}Alter(t *testing.T) {{ $.Prefix }}{{ $variant.Name }}AlterOperation {
+	t.Helper()
+
+	return {{ $.Prefix }}{{ $variant.Name }}AlterOperation{
+		New:       sdk.New{{ $variant.AlterRequest }},
+		WithSet:   (*sdk.{{ $variant.AlterRequest }}).WithSet,
+		WithUnset: (*sdk.{{ $variant.AlterRequest }}).WithUnset,
+{{- if and $.Operations.Rename (not $variant.Name) }}
+		WithRenameTo: (*sdk.{{ $variant.AlterRequest }}).WithRenameTo,
+{{- end }}
+		Alter: testClient(t).{{ $.NamePlural }}.{{ $variant.AlterMethod }},
+{{- if .UnsetParameters }}
+		ShowParameters: testClient(t).{{ $.NamePlural }}.ShowParameters,
+{{- end }}
+	}
+}
+{{- end }}
+{{- end }}
+{{- with .Operations.DropRequest }}
+
+func {{ $.Prefix }}Drop(t *testing.T) {{ $.Prefix }}DropOperation {
+	t.Helper()
+
+	return {{ $.Prefix }}DropOperation{
+		NewRequest:   sdk.New{{ . }},
+		WithIfExists: (*sdk.{{ . }}).WithIfExists,
+		Drop:         testClient(t).{{ $.NamePlural }}.Drop,
+		DropSafely:   testClient(t).{{ $.NamePlural }}.DropSafely,
+	}
+}
+{{- end }}
+{{- with .Operations.Show }}
+
+func {{ $.Prefix }}Show(t *testing.T) {{ $.Prefix }}ShowOperation {
+	t.Helper()
+
+	return {{ $.Prefix }}ShowOperation{
+		New: sdk.New{{ .Request }},
+{{- if .Like }}
+		WithLike: (*sdk.{{ .Request }}).WithLike,
+{{- end }}
+{{- if .StartsWith }}
+		WithStartsWith: (*sdk.{{ .Request }}).WithStartsWith,
+{{- end }}
+{{- if .LimitFrom }}
+		WithLimit: (*sdk.{{ .Request }}).WithLimit,
+{{- end }}
+		Show:           testClient(t).{{ $.NamePlural }}.Show,
+		ShowByID:       testClient(t).{{ $.NamePlural }}.ShowByID,
+		ShowByIDSafely: testClient(t).{{ $.NamePlural }}.ShowByIDSafely,
+	}
+}
+{{- end }}
+{{- if .Operations.Describe }}
+
+func {{ $.Prefix }}Describe(t *testing.T) {{ $.Prefix }}DescribeOperation {
+	t.Helper()
+
+	return {{ $.Prefix }}DescribeOperation{
+		Describe: testClient(t).{{ $.NamePlural }}.Describe,
+	}
+}
+{{- end }}
+{{- range .Fixtures }}
+{{- if .Helper }}
+
+func {{ $.Prefix }}Create{{ .Field }}(t *testing.T) {{ template "fixtureType" . }} {
+	t.Helper()
+
+	object, cleanup := testClientHelper().{{ .Helper }}.Create(t)
+	t.Cleanup(cleanup)
+	return object.ID()
+}
+{{- end }}
+{{- end }}

@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 
@@ -58,6 +59,20 @@ func thing(a *thingAttributes, settings ...ssot.IntegrationTestsOption) ssot.Obj
 			ssot.WithIntegrationTests(settings...),
 		},
 	}
+}
+
+// caseNames are the names of the cases of the model, in run order.
+func caseNames(m Model) []string {
+	return collections.Map(m.Cases, func(c Case) string { return c.Name })
+}
+
+// caseNamed is the case of the model with the name.
+func caseNamed(m Model, name string) Case {
+	i := slices.IndexFunc(m.Cases, func(c Case) bool { return c.Name == name })
+	if i < 0 {
+		panic(fmt.Sprintf("the model has no case %q", name))
+	}
+	return m.Cases[i]
 }
 
 // fieldNames are the names of the fields the request sets, in order.
@@ -201,8 +216,10 @@ func Test_ModelFromSsot_values(t *testing.T) {
 		require.Empty(t, variant.Alter.AfterUnset.Unresolved)
 	})
 
-	t.Run("an object that supports rename has the operation", func(t *testing.T) {
+	t.Run("rename is a case of an object that supports it", func(t *testing.T) {
 		require.True(t, m.Operations.Rename)
+		require.Contains(t, caseNames(m), "AlterRename")
+		require.Contains(t, caseNames(m), "AlterSetUnsetAll")
 	})
 }
 
@@ -265,13 +282,23 @@ func Test_ModelFromSsot_invalidUnset(t *testing.T) {
 		require.Contains(t, variant.Alter.Set.Assertions, Assertion{Column: "Count", Field: "Count", Shape: AssertPointer})
 	})
 
-	t.Run("the field is an invalid unset, with its Default after CREATE and left to ext after UNSET", func(t *testing.T) {
+	t.Run("the field has an alter invalid unset case, with its Default after CREATE and left to ext after UNSET", func(t *testing.T) {
 		require.Equal(t, []InvalidUnset{{
 			Case:   "AlterInvalidUnsetCount",
 			Field:  "Count",
 			Create: Request{Expected: []ExpectedAssertion{{Column: "Count", Value: &Value{Literal: "5"}}}},
 			Unset:  Request{Unresolved: []string{"Count"}},
 		}}, variant.Alter.InvalidUnsets)
+		i := slices.IndexFunc(m.Cases, func(c Case) bool { return c.Name == "AlterInvalidUnsetCount" })
+		require.Equal(t, "AlterSetUnsetAll", m.Cases[i-1].Name, "it follows the alter case")
+		require.Equal(t, KindInvalidUnset, m.Cases[i].Kind)
+		require.Equal(t, []Field{{Name: "Count", Value: Value{Literal: "true"}}}, m.Cases[i].Steps[1].Request.Fields)
+	})
+
+	t.Run("the case can be excluded", func(t *testing.T) {
+		a := withUnsetFallback(newThingAttributes())
+		m := modelFromSsot(thing(a, ssot.IntegrationTestsExclude(ssot.CaseAlterInvalidUnset.ForAttribute(&a.count), "reason")), nil)
+		require.Equal(t, "reason", caseNamed(m, "AlterInvalidUnsetCount").Skip)
 	})
 
 	t.Run("the case needs an assertion after CREATE", func(t *testing.T) {
@@ -316,6 +343,32 @@ func Test_ModelFromSsot_settings(t *testing.T) {
 		), nil)
 		require.Equal(t, "CreatePreservingSession", m.Variants[0].CreateMethod)
 		require.Equal(t, "AlterWithSuspend", m.Variants[0].AlterMethod)
+	})
+
+	t.Run("an excluded case keeps its reason, and the object must have it", func(t *testing.T) {
+		m := modelFromSsot(thing(a, ssot.IntegrationTestsExclude(ssot.CaseShowLike, "LIKE is ignored")), nil)
+		require.Equal(t, "LIKE is ignored", caseNamed(m, "ShowLike").Skip)
+		require.Empty(t, caseNamed(m, "ShowBasic").Skip)
+		require.PanicsWithValue(t, `integration test case "DescribeMissing" is excluded or manual, but the object does not have it`, func() {
+			modelFromSsot(thing(a, ssot.IntegrationTestsExclude(ssot.CaseDescribeMissing, "reason")), nil)
+		})
+	})
+
+	t.Run("a manual case keeps its reason, and the object must have it", func(t *testing.T) {
+		m := modelFromSsot(thing(a, ssot.IntegrationTestsManualCase(ssot.CaseShowLike, "LIKE is ignored")), nil)
+		require.Equal(t, Case{Name: "ShowLike", Kind: KindCustom, Manual: "LIKE is ignored"}, caseNamed(m, "ShowLike"))
+		require.PanicsWithValue(t, `integration test case "DescribeMissing" is excluded or manual, but the object does not have it`, func() {
+			modelFromSsot(thing(a, ssot.IntegrationTestsManualCase(ssot.CaseDescribeMissing, "reason")), nil)
+		})
+	})
+
+	t.Run("cases follow the capabilities of the SDK", func(t *testing.T) {
+		m := modelFromSsot(thing(a), nil)
+		require.Equal(t, []string{
+			"CreateBasic", "CreateComplete", "AlterSetUnsetAll", "AlterRename",
+			"DropExisting", "DropMissing", "DropIfExistsMissing", "DropSafelyExisting", "DropSafelyMissing",
+			"ShowBasic", "ShowLike", "ShowByIDMissing", "ShowByIDSafelyMissing",
+		}, caseNames(m))
 	})
 
 	t.Run("a request that sends conflicting attributes is rejected", func(t *testing.T) {
@@ -367,6 +420,7 @@ func Test_ModelFromSsot_parameters(t *testing.T) {
 		}, variant.CompleteCreate.Parameters)
 		require.Equal(t, variant.CompleteCreate.Parameters, variant.Alter.Set.Parameters)
 		require.Contains(t, fieldNames(variant.CompleteCreate), "MaxConcurrencyLevel")
+		require.Contains(t, render(t, m), "Parameters: objectparametersassert.WarehouseParameters(t, id).\n")
 	})
 
 	t.Run("UNSET sends every parameter and restores the state after the basic create", func(t *testing.T) {
@@ -431,6 +485,19 @@ func Test_ModelFromSsot_variants(t *testing.T) {
 		require.Equal(t, []Assertion{{Column: "Comment", Field: "Comment", Shape: AssertPointer}}, m.Variants[1].CompleteCreate.Assertions)
 	})
 
+	t.Run("create and alter set/unset are cases of each variant, and the others are cases of the object", func(t *testing.T) {
+		require.Contains(t, caseNames(m), "CreateBasicFast")
+		require.Contains(t, caseNames(m), "CreateCompleteFast")
+		require.Contains(t, caseNames(m), "AlterSetUnsetAllFast")
+		require.NotContains(t, caseNames(m), "AlterRenameFast")
+		require.NotContains(t, caseNames(m), "DropExistingFast")
+	})
+
+	t.Run("exclusions of the variant name its cases", func(t *testing.T) {
+		require.Equal(t, "a fast thing cannot be complete", caseNamed(m, "CreateCompleteFast").Skip)
+		require.Empty(t, caseNamed(m, "CreateComplete").Skip)
+	})
+
 	t.Run("a variant that does not opt in is left out", func(t *testing.T) {
 		variant.Generators = nil
 		require.Len(t, modelFromSsot(base, []ssot.Object{variant}).Variants, 1)
@@ -488,4 +555,17 @@ func Test_ModelFromSsot_variantExpectedValueOfTheShowEnum(t *testing.T) {
 	m := modelFromSsot(base, []ssot.Object{variant})
 
 	require.Contains(t, m.Variants[1].BasicCreate.Expected, ExpectedAssertion{Column: "Mode", Value: &Value{Literal: "sdk.ThingModeTurbo"}})
+}
+
+func Test_catalog(t *testing.T) {
+	var cases []ssot.IntegrationTestCase
+	for i, row := range catalog {
+		if row.PerField != nil {
+			require.Equal(t, ssot.CaseAlterInvalidUnset, row.Case)
+			require.Equal(t, ssot.CaseAlterSetUnsetAll, catalog[i-1].Case, "the alter invalid unset cases follow the alter case")
+			continue
+		}
+		cases = append(cases, row.Case)
+	}
+	require.Equal(t, ssot.IntegrationTestCases, cases, "the catalog has the cases of the SSOT catalog, in its order")
 }

@@ -1,6 +1,8 @@
 package gen
 
 import (
+	"fmt"
+
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 )
 
@@ -28,6 +30,12 @@ type Model struct {
 	Variants []Variant
 	// Fixtures are the existing objects the requests send, one per request field, shared by the cases that send the field.
 	Fixtures []Fixture
+	// Cases are the cases in run order, each registered with the constructor of its kind.
+	Cases []Case
+	// CaseTypes, StepsTypes, and OperationTypes are the aliases of the framework types, one block per variant.
+	CaseTypes      []TypeBlock
+	StepsTypes     []TypeBlock
+	OperationTypes []TypeBlock
 
 	*genhelpers.PreambleModel
 }
@@ -210,12 +218,95 @@ type Operations struct {
 	Describe *TypeRef
 }
 
+// Has reports whether the object has the operation, such as Drop. Every variant has Create and Helper, and Alter when it
+// has an ALTER.
+func (o Operations) Has(operation string, variant Variant) bool {
+	switch operation {
+	case "Create", "Helper":
+		return true
+	case "Alter":
+		return variant.Alter != nil
+	case "Drop":
+		return o.DropRequest != ""
+	case "Show":
+		return o.Show != nil
+	case "Describe":
+		return o.Describe != nil
+	}
+	panic(fmt.Sprintf("integration tests have no operation %q", operation))
+}
+
 // Show is the SDK SHOW request type, such as ShowComputePoolRequest, and the options it has.
 type Show struct {
 	Request    string
 	Like       bool
 	StartsWith bool
 	LimitFrom  bool
+}
+
+// Case is one case of the object, registered with the constructor of its kind: newIntTest<Kind>Case(key, operations...,
+// argument). The argument is Argument, the Skip reason, or the method of the context named after the case.
+type Case struct {
+	// Name is the catalog name, such as CreateBasic, with the variant name for a variant, such as CreateBasicAdaptive.
+	// The templates derive the sub-test name, the case key, and the method of the context from it.
+	Name string
+	// Kind is the framework kind of the case, such as Create for intTestCreateCase.
+	Kind string
+	// Variant is the variant the case runs for, empty for the base variant, which is the object itself. The operations are
+	// the ones of the variant.
+	Variant string
+	// Operations are the operations the constructor takes, in order, such as Create and Alter.
+	Operations []string
+	// Argument is the framework value the constructor takes last, such as intTestDropSafely or intTestShowLike.
+	Argument string
+	// Skip is the reason the case is skipped, and Manual the reason ext writes it, in the method named after it.
+	Skip   string
+	Manual string
+	// Steps are the steps of the generated method that returns the steps of the case. A case without steps has no method.
+	Steps []Step
+}
+
+// Step is one statement of a case and the assertions after it. It is a field of the steps type of the case, such as Set.
+type Step struct {
+	// Name is the field of the steps type, such as Set. It also names the type of the step.
+	Name string
+	// SdkRequest is the SDK request type, such as ComputePoolSetRequest. Identifier reports whether its constructor
+	// takes the identifier of the object, and Arguments are the fields it takes after it.
+	SdkRequest string
+	Identifier bool
+	Arguments  []Field
+	// Request is the request the step sends, and how the object is asserted after it.
+	Request Request
+	// Asserted reports whether the step asserts the object. The CREATE before an ALTER only creates it.
+	Asserted bool
+	// Describe asserts DESCRIBE after the step, nil when the step does not read it.
+	Describe *Request
+	// Changed are the required CREATE fields the step sends. It must change them, or the assertion after it would pass
+	// without it.
+	Changed []string
+	// RestoredParameters are the SDK constants of the parameters the step unsets, such as
+	// WarehouseParameterMaxConcurrencyLevel. After the step they have the value and the level they had when the object
+	// was created. The default is not asserted, because it depends on the account and on the variant.
+	RestoredParameters []string
+}
+
+// TypeBlock is one declaration of type aliases, the ones of a variant. The name of an alias starts with Prefix and Variant.
+type TypeBlock struct {
+	Prefix  string
+	Variant string
+	Aliases []TypeAlias
+}
+
+// TypeAlias names a framework type for one object, such as CreateCase for intTestCreateCase[...].
+type TypeAlias struct {
+	Name      string
+	Framework string
+	Args      []TypeRef
+}
+
+// Wrapped reports whether the alias has more type arguments than fit one line, so each goes on its own.
+func (a TypeAlias) Wrapped() bool {
+	return len(a.Args) > 3
 }
 
 // TypeRef is a type argument, such as *sdk.CreateComputePoolRequest. A generated alias has no package: its name starts
@@ -227,4 +318,14 @@ type TypeRef struct {
 	Name    string
 	Pointer bool
 	Slice   bool
+}
+
+// Variant returns the variant of the name, or the base variant, which is the object itself, for an empty name.
+func (m Model) Variant(name string) Variant {
+	for _, r := range m.Variants {
+		if r.Name == name {
+			return r
+		}
+	}
+	panic(fmt.Sprintf("object %q has no variant %q", m.Name, name))
 }

@@ -1,0 +1,6 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/testint/gen.Model*/ -}}
+const (
+{{- range .Cases }}
+	case_{{ SnakeCase $.NamePlural }}_{{ SnakeCase .Name }} intTestCaseKey[*{{ $.Prefix }}{{ .Variant }}{{ .Kind }}Case] = "{{ SnakeCase .Name }}"
+{{- end }}
+)

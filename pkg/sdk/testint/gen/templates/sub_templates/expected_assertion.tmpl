@@ -1,0 +1,5 @@
+{{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/testint/gen.ExpectedAssertion*/ -}}
+{{- if .Value }}Has{{ .Column }}({{ .Value.Literal }})
+{{- else if .NotEmpty }}Has{{ .Column }}NotEmpty()
+{{- else if .OneOf }}Has{{ .Column }}OneOf({{ range $i, $v := .OneOf }}{{ if $i }}, {{ end }}{{ $v.Literal }}{{ end }})
+{{- else }}HasNo{{ .Column }}(){{ end -}}

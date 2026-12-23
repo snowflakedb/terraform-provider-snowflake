@@ -3,6 +3,7 @@ package gen
 import (
 	"fmt"
 	"log"
+	"maps"
 	"slices"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
@@ -75,6 +76,10 @@ func modelFromSsot(obj ssot.Object, variants []ssot.Object) Model {
 		m.BuildTag = "account_level_tests"
 	}
 
+	exclusions := maps.Clone(g.IntegrationTests.Exclusions)
+	if exclusions == nil {
+		exclusions = map[ssot.IntegrationTestCase]string{}
+	}
 	skips := fieldSkips(obj, g.IntegrationTests)
 	m.Variants = []Variant{newVariant(obj, g.IntegrationTests, skips, cfg.Create, cfg.Alter)}
 	for _, variant := range variants {
@@ -85,6 +90,9 @@ func modelFromSsot(obj ssot.Object, variants []ssot.Object) Model {
 		variantSkips := fieldSkips(variant, settings)
 		m.Variants = append(m.Variants, newVariant(variant, settings, variantSkips, variant.HasCreateSpec(), variant.HasAlterSpec()))
 		variantSkips.requireApplied()
+		for name, reason := range settings.Exclusions {
+			exclusions[name.ForVariant(variant.VariantSuffix())] = reason
+		}
 	}
 
 	if m.DescribeAssert {
@@ -98,6 +106,8 @@ func modelFromSsot(obj ssot.Object, variants []ssot.Object) Model {
 		}
 	}
 	m.Fixtures = uniqueFixtures(m.Variants)
+	addCases(&m, exclusions, g.IntegrationTests.ManualCases)
+	m.OperationTypes = operationTypes(m)
 	return m
 }
 
