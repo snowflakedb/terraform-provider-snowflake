@@ -13,11 +13,11 @@ import (
 )
 
 var quotasSchema = map[string]*schema.Schema{
-	"with_describe": {
+	"with_get_methods": {
 		Type:        schema.TypeBool,
 		Optional:    true,
 		Default:     true,
-		Description: "Reads the configuration of each quota returned by SHOW SNOWFLAKE.CORE.QUOTA with its GET_* methods (scope, config, notifications, and actions). The output is saved to the describe_output field. By default this value is set to true.",
+		Description: "Reads the configuration of each quota returned by SHOW SNOWFLAKE.CORE.QUOTA with its GET_* methods (scope, config, notifications, and actions). The output is saved to the get_methods_output field. By default this value is set to true.",
 	},
 	"like":  likeSchema,
 	"in":    inSchema,
@@ -36,7 +36,7 @@ var quotasSchema = map[string]*schema.Schema{
 						Schema: schemas.ShowQuotaSchema,
 					},
 				},
-				resources.DescribeOutputAttributeName: {
+				resources.GetMethodsOutputAttributeName: {
 					Type:        schema.TypeList,
 					Computed:    true,
 					Description: "Holds the quota configuration read with its GET_* methods.",
@@ -77,17 +77,17 @@ func ReadQuotas(ctx context.Context, d *schema.ResourceData, meta any) diag.Diag
 	flattened := make([]map[string]any, len(quotas))
 	for i := range quotas {
 		quota := quotas[i]
-		var describeOutput []map[string]any
-		if d.Get("with_describe").(bool) {
+		var getMethodsOutput []map[string]any
+		if d.Get("with_get_methods").(bool) {
 			details, err := client.Quotas.DescribeDetails(ctx, quota.ID())
 			if err != nil {
 				return diag.FromErr(err)
 			}
-			describeOutput = []map[string]any{schemas.QuotaDetailsToSchema(details)}
+			getMethodsOutput = []map[string]any{schemas.QuotaDetailsToSchema(details)}
 		}
 		flattened[i] = map[string]any{
-			resources.ShowOutputAttributeName:     []map[string]any{schemas.QuotaToSchema(&quota)},
-			resources.DescribeOutputAttributeName: describeOutput,
+			resources.ShowOutputAttributeName:       []map[string]any{schemas.QuotaToSchema(&quota)},
+			resources.GetMethodsOutputAttributeName: getMethodsOutput,
 		}
 	}
 	if err := d.Set("quotas", flattened); err != nil {

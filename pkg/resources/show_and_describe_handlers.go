@@ -8,8 +8,10 @@ import (
 )
 
 const (
-	ShowOutputAttributeName        = "show_output"
-	DescribeOutputAttributeName    = "describe_output"
+	ShowOutputAttributeName     = "show_output"
+	DescribeOutputAttributeName = "describe_output"
+	// GetMethodsOutputAttributeName is used by the objects whose configuration is read with GET_* methods instead of DESCRIBE.
+	GetMethodsOutputAttributeName  = "get_methods_output"
 	ParametersAttributeName        = "parameters"
 	RelatedParametersAttributeName = "related_parameters"
 	ShowKeysOutputAttributeName    = "show_keys_output"

@@ -22,6 +22,7 @@ type QuotaModel struct {
 	ExcludedUserTags         tfconfig.Variable `json:"excluded_user_tags,omitempty"`
 	ExcludedUsers            tfconfig.Variable `json:"excluded_users,omitempty"`
 	FullyQualifiedName       tfconfig.Variable `json:"fully_qualified_name,omitempty"`
+	GetMethodsOutput         tfconfig.Variable `json:"get_methods_output,omitempty"`
 	IncludedUsers            tfconfig.Variable `json:"included_users,omitempty"`
 	NotificationIntegrations tfconfig.Variable `json:"notification_integrations,omitempty"`
 	NotificationThreshold    tfconfig.Variable `json:"notification_threshold,omitempty"`
@@ -142,6 +143,8 @@ func (q *QuotaModel) WithFullyQualifiedName(fullyQualifiedName string) *QuotaMod
 	return q
 }
 
+// get_methods_output attribute type is not yet supported, so WithGetMethodsOutput can't be generated
+
 // included_users attribute type is not yet supported, so WithIncludedUsers can't be generated
 
 // notification_integrations attribute type is not yet supported, so WithNotificationIntegrations can't be generated
@@ -228,6 +231,11 @@ func (q *QuotaModel) WithExcludedUsersValue(value tfconfig.Variable) *QuotaModel
 
 func (q *QuotaModel) WithFullyQualifiedNameValue(value tfconfig.Variable) *QuotaModel {
 	q.FullyQualifiedName = value
+	return q
+}
+
+func (q *QuotaModel) WithGetMethodsOutputValue(value tfconfig.Variable) *QuotaModel {
+	q.GetMethodsOutput = value
 	return q
 }
 

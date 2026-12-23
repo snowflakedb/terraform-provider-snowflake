@@ -12,11 +12,11 @@ import (
 )
 
 type QuotasModel struct {
-	In           tfconfig.Variable `json:"in,omitempty"`
-	Like         tfconfig.Variable `json:"like,omitempty"`
-	Limit        tfconfig.Variable `json:"limit,omitempty"`
-	Quotas       tfconfig.Variable `json:"quotas,omitempty"`
-	WithDescribe tfconfig.Variable `json:"with_describe,omitempty"`
+	In             tfconfig.Variable `json:"in,omitempty"`
+	Like           tfconfig.Variable `json:"like,omitempty"`
+	Limit          tfconfig.Variable `json:"limit,omitempty"`
+	Quotas         tfconfig.Variable `json:"quotas,omitempty"`
+	WithGetMethods tfconfig.Variable `json:"with_get_methods,omitempty"`
 
 	*config.DatasourceModelMeta
 }
@@ -74,8 +74,8 @@ func (q *QuotasModel) WithLike(like string) *QuotasModel {
 
 // quotas attribute type is not yet supported, so WithQuotas can't be generated
 
-func (q *QuotasModel) WithWithDescribe(withDescribe bool) *QuotasModel {
-	q.WithDescribe = tfconfig.BoolVariable(withDescribe)
+func (q *QuotasModel) WithWithGetMethods(withGetMethods bool) *QuotasModel {
+	q.WithGetMethods = tfconfig.BoolVariable(withGetMethods)
 	return q
 }
 
@@ -103,8 +103,8 @@ func (q *QuotasModel) WithQuotasValue(value tfconfig.Variable) *QuotasModel {
 	return q
 }
 
-func (q *QuotasModel) WithWithDescribeValue(value tfconfig.Variable) *QuotasModel {
-	q.WithDescribe = value
+func (q *QuotasModel) WithWithGetMethodsValue(value tfconfig.Variable) *QuotasModel {
+	q.WithGetMethods = value
 	return q
 }
 

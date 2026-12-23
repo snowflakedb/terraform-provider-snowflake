@@ -77,7 +77,8 @@ var dataSourceMappingNormalized = map[string]dataSourceDef{
 	// Describe output:
 	// TODO [next PRs]: the describe output of these data sources has no flat SDK struct to generate the describe assertions (and the
 	// data source constructors) from, so their describe_output checks stay raw: Database (rows), GitRepository, SecurityIntegration
-	// (property rows), Stream, Streamlit, and View (one row per column).
+	// (property rows), Stream, Streamlit, and View (one row per column). The quota get_methods_output assertions are hand-written
+	// (quota_get_methods_output.go), because the generated ones hardcode the describe_output attribute name.
 	normalized(sdk.ApiIntegrationAllDetails{}):      {"ApiIntegrations"},
 	normalized(sdk.CortexAgentDetails{}):            {"CortexAgents"},
 	normalized(sdk.DatabaseDetails{}):               {"Databases"},
@@ -90,7 +91,6 @@ var dataSourceMappingNormalized = map[string]dataSourceDef{
 	normalized(sdk.OpenflowRuntimeDetails{}):        {"OpenflowRuntimes"},
 	normalized(sdk.PackagesPolicyDetails{}):         {"PackagesPolicies"},
 	normalized(sdk.PasswordPolicyDetails{}):         {"PasswordPolicies"},
-	normalized(sdk.QuotaDetails{}):                  {"Quotas"},
 	normalized(sdk.RowAccessPolicyDescription{}):    {"RowAccessPolicies"},
 	normalized(sdk.SecretDetails{}):                 {"Secrets"},
 	normalized(sdk.ServiceDetails{}):                {"Services"},
@@ -133,6 +133,8 @@ var (
 		sdk.QuotaConfig{},
 		sdk.QuotaCustomAction{},
 		sdk.QuotaCycleStartAction{},
+		// The quota get_methods_output assertions are hand-written (quota_get_methods_output.go).
+		sdk.QuotaDetails{},
 		sdk.QuotaNotificationIntegration{},
 		sdk.QuotaNotificationThreshold{},
 		sdk.QuotaScope{},

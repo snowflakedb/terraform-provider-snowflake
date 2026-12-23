@@ -255,7 +255,7 @@ var quotaSchema = map[string]*schema.Schema{
 			Schema: schemas.ShowQuotaSchema,
 		},
 	},
-	DescribeOutputAttributeName: {
+	GetMethodsOutputAttributeName: {
 		Type:        schema.TypeList,
 		Computed:    true,
 		Description: "Outputs the quota scope and config, read with GET_QUOTA_SCOPE and GET_CONFIG.",
@@ -339,7 +339,7 @@ func Quota() *schema.Resource {
 			TemporaryWorkaroundIdentifierForceNewIfHierarchyRenamesExperimentNotEnabled("schema"),
 			ComputedIfAnyAttributeChanged(quotaSchema, ShowOutputAttributeName, "name", "comment"),
 			ComputedIfAnyAttributeChanged(
-				quotaSchema, DescribeOutputAttributeName,
+				quotaSchema, GetMethodsOutputAttributeName,
 				"included_users",
 				"excluded_users",
 				"per_user_limit_monthly",
@@ -350,8 +350,8 @@ func Quota() *schema.Resource {
 			),
 			quotaNotificationThresholdsUnique,
 			// The sets and the block of tags hash and compare equivalent spellings as equal, but HasChange compares their raw
-			// values, so ComputedIfAnyAttributeChanged would mark describe_output as changed when only the spelling differs.
-			customdiff.ComputedIf(DescribeOutputAttributeName, quotaTagsOrSharedResourcesChanged),
+			// values, so ComputedIfAnyAttributeChanged would mark get_methods_output as changed when only the spelling differs.
+			customdiff.ComputedIf(GetMethodsOutputAttributeName, quotaTagsOrSharedResourcesChanged),
 			ComputedIfAnyAttributeChanged(quotaSchema, FullyQualifiedNameAttributeName, "name", "schema", "database"),
 		)),
 		Timeouts: defaultTimeouts,
@@ -470,14 +470,14 @@ func readQuota(ctx context.Context, d *schema.ResourceData, meta any, withExtern
 		return diag.FromErr(err)
 	}
 
-	describeOutput := schemas.QuotaDetailsToSchema(details)
+	getMethodsOutput := schemas.QuotaDetailsToSchema(details)
 	configuration := quotaConfigurationFromDetails(details)
 	if withExternalChangesMarking {
 		comment := quotaCommentOrEmpty(quota)
 		if err := handleExternalChangesToObjectInShow(d, outputMapping{"comment", "comment", comment, comment, nil}); err != nil {
 			return diag.FromErr(err)
 		}
-		if err := handleExternalChangesToObjectDeepEqual(d, DescribeOutputAttributeName, quotaOutputMappings(d, details, describeOutput, configuration)...); err != nil {
+		if err := handleExternalChangesToObjectDeepEqual(d, GetMethodsOutputAttributeName, quotaOutputMappings(d, details, getMethodsOutput, configuration)...); err != nil {
 			return diag.FromErr(err)
 		}
 	}
@@ -485,7 +485,7 @@ func readQuota(ctx context.Context, d *schema.ResourceData, meta any, withExtern
 	errs := errors.Join(
 		d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 		d.Set(ShowOutputAttributeName, []map[string]any{schemas.QuotaToSchema(quota)}),
-		d.Set(DescribeOutputAttributeName, []map[string]any{describeOutput}),
+		d.Set(GetMethodsOutputAttributeName, []map[string]any{getMethodsOutput}),
 	)
 	if errs != nil {
 		return diag.FromErr(errs)
@@ -495,7 +495,7 @@ func readQuota(ctx context.Context, d *schema.ResourceData, meta any, withExtern
 			diag.Diagnostic{
 				Severity: diag.Warning,
 				Summary:  "Quota monitors shared resources this provider version doesn't support",
-				Detail: fmt.Sprintf("Quota %s monitors %s, which can't be managed with this provider version; they're left out of the state and shown in describe_output only.",
+				Detail: fmt.Sprintf("Quota %s monitors %s, which can't be managed with this provider version; they're left out of the state and shown in get_methods_output only.",
 					id.FullyQualifiedName(), strings.Join(configuration.unsupportedSharedResources, ", ")),
 			},
 		}
@@ -1022,13 +1022,13 @@ func quotaConfigurationFromDetails(details *sdk.QuotaDetails) quotaConfiguration
 	}
 }
 
-// quotaOutputMappings maps the parts of describe_output that the configured attributes are read from. The state keeps
-// describe_output as it was after the previous read, and the mappers return it in the same form, so they're compared with
+// quotaOutputMappings maps the parts of get_methods_output that the configured attributes are read from. The state keeps
+// get_methods_output as it was after the previous read, and the mappers return it in the same form, so they're compared with
 // reflect.DeepEqual.
-func quotaOutputMappings(d *schema.ResourceData, details *sdk.QuotaDetails, describeOutput map[string]any, configuration quotaConfiguration) []outputMapping {
+func quotaOutputMappings(d *schema.ResourceData, details *sdk.QuotaDetails, getMethodsOutput map[string]any, configuration quotaConfiguration) []outputMapping {
 	mapping := func(name string, block string, keys []string, valueToSet any, normalize func(any) any) outputMapping {
 		pick := func(output any) any {
-			value := quotaDescribeOutputValue(output, keys...)
+			value := quotaGetMethodsOutputValue(output, keys...)
 			if normalize != nil {
 				return normalize(value)
 			}
@@ -1037,18 +1037,18 @@ func quotaOutputMappings(d *schema.ResourceData, details *sdk.QuotaDetails, desc
 		return outputMapping{
 			nameInOutput:   block,
 			nameInConfig:   name,
-			valueToCompare: pick(describeOutput[block]),
+			valueToCompare: pick(getMethodsOutput[block]),
 			valueToSet:     valueToSet,
 			normalizeFunc:  pick,
 		}
 	}
-	// listMapping compares only the given keys of the elements of a list in describe_output.
+	// listMapping compares only the given keys of the elements of a list in get_methods_output.
 	listMapping := func(name string, block string, keys []string, valueToSet any) outputMapping {
-		pick := func(output any) any { return quotaDescribeOutputListKeys(output, keys...) }
+		pick := func(output any) any { return quotaGetMethodsOutputListKeys(output, keys...) }
 		return outputMapping{
 			nameInOutput:   block,
 			nameInConfig:   name,
-			valueToCompare: pick(describeOutput[block]),
+			valueToCompare: pick(getMethodsOutput[block]),
 			valueToSet:     valueToSet,
 			normalizeFunc:  pick,
 		}
@@ -1068,7 +1068,7 @@ func quotaOutputMappings(d *schema.ResourceData, details *sdk.QuotaDetails, desc
 		mapping("block_enforcement_enabled", "config", []string{"block_enforcement_enabled"}, booleanStringFromBool(configuration.blockEnforcementEnabled), nil),
 		mapping("notify_blocked_users", "config", []string{"per_user_block_notifications_enabled"}, booleanStringFromBool(configuration.notifyBlockedUsers), nil),
 		mapping("admin_emails", "config", []string{"admin_emails"}, configuration.adminEmails, nil),
-		// describe_output keeps timestamps that change without the quota being changed, so only the attributes that are configured are compared
+		// get_methods_output keeps timestamps that change without the quota being changed, so only the attributes that are configured are compared
 		listMapping("notification_threshold", "notification_thresholds", []string{"threshold", "spend_strategy", "notify_user", "cycle"}, configuration.notificationThresholds),
 		listMapping("notification_integrations", "notification_integrations", []string{"integration_name"}, configuration.notificationIntegrations),
 		listMapping("custom_action", "custom_actions", []string{"procedure", "procedure_arguments", "spend_strategy", "threshold"}, configuration.customActions),
@@ -1076,9 +1076,9 @@ func quotaOutputMappings(d *schema.ResourceData, details *sdk.QuotaDetails, desc
 	}
 }
 
-// quotaDescribeOutputValue returns the values of the keys of a describe_output block, which is a list of one element. It returns a
+// quotaGetMethodsOutputValue returns the values of the keys of a get_methods_output block, which is a list of one element. It returns a
 // single value for one key, and a list of them for more keys.
-func quotaDescribeOutputValue(block any, keys ...string) any {
+func quotaGetMethodsOutputValue(block any, keys ...string) any {
 	list, ok := block.([]any)
 	if !ok || len(list) != 1 {
 		return nil
@@ -1097,8 +1097,8 @@ func quotaDescribeOutputValue(block any, keys ...string) any {
 	return values
 }
 
-// quotaDescribeOutputListKeys returns the given keys of every element of a list in describe_output.
-func quotaDescribeOutputListKeys(list any, keys ...string) any {
+// quotaGetMethodsOutputListKeys returns the given keys of every element of a list in get_methods_output.
+func quotaGetMethodsOutputListKeys(list any, keys ...string) any {
 	elements, ok := list.([]any)
 	if !ok {
 		return nil
@@ -1391,7 +1391,7 @@ func quotaBooleanString(value string, defaultValue bool) bool {
 }
 
 // quotaIgnoreChangeToCurrentConfigValue ignores a change of the boolean string to an explicit value that Snowflake currently reports in
-// the config of describe_output, which IgnoreChangeToCurrentSnowflakeValueInDescribe can't read because the config is a nested block.
+// the config of get_methods_output, which IgnoreChangeToCurrentSnowflakeValueInDescribe can't read because the config is a nested block.
 // A change to default is never ignored, so the plan after an enforcing import (which writes the Snowflake values) shows the attributes
 // that the configuration omits.
 func quotaIgnoreChangeToCurrentConfigValue(keyInConfig string) schema.SchemaDiffSuppressFunc {
@@ -1399,7 +1399,7 @@ func quotaIgnoreChangeToCurrentConfigValue(keyInConfig string) schema.SchemaDiff
 		if d.Id() == "" || newValue == BooleanDefault {
 			return false
 		}
-		current, ok := d.Get(fmt.Sprintf("%s.0.config.0.%s", DescribeOutputAttributeName, keyInConfig)).(bool)
+		current, ok := d.Get(fmt.Sprintf("%s.0.config.0.%s", GetMethodsOutputAttributeName, keyInConfig)).(bool)
 		return ok && newValue == booleanStringFromBool(current)
 	}
 }

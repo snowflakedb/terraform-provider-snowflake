@@ -169,6 +169,57 @@ func NewDatasourceDescribeOutputAssert(name string, objectsPath string, idx int)
 	}
 }
 
+// NewResourceOutputAssert creates a ResourceAssert for the single-element output block with the given attribute name, for the objects
+// whose output isn't called describe_output (e.g. get_methods_output).
+func NewResourceOutputAssert(name string, attributeName string) *ResourceAssert {
+	return &ResourceAssert{
+		name: name,
+		assertions: []ResourceAssertion{
+			ValueSetFullPath(attributeName+".#", "1"),
+		},
+		assertionPath: attributeName + ".0.",
+	}
+}
+
+// NewImportedResourceOutputAssert is NewResourceOutputAssert with the resource id as a key.
+func NewImportedResourceOutputAssert(id string, attributeName string) *ResourceAssert {
+	return &ResourceAssert{
+		id: id,
+		assertions: []ResourceAssertion{
+			ValueSetFullPath(attributeName+".#", "1"),
+		},
+		assertionPath: attributeName + ".0.",
+	}
+}
+
+// NewDatasourceOutputAssert is NewResourceOutputAssert on a datasource at the given index.
+func NewDatasourceOutputAssert(name string, objectsPath string, attributeName string, idx int) *ResourceAssert {
+	return &ResourceAssert{
+		name: name,
+		assertions: []ResourceAssertion{
+			ValueSetFullPath(fmt.Sprintf("%s.%d.%s.#", objectsPath, idx, attributeName), "1"),
+		},
+		assertionPath: fmt.Sprintf("%s.%d.%s.0.", objectsPath, idx, attributeName),
+	}
+}
+
+// NewDatasourceNoOutputAssert creates a ResourceAssert checking that the output block with the given attribute name is empty on a datasource at the given index.
+func NewDatasourceNoOutputAssert(name string, objectsPath string, attributeName string, idx int) *ResourceAssert {
+	return &ResourceAssert{
+		name: name,
+		assertions: []ResourceAssertion{
+			ValueSetFullPath(fmt.Sprintf("%s.%d.%s.#", objectsPath, idx, attributeName), "0"),
+		},
+		assertionPath: fmt.Sprintf("%s.%d.%s.0.", objectsPath, idx, attributeName),
+	}
+}
+
+// NewDatasourceOutputAssertWithCount works as NewDatasourceOutputAssert and also asserts the number of results of the datasource.
+// A count of 0 asserts that there are no results and leaves no item to assert on.
+func NewDatasourceOutputAssertWithCount(name string, objectsPath string, attributeName string, idx int, count int) *ResourceAssert {
+	return withResultsCount(NewDatasourceOutputAssert(name, objectsPath, attributeName, idx), objectsPath, idx, count)
+}
+
 // NewDatasourceParametersAssert creates a ResourceAssert for parameters assertions on a datasource at the given index.
 func NewDatasourceParametersAssert(name string, objectsPath string, idx int) *ResourceAssert {
 	return &ResourceAssert{

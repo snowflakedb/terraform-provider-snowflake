@@ -31,8 +31,8 @@ func TestAcc_Quotas_BasicUseCase(t *testing.T) {
 		WithInDatabase(id.DatabaseId()).
 		WithDependsOn(quotaModel.ResourceReference())
 
-	quotasModelWithoutDescribe := datasourcemodel.Quotas("test").
-		WithWithDescribe(false).
+	quotasModelWithoutGetMethods := datasourcemodel.Quotas("test").
+		WithWithGetMethods(false).
 		WithLike(id.Name()).
 		WithInDatabase(id.DatabaseId()).
 		WithDependsOn(quotaModel.ResourceReference())
@@ -45,6 +45,25 @@ func TestAcc_Quotas_BasicUseCase(t *testing.T) {
 		HasOwnerNotEmpty().
 		HasComment(comment)
 
+	getMethodsOutputAssertions := resourceshowoutputassert.QuotasDatasourceGetMethodsOutput(t, quotasModel.DatasourceReference()).
+		HasScopeSharedResources(resourceshowoutputassert.QuotaGetMethodsSharedResource{Domain: sdk.QuotaSharedResourceDomainAiFunction}).
+		HasScopeIncludedUsers().
+		HasScopeExcludedUsers().
+		HasScopeUserTagsOperator(sdk.QuotaUserTagsOperatorAllUsers).
+		HasScopeUserTags().
+		HasScopeExcludedUserTags().
+		HasConfigPerUserLimit(1000).
+		HasConfigPerUserLimitWeekly(0).
+		HasConfigPerUserLimitDaily(0).
+		HasConfigBlockEnforcementEnabled(false).
+		HasConfigPerUserBlockNotificationsEnabled(true).
+		HasConfigAdminEmails().
+		HasConfigRefreshTier("TIER_1H").
+		HasNoNotificationThresholds().
+		HasNoNotificationIntegrations().
+		HasNoCustomActions().
+		HasNoCycleStartAction()
+
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -56,17 +75,15 @@ func TestAcc_Quotas_BasicUseCase(t *testing.T) {
 				Check: assertThat(t,
 					assert.Check(resource.TestCheckResourceAttr(quotasModel.DatasourceReference(), "quotas.#", "1")),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(quotasModel.DatasourceReference(), "quotas.0.describe_output.0.scope.0.shared_resources.#", "1")),
-					assert.Check(resource.TestCheckResourceAttr(quotasModel.DatasourceReference(), "quotas.0.describe_output.0.scope.0.shared_resources.0.domain", string(sdk.QuotaSharedResourceDomainAiFunction))),
-					assert.Check(resource.TestCheckResourceAttr(quotasModel.DatasourceReference(), "quotas.0.describe_output.0.config.0.per_user_limit", "1000")),
+					getMethodsOutputAssertions,
 				),
 			},
 			{
-				Config: accconfig.FromModels(t, quotaModel, quotasModelWithoutDescribe),
+				Config: accconfig.FromModels(t, quotaModel, quotasModelWithoutGetMethods),
 				Check: assertThat(t,
-					assert.Check(resource.TestCheckResourceAttr(quotasModelWithoutDescribe.DatasourceReference(), "quotas.#", "1")),
+					assert.Check(resource.TestCheckResourceAttr(quotasModelWithoutGetMethods.DatasourceReference(), "quotas.#", "1")),
 					showOutputAssertions,
-					assert.Check(resource.TestCheckResourceAttr(quotasModelWithoutDescribe.DatasourceReference(), "quotas.0.describe_output.#", "0")),
+					resourceshowoutputassert.QuotasDatasourceNoGetMethodsOutput(t, quotasModelWithoutGetMethods.DatasourceReference()),
 				),
 			},
 		},

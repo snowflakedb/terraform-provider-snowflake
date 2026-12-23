@@ -78,6 +78,8 @@ func (q *QuotaResourceAssert) HasFullyQualifiedName(expected string) *QuotaResou
 	return q
 }
 
+// typed assert for "get_methods_output" (type: List, subtype: Map) is not currently supported
+
 func (q *QuotaResourceAssert) HasIncludedUsers(expected ...string) *QuotaResourceAssert {
 	q.SetContainsExactlyStringValues("included_users", expected...)
 	return q
@@ -263,6 +265,11 @@ func (q *QuotaResourceAssert) HasExcludedUsersEmpty() *QuotaResourceAssert {
 
 func (q *QuotaResourceAssert) HasFullyQualifiedNameEmpty() *QuotaResourceAssert {
 	q.ValueSet("fully_qualified_name", "")
+	return q
+}
+
+func (q *QuotaResourceAssert) HasGetMethodsOutputEmpty() *QuotaResourceAssert {
+	q.ValueSet("get_methods_output.#", "0")
 	return q
 }
 

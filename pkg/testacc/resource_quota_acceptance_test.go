@@ -219,11 +219,11 @@ func TestAcc_Quota_BasicUseCase(t *testing.T) {
 				HasCycleStartAction(cycleStartProcedure, cycleStartArguments...),
 			resourceshowoutputassert.QuotaShowOutput(t, ref).
 				HasComment(comment),
-			resourceshowoutputassert.QuotaDescribeOutput(t, ref).
+			resourceshowoutputassert.QuotaGetMethodsOutput(t, ref).
 				HasConfigPerUserLimit(1000).
 				HasScopeSharedResources(
-					resourceshowoutputassert.QuotaDescribeSharedResource{Domain: aiFunction.Domain},
-					resourceshowoutputassert.QuotaDescribeSharedResource{Domain: snowflakeCocoCli.Domain},
+					resourceshowoutputassert.QuotaGetMethodsSharedResource{Domain: aiFunction.Domain},
+					resourceshowoutputassert.QuotaGetMethodsSharedResource{Domain: snowflakeCocoCli.Domain},
 				).
 				HasCustomActions(actions...).
 				HasCycleStartAction(&cycleStartProcedure, cycleStartArguments...),
@@ -372,7 +372,7 @@ func TestAcc_Quota_BasicUseCase_Import(t *testing.T) {
 					HasNoPerUserLimitDaily().
 					HasBlockEnforcementEnabled(r.BooleanDefault).
 					HasNotifyBlockedUsers(r.BooleanDefault),
-				resourceshowoutputassert.QuotaDescribeOutput(t, ref).
+				resourceshowoutputassert.QuotaGetMethodsOutput(t, ref).
 					HasConfigBlockEnforcementEnabled(false).
 					HasConfigPerUserBlockNotificationsEnabled(true),
 			),
@@ -460,9 +460,9 @@ func TestAcc_Quota_CompleteUseCase(t *testing.T) {
 				resourceshowoutputassert.QuotaShowOutput(t, ref).
 					HasName(id.Name()).
 					HasComment(comment),
-				resourceshowoutputassert.QuotaDescribeOutput(t, ref).
+				resourceshowoutputassert.QuotaGetMethodsOutput(t, ref).
 					HasScopeUserTagsOperator(sdk.QuotaUserTagsOperatorIntersection).
-					HasScopeExcludedUserTags(resourceshowoutputassert.QuotaDescribeTag{Tag: tag.ID(), Values: []string{contractor.Value}}).
+					HasScopeExcludedUserTags(resourceshowoutputassert.QuotaGetMethodsTag{Tag: tag.ID(), Values: []string{contractor.Value}}).
 					HasConfigBlockEnforcementEnabled(true).
 					HasConfigPerUserBlockNotificationsEnabled(false).
 					HasNotificationThresholds(thresholds...).
@@ -598,10 +598,10 @@ func TestAcc_Quota_UserTags(t *testing.T) {
 					HasUserTagsEmpty().
 					HasExcludedUserTags(contractor).
 					HasIncludedUsers(user.ID().Name()),
-				resourceshowoutputassert.QuotaDescribeOutput(t, ref).
+				resourceshowoutputassert.QuotaGetMethodsOutput(t, ref).
 					HasScopeUserTagsOperator(sdk.QuotaUserTagsOperatorAllUsers).
 					HasScopeUserTags().
-					HasScopeExcludedUserTags(resourceshowoutputassert.QuotaDescribeTag{Tag: tag.ID(), Values: []string{contractor.Value}}),
+					HasScopeExcludedUserTags(resourceshowoutputassert.QuotaGetMethodsTag{Tag: tag.ID(), Values: []string{contractor.Value}}),
 			),
 		},
 		resource.TestStep{
@@ -757,7 +757,7 @@ func TestAcc_Quota_NotifyBlockedUsers(t *testing.T) {
 			resourceassert.QuotaResource(t, ref).
 				HasBlockEnforcementEnabled(r.BooleanTrue).
 				HasNotifyBlockedUsers(state),
-			resourceshowoutputassert.QuotaDescribeOutput(t, ref).
+			resourceshowoutputassert.QuotaGetMethodsOutput(t, ref).
 				HasConfigPerUserBlockNotificationsEnabled(notified),
 		)
 	}
