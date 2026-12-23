@@ -179,8 +179,8 @@ var PostgresMirror = ssot.Object{
 		ssot.WithObjectParametersAssert(),
 		ssot.WithResourceParametersAssert(),
 		ssot.WithResource(ssot.ResourceInProductionProvider()),
-		ssot.WithModel(ssot.ModelExclusiveArms()),
-		ssot.WithResourceAssert(ssot.ResourceAssertExclusiveArms()),
+		ssot.WithModel(),
+		ssot.WithResourceAssert(),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseId(ssot.Generated()),

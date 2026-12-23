@@ -79,21 +79,35 @@ func (h ExclusiveArmHelper[P]) Target() string {
 	return h.Name
 }
 
-// ExclusiveArmHelpers are the helpers of the arms that need one. An arm that is a scalar attribute of the object has its own
-// helper already. A group nested deeper than one block is not supported.
+// Standalone is an arm that is a scalar attribute of the object, which has its own setter and assertion already.
+func (h ExclusiveArmHelper[P]) Standalone() bool {
+	return h.ParentName == "" && !h.Block
+}
+
+// ExclusiveArmHelpers are the helpers of the arms that are in a block or are a block of their own. A group nested deeper than one
+// block is not supported.
 func ExclusiveArmHelpers[P any](obj Object, param func(arm ExclusiveArm, field ClassifiedField) P) []ExclusiveArmHelper[P] {
+	return exclusiveArmHelpers(obj, false, param)
+}
+
+// StandaloneExclusiveArmHelpers are the helpers of the arms that are scalar attributes of the object, which only a generator that
+// asserts the other arms of the group needs.
+func StandaloneExclusiveArmHelpers[P any](obj Object, param func(arm ExclusiveArm, field ClassifiedField) P) []ExclusiveArmHelper[P] {
+	return exclusiveArmHelpers(obj, true, param)
+}
+
+func exclusiveArmHelpers[P any](obj Object, standalone bool, param func(arm ExclusiveArm, field ClassifiedField) P) []ExclusiveArmHelper[P] {
 	var helpers []ExclusiveArmHelper[P]
 	for _, arm := range obj.ExclusiveArms() {
 		if len(arm.Parents) > 1 {
 			panic(fmt.Sprintf("object %q: exclusive group in block %q is nested deeper than one block", obj.Name, arm.Parents[1].Name))
 		}
-		block := arm.Attribute.IsSingleBlock()
-		if len(arm.Parents) == 0 && !block {
-			continue
-		}
-		helper := ExclusiveArmHelper[P]{Arm: arm, Name: arm.Attribute.Name, Block: block}
+		helper := ExclusiveArmHelper[P]{Arm: arm, Name: arm.Attribute.Name, Block: arm.Attribute.IsSingleBlock()}
 		if len(arm.Parents) == 1 {
 			helper.ParentName = arm.Parents[0].Name
+		}
+		if helper.Standalone() != standalone {
+			continue
 		}
 		helper.Params = collections.Map(arm.Fields(), func(field ClassifiedField) P { return param(arm, field) })
 		helpers = append(helpers, helper)

@@ -34,19 +34,19 @@ func paramNames(arm ExclusiveArmModel) []string {
 	return collections.Map(arm.Params, func(param ResourceConfigBuilderAttributeModel) string { return param.Name })
 }
 
-func Test_ModelFromSsotObject_exclusiveArmsAreOptIn(t *testing.T) {
+func Test_ModelFromSsotObject_exclusiveArmsCanBeSkipped(t *testing.T) {
 	hours := ssot.Attribute{Name: "hours", Type: ssot.AttrInt}
 	minutes := ssot.Attribute{Name: "minutes", Type: ssot.AttrInt}
 	schedule := ssot.Attribute{Name: "schedule", Type: ssot.AttrObject, Children: []ssot.Attribute{hours, minutes}, Validations: []ssot.Validation{ssot.ExactlyOneOf(hours, minutes)}}
-	require.Empty(t, ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil)).ExclusiveArms)
-	require.Len(t, ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil, ssot.ModelExclusiveArms())).ExclusiveArms, 2)
+	require.Len(t, ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil)).ExclusiveArms, 2)
+	require.Empty(t, ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil, ssot.ModelSkipExclusiveArms())).ExclusiveArms)
 }
 
 func Test_ModelFromSsotObject_exclusiveArmsOfScalars(t *testing.T) {
 	hours := ssot.Attribute{Name: "hours", Type: ssot.AttrInt}
 	cron := ssot.Attribute{Name: "using_cron", Type: ssot.AttrString}
 	schedule := ssot.Attribute{Name: "schedule", Type: ssot.AttrObject, Children: []ssot.Attribute{hours, cron}, Validations: []ssot.Validation{ssot.ExactlyOneOf(hours, cron)}}
-	arms := ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil, ssot.ModelExclusiveArms())).ExclusiveArms
+	arms := ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil)).ExclusiveArms
 
 	require.Len(t, arms, 2)
 	arm := armByName(t, arms, "schedule", "hours")
@@ -70,7 +70,7 @@ func Test_ModelFromSsotObject_exclusiveArmsOfBlocks(t *testing.T) {
 	}}
 	repository := ssot.Attribute{Name: "git_repository", Type: ssot.AttrObject, Children: []ssot.Attribute{{Name: "id", Type: ssot.AttrIdentifier, IdentifierType: "SchemaObjectIdentifier", Required: true}}}
 	from := ssot.Attribute{Name: "from", Type: ssot.AttrObject, Children: []ssot.Attribute{stage, repository}, Validations: []ssot.Validation{ssot.ExactlyOneOf(stage, repository)}}
-	arms := ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{from}, nil, ssot.ModelExclusiveArms(), ssot.ModelVariableReference(&stage.Children[2]))).ExclusiveArms
+	arms := ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{from}, nil, ssot.ModelVariableReference(&stage.Children[2]))).ExclusiveArms
 
 	arm := armByName(t, arms, "from", "stage")
 	require.True(t, arm.Block)
@@ -98,7 +98,6 @@ func Test_ModelFromSsotObject_exclusiveArmsOfTheObject(t *testing.T) {
 	obj := exclusiveArmsObject(
 		[]ssot.Attribute{share, pkg, bearer, oauth},
 		[]ssot.Validation{ssot.Conflicting(share, pkg), ssot.ExactlyOneOf(bearer, oauth), ssot.Conflicting(bearer, oauth)},
-		ssot.ModelExclusiveArms(),
 		ssot.ModelVariableReference(&bearer.Children[0]),
 	)
 	arms := ModelFromSsotObject(obj).ExclusiveArms
@@ -112,7 +111,7 @@ func Test_ModelFromSsotObject_exclusiveArmsMultiline(t *testing.T) {
 	fromString := ssot.Attribute{Name: "from_string", Type: ssot.AttrString}
 	fromFile := ssot.Attribute{Name: "from_file", Type: ssot.AttrString}
 	manifest := ssot.Attribute{Name: "manifest", Type: ssot.AttrObject, Children: []ssot.Attribute{fromString, fromFile}, Validations: []ssot.Validation{ssot.ExactlyOneOf(fromString, fromFile)}}
-	arms := ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{manifest}, nil, ssot.ModelExclusiveArms(), ssot.ModelMultiline(&fromString))).ExclusiveArms
+	arms := ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{manifest}, nil, ssot.ModelMultiline(&fromString))).ExclusiveArms
 	require.Equal(t, "MultilineWrapperVariable", armByName(t, arms, "manifest", "from_string").Params[0].VariableMethod)
 	require.Equal(t, "StringVariable", armByName(t, arms, "manifest", "from_file").Params[0].VariableMethod)
 }
@@ -127,14 +126,14 @@ func Test_ModelFromSsotObject_exclusiveArmsPanics(t *testing.T) {
 	t.Run("a block with a field beside the arms", func(t *testing.T) {
 		schedule := ssot.Attribute{Name: "schedule", Type: ssot.AttrObject, Children: []ssot.Attribute{hours, minutes, {Name: "zone", Type: ssot.AttrString, Required: true}}, Validations: []ssot.Validation{ssot.ExactlyOneOf(hours, minutes)}}
 		require.PanicsWithValue(t, `object "Widget": block "schedule" has fields besides the arms of its exclusive group`, func() {
-			ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil, ssot.ModelExclusiveArms()))
+			ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil))
 		})
 	})
 
 	t.Run("an optional identifier", func(t *testing.T) {
 		outer := ssot.Attribute{Name: "outer", Type: ssot.AttrObject, Children: []ssot.Attribute{blockWithOptionalId, other}, Validations: []ssot.Validation{ssot.ExactlyOneOf(blockWithOptionalId, other)}}
 		require.PanicsWithValue(t, `object "Widget": exclusive arm "block" field "target" is not supported by the model builder`, func() {
-			ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{outer}, nil, ssot.ModelExclusiveArms()))
+			ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{outer}, nil))
 		})
 	})
 
@@ -142,7 +141,7 @@ func Test_ModelFromSsotObject_exclusiveArmsPanics(t *testing.T) {
 		numbers := ssot.Attribute{Name: "block", Type: ssot.AttrObject, Children: []ssot.Attribute{{Name: "numbers", Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrInt}}}}
 		outer := ssot.Attribute{Name: "outer", Type: ssot.AttrObject, Children: []ssot.Attribute{numbers, other}, Validations: []ssot.Validation{ssot.ExactlyOneOf(numbers, other)}}
 		require.PanicsWithValue(t, `object "Widget": exclusive arm "block" field "numbers" is not supported by the model builder`, func() {
-			ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{outer}, nil, ssot.ModelExclusiveArms()))
+			ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{outer}, nil))
 		})
 	})
 }
@@ -160,7 +159,7 @@ func Test_BuildersTemplate_exclusiveArms(t *testing.T) {
 	from := ssot.Attribute{Name: "from", Type: ssot.AttrObject, Children: []ssot.Attribute{stage, hours}, Validations: []ssot.Validation{ssot.ExactlyOneOf(stage, hours)}}
 	bearer := ssot.Attribute{Name: "bearer", Type: ssot.AttrObject, Children: []ssot.Attribute{{Name: "token", Type: ssot.AttrString, Required: true}}}
 	oauth := ssot.Attribute{Name: "oauth", Type: ssot.AttrObject, Children: []ssot.Attribute{{Name: "client_id", Type: ssot.AttrString, Required: true}}}
-	model := ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{from, bearer, oauth}, []ssot.Validation{ssot.ExactlyOneOf(bearer, oauth)}, ssot.ModelExclusiveArms(), ssot.ModelVariableReference(&stage.Children[1])))
+	model := ModelFromSsotObject(exclusiveArmsObject([]ssot.Attribute{from, bearer, oauth}, []ssot.Validation{ssot.ExactlyOneOf(bearer, oauth)}, ssot.ModelVariableReference(&stage.Children[1])))
 
 	var out strings.Builder
 	require.NoError(t, BuildersTemplate.Execute(&out, model))

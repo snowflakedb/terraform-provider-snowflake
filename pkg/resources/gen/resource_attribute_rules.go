@@ -399,11 +399,6 @@ func resolveResourceAttribute(in ssot.Attribute, ctx resourceAttributeRuleContex
 		out.Children = collections.Map(fields, func(child ssot.Attribute) ResourceAttribute {
 			return resolveResourceAttribute(child, nestedCtx)
 		})
-		if !nestedCtx.InListBlock {
-			applyValidations(in.Validations, func(v ssot.Validation) []ssot.Attribute {
-				return in.ValidationFieldsFor(v, ssot.ClauseCreate)
-			}, nestedCtx.RelationPrefix, out.Children)
-		}
 	}
 	return out
 }
@@ -466,32 +461,46 @@ func tfTypeFor(field ssot.ClassifiedField) SchemaValueType {
 	}
 }
 
-// applyValidations sets the schema relations of each validation on the attributes of its fields, as paths from the
-// resource root under prefix. AtLeastOne and ExactlyOne give each field the whole list, itself included. Conflicting gives
-// each field the others. A validation that names a SqlOnly field has no schema form, and only the SDK checks it.
-// fieldsOf returns the fields of a validation in the order of the parent's fields.
-func applyValidations(validations []ssot.Validation, fieldsOf func(ssot.Validation) []ssot.Attribute, prefix string, attributes []ResourceAttribute) {
-	for _, validation := range validations {
-		fields := fieldsOf(validation)
-		if slices.ContainsFunc(fields, func(field ssot.Attribute) bool { return field.SqlOnly }) {
-			continue
+// applyValidationGroups sets the schema relations of each validation group on the attributes of its fields, as paths from the
+// resource root. AtLeastOne and ExactlyOne give each field the whole list, itself included. Conflicting gives each field the others.
+// The groups of a block that is not an attribute of the resource are left out.
+func applyValidationGroups(groups []ssot.ValidationGroup, attributes []ResourceAttribute) {
+	for _, group := range groups {
+		target, prefix, found := attributes, "", true
+		for _, parent := range group.Parents {
+			i := slices.IndexFunc(target, func(attr ResourceAttribute) bool { return attr.Name == parent.Name })
+			if i < 0 {
+				found = false
+				break
+			}
+			target = target[i].Children
+			if prefix != "" {
+				prefix += "."
+			}
+			prefix += parent.Name + ".0"
 		}
-		paths := relationPaths(prefix, fields)
-		for i, field := range fields {
-			j := slices.IndexFunc(attributes, func(attr ResourceAttribute) bool { return attr.Name == field.Name })
-			if j < 0 {
-				panic(fmt.Sprintf("%s validation field %q is not a resource attribute", validation.Kind, field.Name))
-			}
-			switch validation.Kind {
-			case ssot.ValidationAtLeastOne:
-				attributes[j].AtLeastOneOf = paths
-			case ssot.ValidationExactlyOne:
-				attributes[j].ExactlyOneOf = paths
-			case ssot.ValidationConflicting:
-				attributes[j].ConflictsWith = append(attributes[j].ConflictsWith, slices.Delete(slices.Clone(paths), i, i+1)...)
-			default:
-				panic(fmt.Sprintf("unknown validation kind %q", validation.Kind))
-			}
+		if found {
+			applyValidationGroup(group, prefix, target)
+		}
+	}
+}
+
+func applyValidationGroup(group ssot.ValidationGroup, prefix string, attributes []ResourceAttribute) {
+	paths := relationPaths(prefix, group.Arms)
+	for i, field := range group.Arms {
+		j := slices.IndexFunc(attributes, func(attr ResourceAttribute) bool { return attr.Name == field.Name })
+		if j < 0 {
+			panic(fmt.Sprintf("%s validation field %q is not a resource attribute", group.Kind, field.Name))
+		}
+		switch group.Kind {
+		case ssot.ValidationAtLeastOne:
+			attributes[j].AtLeastOneOf = paths
+		case ssot.ValidationExactlyOne:
+			attributes[j].ExactlyOneOf = paths
+		case ssot.ValidationConflicting:
+			attributes[j].ConflictsWith = append(attributes[j].ConflictsWith, slices.Delete(slices.Clone(paths), i, i+1)...)
+		default:
+			panic(fmt.Sprintf("unknown validation kind %q", group.Kind))
 		}
 	}
 }

@@ -168,3 +168,29 @@ func Test_ResourceAssert_IsAbsent(t *testing.T) {
 		require.ErrorContains(t, err, "IsAbsent is only for the show output, describe output and parameters assertions")
 	})
 }
+
+func Test_ResourceAssert_ValueNotSetOrEmpty(t *testing.T) {
+	const name = "snowflake_test.test"
+	state := stateWithAttributes(name, map[string]string{
+		"empty": "",
+		"set":   "value",
+	})
+
+	t.Run("passes for an absent attribute", func(t *testing.T) {
+		a := NewResourceAssert(name)
+		a.ValueNotSetOrEmpty("absent")
+		require.NoError(t, a.ToTerraformTestCheckFunc(t, nil)(state))
+	})
+
+	t.Run("passes for an empty attribute", func(t *testing.T) {
+		a := NewResourceAssert(name)
+		a.ValueNotSetOrEmpty("empty")
+		require.NoError(t, a.ToTerraformTestCheckFunc(t, nil)(state))
+	})
+
+	t.Run("fails for an attribute with a value", func(t *testing.T) {
+		a := NewResourceAssert(name)
+		a.ValueNotSetOrEmpty("set")
+		require.ErrorContains(t, a.ToTerraformTestCheckFunc(t, nil)(state), "set assertion [1/1]: expected the value to be absent or empty")
+	})
+}

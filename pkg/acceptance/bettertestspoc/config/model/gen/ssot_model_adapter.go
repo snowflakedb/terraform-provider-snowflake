@@ -37,7 +37,7 @@ func ModelFromSsotObject(obj ssot.Object) ResourceConfigBuilderModel {
 			return attr.Name
 		}),
 	}
-	if g.Model.ExclusiveArms {
+	if !g.Model.SkipExclusiveArms {
 		model.ExclusiveArms = exclusiveArmsFromSsotObject(obj, g.Model)
 	}
 	return model

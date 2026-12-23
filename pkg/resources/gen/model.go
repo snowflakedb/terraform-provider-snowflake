@@ -360,7 +360,7 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 	resourceAttributes := input.ResourceAttributes()
 	attributes := applyResourceAttributeRules(input.IdType, resourceAttributes)
 	pairs := pairAttributes(resourceAttributes, attributes)
-	applyValidations(input.Validations, input.ValidationFields, "", attributes)
+	applyValidationGroups(input.ValidationGroups(), attributes)
 	if hooks.NewCreateRequest.Generate || hooks.ApplyCreateOptionals.Generate {
 		attachCreateMappings(input.Name, pairs)
 	}

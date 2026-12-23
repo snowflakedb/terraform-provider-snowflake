@@ -8,10 +8,10 @@ import (
 )
 
 func Test_Object_ExclusiveGroups(t *testing.T) {
-	armNames := func(group ExclusiveGroup) []string {
+	armNames := func(group ValidationGroup) []string {
 		return collections.Map(group.Arms, func(arm Attribute) string { return arm.Name })
 	}
-	parentNames := func(group ExclusiveGroup) []string {
+	parentNames := func(group ValidationGroup) []string {
 		return collections.Map(group.Parents, func(parent Attribute) string { return parent.Name })
 	}
 	hours := Attribute{Name: "hours", Type: AttrInt}
@@ -43,13 +43,17 @@ func Test_Object_ExclusiveGroups(t *testing.T) {
 		require.Equal(t, []string{"from_stage", "from_string"}, armNames(groups[1]), "arms follow the order of the attributes")
 	})
 
-	t.Run("AtLeastOneOf has no arm to choose", func(t *testing.T) {
+	t.Run("AtLeastOneOf has no arm to choose, and is still a validation group", func(t *testing.T) {
 		obj := Object{
 			Name:        "Widget",
 			Attributes:  []Attribute{hours, minutes},
 			Validations: []Validation{AtLeastOneOf(hours, minutes)},
 		}
 		require.Empty(t, obj.ExclusiveGroups())
+		groups := obj.ValidationGroups()
+		require.Len(t, groups, 1)
+		require.Equal(t, ValidationAtLeastOne, groups[0].Kind)
+		require.Equal(t, []string{"hours", "minutes"}, armNames(groups[0]))
 	})
 
 	t.Run("a block rule has the block as its parent", func(t *testing.T) {

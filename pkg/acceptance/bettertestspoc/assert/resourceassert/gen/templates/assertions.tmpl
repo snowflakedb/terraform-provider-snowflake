@@ -119,9 +119,9 @@
 /////////////////////////////////////////////
 
 {{ range .ExclusiveArms }}
-    func ({{ $assertVar }} *{{ $assertName }}) Has{{ SnakeCaseToCamel .ParentName }}{{ SnakeCaseToCamel .Name }}({{ range $i, $param := .Params }}{{ if $i }}, {{ end }}{{ template "armParam" $param }}{{ end }}) *{{ $assertName }} {
+    func ({{ $assertVar }} *{{ $assertName }}) Has{{ SnakeCaseToCamel .ParentName }}{{ SnakeCaseToCamel .Name }}{{ if .Standalone }}Only{{ end }}({{ range $i, $param := .Params }}{{ if $i }}, {{ end }}{{ template "armParam" $param }}{{ end }}) *{{ $assertName }} {
         {{- range .Checks }}
-        {{ $assertVar }}.ValueSet("{{ .Path }}", "{{ .Value }}")
+        {{ $assertVar }}.{{ if .Empty }}ValueNotSetOrEmpty("{{ .Path }}"){{ else }}ValueSet("{{ .Path }}", "{{ .Value }}"){{ end }}
         {{- end }}
         {{- range .Params }}
         {{ $assertVar }}.{{ template "armAssertion" . }}

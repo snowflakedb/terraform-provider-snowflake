@@ -295,6 +295,7 @@ const (
 	resourceAssertionTypeValuePresent   = "VALUE_PRESENT"
 	resourceAssertionTypeValueSet       = "VALUE_SET"
 	resourceAssertionTypeValueNotSet    = "VALUE_NOT_SET"
+	resourceAssertionTypeValueEmpty     = "VALUE_NOT_SET_OR_EMPTY"
 	resourceAssertionTypeSetElem        = "SET_ELEM"
 	resourceAssertionTypeSetElemNested  = "SET_ELEM_NESTED"
 	resourceAssertionTypeValueSatisfies = "VALUE_SATISFIES"
@@ -347,6 +348,11 @@ func ValueNotSet(fieldName string) ResourceAssertion {
 	return ResourceAssertion{fieldName: fieldName, resourceAssertionType: resourceAssertionTypeValueNotSet}
 }
 
+// ValueNotSetOrEmpty asserts that the field is absent from the state or an empty string, because a resource may keep either for an unset attribute.
+func ValueNotSetOrEmpty(fieldName string) ResourceAssertion {
+	return ResourceAssertion{fieldName: fieldName, resourceAssertionType: resourceAssertionTypeValueEmpty}
+}
+
 func (r *ResourceAssert) BoolValueSet(fieldName string, expected bool) {
 	r.AddAssertion(ValueSet(fieldName, strconv.FormatBool(expected)))
 }
@@ -389,6 +395,10 @@ func (r *ResourceAssert) ValueSet(fieldName string, expected string) {
 
 func (r *ResourceAssert) ValueNotSet(fieldName string) {
 	r.AddAssertion(ValueNotSet(fieldName))
+}
+
+func (r *ResourceAssert) ValueNotSetOrEmpty(fieldName string) {
+	r.AddAssertion(ValueNotSetOrEmpty(fieldName))
 }
 
 func (r *ResourceAssert) ValuePresent(fieldName string) {
@@ -549,6 +559,13 @@ func (r *ResourceAssert) ToTerraformTestCheckFunc(t *testing.T, _ *helpers.TestC
 					errCut, _ := strings.CutPrefix(err.Error(), fmt.Sprintf("%s: ", r.name))
 					result = append(result, fmt.Errorf("%s %s assertion [%d/%d]: failed with error: %s", r.name, a.fullPath, i+1, len(r.assertions), errCut))
 				}
+			case resourceAssertionTypeValueEmpty:
+				if resource.TestCheckNoResourceAttr(r.name, a.fullPath)(s) != nil {
+					if err := resource.TestCheckResourceAttr(r.name, a.fullPath, "")(s); err != nil {
+						errCut, _ := strings.CutPrefix(err.Error(), fmt.Sprintf("%s: ", r.name))
+						result = append(result, fmt.Errorf("%s %s assertion [%d/%d]: expected the value to be absent or empty: %s", r.name, a.fullPath, i+1, len(r.assertions), errCut))
+					}
+				}
 			case resourceAssertionTypeValuePresent:
 				if err := resource.TestCheckResourceAttrSet(r.name, a.fullPath)(s); err != nil {
 					errCut, _ := strings.CutPrefix(err.Error(), fmt.Sprintf("%s: ", r.name))
@@ -577,6 +594,12 @@ func (r *ResourceAssert) ToTerraformImportStateCheckFunc(t *testing.T, _ *helper
 			case resourceAssertionTypeValueNotSet:
 				if err := importchecks.TestCheckResourceAttrNotInInstanceState(r.id, a.fullPath)(s); err != nil {
 					result = append(result, fmt.Errorf("imported %s assertion (path: %s) [%d/%d]: failed with error: %w", r.id, a.fullPath, i+1, len(r.assertions), err))
+				}
+			case resourceAssertionTypeValueEmpty:
+				if importchecks.TestCheckResourceAttrNotInInstanceState(r.id, a.fullPath)(s) != nil {
+					if err := importchecks.TestCheckResourceAttrInstanceState(r.id, a.fullPath, "")(s); err != nil {
+						result = append(result, fmt.Errorf("imported %s assertion (path: %s) [%d/%d]: expected the value to be absent or empty: %w", r.id, a.fullPath, i+1, len(r.assertions), err))
+					}
 				}
 			case resourceAssertionTypeValuePresent:
 				if err := importchecks.TestCheckResourceAttrInstanceStateSet(r.id, a.fullPath)(s); err != nil {

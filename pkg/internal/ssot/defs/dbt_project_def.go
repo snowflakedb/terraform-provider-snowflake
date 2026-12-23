@@ -370,10 +370,8 @@ var DbtProject = ssot.Object{
 		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithModel(
-				ssot.ModelExclusiveArms(),
 				ssot.ModelRequestType(&DbtProjectAttrs.From, "sdk.DbtProjectSource"),
 			),
-			ssot.WithResourceAssert(ssot.ResourceAssertExclusiveArms()),
 		),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),

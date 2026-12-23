@@ -707,8 +707,13 @@ func Test_applyResourceAttributeRules_nestedSetOfEnumsStaysElementWise(t *testin
 	require.Equal(t, "NormalizeAndCompare(sdk.ToMfaPolicyAllowedMethodsOption)", got.Children[0].DiffSuppressExpr)
 }
 
+// resolveWithValidations resolves the attribute of an object, with the schema relations of the validations of the object.
+func resolveWithValidations(attr ssot.Attribute) ResourceAttribute {
+	return ModelFromInputObject(ResourceObject{Object: ssot.Object{Name: "Widget", Attributes: []ssot.Attribute{attr}}}, nil, nil).Attributes[0]
+}
+
 func Test_applyResourceAttributeRules_nestedRelationsAndSensitive(t *testing.T) {
-	got := resolveResourceAttribute(ssot.Attribute{
+	got := resolveWithValidations(ssot.Attribute{
 		Name: "alert_schedule",
 		Type: ssot.AttrObject,
 		Children: []ssot.Attribute{
@@ -726,7 +731,7 @@ func Test_applyResourceAttributeRules_nestedRelationsAndSensitive(t *testing.T) 
 			ssot.AtLeastOneOf(ssot.Attribute{Name: "interval"}, ssot.Attribute{Name: "cron"}),
 			ssot.ExactlyOneOf(ssot.Attribute{Name: "on_change"}, ssot.Attribute{Name: "on_drop"}),
 		},
-	}, resourceAttributeRuleContext{})
+	})
 
 	require.Equal(t, []string{"alert_schedule.0.interval"}, got.Children[0].ConflictsWith)
 	require.Equal(t, []string{"alert_schedule.0.cron"}, got.Children[1].ConflictsWith)
@@ -736,7 +741,7 @@ func Test_applyResourceAttributeRules_nestedRelationsAndSensitive(t *testing.T) 
 	require.Equal(t, []string{"alert_schedule.0.on_change", "alert_schedule.0.on_drop"}, got.Children[2].ExactlyOneOf)
 	require.Equal(t, []string{"alert_schedule.0.on_change", "alert_schedule.0.on_drop"}, got.Children[3].ExactlyOneOf)
 
-	object := resolveResourceAttribute(ssot.Attribute{
+	object := resolveWithValidations(ssot.Attribute{
 		Name: "policy",
 		Type: ssot.AttrObject,
 		Children: []ssot.Attribute{
@@ -744,12 +749,12 @@ func Test_applyResourceAttributeRules_nestedRelationsAndSensitive(t *testing.T) 
 			{Name: "right", Type: ssot.AttrString},
 		},
 		Validations: []ssot.Validation{ssot.AtLeastOneOf()},
-	}, resourceAttributeRuleContext{})
+	})
 	require.Equal(t, []string{"policy.0.left", "policy.0.right"}, object.Children[0].AtLeastOneOf)
 	require.Equal(t, SchemaTypeList, object.TfType)
 	require.Equal(t, new(1), object.MaxItems)
 
-	sqlOnly := resolveResourceAttribute(ssot.Attribute{
+	sqlOnly := resolveWithValidations(ssot.Attribute{
 		Name: "names_option",
 		Type: ssot.AttrObject,
 		Children: []ssot.Attribute{
@@ -757,10 +762,10 @@ func Test_applyResourceAttributeRules_nestedRelationsAndSensitive(t *testing.T) 
 			{Name: "names", Type: ssot.AttrString},
 		},
 		Validations: []ssot.Validation{ssot.ExactlyOneOf()},
-	}, resourceAttributeRuleContext{})
+	})
 	require.Nil(t, sqlOnly.Children[0].ExactlyOneOf, "a validation that names a SqlOnly field has no schema form")
 
-	list := resolveResourceAttribute(ssot.Attribute{
+	list := resolveWithValidations(ssot.Attribute{
 		Name: "entries",
 		Type: ssot.AttrList,
 		Elem: ssot.ObjectElem([]ssot.Attribute{
@@ -771,7 +776,7 @@ func Test_applyResourceAttributeRules_nestedRelationsAndSensitive(t *testing.T) 
 				Validations: []ssot.Validation{ssot.AtLeastOneOf()},
 			},
 		}),
-	}, resourceAttributeRuleContext{})
+	})
 	require.Nil(t, list.Children[0].Children[0].AtLeastOneOf, "a schema path cannot name a field under a list element")
 
 	secret := resolveResourceAttribute(ssot.Attribute{
@@ -851,30 +856,46 @@ func Test_applyResourceAttributeRules_singleObjectIsListOfOne(t *testing.T) {
 	})
 }
 
-func Test_applyValidations(t *testing.T) {
+func Test_applyValidationGroups(t *testing.T) {
 	one := ssot.Attribute{Name: "one"}
 	two := ssot.Attribute{Name: "two"}
 	three := ssot.Attribute{Name: "three"}
 	other := ssot.Attribute{Name: "other"}
-	obj := ssot.Object{Attributes: []ssot.Attribute{one, two, three, other}}
+	group := func(kind ssot.ValidationKind, arms ...ssot.Attribute) ssot.ValidationGroup {
+		return ssot.ValidationGroup{Kind: kind, Arms: arms}
+	}
 	attributes := []ResourceAttribute{{Name: "one"}, {Name: "two"}, {Name: "three"}, {Name: "other"}}
 
-	applyValidations([]ssot.Validation{
-		ssot.ExactlyOneOf(three, one),
-		ssot.Conflicting(two, other),
-		ssot.Conflicting(two, three),
-	}, obj.ValidationFields, "", attributes)
+	applyValidationGroups([]ssot.ValidationGroup{
+		group(ssot.ValidationExactlyOne, one, three),
+		group(ssot.ValidationConflicting, two, other),
+		group(ssot.ValidationConflicting, two, three),
+	}, attributes)
 
-	require.Equal(t, []string{"one", "three"}, attributes[0].ExactlyOneOf, "the fields follow the order of the parent's fields")
+	require.Equal(t, []string{"one", "three"}, attributes[0].ExactlyOneOf)
 	require.Nil(t, attributes[1].ExactlyOneOf)
 	require.Equal(t, []string{"one", "three"}, attributes[2].ExactlyOneOf)
 	require.Equal(t, []string{"other", "three"}, attributes[1].ConflictsWith, "conflicting validations add up")
 	require.Equal(t, []string{"two"}, attributes[2].ConflictsWith)
 	require.Equal(t, []string{"two"}, attributes[3].ConflictsWith)
 
-	missing := ssot.Object{Attributes: []ssot.Attribute{one, two, {Name: "missing"}}}
 	require.Panics(t, func() {
-		applyValidations([]ssot.Validation{ssot.ExactlyOneOf(one, two, ssot.Attribute{Name: "missing"})}, missing.ValidationFields, "", attributes)
+		applyValidationGroups([]ssot.ValidationGroup{group(ssot.ValidationExactlyOne, one, two, ssot.Attribute{Name: "missing"})}, attributes)
+	})
+
+	t.Run("a group of a block is set on the children of the block", func(t *testing.T) {
+		block := ssot.Attribute{Name: "block"}
+		nested := []ResourceAttribute{{Name: "block", Children: []ResourceAttribute{{Name: "one"}, {Name: "two"}}}}
+		applyValidationGroups([]ssot.ValidationGroup{{Kind: ssot.ValidationAtLeastOne, Parents: []ssot.Attribute{block}, Arms: []ssot.Attribute{one, two}}}, nested)
+		require.Equal(t, []string{"block.0.one", "block.0.two"}, nested[0].Children[0].AtLeastOneOf)
+		require.Nil(t, nested[0].AtLeastOneOf)
+	})
+
+	t.Run("a group of a block that is not an attribute of the resource is left out", func(t *testing.T) {
+		block := ssot.Attribute{Name: "readonly_block"}
+		require.NotPanics(t, func() {
+			applyValidationGroups([]ssot.ValidationGroup{{Kind: ssot.ValidationAtLeastOne, Parents: []ssot.Attribute{block}, Arms: []ssot.Attribute{one, two}}}, attributes)
+		})
 	})
 }
 

@@ -121,9 +121,8 @@ var OrganizationListing = ssot.Object{
 		ssot.WithModel(
 			ssot.ModelRequestType(&OrganizationListingAttrs.Manifest, "[]sdk.StageLocation"),
 			ssot.ModelMultiline(OrganizationListingAttrs.Manifest.ChildNamed("from_string")),
-			ssot.ModelExclusiveArms(),
 		),
-		ssot.WithResourceAssert(ssot.ResourceAssertExclusiveArms()),
+		ssot.WithResourceAssert(),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseIdFromConfig(ssot.Generated()),

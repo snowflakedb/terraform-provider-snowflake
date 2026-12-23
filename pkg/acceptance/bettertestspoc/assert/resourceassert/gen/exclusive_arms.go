@@ -2,6 +2,7 @@ package gen
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
@@ -18,22 +19,40 @@ type ExclusiveArmAssertionModel struct {
 type ExclusiveArmCheckModel struct {
 	Path  string
 	Value string
+	// Empty accepts an absent value as well as an empty one, because a resource keeps either for an unset top-level attribute.
+	Empty bool
 }
 
 type ExclusiveArmParamAssertionModel struct {
 	ResourceAttributeAssertionModel
 	// Path is the path of the field in the state.
-	Path string
+	Path        string
+	unsupported bool
 }
 
 func exclusiveArmsFromSsotObject(obj ssot.Object) []ExclusiveArmAssertionModel {
-	helpers := ssot.ExclusiveArmHelpers(obj, func(arm ssot.ExclusiveArm, field ssot.ClassifiedField) ExclusiveArmParamAssertionModel {
+	param := func(arm ssot.ExclusiveArm, field ssot.ClassifiedField) ExclusiveArmParamAssertionModel {
 		path := armPath(arm)
 		if arm.Attribute.IsSingleBlock() {
 			path += ".0." + field.Name
 		}
 		return ExclusiveArmParamAssertionModel{ResourceAttributeAssertionModel: armParam(obj, arm.Attribute, field), Path: path}
+	}
+	// A scalar attribute of the object has no strict assertion when it cannot be asserted by value, or when another arm is a number or a bool,
+	// because the state of an unset one is its default and not an empty value. It keeps the assertions it has.
+	standalone := ssot.StandaloneExclusiveArmHelpers(obj, func(arm ssot.ExclusiveArm, field ssot.ClassifiedField) ExclusiveArmParamAssertionModel {
+		if !armParamSupported(assertionAttributeFromField(field), field) {
+			return ExclusiveArmParamAssertionModel{unsupported: true}
+		}
+		return param(arm, field)
 	})
+	standalone = collections.Filter(standalone, func(helper ssot.ExclusiveArmHelper[ExclusiveArmParamAssertionModel]) bool {
+		return !slices.ContainsFunc(helper.Params, func(p ExclusiveArmParamAssertionModel) bool { return p.unsupported }) &&
+			!slices.ContainsFunc(helper.Arm.Others, func(other ssot.ClassifiedField) bool {
+				return other.Storage == ssot.AttrInt || other.Storage == ssot.AttrBool
+			})
+	})
+	helpers := append(ssot.ExclusiveArmHelpers(obj, param), standalone...)
 	return collections.Map(helpers, func(helper ssot.ExclusiveArmHelper[ExclusiveArmParamAssertionModel]) ExclusiveArmAssertionModel {
 		return ExclusiveArmAssertionModel{ExclusiveArmHelper: helper, Checks: armChecks(obj, helper.Arm)}
 	})
@@ -65,18 +84,25 @@ func armChecks(obj ssot.Object, arm ssot.ExclusiveArm) []ExclusiveArmCheckModel 
 
 func armParam(obj ssot.Object, arm ssot.Attribute, field ssot.ClassifiedField) ResourceAttributeAssertionModel {
 	param := assertionAttributeFromField(field)
-	if !param.ShouldGenerateTypedAssertion || field.SdkKind == "bool" {
+	if !armParamSupported(param, field) {
 		panic(fmt.Sprintf("object %q: exclusive arm %q field %q is not supported by the resource assertions", obj.Name, arm.Name, field.Name))
 	}
 	return param
 }
 
-// otherArmCheck is the empty state of an arm that is not chosen. A block or a collection has no elements, and a scalar has its zero value.
+func armParamSupported(param ResourceAttributeAssertionModel, field ssot.ClassifiedField) bool {
+	return param.ShouldGenerateTypedAssertion && field.SdkKind != "bool"
+}
+
+// otherArmCheck is the empty state of an arm that is not chosen. A block or a collection has no elements. A scalar of the object is
+// absent or empty, and a scalar in a block has its zero value.
 func otherArmCheck(obj ssot.Object, arm ssot.Attribute, prefix string, other ssot.ClassifiedField) ExclusiveArmCheckModel {
 	path := prefix + other.Name
 	switch {
 	case other.Storage == ssot.AttrList || other.Storage == ssot.AttrSet:
 		return ExclusiveArmCheckModel{Path: path + ".#", Value: "0"}
+	case prefix == "" && other.Storage == ssot.AttrString:
+		return ExclusiveArmCheckModel{Path: path, Empty: true}
 	case other.IntDefault || other.SdkKind == "bool":
 		panic(fmt.Sprintf("object %q: exclusive arm %q has the other arm %q, whose empty state is not a zero value", obj.Name, arm.Name, other.Name))
 	case other.Storage == ssot.AttrInt:

@@ -106,10 +106,7 @@ func TestAcc_BackupSet_BasicUseCase_Import(t *testing.T) {
 						HasName(id.Name()).
 						HasDatabase(id.DatabaseName()).
 						HasSchema(id.SchemaName()).
-						HasForTable(tableID.FullyQualifiedName()).
-						HasNoForDynamicTable().
-						HasNoForSchema().
-						HasNoForDatabase().
+						HasForTableOnly(tableID).
 						HasComment(*backupSet.Comment).
 						HasNoBackupPolicy().
 						HasFullyQualifiedName(id.FullyQualifiedName()),
@@ -131,10 +128,7 @@ func TestAcc_BackupSet_BasicUseCase_Import(t *testing.T) {
 						HasName(id.Name()).
 						HasDatabase(id.DatabaseName()).
 						HasSchema(id.SchemaName()).
-						HasForTable(tableID.FullyQualifiedName()).
-						HasNoForDynamicTable().
-						HasNoForSchema().
-						HasNoForDatabase().
+						HasForTableOnly(tableID).
 						HasCommentEmpty().
 						HasNoBackupPolicy().
 						HasFullyQualifiedName(id.FullyQualifiedName()),
@@ -198,10 +192,7 @@ func TestAcc_BackupSet_CompleteUseCase(t *testing.T) {
 						HasName(id.Name()).
 						HasDatabase(id.DatabaseName()).
 						HasSchema(id.SchemaName()).
-						HasForTable(tableID.FullyQualifiedName()).
-						HasNoForDynamicTable().
-						HasNoForSchema().
-						HasNoForDatabase().
+						HasForTableOnly(tableID).
 						HasComment(comment).
 						HasBackupPolicy(policyID.FullyQualifiedName()).
 						HasFullyQualifiedName(id.FullyQualifiedName()),
@@ -308,10 +299,7 @@ func TestAcc_BackupSet_DynamicTable(t *testing.T) {
 				Config: accconfig.FromModels(t, dynamic),
 				Check: assertThat(t,
 					resourceassert.BackupSetResource(t, ref).
-						HasForDynamicTable(dynamicID.FullyQualifiedName()).
-						HasNoForTable().
-						HasNoForSchema().
-						HasNoForDatabase().
+						HasForDynamicTableOnly(dynamicID).
 						HasFullyQualifiedName(id.FullyQualifiedName()),
 					resourceshowoutputassert.BackupSetShowOutput(t, ref).
 						HasObjectKind("TABLE").
@@ -332,10 +320,7 @@ func TestAcc_BackupSet_DynamicTable(t *testing.T) {
 				ImportStateVerify: true,
 				ImportStateCheck: assertThatImport(t,
 					resourceassert.ImportedBackupSetResource(t, helpers.EncodeResourceIdentifier(id)).
-						HasForDynamicTable(dynamicID.FullyQualifiedName()).
-						HasNoForTable().
-						HasNoForSchema().
-						HasNoForDatabase(),
+						HasForDynamicTableOnly(dynamicID),
 				),
 			},
 		},
@@ -391,8 +376,7 @@ func TestAcc_BackupSet_ExternalTargetTypeChange(t *testing.T) {
 				Config: accconfig.FromModels(t, tableModel),
 				Check: assertThat(t,
 					resourceassert.BackupSetResource(t, ref).
-						HasForTable(tableID.FullyQualifiedName()).
-						HasNoForDynamicTable(),
+						HasForTableOnly(tableID),
 					objectassert.BackupSet(t, id).HasObjectName(tableID.Name()).HasObjectKind("TABLE"),
 				),
 			},
@@ -425,7 +409,7 @@ func TestAcc_BackupSet_TargetTypeChange(t *testing.T) {
 				},
 				Config: accconfig.FromModels(t, tableModel),
 				Check: assertThat(t,
-					resourceassert.BackupSetResource(t, ref).HasForTable(tableID.FullyQualifiedName()).HasNoForDynamicTable(),
+					resourceassert.BackupSetResource(t, ref).HasForTableOnly(tableID),
 				),
 			},
 			{
@@ -442,8 +426,7 @@ func TestAcc_BackupSet_TargetTypeChange(t *testing.T) {
 				Config: accconfig.FromModels(t, dynamicModel),
 				Check: assertThat(t,
 					resourceassert.BackupSetResource(t, ref).
-						HasForDynamicTable(dynamicID.FullyQualifiedName()).
-						HasNoForTable(),
+						HasForDynamicTableOnly(dynamicID),
 					resourceshowoutputassert.BackupSetShowOutput(t, ref).
 						HasObjectKind("TABLE").
 						HasObjectName(dynamicID.Name()),

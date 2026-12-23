@@ -308,3 +308,39 @@ func (b *BackupSetResourceAssert) HasFullyQualifiedNameNotEmpty() *BackupSetReso
 	b.ValuePresent("fully_qualified_name")
 	return b
 }
+
+/////////////////////////////////////////////
+// Arms of the exclusive groups are chosen //
+/////////////////////////////////////////////
+
+func (b *BackupSetResourceAssert) HasForTableOnly(forTable sdk.SchemaObjectIdentifier) *BackupSetResourceAssert {
+	b.ValueNotSetOrEmpty("for_dynamic_table")
+	b.ValueNotSetOrEmpty("for_schema")
+	b.ValueNotSetOrEmpty("for_database")
+	b.StringValueSet("for_table", forTable.FullyQualifiedName())
+	return b
+}
+
+func (b *BackupSetResourceAssert) HasForDynamicTableOnly(forDynamicTable sdk.SchemaObjectIdentifier) *BackupSetResourceAssert {
+	b.ValueNotSetOrEmpty("for_table")
+	b.ValueNotSetOrEmpty("for_schema")
+	b.ValueNotSetOrEmpty("for_database")
+	b.StringValueSet("for_dynamic_table", forDynamicTable.FullyQualifiedName())
+	return b
+}
+
+func (b *BackupSetResourceAssert) HasForSchemaOnly(forSchema sdk.DatabaseObjectIdentifier) *BackupSetResourceAssert {
+	b.ValueNotSetOrEmpty("for_table")
+	b.ValueNotSetOrEmpty("for_dynamic_table")
+	b.ValueNotSetOrEmpty("for_database")
+	b.StringValueSet("for_schema", forSchema.FullyQualifiedName())
+	return b
+}
+
+func (b *BackupSetResourceAssert) HasForDatabaseOnly(forDatabase sdk.AccountObjectIdentifier) *BackupSetResourceAssert {
+	b.ValueNotSetOrEmpty("for_table")
+	b.ValueNotSetOrEmpty("for_dynamic_table")
+	b.ValueNotSetOrEmpty("for_schema")
+	b.StringValueSet("for_database", forDatabase.Name())
+	return b
+}

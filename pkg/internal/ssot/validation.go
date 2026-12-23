@@ -61,45 +61,50 @@ func (obj Object) ValidationFields(v Validation) []Attribute {
 	return collections.Filter(obj.Attributes, func(attr Attribute) bool { return v.Names(attr.Name) })
 }
 
-// ExclusiveGroup is an ExactlyOneOf or Conflicting rule resolved to the fields it names, so that each field is one arm of a choice.
-type ExclusiveGroup struct {
+// ValidationGroup is a Validation resolved to the fields it names, with the blocks that hold them.
+type ValidationGroup struct {
 	Kind ValidationKind
 	// Parents are the blocks that enclose the arms, outermost first. They are empty for the top-level attributes.
 	Parents []Attribute
 	Arms    []Attribute
 }
 
-// ExclusiveGroups are the choices between fields that the Terraform schema enforces. AtLeastOneOf is not one, because it
-// leaves no arm to choose. A rule without a schema form (on a SqlOnly field, or inside a list of objects) is left out.
-func (obj Object) ExclusiveGroups() []ExclusiveGroup {
-	var groups []ExclusiveGroup
+// ValidationGroups are the validations that the Terraform schema enforces, in definition order: the rules of the object, and then
+// of its single blocks. A rule without a schema form (on a SqlOnly field, or inside a list of objects) is left out.
+func (obj Object) ValidationGroups() []ValidationGroup {
+	var groups []ValidationGroup
 	for _, v := range obj.Validations {
-		groups = appendExclusiveGroup(groups, v, nil, obj.ValidationFields(v))
+		groups = appendValidationGroup(groups, v, nil, obj.ValidationFields(v))
 	}
 	for _, attr := range obj.Attributes {
-		groups = append(groups, attr.exclusiveGroups(nil)...)
+		groups = append(groups, attr.validationGroups(nil)...)
 	}
 	return groups
 }
 
-func (a Attribute) exclusiveGroups(parents []Attribute) []ExclusiveGroup {
+// ExclusiveGroups are the ValidationGroups that choose between fields. AtLeastOneOf is not one, because it leaves no arm to choose.
+func (obj Object) ExclusiveGroups() []ValidationGroup {
+	return collections.Filter(obj.ValidationGroups(), func(group ValidationGroup) bool { return group.Kind != ValidationAtLeastOne })
+}
+
+func (a Attribute) validationGroups(parents []Attribute) []ValidationGroup {
 	if a.SqlOnly || !a.IsSingleBlock() {
 		return nil
 	}
 	parents = append(slices.Clone(parents), a)
-	var groups []ExclusiveGroup
+	var groups []ValidationGroup
 	for _, v := range a.Validations {
-		groups = appendExclusiveGroup(groups, v, parents, a.ValidationFieldsFor(v, ClauseCreate))
+		groups = appendValidationGroup(groups, v, parents, a.ValidationFieldsFor(v, ClauseCreate))
 	}
 	for _, child := range a.NestedFields() {
-		groups = append(groups, child.exclusiveGroups(parents)...)
+		groups = append(groups, child.validationGroups(parents)...)
 	}
 	return groups
 }
 
-func appendExclusiveGroup(groups []ExclusiveGroup, v Validation, parents []Attribute, arms []Attribute) []ExclusiveGroup {
-	if v.Kind == ValidationAtLeastOne || slices.ContainsFunc(arms, func(arm Attribute) bool { return arm.SqlOnly }) {
+func appendValidationGroup(groups []ValidationGroup, v Validation, parents []Attribute, arms []Attribute) []ValidationGroup {
+	if slices.ContainsFunc(arms, func(arm Attribute) bool { return arm.SqlOnly }) {
 		return groups
 	}
-	return append(groups, ExclusiveGroup{Kind: v.Kind, Parents: parents, Arms: arms})
+	return append(groups, ValidationGroup{Kind: v.Kind, Parents: parents, Arms: arms})
 }

@@ -208,3 +208,15 @@ func (o *OrganizationListingResourceAssert) HasManifestFromStage(stage sdk.Schem
 	o.StringValueSet("manifest.0.from_stage.0.version_comment", versionComment)
 	return o
 }
+
+func (o *OrganizationListingResourceAssert) HasShareOnly(share sdk.AccountObjectIdentifier) *OrganizationListingResourceAssert {
+	o.ValueNotSetOrEmpty("application_package")
+	o.StringValueSet("share", share.Name())
+	return o
+}
+
+func (o *OrganizationListingResourceAssert) HasApplicationPackageOnly(applicationPackage sdk.AccountObjectIdentifier) *OrganizationListingResourceAssert {
+	o.ValueNotSetOrEmpty("share")
+	o.StringValueSet("application_package", applicationPackage.Name())
+	return o
+}

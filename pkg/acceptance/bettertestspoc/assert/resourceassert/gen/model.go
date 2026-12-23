@@ -13,7 +13,7 @@ import (
 type ResourceAssertionsModel struct {
 	Name       string
 	Attributes []ResourceAttributeAssertionModel
-	// ExclusiveArms are the assertions of the arms of the exclusive groups of an ssot object that opts in with ssot.ResourceAssertExclusiveArms.
+	// ExclusiveArms are the assertions of the arms of the exclusive groups of an ssot object.
 	ExclusiveArms []ExclusiveArmAssertionModel
 
 	*genhelpers.PreambleModel

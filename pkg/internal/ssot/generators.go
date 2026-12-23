@@ -138,8 +138,8 @@ type ModelGenerator struct {
 	Multiline []*Attribute
 	// VariableReference lists the fields of an exclusive arm that the setter takes as the name of a Terraform variable, such as a secret.
 	VariableReference []*Attribute
-	// ExclusiveArms makes the config model builder emit a setter for each arm of the ExactlyOneOf and Conflicting rules of the object.
-	ExclusiveArms bool
+	// SkipExclusiveArms leaves out the setters of the arms of the exclusive groups of the object.
+	SkipExclusiveArms bool
 }
 
 // ProviderRegistration chooses which provider serves a generated constructor.
@@ -215,8 +215,8 @@ const (
 
 type ResourceAssertGenerator struct {
 	Enabled bool
-	// ExclusiveArms makes the resource assertions emit an assertion for each arm of the exclusive groups of the object.
-	ExclusiveArms bool
+	// SkipExclusiveArms leaves out the assertions of the arms of the exclusive groups of the object.
+	SkipExclusiveArms bool
 }
 
 type ShowOutputAssertGenerator struct {
@@ -821,9 +821,9 @@ func ModelVariableReference(attrs ...*Attribute) ModelOption {
 	}
 }
 
-// ModelExclusiveArms makes the config model builder emit a setter for each arm of the object's exclusive groups, see Object.ExclusiveGroups.
-func ModelExclusiveArms() ModelOption {
-	return func(m *ModelGenerator) { m.ExclusiveArms = true }
+// ModelSkipExclusiveArms leaves out the setters of the arms of the object's exclusive groups, for an object whose ext defines them.
+func ModelSkipExclusiveArms() ModelOption {
+	return func(m *ModelGenerator) { m.SkipExclusiveArms = true }
 }
 
 func WithModel(opts ...ModelOption) GeneratorOption {
@@ -837,9 +837,9 @@ func WithModel(opts ...ModelOption) GeneratorOption {
 
 type ResourceAssertOption func(*ResourceAssertGenerator)
 
-// ResourceAssertExclusiveArms makes the resource assertions emit an assertion for each arm of the object's exclusive groups, see Object.ExclusiveArms.
-func ResourceAssertExclusiveArms() ResourceAssertOption {
-	return func(a *ResourceAssertGenerator) { a.ExclusiveArms = true }
+// ResourceAssertSkipExclusiveArms leaves out the assertions of the arms of the object's exclusive groups, for an object whose ext defines them.
+func ResourceAssertSkipExclusiveArms() ResourceAssertOption {
+	return func(a *ResourceAssertGenerator) { a.SkipExclusiveArms = true }
 }
 
 func WithResourceAssert(opts ...ResourceAssertOption) GeneratorOption {

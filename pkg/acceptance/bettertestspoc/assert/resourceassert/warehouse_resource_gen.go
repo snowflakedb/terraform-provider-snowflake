@@ -559,3 +559,19 @@ func (w *WarehouseResourceAssert) HasWarehouseTypeNotEmpty() *WarehouseResourceA
 	w.ValuePresent("warehouse_type")
 	return w
 }
+
+/////////////////////////////////////////////
+// Arms of the exclusive groups are chosen //
+/////////////////////////////////////////////
+
+func (w *WarehouseResourceAssert) HasResourceConstraintOnly(resourceConstraint sdk.WarehouseResourceConstraint) *WarehouseResourceAssert {
+	w.ValueNotSetOrEmpty("generation")
+	w.StringValueSet("resource_constraint", string(resourceConstraint))
+	return w
+}
+
+func (w *WarehouseResourceAssert) HasGenerationOnly(generation sdk.WarehouseGeneration) *WarehouseResourceAssert {
+	w.ValueNotSetOrEmpty("resource_constraint")
+	w.StringValueSet("generation", string(generation))
+	return w
+}

@@ -30,12 +30,12 @@ func armByName(t *testing.T, arms []ExclusiveArmAssertionModel, parent, name str
 	return ExclusiveArmAssertionModel{}
 }
 
-func Test_AssertionsFromSsotObject_exclusiveArmsAreOptIn(t *testing.T) {
+func Test_AssertionsFromSsotObject_exclusiveArmsCanBeSkipped(t *testing.T) {
 	hours := ssot.Attribute{Name: "hours", Type: ssot.AttrInt}
 	minutes := ssot.Attribute{Name: "minutes", Type: ssot.AttrInt}
 	schedule := ssot.Attribute{Name: "schedule", Type: ssot.AttrObject, Children: []ssot.Attribute{hours, minutes}, Validations: []ssot.Validation{ssot.ExactlyOneOf(hours, minutes)}}
-	require.Empty(t, AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil)).ExclusiveArms)
-	require.Len(t, AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil, ssot.ResourceAssertExclusiveArms())).ExclusiveArms, 2)
+	require.Len(t, AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil)).ExclusiveArms, 2)
+	require.Empty(t, AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil, ssot.ResourceAssertSkipExclusiveArms())).ExclusiveArms)
 }
 
 func Test_AssertionsFromSsotObject_exclusiveArmsOfScalars(t *testing.T) {
@@ -43,7 +43,7 @@ func Test_AssertionsFromSsotObject_exclusiveArmsOfScalars(t *testing.T) {
 	minutes := ssot.Attribute{Name: "minutes", Type: ssot.AttrInt}
 	cron := ssot.Attribute{Name: "using_cron", Type: ssot.AttrString}
 	schedule := ssot.Attribute{Name: "schedule", Type: ssot.AttrObject, Children: []ssot.Attribute{hours, minutes, cron}, Validations: []ssot.Validation{ssot.ExactlyOneOf(hours, minutes, cron)}}
-	arms := AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil, ssot.ResourceAssertExclusiveArms())).ExclusiveArms
+	arms := AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{schedule}, nil)).ExclusiveArms
 
 	arm := armByName(t, arms, "schedule", "minutes")
 	require.Equal(t, []ExclusiveArmCheckModel{
@@ -66,7 +66,7 @@ func Test_AssertionsFromSsotObject_exclusiveArmsOfBlocks(t *testing.T) {
 	}}
 	repository := ssot.Attribute{Name: "git_repository", Type: ssot.AttrObject, Children: []ssot.Attribute{{Name: "id", Type: ssot.AttrIdentifier, IdentifierType: "SchemaObjectIdentifier", Required: true}}}
 	from := ssot.Attribute{Name: "from", Type: ssot.AttrObject, Children: []ssot.Attribute{stage, repository}, Validations: []ssot.Validation{ssot.ExactlyOneOf(stage, repository)}}
-	arms := AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{from}, nil, ssot.ResourceAssertExclusiveArms())).ExclusiveArms
+	arms := AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{from}, nil)).ExclusiveArms
 
 	arm := armByName(t, arms, "from", "stage")
 	require.Equal(t, []ExclusiveArmCheckModel{
@@ -87,11 +87,12 @@ func Test_AssertionsFromSsotObject_exclusiveArmsOfTheObject(t *testing.T) {
 	obj := exclusiveArmsObject(
 		[]ssot.Attribute{share, pkg, bearer, oauth},
 		[]ssot.Validation{ssot.Conflicting(share, pkg), ssot.ExactlyOneOf(bearer, oauth)},
-		ssot.ResourceAssertExclusiveArms(),
 	)
 	arms := AssertionsFromSsotObject(obj).ExclusiveArms
 
-	require.Len(t, arms, 2, "a scalar arm keeps its own assertion")
+	require.Len(t, arms, 4)
+	require.True(t, armByName(t, arms, "", "share").Standalone())
+	require.False(t, armByName(t, arms, "", "oauth").Standalone())
 	arm := armByName(t, arms, "", "bearer")
 	require.Equal(t, []ExclusiveArmCheckModel{{Path: "bearer.#", Value: "1"}, {Path: "oauth.#", Value: "0"}}, arm.Checks)
 	require.Equal(t, "bearer.0.token", arm.Params[0].Path)
@@ -104,17 +105,50 @@ func Test_AssertionsFromSsotObject_exclusiveArmsPanics(t *testing.T) {
 		flag := ssot.Attribute{Name: "block", Type: ssot.AttrObject, Children: []ssot.Attribute{{Name: "flag", Type: ssot.AttrBool}}}
 		outer := ssot.Attribute{Name: "outer", Type: ssot.AttrObject, Children: []ssot.Attribute{flag, other}, Validations: []ssot.Validation{ssot.ExactlyOneOf(flag, other)}}
 		require.PanicsWithValue(t, `object "Widget": exclusive arm "block" field "flag" is not supported by the resource assertions`, func() {
-			AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{outer}, nil, ssot.ResourceAssertExclusiveArms()))
+			AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{outer}, nil))
 		})
 	})
 
 	t.Run("another arm without a zero value", func(t *testing.T) {
-		flag := ssot.Attribute{Name: "flag", Type: ssot.AttrBool}
+		count := ssot.Attribute{Name: "count", Type: ssot.AttrInt, Min: new(0)}
 		block := ssot.Attribute{Name: "block", Type: ssot.AttrObject, Children: []ssot.Attribute{{Name: "name", Type: ssot.AttrString, Required: true}}}
-		require.PanicsWithValue(t, `object "Widget": exclusive arm "block" has the other arm "flag", whose empty state is not a zero value`, func() {
-			AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{block, flag}, []ssot.Validation{ssot.ExactlyOneOf(block, flag)}, ssot.ResourceAssertExclusiveArms()))
+		outer := ssot.Attribute{Name: "outer", Type: ssot.AttrObject, Children: []ssot.Attribute{block, count}, Validations: []ssot.Validation{ssot.ExactlyOneOf(block, count)}}
+		require.PanicsWithValue(t, `object "Widget": exclusive arm "block" has the other arm "count", whose empty state is not a zero value`, func() {
+			AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{outer}, nil))
 		})
 	})
+}
+
+func Test_AssertionsFromSsotObject_standaloneArms(t *testing.T) {
+	target := ssot.Attribute{Name: "for_table", Type: ssot.AttrIdentifier, IdentifierType: "SchemaObjectIdentifier"}
+	schema := ssot.Attribute{Name: "for_schema", Type: ssot.AttrIdentifier, IdentifierType: "SchemaObjectIdentifier"}
+	kinds := ssot.Attribute{Name: "kinds", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}}
+	obj := exclusiveArmsObject(
+		[]ssot.Attribute{target, schema, kinds},
+		[]ssot.Validation{ssot.ExactlyOneOf(target, schema, kinds)},
+	)
+	arms := AssertionsFromSsotObject(obj).ExclusiveArms
+
+	require.Len(t, arms, 3)
+	arm := armByName(t, arms, "", "for_table")
+	require.True(t, arm.Standalone())
+	require.Equal(t, []ExclusiveArmCheckModel{
+		{Path: "for_schema", Empty: true},
+		{Path: "kinds.#", Value: "0"},
+	}, arm.Checks, "a scalar of the object is absent or empty, and a collection has no elements")
+	require.Equal(t, "for_table", arm.Params[0].Path)
+	require.Equal(t, "sdk.SchemaObjectIdentifier", arm.Params[0].ParamType())
+
+	var out strings.Builder
+	require.NoError(t, AssertionsTemplate.Execute(&out, AssertionsFromSsotObject(obj)))
+	for _, expected := range []string{
+		"func (w *WidgetResourceAssert) HasForTableOnly(forTable sdk.SchemaObjectIdentifier) *WidgetResourceAssert {",
+		`w.ValueNotSetOrEmpty("for_schema")`,
+		`w.ValueSet("kinds.#", "0")`,
+		`w.StringValueSet("for_table", forTable.FullyQualifiedName())`,
+	} {
+		require.Contains(t, out.String(), expected)
+	}
 }
 
 func Test_AssertionsTemplate_exclusiveArms(t *testing.T) {
@@ -126,7 +160,7 @@ func Test_AssertionsTemplate_exclusiveArms(t *testing.T) {
 	}}
 	hours := ssot.Attribute{Name: "hours", Type: ssot.AttrInt}
 	from := ssot.Attribute{Name: "from", Type: ssot.AttrObject, Children: []ssot.Attribute{stage, hours}, Validations: []ssot.Validation{ssot.ExactlyOneOf(stage, hours)}}
-	model := AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{from}, nil, ssot.ResourceAssertExclusiveArms()))
+	model := AssertionsFromSsotObject(exclusiveArmsObject([]ssot.Attribute{from}, nil))
 
 	var out strings.Builder
 	require.NoError(t, AssertionsTemplate.Execute(&out, model))
@@ -151,4 +185,26 @@ func Test_AssertionsTemplate_exclusiveArms(t *testing.T) {
 	out.Reset()
 	require.NoError(t, AssertionsTemplate.Execute(&out, model))
 	require.NotContains(t, out.String(), "exclusive groups")
+}
+
+func Test_AssertionsFromSsotObject_standaloneArmsWithoutAnEmptyValue(t *testing.T) {
+	schedule := ssot.Attribute{Name: "schedule", Type: ssot.AttrString}
+	enabled := ssot.Attribute{Name: "enabled", Type: ssot.AttrBool, NativeBool: true}
+	flag := ssot.Attribute{Name: "flag", Type: ssot.AttrBool}
+	other := ssot.Attribute{Name: "other", Type: ssot.AttrString}
+
+	t.Run("an arm beside a number or a bool has no strict assertion", func(t *testing.T) {
+		obj := exclusiveArmsObject([]ssot.Attribute{schedule, enabled}, []ssot.Validation{ssot.Conflicting(schedule, enabled)})
+		arms := AssertionsFromSsotObject(obj).ExclusiveArms
+		require.Len(t, arms, 1, "the bool is asserted beside a string, which is empty when unset")
+		require.Equal(t, "enabled", arms[0].Name)
+	})
+
+	t.Run("an arm that cannot be asserted by value has none, and the others keep theirs", func(t *testing.T) {
+		obj := exclusiveArmsObject([]ssot.Attribute{flag, other}, []ssot.Validation{ssot.Conflicting(flag, other)})
+		arms := AssertionsFromSsotObject(obj).ExclusiveArms
+		require.Len(t, arms, 1)
+		require.Equal(t, "other", arms[0].Name)
+		require.Equal(t, []ExclusiveArmCheckModel{{Path: "flag", Empty: true}}, arms[0].Checks)
+	})
 }

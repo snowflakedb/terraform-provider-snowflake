@@ -32,7 +32,7 @@ func AssertionsFromSsotObject(obj ssot.Object) ResourceAssertionsModel {
 			return attr.Name
 		}),
 	}
-	if ssot.ObjectGenerators(obj.Generators...).ResourceAssert.ExclusiveArms {
+	if !ssot.ObjectGenerators(obj.Generators...).ResourceAssert.SkipExclusiveArms {
 		model.ExclusiveArms = exclusiveArmsFromSsotObject(obj)
 	}
 	return model

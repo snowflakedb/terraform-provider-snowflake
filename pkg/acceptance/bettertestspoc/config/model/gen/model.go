@@ -12,7 +12,7 @@ import (
 type ResourceConfigBuilderModel struct {
 	Name       string
 	Attributes []ResourceConfigBuilderAttributeModel
-	// ExclusiveArms are the setters of the arms of the exclusive groups of an ssot object that opts in with ssot.ModelExclusiveArms.
+	// ExclusiveArms are the setters of the arms of the exclusive groups of an ssot object.
 	ExclusiveArms []ExclusiveArmModel
 
 	*genhelpers.PreambleModel
