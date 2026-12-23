@@ -237,12 +237,12 @@ func TestAcc_NotificationIntegrationInboundAzureStorageQueue_BasicUseCase(t *tes
 			{
 				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				PreConfig: func() {
-					testClient().NotificationIntegration.ReplaceWithInboundGcpPubsub(t, id)
+					testClient().NotificationIntegration.ReplaceWithOutboundAwsSns(t, id)
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionDestroyBeforeCreate),
-						planchecks.ExpectDrift(ref, "notification_provider", sdk.String(string(sdk.NotificationIntegrationNotificationProviderAzureStorageQueue)), sdk.String(string(sdk.NotificationIntegrationNotificationProviderGcpPubsub))),
+						planchecks.ExpectDrift(ref, "notification_provider", sdk.String(string(sdk.NotificationIntegrationNotificationProviderAzureStorageQueue)), sdk.String(string(sdk.NotificationIntegrationNotificationProviderAwsSns))),
 					},
 				},
 				Config: config.FromModels(t, complete),
