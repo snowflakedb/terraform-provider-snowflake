@@ -99,6 +99,8 @@ var BackupPolicy = ssot.Object{
 		ssot.AtLeastOneOf(BackupPolicyAttrs.Schedule, BackupPolicyAttrs.ExpireAfterDays),
 	},
 	Generators: []ssot.GeneratorOption{
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithModel(ssot.ModelExclusiveArms()),
 			ssot.WithResourceAssert(ssot.ResourceAssertExclusiveArms()),

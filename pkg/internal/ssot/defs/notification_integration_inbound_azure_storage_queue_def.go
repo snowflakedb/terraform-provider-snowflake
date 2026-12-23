@@ -49,6 +49,7 @@ var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
 	// The CREATE request of a variant is named after the variant first, as in CreateInboundAzureStorageQueueNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "InboundAzureStorageQueueNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeInboundAzureStorageQueue"))),
 		),

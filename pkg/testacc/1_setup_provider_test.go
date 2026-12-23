@@ -82,13 +82,21 @@ var (
 
 func acceptanceTestsProvider() *schema.Provider {
 	p := provider.Provider()
-	// add resources and data sources that are not ready here like:
-	// p.ResourcesMap["snowflake_semantic_view"] = resources.SemanticView()
+	provider.MergeRegistered(p.ResourcesMap, resources.RegisteredAcceptanceResources())
+	provider.MergeRegistered(p.DataSourcesMap, datasources.RegisteredAcceptanceDataSources())
+	// Resources that are not generated yet stay here.
 	// TODO(next postgres prs): Remove postgres resources from here
-	p.ResourcesMap["snowflake_postgres_fork"] = resources.PostgresFork()
-	p.ResourcesMap["snowflake_quota"] = resources.Quota()
-	p.DataSourcesMap["snowflake_quotas"] = datasources.Quotas()
+	mustSetResource(p.ResourcesMap, "snowflake_postgres_fork", resources.PostgresFork())
+	mustSetResource(p.ResourcesMap, "snowflake_quota", resources.Quota())
+	mustSetResource(p.DataSourcesMap, "snowflake_quotas", datasources.Quotas())
 	return p
+}
+
+func mustSetResource(resources map[string]*schema.Resource, name string, resource *schema.Resource) {
+	if _, exists := resources[name]; exists {
+		panic("resource " + name + " is already registered")
+	}
+	resources[name] = resource
 }
 
 // TODO [SNOW-2661409]: we could keep the cache of provider configuration/provider per cache key

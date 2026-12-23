@@ -143,6 +143,8 @@ var Pipe = ssot.Object{
 		"migratePipeSeparatedObjectIdentifierResourceIdToFullyQualifiedName",
 	},
 	Generators: []ssot.GeneratorOption{
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithModel(ssot.ModelMultiline(&PipeAttrs.CopyStatement)),
 		),

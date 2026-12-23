@@ -102,6 +102,7 @@ var NotificationIntegrationInboundMultiQueue = ssot.Object{
 	// The CREATE request of a variant is named after the variant first, as in CreateInboundMultiQueueNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "InboundMultiQueueNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithModel(ssot.ModelRequestType(&NotificationIntegrationInboundMultiQueueAttrs.Queues, "[]sdk.NotificationIntegrationInboundMultiQueueQueuesItemRequest")),
 			ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe(ssot.SchemaDescribeManualFields(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues))),

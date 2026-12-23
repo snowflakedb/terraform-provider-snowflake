@@ -79,6 +79,7 @@ var CatalogIntegrationObjectStorage = ssot.Object{
 	DescribeFailRead: true,
 	IdType:           "AccountObjectIdentifier",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithSchema(
 				ssot.SchemaShow(),

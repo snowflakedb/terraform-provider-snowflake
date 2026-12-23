@@ -277,6 +277,8 @@ var ExternalVolumeObject = ssot.Object{
 	AttributesModification:              true,
 	AdditionalDescribeOutputDescription: "Because of Terraform limitations, the changes on storage_location field do not mark this field as computed.",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithSchema(
 				ssot.SchemaShow(),

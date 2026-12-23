@@ -166,6 +166,7 @@ var CatalogIntegration = ssot.Object{
 		CatalogIntegrationCatalogApiType,
 	},
 	Generators: []ssot.GeneratorOption{
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithSchema(
 				ssot.SchemaShow(),

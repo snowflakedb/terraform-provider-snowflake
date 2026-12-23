@@ -230,6 +230,8 @@ var BackupSet = ssot.Object{
 	PreviewFeature:   true,
 	// DROP and ALTER pages omit IF EXISTS. Both stay on until a probe shows Snowflake rejects the clause.
 	Generators: []ssot.GeneratorOption{
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),

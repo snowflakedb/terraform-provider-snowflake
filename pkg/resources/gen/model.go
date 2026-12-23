@@ -52,6 +52,8 @@ type ResourceModel struct {
 	SchemaStateUpgraders      []ssot.StateUpgraderFunc
 	AdditionalCustomizeDiffs  []ssot.CustomizeDiffFunc
 	ImportPermissiveModeInExt bool
+	// ProviderRegistration is registration.Production or registration.Acceptance. Empty leaves the constructor unregistered.
+	ProviderRegistration string
 	// ParameterHooks are the catalog parameters of the resource, in catalog order.
 	ParameterHooks    []ParameterHookModel
 	BeforeCreateSteps BeforeCreateSteps
@@ -393,6 +395,7 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 		SchemaStateUpgraders:                input.SchemaStateUpgraders,
 		AdditionalCustomizeDiffs:            input.AdditionalCustomizeDiffs,
 		ImportPermissiveModeInExt:           input.ImportPermissiveModeInExt,
+		ProviderRegistration:                ssot.ObjectGenerators(input.Generators...).Resource.ProviderRegistration.RegistrationIdent(),
 		ParameterHooks:                      parameterHooks(input.Object),
 		BeforeCreateSteps:                   beforeCreateSteps(input.Object),
 		SuspendForAlter:                     suspendForAlterModel(input.Object),

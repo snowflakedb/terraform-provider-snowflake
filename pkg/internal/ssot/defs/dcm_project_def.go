@@ -145,6 +145,8 @@ var DcmProject = ssot.Object{
 	ResourceDescription: "Resource used to manage DCM projects. For more information, check [DCM project documentation](https://docs.snowflake.com/en/sql-reference/sql/create-dcm-project). The resource manages the project object only: dropping it does not drop the objects that were deployed with it.",
 	SupportsRenameTo:    true,
 	Generators: []ssot.GeneratorOption{
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),

@@ -117,7 +117,7 @@ var OrganizationListing = ssot.Object{
 		Of: &Listing,
 	},
 	Generators: []ssot.GeneratorOption{
-		ssot.WithResource(),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithModel(
 			ssot.ModelRequestType(&OrganizationListingAttrs.Manifest, "[]sdk.StageLocation"),
 			ssot.ModelMultiline(OrganizationListingAttrs.Manifest.ChildNamed("from_string")),

@@ -22,6 +22,22 @@ func Test_ObjectGenerators_options(t *testing.T) {
 	g = ObjectGenerators(WithResource())
 	require.Equal(t, Generators{Resource: ResourceGenerator{Enabled: true}}, g)
 
+	g = ObjectGenerators(WithResource(ResourceInProductionProvider()))
+	require.Equal(t, Generators{Resource: ResourceGenerator{Enabled: true, ProviderRegistration: ProviderRegistrationProduction}}, g)
+
+	g = ObjectGenerators(WithResource(ResourceInAcceptanceProvider(), ResourceInAcceptanceProvider()))
+	require.Equal(t, Generators{Resource: ResourceGenerator{Enabled: true, ProviderRegistration: ProviderRegistrationAcceptance}}, g)
+	require.False(t, g.Resource.providerRegistrationConflict)
+
+	g = ObjectGenerators(WithResource(ResourceInAcceptanceProvider(), ResourceInProductionProvider()))
+	require.True(t, g.Resource.providerRegistrationConflict)
+
+	g = ObjectGenerators(WithDataSource(DataSourceInAcceptanceProvider()))
+	require.Equal(t, Generators{DataSource: DataSourceGenerator{Enabled: true, ProviderRegistration: ProviderRegistrationAcceptance}}, g)
+
+	g = ObjectGenerators(WithDataSource(DataSourceInAcceptanceProvider(), DataSourceInProductionProvider()))
+	require.True(t, g.DataSource.providerRegistrationConflict)
+
 	g = ObjectGenerators(WithModel())
 	require.Equal(t, Generators{Model: ModelGenerator{Enabled: true}}, g)
 

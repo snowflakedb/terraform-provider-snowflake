@@ -28,6 +28,8 @@ type DataSourceModel struct {
 	Describe         ssot.DataSourceDescribe
 	Hooks            ssot.DataSourceHooks
 	Additional       ssot.DataSourceGenerator
+	// ProviderRegistration is registration.Production or registration.Acceptance. Empty leaves the constructor unregistered.
+	ProviderRegistration string
 	*genhelpers.PreambleModel
 }
 
@@ -180,6 +182,7 @@ func ModelFromInputObject(input DataSourceObject, preamble *genhelpers.PreambleM
 		Describe:               input.DataSourceDescribe(),
 		Hooks:                  input.EffectiveDataSourceHooks(),
 		Additional:             ssot.ObjectGenerators(input.Generators...).DataSource,
+		ProviderRegistration:   ssot.ObjectGenerators(input.Generators...).DataSource.ProviderRegistration.RegistrationIdent(),
 		PreambleModel:          preamble,
 	}
 }

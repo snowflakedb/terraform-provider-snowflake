@@ -1,5 +1,10 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/datasources/gen.DataSourceModel*/ -}}
+{{ if .ProviderRegistration }}
+func init() {
+	registerDataSource({{ .ProviderRegistration }}, string(datasources.{{ .NamePlural }}), {{ .NamePlural }})
+}
 
+{{ end -}}
 var {{ .Prefix }}Schema = collections.MergeMaps(
 {{ template "switchesSchema" . -}}
 {{ template "filtersSchema" . -}}

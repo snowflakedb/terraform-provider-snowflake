@@ -262,6 +262,15 @@ Each generator is a `With...()` option in `Object.Generators`. SHOW and DESCRIBE
 - `WithAllGenerators(overrides...)` turns on every generator except `WithSdk`, then applies the overrides. A generator
   without input for the object (no parameters, no columns) is skipped automatically by its selector. `WithoutX()`
   options turn a generator off, for example `WithoutResource()` or `WithoutDataSource()` while migrating an object.
+- `ResourceInAcceptanceProvider()` and `ResourceInProductionProvider()` on `WithResource`, and `DataSourceInAcceptanceProvider()` and
+  `DataSourceInProductionProvider()` on `WithDataSource`, register the generated constructor. The lifecycle file
+  (`pkg/resources/<snake>_gen.go`) and the data source file (`pkg/datasources/<plural_snake>_gen.go`) call
+  `registerResource` or `registerDataSource` from `init`. The production provider merges the production maps into
+  `getResources` and `getDataSources`. The acceptance provider merges the acceptance maps. Leaving the option unset
+  generates the constructor and registers it in neither provider. `ValidateObject` rejects setting both targets.
+  Every object that already generates a resource or a data source uses the production option, and `getResources` /
+  `getDataSources` no longer list it. A variant base that is not a resource registers only its data source. A variant
+  does not register a data source of its own. A resource or data source that is not generated is still registered by hand.
 - Common `WithSdk` settings: `SdkCreate()`, `SdkAlter()`, `SdkDrop()`, `SdkShow()`, `SdkDescribe()` build the operation
   from the definition instead of the hand-written SDK definition. `SdkDefineFromSsot()` builds the whole interface from
   ssot and is only for a new object. An existing object replaces one operation at a time with the matching
@@ -334,6 +343,8 @@ overrides go in `pkg/datasources/<plural_snake>_ext.go`.
   with a generated data source, named after `NamePlural`.
 - Setting `PreviewFeature` switches the generated read wrapper from `TrackingReadWrapper` to
   `PreviewFeatureReadWrapper` and adds the preview feature mark to the description.
+- `DataSourceInAcceptanceProvider()` and `DataSourceInProductionProvider()` register the constructor. See
+  [Generators](#generators).
 
 ### Data source model generator
 
@@ -382,14 +393,17 @@ small, reviewable change. Do one step at a time:
 6. **Resource.** `WithResource()` and the hooks it needs.
 7. **Resource helpers.** `WithModel()`, `WithResourceAssert()`, `WithShowOutputAssert(...)`, and
    `WithResourceParametersAssert()` when the object has parameters.
-8. **Acceptance test.** One basic use case test. Register the resource on the acceptance provider in
-   `pkg/testacc/1_setup_provider_test.go`.
-9. **Data source.** `WithDataSource()`, registered on the acceptance provider first.
-10. **Provider registration and docs.** Move both to `pkg/provider/provider.go`, set `PreviewFeature`, add the preview
-    feature constants (a custom `templates/resources/<name>.md.tmpl` has to split the `<preview_feature>` mark off the
+8. **Acceptance test.** One basic use case test. Register the resource with `WithResource(ResourceInAcceptanceProvider())`
+   and regenerate. A resource that is not generated is registered by hand in `acceptanceTestsProvider()`.
+9. **Data source.** `WithDataSource(DataSourceInAcceptanceProvider())`. A data source that is not generated is
+   registered by hand on the acceptance provider.
+10. **Provider registration and docs.** Switch the resource to `WithResource(ResourceInProductionProvider())` and the data
+    source to `WithDataSource(DataSourceInProductionProvider())`, set `PreviewFeature`, add the preview feature
+    constants (a custom `templates/resources/<name>.md.tmpl` has to split the `<preview_feature>` mark off the
     description), docs templates (only when custom text is needed beyond the defaults), examples, and a migration
     guide entry. Once every applicable generator is on, replace individual non-SDK generator options with
-    `WithAllGenerators(...)`.
+    `WithAllGenerators(...)`. Keep the registration options inside that call, for example
+    `WithAllGenerators(WithResource(ResourceInProductionProvider()), WithDataSource(DataSourceInProductionProvider()))`.
 
 Rules that apply to every step:
 

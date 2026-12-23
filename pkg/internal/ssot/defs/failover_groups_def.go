@@ -418,6 +418,8 @@ var FailoverGroup = ssot.Object{
 	// The description of allowed_external_volumes is extended in the schema extension.
 	AttributesModification: true,
 	Generators: []ssot.GeneratorOption{
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithSchema(ssot.SchemaShow(ssot.SchemaShowManualFields(&FailoverGroupAttrs.ObjectTypes, &FailoverGroupAttrs.AllowedIntegrationTypes))),
 			ssot.WithModel(),
@@ -668,6 +670,7 @@ var FailoverGroupSecondary = ssot.Object{
 		ShowOutputShowRowFromBase:   true,
 	},
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
 			ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),

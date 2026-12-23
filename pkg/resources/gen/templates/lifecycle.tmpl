@@ -1,5 +1,10 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/ -}}
+{{ if .ProviderRegistration }}
+func init() {
+	registerResource({{ .ProviderRegistration }}, string(resources.{{ .Name }}), {{ .Name }})
+}
 
+{{ end -}}
 func {{ .Name }}() *tfschema.Resource {
 	return &tfschema.Resource{
 {{ template "constructor" . }}

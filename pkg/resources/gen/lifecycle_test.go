@@ -27,6 +27,22 @@ func renderLifecycle(t *testing.T, model ResourceModel) string {
 	return b.String()
 }
 
+func Test_lifecycle_providerRegistration(t *testing.T) {
+	unset := renderLifecycle(t, lifecycleModel())
+	require.Contains(t, unset, "func Pool() *tfschema.Resource {")
+	require.NotContains(t, unset, "func init()")
+
+	production := renderLifecycle(t, lifecycleModel(func(obj *ssot.Object) {
+		obj.Generators = []ssot.GeneratorOption{ssot.WithResource(ssot.ResourceInProductionProvider())}
+	}))
+	require.Contains(t, production, "func init() {\n\tregisterResource(registration.Production, string(resources.Pool), Pool)\n}")
+
+	acceptance := renderLifecycle(t, lifecycleModel(func(obj *ssot.Object) {
+		obj.Generators = []ssot.GeneratorOption{ssot.WithResource(ssot.ResourceInAcceptanceProvider())}
+	}))
+	require.Contains(t, acceptance, "func init() {\n\tregisterResource(registration.Acceptance, string(resources.Pool), Pool)\n}")
+}
+
 func Test_lifecycle_setId(t *testing.T) {
 	got := renderLifecycle(t, lifecycleModel())
 	require.Contains(t, got, "d.SetId(helpers.EncodeResourceIdentifier(id))")

@@ -366,6 +366,8 @@ var DbtProject = ssot.Object{
 		"Snowflake returns the identifiers in `from` as they were written, with the same case and quotes, so after an import write them the same way in the configuration. " +
 		"Snowflake compiles the project on create unless `auto_compile` is `false`, and the create fails when the compile fails.",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithModel(
 				ssot.ModelExclusiveArms(),

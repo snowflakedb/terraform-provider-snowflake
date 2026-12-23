@@ -405,6 +405,8 @@ var ReplicationGroup = ssot.Object{
 		ReplicationGroupAttrs.IsPrimary,
 	},
 	Generators: []ssot.GeneratorOption{
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithModel(),
 		),
@@ -566,6 +568,7 @@ var ReplicationGroupSecondary = ssot.Object{
 		ShowOutputShowRowFromBase:   true,
 	},
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),
 			ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),

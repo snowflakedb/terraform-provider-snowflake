@@ -133,6 +133,22 @@ func ValidateObject(obj Object) {
 	validateConstructor(obj)
 	validateDataSource(obj, g)
 	validateIntegrationTests(obj, g)
+	validateProviderRegistration(obj, g)
+}
+
+// validateProviderRegistration rejects a constructor that asks for both providers, and a registration on a generator that is off.
+func validateProviderRegistration(obj Object, g Generators) {
+	validateOneProviderRegistration(obj, "resource", g.Resource.Enabled, g.Resource.ProviderRegistration, g.Resource.providerRegistrationConflict)
+	validateOneProviderRegistration(obj, "datasource", g.DataSource.Enabled, g.DataSource.ProviderRegistration, g.DataSource.providerRegistrationConflict)
+}
+
+func validateOneProviderRegistration(obj Object, kind string, enabled bool, target ProviderRegistration, conflict bool) {
+	if conflict {
+		panic(fmt.Sprintf("object %q: %s registers in both the acceptance provider and the production provider", obj.Name, kind))
+	}
+	if target != ProviderRegistrationNone && !enabled {
+		panic(fmt.Sprintf("object %q: %s provider registration needs the generator enabled", obj.Name, kind))
+	}
 }
 
 // validateDataSource rejects data source settings that cannot take effect.

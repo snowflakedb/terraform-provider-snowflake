@@ -16,6 +16,17 @@ func renderDataSource(t *testing.T, model DataSourceModel) string {
 	return b.String()
 }
 
+func Test_providerRegistration(t *testing.T) {
+	unset := renderDataSource(t, modelOf(widgetWith()))
+	require.Contains(t, unset, "func Widgets() *schema.Resource {")
+	require.NotContains(t, unset, "func init()")
+
+	object := widgetWith()
+	object.Generators = append(object.Generators, ssot.WithDataSource(ssot.DataSourceInAcceptanceProvider()))
+	got := renderDataSource(t, modelOf(object))
+	require.Contains(t, got, "func init() {\n\tregisterDataSource(registration.Acceptance, string(datasources.Widgets), Widgets)\n}")
+}
+
 func TestReadWrapper(t *testing.T) {
 	t.Run("stable", func(t *testing.T) {
 		got := renderTemplate(t, "readWrapper", modelOf(widgetWith()))

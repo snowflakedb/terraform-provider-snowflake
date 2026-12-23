@@ -338,6 +338,7 @@ var Warehouse = ssot.Object{
 			ssot.IntegrationTestsSkipField(&WarehouseAttrs.ResourceConstraint, "it is only available for snowpark-optimized warehouses and conflicts with generation, which only standard warehouses have; UNSET is rejected for a standard warehouse"),
 			ssot.IntegrationTestsSkipField(&WarehouseAttrs.WaitForCompletion, "it only changes how the statement waits, no column reports it"),
 		),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithShowOutputAssert(
 				ssot.ShowOutputShow(ssot.ShowOutputShowSkipFields(&WarehouseInteractiveAttrs.Tables)),
@@ -351,7 +352,7 @@ var Warehouse = ssot.Object{
 		// show_output.tables was released as a list. A set would break indexing, so SHOW stays TypeList.
 		ssot.WithSchema(ssot.SchemaShow(ssot.SchemaShowListFields(&WarehouseInteractiveAttrs.Tables))),
 		// TODO [SNOW-4491301]: offer starts_with and limit when Snowflake applies STARTS WITH and LIMIT in SHOW WAREHOUSES; it ignores them today.
-		ssot.WithDataSource(ssot.DataSourceWithoutFilters(ssot.DataSourceFilterStartsWith, ssot.DataSourceFilterLimit)),
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider(), ssot.DataSourceWithoutFilters(ssot.DataSourceFilterStartsWith, ssot.DataSourceFilterLimit)),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),
 			ssot.SdkSuspendIfStarted(),

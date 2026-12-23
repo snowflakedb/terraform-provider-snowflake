@@ -2503,6 +2503,29 @@ func Test_ValidateObject_constructor(t *testing.T) {
 	})
 }
 
+func Test_ValidateObject_providerRegistration(t *testing.T) {
+	t.Run("one resource target", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			ValidateObject(Object{Name: "Widget", Generators: []GeneratorOption{WithResource(ResourceInProductionProvider())}})
+		})
+	})
+	t.Run("both resource targets", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Widget": resource registers in both the acceptance provider and the production provider`, func() {
+			ValidateObject(Object{Name: "Widget", Generators: []GeneratorOption{WithResource(ResourceInAcceptanceProvider(), ResourceInProductionProvider())}})
+		})
+	})
+	t.Run("one data source target", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			ValidateObject(Object{Name: "Widget", Generators: []GeneratorOption{WithDataSource(DataSourceInAcceptanceProvider())}})
+		})
+	})
+	t.Run("both data source targets", func(t *testing.T) {
+		require.PanicsWithValue(t, `object "Widget": datasource registers in both the acceptance provider and the production provider`, func() {
+			ValidateObject(Object{Name: "Widget", Generators: []GeneratorOption{WithDataSource(DataSourceInAcceptanceProvider(), DataSourceInProductionProvider())}})
+		})
+	})
+}
+
 func Test_ValidateObject_showVariants(t *testing.T) {
 	column := &Attribute{Name: "name", Readonly: true}
 	base := Object{Name: "Thing", Show: OutputSpec{Columns: []*Attribute{column}}}

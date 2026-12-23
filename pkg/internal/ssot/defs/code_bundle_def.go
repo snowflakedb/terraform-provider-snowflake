@@ -96,6 +96,8 @@ var CodeBundle = ssot.Object{
 	IdType:         "SchemaObjectIdentifier",
 	PreviewFeature: true,
 	Generators: []ssot.GeneratorOption{
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(),
 		ssot.WithSdk(
 			ssot.SdkDefineFromSsot(),

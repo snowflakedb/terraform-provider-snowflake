@@ -78,11 +78,12 @@ var IngressPolicy = ssot.Object{
 	IdType:           "SchemaObjectIdentifier",
 	PreviewFeature:   true,
 	Generators: []ssot.GeneratorOption{
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithModel(ssot.ModelMultiline(&IngressPolicyAttrs.PolicyDefinition)),
 		),
 		ssot.WithSchema(ssot.SchemaShow(), ssot.SchemaDescribe()),
-		ssot.WithResource(),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithModel(ssot.ModelMultiline(&IngressPolicyAttrs.PolicyDefinition)),
 		ssot.WithResourceAssert(),
 		ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe()),

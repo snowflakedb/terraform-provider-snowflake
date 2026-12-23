@@ -103,6 +103,7 @@ var WarehouseAdaptive = ssot.Object{
 		ssot.WithIntegrationTests(
 			ssot.IntegrationTestsSkipField(&WarehouseAttrs.WarehouseType, "SET and UNSET convert the adaptive warehouse to another type, which has none of its other fields"),
 		),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe()),
 		),

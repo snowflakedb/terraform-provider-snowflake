@@ -141,6 +141,7 @@ var WarehouseInteractive = ssot.Object{
 			ssot.IntegrationTestsUseMethod(ssot.IntegrationTestOperationCreate, "CreateInteractivePreservingSession"),
 			ssot.IntegrationTestsSkipField(&WarehouseInteractiveAttrs.WarehouseSize, "UNSET is not supported for the size of an interactive warehouse; ext sets it"),
 		),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			// show_output.tables was released as a list. A set would break indexing, so SHOW stays TypeList.
 			ssot.WithSchema(ssot.SchemaShow(ssot.SchemaShowListFields(&WarehouseInteractiveAttrs.Tables)), ssot.SchemaDescribe()),

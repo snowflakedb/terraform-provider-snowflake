@@ -61,6 +61,8 @@ var PrivacyPolicy = ssot.Object{
 	SupportsRenameTo: true,
 	PreviewFeature:   true,
 	Generators: []ssot.GeneratorOption{
+		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithoutObjectParametersAssert(),
 			ssot.WithoutResourceParametersAssert(),

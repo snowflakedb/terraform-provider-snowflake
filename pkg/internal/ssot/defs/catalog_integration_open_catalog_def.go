@@ -167,6 +167,7 @@ var CatalogIntegrationOpenCatalog = ssot.Object{
 	IdType:                 "AccountObjectIdentifier",
 	AttributesModification: true,
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithSchema(
 				ssot.SchemaShow(),

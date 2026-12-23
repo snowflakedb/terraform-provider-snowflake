@@ -849,6 +849,7 @@ var Table = ssot.Object{
 	AdditionalDescribeOutputDescription: "The statement is DESCRIBE TABLE ... TYPE = COLUMNS.",
 	AttributesModification:              true,
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithModel(ssot.ModelRequestType(&TableAttrs.Column, "[]sdk.TableColumnSignature")),
 			ssot.WithoutObjectAssertDescribe(),
@@ -878,6 +879,7 @@ var Table = ssot.Object{
 			ssot.SdkCustomInterfaceMethods(),
 		),
 		ssot.WithDataSource(
+			ssot.DataSourceInProductionProvider(),
 			ssot.DataSourceWithTerse(),
 			ssot.DataSourceWithHistory(),
 			ssot.DataSourceDescribeMethod("DescribeColumns"),

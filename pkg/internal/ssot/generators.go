@@ -142,10 +142,44 @@ type ModelGenerator struct {
 	ExclusiveArms bool
 }
 
+// ProviderRegistration chooses which provider serves a generated constructor.
+// Zero leaves it unregistered: the file is generated and neither provider map includes it.
+type ProviderRegistration int
+
+const (
+	ProviderRegistrationNone ProviderRegistration = iota
+	ProviderRegistrationAcceptance
+	ProviderRegistrationProduction
+)
+
+// RegistrationIdent is the registration.Target expression emitted in the generated init.
+// Empty means the file does not register the constructor.
+func (r ProviderRegistration) RegistrationIdent() string {
+	switch r {
+	case ProviderRegistrationAcceptance:
+		return "registration.Acceptance"
+	case ProviderRegistrationProduction:
+		return "registration.Production"
+	default:
+		return ""
+	}
+}
+
+func setProviderRegistration(current *ProviderRegistration, conflict *bool, target ProviderRegistration) {
+	if *current != ProviderRegistrationNone && *current != target {
+		*conflict = true
+	}
+	*current = target
+}
+
 // ResourceGenerator emits the Terraform resource. Enabled is set by WithResource.
 // An object in All without it is not a resource-generation input.
 type ResourceGenerator struct {
 	Enabled bool
+	// ProviderRegistration puts the generated constructor into the acceptance provider or the production provider.
+	// Zero leaves the constructor unregistered. The generated lifecycle file calls registerResource from init.
+	ProviderRegistration         ProviderRegistration
+	providerRegistrationConflict bool
 }
 
 // DataSourceGenerator emits the Terraform data source. Enabled is set by WithDataSource.
@@ -165,6 +199,10 @@ type DataSourceGenerator struct {
 	// DescribeMethod is the custom-operation Kind the data source DESCRIBE calls, such as DescribeColumns.
 	// Empty uses DescribeDetails when the SDK emits it, otherwise Describe.
 	DescribeMethod string
+	// ProviderRegistration puts the generated constructor into the acceptance provider or the production provider.
+	// Zero leaves the constructor unregistered. The generated data source file calls registerDataSource from init.
+	ProviderRegistration         ProviderRegistration
+	providerRegistrationConflict bool
 }
 
 // DataSourceFilter is a filter that a data source can leave out.
@@ -658,6 +696,7 @@ type ResourceOption func(*ResourceGenerator)
 
 // WithResource enables resource generation for this object.
 // Zero options still sets Enabled. An object without this call is left out of make generate-resource.
+// ResourceInAcceptanceProvider and ResourceInProductionProvider register the constructor. Neither leaves it unregistered.
 func WithResource(opts ...ResourceOption) GeneratorOption {
 	return func(g *Generators) {
 		g.Resource.Enabled = true
@@ -667,7 +706,35 @@ func WithResource(opts ...ResourceOption) GeneratorOption {
 	}
 }
 
+// ResourceInAcceptanceProvider registers the generated resource on the acceptance provider.
+func ResourceInAcceptanceProvider() ResourceOption {
+	return func(g *ResourceGenerator) {
+		setProviderRegistration(&g.ProviderRegistration, &g.providerRegistrationConflict, ProviderRegistrationAcceptance)
+	}
+}
+
+// ResourceInProductionProvider registers the generated resource on the production provider.
+func ResourceInProductionProvider() ResourceOption {
+	return func(g *ResourceGenerator) {
+		setProviderRegistration(&g.ProviderRegistration, &g.providerRegistrationConflict, ProviderRegistrationProduction)
+	}
+}
+
 type DataSourceOption func(*DataSourceGenerator)
+
+// DataSourceInAcceptanceProvider registers the generated data source on the acceptance provider.
+func DataSourceInAcceptanceProvider() DataSourceOption {
+	return func(g *DataSourceGenerator) {
+		setProviderRegistration(&g.ProviderRegistration, &g.providerRegistrationConflict, ProviderRegistrationAcceptance)
+	}
+}
+
+// DataSourceInProductionProvider registers the generated data source on the production provider.
+func DataSourceInProductionProvider() DataSourceOption {
+	return func(g *DataSourceGenerator) {
+		setProviderRegistration(&g.ProviderRegistration, &g.providerRegistrationConflict, ProviderRegistrationProduction)
+	}
+}
 
 func DataSourceAdditionalShowOutputDescription(text string) DataSourceOption {
 	return func(g *DataSourceGenerator) { g.AdditionalShowOutputDescription = text }
@@ -704,6 +771,7 @@ func DataSourceDescribeMethod(kind string) DataSourceOption {
 
 // WithDataSource enables data source generation for this object.
 // Zero options still sets Enabled. An object without this call is left out of make generate-datasource.
+// DataSourceInAcceptanceProvider and DataSourceInProductionProvider register the constructor. Neither leaves it unregistered.
 func WithDataSource(opts ...DataSourceOption) GeneratorOption {
 	return func(g *Generators) {
 		g.DataSource.Enabled = true

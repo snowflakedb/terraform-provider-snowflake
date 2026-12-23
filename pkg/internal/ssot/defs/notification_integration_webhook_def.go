@@ -87,6 +87,7 @@ var NotificationIntegrationWebhook = ssot.Object{
 	// The CREATE request of a variant is named after the variant first, as in CreateWebhookNotificationIntegrationRequest.
 	SdkCreateRequestObjectName: "WebhookNotificationIntegration",
 	Generators: []ssot.GeneratorOption{
+		ssot.WithResource(ssot.ResourceInProductionProvider()),
 		ssot.WithAllGenerators(
 			ssot.WithShowOutputAssert(ssot.ShowOutputShow(), ssot.ShowOutputDescribe(ssot.ShowOutputDescribeSkipFields(&NotificationIntegrationWebhookAttrs.WebhookUrl, &NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders))),
 			ssot.WithObjectAssert(ssot.ObjectAssertShow(), ssot.ObjectAssertDescribe(ssot.ObjectAssertDescribeFromBase("DescribeWebhook"), ssot.ObjectAssertDescribeNestedField(&NotificationIntegrationWebhookAttrs.DescribeWebhookHeaders))),
