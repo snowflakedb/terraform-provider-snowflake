@@ -59,6 +59,39 @@ func (c *ProcedureClient) CreateSqlWithIdentifierAndArgument(t *testing.T, id sd
 	return procedure, c.DropProcedureFunc(t, idWithArgs)
 }
 
+func (c *ProcedureClient) CreateJavascriptWithRequest(t *testing.T, id sdk.SchemaObjectIdentifierWithArguments, req *sdk.CreateJavascriptProcedureRequest) *sdk.Procedure {
+	t.Helper()
+	ctx := context.Background()
+
+	require.NoError(t, c.client().CreateJavascript(ctx, req))
+	t.Cleanup(c.DropProcedureFunc(t, id))
+
+	procedure, err := c.client().ShowByID(ctx, id)
+	require.NoError(t, err)
+
+	return procedure
+}
+
+func (c *ProcedureClient) CreateSqlWithRequest(t *testing.T, id sdk.SchemaObjectIdentifierWithArguments, req *sdk.CreateSqlProcedureRequest) *sdk.Procedure {
+	t.Helper()
+	ctx := context.Background()
+
+	require.NoError(t, c.client().CreateSql(ctx, req))
+	t.Cleanup(c.DropProcedureFunc(t, id))
+
+	procedure, err := c.client().ShowByID(ctx, id)
+	require.NoError(t, err)
+
+	return procedure
+}
+
+func (c *ProcedureClient) Alter(t *testing.T, request *sdk.AlterProcedureRequest) {
+	t.Helper()
+	ctx := context.Background()
+
+	require.NoError(t, c.client().Alter(ctx, request))
+}
+
 func (c *ProcedureClient) CreateJava(t *testing.T) (*sdk.Procedure, func()) {
 	t.Helper()
 	ctx := context.Background()

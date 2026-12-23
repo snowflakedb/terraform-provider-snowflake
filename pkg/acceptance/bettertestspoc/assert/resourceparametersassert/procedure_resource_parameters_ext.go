@@ -7,6 +7,7 @@ import (
 func (f *ProcedureResourceParametersAssert) HasAllDefaults() *ProcedureResourceParametersAssert {
 	return f.
 		HasEnableConsoleOutput(false).
+		HasLogEventLevel(sdk.LogLevelOff).
 		HasLogLevel(sdk.LogLevelOff).
 		HasMetricLevel(sdk.MetricLevelNone).
 		HasTraceLevel(sdk.TraceLevelOff)

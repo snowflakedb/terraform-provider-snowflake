@@ -5,6 +5,7 @@ import (
 
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
 )
@@ -29,13 +30,13 @@ func (p *ProcedureJavascriptModel) WithReturns(returns sdk.ProcedureJavascriptRe
 	return p.WithReturnsValue(tfconfig.ListVariable(tfconfig.MapVariable(block)))
 }
 
-func (p *ProcedureJavascriptModel) WithArgument(argName string, argDataType datatypes.DataType) *ProcedureJavascriptModel {
-	return p.WithArgumentsValue(
-		tfconfig.ObjectVariable(
-			map[string]tfconfig.Variable{
-				"arg_name":      tfconfig.StringVariable(argName),
-				"arg_data_type": tfconfig.StringVariable(argDataType.ToSql()),
-			},
-		),
-	)
+func (p *ProcedureJavascriptModel) WithArguments(arguments ...sdk.NormalizedArgument) *ProcedureJavascriptModel {
+	return p.WithArgumentsValue(tfconfig.TupleVariable(
+		collections.Map(arguments, func(argument sdk.NormalizedArgument) tfconfig.Variable {
+			return tfconfig.ObjectVariable(map[string]tfconfig.Variable{
+				"arg_name":      tfconfig.StringVariable(argument.Name),
+				"arg_data_type": tfconfig.StringVariable(argument.DataType.ToSql()),
+			})
+		})...,
+	))
 }

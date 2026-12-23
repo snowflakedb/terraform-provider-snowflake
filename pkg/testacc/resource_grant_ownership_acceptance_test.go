@@ -317,7 +317,7 @@ func TestAcc_GrantOwnership_BasicUseCase_OnObject_ProcedureWithArguments_ToAccou
 	accountRoleModel := model.AccountRole("test", accountRoleId.Name())
 	schemaModel := model.Schema("test", schemaId.DatabaseName(), schemaId.Name())
 	procedureModel := model.ProcedureJavascriptBasicInline("test", procedureId, testdatatypes.DataTypeFloat, "var X=1\nreturn X").
-		WithArgument("ARG1", testdatatypes.DataTypeFloat).
+		WithArguments(sdk.NormalizedArgument{Name: "ARG1", DataType: testdatatypes.DataTypeFloat}).
 		WithExecuteAs("CALLER").
 		WithNullInputBehavior(string(sdk.NullInputBehaviorReturnsNullInput)).
 		WithDependsOn(schemaModel.ResourceReference())
