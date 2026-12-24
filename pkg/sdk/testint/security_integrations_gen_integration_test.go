@@ -1059,6 +1059,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
+		require.Empty(t, saml2DescribeProperty(t, details, "METADATA_URL").Value)
 
 		assertSAML2Describe(t, details, saml2Details{
 			provider:                  string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionOkta),
