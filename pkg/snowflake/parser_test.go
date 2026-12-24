@@ -52,6 +52,8 @@ from bar;`
 	quotedColumnWithSpace := `CREATE OR REPLACE VIEW "DB"."SCHEMA"."VIEW" ("My Col") AS SELECT 1 AS ID`
 	createOrAlter := `CREATE OR ALTER VIEW "DB"."SCHEMA"."VIEW_NAME" comment = 'c1' CHANGE_TRACKING = true AS SELECT col1 FROM DB.SCHEMA.SOURCE_TABLE WHERE col1 > 0`
 	createOrAlterAllFields := `CREATE OR ALTER SECURE VIEW "rgdxfmnfhh"."PUBLIC"."rgdxfmnfhh" ("ID", "FOO" COMMENT 'foo (bar)') COMMENT = 'Terraform test resource' CHANGE_TRACKING = false AS SELECT ROLE_NAME, ROLE_OWNER FROM INFORMATION_SCHEMA.APPLICABLE_ROLES`
+	createOrAlterTemporary := `CREATE OR ALTER SECURE TEMPORARY VIEW "DB"."SCHEMA"."VIEW_NAME" CHANGE_TRACKING = true AS SELECT 1 AS ID`
+	createOrAlterRecursive := `CREATE OR ALTER SECURE RECURSIVE VIEW "DB"."SCHEMA"."VIEW_NAME" ("ID") CHANGE_TRACKING = true AS SELECT 1 AS ID`
 	testStatement := "SELECT ROLE_NAME, ROLE_OWNER FROM INFORMATION_SCHEMA.APPLICABLE_ROLES"
 	type args struct {
 		input string
@@ -93,6 +95,8 @@ from bar;`
 		{"quoted column name with space", args{quotedColumnWithSpace}, "SELECT 1 AS ID", false},
 		{"create or alter", args{createOrAlter}, "SELECT col1 FROM DB.SCHEMA.SOURCE_TABLE WHERE col1 > 0", false},
 		{"create or alter with all fields", args{createOrAlterAllFields}, testStatement, false},
+		{"create or alter temporary", args{createOrAlterTemporary}, "SELECT 1 AS ID", false},
+		{"create or alter recursive", args{createOrAlterRecursive}, "SELECT 1 AS ID", false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

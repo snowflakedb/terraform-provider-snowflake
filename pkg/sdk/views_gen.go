@@ -73,6 +73,8 @@ type ViewAggregationPolicy struct {
 type CreateOrAlterViewOptions struct {
 	createOrAlter  bool                      `ddl:"static" sql:"CREATE OR ALTER"`
 	Secure         *bool                     `ddl:"keyword" sql:"SECURE"`
+	Temporary      *bool                     `ddl:"keyword" sql:"TEMPORARY"`
+	Recursive      *bool                     `ddl:"keyword" sql:"RECURSIVE"`
 	view           bool                      `ddl:"static" sql:"VIEW"`
 	name           SchemaObjectIdentifier    `ddl:"identifier"`
 	Columns        []ViewCreateOrAlterColumn `ddl:"list,parentheses"`

@@ -159,6 +159,16 @@ func (s *CreateOrAlterViewRequest) WithSecure(secure bool) *CreateOrAlterViewReq
 	return s
 }
 
+func (s *CreateOrAlterViewRequest) WithTemporary(temporary bool) *CreateOrAlterViewRequest {
+	s.Temporary = &temporary
+	return s
+}
+
+func (s *CreateOrAlterViewRequest) WithRecursive(recursive bool) *CreateOrAlterViewRequest {
+	s.Recursive = &recursive
+	return s
+}
+
 func (s *CreateOrAlterViewRequest) WithColumns(columns []ViewCreateOrAlterColumnRequest) *CreateOrAlterViewRequest {
 	s.Columns = columns
 	return s

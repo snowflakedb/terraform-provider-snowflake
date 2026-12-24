@@ -152,7 +152,7 @@ For Git over Private Link, use `snowflake_api_integration_git_repository_oauth2`
 
 We have added the `VIEW_CREATE_OR_ALTER` opt-in experiment (`experimental_features_enabled = ["VIEW_CREATE_OR_ALTER"]`). With it, [`snowflake_view`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/view) applies changes to `statement` and `column` with [`CREATE OR ALTER VIEW`](https://docs.snowflake.com/en/sql-reference/sql/create-view#create-or-alter-view) instead of `CREATE OR REPLACE VIEW`.
 
-The provider still uses `CREATE OR REPLACE VIEW` when `is_temporary` or `is_recursive` is `true` or changes, when a column has a masking or projection policy, or when `data_metric_schedule` or `data_metric_function` is set. Reordering columns with the experiment enabled fails, because `CREATE OR ALTER VIEW` does not support it.
+The provider still uses `CREATE OR REPLACE VIEW` when `is_temporary` or `is_recursive` changes, when a column has a masking or projection policy, or when `data_metric_schedule` or `data_metric_function` is set. Reordering columns with the experiment enabled fails, because `CREATE OR ALTER VIEW` does not support it.
 
 ```terraform
 provider "snowflake" {

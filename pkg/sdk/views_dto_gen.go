@@ -57,6 +57,8 @@ type ViewAggregationPolicyRequest struct {
 
 type CreateOrAlterViewRequest struct {
 	Secure         *bool
+	Temporary      *bool
+	Recursive      *bool
 	name           SchemaObjectIdentifier // required
 	Columns        []ViewCreateOrAlterColumnRequest
 	Comment        *string

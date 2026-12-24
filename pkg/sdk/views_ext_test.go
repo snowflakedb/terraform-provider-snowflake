@@ -102,6 +102,8 @@ func init() {
 			case_Views_sql_CreateOrAlter_all,
 			func(opts *CreateOrAlterViewOptions) {
 				opts.Secure = new(true)
+				opts.Temporary = new(true)
+				opts.Recursive = new(true)
 				opts.Columns = []ViewCreateOrAlterColumn{
 					{Name: "column_without_comment"},
 					{Name: "column_with_comment", Comment: new("column 2 comment")},
@@ -109,7 +111,7 @@ func init() {
 				opts.Comment = new("comment")
 				opts.ChangeTracking = new(true)
 			},
-			`CREATE OR ALTER SECURE VIEW %s ("column_without_comment", "column_with_comment" COMMENT 'column 2 comment') COMMENT = 'comment' CHANGE_TRACKING = true AS %s`,
+			`CREATE OR ALTER SECURE TEMPORARY RECURSIVE VIEW %s ("column_without_comment", "column_with_comment" COMMENT 'column 2 comment') COMMENT = 'comment' CHANGE_TRACKING = true AS %s`,
 			id.FullyQualifiedName(), sql,
 		)
 

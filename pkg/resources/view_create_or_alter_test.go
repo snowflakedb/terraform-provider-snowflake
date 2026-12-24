@@ -3,6 +3,8 @@ package resources
 import (
 	"testing"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/stretchr/testify/assert"
 )
@@ -61,7 +63,7 @@ func Test_canUpdateViewWithCreateOrAlter(t *testing.T) {
 				raw["is_temporary"] = BooleanTrue
 			},
 			changedKeys: []string{"statement"},
-			expected:    false,
+			expected:    true,
 		},
 		{
 			name: "recursive view",
@@ -69,7 +71,7 @@ func Test_canUpdateViewWithCreateOrAlter(t *testing.T) {
 				raw["is_recursive"] = BooleanTrue
 			},
 			changedKeys: []string{"statement"},
-			expected:    false,
+			expected:    true,
 		},
 		{
 			name: "column with masking policy",
@@ -113,13 +115,13 @@ func Test_canUpdateViewWithCreateOrAlter(t *testing.T) {
 			if tc.modify != nil {
 				tc.modify(raw)
 			}
-			experimentEnabled := true
-			if tc.experimentEnabled != nil {
-				experimentEnabled = *tc.experimentEnabled
+			providerCtx := &provider.Context{}
+			if tc.experimentEnabled == nil || *tc.experimentEnabled {
+				providerCtx.Experiments = experimentalfeatures.New([]string{string(experimentalfeatures.ViewCreateOrAlter)}, nil)
 			}
 			d := schema.TestResourceDataRaw(t, viewSchema, raw)
 
-			assert.Equal(t, tc.expected, canUpdateViewWithCreateOrAlter(experimentEnabled, d, tc.changedKeys))
+			assert.Equal(t, tc.expected, canUpdateViewWithCreateOrAlter(providerCtx, d, tc.changedKeys))
 		})
 	}
 }

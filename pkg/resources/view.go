@@ -710,15 +710,12 @@ func changedKeys(d *schema.ResourceData, keys ...string) []string {
 }
 
 // canUpdateViewWithCreateOrAlter excludes the cases where CREATE OR ALTER VIEW can not reproduce the configuration:
-// it can not convert temporary views, can not set column policies, and was not verified for recursive views and data metric functions.
-func canUpdateViewWithCreateOrAlter(experimentEnabled bool, d *schema.ResourceData, changedKeys []string) bool {
-	if !experimentEnabled {
+// it can not convert temporary views or set column policies, and was not verified for changes of is_recursive and data metric functions.
+func canUpdateViewWithCreateOrAlter(providerCtx *provider.Context, d *schema.ResourceData, changedKeys []string) bool {
+	if !providerCtx.Experiments.IsEnabled(experimentalfeatures.ViewCreateOrAlter) {
 		return false
 	}
 	if slices.Contains(changedKeys, "is_temporary") || slices.Contains(changedKeys, "is_recursive") {
-		return false
-	}
-	if d.Get("is_temporary").(string) == BooleanTrue || d.Get("is_recursive").(string) == BooleanTrue {
 		return false
 	}
 	if len(d.Get("data_metric_schedule").([]any)) > 0 || d.Get("data_metric_function").(*schema.Set).Len() > 0 {
@@ -757,11 +754,14 @@ func createOrAlterView(ctx context.Context, client *sdk.Client, d *schema.Resour
 	req := sdk.NewCreateOrAlterViewRequest(id, d.Get("statement").(string))
 
 	// CREATE OR ALTER VIEW unsets the properties missing in the statement, so the current values are sent when the fields are not set in the config.
+	// A field removed from the config is sent as false, the same as ALTER VIEW does.
 	isSecure := view.IsSecure
 	if v := d.Get("is_secure").(string); v != BooleanDefault {
 		if isSecure, err = booleanStringToBool(v); err != nil {
 			return err
 		}
+	} else if d.HasChange("is_secure") {
+		isSecure = false
 	}
 	if isSecure {
 		req.WithSecure(true)
@@ -772,8 +772,16 @@ func createOrAlterView(ctx context.Context, client *sdk.Client, d *schema.Resour
 		if changeTracking, err = booleanStringToBool(v); err != nil {
 			return err
 		}
+	} else if d.HasChange("change_tracking") {
+		changeTracking = false
 	}
 	req.WithChangeTracking(changeTracking)
+	if d.Get("is_temporary").(string) == BooleanTrue {
+		req.WithTemporary(true)
+	}
+	if d.Get("is_recursive").(string) == BooleanTrue {
+		req.WithRecursive(true)
+	}
 
 	if v := d.Get("comment").(string); len(v) > 0 {
 		req.WithComment(v)
@@ -830,10 +838,10 @@ func UpdateView(ctx context.Context, d *schema.ResourceData, meta any) diag.Diag
 		id = newId
 	}
 
+	alteredWithCreateOrAlter := false
 	// change on these fields can not be ForceNew because then view is dropped explicitly and copying grants does not have effect
 	if keys := changedKeys(d, "statement", "is_temporary", "is_recursive", "column"); len(keys) > 0 {
-		createOrAlterEnabled := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ViewCreateOrAlter)
-		if !canUpdateViewWithCreateOrAlter(createOrAlterEnabled, d, keys) {
+		if !canUpdateViewWithCreateOrAlter(meta.(*provider.Context), d, keys) {
 			log.Printf("[DEBUG] Detected change on %q, recreating...", keys)
 			return CreateView(true)(ctx, d, meta)
 		}
@@ -841,9 +849,10 @@ func UpdateView(ctx context.Context, d *schema.ResourceData, meta any) diag.Diag
 		if err := createOrAlterView(ctx, client, d, id); err != nil {
 			return diag.FromErr(fmt.Errorf("error altering view %v with CREATE OR ALTER VIEW: %w", d.Id(), err))
 		}
+		alteredWithCreateOrAlter = true
 	}
 
-	if d.HasChange("comment") {
+	if !alteredWithCreateOrAlter && d.HasChange("comment") {
 		if comment := d.Get("comment").(string); comment == "" {
 			err := client.Views.Alter(ctx, sdk.NewAlterViewRequest(id).WithUnsetComment(true))
 			if err != nil {
@@ -857,7 +866,7 @@ func UpdateView(ctx context.Context, d *schema.ResourceData, meta any) diag.Diag
 		}
 	}
 
-	if d.HasChange("is_secure") {
+	if !alteredWithCreateOrAlter && d.HasChange("is_secure") {
 		if v := d.Get("is_secure").(string); v != BooleanDefault {
 			parsed, err := booleanStringToBool(v)
 			if err != nil {
@@ -874,7 +883,7 @@ func UpdateView(ctx context.Context, d *schema.ResourceData, meta any) diag.Diag
 			}
 		}
 	}
-	if d.HasChange("change_tracking") {
+	if !alteredWithCreateOrAlter && d.HasChange("change_tracking") {
 		if v := d.Get("change_tracking").(string); v != BooleanDefault {
 			parsed, err := booleanStringToBool(v)
 			if err != nil {

@@ -126,6 +126,8 @@ func (r *CreateViewRequest) toOpts() *CreateViewOptions {
 func (r *CreateOrAlterViewRequest) toOpts() *CreateOrAlterViewOptions {
 	opts := &CreateOrAlterViewOptions{
 		Secure:         r.Secure,
+		Temporary:      r.Temporary,
+		Recursive:      r.Recursive,
 		name:           r.name,
 		Comment:        r.Comment,
 		ChangeTracking: r.ChangeTracking,

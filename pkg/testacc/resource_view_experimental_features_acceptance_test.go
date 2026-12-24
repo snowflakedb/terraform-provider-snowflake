@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/objectassert"
 	accconfig "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/providermodel"
@@ -38,11 +39,27 @@ func TestAcc_Experimental_View_CreateOrAlter(t *testing.T) {
 	providerModel := providermodel.SnowflakeProvider().
 		WithExperimentalFeaturesEnabled(experimentalfeatures.ViewCreateOrAlter)
 	viewModel := model.View("test", id.DatabaseName(), id.SchemaName(), id.Name(), statement).
-		WithComment(comment)
+		WithComment(comment).
+		WithIsSecure("true").
+		WithChangeTracking("true")
 	viewModelWithOtherStatement := model.View("test", id.DatabaseName(), id.SchemaName(), id.Name(), otherStatement).
-		WithComment(comment)
+		WithComment(comment).
+		WithIsSecure("true").
+		WithChangeTracking("true")
+	viewModelWithoutOptionals := model.View("test", id.DatabaseName(), id.SchemaName(), id.Name(), statement)
 
 	var createdOn string
+	// The creation time is known only after the first step, so the assertion is built when the check runs.
+	assertNotRecreated := func(s *terraform.State) error {
+		return objectassert.View(t, id).HasCreatedOn(createdOn).ToTerraformTestCheckFunc(t, testClient())(s)
+	}
+	expectUpdate := func(reference string) resource.ConfigPlanChecks {
+		return resource.ConfigPlanChecks{
+			PreApply: []plancheck.PlanCheck{
+				plancheck.ExpectResourceAction(reference, plancheck.ResourceActionUpdate),
+			},
+		}
+	}
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: viewCreateOrAlterProviderFactory,
@@ -68,35 +85,25 @@ func TestAcc_Experimental_View_CreateOrAlter(t *testing.T) {
 					_, streamCleanup := testClient().Stream.CreateOnViewWithRequest(t, sdk.NewCreateOnViewStreamRequest(streamId, id))
 					t.Cleanup(streamCleanup)
 				},
-				Config: accconfig.FromModels(t, providerModel, viewModelWithOtherStatement),
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(viewModelWithOtherStatement.ResourceReference(), plancheck.ResourceActionUpdate),
-					},
-					PostApplyPostRefresh: []plancheck.PlanCheck{
-						plancheck.ExpectEmptyPlan(),
-					},
-				},
+				Config:           accconfig.FromModels(t, providerModel, viewModelWithOtherStatement),
+				ConfigPlanChecks: expectUpdate(viewModelWithOtherStatement.ResourceReference()),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(viewModelWithOtherStatement.ResourceReference(), "statement", otherStatement),
 					resource.TestCheckResourceAttr(viewModelWithOtherStatement.ResourceReference(), "comment", comment),
-					func(_ *terraform.State) error {
-						view, err := testClient().View.Show(t, id)
-						if err != nil {
-							return err
-						}
-						if view.CreatedOn != createdOn {
-							return fmt.Errorf("expected the view to be altered, but it was recreated: created_on changed from %s to %s", createdOn, view.CreatedOn)
-						}
-						stream, err := testClient().Stream.Show(t, streamId)
-						if err != nil {
-							return err
-						}
-						if stream.Stale {
-							return fmt.Errorf("expected the stream %s on the view to stay readable, but it is stale", streamId.FullyQualifiedName())
-						}
-						return nil
-					},
+					assertNotRecreated,
+					assertThat(t, objectassert.Stream(t, streamId).HasStale(false)),
+				),
+			},
+			// Fields removed from the config together with a statement change are reset.
+			{
+				Config:           accconfig.FromModels(t, providerModel, viewModelWithoutOptionals),
+				ConfigPlanChecks: expectUpdate(viewModelWithoutOptionals.ResourceReference()),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					assertNotRecreated,
+					assertThat(t, objectassert.View(t, id).
+						HasComment("").
+						HasIsSecure(false).
+						HasChangeTracking("OFF")),
 				),
 			},
 		},

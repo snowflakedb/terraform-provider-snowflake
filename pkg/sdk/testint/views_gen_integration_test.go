@@ -240,7 +240,7 @@ func TestInt_Views(t *testing.T) {
 		assertViewWithOptions(t, view, request.GetName(), false, "")
 	})
 
-	t.Run("create or alter view: create", func(t *testing.T) {
+	t.Run("create or alter view: create - basic", func(t *testing.T) {
 		id := testClientHelper().Ids.RandomSchemaObjectIdentifier()
 
 		err := client.Views.CreateOrAlter(ctx, sdk.NewCreateOrAlterViewRequest(id, sql))
@@ -253,8 +253,56 @@ func TestInt_Views(t *testing.T) {
 		assertView(t, view, id)
 	})
 
-	t.Run("create or alter view: alter", func(t *testing.T) {
-		request := createViewBasicRequest(t).WithComment("comment")
+	t.Run("create or alter view: create - complete", func(t *testing.T) {
+		id := testClientHelper().Ids.RandomSchemaObjectIdentifier()
+
+		err := client.Views.CreateOrAlter(ctx, sdk.NewCreateOrAlterViewRequest(id, sql).
+			WithSecure(true).
+			WithRecursive(true).
+			WithColumns([]sdk.ViewCreateOrAlterColumnRequest{
+				*sdk.NewViewCreateOrAlterColumnRequest("ID").WithComment("column comment"),
+			}).
+			WithComment("comment").
+			WithChangeTracking(true),
+		)
+		require.NoError(t, err)
+		t.Cleanup(cleanupViewProvider(id))
+
+		view, err := client.Views.ShowByID(ctx, id)
+		require.NoError(t, err)
+
+		assertThatObject(t, objectassert.ViewFromObject(t, view).
+			HasName(id.Name()).
+			HasComment("comment").
+			HasIsSecure(true).
+			HasChangeTracking("ON"))
+		assert.True(t, view.IsRecursive())
+	})
+
+	t.Run("create or alter view: alter - basic", func(t *testing.T) {
+		view := createView(t)
+		id := view.ID()
+		createdOn := view.CreatedOn
+
+		otherSql := fmt.Sprintf("SELECT id FROM %s WHERE id > 0", table.ID().FullyQualifiedName())
+		err := client.Views.CreateOrAlter(ctx, sdk.NewCreateOrAlterViewRequest(id, otherSql))
+		require.NoError(t, err)
+
+		view, err = client.Views.ShowByID(ctx, id)
+		require.NoError(t, err)
+
+		assertThatObject(t, objectassert.ViewFromObject(t, view).
+			HasCreatedOn(createdOn))
+		assert.Contains(t, view.Text, "WHERE id > 0")
+	})
+
+	t.Run("create or alter view: alter - complete", func(t *testing.T) {
+		request := createViewBasicRequest(t).
+			WithRecursive(true).
+			WithColumns([]sdk.ViewColumnRequest{
+				*sdk.NewViewColumnRequest("ID"),
+			}).
+			WithComment("comment")
 		id := request.GetName()
 
 		view := createViewWithRequest(t, request)
@@ -263,6 +311,7 @@ func TestInt_Views(t *testing.T) {
 		otherSql := fmt.Sprintf("SELECT id FROM %s WHERE id > 0", table.ID().FullyQualifiedName())
 		err := client.Views.CreateOrAlter(ctx, sdk.NewCreateOrAlterViewRequest(id, otherSql).
 			WithSecure(true).
+			WithRecursive(true).
 			WithColumns([]sdk.ViewCreateOrAlterColumnRequest{
 				*sdk.NewViewCreateOrAlterColumnRequest("ID").WithComment("column comment"),
 			}).
@@ -286,6 +335,25 @@ func TestInt_Views(t *testing.T) {
 		require.Len(t, details, 1)
 		require.NotNil(t, details[0].Comment)
 		assert.Equal(t, "column comment", *details[0].Comment)
+	})
+
+	// Snowflake does not allow TEMPORARY together with RECURSIVE, so temporary views are covered separately.
+	t.Run("create or alter view: alter - temporary", func(t *testing.T) {
+		view := createViewWithRequest(t, createViewBasicRequest(t).WithTemporary(true))
+		id := view.ID()
+		createdOn := view.CreatedOn
+
+		otherSql := fmt.Sprintf("SELECT id FROM %s WHERE id > 0", table.ID().FullyQualifiedName())
+		err := client.Views.CreateOrAlter(ctx, sdk.NewCreateOrAlterViewRequest(id, otherSql).WithTemporary(true))
+		require.NoError(t, err)
+
+		view, err = client.Views.ShowByID(ctx, id)
+		require.NoError(t, err)
+
+		assertThatObject(t, objectassert.ViewFromObject(t, view).
+			HasCreatedOn(createdOn))
+		assert.True(t, view.IsTemporary())
+		assert.Contains(t, view.Text, "WHERE id > 0")
 	})
 
 	t.Run("create view: masking and projection policies", func(t *testing.T) {

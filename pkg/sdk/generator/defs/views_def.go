@@ -236,11 +236,12 @@ var viewsDef = g.NewInterface(
 	CustomOperation(
 		"CreateOrAlter",
 		"https://docs.snowflake.com/en/sql-reference/sql/create-view#create-or-alter-view",
-		// TEMPORARY and RECURSIVE are left out; the view resource recreates such views with CREATE OR REPLACE VIEW.
 		// Policies and tags are left out because CREATE OR ALTER VIEW does not support adding or changing them.
 		g.NewQueryStruct("CreateOrAlterView").
 			CreateOrAlter().
 			OptionalSQL("SECURE").
+			OptionalSQL("TEMPORARY").
+			OptionalSQL("RECURSIVE").
 			SQL("VIEW").
 			Name().
 			ListQueryStructField("Columns", viewCreateOrAlterColumn, g.ListOptions().Parentheses()).
