@@ -93,7 +93,9 @@ func parseShareDetailsName(kind ObjectType, name string) (ObjectIdentifier, erro
 	switch kind {
 	case ObjectTypeDatabase:
 		return ParseAccountObjectIdentifier(name)
-	case ObjectTypeSchema:
+	// NOTE: We are hard-coding "DATABASE_ROLE" here as it is what appears in the result set from "DESCRIBE SHARE ...", and
+	//       ObjectTypeDatabaseRole is "DATABASE ROLE", which doesn't match.
+	case ObjectTypeSchema, ObjectType("DATABASE_ROLE"):
 		return ParseDatabaseObjectIdentifier(name)
 	default:
 		return ParseSchemaObjectIdentifier(name)
