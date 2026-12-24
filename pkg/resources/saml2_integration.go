@@ -14,10 +14,10 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
-	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 )
 
 var saml2IntegrationSchema = map[string]*schema.Schema{
@@ -39,26 +39,34 @@ var saml2IntegrationSchema = map[string]*schema.Schema{
 	"metadata_url": {
 		Type:          schema.TypeString,
 		Optional:      true,
+		ExactlyOneOf:  []string{"metadata_url", "saml2_issuer"},
 		ConflictsWith: []string{"saml2_issuer", "saml2_sso_url", "saml2_provider", "saml2_x509_cert"},
+		ValidateFunc:  validation.StringIsNotEmpty,
 		Description:   "The metadata URL of the IdP. Snowflake uses this URL to retrieve IdP configuration, including certificates. This parameter is supported only for Okta and Microsoft Entra ID. Conflicts with `saml2_issuer`, `saml2_sso_url`, `saml2_provider`, and `saml2_x509_cert`.",
 	},
 	"saml2_issuer": {
 		Type:          schema.TypeString,
 		Optional:      true,
+		ExactlyOneOf:  []string{"metadata_url", "saml2_issuer"},
+		RequiredWith:  []string{"saml2_sso_url", "saml2_provider", "saml2_x509_cert"},
 		ConflictsWith: []string{"metadata_url"},
+		ValidateFunc:  validation.StringIsNotEmpty,
 		Description:   "The string containing the IdP EntityID / Issuer. Required unless `metadata_url` is set. When `metadata_url` is set, the value retrieved from Snowflake is available in `describe_output`.",
 	},
 	"saml2_sso_url": {
 		Type:          schema.TypeString,
 		Optional:      true,
+		RequiredWith:  []string{"saml2_issuer", "saml2_provider", "saml2_x509_cert"},
 		ConflictsWith: []string{"metadata_url"},
+		ValidateFunc:  validation.StringIsNotEmpty,
 		Description:   "The string containing the IdP SSO URL, where the user should be redirected by Snowflake (the Service Provider) with a SAML AuthnRequest message. Required unless `metadata_url` is set. When `metadata_url` is set, the value retrieved from Snowflake is available in `describe_output`.",
 	},
 	"saml2_provider": {
 		Type:             schema.TypeString,
 		Optional:         true,
+		RequiredWith:     []string{"saml2_issuer", "saml2_sso_url", "saml2_x509_cert"},
 		ConflictsWith:    []string{"metadata_url"},
-		ValidateDiagFunc: validateSaml2ProviderOrEmpty,
+		ValidateDiagFunc: sdkValidation(sdk.ToSaml2SecurityIntegrationSaml2ProviderOption),
 		DiffSuppressFunc: NormalizeAndCompare(sdk.ToSaml2SecurityIntegrationSaml2ProviderOption),
 		Description:      fmt.Sprintf("The string describing the IdP. Valid options are: %v. Required unless `metadata_url` is set. When `metadata_url` is set, the value retrieved from Snowflake is available in `describe_output`.", possibleValuesListed(sdk.AllSaml2SecurityIntegrationSaml2ProviderOptions)),
 	},
@@ -66,7 +74,9 @@ var saml2IntegrationSchema = map[string]*schema.Schema{
 		Type:          schema.TypeString,
 		Optional:      true,
 		Sensitive:     true,
+		RequiredWith:  []string{"saml2_issuer", "saml2_sso_url", "saml2_provider"},
 		ConflictsWith: []string{"metadata_url"},
+		ValidateFunc:  validation.StringIsNotEmpty,
 		Description:   "The Base64 encoded IdP signing certificate on a single line without the leading -----BEGIN CERTIFICATE----- and ending -----END CERTIFICATE----- markers. Required unless `metadata_url` is set.",
 	},
 	"saml2_sp_initiated_login_page_label": {
@@ -184,7 +194,6 @@ func SAML2Integration() *schema.Resource {
 			ForceNewIfChangeToEmptyString("saml2_snowflake_acs_url"),
 			ForceNewIfChangeToEmptyString("saml2_sp_initiated_login_page_label"),
 			forceNewIfSaml2MetadataUrlModeChanged(),
-			validateSaml2IdpConfiguration(),
 			ComputedIfAnyAttributeChanged(saml2IntegrationSchema, ShowOutputAttributeName, "enabled", "comment"),
 			ComputedIfAnyAttributeChanged(saml2IntegrationSchema, DescribeOutputAttributeName, "metadata_url", "saml2_issuer", "saml2_sso_url", "saml2_provider",
 				"saml2_sp_initiated_login_page_label", "saml2_enable_sp_initiated", "saml2_sign_request", "saml2_requtedted_nameid_format",
@@ -802,13 +811,6 @@ func DeleteContextSAM2LIntegration(ctx context.Context, d *schema.ResourceData, 
 	return nil
 }
 
-func validateSaml2ProviderOrEmpty(value any, path cty.Path) diag.Diagnostics {
-	if stringValue, ok := value.(string); ok && stringValue == "" {
-		return nil
-	}
-	return sdkValidation(sdk.ToSaml2SecurityIntegrationSaml2ProviderOption)(value, path)
-}
-
 var saml2ManualIdpFields = []string{"saml2_issuer", "saml2_sso_url", "saml2_provider", "saml2_x509_cert"}
 
 // saml2ConfigValueState describes a string attribute in the configuration. A value that is not known during plan
@@ -846,21 +848,6 @@ func anySaml2ManualIdpFieldInState(d *schema.ResourceDiff, state saml2ConfigValu
 	return slices.ContainsFunc(saml2ManualIdpFields, func(field string) bool {
 		return getSaml2ConfigValueState(d, field) == state
 	})
-}
-
-// validateSaml2IdpConfiguration rejects only configurations that are invalid regardless of the unknown values.
-// Terraform plans again with the known values before apply, so the remaining cases are validated then.
-func validateSaml2IdpConfiguration() schema.CustomizeDiffFunc {
-	return func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
-		metadataUrl := getSaml2ConfigValueState(d, "metadata_url")
-		if metadataUrl == saml2ConfigValueSet && anySaml2ManualIdpFieldInState(d, saml2ConfigValueSet) {
-			return fmt.Errorf("metadata_url cannot be set together with saml2_issuer, saml2_sso_url, saml2_provider, or saml2_x509_cert")
-		}
-		if metadataUrl == saml2ConfigValueMissing && anySaml2ManualIdpFieldInState(d, saml2ConfigValueMissing) {
-			return fmt.Errorf("either metadata_url or all of saml2_issuer, saml2_sso_url, saml2_provider, and saml2_x509_cert must be set")
-		}
-		return nil
-	}
 }
 
 func forceNewIfSaml2MetadataUrlModeChanged() schema.CustomizeDiffFunc {
