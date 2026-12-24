@@ -87,6 +87,34 @@ func init() {
 			"CREATE OR REPLACE VIEW %s IGNORE GRANTS AS %s", id.FullyQualifiedName(), sql,
 		)
 
+	viewsTests.CreateOrAlter.
+		withDefaultOpts(func() *CreateOrAlterViewOptions {
+			return &CreateOrAlterViewOptions{
+				name: id,
+				sql:  sql,
+			}
+		}).
+		withExpectedSqlf(
+			case_Views_sql_CreateOrAlter_basic,
+			"CREATE OR ALTER VIEW %s AS %s", id.FullyQualifiedName(), sql,
+		).
+		withModifyAndExpectedSqlf(
+			case_Views_sql_CreateOrAlter_all,
+			func(opts *CreateOrAlterViewOptions) {
+				opts.Secure = new(true)
+				opts.Temporary = new(true)
+				opts.Recursive = new(true)
+				opts.Columns = []ViewCreateOrAlterColumn{
+					{Name: "column_without_comment"},
+					{Name: "column_with_comment", Comment: new("column 2 comment")},
+				}
+				opts.Comment = new("comment")
+				opts.ChangeTracking = new(true)
+			},
+			`CREATE OR ALTER SECURE TEMPORARY RECURSIVE VIEW %s ("column_without_comment", "column_with_comment" COMMENT 'column 2 comment') COMMENT = 'comment' CHANGE_TRACKING = true AS %s`,
+			id.FullyQualifiedName(), sql,
+		)
+
 	viewsTests.Alter.
 		withModifyAndExpectedSqlf(
 			case_Views_sql_Alter_RenameTo,

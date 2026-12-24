@@ -144,6 +144,59 @@ func (s *ViewAggregationPolicyRequest) WithEntityKey(entityKey []Column) *ViewAg
 	return s
 }
 
+func NewCreateOrAlterViewRequest(
+	name SchemaObjectIdentifier,
+	sql string,
+) *CreateOrAlterViewRequest {
+	s := CreateOrAlterViewRequest{}
+	s.name = name
+	s.sql = sql
+	return &s
+}
+
+func (s *CreateOrAlterViewRequest) WithSecure(secure bool) *CreateOrAlterViewRequest {
+	s.Secure = &secure
+	return s
+}
+
+func (s *CreateOrAlterViewRequest) WithTemporary(temporary bool) *CreateOrAlterViewRequest {
+	s.Temporary = &temporary
+	return s
+}
+
+func (s *CreateOrAlterViewRequest) WithRecursive(recursive bool) *CreateOrAlterViewRequest {
+	s.Recursive = &recursive
+	return s
+}
+
+func (s *CreateOrAlterViewRequest) WithColumns(columns []ViewCreateOrAlterColumnRequest) *CreateOrAlterViewRequest {
+	s.Columns = columns
+	return s
+}
+
+func (s *CreateOrAlterViewRequest) WithComment(comment string) *CreateOrAlterViewRequest {
+	s.Comment = &comment
+	return s
+}
+
+func (s *CreateOrAlterViewRequest) WithChangeTracking(changeTracking bool) *CreateOrAlterViewRequest {
+	s.ChangeTracking = &changeTracking
+	return s
+}
+
+func NewViewCreateOrAlterColumnRequest(
+	name string,
+) *ViewCreateOrAlterColumnRequest {
+	s := ViewCreateOrAlterColumnRequest{}
+	s.Name = name
+	return &s
+}
+
+func (s *ViewCreateOrAlterColumnRequest) WithComment(comment string) *ViewCreateOrAlterColumnRequest {
+	s.Comment = &comment
+	return s
+}
+
 func NewAlterViewRequest(
 	name SchemaObjectIdentifier,
 ) *AlterViewRequest {

@@ -70,6 +70,11 @@ var viewColumn = g.NewQueryStruct("ViewColumn").
 	OptionalTextAssignment("COMMENT", g.ParameterOptions().SingleQuotes().NoEquals()).
 	OptionalTags()
 
+// CREATE OR ALTER VIEW does not support adding or changing policies and tags, so only the name and comment are set here.
+var viewCreateOrAlterColumn = g.NewQueryStruct("ViewCreateOrAlterColumn").
+	Text("Name", g.KeywordOptions().Required().DoubleQuotes()).
+	OptionalTextAssignment("COMMENT", g.ParameterOptions().SingleQuotes().NoEquals())
+
 var viewColumnMaskingPolicy = g.NewQueryStruct("ViewColumnMaskingPolicy").
 	Identifier("MaskingPolicy", g.KindOfT[sdkcommons.SchemaObjectIdentifier](), g.IdentifierOptions().SQL("MASKING POLICY").Required()).
 	ListAssignment("USING", "Column", g.ParameterOptions().NoEquals().Parentheses()).
@@ -227,6 +232,24 @@ var viewsDef = g.NewInterface(
 			WithValidation(g.ValidIdentifier, "name").
 			WithValidation(g.ConflictingFields, "OrReplace", "IfNotExists").
 			WithValidation(g.ConflictingFields, "CopyGrants", "IgnoreGrants"),
+	).
+	CustomOperation(
+		"CreateOrAlter",
+		"https://docs.snowflake.com/en/sql-reference/sql/create-view#create-or-alter-view",
+		// Policies and tags are left out because CREATE OR ALTER VIEW does not support adding or changing them.
+		g.NewQueryStruct("CreateOrAlterView").
+			CreateOrAlter().
+			OptionalSQL("SECURE").
+			OptionalSQL("TEMPORARY").
+			OptionalSQL("RECURSIVE").
+			SQL("VIEW").
+			Name().
+			ListQueryStructField("Columns", viewCreateOrAlterColumn, g.ListOptions().Parentheses()).
+			OptionalTextAssignment("COMMENT", g.ParameterOptions().SingleQuotes()).
+			OptionalBooleanAssignment("CHANGE_TRACKING", nil).
+			SQL("AS").
+			Text("sql", g.KeywordOptions().NoQuotes().Required()).
+			WithValidation(g.ValidIdentifier, "name"),
 	).
 	CustomOperation(
 		"Alter",
