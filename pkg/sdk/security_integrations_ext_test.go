@@ -305,11 +305,15 @@ func init() {
 	securityIntegrationsTests.CreateSaml2.
 		withDefaultOpts(func() *CreateSaml2SecurityIntegrationOptions {
 			return &CreateSaml2SecurityIntegrationOptions{
-				name:          id,
-				Saml2Issuer:   "issuer",
-				Saml2SsoUrl:   "url",
-				Saml2Provider: "provider",
-				Saml2X509Cert: "cert",
+				name: id,
+				IdpConfig: Saml2IdpConfig{
+					IdpParameters: &Saml2IdpParameters{
+						Saml2Issuer:   "issuer",
+						Saml2SsoUrl:   "url",
+						Saml2Provider: Saml2SecurityIntegrationSaml2ProviderOption("provider"),
+						Saml2X509Cert: "cert",
+					},
+				},
 			}
 		}).
 		withExpectedSqlf(
@@ -347,6 +351,16 @@ func init() {
 				opts.OrReplace = new(true)
 			},
 			"CREATE OR REPLACE SECURITY INTEGRATION %s TYPE = SAML2 SAML2_ISSUER = 'issuer' SAML2_SSO_URL = 'url' SAML2_PROVIDER = 'provider' SAML2_X509_CERT = 'cert'",
+			id.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_CreateSaml2_metadataUrl",
+			func(opts *CreateSaml2SecurityIntegrationOptions) {
+				opts.IdpConfig = Saml2IdpConfig{
+					MetadataUrl: new("https://idp.example.com/metadata"),
+				}
+			},
+			"CREATE SECURITY INTEGRATION %s TYPE = SAML2 METADATA_URL = 'https://idp.example.com/metadata'",
 			id.FullyQualifiedName(),
 		)
 
@@ -825,11 +839,15 @@ func init() {
 			case_SecurityIntegrations_sql_AlterSaml2_Set,
 			func(opts *AlterSaml2SecurityIntegrationOptions) {
 				opts.Set = &Saml2IntegrationSet{
-					Enabled:                        new(true),
-					Saml2Issuer:                    new("issuer"),
-					Saml2SsoUrl:                    new("url"),
-					Saml2Provider:                  new(Saml2SecurityIntegrationSaml2ProviderOptionCustom),
-					Saml2X509Cert:                  new("cert"),
+					Enabled: new(true),
+					IdpConfig: &Saml2SetIdpConfig{
+						IdpParameters: &Saml2SetIdpParameters{
+							Saml2Issuer:   new("issuer"),
+							Saml2SsoUrl:   new("url"),
+							Saml2Provider: new(Saml2SecurityIntegrationSaml2ProviderOptionCustom),
+							Saml2X509Cert: new("cert"),
+						},
+					},
 					AllowedUserDomains:             []UserDomain{{Domain: "domain"}},
 					AllowedEmailPatterns:           []EmailPattern{{Pattern: "pattern"}},
 					Saml2SpInitiatedLoginPageLabel: new("label"),
@@ -869,6 +887,18 @@ func init() {
 				opts.RefreshSaml2SnowflakePrivateKey = new(true)
 			},
 			"ALTER SECURITY INTEGRATION %s REFRESH SAML2_SNOWFLAKE_PRIVATE_KEY",
+			id.FullyQualifiedName(),
+		).
+		withAdditionalSqlCasef(
+			"sql_AlterSaml2_Set_metadataUrl",
+			func(opts *AlterSaml2SecurityIntegrationOptions) {
+				opts.Set = &Saml2IntegrationSet{
+					IdpConfig: &Saml2SetIdpConfig{
+						MetadataUrl: new("https://idp.example.com/metadata"),
+					},
+				}
+			},
+			"ALTER SECURITY INTEGRATION %s SET METADATA_URL = 'https://idp.example.com/metadata'",
 			id.FullyQualifiedName(),
 		).
 		withModifyAndExpectedSqlf(
@@ -1043,11 +1073,13 @@ func TestSecurityIntegrationDescribeProjections(t *testing.T) {
 	issuer := SecurityIntegrationProperty{Name: "SAML2_ISSUER", Type: "String", Value: "https://idp.example", Default: ""}
 	ssoUrl := SecurityIntegrationProperty{Name: "SAML2_SSO_URL", Type: "String", Value: "https://idp.example/sso", Default: ""}
 	domains := SecurityIntegrationProperty{Name: "ALLOWED_USER_DOMAINS", Type: "List", Value: "example.com", Default: ""}
-	saml2 := AsSaml2([]SecurityIntegrationProperty{issuer, ssoUrl, domains, comment, unknown})
+	metadataUrl := SecurityIntegrationProperty{Name: "METADATA_URL", Type: "String", Value: "https://idp.example.com/metadata", Default: ""}
+	saml2 := AsSaml2([]SecurityIntegrationProperty{issuer, ssoUrl, domains, comment, metadataUrl, unknown})
 	require.Equal(t, &issuer, saml2.Saml2Issuer)
 	require.Equal(t, &ssoUrl, saml2.Saml2SsoUrl)
 	require.Equal(t, &domains, saml2.AllowedUserDomains)
 	require.Equal(t, &comment, saml2.Comment)
+	require.Equal(t, &metadataUrl, saml2.MetadataUrl)
 	require.Nil(t, AsSaml2(nil))
 
 	clientType := SecurityIntegrationProperty{Name: "OAUTH_CLIENT_TYPE", Type: "String", Value: "LOOKER", Default: ""}

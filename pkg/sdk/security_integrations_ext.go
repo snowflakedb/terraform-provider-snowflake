@@ -134,6 +134,8 @@ func AsSaml2(properties []SecurityIntegrationProperty) *Saml2SecurityIntegration
 			details.AllowedEmailPatterns = &p
 		case "COMMENT":
 			details.Comment = &p
+		case "METADATA_URL":
+			details.MetadataUrl = &p
 		}
 	}
 	return details

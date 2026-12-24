@@ -58,6 +58,8 @@ const (
 	case_SecurityIntegrations_sql_CreateOauthForCustomClients_all                                                                                  testCaseName = "sql_CreateOauthForCustomClients_all"
 	case_SecurityIntegrations_validation_CreateSaml2_name_ValidIdentifier                                                                          testCaseName = "validation_CreateSaml2_name_ValidIdentifier"
 	case_SecurityIntegrations_validation_CreateSaml2_opts_ConflictingFields                                                                        testCaseName = "validation_CreateSaml2_opts_ConflictingFields"
+	case_SecurityIntegrations_validation_CreateSaml2_opts_IdpConfig_ExactlyOneValueSet_NoneSet                                                     testCaseName = "validation_CreateSaml2_opts_IdpConfig_ExactlyOneValueSet_NoneSet"
+	case_SecurityIntegrations_validation_CreateSaml2_opts_IdpConfig_ExactlyOneValueSet_MoreThanOneSet                                              testCaseName = "validation_CreateSaml2_opts_IdpConfig_ExactlyOneValueSet_MoreThanOneSet"
 	case_SecurityIntegrations_sql_CreateSaml2_basic                                                                                                testCaseName = "sql_CreateSaml2_basic"
 	case_SecurityIntegrations_sql_CreateSaml2_all                                                                                                  testCaseName = "sql_CreateSaml2_all"
 	case_SecurityIntegrations_validation_CreateScim_name_ValidIdentifier                                                                           testCaseName = "validation_CreateScim_name_ValidIdentifier"
@@ -139,6 +141,9 @@ const (
 	case_SecurityIntegrations_validation_AlterSaml2_opts_ExactlyOneValueSet_MoreThanOneSet                                                         testCaseName = "validation_AlterSaml2_opts_ExactlyOneValueSet_MoreThanOneSet"
 	case_SecurityIntegrations_validation_AlterSaml2_SetTags_ValidIdentifier                                                                        testCaseName = "validation_AlterSaml2_SetTags_ValidIdentifier"
 	case_SecurityIntegrations_validation_AlterSaml2_opts_Set_AtLeastOneValueSet                                                                    testCaseName = "validation_AlterSaml2_opts_Set_AtLeastOneValueSet"
+	case_SecurityIntegrations_validation_AlterSaml2_opts_Set_IdpConfig_ExactlyOneValueSet_NoneSet                                                  testCaseName = "validation_AlterSaml2_opts_Set_IdpConfig_ExactlyOneValueSet_NoneSet"
+	case_SecurityIntegrations_validation_AlterSaml2_opts_Set_IdpConfig_ExactlyOneValueSet_MoreThanOneSet                                           testCaseName = "validation_AlterSaml2_opts_Set_IdpConfig_ExactlyOneValueSet_MoreThanOneSet"
+	case_SecurityIntegrations_validation_AlterSaml2_opts_Set_IdpConfig_IdpParameters_AtLeastOneValueSet                                            testCaseName = "validation_AlterSaml2_opts_Set_IdpConfig_IdpParameters_AtLeastOneValueSet"
 	case_SecurityIntegrations_validation_AlterSaml2_opts_Unset_AtLeastOneValueSet                                                                  testCaseName = "validation_AlterSaml2_opts_Unset_AtLeastOneValueSet"
 	case_SecurityIntegrations_sql_AlterSaml2_Set                                                                                                   testCaseName = "sql_AlterSaml2_Set"
 	case_SecurityIntegrations_sql_AlterSaml2_Unset                                                                                                 testCaseName = "sql_AlterSaml2_Unset"
@@ -494,6 +499,22 @@ var securityIntegrationsTests = SecurityIntegrationsTestsContext{
 				DefaultModify: func(opts *CreateSaml2SecurityIntegrationOptions) {
 					opts.OrReplace = new(true)
 					opts.IfNotExists = new(true)
+				},
+			},
+			validationCase[*CreateSaml2SecurityIntegrationOptions]{
+				Name:        case_SecurityIntegrations_validation_CreateSaml2_opts_IdpConfig_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("CreateSaml2SecurityIntegrationOptions.IdpConfig", "MetadataUrl", "IdpParameters"),
+				DefaultModify: func(opts *CreateSaml2SecurityIntegrationOptions) {
+					opts.IdpConfig.MetadataUrl = nil
+					opts.IdpConfig.IdpParameters = nil
+				},
+			},
+			validationCase[*CreateSaml2SecurityIntegrationOptions]{
+				Name:        case_SecurityIntegrations_validation_CreateSaml2_opts_IdpConfig_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("CreateSaml2SecurityIntegrationOptions.IdpConfig", "MetadataUrl", "IdpParameters"),
+				DefaultModify: func(opts *CreateSaml2SecurityIntegrationOptions) {
+					opts.IdpConfig.MetadataUrl = new("foo")
+					opts.IdpConfig.IdpParameters = &Saml2IdpParameters{}
 				},
 			},
 		).
@@ -1167,14 +1188,11 @@ var securityIntegrationsTests = SecurityIntegrationsTestsContext{
 			},
 			validationCase[*AlterSaml2SecurityIntegrationOptions]{
 				Name:        case_SecurityIntegrations_validation_AlterSaml2_opts_Set_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterSaml2SecurityIntegrationOptions.Set", "Enabled", "Saml2Issuer", "Saml2SsoUrl", "Saml2Provider", "Saml2X509Cert", "AllowedUserDomains", "AllowedEmailPatterns", "Saml2SpInitiatedLoginPageLabel", "Saml2EnableSpInitiated", "Saml2SnowflakeX509Cert", "Saml2SignRequest", "Saml2RequestedNameidFormat", "Saml2PostLogoutRedirectUrl", "Saml2ForceAuthn", "Saml2SnowflakeIssuerUrl", "Saml2SnowflakeAcsUrl", "Comment"),
+				ExpectedErr: errAtLeastOneOf("AlterSaml2SecurityIntegrationOptions.Set", "Enabled", "IdpConfig", "AllowedUserDomains", "AllowedEmailPatterns", "Saml2SpInitiatedLoginPageLabel", "Saml2EnableSpInitiated", "Saml2SnowflakeX509Cert", "Saml2SignRequest", "Saml2RequestedNameidFormat", "Saml2PostLogoutRedirectUrl", "Saml2ForceAuthn", "Saml2SnowflakeIssuerUrl", "Saml2SnowflakeAcsUrl", "Comment"),
 				DefaultModify: func(opts *AlterSaml2SecurityIntegrationOptions) {
 					opts.Set = &Saml2IntegrationSet{}
 					opts.Set.Enabled = nil
-					opts.Set.Saml2Issuer = nil
-					opts.Set.Saml2SsoUrl = nil
-					opts.Set.Saml2Provider = nil
-					opts.Set.Saml2X509Cert = nil
+					opts.Set.IdpConfig = nil
 					opts.Set.AllowedUserDomains = nil
 					opts.Set.AllowedEmailPatterns = nil
 					opts.Set.Saml2SpInitiatedLoginPageLabel = nil
@@ -1187,6 +1205,39 @@ var securityIntegrationsTests = SecurityIntegrationsTestsContext{
 					opts.Set.Saml2SnowflakeIssuerUrl = nil
 					opts.Set.Saml2SnowflakeAcsUrl = nil
 					opts.Set.Comment = nil
+				},
+			},
+			validationCase[*AlterSaml2SecurityIntegrationOptions]{
+				Name:        case_SecurityIntegrations_validation_AlterSaml2_opts_Set_IdpConfig_ExactlyOneValueSet_NoneSet,
+				ExpectedErr: errExactlyOneOf("AlterSaml2SecurityIntegrationOptions.Set.IdpConfig", "MetadataUrl", "IdpParameters"),
+				DefaultModify: func(opts *AlterSaml2SecurityIntegrationOptions) {
+					opts.Set = &Saml2IntegrationSet{}
+					opts.Set.IdpConfig = &Saml2SetIdpConfig{}
+					opts.Set.IdpConfig.MetadataUrl = nil
+					opts.Set.IdpConfig.IdpParameters = nil
+				},
+			},
+			validationCase[*AlterSaml2SecurityIntegrationOptions]{
+				Name:        case_SecurityIntegrations_validation_AlterSaml2_opts_Set_IdpConfig_ExactlyOneValueSet_MoreThanOneSet,
+				ExpectedErr: errExactlyOneOf("AlterSaml2SecurityIntegrationOptions.Set.IdpConfig", "MetadataUrl", "IdpParameters"),
+				DefaultModify: func(opts *AlterSaml2SecurityIntegrationOptions) {
+					opts.Set = &Saml2IntegrationSet{}
+					opts.Set.IdpConfig = &Saml2SetIdpConfig{}
+					opts.Set.IdpConfig.MetadataUrl = new("foo")
+					opts.Set.IdpConfig.IdpParameters = &Saml2SetIdpParameters{}
+				},
+			},
+			validationCase[*AlterSaml2SecurityIntegrationOptions]{
+				Name:        case_SecurityIntegrations_validation_AlterSaml2_opts_Set_IdpConfig_IdpParameters_AtLeastOneValueSet,
+				ExpectedErr: errAtLeastOneOf("AlterSaml2SecurityIntegrationOptions.Set.IdpConfig.IdpParameters", "Saml2Issuer", "Saml2SsoUrl", "Saml2Provider", "Saml2X509Cert"),
+				DefaultModify: func(opts *AlterSaml2SecurityIntegrationOptions) {
+					opts.Set = &Saml2IntegrationSet{}
+					opts.Set.IdpConfig = &Saml2SetIdpConfig{}
+					opts.Set.IdpConfig.IdpParameters = &Saml2SetIdpParameters{}
+					opts.Set.IdpConfig.IdpParameters.Saml2Issuer = nil
+					opts.Set.IdpConfig.IdpParameters.Saml2SsoUrl = nil
+					opts.Set.IdpConfig.IdpParameters.Saml2Provider = nil
+					opts.Set.IdpConfig.IdpParameters.Saml2X509Cert = nil
 				},
 			},
 			validationCase[*AlterSaml2SecurityIntegrationOptions]{

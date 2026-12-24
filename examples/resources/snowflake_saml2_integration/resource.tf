@@ -7,6 +7,12 @@ resource "snowflake_saml2_integration" "saml_integration" {
   saml2_sso_url   = "https://example.com"
   saml2_x509_cert = file("cert.pem")
 }
+# resource using the IdP metadata URL (Okta and Microsoft Entra ID only)
+resource "snowflake_saml2_integration" "saml_integration_metadata_url" {
+  name         = "saml_integration_metadata_url"
+  enabled      = true
+  metadata_url = "https://integrator-26580.okta.com/app/ex2kbcS30N697/sso/saml/metadata"
+}
 # resource with all fields set
 resource "snowflake_saml2_integration" "test" {
   allowed_email_patterns              = ["^(.+dev)@example.com$"]

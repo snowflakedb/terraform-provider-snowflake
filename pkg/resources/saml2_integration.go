@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"reflect"
+	"slices"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
@@ -16,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 )
 
 var saml2IntegrationSchema = map[string]*schema.Schema{
@@ -34,28 +36,48 @@ var saml2IntegrationSchema = map[string]*schema.Schema{
 		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShow("enabled"),
 		Description:      booleanStringFieldDescription("Specifies whether this security integration is enabled or disabled."),
 	},
+	"metadata_url": {
+		Type:          schema.TypeString,
+		Optional:      true,
+		ExactlyOneOf:  []string{"metadata_url", "saml2_issuer"},
+		ConflictsWith: []string{"saml2_issuer", "saml2_sso_url", "saml2_provider", "saml2_x509_cert"},
+		ValidateFunc:  validation.StringIsNotEmpty,
+		Description:   "The metadata URL of the IdP. Snowflake uses this URL to retrieve IdP configuration, including certificates. This parameter is supported only for Okta and Microsoft Entra ID. Conflicts with `saml2_issuer`, `saml2_sso_url`, `saml2_provider`, and `saml2_x509_cert`.",
+	},
 	"saml2_issuer": {
-		Type:        schema.TypeString,
-		Required:    true,
-		Description: "The string containing the IdP EntityID / Issuer.",
+		Type:          schema.TypeString,
+		Optional:      true,
+		ExactlyOneOf:  []string{"metadata_url", "saml2_issuer"},
+		RequiredWith:  []string{"saml2_sso_url", "saml2_provider", "saml2_x509_cert"},
+		ConflictsWith: []string{"metadata_url"},
+		ValidateFunc:  validation.StringIsNotEmpty,
+		Description:   "The string containing the IdP EntityID / Issuer. Required unless `metadata_url` is set. When `metadata_url` is set, the value retrieved from Snowflake is available in `describe_output`.",
 	},
 	"saml2_sso_url": {
-		Type:        schema.TypeString,
-		Required:    true,
-		Description: "The string containing the IdP SSO URL, where the user should be redirected by Snowflake (the Service Provider) with a SAML AuthnRequest message.",
+		Type:          schema.TypeString,
+		Optional:      true,
+		RequiredWith:  []string{"saml2_issuer", "saml2_provider", "saml2_x509_cert"},
+		ConflictsWith: []string{"metadata_url"},
+		ValidateFunc:  validation.StringIsNotEmpty,
+		Description:   "The string containing the IdP SSO URL, where the user should be redirected by Snowflake (the Service Provider) with a SAML AuthnRequest message. Required unless `metadata_url` is set. When `metadata_url` is set, the value retrieved from Snowflake is available in `describe_output`.",
 	},
 	"saml2_provider": {
 		Type:             schema.TypeString,
-		Required:         true,
+		Optional:         true,
+		RequiredWith:     []string{"saml2_issuer", "saml2_sso_url", "saml2_x509_cert"},
+		ConflictsWith:    []string{"metadata_url"},
 		ValidateDiagFunc: sdkValidation(sdk.ToSaml2SecurityIntegrationSaml2ProviderOption),
 		DiffSuppressFunc: NormalizeAndCompare(sdk.ToSaml2SecurityIntegrationSaml2ProviderOption),
-		Description:      fmt.Sprintf("The string describing the IdP. Valid options are: %v.", possibleValuesListed(sdk.AllSaml2SecurityIntegrationSaml2ProviderOptions)),
+		Description:      fmt.Sprintf("The string describing the IdP. Valid options are: %v. Required unless `metadata_url` is set. When `metadata_url` is set, the value retrieved from Snowflake is available in `describe_output`.", possibleValuesListed(sdk.AllSaml2SecurityIntegrationSaml2ProviderOptions)),
 	},
 	"saml2_x509_cert": {
-		Type:        schema.TypeString,
-		Required:    true,
-		Sensitive:   true,
-		Description: "The Base64 encoded IdP signing certificate on a single line without the leading -----BEGIN CERTIFICATE----- and ending -----END CERTIFICATE----- markers.",
+		Type:          schema.TypeString,
+		Optional:      true,
+		Sensitive:     true,
+		RequiredWith:  []string{"saml2_issuer", "saml2_sso_url", "saml2_provider"},
+		ConflictsWith: []string{"metadata_url"},
+		ValidateFunc:  validation.StringIsNotEmpty,
+		Description:   "The Base64 encoded IdP signing certificate on a single line without the leading -----BEGIN CERTIFICATE----- and ending -----END CERTIFICATE----- markers. Required unless `metadata_url` is set.",
 	},
 	"saml2_sp_initiated_login_page_label": {
 		Type:             schema.TypeString,
@@ -171,8 +193,9 @@ func SAML2Integration() *schema.Resource {
 			ForceNewIfChangeToEmptyString("saml2_snowflake_issuer_url"),
 			ForceNewIfChangeToEmptyString("saml2_snowflake_acs_url"),
 			ForceNewIfChangeToEmptyString("saml2_sp_initiated_login_page_label"),
+			forceNewIfSaml2MetadataUrlModeChanged(),
 			ComputedIfAnyAttributeChanged(saml2IntegrationSchema, ShowOutputAttributeName, "enabled", "comment"),
-			ComputedIfAnyAttributeChanged(saml2IntegrationSchema, DescribeOutputAttributeName, "saml2_issuer", "saml2_sso_url", "saml2_provider",
+			ComputedIfAnyAttributeChanged(saml2IntegrationSchema, DescribeOutputAttributeName, "metadata_url", "saml2_issuer", "saml2_sso_url", "saml2_provider",
 				"saml2_sp_initiated_login_page_label", "saml2_enable_sp_initiated", "saml2_sign_request", "saml2_requtedted_nameid_format",
 				"saml2_post_logout_redirect_url", "saml2_force_authn", "saml2_snowflake_issuer_url", "saml2_snowflake_acs_url", "allowed_user_domains",
 				"allowed_email_patterns"),
@@ -209,39 +232,7 @@ func ImportSaml2Integration(ctx context.Context, d *schema.ResourceData, meta an
 		return nil, err
 	}
 
-	samlIssuer, err := collections.FindFirst(integrationProperties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_ISSUER" })
-	if err != nil {
-		return nil, fmt.Errorf("failed to find saml2 saml issuer, err = %w", err)
-	}
-	if err := d.Set("saml2_issuer", samlIssuer.Value); err != nil {
-		return nil, err
-	}
-
-	ssoUrl, err := collections.FindFirst(integrationProperties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_SSO_URL" })
-	if err != nil {
-		return nil, fmt.Errorf("failed to find saml2 sso url, err = %w", err)
-	}
-	if err := d.Set("saml2_sso_url", ssoUrl.Value); err != nil {
-		return nil, err
-	}
-
-	samlProvider, err := collections.FindFirst(integrationProperties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_PROVIDER" })
-	if err != nil {
-		return nil, fmt.Errorf("failed to find saml2 provider, err = %w", err)
-	}
-	samlProviderValue, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(samlProvider.Value)
-	if err != nil {
-		return nil, err
-	}
-	if err := d.Set("saml2_provider", samlProviderValue); err != nil {
-		return nil, err
-	}
-
-	x509Cert, err := collections.FindFirst(integrationProperties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_X509_CERT" })
-	if err != nil {
-		return nil, fmt.Errorf("failed to find saml2 x509 cert, err = %w", err)
-	}
-	if err := d.Set("saml2_x509_cert", x509Cert.Value); err != nil {
+	if err := setSaml2IdpFields(d, integrationProperties); err != nil {
 		return nil, err
 	}
 
@@ -354,18 +345,24 @@ func CreateContextSAML2Integration(ctx context.Context, d *schema.ResourceData, 
 		return diag.FromErr(err)
 	}
 
-	samlProvider, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(d.Get("saml2_provider").(string))
-	if err != nil {
-		return diag.FromErr(err)
+	var idpConfig *sdk.Saml2IdpConfigRequest
+	if metadataUrl, ok := d.GetOk("metadata_url"); ok {
+		idpConfig = sdk.NewSaml2IdpConfigRequest().WithMetadataUrl(metadataUrl.(string))
+	} else {
+		samlProvider, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(d.Get("saml2_provider").(string))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+		idpConfig = sdk.NewSaml2IdpConfigRequest().WithIdpParameters(
+			*sdk.NewSaml2IdpParametersRequest(
+				d.Get("saml2_issuer").(string),
+				d.Get("saml2_sso_url").(string),
+				samlProvider,
+				d.Get("saml2_x509_cert").(string),
+			),
+		)
 	}
-
-	req := sdk.NewCreateSaml2SecurityIntegrationRequest(
-		id,
-		d.Get("saml2_issuer").(string),
-		d.Get("saml2_sso_url").(string),
-		samlProvider,
-		d.Get("saml2_x509_cert").(string),
-	)
+	req := sdk.NewCreateSaml2SecurityIntegrationRequest(id, *idpConfig)
 
 	if v := d.Get("enabled").(string); v != BooleanDefault {
 		parsed, err := booleanStringToBool(v)
@@ -493,39 +490,7 @@ func ReadContextSAML2Integration(withExternalChangesMarking bool) schema.ReadCon
 			return diag.FromErr(err)
 		}
 
-		samlIssuer, err := collections.FindFirst(integrationProperties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_ISSUER" })
-		if err != nil {
-			return diag.FromErr(fmt.Errorf("failed to find saml2 saml issuer, err = %w", err))
-		}
-		if err := d.Set("saml2_issuer", samlIssuer.Value); err != nil {
-			return diag.FromErr(err)
-		}
-
-		ssoUrl, err := collections.FindFirst(integrationProperties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_SSO_URL" })
-		if err != nil {
-			return diag.FromErr(fmt.Errorf("failed to find saml2 sso url, err = %w", err))
-		}
-		if err := d.Set("saml2_sso_url", ssoUrl.Value); err != nil {
-			return diag.FromErr(err)
-		}
-
-		samlProvider, err := collections.FindFirst(integrationProperties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_PROVIDER" })
-		if err != nil {
-			return diag.FromErr(fmt.Errorf("failed to find saml2 provider, err = %w", err))
-		}
-		samlProviderValue, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(samlProvider.Value)
-		if err != nil {
-			return diag.FromErr(err)
-		}
-		if err := d.Set("saml2_provider", samlProviderValue); err != nil {
-			return diag.FromErr(err)
-		}
-
-		x509Cert, err := collections.FindFirst(integrationProperties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_X509_CERT" })
-		if err != nil {
-			return diag.FromErr(fmt.Errorf("failed to find saml2 x509 cert, err = %w", err))
-		}
-		if err := d.Set("saml2_x509_cert", x509Cert.Value); err != nil {
+		if err := setSaml2IdpFields(d, integrationProperties); err != nil {
 			return diag.FromErr(err)
 		}
 
@@ -624,6 +589,7 @@ func ReadContextSAML2Integration(withExternalChangesMarking bool) schema.ReadCon
 
 		if err = setStateToValuesFromConfig(d, saml2IntegrationSchema, []string{
 			"enabled",
+			"metadata_url",
 			"saml2_enable_sp_initiated",
 			"saml2_sign_request",
 			"saml2_requested_nameid_format",
@@ -669,25 +635,38 @@ func UpdateContextSAML2Integration(ctx context.Context, d *schema.ResourceData, 
 		}
 	}
 
-	if d.HasChange("saml2_issuer") {
-		set.WithSaml2Issuer(d.Get("saml2_issuer").(string))
-	}
-
-	if d.HasChange("saml2_sso_url") {
-		set.WithSaml2SsoUrl(d.Get("saml2_sso_url").(string))
-	}
-
-	if d.HasChange("saml2_provider") {
-		valueRaw := d.Get("saml2_provider").(string)
-		value, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(valueRaw)
-		if err != nil {
-			return diag.FromErr(err)
+	if d.HasChange("metadata_url") {
+		if v, ok := d.GetOk("metadata_url"); ok {
+			set.WithIdpConfig(*sdk.NewSaml2SetIdpConfigRequest().WithMetadataUrl(v.(string)))
 		}
-		set.WithSaml2Provider(value)
 	}
 
-	if d.HasChange("saml2_x509_cert") {
-		set.WithSaml2X509Cert(d.Get("saml2_x509_cert").(string))
+	if _, metadataUrlConfigured := d.GetOk("metadata_url"); !metadataUrlConfigured {
+		idpParameters := sdk.NewSaml2SetIdpParametersRequest()
+		if d.HasChange("saml2_issuer") {
+			idpParameters.WithSaml2Issuer(d.Get("saml2_issuer").(string))
+		}
+
+		if d.HasChange("saml2_sso_url") {
+			idpParameters.WithSaml2SsoUrl(d.Get("saml2_sso_url").(string))
+		}
+
+		if d.HasChange("saml2_provider") {
+			valueRaw := d.Get("saml2_provider").(string)
+			value, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(valueRaw)
+			if err != nil {
+				return diag.FromErr(err)
+			}
+			idpParameters.WithSaml2Provider(value)
+		}
+
+		if d.HasChange("saml2_x509_cert") {
+			idpParameters.WithSaml2X509Cert(d.Get("saml2_x509_cert").(string))
+		}
+
+		if !reflect.DeepEqual(*idpParameters, sdk.Saml2SetIdpParametersRequest{}) {
+			set.WithIdpConfig(*sdk.NewSaml2SetIdpConfigRequest().WithIdpParameters(*idpParameters))
+		}
 	}
 
 	if d.HasChange("saml2_sp_initiated_login_page_label") {
@@ -830,4 +809,121 @@ func DeleteContextSAM2LIntegration(ctx context.Context, d *schema.ResourceData, 
 
 	d.SetId("")
 	return nil
+}
+
+var saml2ManualIdpFields = []string{"saml2_issuer", "saml2_sso_url", "saml2_provider", "saml2_x509_cert"}
+
+// saml2ConfigValueState describes a string attribute in the configuration. A value that is not known during plan
+// (e.g. an output of a resource that is not created yet) is neither set nor missing.
+type saml2ConfigValueState int
+
+const (
+	saml2ConfigValueMissing saml2ConfigValueState = iota
+	saml2ConfigValueUnknown
+	saml2ConfigValueSet
+)
+
+func getSaml2ConfigValueState(d *schema.ResourceDiff, key string) saml2ConfigValueState {
+	rawConfig := d.GetRawConfig()
+	if rawConfig.IsNull() {
+		return saml2ConfigValueMissing
+	}
+	if !rawConfig.IsKnown() {
+		return saml2ConfigValueUnknown
+	}
+	value, ok := rawConfig.AsValueMap()[key]
+	switch {
+	case !ok:
+		return saml2ConfigValueMissing
+	case !value.IsKnown():
+		return saml2ConfigValueUnknown
+	case value.IsNull() || value.AsString() == "":
+		return saml2ConfigValueMissing
+	default:
+		return saml2ConfigValueSet
+	}
+}
+
+func anySaml2ManualIdpFieldInState(d *schema.ResourceDiff, state saml2ConfigValueState) bool {
+	return slices.ContainsFunc(saml2ManualIdpFields, func(field string) bool {
+		return getSaml2ConfigValueState(d, field) == state
+	})
+}
+
+func forceNewIfSaml2MetadataUrlModeChanged() schema.CustomizeDiffFunc {
+	return func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+		if d.Id() == "" {
+			return nil
+		}
+		oldMetadataUrl, _ := d.GetChange("metadata_url")
+		oldMetadataMode := oldMetadataUrl.(string) != ""
+
+		metadataUrl := getSaml2ConfigValueState(d, "metadata_url")
+		// An unknown metadata_url has to resolve to a value when the manual IdP fields are incomplete.
+		newMetadataMode := metadataUrl == saml2ConfigValueSet ||
+			metadataUrl == saml2ConfigValueUnknown && anySaml2ManualIdpFieldInState(d, saml2ConfigValueMissing)
+		if oldMetadataMode == newMetadataMode {
+			return nil
+		}
+		// ResourceDiff does not report a change from an empty to an unknown value, so metadata_url alone is not enough.
+		for _, field := range append([]string{"metadata_url"}, saml2ManualIdpFields...) {
+			if d.HasChange(field) {
+				if err := d.ForceNew(field); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+}
+
+func setSaml2IdpFields(d *schema.ResourceData, properties []sdk.SecurityIntegrationProperty) error {
+	metadataUrl, err := collections.FindFirst(properties, func(p sdk.SecurityIntegrationProperty) bool { return p.Name == "METADATA_URL" })
+	isMetadataMode := err == nil && metadataUrl.Value != ""
+	if isMetadataMode {
+		for _, field := range saml2ManualIdpFields {
+			if err := d.Set(field, nil); err != nil {
+				return err
+			}
+		}
+		return d.Set("metadata_url", metadataUrl.Value)
+	}
+
+	samlIssuer, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_ISSUER" })
+	if err != nil {
+		return fmt.Errorf("failed to find saml2 saml issuer, err = %w", err)
+	}
+	if err := d.Set("saml2_issuer", samlIssuer.Value); err != nil {
+		return err
+	}
+
+	ssoUrl, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_SSO_URL" })
+	if err != nil {
+		return fmt.Errorf("failed to find saml2 sso url, err = %w", err)
+	}
+	if err := d.Set("saml2_sso_url", ssoUrl.Value); err != nil {
+		return err
+	}
+
+	samlProvider, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_PROVIDER" })
+	if err != nil {
+		return fmt.Errorf("failed to find saml2 provider, err = %w", err)
+	}
+	samlProviderValue, err := sdk.ToSaml2SecurityIntegrationSaml2ProviderOption(samlProvider.Value)
+	if err != nil {
+		return err
+	}
+	if err := d.Set("saml2_provider", samlProviderValue); err != nil {
+		return err
+	}
+
+	x509Cert, err := collections.FindFirst(properties, func(property sdk.SecurityIntegrationProperty) bool { return property.Name == "SAML2_X509_CERT" })
+	if err != nil {
+		return fmt.Errorf("failed to find saml2 x509 cert, err = %w", err)
+	}
+	if err := d.Set("saml2_x509_cert", x509Cert.Value); err != nil {
+		return err
+	}
+
+	return d.Set("metadata_url", nil)
 }

@@ -40,6 +40,17 @@ const (
 	SkipManagedAccountTest   env = "TEST_SF_TF_SKIP_MANAGED_ACCOUNT_TEST"
 	SkipSamlIntegrationTest  env = "TEST_SF_TF_SKIP_SAML_INTEGRATION_TEST"
 
+	// Saml2MetadataUrl is a reachable IdP metadata URL used by SAML2 METADATA_URL tests.
+	// Snowflake fetches this URL at create time, so a fake URL cannot be used.
+	// SAML2 integrations that share an IdP issuer cannot coexist in the same account.
+	// Tests that create an integration from this URL must drop it in t.Cleanup, and
+	// must not run in parallel with other tests that use the same URL.
+	Saml2MetadataUrl env = envPrefix + "SAML2_METADATA_URL"
+	// Saml2MetadataUrlUpdated is a second reachable IdP metadata URL used to assert
+	// in-place METADATA_URL updates. It has the same issuer-uniqueness and cleanup
+	// constraints as Saml2MetadataUrl.
+	Saml2MetadataUrlUpdated env = envPrefix + "SAML2_METADATA_URL_UPDATED"
+
 	EnableAcceptance            env = resource.EnvTfAcc
 	EnableSweep                 env = "TEST_SF_TF_ENABLE_SWEEP"
 	EnableManual                env = "TEST_SF_TF_ENABLE_MANUAL_TESTS"

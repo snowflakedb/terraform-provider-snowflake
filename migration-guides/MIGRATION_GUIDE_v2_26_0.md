@@ -74,6 +74,22 @@ resource "snowflake_pipe" "example" {
 
 State is upgraded automatically. The next refresh reads the name that Snowflake reports. If your configuration still uses another case, the next plan shows a change to that name, and applying it fails because Snowflake finds no integration with that name. Change the value to the exact name of the integration.
 
+### *(new feature)* snowflake_saml2_integration: new `metadata_url` field
+
+We have added the optional `metadata_url` field to the [`snowflake_saml2_integration`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/saml2_integration) resource. It maps to [`METADATA_URL`](https://docs.snowflake.com/en/sql-reference/sql/create-security-integration-saml2) on a SAML2 security integration. Snowflake uses the URL to retrieve IdP configuration, including certificates. This parameter is supported only for Okta and Microsoft Entra ID.
+
+`metadata_url` is mutually exclusive with the manual IdP fields `saml2_issuer`, `saml2_sso_url`, `saml2_provider`, and `saml2_x509_cert`. When `DESCRIBE INTEGRATION` returns a non-empty `METADATA_URL`, the provider stores it in `metadata_url` and leaves the four manual IdP fields empty. For integrations whose `METADATA_URL` is missing or empty, the provider instead stores those four fields from `DESCRIBE INTEGRATION`.
+
+Switching between `metadata_url` and the manual IdP fields recreates the resource. `ALTER ... REFRESH METADATA_URL` is not supported yet.
+
+```terraform
+resource "snowflake_saml2_integration" "saml_integration_metadata_url" {
+  name         = "saml_integration_metadata_url"
+  enabled      = true
+  metadata_url = "https://integrator-26580.okta.com/app/ex2kbcS30N697/sso/saml/metadata"
+}
+```
+
 ### *(new feature)* Permissive import mode rolled out to more resources
 
 The [`IMPORT_PERMISSIVE_MODE` opt-in experiment](../MIGRATION_GUIDE.md#new-feature-opt-in-experiment-permissive-import-mode) now supports more resources, including the Git repository OAuth 2.0 and token API integration resources. The linked entry explains the enforcing and permissive import modes and how to enable the experiment. The [experimental features section of the v2.26.0 documentation](https://registry.terraform.io/providers/snowflakedb/snowflake/2.26.0/docs#experimental-features) lists all the supported resources.

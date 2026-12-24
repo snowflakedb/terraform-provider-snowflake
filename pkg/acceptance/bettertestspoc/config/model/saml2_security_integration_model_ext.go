@@ -25,6 +25,17 @@ func Saml2SecurityIntegrationVar(
 	return s
 }
 
+func Saml2SecurityIntegrationWithMetadataUrl(
+	resourceName string,
+	name string,
+	metadataUrl string,
+) *Saml2SecurityIntegrationModel {
+	s := &Saml2SecurityIntegrationModel{ResourceModelMeta: config.Meta(resourceName, resources.Saml2SecurityIntegration)}
+	s.WithName(name)
+	s.WithMetadataUrl(metadataUrl)
+	return s
+}
+
 func (s *Saml2SecurityIntegrationModel) WithAllowedEmailPatterns(values ...string) *Saml2SecurityIntegrationModel {
 	s.AllowedEmailPatterns = tfconfig.SetVariable(
 		collections.Map(values, func(value string) tfconfig.Variable {

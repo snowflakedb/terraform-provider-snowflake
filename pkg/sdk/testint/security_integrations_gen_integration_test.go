@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
@@ -128,7 +129,17 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		t.Helper()
 		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
 		issuer := testClientHelper().Ids.Alpha()
-		saml2Req := sdk.NewCreateSaml2SecurityIntegrationRequest(id, issuer, "https://example.com", sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom, cert)
+		saml2Req := sdk.NewCreateSaml2SecurityIntegrationRequest(
+			id,
+			*sdk.NewSaml2IdpConfigRequest().WithIdpParameters(
+				*sdk.NewSaml2IdpParametersRequest(
+					issuer,
+					"https://example.com",
+					sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom,
+					cert,
+				),
+			),
+		)
 		if with != nil {
 			with(saml2Req)
 		}
@@ -326,6 +337,11 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "SAML2_SNOWFLAKE_ACS_URL", Type: "String", Value: d.snowflakeAcsURL, Default: ""})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "ALLOWED_USER_DOMAINS", Type: "List", Value: d.allowedUserDomains, Default: "[]"})
 		assert.Contains(t, details, sdk.SecurityIntegrationProperty{Name: "ALLOWED_EMAIL_PATTERNS", Type: "List", Value: d.allowedEmailPatterns, Default: "[]"})
+		if metadataUrl, err := collections.FindFirst(details, func(property sdk.SecurityIntegrationProperty) bool {
+			return property.Name == "METADATA_URL"
+		}); err == nil {
+			assert.Empty(t, metadataUrl.Value)
+		}
 		// TODO(SNOW-1479617): assert SAML2_SNOWFLAKE_X509_CERT
 	}
 
@@ -1017,10 +1033,13 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 			WithSet(
 				*sdk.NewSaml2IntegrationSetRequest().
 					WithEnabled(true).
-					WithSaml2Issuer(issuer).
-					WithSaml2SsoUrl("http://example.com").
-					WithSaml2Provider("OKTA").
-					WithSaml2X509Cert(cert).
+					WithIdpConfig(*sdk.NewSaml2SetIdpConfigRequest().WithIdpParameters(
+						*sdk.NewSaml2SetIdpParametersRequest().
+							WithSaml2Issuer(issuer).
+							WithSaml2SsoUrl("http://example.com").
+							WithSaml2Provider("OKTA").
+							WithSaml2X509Cert(cert),
+					)).
 					WithComment("a").
 					WithSaml2EnableSpInitiated(true).
 					WithSaml2ForceAuthn(true).
@@ -1040,6 +1059,7 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 
 		details, err := client.SecurityIntegrations.Describe(ctx, id)
 		require.NoError(t, err)
+		require.Empty(t, saml2DescribeProperty(t, details, "METADATA_URL").Value)
 
 		assertSAML2Describe(t, details, saml2Details{
 			provider:                  string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionOkta),
@@ -1083,6 +1103,39 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		setRequest := sdk.NewAlterSaml2SecurityIntegrationRequest(id).WithRefreshSaml2SnowflakePrivateKey(true)
 		err := client.SecurityIntegrations.AlterSaml2(ctx, setRequest)
 		require.NoError(t, err)
+	})
+
+	t.Run("CreateAndAlterSaml2WithMetadataUrl", func(t *testing.T) {
+		metadataUrl := testenvs.GetOrSkipTest(t, testenvs.Saml2MetadataUrl)
+
+		id := testClientHelper().Ids.RandomAccountObjectIdentifier()
+		req := sdk.NewCreateSaml2SecurityIntegrationRequest(
+			id,
+			*sdk.NewSaml2IdpConfigRequest().WithMetadataUrl(metadataUrl),
+		).
+			WithEnabled(true)
+		err := client.SecurityIntegrations.CreateSaml2(ctx, req)
+		require.NoError(t, err)
+		t.Cleanup(testClientHelper().SecurityIntegration.DropSecurityIntegrationFunc(t, id))
+
+		details, err := client.SecurityIntegrations.Describe(ctx, id)
+		require.NoError(t, err)
+		require.Equal(t, metadataUrl, saml2DescribeProperty(t, details, "METADATA_URL").Value)
+		require.NotEmpty(t, saml2DescribeProperty(t, details, "SAML2_ISSUER").Value)
+		require.NotEmpty(t, saml2DescribeProperty(t, details, "SAML2_SSO_URL").Value)
+		require.NotEmpty(t, saml2DescribeProperty(t, details, "SAML2_PROVIDER").Value)
+		require.NotEmpty(t, saml2DescribeProperty(t, details, "SAML2_X509_CERT").Value)
+
+		updatedMetadataUrl := metadataUrl
+		err = client.SecurityIntegrations.AlterSaml2(ctx, sdk.NewAlterSaml2SecurityIntegrationRequest(id).
+			WithSet(*sdk.NewSaml2IntegrationSetRequest().WithIdpConfig(
+				*sdk.NewSaml2SetIdpConfigRequest().WithMetadataUrl(updatedMetadataUrl),
+			)))
+		require.NoError(t, err)
+
+		details, err = client.SecurityIntegrations.Describe(ctx, id)
+		require.NoError(t, err)
+		require.Equal(t, updatedMetadataUrl, saml2DescribeProperty(t, details, "METADATA_URL").Value)
 	})
 
 	t.Run("Drop", func(t *testing.T) {
@@ -1188,4 +1241,11 @@ func TestInt_SecurityIntegrations(t *testing.T) {
 		assert.Contains(t, returnedIntegrations, *si1)
 		assert.NotContains(t, returnedIntegrations, *si2)
 	})
+}
+
+func saml2DescribeProperty(t *testing.T, details []sdk.SecurityIntegrationProperty, name string) sdk.SecurityIntegrationProperty {
+	t.Helper()
+	property, err := collections.FindFirst(details, func(p sdk.SecurityIntegrationProperty) bool { return p.Name == name })
+	require.NoError(t, err, "expected DESCRIBE to return %s", name)
+	return *property
 }

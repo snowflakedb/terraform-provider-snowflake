@@ -63,6 +63,11 @@ func (s *Saml2SecurityIntegrationResourceAssert) HasFullyQualifiedName(expected 
 	return s
 }
 
+func (s *Saml2SecurityIntegrationResourceAssert) HasMetadataUrl(expected string) *Saml2SecurityIntegrationResourceAssert {
+	s.StringValueSet("metadata_url", expected)
+	return s
+}
+
 func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2EnableSpInitiated(expected string) *Saml2SecurityIntegrationResourceAssert {
 	s.StringValueSet("saml2_enable_sp_initiated", expected)
 	return s
@@ -152,6 +157,11 @@ func (s *Saml2SecurityIntegrationResourceAssert) HasFullyQualifiedNameString(exp
 	return s
 }
 
+func (s *Saml2SecurityIntegrationResourceAssert) HasMetadataUrlString(expected string) *Saml2SecurityIntegrationResourceAssert {
+	s.ValueSet("metadata_url", expected)
+	return s
+}
+
 func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2EnableSpInitiatedString(expected string) *Saml2SecurityIntegrationResourceAssert {
 	s.ValueSet("saml2_enable_sp_initiated", expected)
 	return s
@@ -233,6 +243,11 @@ func (s *Saml2SecurityIntegrationResourceAssert) HasNoEnabled() *Saml2SecurityIn
 
 func (s *Saml2SecurityIntegrationResourceAssert) HasNoFullyQualifiedName() *Saml2SecurityIntegrationResourceAssert {
 	s.ValueNotSet("fully_qualified_name")
+	return s
+}
+
+func (s *Saml2SecurityIntegrationResourceAssert) HasNoMetadataUrl() *Saml2SecurityIntegrationResourceAssert {
+	s.ValueNotSet("metadata_url")
 	return s
 }
 
@@ -325,6 +340,11 @@ func (s *Saml2SecurityIntegrationResourceAssert) HasFullyQualifiedNameEmpty() *S
 	return s
 }
 
+func (s *Saml2SecurityIntegrationResourceAssert) HasMetadataUrlEmpty() *Saml2SecurityIntegrationResourceAssert {
+	s.ValueSet("metadata_url", "")
+	return s
+}
+
 func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2EnableSpInitiatedEmpty() *Saml2SecurityIntegrationResourceAssert {
 	s.ValueSet("saml2_enable_sp_initiated", "")
 	return s
@@ -335,8 +355,18 @@ func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2ForceAuthnEmpty() *Saml
 	return s
 }
 
+func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2IssuerEmpty() *Saml2SecurityIntegrationResourceAssert {
+	s.ValueSet("saml2_issuer", "")
+	return s
+}
+
 func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2PostLogoutRedirectUrlEmpty() *Saml2SecurityIntegrationResourceAssert {
 	s.ValueSet("saml2_post_logout_redirect_url", "")
+	return s
+}
+
+func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2ProviderEmpty() *Saml2SecurityIntegrationResourceAssert {
+	s.ValueSet("saml2_provider", "")
 	return s
 }
 
@@ -365,6 +395,16 @@ func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2SpInitiatedLoginPageLab
 	return s
 }
 
+func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2SsoUrlEmpty() *Saml2SecurityIntegrationResourceAssert {
+	s.ValueSet("saml2_sso_url", "")
+	return s
+}
+
+func (s *Saml2SecurityIntegrationResourceAssert) HasSaml2X509CertEmpty() *Saml2SecurityIntegrationResourceAssert {
+	s.ValueSet("saml2_x509_cert", "")
+	return s
+}
+
 ///////////////////////////////
 // Attribute presence checks //
 ///////////////////////////////
@@ -386,6 +426,11 @@ func (s *Saml2SecurityIntegrationResourceAssert) HasEnabledNotEmpty() *Saml2Secu
 
 func (s *Saml2SecurityIntegrationResourceAssert) HasFullyQualifiedNameNotEmpty() *Saml2SecurityIntegrationResourceAssert {
 	s.ValuePresent("fully_qualified_name")
+	return s
+}
+
+func (s *Saml2SecurityIntegrationResourceAssert) HasMetadataUrlNotEmpty() *Saml2SecurityIntegrationResourceAssert {
+	s.ValuePresent("metadata_url")
 	return s
 }
 
