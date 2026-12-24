@@ -22,8 +22,10 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
+	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 )
 
@@ -1154,6 +1156,37 @@ func TestAcc_Saml2Integration_IdentifierQuotingDiffSuppression(t *testing.T) {
 	})
 }
 
+func saml2TerraformDataConfig(resourceName string) string {
+	return fmt.Sprintf("resource \"terraform_data\" %q {}\n", resourceName)
+}
+
+func saml2TerraformDataConfigWithInput(resourceName, input string) string {
+	return fmt.Sprintf("resource \"terraform_data\" %q {\n  input = %q\n}\n", resourceName, input)
+}
+
+func saml2UnknownOutputRef(resourceName string) string {
+	return fmt.Sprintf("terraform_data.%s.output", resourceName)
+}
+
+func saml2PlanOnlyTestCase(t *testing.T, config string, configVariables tfconfig.Variables, expectError *regexp.Regexp) {
+	t.Helper()
+	step := resource.TestStep{
+		Config:          config,
+		ConfigVariables: configVariables,
+		PlanOnly:        true,
+	}
+	if expectError != nil {
+		step.ExpectError = expectError
+	}
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{step},
+	})
+}
+
 func TestAcc_Saml2Integration_metadataUrlConflictsWithManualIdpParameters(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 	issuer := testClient().Ids.Alpha()
@@ -1166,6 +1199,72 @@ func TestAcc_Saml2Integration_metadataUrlConflictsWithManualIdpParameters(t *tes
 	conflictModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom), validUrl, temporaryVariableName).
 		WithMetadataUrl("https://idp.example.com/metadata")
 
+	saml2PlanOnlyTestCase(t, accconfig.FromModels(t, conflictModel, temporaryVariableModel), configVariables, regexp.MustCompile(`conflicts with`))
+}
+
+func TestAcc_Saml2Integration_missingMetadataUrlAndManualIdpParameters(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	missingModel := model.Saml2SecurityIntegrationWithMetadataUrl("test", id.Name(), "https://idp.example.com/metadata")
+	missingModel.MetadataUrl = nil
+
+	saml2PlanOnlyTestCase(t, accconfig.FromModels(t, missingModel), nil, regexp.MustCompile("one of `metadata_url,saml2_issuer` must be specified"))
+}
+
+func TestAcc_Saml2Integration_incompleteManualIdpParameters(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	issuer := testClient().Ids.Alpha()
+	incompleteModel := model.Saml2SecurityIntegration("test", id.Name()).
+		WithSaml2Issuer(issuer)
+
+	saml2PlanOnlyTestCase(t, accconfig.FromModels(t, incompleteModel), nil, regexp.MustCompile("all of `saml2_issuer,saml2_provider,saml2_sso_url,saml2_x509_cert` must be specified"))
+}
+
+func TestAcc_Saml2Integration_emptyMetadataUrl(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	emptyUrlModel := model.Saml2SecurityIntegrationWithMetadataUrl("test", id.Name(), "")
+
+	saml2PlanOnlyTestCase(t, accconfig.FromModels(t, emptyUrlModel), nil, regexp.MustCompile(`expected "metadata_url" to not be an empty string`))
+}
+
+func TestAcc_Saml2Integration_emptyManualIdpParameter(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	cert := random.GenerateX509(t)
+	validUrl := "https://example.com"
+
+	temporaryVariableName := "saml2_x509_cert"
+	temporaryVariableModel, configVariables := accconfig.SecretStringVariableModelWithConfigVariables(temporaryVariableName, cert)
+
+	emptyIssuerModel := model.Saml2SecurityIntegrationVar("test", id.Name(), "", string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom), validUrl, temporaryVariableName)
+
+	saml2PlanOnlyTestCase(t, accconfig.FromModels(t, emptyIssuerModel, temporaryVariableModel), configVariables, regexp.MustCompile(`expected "saml2_issuer" to not be an empty string`))
+}
+
+func TestAcc_Saml2Integration_emptySaml2Provider(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	issuer := testClient().Ids.Alpha()
+	cert := random.GenerateX509(t)
+	validUrl := "https://example.com"
+
+	temporaryVariableName := "saml2_x509_cert"
+	temporaryVariableModel, configVariables := accconfig.SecretStringVariableModelWithConfigVariables(temporaryVariableName, cert)
+
+	emptyProviderModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, "", validUrl, temporaryVariableName)
+
+	saml2PlanOnlyTestCase(t, accconfig.FromModels(t, emptyProviderModel, temporaryVariableModel), configVariables, regexp.MustCompile(`invalid saml2 security integration saml2 provider option:`))
+}
+
+func TestAcc_Saml2Integration_unknownManualCertificate(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	issuer := testClient().Ids.Alpha()
+	validUrl := "https://example.com"
+	unknownCertResource := "saml2_unknown_cert"
+
+	manualModel := model.Saml2SecurityIntegration("test", id.Name()).
+		WithSaml2Issuer(issuer).
+		WithSaml2Provider(string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom)).
+		WithSaml2SsoUrl(validUrl).
+		WithSaml2X509CertValue(accconfig.UnquotedWrapperVariable(saml2UnknownOutputRef(unknownCertResource)))
+
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -1173,7 +1272,65 @@ func TestAcc_Saml2Integration_metadataUrlConflictsWithManualIdpParameters(t *tes
 		},
 		Steps: []resource.TestStep{
 			{
-				Config:          accconfig.FromModels(t, conflictModel, temporaryVariableModel),
+				Config:   saml2TerraformDataConfig(unknownCertResource) + accconfig.FromModels(t, manualModel),
+				PlanOnly: true,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectUnknownValue(manualModel.ResourceReference(), tfjsonpath.New("saml2_x509_cert")),
+					},
+				},
+			},
+		},
+	})
+}
+
+func TestAcc_Saml2Integration_unknownMetadataUrl(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	unknownUrlResource := "saml2_unknown_metadata_url"
+
+	metadataModel := model.Saml2SecurityIntegration("test", id.Name()).
+		WithMetadataUrlValue(accconfig.UnquotedWrapperVariable(saml2UnknownOutputRef(unknownUrlResource)))
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:   saml2TerraformDataConfig(unknownUrlResource) + accconfig.FromModels(t, metadataModel),
+				PlanOnly: true,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectUnknownValue(metadataModel.ResourceReference(), tfjsonpath.New("metadata_url")),
+					},
+				},
+			},
+		},
+	})
+}
+
+func TestAcc_Saml2Integration_unknownMetadataUrlConflictsWithManualIdpParameters(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	issuer := testClient().Ids.Alpha()
+	cert := random.GenerateX509(t)
+	validUrl := "https://example.com"
+	unknownUrlResource := "saml2_unknown_metadata_url"
+
+	temporaryVariableName := "saml2_x509_cert"
+	temporaryVariableModel, configVariables := accconfig.SecretStringVariableModelWithConfigVariables(temporaryVariableName, cert)
+
+	conflictModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom), validUrl, temporaryVariableName).
+		WithMetadataUrlValue(accconfig.UnquotedWrapperVariable(saml2UnknownOutputRef(unknownUrlResource)))
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:          saml2TerraformDataConfig(unknownUrlResource) + accconfig.FromModels(t, conflictModel, temporaryVariableModel),
 				ConfigVariables: configVariables,
 				PlanOnly:        true,
 				ExpectError:     regexp.MustCompile(`conflicts with`),
@@ -1182,21 +1339,73 @@ func TestAcc_Saml2Integration_metadataUrlConflictsWithManualIdpParameters(t *tes
 	})
 }
 
-func TestAcc_Saml2Integration_missingMetadataUrlAndManualIdpParameters(t *testing.T) {
+func TestAcc_Saml2Integration_manualModeUpdateDoesNotRecreate(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
-	missingModel := model.Saml2SecurityIntegrationWithMetadataUrl("test", id.Name(), "https://idp.example.com/metadata")
-	missingModel.MetadataUrl = nil
+	issuer, updatedIssuer := testClient().Ids.Alpha(), testClient().Ids.Alpha()
+	cert := random.GenerateX509(t)
+	validUrl := "https://example.com"
+
+	temporaryVariableName := "saml2_x509_cert"
+	temporaryVariableModel, configVariables := accconfig.SecretStringVariableModelWithConfigVariables(temporaryVariableName, cert)
+
+	manualModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom), validUrl, temporaryVariableName)
+	updatedManualModel := model.Saml2SecurityIntegrationVar("test", id.Name(), updatedIssuer, string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom), validUrl, temporaryVariableName)
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
+		CheckDestroy: CheckDestroy(t, resources.Saml2SecurityIntegration),
 		Steps: []resource.TestStep{
 			{
-				Config:      accconfig.FromModels(t, missingModel),
-				PlanOnly:    true,
-				ExpectError: regexp.MustCompile(`either metadata_url or all of saml2_issuer, saml2_sso_url, saml2_provider, and saml2_x509_cert must be set`),
+				Config:          accconfig.FromModels(t, manualModel, temporaryVariableModel),
+				ConfigVariables: configVariables,
+			},
+			{
+				Config:          accconfig.FromModels(t, updatedManualModel, temporaryVariableModel),
+				ConfigVariables: configVariables,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(updatedManualModel.ResourceReference(), plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+		},
+	})
+}
+
+func TestAcc_Saml2Integration_unknownMetadataUrlUpdateDoesNotRecreate(t *testing.T) {
+	metadataUrl := testenvs.GetOrSkipTest(t, testenvs.Saml2MetadataUrl)
+	updatedMetadataUrl := testenvs.GetOrSkipTest(t, testenvs.Saml2MetadataUrlUpdated)
+
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	acsURL := testClient().Context.ACSURL(t)
+	issuerURL := testClient().Context.IssuerURL(t)
+	unknownUrlResource := "saml2_unknown_updated_metadata_url"
+
+	metadataModel := saml2MetadataUrlModel(id, metadataUrl, acsURL, issuerURL)
+	unknownUpdatedModel := saml2MetadataUrlModel(id, metadataUrl, acsURL, issuerURL).
+		WithMetadataUrlValue(accconfig.UnquotedWrapperVariable(saml2UnknownOutputRef(unknownUrlResource)))
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Saml2SecurityIntegration),
+		Steps: []resource.TestStep{
+			{
+				Config: accconfig.FromModels(t, metadataModel),
+			},
+			{
+				Config: saml2TerraformDataConfigWithInput(unknownUrlResource, updatedMetadataUrl) + accconfig.FromModels(t, unknownUpdatedModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(unknownUpdatedModel.ResourceReference(), plancheck.ResourceActionUpdate),
+						plancheck.ExpectUnknownValue(unknownUpdatedModel.ResourceReference(), tfjsonpath.New("metadata_url")),
+					},
+				},
 			},
 		},
 	})
