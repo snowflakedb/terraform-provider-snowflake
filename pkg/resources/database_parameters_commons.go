@@ -17,6 +17,8 @@ import (
 var (
 	databaseParametersSchema       = make(map[string]*schema.Schema)
 	sharedDatabaseParametersSchema = make(map[string]*schema.Schema)
+	// secondaryDatabaseParametersSchema is databaseParametersSchema without the parameters that cannot be set on a secondary database.
+	secondaryDatabaseParametersSchema = make(map[string]*schema.Schema)
 )
 
 var databaseParameterFieldNames = collections.Map(
@@ -29,9 +31,18 @@ var sharedDatabaseNotApplicableParameters = []string{
 	defs.MaxDataExtensionTimeInDays.SqlName,
 }
 
+// secondaryDatabaseNotApplicableParameters lists the parameters that are not part of the CREATE DATABASE ... AS REPLICA OF syntax.
+var secondaryDatabaseNotApplicableParameters = []string{
+	defs.DefaultMetadataWriteFormat.SqlName,
+}
+
 func init() {
 	for _, p := range defs.ParameterDefsForLevel(ssot.ParameterLevelDatabase) {
 		databaseParametersSchema[p.FieldName()] = parameterSchema(p)
+
+		if !slices.Contains(secondaryDatabaseNotApplicableParameters, p.SqlName) {
+			secondaryDatabaseParametersSchema[p.FieldName()] = parameterSchema(p)
+		}
 
 		if !slices.Contains(sharedDatabaseNotApplicableParameters, p.SqlName) {
 			sharedSchema := parameterSchema(p)
@@ -70,13 +81,20 @@ func handleDatabaseParametersCreate(d *schema.ResourceData, createOpts *sdk.Crea
 
 func handleDatabaseParametersUpdate(d *schema.ResourceData, set *sdk.DatabaseSetRequest, unset *sdk.DatabaseUnsetRequest) diag.Diagnostics {
 	return JoinDiags(
+		handleSecondaryDatabaseParametersUpdate(d, set, unset),
+		handleParameterUpdateWithMapping(d, defs.DefaultMetadataWriteFormat.FieldName(), &set.DefaultMetadataWriteFormat, &unset.DefaultMetadataWriteFormat, sdk.ToDefaultMetadataWriteFormat),
+	)
+}
+
+// handleSecondaryDatabaseParametersUpdate skips parameters that are absent from secondaryDatabaseParametersSchema.
+func handleSecondaryDatabaseParametersUpdate(d *schema.ResourceData, set *sdk.DatabaseSetRequest, unset *sdk.DatabaseUnsetRequest) diag.Diagnostics {
+	return JoinDiags(
 		handleParameterUpdate(d, defs.DataRetentionTimeInDays.FieldName(), &set.DataRetentionTimeInDays, &unset.DataRetentionTimeInDays),
 		handleParameterUpdate(d, defs.MaxDataExtensionTimeInDays.FieldName(), &set.MaxDataExtensionTimeInDays, &unset.MaxDataExtensionTimeInDays),
 		handleParameterUpdateWithMapping(d, defs.ExternalVolume.FieldName(), &set.ExternalVolume, &unset.ExternalVolume, stringToAccountObjectIdentifier),
 		handleParameterUpdateWithMapping(d, defs.Catalog.FieldName(), &set.Catalog, &unset.Catalog, stringToAccountObjectIdentifier),
 		handleParameterUpdate(d, defs.ReplaceInvalidCharacters.FieldName(), &set.ReplaceInvalidCharacters, &unset.ReplaceInvalidCharacters),
 		handleParameterUpdateWithMapping(d, defs.DefaultDdlCollation.FieldName(), &set.DefaultDdlCollation, &unset.DefaultDdlCollation, stringToStringAllowEmpty),
-		handleParameterUpdateWithMapping(d, defs.DefaultMetadataWriteFormat.FieldName(), &set.DefaultMetadataWriteFormat, &unset.DefaultMetadataWriteFormat, sdk.ToDefaultMetadataWriteFormat),
 		handleParameterUpdate(d, defs.DefaultNotebookComputePoolCpu.FieldName(), &set.DefaultNotebookComputePoolCpu, &unset.DefaultNotebookComputePoolCpu),
 		handleParameterUpdate(d, defs.DefaultNotebookComputePoolGpu.FieldName(), &set.DefaultNotebookComputePoolGpu, &unset.DefaultNotebookComputePoolGpu),
 		handleParameterUpdateWithMapping(d, defs.StorageSerializationPolicy.FieldName(), &set.StorageSerializationPolicy, &unset.StorageSerializationPolicy, sdk.ToStorageSerializationPolicy),
@@ -103,6 +121,12 @@ func handleDatabaseParameterRead(d *schema.ResourceData, databaseParameters *sdk
 // Those attributes are absent from sharedDatabaseParametersSchema, and schema.ResourceData.Set panics on an unknown address.
 func handleSharedDatabaseParameterRead(d *schema.ResourceData, databaseParameters *sdk.DatabaseParametersDetails) diag.Diagnostics {
 	return handleDatabaseParameterReadWithSkip(d, databaseParameters, sharedDatabaseNotApplicableParameters)
+}
+
+// handleSecondaryDatabaseParameterRead skips parameters that cannot be set on a secondary database.
+// Those attributes are absent from secondaryDatabaseParametersSchema, and schema.ResourceData.Set panics on an unknown address.
+func handleSecondaryDatabaseParameterRead(d *schema.ResourceData, databaseParameters *sdk.DatabaseParametersDetails) diag.Diagnostics {
+	return handleDatabaseParameterReadWithSkip(d, databaseParameters, secondaryDatabaseNotApplicableParameters)
 }
 
 func handleDatabaseParameterReadWithSkip(d *schema.ResourceData, databaseParameters *sdk.DatabaseParametersDetails, skip []string) diag.Diagnostics {
@@ -141,6 +165,17 @@ func handleDatabaseParameterReadWithSkip(d *schema.ResourceData, databaseParamet
 
 var databaseParametersCustomDiff = ParametersCustomDiffFromTypedParameters(
 	databaseParametersProvider,
+	func(parameters *sdk.DatabaseParametersDetails) []schema.CustomizeDiffFunc {
+		return append(
+			databaseParameterDiffFunctions(parameters),
+			StringTypedParameterValueComputedIf(defs.DefaultMetadataWriteFormat.FieldName(), parameters.DefaultMetadataWriteFormat, sdk.ParameterTypeDatabase),
+		)
+	},
+)
+
+// secondaryDatabaseParametersCustomDiff skips the parameters that are absent from secondaryDatabaseParametersSchema.
+var secondaryDatabaseParametersCustomDiff = ParametersCustomDiffFromTypedParameters(
+	databaseParametersProvider,
 	databaseParameterDiffFunctions,
 )
 
@@ -157,7 +192,6 @@ func databaseParameterDiffFunctions(parameters *sdk.DatabaseParametersDetails) [
 		IdentifierTypedParameterValueComputedIf(defs.Catalog.FieldName(), parameters.Catalog, sdk.ParameterTypeDatabase),
 		IntTypedParameterValueComputedIf(defs.DataRetentionTimeInDays.FieldName(), parameters.DataRetentionTimeInDays, sdk.ParameterTypeDatabase),
 		StringAllowEmptyTypedParameterValueComputedIf(defs.DefaultDdlCollation.FieldName(), parameters.DefaultDdlCollation, sdk.ParameterTypeDatabase),
-		StringTypedParameterValueComputedIf(defs.DefaultMetadataWriteFormat.FieldName(), parameters.DefaultMetadataWriteFormat, sdk.ParameterTypeDatabase),
 		StringTypedParameterValueComputedIf(defs.DefaultNotebookComputePoolCpu.FieldName(), parameters.DefaultNotebookComputePoolCpu, sdk.ParameterTypeDatabase),
 		StringTypedParameterValueComputedIf(defs.DefaultNotebookComputePoolGpu.FieldName(), parameters.DefaultNotebookComputePoolGpu, sdk.ParameterTypeDatabase),
 		BoolTypedParameterValueComputedIf(defs.EnableConsoleOutput.FieldName(), parameters.EnableConsoleOutput, sdk.ParameterTypeDatabase),

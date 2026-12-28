@@ -18,7 +18,6 @@ type SecondaryDatabaseModel struct {
 	Comment                                 tfconfig.Variable `json:"comment,omitempty"`
 	DataRetentionTimeInDays                 tfconfig.Variable `json:"data_retention_time_in_days,omitempty"`
 	DefaultDdlCollation                     tfconfig.Variable `json:"default_ddl_collation,omitempty"`
-	DefaultMetadataWriteFormat              tfconfig.Variable `json:"default_metadata_write_format,omitempty"`
 	DefaultNotebookComputePoolCpu           tfconfig.Variable `json:"default_notebook_compute_pool_cpu,omitempty"`
 	DefaultNotebookComputePoolGpu           tfconfig.Variable `json:"default_notebook_compute_pool_gpu,omitempty"`
 	EnableConsoleOutput                     tfconfig.Variable `json:"enable_console_output,omitempty"`
@@ -133,16 +132,6 @@ func (s *SecondaryDatabaseModel) WithDataRetentionTimeInDays(dataRetentionTimeIn
 
 func (s *SecondaryDatabaseModel) WithDefaultDdlCollation(defaultDdlCollation string) *SecondaryDatabaseModel {
 	s.DefaultDdlCollation = tfconfig.StringVariable(defaultDdlCollation)
-	return s
-}
-
-func (s *SecondaryDatabaseModel) WithDefaultMetadataWriteFormat(defaultMetadataWriteFormat string) *SecondaryDatabaseModel {
-	s.DefaultMetadataWriteFormat = tfconfig.StringVariable(defaultMetadataWriteFormat)
-	return s
-}
-
-func (s *SecondaryDatabaseModel) WithDefaultMetadataWriteFormatEnum(defaultMetadataWriteFormat sdk.DefaultMetadataWriteFormat) *SecondaryDatabaseModel {
-	s.DefaultMetadataWriteFormat = tfconfig.StringVariable(string(defaultMetadataWriteFormat))
 	return s
 }
 
@@ -307,11 +296,6 @@ func (s *SecondaryDatabaseModel) WithDataRetentionTimeInDaysValue(value tfconfig
 
 func (s *SecondaryDatabaseModel) WithDefaultDdlCollationValue(value tfconfig.Variable) *SecondaryDatabaseModel {
 	s.DefaultDdlCollation = value
-	return s
-}
-
-func (s *SecondaryDatabaseModel) WithDefaultMetadataWriteFormatValue(value tfconfig.Variable) *SecondaryDatabaseModel {
-	s.DefaultMetadataWriteFormat = value
 	return s
 }
 

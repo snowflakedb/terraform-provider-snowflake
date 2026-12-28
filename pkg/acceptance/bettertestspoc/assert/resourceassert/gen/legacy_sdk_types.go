@@ -168,12 +168,11 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 		"as_replica_of": genhelpers.IdentifierHint("ExternalObjectIdentifier"),
 	},
 	"SecondaryDatabase": {
-		"default_metadata_write_format":            genhelpers.EnumHint("DefaultMetadataWriteFormat"),
-		"log_event_level":                          genhelpers.EnumHint("LogLevel"),
-		"log_level":                                genhelpers.EnumHint("LogLevel"),
-		"metric_level":                             genhelpers.EnumHint("MetricLevel"),
-		"storage_serialization_policy":             genhelpers.EnumHint("StorageSerializationPolicy"),
-		"trace_level":                              genhelpers.EnumHint("TraceLevel"),
+		"log_event_level":              genhelpers.EnumHint("LogLevel"),
+		"log_level":                    genhelpers.EnumHint("LogLevel"),
+		"metric_level":                 genhelpers.EnumHint("MetricLevel"),
+		"storage_serialization_policy": genhelpers.EnumHint("StorageSerializationPolicy"),
+		"trace_level":                  genhelpers.EnumHint("TraceLevel"),
 		"user_task_managed_initial_warehouse_size": genhelpers.EnumHint("WarehouseSize"),
 	},
 	"SecretWithAuthorizationCodeGrant": {
