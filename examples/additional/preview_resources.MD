@@ -7,6 +7,7 @@
 - [snowflake_api_integration](./docs/resources/api_integration)
 - [snowflake_backup_policy](./docs/resources/backup_policy)
 - [snowflake_backup_set](./docs/resources/backup_set)
+- [snowflake_catalog_linked_database](./docs/resources/catalog_linked_database)
 - [snowflake_code_bundle](./docs/resources/code_bundle)
 - [snowflake_cortex_search_service](./docs/resources/cortex_search_service)
 - [snowflake_data_movement_policy](./docs/resources/data_movement_policy)

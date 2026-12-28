@@ -31,6 +31,7 @@ const (
 	CatalogIntegrationObjectStorage                        resource = "snowflake_catalog_integration_object_storage"
 	CatalogIntegrationOpenCatalog                          resource = "snowflake_catalog_integration_open_catalog"
 	CatalogIntegrationIcebergRest                          resource = "snowflake_catalog_integration_iceberg_rest"
+	CatalogLinkedDatabase                                  resource = "snowflake_catalog_linked_database"
 	CodeBundle                                             resource = "snowflake_code_bundle"
 	ComputePool                                            resource = "snowflake_compute_pool"
 	CortexAgent                                            resource = "snowflake_cortex_agent"

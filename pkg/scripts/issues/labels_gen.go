@@ -50,6 +50,7 @@ var RepositoryLabels = []string{
 	"resource:catalog_integration_iceberg_rest",
 	"resource:catalog_integration_object_storage",
 	"resource:catalog_integration_open_catalog",
+	"resource:catalog_linked_database",
 	"resource:code_bundle",
 	"resource:compute_pool",
 	"resource:cortex_agent",
