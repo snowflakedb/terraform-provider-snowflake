@@ -23,6 +23,7 @@ var enumParameterValidators = map[string]enumParameterMetadata{
 	"BinaryInputFormat":                      {sdkValidation(sdk.ToBinaryInputFormat), NormalizeAndCompare(sdk.ToBinaryInputFormat), enumValuesDescription(sdk.AllBinaryInputFormats)},
 	"BinaryOutputFormat":                     {sdkValidation(sdk.ToBinaryOutputFormat), NormalizeAndCompare(sdk.ToBinaryOutputFormat), enumValuesDescription(sdk.AllBinaryOutputFormats)},
 	"ClientTimestampTypeMapping":             {sdkValidation(sdk.ToClientTimestampTypeMapping), NormalizeAndCompare(sdk.ToClientTimestampTypeMapping), enumValuesDescription(sdk.AllClientTimestampTypeMappings)},
+	"DefaultMetadataWriteFormat":             {sdkValidation(sdk.ToDefaultMetadataWriteFormat), NormalizeAndCompare(sdk.ToDefaultMetadataWriteFormat), enumValuesDescription(sdk.AllDefaultMetadataWriteFormats)},
 	"DefaultNullOrdering":                    {sdkValidation(sdk.ToDefaultNullOrdering), NormalizeAndCompare(sdk.ToDefaultNullOrdering), enumValuesDescription(sdk.AllDefaultNullOrderings)},
 	"GeographyOutputFormat":                  {sdkValidation(sdk.ToGeographyOutputFormat), NormalizeAndCompare(sdk.ToGeographyOutputFormat), enumValuesDescription(sdk.AllGeographyOutputFormats)},
 	"GeometryOutputFormat":                   {sdkValidation(sdk.ToGeometryOutputFormat), NormalizeAndCompare(sdk.ToGeometryOutputFormat), enumValuesDescription(sdk.AllGeometryOutputFormats)},

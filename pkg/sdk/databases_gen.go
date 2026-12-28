@@ -38,6 +38,7 @@ type DatabaseParametersDetails struct {
 	Catalog                                 TypedParameter[AccountObjectIdentifier]
 	DataRetentionTimeInDays                 TypedParameter[int]
 	DefaultDdlCollation                     TypedParameter[string]
+	DefaultMetadataWriteFormat              TypedParameter[DefaultMetadataWriteFormat]
 	DefaultNotebookComputePoolCpu           TypedParameter[string]
 	DefaultNotebookComputePoolGpu           TypedParameter[string]
 	EnableConsoleOutput                     TypedParameter[bool]
@@ -69,6 +70,7 @@ type CreateDatabaseOptions struct {
 	Catalog                                 *AccountObjectIdentifier    `ddl:"identifier,equals" sql:"CATALOG"`
 	DataRetentionTimeInDays                 *int                        `ddl:"parameter" sql:"DATA_RETENTION_TIME_IN_DAYS"`
 	DefaultDdlCollation                     *StringAllowEmpty           `ddl:"parameter" sql:"DEFAULT_DDL_COLLATION"`
+	DefaultMetadataWriteFormat              *DefaultMetadataWriteFormat `ddl:"parameter,single_quotes" sql:"DEFAULT_METADATA_WRITE_FORMAT"`
 	DefaultNotebookComputePoolCpu           *string                     `ddl:"parameter,single_quotes" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU"`
 	DefaultNotebookComputePoolGpu           *string                     `ddl:"parameter,single_quotes" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU"`
 	EnableConsoleOutput                     *bool                       `ddl:"parameter" sql:"ENABLE_CONSOLE_OUTPUT"`
@@ -113,6 +115,7 @@ type CreateSharedDatabaseOptions struct {
 	FromShare                               ExternalObjectIdentifier    `ddl:"identifier" sql:"FROM SHARE"`
 	Catalog                                 *AccountObjectIdentifier    `ddl:"identifier,equals" sql:"CATALOG"`
 	DefaultDdlCollation                     *StringAllowEmpty           `ddl:"parameter" sql:"DEFAULT_DDL_COLLATION"`
+	DefaultMetadataWriteFormat              *DefaultMetadataWriteFormat `ddl:"parameter,single_quotes" sql:"DEFAULT_METADATA_WRITE_FORMAT"`
 	DefaultNotebookComputePoolCpu           *string                     `ddl:"parameter,single_quotes" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU"`
 	DefaultNotebookComputePoolGpu           *string                     `ddl:"parameter,single_quotes" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU"`
 	EnableConsoleOutput                     *bool                       `ddl:"parameter" sql:"ENABLE_CONSOLE_OUTPUT"`
@@ -146,6 +149,7 @@ type CreateSecondaryDatabaseOptions struct {
 	Catalog                                 *AccountObjectIdentifier    `ddl:"identifier,equals" sql:"CATALOG"`
 	DataRetentionTimeInDays                 *int                        `ddl:"parameter" sql:"DATA_RETENTION_TIME_IN_DAYS"`
 	DefaultDdlCollation                     *StringAllowEmpty           `ddl:"parameter" sql:"DEFAULT_DDL_COLLATION"`
+	DefaultMetadataWriteFormat              *DefaultMetadataWriteFormat `ddl:"parameter,single_quotes" sql:"DEFAULT_METADATA_WRITE_FORMAT"`
 	DefaultNotebookComputePoolCpu           *string                     `ddl:"parameter,single_quotes" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU"`
 	DefaultNotebookComputePoolGpu           *string                     `ddl:"parameter,single_quotes" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU"`
 	EnableConsoleOutput                     *bool                       `ddl:"parameter" sql:"ENABLE_CONSOLE_OUTPUT"`
@@ -215,6 +219,7 @@ type DatabaseSet struct {
 	Catalog                                 *AccountObjectIdentifier    `ddl:"identifier,equals" sql:"CATALOG"`
 	DataRetentionTimeInDays                 *int                        `ddl:"parameter" sql:"DATA_RETENTION_TIME_IN_DAYS"`
 	DefaultDdlCollation                     *StringAllowEmpty           `ddl:"parameter" sql:"DEFAULT_DDL_COLLATION"`
+	DefaultMetadataWriteFormat              *DefaultMetadataWriteFormat `ddl:"parameter,single_quotes" sql:"DEFAULT_METADATA_WRITE_FORMAT"`
 	DefaultNotebookComputePoolCpu           *string                     `ddl:"parameter,single_quotes" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU"`
 	DefaultNotebookComputePoolGpu           *string                     `ddl:"parameter,single_quotes" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU"`
 	EnableConsoleOutput                     *bool                       `ddl:"parameter" sql:"ENABLE_CONSOLE_OUTPUT"`
@@ -240,6 +245,7 @@ type DatabaseUnset struct {
 	Catalog                                 *bool `ddl:"keyword" sql:"CATALOG"`
 	DataRetentionTimeInDays                 *bool `ddl:"keyword" sql:"DATA_RETENTION_TIME_IN_DAYS"`
 	DefaultDdlCollation                     *bool `ddl:"keyword" sql:"DEFAULT_DDL_COLLATION"`
+	DefaultMetadataWriteFormat              *bool `ddl:"keyword" sql:"DEFAULT_METADATA_WRITE_FORMAT"`
 	DefaultNotebookComputePoolCpu           *bool `ddl:"keyword" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU"`
 	DefaultNotebookComputePoolGpu           *bool `ddl:"keyword" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU"`
 	EnableConsoleOutput                     *bool `ddl:"keyword" sql:"ENABLE_CONSOLE_OUTPUT"`

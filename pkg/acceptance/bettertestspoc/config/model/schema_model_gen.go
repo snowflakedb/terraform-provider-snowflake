@@ -19,6 +19,7 @@ type SchemaModel struct {
 	Comment                                 tfconfig.Variable `json:"comment,omitempty"`
 	DataRetentionTimeInDays                 tfconfig.Variable `json:"data_retention_time_in_days,omitempty"`
 	DefaultDdlCollation                     tfconfig.Variable `json:"default_ddl_collation,omitempty"`
+	DefaultMetadataWriteFormat              tfconfig.Variable `json:"default_metadata_write_format,omitempty"`
 	DefaultNotebookComputePoolCpu           tfconfig.Variable `json:"default_notebook_compute_pool_cpu,omitempty"`
 	DefaultNotebookComputePoolGpu           tfconfig.Variable `json:"default_notebook_compute_pool_gpu,omitempty"`
 	EnableConsoleOutput                     tfconfig.Variable `json:"enable_console_output,omitempty"`
@@ -137,6 +138,16 @@ func (s *SchemaModel) WithDataRetentionTimeInDays(dataRetentionTimeInDays int) *
 
 func (s *SchemaModel) WithDefaultDdlCollation(defaultDdlCollation string) *SchemaModel {
 	s.DefaultDdlCollation = tfconfig.StringVariable(defaultDdlCollation)
+	return s
+}
+
+func (s *SchemaModel) WithDefaultMetadataWriteFormat(defaultMetadataWriteFormat string) *SchemaModel {
+	s.DefaultMetadataWriteFormat = tfconfig.StringVariable(defaultMetadataWriteFormat)
+	return s
+}
+
+func (s *SchemaModel) WithDefaultMetadataWriteFormatEnum(defaultMetadataWriteFormat sdk.DefaultMetadataWriteFormat) *SchemaModel {
+	s.DefaultMetadataWriteFormat = tfconfig.StringVariable(string(defaultMetadataWriteFormat))
 	return s
 }
 
@@ -306,6 +317,11 @@ func (s *SchemaModel) WithDataRetentionTimeInDaysValue(value tfconfig.Variable) 
 
 func (s *SchemaModel) WithDefaultDdlCollationValue(value tfconfig.Variable) *SchemaModel {
 	s.DefaultDdlCollation = value
+	return s
+}
+
+func (s *SchemaModel) WithDefaultMetadataWriteFormatValue(value tfconfig.Variable) *SchemaModel {
+	s.DefaultMetadataWriteFormat = value
 	return s
 }
 

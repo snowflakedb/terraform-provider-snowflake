@@ -45,6 +45,11 @@ func (s *CreateDatabaseRequest) WithDefaultDdlCollation(defaultDdlCollation Stri
 	return s
 }
 
+func (s *CreateDatabaseRequest) WithDefaultMetadataWriteFormat(defaultMetadataWriteFormat DefaultMetadataWriteFormat) *CreateDatabaseRequest {
+	s.DefaultMetadataWriteFormat = &defaultMetadataWriteFormat
+	return s
+}
+
 func (s *CreateDatabaseRequest) WithDefaultNotebookComputePoolCpu(defaultNotebookComputePoolCpu string) *CreateDatabaseRequest {
 	s.DefaultNotebookComputePoolCpu = &defaultNotebookComputePoolCpu
 	return s
@@ -153,6 +158,8 @@ func (s *CreateDatabaseRequest) SetParameterFromRaw(key string, value string) er
 		return assignParsedParameter(value, strconv.Atoi, &s.DataRetentionTimeInDays)
 	case "DEFAULT_DDL_COLLATION":
 		return assignParsedParameter(value, ToStringAllowEmpty, &s.DefaultDdlCollation)
+	case "DEFAULT_METADATA_WRITE_FORMAT":
+		return assignParsedEnumParameter(value, ToDefaultMetadataWriteFormat, &s.DefaultMetadataWriteFormat)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU":
 		return assignParsedParameter(value, identityParse, &s.DefaultNotebookComputePoolCpu)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU":
@@ -257,6 +264,11 @@ func (s *CreateSharedDatabaseRequest) WithDefaultDdlCollation(defaultDdlCollatio
 	return s
 }
 
+func (s *CreateSharedDatabaseRequest) WithDefaultMetadataWriteFormat(defaultMetadataWriteFormat DefaultMetadataWriteFormat) *CreateSharedDatabaseRequest {
+	s.DefaultMetadataWriteFormat = &defaultMetadataWriteFormat
+	return s
+}
+
 func (s *CreateSharedDatabaseRequest) WithDefaultNotebookComputePoolCpu(defaultNotebookComputePoolCpu string) *CreateSharedDatabaseRequest {
 	s.DefaultNotebookComputePoolCpu = &defaultNotebookComputePoolCpu
 	return s
@@ -358,6 +370,8 @@ func (s *CreateSharedDatabaseRequest) SetParameterFromRaw(key string, value stri
 		return assignParsedParameter(value, ParseAccountObjectIdentifier, &s.Catalog)
 	case "DEFAULT_DDL_COLLATION":
 		return assignParsedParameter(value, ToStringAllowEmpty, &s.DefaultDdlCollation)
+	case "DEFAULT_METADATA_WRITE_FORMAT":
+		return assignParsedEnumParameter(value, ToDefaultMetadataWriteFormat, &s.DefaultMetadataWriteFormat)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU":
 		return assignParsedParameter(value, identityParse, &s.DefaultNotebookComputePoolCpu)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU":
@@ -434,6 +448,11 @@ func (s *CreateSecondaryDatabaseRequest) WithDataRetentionTimeInDays(dataRetenti
 
 func (s *CreateSecondaryDatabaseRequest) WithDefaultDdlCollation(defaultDdlCollation StringAllowEmpty) *CreateSecondaryDatabaseRequest {
 	s.DefaultDdlCollation = &defaultDdlCollation
+	return s
+}
+
+func (s *CreateSecondaryDatabaseRequest) WithDefaultMetadataWriteFormat(defaultMetadataWriteFormat DefaultMetadataWriteFormat) *CreateSecondaryDatabaseRequest {
+	s.DefaultMetadataWriteFormat = &defaultMetadataWriteFormat
 	return s
 }
 
@@ -540,6 +559,8 @@ func (s *CreateSecondaryDatabaseRequest) SetParameterFromRaw(key string, value s
 		return assignParsedParameter(value, strconv.Atoi, &s.DataRetentionTimeInDays)
 	case "DEFAULT_DDL_COLLATION":
 		return assignParsedParameter(value, ToStringAllowEmpty, &s.DefaultDdlCollation)
+	case "DEFAULT_METADATA_WRITE_FORMAT":
+		return assignParsedEnumParameter(value, ToDefaultMetadataWriteFormat, &s.DefaultMetadataWriteFormat)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU":
 		return assignParsedParameter(value, identityParse, &s.DefaultNotebookComputePoolCpu)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU":
@@ -727,6 +748,11 @@ func (s *DatabaseSetRequest) WithDefaultDdlCollation(defaultDdlCollation StringA
 	return s
 }
 
+func (s *DatabaseSetRequest) WithDefaultMetadataWriteFormat(defaultMetadataWriteFormat DefaultMetadataWriteFormat) *DatabaseSetRequest {
+	s.DefaultMetadataWriteFormat = &defaultMetadataWriteFormat
+	return s
+}
+
 func (s *DatabaseSetRequest) WithDefaultNotebookComputePoolCpu(defaultNotebookComputePoolCpu string) *DatabaseSetRequest {
 	s.DefaultNotebookComputePoolCpu = &defaultNotebookComputePoolCpu
 	return s
@@ -830,6 +856,8 @@ func (s *DatabaseSetRequest) SetParameterFromRaw(key string, value string) error
 		return assignParsedParameter(value, strconv.Atoi, &s.DataRetentionTimeInDays)
 	case "DEFAULT_DDL_COLLATION":
 		return assignParsedParameter(value, ToStringAllowEmpty, &s.DefaultDdlCollation)
+	case "DEFAULT_METADATA_WRITE_FORMAT":
+		return assignParsedEnumParameter(value, ToDefaultMetadataWriteFormat, &s.DefaultMetadataWriteFormat)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU":
 		return assignParsedParameter(value, identityParse, &s.DefaultNotebookComputePoolCpu)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU":
@@ -888,6 +916,11 @@ func (s *DatabaseUnsetRequest) WithDataRetentionTimeInDays(dataRetentionTimeInDa
 
 func (s *DatabaseUnsetRequest) WithDefaultDdlCollation(defaultDdlCollation bool) *DatabaseUnsetRequest {
 	s.DefaultDdlCollation = &defaultDdlCollation
+	return s
+}
+
+func (s *DatabaseUnsetRequest) WithDefaultMetadataWriteFormat(defaultMetadataWriteFormat bool) *DatabaseUnsetRequest {
+	s.DefaultMetadataWriteFormat = &defaultMetadataWriteFormat
 	return s
 }
 
@@ -994,6 +1027,8 @@ func (s *DatabaseUnsetRequest) UnsetParameterFromRaw(key string) error {
 		s.DataRetentionTimeInDays = Bool(true)
 	case "DEFAULT_DDL_COLLATION":
 		s.DefaultDdlCollation = Bool(true)
+	case "DEFAULT_METADATA_WRITE_FORMAT":
+		s.DefaultMetadataWriteFormat = Bool(true)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU":
 		s.DefaultNotebookComputePoolCpu = Bool(true)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU":

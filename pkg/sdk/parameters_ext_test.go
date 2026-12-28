@@ -182,6 +182,7 @@ func TestParameterValueKind_Render_MatchesCatalogWritePathForEveryAccountParamet
 		"BinaryInputFormat":                {ParameterValueKindString, "HEX"},
 		"BinaryOutputFormat":               {ParameterValueKindString, "HEX"},
 		"ClientTimestampTypeMapping":       {ParameterValueKindString, "TIMESTAMP_LTZ"},
+		"DefaultMetadataWriteFormat":       {ParameterValueKindString, "ICEBERG"},
 		"DefaultNullOrdering":              {ParameterValueKindString, "FIRST"},
 		"GeographyOutputFormat":            {ParameterValueKindString, "WKT"},
 		"GeometryOutputFormat":             {ParameterValueKindString, "WKT"},

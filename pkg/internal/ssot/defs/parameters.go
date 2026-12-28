@@ -282,6 +282,14 @@ var (
 		DefaultValue: "",
 		DefaultLevel: parameterTypeSnowflakeDefault,
 	}
+	DefaultMetadataWriteFormat = ssot.ParameterDef{
+		SqlName:      "DEFAULT_METADATA_WRITE_FORMAT",
+		Kind:         "DefaultMetadataWriteFormat",
+		Levels:       []ssot.ParameterLevel{ssot.ParameterLevelAccountExt, ssot.ParameterLevelDatabase, ssot.ParameterLevelSchema},
+		Description:  "Specifies the default metadata write format for tables created in the account, database, or schema. For more information, see [default metadata write format](https://docs.snowflake.com/en/user-guide/tables-iceberg-default-metadata-format).",
+		DefaultValue: "sdk.DefaultMetadataWriteFormatSnowflake",
+		DefaultLevel: parameterTypeSnowflakeDefault,
+	}
 	DefaultNotebookComputePoolCpu = ssot.ParameterDef{
 		SqlName:      "DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU",
 		Kind:         string(ssot.AttrString),
@@ -1156,6 +1164,7 @@ var AllParameters = []ssot.ParameterDef{
 	DateOutputFormat,
 	DefaultDbtVersion,
 	DefaultDdlCollation,
+	DefaultMetadataWriteFormat,
 	DefaultNotebookComputePoolCpu,
 	DefaultNotebookComputePoolGpu,
 	DefaultNullOrdering,

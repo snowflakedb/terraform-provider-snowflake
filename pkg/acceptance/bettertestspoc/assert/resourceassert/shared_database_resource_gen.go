@@ -53,6 +53,16 @@ func (s *SharedDatabaseResourceAssert) HasDefaultDdlCollation(expected string) *
 	return s
 }
 
+func (s *SharedDatabaseResourceAssert) HasDefaultMetadataWriteFormat(expected string) *SharedDatabaseResourceAssert {
+	s.StringValueSet("default_metadata_write_format", expected)
+	return s
+}
+
+func (s *SharedDatabaseResourceAssert) HasDefaultMetadataWriteFormatEnum(expected sdk.DefaultMetadataWriteFormat) *SharedDatabaseResourceAssert {
+	s.StringValueSet("default_metadata_write_format", string(expected))
+	return s
+}
+
 func (s *SharedDatabaseResourceAssert) HasDefaultNotebookComputePoolCpu(expected string) *SharedDatabaseResourceAssert {
 	s.StringValueSet("default_notebook_compute_pool_cpu", expected)
 	return s
@@ -202,6 +212,11 @@ func (s *SharedDatabaseResourceAssert) HasDefaultDdlCollationString(expected str
 	return s
 }
 
+func (s *SharedDatabaseResourceAssert) HasDefaultMetadataWriteFormatString(expected string) *SharedDatabaseResourceAssert {
+	s.ValueSet("default_metadata_write_format", expected)
+	return s
+}
+
 func (s *SharedDatabaseResourceAssert) HasDefaultNotebookComputePoolCpuString(expected string) *SharedDatabaseResourceAssert {
 	s.ValueSet("default_notebook_compute_pool_cpu", expected)
 	return s
@@ -321,6 +336,11 @@ func (s *SharedDatabaseResourceAssert) HasNoDefaultDdlCollation() *SharedDatabas
 	return s
 }
 
+func (s *SharedDatabaseResourceAssert) HasNoDefaultMetadataWriteFormat() *SharedDatabaseResourceAssert {
+	s.ValueNotSet("default_metadata_write_format")
+	return s
+}
+
 func (s *SharedDatabaseResourceAssert) HasNoDefaultNotebookComputePoolCpu() *SharedDatabaseResourceAssert {
 	s.ValueNotSet("default_notebook_compute_pool_cpu")
 	return s
@@ -435,6 +455,11 @@ func (s *SharedDatabaseResourceAssert) HasDefaultDdlCollationEmpty() *SharedData
 	return s
 }
 
+func (s *SharedDatabaseResourceAssert) HasDefaultMetadataWriteFormatEmpty() *SharedDatabaseResourceAssert {
+	s.ValueSet("default_metadata_write_format", "")
+	return s
+}
+
 func (s *SharedDatabaseResourceAssert) HasDefaultNotebookComputePoolCpuEmpty() *SharedDatabaseResourceAssert {
 	s.ValueSet("default_notebook_compute_pool_cpu", "")
 	return s
@@ -546,6 +571,11 @@ func (s *SharedDatabaseResourceAssert) HasCommentNotEmpty() *SharedDatabaseResou
 
 func (s *SharedDatabaseResourceAssert) HasDefaultDdlCollationNotEmpty() *SharedDatabaseResourceAssert {
 	s.ValuePresent("default_ddl_collation")
+	return s
+}
+
+func (s *SharedDatabaseResourceAssert) HasDefaultMetadataWriteFormatNotEmpty() *SharedDatabaseResourceAssert {
+	s.ValuePresent("default_metadata_write_format")
 	return s
 }
 

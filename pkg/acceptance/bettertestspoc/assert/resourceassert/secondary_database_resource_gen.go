@@ -63,6 +63,16 @@ func (s *SecondaryDatabaseResourceAssert) HasDefaultDdlCollation(expected string
 	return s
 }
 
+func (s *SecondaryDatabaseResourceAssert) HasDefaultMetadataWriteFormat(expected string) *SecondaryDatabaseResourceAssert {
+	s.StringValueSet("default_metadata_write_format", expected)
+	return s
+}
+
+func (s *SecondaryDatabaseResourceAssert) HasDefaultMetadataWriteFormatEnum(expected sdk.DefaultMetadataWriteFormat) *SecondaryDatabaseResourceAssert {
+	s.StringValueSet("default_metadata_write_format", string(expected))
+	return s
+}
+
 func (s *SecondaryDatabaseResourceAssert) HasDefaultNotebookComputePoolCpu(expected string) *SecondaryDatabaseResourceAssert {
 	s.StringValueSet("default_notebook_compute_pool_cpu", expected)
 	return s
@@ -227,6 +237,11 @@ func (s *SecondaryDatabaseResourceAssert) HasDefaultDdlCollationString(expected 
 	return s
 }
 
+func (s *SecondaryDatabaseResourceAssert) HasDefaultMetadataWriteFormatString(expected string) *SecondaryDatabaseResourceAssert {
+	s.ValueSet("default_metadata_write_format", expected)
+	return s
+}
+
 func (s *SecondaryDatabaseResourceAssert) HasDefaultNotebookComputePoolCpuString(expected string) *SecondaryDatabaseResourceAssert {
 	s.ValueSet("default_notebook_compute_pool_cpu", expected)
 	return s
@@ -361,6 +376,11 @@ func (s *SecondaryDatabaseResourceAssert) HasNoDefaultDdlCollation() *SecondaryD
 	return s
 }
 
+func (s *SecondaryDatabaseResourceAssert) HasNoDefaultMetadataWriteFormat() *SecondaryDatabaseResourceAssert {
+	s.ValueNotSet("default_metadata_write_format")
+	return s
+}
+
 func (s *SecondaryDatabaseResourceAssert) HasNoDefaultNotebookComputePoolCpu() *SecondaryDatabaseResourceAssert {
 	s.ValueNotSet("default_notebook_compute_pool_cpu")
 	return s
@@ -482,6 +502,11 @@ func (s *SecondaryDatabaseResourceAssert) HasDataRetentionTimeInDaysEmpty() *Sec
 
 func (s *SecondaryDatabaseResourceAssert) HasDefaultDdlCollationEmpty() *SecondaryDatabaseResourceAssert {
 	s.ValueSet("default_ddl_collation", "")
+	return s
+}
+
+func (s *SecondaryDatabaseResourceAssert) HasDefaultMetadataWriteFormatEmpty() *SecondaryDatabaseResourceAssert {
+	s.ValueSet("default_metadata_write_format", "")
 	return s
 }
 
@@ -616,6 +641,11 @@ func (s *SecondaryDatabaseResourceAssert) HasDataRetentionTimeInDaysNotEmpty() *
 
 func (s *SecondaryDatabaseResourceAssert) HasDefaultDdlCollationNotEmpty() *SecondaryDatabaseResourceAssert {
 	s.ValuePresent("default_ddl_collation")
+	return s
+}
+
+func (s *SecondaryDatabaseResourceAssert) HasDefaultMetadataWriteFormatNotEmpty() *SecondaryDatabaseResourceAssert {
+	s.ValuePresent("default_metadata_write_format")
 	return s
 }
 

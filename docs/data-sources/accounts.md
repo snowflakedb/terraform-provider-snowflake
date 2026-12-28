@@ -134,6 +134,7 @@ Read-Only:
 - `date_output_format` (List of Object) (see [below for nested schema](#nestedobjatt--accounts--parameters--date_output_format))
 - `default_dbt_version` (List of Object) (see [below for nested schema](#nestedobjatt--accounts--parameters--default_dbt_version))
 - `default_ddl_collation` (List of Object) (see [below for nested schema](#nestedobjatt--accounts--parameters--default_ddl_collation))
+- `default_metadata_write_format` (List of Object) (see [below for nested schema](#nestedobjatt--accounts--parameters--default_metadata_write_format))
 - `default_notebook_compute_pool_cpu` (List of Object) (see [below for nested schema](#nestedobjatt--accounts--parameters--default_notebook_compute_pool_cpu))
 - `default_notebook_compute_pool_gpu` (List of Object) (see [below for nested schema](#nestedobjatt--accounts--parameters--default_notebook_compute_pool_gpu))
 - `default_null_ordering` (List of Object) (see [below for nested schema](#nestedobjatt--accounts--parameters--default_null_ordering))
@@ -655,6 +656,18 @@ Read-Only:
 
 <a id="nestedobjatt--accounts--parameters--default_ddl_collation"></a>
 ### Nested Schema for `accounts.parameters.default_ddl_collation`
+
+Read-Only:
+
+- `default` (String)
+- `description` (String)
+- `key` (String)
+- `level` (String)
+- `value` (String)
+
+
+<a id="nestedobjatt--accounts--parameters--default_metadata_write_format"></a>
+### Nested Schema for `accounts.parameters.default_metadata_write_format`
 
 Read-Only:
 

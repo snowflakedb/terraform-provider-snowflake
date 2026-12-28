@@ -45,6 +45,7 @@ const (
 	AccountParameterDateOutputFormat                                         AccountParameter = "DATE_OUTPUT_FORMAT"
 	AccountParameterDefaultDbtVersion                                        AccountParameter = "DEFAULT_DBT_VERSION"
 	AccountParameterDefaultDdlCollation                                      AccountParameter = "DEFAULT_DDL_COLLATION"
+	AccountParameterDefaultMetadataWriteFormat                               AccountParameter = "DEFAULT_METADATA_WRITE_FORMAT"
 	AccountParameterDefaultNotebookComputePoolCpu                            AccountParameter = "DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU"
 	AccountParameterDefaultNotebookComputePoolGpu                            AccountParameter = "DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU"
 	AccountParameterDefaultNullOrdering                                      AccountParameter = "DEFAULT_NULL_ORDERING"
@@ -193,6 +194,7 @@ var AllAccountParameters = []AccountParameter{
 	AccountParameterDateOutputFormat,
 	AccountParameterDefaultDbtVersion,
 	AccountParameterDefaultDdlCollation,
+	AccountParameterDefaultMetadataWriteFormat,
 	AccountParameterDefaultNotebookComputePoolCpu,
 	AccountParameterDefaultNotebookComputePoolGpu,
 	AccountParameterDefaultNullOrdering,
@@ -378,6 +380,8 @@ func ToAccountParameter(s string) (AccountParameter, error) {
 		return AccountParameterDefaultDbtVersion, nil
 	case string(AccountParameterDefaultDdlCollation):
 		return AccountParameterDefaultDdlCollation, nil
+	case string(AccountParameterDefaultMetadataWriteFormat):
+		return AccountParameterDefaultMetadataWriteFormat, nil
 	case string(AccountParameterDefaultNotebookComputePoolCpu):
 		return AccountParameterDefaultNotebookComputePoolCpu, nil
 	case string(AccountParameterDefaultNotebookComputePoolGpu):
@@ -919,6 +923,7 @@ const (
 	ObjectParameterDateOutputFormat                                         ObjectParameter = "DATE_OUTPUT_FORMAT"
 	ObjectParameterDefaultDbtVersion                                        ObjectParameter = "DEFAULT_DBT_VERSION"
 	ObjectParameterDefaultDdlCollation                                      ObjectParameter = "DEFAULT_DDL_COLLATION"
+	ObjectParameterDefaultMetadataWriteFormat                               ObjectParameter = "DEFAULT_METADATA_WRITE_FORMAT"
 	ObjectParameterDefaultNotebookComputePoolCpu                            ObjectParameter = "DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU"
 	ObjectParameterDefaultNotebookComputePoolGpu                            ObjectParameter = "DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU"
 	ObjectParameterDefaultNullOrdering                                      ObjectParameter = "DEFAULT_NULL_ORDERING"
@@ -1073,6 +1078,7 @@ var AllObjectParameters = []ObjectParameter{
 	ObjectParameterDateOutputFormat,
 	ObjectParameterDefaultDbtVersion,
 	ObjectParameterDefaultDdlCollation,
+	ObjectParameterDefaultMetadataWriteFormat,
 	ObjectParameterDefaultNotebookComputePoolCpu,
 	ObjectParameterDefaultNotebookComputePoolGpu,
 	ObjectParameterDefaultNullOrdering,
@@ -1266,6 +1272,8 @@ func ToObjectParameter(s string) (ObjectParameter, error) {
 		return ObjectParameterDefaultDbtVersion, nil
 	case string(ObjectParameterDefaultDdlCollation):
 		return ObjectParameterDefaultDdlCollation, nil
+	case string(ObjectParameterDefaultMetadataWriteFormat):
+		return ObjectParameterDefaultMetadataWriteFormat, nil
 	case string(ObjectParameterDefaultNotebookComputePoolCpu):
 		return ObjectParameterDefaultNotebookComputePoolCpu, nil
 	case string(ObjectParameterDefaultNotebookComputePoolGpu):
@@ -2085,6 +2093,7 @@ const (
 	DatabaseParameterCatalog                                 DatabaseParameter = "CATALOG"
 	DatabaseParameterDataRetentionTimeInDays                 DatabaseParameter = "DATA_RETENTION_TIME_IN_DAYS"
 	DatabaseParameterDefaultDdlCollation                     DatabaseParameter = "DEFAULT_DDL_COLLATION"
+	DatabaseParameterDefaultMetadataWriteFormat              DatabaseParameter = "DEFAULT_METADATA_WRITE_FORMAT"
 	DatabaseParameterDefaultNotebookComputePoolCpu           DatabaseParameter = "DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU"
 	DatabaseParameterDefaultNotebookComputePoolGpu           DatabaseParameter = "DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU"
 	DatabaseParameterEnableConsoleOutput                     DatabaseParameter = "ENABLE_CONSOLE_OUTPUT"
@@ -2109,6 +2118,7 @@ var AllDatabaseParameters = []DatabaseParameter{
 	DatabaseParameterCatalog,
 	DatabaseParameterDataRetentionTimeInDays,
 	DatabaseParameterDefaultDdlCollation,
+	DatabaseParameterDefaultMetadataWriteFormat,
 	DatabaseParameterDefaultNotebookComputePoolCpu,
 	DatabaseParameterDefaultNotebookComputePoolGpu,
 	DatabaseParameterEnableConsoleOutput,
@@ -2138,6 +2148,8 @@ func ToDatabaseParameter(s string) (DatabaseParameter, error) {
 		return DatabaseParameterDataRetentionTimeInDays, nil
 	case string(DatabaseParameterDefaultDdlCollation):
 		return DatabaseParameterDefaultDdlCollation, nil
+	case string(DatabaseParameterDefaultMetadataWriteFormat):
+		return DatabaseParameterDefaultMetadataWriteFormat, nil
 	case string(DatabaseParameterDefaultNotebookComputePoolCpu):
 		return DatabaseParameterDefaultNotebookComputePoolCpu, nil
 	case string(DatabaseParameterDefaultNotebookComputePoolGpu):
@@ -2185,6 +2197,7 @@ const (
 	SchemaParameterCatalog                                 SchemaParameter = "CATALOG"
 	SchemaParameterDataRetentionTimeInDays                 SchemaParameter = "DATA_RETENTION_TIME_IN_DAYS"
 	SchemaParameterDefaultDdlCollation                     SchemaParameter = "DEFAULT_DDL_COLLATION"
+	SchemaParameterDefaultMetadataWriteFormat              SchemaParameter = "DEFAULT_METADATA_WRITE_FORMAT"
 	SchemaParameterDefaultNotebookComputePoolCpu           SchemaParameter = "DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU"
 	SchemaParameterDefaultNotebookComputePoolGpu           SchemaParameter = "DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU"
 	SchemaParameterEnableConsoleOutput                     SchemaParameter = "ENABLE_CONSOLE_OUTPUT"
@@ -2208,6 +2221,7 @@ var AllSchemaParameters = []SchemaParameter{
 	SchemaParameterCatalog,
 	SchemaParameterDataRetentionTimeInDays,
 	SchemaParameterDefaultDdlCollation,
+	SchemaParameterDefaultMetadataWriteFormat,
 	SchemaParameterDefaultNotebookComputePoolCpu,
 	SchemaParameterDefaultNotebookComputePoolGpu,
 	SchemaParameterEnableConsoleOutput,
@@ -2236,6 +2250,8 @@ func ToSchemaParameter(s string) (SchemaParameter, error) {
 		return SchemaParameterDataRetentionTimeInDays, nil
 	case string(SchemaParameterDefaultDdlCollation):
 		return SchemaParameterDefaultDdlCollation, nil
+	case string(SchemaParameterDefaultMetadataWriteFormat):
+		return SchemaParameterDefaultMetadataWriteFormat, nil
 	case string(SchemaParameterDefaultNotebookComputePoolCpu):
 		return SchemaParameterDefaultNotebookComputePoolCpu, nil
 	case string(SchemaParameterDefaultNotebookComputePoolGpu):
