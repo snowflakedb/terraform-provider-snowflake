@@ -103,8 +103,6 @@ func readBackupSet(ctx context.Context, d *schema.ResourceData, meta any) diag.D
 
 func backupSetAfterSetFieldsNotSetByReadExt(ctx context.Context, d *schema.ResourceData, meta any, id sdk.SchemaObjectIdentifier, backupSet *sdk.BackupSet, importPermissiveMode bool) error {
 	return errors.Join(
-		// Read sets comment from SHOW in both modes.
-		d.Set("comment", backupSet.Comment),
 		importOptionalStringAttribute(d, "backup_policy", importPermissiveMode, backupSetBackupPolicy(backupSet)),
 		backupSetSetTarget(ctx, meta.(*provider.Context).Client, d, id, backupSet),
 	)

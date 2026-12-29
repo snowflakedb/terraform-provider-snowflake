@@ -97,7 +97,6 @@ var ProjectionPolicy = ssot.Object{
 		ssot.WithSetConfigFields(ssot.Generated()),
 		ssot.WithSetDescribeOutput(ssot.ExtCall()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
-		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithHierarchyRename(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),

@@ -110,7 +110,6 @@ var NotificationIntegrationInboundMultiQueue = ssot.Object{
 		),
 		ssot.WithSdk(ssot.SdkDescribe(ssot.SdkDescribeSql("NOTIFICATION INTEGRATION"), ssot.SdkDescribeDetails(ssot.SdkDescribeDetailsNestedField(&NotificationIntegrationInboundMultiQueueAttrs.DescribeQueues)))),
 	},
-	// TODO [after the provider registration]: derive AlterUnsetInSdk and HandleExternalChanges as omitted when the ALTER spec has no UNSET clause and nothing needs external changes, so the variants do not list them.
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),

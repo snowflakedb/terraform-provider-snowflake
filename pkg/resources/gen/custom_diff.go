@@ -19,7 +19,7 @@ type CustomDiffEntry struct {
 // An output is included only when that schema hook is present and it has changed keys.
 func (m ResourceModel) CustomDiffEntries() []CustomDiffEntry {
 	entries := make([]CustomDiffEntry, 0, 3)
-	entries = appendDiffEntry(entries, m.Hooks.ShowOutputSchema.Present, "ShowOutputAttributeName", m.changedAttributeKeys(m.ShowColumns))
+	entries = appendDiffEntry(entries, m.Hooks.ShowOutputSchema.Present, "ShowOutputAttributeName", append(m.changedAttributeKeys(m.ShowColumns), m.derivedChangeKeys()...))
 	entries = appendDiffEntry(entries, m.Hooks.DescribeOutputSchema.Present, "DescribeOutputAttributeName", m.changedAttributeKeys(m.DescribeColumns))
 	entries = appendDiffEntry(entries, m.Hooks.FqnSchema.Present, "FullyQualifiedNameAttributeName", m.fqnCustomDiffKeys())
 	return entries

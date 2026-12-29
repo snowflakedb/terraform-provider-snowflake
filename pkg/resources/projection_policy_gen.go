@@ -11,7 +11,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/registration"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
@@ -47,18 +46,15 @@ func ImportProjectionPolicy(ctx context.Context, d *tfschema.ResourceData, meta 
 		return nil, err
 	}
 
-	projectionPolicy, err := meta.(*provider.Context).Client.ProjectionPolicies.ShowByID(ctx, id)
+	_, err = meta.(*provider.Context).Client.ProjectionPolicies.ShowByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-
-	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
 
 	if err := errors.Join(
 		d.Set("name", id.Name()),
 		d.Set("database", id.DatabaseName()),
 		d.Set("schema", id.SchemaName()),
-		projectionPolicyAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, projectionPolicy, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}

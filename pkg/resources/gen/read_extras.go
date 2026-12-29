@@ -36,7 +36,9 @@ func (m ResourceModel) ImportAttributeSets() []string {
 	}
 	var sets []string
 	for _, attr := range m.importedAttributes() {
-		if col, ok := findColumn(m.ShowColumns, attr.Name); ok {
+		if derived, ok := m.derivedAttribute(attr.Name); ok {
+			sets = append(sets, derived.importCall(m.Prefix()))
+		} else if col, ok := findColumn(m.ShowColumns, attr.Name); ok {
 			sets = append(sets, m.importCall(attr, col, m.Prefix()))
 		} else if col, ok := findColumn(m.DescribeColumns, attr.Name); ok {
 			sets = append(sets, m.importCall(attr, col, m.Prefix()+"Details"))
@@ -58,7 +60,8 @@ func (m ResourceModel) importedAttributes() []ResourceAttribute {
 		}
 		_, inShow := findColumn(m.ShowColumns, attr.Name)
 		_, inDescribe := findColumn(m.DescribeColumns, attr.Name)
-		if inShow || inDescribe {
+		_, derived := m.derivedAttribute(attr.Name)
+		if inShow || inDescribe || derived {
 			attributes = append(attributes, attr)
 		}
 	}
@@ -70,7 +73,11 @@ func (m ResourceModel) importsFrom(inShow bool) bool {
 		return false
 	}
 	for _, attr := range m.importedAttributes() {
-		if _, ok := findColumn(m.ShowColumns, attr.Name); ok == inShow {
+		_, ok := findColumn(m.ShowColumns, attr.Name)
+		if _, derived := m.derivedAttribute(attr.Name); derived {
+			ok = true
+		}
+		if ok == inShow {
 			return true
 		}
 	}

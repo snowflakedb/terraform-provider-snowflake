@@ -224,11 +224,12 @@ var TableAttrs = struct {
 		Description:         "Specifies whether to enable change tracking on the table. Default false.",
 	},
 	IsTransient: ssot.Attribute{
-		Name:        "is_transient",
-		Type:        ssot.AttrBool,
-		ForceNew:    true,
-		SkipCreate:  true,
-		Description: "Specifies a transient table. Transient tables participate in time travel to a limited degree, but they do not have a Fail-safe period, so they do not incur additional storage costs once they leave Time Travel. Changing this value recreates the table. Temporary and volatile tables are not supported by the resource.",
+		Name:                "is_transient",
+		HasSnowflakeDefault: true,
+		Type:                ssot.AttrBool,
+		ForceNew:            true,
+		SkipCreate:          true,
+		Description:         "Specifies a transient table. Transient tables participate in time travel to a limited degree, but they do not have a Fail-safe period, so they do not incur additional storage costs once they leave Time Travel. Changing this value recreates the table. Temporary and volatile tables are not supported by the resource.",
 	},
 	EnableSchemaEvolution: ssot.Attribute{
 		Name:                "enable_schema_evolution",
@@ -1035,7 +1036,6 @@ var Table = ssot.Object{
 		ssot.WithShowByIdSafelyInSdk(ssot.Generated()),
 		ssot.WithShowByIdInSdk(ssot.Generated()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
-		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		// Generated DescribeOutputSet maps a single *Details struct. DESCRIBE TABLE TYPE = COLUMNS is a list of rows.
 		ssot.WithDescribeOutputSet(ssot.Omitted()),
 		ssot.WithDropSafelyInSdk(ssot.Generated()),
@@ -1075,6 +1075,9 @@ var Table = ssot.Object{
 			Doc:     "GetConstraints returns the primary, unique, and foreign keys of the table, one entry per constraint.",
 			Returns: []string{"[]TableConstraint", "error"},
 		},
+	},
+	DerivedAttributes: []ssot.DerivedAttribute{
+		{Attribute: &TableAttrs.IsTransient, Column: &tableShowKind, Mapping: "tableIsTransientFromKind"},
 	},
 	Attributes: []ssot.Attribute{
 		TableAttrs.ClusterBy,

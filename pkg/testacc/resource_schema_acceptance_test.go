@@ -24,6 +24,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -168,8 +169,10 @@ func TestAcc_Schema_BasicUseCase(t *testing.T) {
 		assert.Check(resource.TestCheckResourceAttr(complete.ResourceReference(), "describe_output.#", "0")),
 	}
 
+	providerModelImportPermissiveMode := providermodel.SnowflakeProvider().
+		WithExperimentalFeaturesEnabled(experimentalfeatures.ImportPermissiveMode)
+
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
@@ -177,15 +180,26 @@ func TestAcc_Schema_BasicUseCase(t *testing.T) {
 		Steps: []resource.TestStep{
 			// Create - without optionals
 			{
-				Config: accconfig.FromModels(t, basic),
-				Check:  assertThat(t, assertBasic...),
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, basic),
+				Check:                    assertThat(t, assertBasic...),
+			},
+			// Import - without optionals, permissive mode
+			{
+				ProtoV6ProviderFactories: importPermissiveModeProviderFactory,
+				Config:                   accconfig.FromModels(t, providerModelImportPermissiveMode, basic),
+				ResourceName:             basic.ResourceReference(),
+				ImportState:              true,
+				ImportStateVerify:        true,
+				ImportStateVerifyIgnore:  []string{"show_output.0.is_current"},
 			},
 			// Import - without optionals
 			{
-				Config:            accconfig.FromModels(t, basic),
-				ResourceName:      basic.ResourceReference(),
-				ImportState:       true,
-				ImportStateVerify: true,
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, basic),
+				ResourceName:             basic.ResourceReference(),
+				ImportState:              true,
+				ImportStateVerify:        true,
 				ImportStateVerifyIgnore: []string{
 					"is_transient",
 					"show_output.0.is_current",
@@ -194,6 +208,7 @@ func TestAcc_Schema_BasicUseCase(t *testing.T) {
 			},
 			// Update - set optionals (including rename)
 			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(complete.ResourceReference(), plancheck.ResourceActionUpdate),
@@ -204,10 +219,11 @@ func TestAcc_Schema_BasicUseCase(t *testing.T) {
 			},
 			// Import - with optionals
 			{
-				Config:            accconfig.FromModels(t, complete),
-				ResourceName:      complete.ResourceReference(),
-				ImportState:       true,
-				ImportStateVerify: true,
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   accconfig.FromModels(t, complete),
+				ResourceName:             complete.ResourceReference(),
+				ImportState:              true,
+				ImportStateVerify:        true,
 				ImportStateVerifyIgnore: []string{
 					"is_transient",
 					"show_output.0.is_current",
@@ -216,6 +232,7 @@ func TestAcc_Schema_BasicUseCase(t *testing.T) {
 			},
 			// Update - unset optionals (back to basic, with rename back)
 			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(basic.ResourceReference(), plancheck.ResourceActionUpdate),
@@ -226,6 +243,7 @@ func TestAcc_Schema_BasicUseCase(t *testing.T) {
 			},
 			// Update - detect external changes
 			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				PreConfig: func() {
 					testClient().Schema.Alter(t, sdk.NewAlterSchemaRequest(id).WithSet(sdk.SchemaSetRequest{
 						DataRetentionTimeInDays:                 sdk.Int(2),
@@ -258,7 +276,8 @@ func TestAcc_Schema_BasicUseCase(t *testing.T) {
 			},
 			// Empty config - ensure schema is destroyed
 			{
-				Config: " ",
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+				Config:                   " ",
 				Check: assertThat(
 					t,
 					objectassert.SchemaIsMissing(t, id),
@@ -266,6 +285,7 @@ func TestAcc_Schema_BasicUseCase(t *testing.T) {
 			},
 			// Create - with optionals
 			{
+				ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(complete.ResourceReference(), plancheck.ResourceActionCreate),

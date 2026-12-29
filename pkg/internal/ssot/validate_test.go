@@ -2677,3 +2677,75 @@ func Test_ValidateObject_booleanStringReadFromShowHasSnowflakeDefault(t *testing
 		ValidateObject(object(withoutDefault, true))
 	})
 }
+
+func derivedAttributeObject(change func(*Object)) Object {
+	options := Attribute{Name: "options", Type: AttrString, Readonly: true}
+	transient := Attribute{Name: "is_transient", Type: AttrBool, HasSnowflakeDefault: true}
+	obj := Object{
+		Name:              "Widget",
+		Attributes:        []Attribute{transient},
+		Show:              OutputSpec{Columns: []*Attribute{&options}},
+		DerivedAttributes: []DerivedAttribute{{Attribute: &transient, Column: &options, Mapping: "widgetIsTransientFromOptions"}},
+	}
+	change(&obj)
+	return obj
+}
+
+func Test_ValidateObject_derivedAttributes(t *testing.T) {
+	t.Run("valid", func(t *testing.T) {
+		require.NotPanics(t, func() { ValidateObject(derivedAttributeObject(func(*Object) {})) })
+	})
+
+	for name, tc := range map[string]struct {
+		change func(*Object)
+		panics string
+	}{
+		"no mapping": {
+			func(o *Object) { o.DerivedAttributes[0].Mapping = "" },
+			`object "Widget": a derived attribute needs Attribute, Column, and Mapping`,
+		},
+		"attribute outside of Attributes": {
+			func(o *Object) { o.Attributes = nil },
+			`object "Widget": derived attribute "is_transient" is not in Attributes`,
+		},
+		"create-only attribute": {
+			func(o *Object) {
+				o.Attributes[0].CreateOnly = true
+				o.DerivedAttributes[0].Attribute = &o.Attributes[0]
+			},
+			`object "Widget": derived attribute "is_transient" cannot be fixed, Readonly, or CreateOnly`,
+		},
+		"attribute without a default": {
+			func(o *Object) {
+				o.Attributes[0].HasSnowflakeDefault = false
+				o.DerivedAttributes[0].Attribute = &o.Attributes[0]
+			},
+			`object "Widget": derived attribute "is_transient" needs HasSnowflakeDefault, Read does not write a derived attribute`,
+		},
+		"attribute that is not a bool": {
+			func(o *Object) {
+				o.Attributes[0].Type = AttrString
+				o.DerivedAttributes[0].Attribute = &o.Attributes[0]
+			},
+			`object "Widget": derived attribute "is_transient" must be a bool, other types are not supported yet`,
+		},
+		"attribute that is a column": {
+			func(o *Object) { o.Show.Columns = append(o.Show.Columns, o.DerivedAttributes[0].Attribute) },
+			`object "Widget": derived attribute "is_transient" is also a SHOW column, so it is not derived`,
+		},
+		"column outside of SHOW": {
+			func(o *Object) { o.Show.Columns = nil },
+			`object "Widget": the column "options" of derived attribute "is_transient" is not a SHOW column`,
+		},
+		"column that is not a string or an enum": {
+			func(o *Object) {
+				o.Show.Columns[0].Type = AttrInt
+			},
+			`object "Widget": the column "options" of derived attribute "is_transient" must be a string or an enum`,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			require.PanicsWithValue(t, tc.panics, func() { ValidateObject(derivedAttributeObject(tc.change)) })
+		})
+	}
+}

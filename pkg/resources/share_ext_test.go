@@ -1,30 +1,12 @@
 package resources
 
 import (
-	"context"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
-
-func Test_shareAfterSetFieldsNotSetByReadExt(t *testing.T) {
-	id := sdk.NewAccountObjectIdentifier("SHARE")
-
-	t.Run("outbound share", func(t *testing.T) {
-		d := schema.TestResourceDataRaw(t, shareSchema, map[string]any{})
-		err := shareAfterSetFieldsNotSetByReadExt(context.Background(), d, nil, id, &sdk.Share{Kind: sdk.ShareKindOutbound}, false)
-		require.NoError(t, err)
-	})
-
-	t.Run("inbound share", func(t *testing.T) {
-		d := schema.TestResourceDataRaw(t, shareSchema, map[string]any{})
-		err := shareAfterSetFieldsNotSetByReadExt(context.Background(), d, nil, id, &sdk.Share{Kind: sdk.ShareKindInbound}, false)
-		require.ErrorContains(t, err, "invalid share kind, expected OUTBOUND, got INBOUND")
-	})
-}
 
 func Test_accountIdentifiersFromSlice(t *testing.T) {
 	t.Run("valid accounts", func(t *testing.T) {

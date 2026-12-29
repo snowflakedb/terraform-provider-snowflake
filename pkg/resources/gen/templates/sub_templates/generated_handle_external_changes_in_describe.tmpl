@@ -24,7 +24,7 @@ func {{ .Prefix }}HandleExternalChangesInDescribe(d *tfschema.ResourceData, deta
 {{- with $changes.Mappings }}
 	if err := handleExternalChangesToObjectInFlatDescribe(d,
 {{- range . }}
-		outputMapping{"{{ .OutputKey }}", "{{ .ConfigKey }}", {{ .Compare }}, {{ .Set }}, nil},
+		outputMapping{"{{ .OutputKey }}", "{{ .ConfigKey }}", {{ .Compare }}, {{ .Set }}, {{ .NormalizeExpr }}},
 {{- end }}
 	); err != nil {
 		return diag.FromErr(err)

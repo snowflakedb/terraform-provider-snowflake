@@ -72,7 +72,8 @@ func ImportSchema(ctx context.Context, d *tfschema.ResourceData, meta any) ([]*t
 	if err := errors.Join(
 		d.Set("name", id.Name()),
 		d.Set("database", id.DatabaseName()),
-		schemaAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, schema, importPermissiveMode),
+		importBooleanStringAttribute(d, "with_managed_access", importPermissiveMode, schemaWithManagedAccessFromOptions(derivedOptionalColumnValue(schema.Options))),
+		importBooleanStringAttribute(d, "is_transient", importPermissiveMode, schemaIsTransientFromOptions(derivedOptionalColumnValue(schema.Options))),
 	); err != nil {
 		return nil, err
 	}
@@ -143,7 +144,7 @@ func ReadSchemaFunc(withExternalChangesMarking bool) tfschema.ReadContextFunc {
 		if diags := schemaSetParametersFields(d, schemaParameters); diags != nil {
 			return diags
 		}
-		if err = schemaHandleExternalChangesExt(d, schema, withExternalChangesMarking); err != nil {
+		if err = schemaHandleExternalChanges(d, schema, withExternalChangesMarking); err != nil {
 			return diag.FromErr(err)
 		}
 
@@ -224,6 +225,19 @@ func schemaApplySetUnset(d *tfschema.ResourceData) (*schemaAlterRequests, error)
 		return nil, errs
 	}
 	return &schemaAlterRequests{set: set, unset: unset}, nil
+}
+
+func schemaHandleExternalChanges(d *tfschema.ResourceData, schema *sdk.Schema, withExternalChangesMarking bool) error {
+	if !withExternalChangesMarking {
+		return nil
+	}
+
+	withManagedAccessDerived := schemaWithManagedAccessFromOptions(derivedOptionalColumnValue(schema.Options))
+	isTransientDerived := schemaIsTransientFromOptions(derivedOptionalColumnValue(schema.Options))
+	return handleExternalChangesToObjectInShow(d,
+		outputMapping{"options", "with_managed_access", withManagedAccessDerived, booleanStringFromBool(withManagedAccessDerived), func(x any) any { return schemaWithManagedAccessFromOptions(x.(string)) }},
+		outputMapping{"options", "is_transient", isTransientDerived, booleanStringFromBool(isTransientDerived), func(x any) any { return schemaIsTransientFromOptions(x.(string)) }},
+	)
 }
 
 func DeleteSchema(ctx context.Context, d *tfschema.ResourceData, meta any) diag.Diagnostics {

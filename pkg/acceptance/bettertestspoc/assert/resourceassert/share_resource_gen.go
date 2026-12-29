@@ -62,6 +62,16 @@ func (s *ShareResourceAssert) HasFullyQualifiedName(expected string) *ShareResou
 	return s
 }
 
+func (s *ShareResourceAssert) HasKind(expected string) *ShareResourceAssert {
+	s.StringValueSet("kind", expected)
+	return s
+}
+
+func (s *ShareResourceAssert) HasKindEnum(expected sdk.ShareKind) *ShareResourceAssert {
+	s.StringValueSet("kind", string(expected))
+	return s
+}
+
 func (s *ShareResourceAssert) HasSecureObjectsOnly(expected string) *ShareResourceAssert {
 	s.StringValueSet("secure_objects_only", expected)
 	return s
@@ -91,6 +101,11 @@ func (s *ShareResourceAssert) HasFullyQualifiedNameString(expected string) *Shar
 	return s
 }
 
+func (s *ShareResourceAssert) HasKindString(expected string) *ShareResourceAssert {
+	s.ValueSet("kind", expected)
+	return s
+}
+
 func (s *ShareResourceAssert) HasSecureObjectsOnlyString(expected string) *ShareResourceAssert {
 	s.ValueSet("secure_objects_only", expected)
 	return s
@@ -112,6 +127,11 @@ func (s *ShareResourceAssert) HasNoComment() *ShareResourceAssert {
 
 func (s *ShareResourceAssert) HasNoFullyQualifiedName() *ShareResourceAssert {
 	s.ValueNotSet("fully_qualified_name")
+	return s
+}
+
+func (s *ShareResourceAssert) HasNoKind() *ShareResourceAssert {
+	s.ValueNotSet("kind")
 	return s
 }
 
@@ -139,6 +159,11 @@ func (s *ShareResourceAssert) HasFullyQualifiedNameEmpty() *ShareResourceAssert 
 	return s
 }
 
+func (s *ShareResourceAssert) HasKindEmpty() *ShareResourceAssert {
+	s.ValueSet("kind", "")
+	return s
+}
+
 func (s *ShareResourceAssert) HasSecureObjectsOnlyEmpty() *ShareResourceAssert {
 	s.ValueSet("secure_objects_only", "")
 	return s
@@ -160,6 +185,11 @@ func (s *ShareResourceAssert) HasCommentNotEmpty() *ShareResourceAssert {
 
 func (s *ShareResourceAssert) HasFullyQualifiedNameNotEmpty() *ShareResourceAssert {
 	s.ValuePresent("fully_qualified_name")
+	return s
+}
+
+func (s *ShareResourceAssert) HasKindNotEmpty() *ShareResourceAssert {
+	s.ValuePresent("kind")
 	return s
 }
 

@@ -15,6 +15,16 @@ type ExternalChangeMapping struct {
 	ConfigKey string
 	Compare   string
 	Set       string
+	// Normalize is the function that maps the saved output value before the comparison. Empty means none.
+	Normalize string
+}
+
+// NormalizeExpr is the normalizeFunc argument of outputMapping.
+func (m ExternalChangeMapping) NormalizeExpr() string {
+	if m.Normalize == "" {
+		return "nil"
+	}
+	return m.Normalize
 }
 
 // ExternalChangeBuild is the generated external-change function body.
@@ -33,7 +43,11 @@ func (m ResourceModel) ShowExternalChanges() ExternalChangeBuild {
 	if !m.Hooks.ShowByIdSafelyInSdk.Present {
 		panic(fmt.Sprintf("object %q: HandleExternalChanges requires ShowByIdSafelyInSdk", m.Name))
 	}
-	return m.externalChanges(m.ShowColumns, m.Prefix())
+	build := m.externalChanges(m.ShowColumns, m.Prefix())
+	for _, derived := range m.DerivedAttributes {
+		build.Mappings = append(build.Mappings, derived.externalChange(m.Prefix(), &build))
+	}
+	return build
 }
 
 // DescribeExternalChanges is the DESCRIBE mappings for a generated HandleExternalChangesInDescribe.
@@ -72,6 +86,12 @@ func (m ResourceModel) applyDerivedOutputDiffSuppress(pairs []attributePair) {
 	for _, pair := range pairs {
 		attr, out := pair.def, pair.out
 		if !scalarDriftCandidate(attr, out.ReadFromShow, identity) {
+			continue
+		}
+		if derived, ok := m.derivedAttribute(attr.Name); ok {
+			if !hasSuppressKind(attr.DiffSuppress, ssot.SuppressShow) {
+				out.DiffSuppressExpr = composeDiffSuppress(out.DiffSuppressExpr, derived.diffSuppress())
+			}
 			continue
 		}
 		if col, ok := findColumn(m.ShowColumns, attr.Name); ok {
@@ -161,6 +181,9 @@ func (m ResourceModel) comparesExternally(column ssot.Column, identity map[strin
 
 // comparesNoShowColumn reports that no SHOW column is compared with the config, so HandleExternalChanges has nothing to do.
 func (m ResourceModel) comparesNoShowColumn() bool {
+	if len(m.DerivedAttributes) > 0 {
+		return false
+	}
 	attrs := make(map[string]ResourceAttribute, len(m.Attributes))
 	for _, attr := range m.Attributes {
 		attrs[attr.Name] = attr

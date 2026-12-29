@@ -5,6 +5,7 @@ package resources
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -62,12 +63,15 @@ func ImportShare(ctx context.Context, d *tfschema.ResourceData, meta any) ([]*tf
 		return nil, err
 	}
 
+	if string(share.Kind) != "OUTBOUND" {
+		return nil, fmt.Errorf("invalid kind, expected OUTBOUND, got %s", string(share.Kind))
+	}
+
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)
 
 	if err := errors.Join(
 		d.Set("name", id.Name()),
 		importOptionalBooleanStringAttribute(d, "secure_objects_only", importPermissiveMode, share.SecureObjectsOnly),
-		shareAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, share, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}
@@ -171,6 +175,7 @@ func UpdateShare(ctx context.Context, d *tfschema.ResourceData, meta any) diag.D
 
 var shareCustomizeDiff = TrackingCustomDiffWrapper(resources.Share, customdiff.All(
 	ComputedIfAnyAttributeChanged(shareSchema, ShowOutputAttributeName, "comment"),
+	RecreateWhenResourceStringFieldChangedExternally("kind", "OUTBOUND"),
 ))
 
 func shareParseIdFromConfig(d *tfschema.ResourceData) (sdk.AccountObjectIdentifier, error) {
@@ -231,6 +236,7 @@ func DeleteShare(ctx context.Context, d *tfschema.ResourceData, meta any) diag.D
 
 func shareSetConfigFields(d *tfschema.ResourceData, obj *sdk.Share) error {
 	return errors.Join(
+		d.Set("kind", obj.Kind),
 		d.Set("comment", obj.Comment),
 	)
 }

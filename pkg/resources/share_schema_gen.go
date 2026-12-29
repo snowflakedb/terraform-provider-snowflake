@@ -19,6 +19,11 @@ var shareAttributesSchema = shareAttributesModificationExt(map[string]*tfschema.
 		Description:      booleanStringFieldDescription("Specifies whether only secure objects can be added to the share. Once set to false, it cannot be set back to true."),
 		Default:          BooleanDefault,
 	},
+	"kind": {
+		Type:        tfschema.TypeString,
+		Computed:    true,
+		Description: "Specifies the kind of the share. This field is used for checking external changes and recreating the resource if needed. " + enumValuesDescription(sdk.AllShareKinds),
+	},
 	"comment": {
 		Type:        tfschema.TypeString,
 		Optional:    true,

@@ -12,7 +12,7 @@ func {{ .Prefix }}HandleExternalChanges(d *tfschema.ResourceData, {{ .Prefix }} 
 {{- with $changes.Mappings }}
 	return handleExternalChangesToObjectInShow(d,
 {{- range . }}
-		outputMapping{"{{ .OutputKey }}", "{{ .ConfigKey }}", {{ .Compare }}, {{ .Set }}, nil},
+		outputMapping{"{{ .OutputKey }}", "{{ .ConfigKey }}", {{ .Compare }}, {{ .Set }}, {{ .NormalizeExpr }}},
 {{- end }}
 	)
 {{- else }}

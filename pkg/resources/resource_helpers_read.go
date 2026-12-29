@@ -112,6 +112,14 @@ func optionalStringOutputMapping[T ~string](value *T) (any, string) {
 	return nil, ""
 }
 
+// derivedOptionalColumnValue is the plain value of an optional SHOW column that a derived attribute is computed from: nil is empty.
+func derivedOptionalColumnValue[T ~string](value *T) string {
+	if value == nil {
+		return ""
+	}
+	return string(*value)
+}
+
 func optionalBooleanStringOutputMapping(value *bool) (any, string) {
 	if value != nil {
 		return *value, booleanStringFromBool(*value)

@@ -56,25 +56,6 @@ func warehouseAdaptiveApplyCreateOptionalsExt(d *schema.ResourceData, opts *sdk.
 	)
 }
 
-func warehouseAdaptiveHandleExternalChangesExt(d *schema.ResourceData, w *sdk.WarehouseAdaptive, withExternalChangesMarking bool) error {
-	if !withExternalChangesMarking {
-		return nil
-	}
-	return handleExternalChangesToObjectInShow(d, warehouseAdaptiveOutputMappingsExt(w)...)
-}
-
-func warehouseAdaptiveOutputMappingsExt(w *sdk.WarehouseAdaptive) []outputMapping {
-	var maxQueryPerformanceLevel string
-	if w.MaxQueryPerformanceLevel != nil {
-		maxQueryPerformanceLevel = string(*w.MaxQueryPerformanceLevel)
-	}
-	queryThroughputMultiplier := optionalIntOutputMappingIntDefault(w.QueryThroughputMultiplier)
-	return []outputMapping{
-		{"max_query_performance_level", "max_query_performance_level", maxQueryPerformanceLevel, maxQueryPerformanceLevel, nil},
-		{"query_throughput_multiplier", "query_throughput_multiplier", queryThroughputMultiplier, queryThroughputMultiplier, nil},
-	}
-}
-
 func warehouseAdaptiveAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, w *sdk.WarehouseAdaptive) error {
 	return errors.Join(
 		d.Set("name", w.Name),

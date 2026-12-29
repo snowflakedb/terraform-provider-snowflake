@@ -2,7 +2,6 @@ package resources
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log"
 	"slices"
@@ -64,22 +63,13 @@ func schemaApplyCreateOptionalsExt(d *schema.ResourceData, request *sdk.CreateSc
 	return nil
 }
 
-func schemaHandleExternalChangesExt(d *schema.ResourceData, s *sdk.Schema, withExternalChangesMarking bool) error {
-	if !withExternalChangesMarking {
-		return nil
-	}
-	return handleExternalChangesToObjectInShow(d, schemaOutputMappingsExt(s)...)
+// schemaIsTransientFromOptions and schemaWithManagedAccessFromOptions are the derived attributes: SHOW lists them in options.
+func schemaIsTransientFromOptions(options string) bool {
+	return slices.Contains(sdk.ParseCommaSeparatedStringArray(options, false), "TRANSIENT")
 }
 
-func schemaOutputMappingsExt(s *sdk.Schema) []outputMapping {
-	return []outputMapping{
-		{"options", "is_transient", s.IsTransient(), booleanStringFromBool(s.IsTransient()), func(x any) any {
-			return slices.Contains(sdk.ParseCommaSeparatedStringArray(x.(string), false), "TRANSIENT")
-		}},
-		{"options", "with_managed_access", s.IsManagedAccess(), booleanStringFromBool(s.IsManagedAccess()), func(x any) any {
-			return slices.Contains(sdk.ParseCommaSeparatedStringArray(x.(string), false), "MANAGED ACCESS")
-		}},
-	}
+func schemaWithManagedAccessFromOptions(options string) bool {
+	return slices.Contains(sdk.ParseCommaSeparatedStringArray(options, false), "MANAGED ACCESS")
 }
 
 func schemaSetDescribeOutputExt(d *schema.ResourceData, id sdk.DatabaseObjectIdentifier, details []sdk.SchemaDetails, describeErr error, _ bool) error {
@@ -155,14 +145,6 @@ func schemaBeforeAlterExt(ctx context.Context, d *schema.ResourceData, meta any,
 		}
 	}
 	return nil
-}
-
-func schemaAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.DatabaseObjectIdentifier, s *sdk.Schema, _ bool) error {
-	return errors.Join(
-		d.Set("comment", s.Comment),
-		d.Set("is_transient", booleanStringFromBool(s.IsTransient())),
-		d.Set("with_managed_access", booleanStringFromBool(s.IsManagedAccess())),
-	)
 }
 
 // =============================================================================

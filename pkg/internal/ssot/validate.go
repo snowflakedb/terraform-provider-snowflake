@@ -130,6 +130,7 @@ func ValidateObject(obj Object) {
 	validateSetAfterCreate(obj)
 	validateIdentityNamesCreatedBySnowflake(obj)
 	validateSuspendForAlter(obj)
+	validateDerivedAttributes(obj)
 	validateConstructor(obj)
 	validateDataSource(obj, g)
 	validateIntegrationTests(obj, g)
@@ -396,6 +397,38 @@ func validateIdentityNamesCreatedBySnowflake(obj Object) {
 	}
 	if len(names) > 0 && !obj.HasAlterSpec() {
 		panic(fmt.Sprintf("object %q: IdentityNamesCreatedBySnowflake runs Update and needs ALTER to update the object", obj.Name))
+	}
+}
+
+// validateDerivedAttributes checks that a derived attribute is a resource attribute that SHOW does not return by name, and that
+// its column is a string or an enum SHOW column.
+func validateDerivedAttributes(obj Object) {
+	for _, derived := range obj.DerivedAttributes {
+		if derived.Attribute == nil || derived.Column == nil || derived.Mapping == "" {
+			panic(fmt.Sprintf("object %q: a derived attribute needs Attribute, Column, and Mapping", obj.Name))
+		}
+		attribute := derived.Attribute
+		if !slices.ContainsFunc(obj.Attributes, func(a Attribute) bool { return a.Name == attribute.Name }) {
+			panic(fmt.Sprintf("object %q: derived attribute %q is not in Attributes", obj.Name, attribute.Name))
+		}
+		if attribute.IsFixed() || attribute.Readonly || attribute.CreateOnly {
+			panic(fmt.Sprintf("object %q: derived attribute %q cannot be fixed, Readonly, or CreateOnly", obj.Name, attribute.Name))
+		}
+		if !attribute.HasSnowflakeDefault {
+			panic(fmt.Sprintf("object %q: derived attribute %q needs HasSnowflakeDefault, Read does not write a derived attribute", obj.Name, attribute.Name))
+		}
+		if attribute.Type != AttrBool {
+			panic(fmt.Sprintf("object %q: derived attribute %q must be a bool, other types are not supported yet", obj.Name, attribute.Name))
+		}
+		if slices.ContainsFunc(obj.Show.Columns, func(c *Attribute) bool { return c.Name == attribute.Name }) {
+			panic(fmt.Sprintf("object %q: derived attribute %q is also a SHOW column, so it is not derived", obj.Name, attribute.Name))
+		}
+		if !slices.ContainsFunc(obj.Show.Columns, func(c *Attribute) bool { return c.Name == derived.Column.Name }) {
+			panic(fmt.Sprintf("object %q: the column %q of derived attribute %q is not a SHOW column", obj.Name, derived.Column.Name, attribute.Name))
+		}
+		if derived.Column.Type != AttrString && derived.Column.Type != AttrEnum {
+			panic(fmt.Sprintf("object %q: the column %q of derived attribute %q must be a string or an enum", obj.Name, derived.Column.Name, attribute.Name))
+		}
 	}
 }
 

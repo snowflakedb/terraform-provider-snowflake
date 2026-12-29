@@ -20,6 +20,20 @@ type StateUpgraderFunc string
 // They are appended to the generated customdiff.All.
 type CustomizeDiffFunc string
 
+// DerivedMappingFunc names a function in package resources that computes a derived attribute from its SHOW column:
+// func(column string) <bool>. Optional columns pass the empty string when they are nil, and enum columns pass their value.
+type DerivedMappingFunc string
+
+// DerivedAttribute is a resource attribute that SHOW does not return under its own name: Mapping computes it from one SHOW
+// column. The generated import, the external changes, and the show diff suppressor read the column and apply the mapping.
+// The attribute must have a Snowflake default, because Read keeps the configured value, as for any other attribute with
+// a default, and only a bool attribute is supported for now.
+type DerivedAttribute struct {
+	// Attribute is the resource attribute and Column the SHOW column it is computed from.
+	Attribute, Column *Attribute
+	Mapping           DerivedMappingFunc
+}
+
 type Object struct {
 	Name                                string
 	NamePlural                          string
@@ -72,8 +86,10 @@ type Object struct {
 	// SuspendForAlter says the object must be suspended while it is altered. SdkSuspendIfStarted generates the SDK method
 	// that does it, and WithSuspendForAlter(Generated()) calls it once per update.
 	SuspendForAlter *SuspendForAlter
-	Show            OutputSpec
-	Describe        OutputSpec
+	// DerivedAttributes are the resource attributes that are computed from a SHOW column, see DerivedAttribute.
+	DerivedAttributes []DerivedAttribute
+	Show              OutputSpec
+	Describe          OutputSpec
 	// DescribeRows is the DESCRIBE row when the SDK Describe method returns raw rows that differ from Describe.Columns.
 	// A property-list DESCRIBE is one: the rows are (property, property_type, ...) and the SDK parses them into the details
 	// that Describe.Columns models. Only the SDK paired struct reads DescribeRows. Schema and assertions read Describe.Columns.

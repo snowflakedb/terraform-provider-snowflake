@@ -110,7 +110,7 @@ func ReadWarehouseAdaptiveFunc(withExternalChangesMarking bool) tfschema.ReadCon
 		if diags := warehouseAdaptiveSetParametersFields(d, warehouseAdaptiveParameters); diags != nil {
 			return diags
 		}
-		if err = warehouseAdaptiveHandleExternalChangesExt(d, warehouseAdaptive, withExternalChangesMarking); err != nil {
+		if err = warehouseAdaptiveHandleExternalChanges(d, warehouseAdaptive, withExternalChangesMarking); err != nil {
 			return diag.FromErr(err)
 		}
 
@@ -181,6 +181,19 @@ func warehouseAdaptiveApplySetUnset(d *tfschema.ResourceData) (*warehouseAdaptiv
 		return nil, errs
 	}
 	return &warehouseAdaptiveAlterRequests{set: set, unset: unset}, nil
+}
+
+func warehouseAdaptiveHandleExternalChanges(d *tfschema.ResourceData, warehouseAdaptive *sdk.WarehouseAdaptive, withExternalChangesMarking bool) error {
+	if !withExternalChangesMarking {
+		return nil
+	}
+
+	maxQueryPerformanceLevelVal, maxQueryPerformanceLevelStr := optionalStringOutputMapping(warehouseAdaptive.MaxQueryPerformanceLevel)
+	queryThroughputMultiplier := optionalIntOutputMappingIntDefault(warehouseAdaptive.QueryThroughputMultiplier)
+	return handleExternalChangesToObjectInShow(d,
+		outputMapping{"max_query_performance_level", "max_query_performance_level", maxQueryPerformanceLevelStr, maxQueryPerformanceLevelVal, nil},
+		outputMapping{"query_throughput_multiplier", "query_throughput_multiplier", queryThroughputMultiplier, queryThroughputMultiplier, nil},
+	)
 }
 
 func DeleteWarehouseAdaptive(ctx context.Context, d *tfschema.ResourceData, meta any) diag.Diagnostics {

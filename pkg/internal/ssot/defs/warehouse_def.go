@@ -377,6 +377,8 @@ var Warehouse = ssot.Object{
 		),
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
+		// TODO [next PRs]: Generate HandleExternalChanges: the ext normalizes the saved generation by the type saved in show_output,
+		// which needs a read-side normalizer option on the attribute.
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
 		ssot.WithAfterSetConfigFields(ssot.ExtCall()),

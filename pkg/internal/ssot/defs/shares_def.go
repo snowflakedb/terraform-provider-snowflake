@@ -67,8 +67,15 @@ var ShareAttrs = struct {
 		// CREATE SHARE has no ACCOUNTS clause: the accounts are added after the share is created (AfterCreate).
 		SkipCreate: true,
 	},
-	CreatedOn:    ssot.Attribute{Name: "created_on", Type: ssot.AttrTime, Readonly: true},
-	Kind:         ssot.Attribute{Name: "kind", Type: ssot.AttrEnum, Enum: ShareKind, Readonly: true},
+	CreatedOn: ssot.Attribute{Name: "created_on", Type: ssot.AttrTime, Readonly: true},
+	// Kind is the SHOW column and the fixed attribute of the resource: only a share created in this account can be managed.
+	Kind: ssot.Attribute{
+		Name:        "kind",
+		Type:        ssot.AttrEnum,
+		Enum:        ShareKind,
+		FixedValue:  "OUTBOUND",
+		Description: "Specifies the kind of the share. This field is used for checking external changes and recreating the resource if needed.",
+	},
 	OwnerAccount: ssot.Attribute{Name: "owner_account", Type: ssot.AttrString, Readonly: true},
 	Name:         ssot.Attribute{Name: "name", Type: ssot.AttrString, Readonly: true},
 	DatabaseName: ssot.Attribute{Name: "database_name", Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier", Readonly: true},
@@ -82,7 +89,7 @@ var ShareAttrs = struct {
 	Owner:             ssot.Attribute{Name: "owner", Type: ssot.AttrString, Readonly: true},
 	ListingGlobalName: ssot.Attribute{Name: "listing_global_name", Type: ssot.AttrString, Readonly: true},
 	ToTotal:           ssot.Attribute{Name: "to_total", Type: ssot.AttrInt, Readonly: true},
-	DescribeKind:      ssot.Attribute{Name: "kind", Type: ssot.AttrEnum, Enum: shareDescribeKindEnum, ManualConvert: true, Readonly: true},
+	DescribeKind:      ssot.Attribute{Name: "describe_kind", ShowName: "kind", Type: ssot.AttrEnum, Enum: shareDescribeKindEnum, ManualConvert: true, Readonly: true},
 	DescribeName:      ssot.Attribute{Name: "name", Type: ssot.AttrIdentifier, IdentifierType: "ObjectIdentifier", ManualConvert: true, Readonly: true},
 	SharedOn:          ssot.Attribute{Name: "shared_on", Type: ssot.AttrTime, Readonly: true},
 }
@@ -161,7 +168,6 @@ var Share = ssot.Object{
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),
 		ssot.WithBeforeAlter(ssot.ExtCall()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
-		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithShowByIdInSdk(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithIdentitySchema(ssot.Generated()),
@@ -226,6 +232,7 @@ var Share = ssot.Object{
 	},
 	Attributes: []ssot.Attribute{
 		ShareAttrs.SecureObjectsOnly,
+		ShareAttrs.Kind,
 		ShareAttrs.Comment,
 		ShareAttrs.Accounts,
 	},

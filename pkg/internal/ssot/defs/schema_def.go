@@ -19,17 +19,19 @@ var SchemaAttrs = struct {
 	Kind              ssot.Attribute
 }{
 	WithManagedAccess: ssot.Attribute{
-		Name:        "with_managed_access",
-		Type:        ssot.AttrBool,
-		Description: "Specifies a managed schema. Managed access schemas centralize privilege management with the schema owner.",
-		CreateSql:   ssot.BoolKeyword(ssot.Sql("WITH MANAGED ACCESS")),
+		Name:                "with_managed_access",
+		HasSnowflakeDefault: true,
+		Type:                ssot.AttrBool,
+		Description:         "Specifies a managed schema. Managed access schemas centralize privilege management with the schema owner.",
+		CreateSql:           ssot.BoolKeyword(ssot.Sql("WITH MANAGED ACCESS")),
 	},
 	IsTransient: ssot.Attribute{
-		Name:        "is_transient",
-		Type:        ssot.AttrBool,
-		ForceNew:    true,
-		Description: "Specifies the schema as transient. Transient schemas do not have a Fail-safe period so they do not incur additional storage costs once they leave Time Travel; however, this means they are also not protected by Fail-safe in the event of a data loss.",
-		CreateSql:   ssot.BoolKeyword(ssot.Sql("TRANSIENT")),
+		Name:                "is_transient",
+		HasSnowflakeDefault: true,
+		Type:                ssot.AttrBool,
+		ForceNew:            true,
+		Description:         "Specifies the schema as transient. Transient schemas do not have a Fail-safe period so they do not incur additional storage costs once they leave Time Travel; however, this means they are also not protected by Fail-safe in the event of a data loss.",
+		CreateSql:           ssot.BoolKeyword(ssot.Sql("TRANSIENT")),
 	},
 	Comment: ssot.Attribute{
 		Name:         "comment",
@@ -60,7 +62,6 @@ var Schema = ssot.Object{
 	SupportsRenameTo:                    true,
 	AdditionalIdentityNameDescription:   "When the name is `PUBLIC`, during creation the provider checks if this schema has already been created and, in such case, `ALTER` is used to match the desired state.",
 	IdentityNamesCreatedBySnowflake:     []string{"PUBLIC"},
-	AttributesModification:              true,
 	Generators: []ssot.GeneratorOption{
 		ssot.WithDataSource(ssot.DataSourceInProductionProvider()),
 		ssot.WithResource(ssot.ResourceInProductionProvider()),
@@ -93,6 +94,10 @@ var Schema = ssot.Object{
 			ssot.SdkShowParameters(),
 			ssot.SdkShowParametersDetails(),
 		),
+	},
+	DerivedAttributes: []ssot.DerivedAttribute{
+		{Attribute: &SchemaAttrs.WithManagedAccess, Column: &SchemaAttrs.Options, Mapping: "schemaWithManagedAccessFromOptions"},
+		{Attribute: &SchemaAttrs.IsTransient, Column: &SchemaAttrs.Options, Mapping: "schemaIsTransientFromOptions"},
 	},
 	Attributes: []ssot.Attribute{
 		SchemaAttrs.WithManagedAccess,
@@ -178,7 +183,6 @@ var Schema = ssot.Object{
 	},
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
-		ssot.WithAfterSetFieldsNotSetByRead(ssot.ExtCall()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithBeforeCreate(ssot.Generated()),
 		// Generated hierarchy rename has no database-object path.
@@ -187,7 +191,7 @@ var Schema = ssot.Object{
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),
-		ssot.WithHandleExternalChanges(ssot.ExtCall()),
+		ssot.WithHandleExternalChanges(ssot.Generated()),
 		// Describe is best-effort and its output is a list, so the ext sets it.
 		ssot.WithDescribeOutputSet(ssot.Omitted()),
 		ssot.WithSetDescribeOutput(ssot.ExtCall()),

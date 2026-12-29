@@ -29,9 +29,11 @@ type ResourceModel struct {
 	SupportsRenameTo                    bool
 	AdditionalIdentityNameDescription   string
 	ShowColumns                         []ssot.Column
-	DescribeColumns                     []ssot.Column
-	SdkCreateRequestObjectName          string
-	VariantOf                           *ssot.Object
+	// DerivedAttributes are the attributes computed from a SHOW column, see DerivedAttributeModel.
+	DerivedAttributes          []DerivedAttributeModel
+	DescribeColumns            []ssot.Column
+	SdkCreateRequestObjectName string
+	VariantOf                  *ssot.Object
 	// ShowRowType is the SDK type of the SHOW row that the generated functions take, see ssot.Object.ShowRowName.
 	ShowRowType string
 	Attributes  []ResourceAttribute
@@ -413,6 +415,7 @@ func ModelFromInputObject(input ResourceObject, preamble *genhelpers.PreambleMod
 		})
 		model.ComputedFieldSets = computedFieldSets(input.Object, columns)
 	}
+	model.DerivedAttributes = derivedAttributeModels(input.Object, attributes, model.ShowColumns)
 	model.applyReadFromShow(pairs)
 	model.applyDerivedOutputDiffSuppress(pairs)
 	model.ConfigFieldSets = configFieldSets(input.Object, model)

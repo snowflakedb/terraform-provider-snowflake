@@ -278,6 +278,7 @@ var tableAttributesSchema = tableAttributesModificationExt(map[string]*tfschema.
 		Optional:         true,
 		ForceNew:         true,
 		ValidateDiagFunc: validateBooleanString,
+		DiffSuppressFunc: IgnoreChangeToCurrentSnowflakeValueInShowWithMapping("kind", func(x any) any { return booleanStringFromBool(tableIsTransientFromKind(x.(string))) }),
 		Description:      booleanStringFieldDescription("Specifies a transient table. Transient tables participate in time travel to a limited degree, but they do not have a Fail-safe period, so they do not incur additional storage costs once they leave Time Travel. Changing this value recreates the table. Temporary and volatile tables are not supported by the resource."),
 		Default:          BooleanDefault,
 	},

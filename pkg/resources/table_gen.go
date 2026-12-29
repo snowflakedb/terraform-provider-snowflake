@@ -74,10 +74,10 @@ func ImportTable(ctx context.Context, d *tfschema.ResourceData, meta any) ([]*tf
 		d.Set("database", id.DatabaseName()),
 		d.Set("schema", id.SchemaName()),
 		importBooleanAttribute(d, "change_tracking", importPermissiveMode, table.ChangeTracking),
+		importBooleanStringAttribute(d, "is_transient", importPermissiveMode, tableIsTransientFromKind(table.Kind)),
 		importBooleanStringAttribute(d, "enable_schema_evolution", importPermissiveMode, table.EnableSchemaEvolution),
 		importBooleanStringAttribute(d, "error_logging", importPermissiveMode, table.ErrorLogging),
 		importBooleanStringAttribute(d, "row_timestamp", importPermissiveMode, table.RowTimestamp),
-		tableAfterSetFieldsNotSetByReadExt(ctx, d, meta, id, table, importPermissiveMode),
 	); err != nil {
 		return nil, err
 	}
@@ -309,11 +309,14 @@ func tableHandleExternalChanges(d *tfschema.ResourceData, table *sdk.Table, with
 	if !withExternalChangesMarking {
 		return nil
 	}
+
+	isTransientDerived := tableIsTransientFromKind(table.Kind)
 	return handleExternalChangesToObjectInShow(d,
 		outputMapping{"change_tracking", "change_tracking", table.ChangeTracking, table.ChangeTracking, nil},
 		outputMapping{"enable_schema_evolution", "enable_schema_evolution", table.EnableSchemaEvolution, booleanStringFromBool(table.EnableSchemaEvolution), nil},
 		outputMapping{"row_timestamp", "row_timestamp", table.RowTimestamp, booleanStringFromBool(table.RowTimestamp), nil},
 		outputMapping{"error_logging", "error_logging", table.ErrorLogging, booleanStringFromBool(table.ErrorLogging), nil},
+		outputMapping{"kind", "is_transient", isTransientDerived, booleanStringFromBool(isTransientDerived), func(x any) any { return tableIsTransientFromKind(x.(string)) }},
 	)
 }
 

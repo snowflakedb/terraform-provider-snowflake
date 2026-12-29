@@ -65,6 +65,7 @@ func TestAcc_Share_BasicUseCase(t *testing.T) {
 		resourceassert.ShareResource(t, ref).
 			HasNameString(id.Name()).
 			HasFullyQualifiedNameString(id.FullyQualifiedName()).
+			HasKindString(string(sdk.ShareKindOutbound)).
 			HasSecureObjectsOnlyString(r.BooleanDefault).
 			HasCommentEmpty().
 			HasAccountsEmpty(),
@@ -479,6 +480,95 @@ func TestAcc_Share_BasicUseCase_Import(t *testing.T) {
 						HasCommentEmpty().
 						HasAccountsEmpty(),
 				),
+			},
+		},
+	})
+}
+
+// createInboundShare creates a share with the given name in the secondary account and shares it with the main account,
+// so the main account sees an inbound share with that name.
+func createInboundShare(t *testing.T, id sdk.AccountObjectIdentifier) {
+	t.Helper()
+	providerDatabase, providerDatabaseCleanup := secondaryTestClient().Database.CreateDatabase(t)
+	t.Cleanup(providerDatabaseCleanup)
+	_, shareCleanup := secondaryTestClient().Share.CreateWithIdentifier(t, id)
+	t.Cleanup(shareCleanup)
+	t.Cleanup(secondaryTestClient().Grant.GrantPrivilegeOnDatabaseToShare(t, providerDatabase.ID(), id, []sdk.ObjectPrivilege{sdk.ObjectPrivilegeUsage}))
+	secondaryTestClient().Share.Alter(t, sdk.NewAlterShareRequest(id).WithAdd(sdk.ShareAddRequest{
+		Accounts:          []sdk.AccountIdentifier{testClient().Account.GetAccountIdentifier(t)},
+		ShareRestrictions: sdk.Bool(false),
+	}))
+}
+
+// TestAcc_Share_Import_InboundShare checks that a share provided by another account cannot be imported.
+func TestAcc_Share_Import_InboundShare(t *testing.T) {
+	id := secondaryTestClient().Ids.RandomAccountObjectIdentifier()
+	createInboundShare(t, id)
+
+	basic := model.Share("t", id.Name())
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:        accconfig.FromModels(t, basic),
+				ResourceName:  basic.ResourceReference(),
+				ImportState:   true,
+				ImportStateId: helpers.EncodeResourceIdentifier(id),
+				ExpectError:   regexp.MustCompile(`invalid kind, expected OUTBOUND, got INBOUND`),
+			},
+		},
+	})
+}
+
+// TestAcc_Share_ExternalReplacementWithInboundShare checks that a share replaced outside of Terraform by a share
+// provided by another account with the same name is planned for recreation.
+func TestAcc_Share_ExternalReplacementWithInboundShare(t *testing.T) {
+	id := secondaryTestClient().Ids.RandomAccountObjectIdentifier()
+	basic := model.Share("t", id.Name())
+	ref := basic.ResourceReference()
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Share),
+		Steps: []resource.TestStep{
+			{
+				Config: accconfig.FromModels(t, basic),
+				Check:  assertThat(t, resourceassert.ShareResource(t, ref).HasNameString(id.Name()).HasKindString(string(sdk.ShareKindOutbound))),
+			},
+			{
+				PreConfig: func() {
+					testClient().Share.DropFunc(t, id)()
+					createInboundShare(t, id)
+				},
+				Config:             accconfig.FromModels(t, basic),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: true,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionDestroyBeforeCreate),
+						planchecks.ExpectDrift(ref, "kind", sdk.String(string(sdk.ShareKindOutbound)), sdk.String(string(sdk.ShareKindInbound))),
+					},
+				},
+			},
+			// the main account loses access to the inbound share, so the share is created again and the destroy at the end works
+			{
+				PreConfig: func() {
+					secondaryTestClient().Share.Alter(t, sdk.NewAlterShareRequest(id).WithRemove(*sdk.NewShareRemoveRequest([]sdk.AccountIdentifier{testClient().Account.GetAccountIdentifier(t)})))
+				},
+				Config: accconfig.FromModels(t, basic),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionCreate),
+					},
+				},
+				Check: assertThat(t, resourceassert.ShareResource(t, ref).HasNameString(id.Name()).HasKindString(string(sdk.ShareKindOutbound))),
 			},
 		},
 	})
