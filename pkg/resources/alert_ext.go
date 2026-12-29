@@ -27,13 +27,17 @@ func alertNewCreateRequestExt(d *schema.ResourceData, id sdk.SchemaObjectIdentif
 	return req, nil
 }
 
+// alertEnabledFromState is the derived enabled: an alert is enabled when it is started.
+func alertEnabledFromState(state string) bool {
+	return state == string(sdk.AlertStateStarted)
+}
+
 func alertAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, alert *sdk.Alert) error {
 	alertSchedule, err := alertScheduleToState(alert.Schedule)
 	if err != nil {
 		return err
 	}
 	return errors.Join(
-		d.Set("enabled", alert.State == sdk.AlertStateStarted),
 		d.Set("alert_schedule", alertSchedule),
 	)
 }

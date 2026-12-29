@@ -253,6 +253,9 @@ var Alert = ssot.Object{
 			&AlertAttrs.Action,
 		},
 	},
+	DerivedAttributes: []ssot.DerivedAttribute{
+		{Attribute: &AlertAttrs.Enabled, Column: &AlertAttrs.State, Mapping: "alertEnabledFromState"},
+	},
 	Attributes: []ssot.Attribute{
 		AlertAttrs.Comment,
 		AlertAttrs.Warehouse,

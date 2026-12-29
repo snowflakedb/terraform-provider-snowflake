@@ -25,6 +25,8 @@ func derivedAttributeModels(obj ssot.Object, attributes []ResourceAttribute, sho
 		if !ok {
 			panic(fmt.Sprintf("object %q: the column %q of derived attribute %q is not a SHOW column", obj.Name, derived.Column.Name, derived.Attribute.Name))
 		}
+		// The flags that applyReadFromShow sets later are not on this copy.
+		attribute.HasSnowflakeDefault = derived.Attribute.HasSnowflakeDefault
 		models = append(models, DerivedAttributeModel{Attribute: attribute, Column: column, Mapping: string(derived.Mapping)})
 	}
 	return models
@@ -102,6 +104,25 @@ func (d DerivedAttributeModel) externalChange(row string, build *ExternalChangeB
 // diffSuppress ignores a config value that equals the value derived from the saved column of show_output.
 func (d DerivedAttributeModel) diffSuppress() string {
 	return fmt.Sprintf("IgnoreChangeToCurrentSnowflakeValueInShowWithMapping(%q, func(x any) any { return %s })", d.Column.OutputKey(), d.StateValue(d.Mapping+"(x.(string))"))
+}
+
+// readsDerivedAttribute reports a derived attribute without a Snowflake default: SetConfigFields writes it from SHOW on every
+// read, as it does for a column without a default, so the configuration is not copied over it.
+func (m ResourceModel) readsDerivedAttribute(attr ssot.Attribute) bool {
+	_, ok := m.derivedAttribute(attr.Name)
+	return ok && !attr.HasSnowflakeDefault && !attr.IsFixed()
+}
+
+// derivedAttributesWithDefault are the derived attributes that have a Snowflake default: Read keeps their configured value,
+// so the import, the external changes and the diff suppressor handle them. The others are written by SetConfigFields.
+func (m ResourceModel) derivedAttributesWithDefault() []DerivedAttributeModel {
+	var derived []DerivedAttributeModel
+	for _, attribute := range m.DerivedAttributes {
+		if attribute.Attribute.HasSnowflakeDefault {
+			derived = append(derived, attribute)
+		}
+	}
+	return derived
 }
 
 // derivedChangeKeys are the names of the derived attributes that can change in place, which mark show_output as computed.

@@ -21,13 +21,16 @@ type StateUpgraderFunc string
 type CustomizeDiffFunc string
 
 // DerivedMappingFunc names a function in package resources that computes a derived attribute from its SHOW column:
-// func(column string) <bool>. Optional columns pass the empty string when they are nil, and enum columns pass their value.
+// func(column string) <attribute value>: a bool for a bool attribute, a string for a string or an enum. Optional columns pass the
+// empty string when they are nil, and enum columns pass their value.
 type DerivedMappingFunc string
 
 // DerivedAttribute is a resource attribute that SHOW does not return under its own name: Mapping computes it from one SHOW
-// column. The generated import, the external changes, and the show diff suppressor read the column and apply the mapping.
-// The attribute must have a Snowflake default, because Read keeps the configured value, as for any other attribute with
-// a default, and only a bool attribute is supported for now.
+// column.
+//
+// An attribute with a Snowflake default (a bool) is imported, compared with the saved column as an external change, and
+// gets the show diff suppressor, all through the mapping. An attribute without one, including a fixed attribute, is written
+// by SetConfigFields on every read, so the configured value never stays in the state.
 type DerivedAttribute struct {
 	// Attribute is the resource attribute and Column the SHOW column it is computed from.
 	Attribute, Column *Attribute

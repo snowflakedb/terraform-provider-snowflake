@@ -134,7 +134,6 @@ var CatalogIntegrationAwsGlue = ssot.Object{
 	ResourceHooks: []ssot.ResourceHookOption{
 		ssot.WithCustomizeDiff(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
-		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithParseIdFromConfig(ssot.Generated()),
 		ssot.WithParseId(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),

@@ -411,14 +411,14 @@ func validateDerivedAttributes(obj Object) {
 		if !slices.ContainsFunc(obj.Attributes, func(a Attribute) bool { return a.Name == attribute.Name }) {
 			panic(fmt.Sprintf("object %q: derived attribute %q is not in Attributes", obj.Name, attribute.Name))
 		}
-		if attribute.IsFixed() || attribute.Readonly || attribute.CreateOnly {
-			panic(fmt.Sprintf("object %q: derived attribute %q cannot be fixed, Readonly, or CreateOnly", obj.Name, attribute.Name))
+		if attribute.Readonly || attribute.CreateOnly {
+			panic(fmt.Sprintf("object %q: derived attribute %q cannot be Readonly or CreateOnly", obj.Name, attribute.Name))
 		}
-		if !attribute.HasSnowflakeDefault {
-			panic(fmt.Sprintf("object %q: derived attribute %q needs HasSnowflakeDefault, Read does not write a derived attribute", obj.Name, attribute.Name))
-		}
-		if attribute.Type != AttrBool {
-			panic(fmt.Sprintf("object %q: derived attribute %q must be a bool, other types are not supported yet", obj.Name, attribute.Name))
+		switch {
+		case attribute.HasSnowflakeDefault && attribute.Type != AttrBool:
+			panic(fmt.Sprintf("object %q: derived attribute %q with a Snowflake default must be a bool, other types are not supported yet", obj.Name, attribute.Name))
+		case attribute.Type != AttrBool && attribute.Type != AttrString && attribute.Type != AttrEnum:
+			panic(fmt.Sprintf("object %q: derived attribute %q must be a bool, a string, or an enum", obj.Name, attribute.Name))
 		}
 		if slices.ContainsFunc(obj.Show.Columns, func(c *Attribute) bool { return c.Name == attribute.Name }) {
 			panic(fmt.Sprintf("object %q: derived attribute %q is also a SHOW column, so it is not derived", obj.Name, attribute.Name))

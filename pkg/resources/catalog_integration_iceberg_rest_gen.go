@@ -136,7 +136,6 @@ func ReadCatalogIntegrationIcebergRestFunc(withExternalChangesMarking bool) tfsc
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.CatalogIntegrationIcebergRestDetailsToSchema(catalogIntegrationIcebergRestDetails)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			catalogIntegrationIcebergRestSetConfigFields(d, catalogIntegrationIcebergRest),
-			catalogIntegrationIcebergRestAfterSetConfigFieldsExt(ctx, d, meta, catalogIntegrationIcebergRest),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)

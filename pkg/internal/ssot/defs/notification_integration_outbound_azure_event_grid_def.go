@@ -58,7 +58,6 @@ var NotificationIntegrationOutboundAzureEventGrid = ssot.Object{
 		ssot.WithDescribeInSdk(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
-		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithSetDescribeOutput(ssot.Generated()),
 		ssot.WithSetStateToValuesFromConfig(ssot.Omitted()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
@@ -66,6 +65,9 @@ var NotificationIntegrationOutboundAzureEventGrid = ssot.Object{
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithHandleExternalChangesInDescribe(ssot.ExtCall()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
+	},
+	DerivedAttributes: []ssot.DerivedAttribute{
+		{Attribute: &NotificationIntegrationOutboundAzureEventGridAttrs.NotificationProvider, Column: &NotificationIntegrationAttrs.Type, Mapping: "notificationIntegrationProviderFromType"},
 	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,

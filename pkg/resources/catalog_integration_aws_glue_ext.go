@@ -33,12 +33,6 @@ func catalogIntegrationAwsGlueApplyCreateOptionalsExt(d *schema.ResourceData, re
 	)
 }
 
-func catalogIntegrationAwsGlueAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, catalogIntegration *sdk.CatalogIntegration) error {
-	return errors.Join(
-		d.Set("name", catalogIntegration.Name),
-	)
-}
-
 // =============================================================================
 // SDK incision points
 // =============================================================================

@@ -117,7 +117,6 @@ func ReadNotificationIntegrationOutboundGcpPubsubFunc(withExternalChangesMarking
 			d.Set("gcp_pubsub_topic_name", notificationIntegrationOutboundGcpPubsubDetails.GcpPubsubTopicName),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			notificationIntegrationOutboundGcpPubsubSetConfigFields(d, notificationIntegrationOutboundGcpPubsub),
-			notificationIntegrationOutboundGcpPubsubAfterSetConfigFieldsExt(ctx, d, meta, notificationIntegrationOutboundGcpPubsub),
 		)
 		if errs != nil {
 			return diag.FromErr(errs)
@@ -200,6 +199,7 @@ func DeleteNotificationIntegrationOutboundGcpPubsub(ctx context.Context, d *tfsc
 func notificationIntegrationOutboundGcpPubsubSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
 		d.Set("enabled", obj.Enabled),
+		d.Set("notification_provider", notificationIntegrationProviderFromType(obj.Type)),
 		d.Set("direction", obj.Direction),
 		d.Set("comment", obj.Comment),
 	)

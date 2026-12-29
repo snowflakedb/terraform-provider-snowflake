@@ -123,7 +123,6 @@ func ReadNotificationIntegrationOutboundAzureEventGridFunc(withExternalChangesMa
 			d.Set("azure_event_grid_topic_endpoint", notificationIntegrationOutboundAzureEventGridDetails.AzureEventGridTopicEndpoint),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			notificationIntegrationOutboundAzureEventGridSetConfigFields(d, notificationIntegrationOutboundAzureEventGrid),
-			notificationIntegrationOutboundAzureEventGridAfterSetConfigFieldsExt(ctx, d, meta, notificationIntegrationOutboundAzureEventGrid),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -208,6 +207,7 @@ func DeleteNotificationIntegrationOutboundAzureEventGrid(ctx context.Context, d 
 func notificationIntegrationOutboundAzureEventGridSetConfigFields(d *tfschema.ResourceData, obj *sdk.NotificationIntegration) error {
 	return errors.Join(
 		d.Set("enabled", obj.Enabled),
+		d.Set("notification_provider", notificationIntegrationProviderFromType(obj.Type)),
 		d.Set("direction", obj.Direction),
 		d.Set("comment", obj.Comment),
 	)

@@ -28,6 +28,10 @@ func configFieldSets(obj ssot.Object, m ResourceModel) []ConfigFieldSet {
 	}
 	sets := make([]ConfigFieldSet, 0)
 	for _, attr := range m.Attributes {
+		if derived, ok := m.derivedAttribute(attr.Name); ok && !attr.HasSnowflakeDefault {
+			sets = append(sets, ConfigFieldSet{Name: attr.Name, Expr: derived.StateValue(derived.Value("obj"))})
+			continue
+		}
 		col, ok := findColumn(m.ShowColumns, attr.Name)
 		if !ok || attr.CreateOnly || len(attr.Children) > 0 || len(col.Attr.Children) > 0 {
 			continue

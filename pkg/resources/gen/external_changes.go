@@ -44,7 +44,7 @@ func (m ResourceModel) ShowExternalChanges() ExternalChangeBuild {
 		panic(fmt.Sprintf("object %q: HandleExternalChanges requires ShowByIdSafelyInSdk", m.Name))
 	}
 	build := m.externalChanges(m.ShowColumns, m.Prefix())
-	for _, derived := range m.DerivedAttributes {
+	for _, derived := range m.derivedAttributesWithDefault() {
 		build.Mappings = append(build.Mappings, derived.externalChange(m.Prefix(), &build))
 	}
 	return build
@@ -88,7 +88,7 @@ func (m ResourceModel) applyDerivedOutputDiffSuppress(pairs []attributePair) {
 		if !scalarDriftCandidate(attr, out.ReadFromShow, identity) {
 			continue
 		}
-		if derived, ok := m.derivedAttribute(attr.Name); ok {
+		if derived, ok := m.derivedAttribute(attr.Name); ok && attr.HasSnowflakeDefault {
 			if !hasSuppressKind(attr.DiffSuppress, ssot.SuppressShow) {
 				out.DiffSuppressExpr = composeDiffSuppress(out.DiffSuppressExpr, derived.diffSuppress())
 			}
@@ -181,7 +181,7 @@ func (m ResourceModel) comparesExternally(column ssot.Column, identity map[strin
 
 // comparesNoShowColumn reports that no SHOW column is compared with the config, so HandleExternalChanges has nothing to do.
 func (m ResourceModel) comparesNoShowColumn() bool {
-	if len(m.DerivedAttributes) > 0 {
+	if len(m.derivedAttributesWithDefault()) > 0 {
 		return false
 	}
 	attrs := make(map[string]ResourceAttribute, len(m.Attributes))

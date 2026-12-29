@@ -50,12 +50,14 @@ var NotificationIntegrationOutboundGcpPubsub = ssot.Object{
 		ssot.WithDescribeInSdk(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
-		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithSetDescribeOutput(ssot.Generated()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
+	},
+	DerivedAttributes: []ssot.DerivedAttribute{
+		{Attribute: &NotificationIntegrationOutboundGcpPubsubAttrs.NotificationProvider, Column: &NotificationIntegrationAttrs.Type, Mapping: "notificationIntegrationProviderFromType"},
 	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,

@@ -55,12 +55,6 @@ func catalogIntegrationIcebergRestAfterHandleExternalChangesInDescribeExt(_ cont
 	return nil
 }
 
-func catalogIntegrationIcebergRestAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, catalogIntegration *sdk.CatalogIntegration) error {
-	return errors.Join(
-		d.Set("name", catalogIntegration.Name),
-	)
-}
-
 func catalogIntegrationIcebergRestAfterSetFieldsNotSetByReadExt(_ context.Context, d *schema.ResourceData, _ any, _ sdk.AccountObjectIdentifier, details *sdk.CatalogIntegrationIcebergRestDetails, importPermissiveMode bool) error {
 	return errors.Join(
 		setIcebergRestConfigInState(d, details, importPermissiveMode),

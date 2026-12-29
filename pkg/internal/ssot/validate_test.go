@@ -2696,6 +2696,27 @@ func Test_ValidateObject_derivedAttributes(t *testing.T) {
 		require.NotPanics(t, func() { ValidateObject(derivedAttributeObject(func(*Object) {})) })
 	})
 
+	t.Run("valid without a default, a string", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			ValidateObject(derivedAttributeObject(func(o *Object) {
+				o.Attributes[0].HasSnowflakeDefault = false
+				o.Attributes[0].Type = AttrString
+				o.DerivedAttributes[0].Attribute = &o.Attributes[0]
+			}))
+		})
+	})
+
+	t.Run("valid fixed", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			ValidateObject(derivedAttributeObject(func(o *Object) {
+				o.Attributes[0].HasSnowflakeDefault = false
+				o.Attributes[0].Type = AttrString
+				o.Attributes[0].FixedValue = "A"
+				o.DerivedAttributes[0].Attribute = &o.Attributes[0]
+			}))
+		})
+	})
+
 	for name, tc := range map[string]struct {
 		change func(*Object)
 		panics string
@@ -2713,21 +2734,22 @@ func Test_ValidateObject_derivedAttributes(t *testing.T) {
 				o.Attributes[0].CreateOnly = true
 				o.DerivedAttributes[0].Attribute = &o.Attributes[0]
 			},
-			`object "Widget": derived attribute "is_transient" cannot be fixed, Readonly, or CreateOnly`,
+			`object "Widget": derived attribute "is_transient" cannot be Readonly or CreateOnly`,
 		},
-		"attribute without a default": {
-			func(o *Object) {
-				o.Attributes[0].HasSnowflakeDefault = false
-				o.DerivedAttributes[0].Attribute = &o.Attributes[0]
-			},
-			`object "Widget": derived attribute "is_transient" needs HasSnowflakeDefault, Read does not write a derived attribute`,
-		},
-		"attribute that is not a bool": {
+		"attribute with a default that is not a bool": {
 			func(o *Object) {
 				o.Attributes[0].Type = AttrString
 				o.DerivedAttributes[0].Attribute = &o.Attributes[0]
 			},
-			`object "Widget": derived attribute "is_transient" must be a bool, other types are not supported yet`,
+			`object "Widget": derived attribute "is_transient" with a Snowflake default must be a bool, other types are not supported yet`,
+		},
+		"attribute that is an int": {
+			func(o *Object) {
+				o.Attributes[0].Type = AttrInt
+				o.Attributes[0].HasSnowflakeDefault = false
+				o.DerivedAttributes[0].Attribute = &o.Attributes[0]
+			},
+			`object "Widget": derived attribute "is_transient" must be a bool, a string, or an enum`,
 		},
 		"attribute that is a column": {
 			func(o *Object) { o.Show.Columns = append(o.Show.Columns, o.DerivedAttributes[0].Attribute) },

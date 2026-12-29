@@ -121,7 +121,6 @@ func ReadCatalogIntegrationObjectStorageFunc(withExternalChangesMarking bool) tf
 			d.Set("table_format", catalogIntegrationObjectStorageDetails.TableFormat),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			catalogIntegrationObjectStorageSetConfigFields(d, catalogIntegrationObjectStorage),
-			catalogIntegrationObjectStorageAfterSetConfigFieldsExt(ctx, d, meta, catalogIntegrationObjectStorage),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)

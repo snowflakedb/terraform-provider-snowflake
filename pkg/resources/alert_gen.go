@@ -164,7 +164,7 @@ func UpdateAlert(ctx context.Context, d *tfschema.ResourceData, meta any) (diags
 }
 
 var alertCustomizeDiff = TrackingCustomDiffWrapper(resources.Alert, customdiff.All(
-	ComputedIfAnyAttributeChanged(alertSchema, ShowOutputAttributeName, "comment", "warehouse", "alert_schedule", "condition", "action"),
+	ComputedIfAnyAttributeChanged(alertSchema, ShowOutputAttributeName, "comment", "warehouse", "alert_schedule", "condition", "action", "enabled"),
 	ComputedIfAnyAttributeChanged(alertSchema, DescribeOutputAttributeName, "comment", "warehouse", "alert_schedule", "condition", "action"),
 	alertForceNewIfScheduleAddedOrRemoved,
 ))
@@ -199,5 +199,6 @@ func alertSetConfigFields(d *tfschema.ResourceData, obj *sdk.Alert) error {
 		setOptionalValueWithMapping(d, "warehouse", obj.Warehouse, (*sdk.AccountObjectIdentifier).Name),
 		d.Set("condition", obj.Condition),
 		d.Set("action", obj.Action),
+		d.Set("enabled", alertEnabledFromState(string(obj.State))),
 	)
 }

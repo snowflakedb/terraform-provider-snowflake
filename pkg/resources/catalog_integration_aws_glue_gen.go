@@ -125,7 +125,6 @@ func ReadCatalogIntegrationAwsGlueFunc(withExternalChangesMarking bool) tfschema
 			d.Set("glue_catalog_id", catalogIntegrationAwsGlueDetails.GlueCatalogId),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			catalogIntegrationAwsGlueSetConfigFields(d, catalogIntegrationAwsGlue),
-			catalogIntegrationAwsGlueAfterSetConfigFieldsExt(ctx, d, meta, catalogIntegrationAwsGlue),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)

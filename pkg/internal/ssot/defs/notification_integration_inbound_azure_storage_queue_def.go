@@ -66,7 +66,6 @@ var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
 		ssot.WithDescribeInSdk(ssot.Generated()),
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
-		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithSetDescribeOutput(ssot.Generated()),
 		ssot.WithSetStateToValuesFromConfig(ssot.Omitted()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
@@ -75,6 +74,9 @@ var NotificationIntegrationInboundAzureStorageQueue = ssot.Object{
 		ssot.WithHandleExternalChangesInDescribe(ssot.Generated()),
 		ssot.WithAfterHandleExternalChangesInDescribe(ssot.ExtCall()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
+	},
+	DerivedAttributes: []ssot.DerivedAttribute{
+		{Attribute: &NotificationIntegrationInboundAzureStorageQueueAttrs.NotificationProvider, Column: &NotificationIntegrationAttrs.Type, Mapping: "notificationIntegrationProviderFromType"},
 	},
 	Attributes: []ssot.Attribute{
 		NotificationIntegrationAttrs.Enabled,
