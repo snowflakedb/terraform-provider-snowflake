@@ -71,6 +71,25 @@ func (c *DatabaseRoleClient) CleanupDatabaseRoleFunc(t *testing.T, id sdk.Databa
 	}
 }
 
+// RevokeGrantOptionForDatabaseRole revokes the grant option on a database role granted to an account role
+// (sdk.AccountObjectIdentifier) or to a database role (sdk.DatabaseObjectIdentifier), keeping the grant.
+func (c *DatabaseRoleClient) RevokeGrantOptionForDatabaseRole(t *testing.T, id sdk.DatabaseObjectIdentifier, parent sdk.ObjectIdentifier) {
+	t.Helper()
+	ctx := context.Background()
+
+	from := sdk.NewDatabaseRoleKindOfRoleRequest()
+	switch parentId := parent.(type) {
+	case sdk.AccountObjectIdentifier:
+		from.WithAccountRoleName(parentId)
+	case sdk.DatabaseObjectIdentifier:
+		from.WithDatabaseRoleName(parentId)
+	default:
+		t.Fatalf("unsupported parent identifier type %T", parent)
+	}
+	err := c.client().Revoke(ctx, sdk.NewRevokeDatabaseRoleRequest(id, *from).WithGrantOptionFor(true))
+	require.NoError(t, err)
+}
+
 func (c *DatabaseRoleClient) Show(t *testing.T, id sdk.DatabaseObjectIdentifier) (*sdk.DatabaseRole, error) {
 	t.Helper()
 	return c.client().ShowByID(context.Background(), id)

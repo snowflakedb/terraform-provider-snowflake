@@ -17,6 +17,16 @@ resource "snowflake_grant_application_role" "g" {
 }
 
 ##################################
+### grant application role to account role with grant option
+##################################
+
+resource "snowflake_grant_application_role" "g" {
+  application_role_name    = local.application_role_identifier
+  parent_account_role_name = snowflake_account_role.role.name
+  with_grant_option        = true
+}
+
+##################################
 ### grant application role to application
 ##################################
 

@@ -52,6 +52,11 @@ func (g *GrantDatabaseRoleResourceAssert) HasShareName(expected string) *GrantDa
 	return g
 }
 
+func (g *GrantDatabaseRoleResourceAssert) HasWithGrantOption(expected bool) *GrantDatabaseRoleResourceAssert {
+	g.BoolValueSet("with_grant_option", expected)
+	return g
+}
+
 ///////////////////////////////////
 // Attribute value string checks //
 ///////////////////////////////////
@@ -73,6 +78,11 @@ func (g *GrantDatabaseRoleResourceAssert) HasParentRoleNameString(expected strin
 
 func (g *GrantDatabaseRoleResourceAssert) HasShareNameString(expected string) *GrantDatabaseRoleResourceAssert {
 	g.ValueSet("share_name", expected)
+	return g
+}
+
+func (g *GrantDatabaseRoleResourceAssert) HasWithGrantOptionString(expected string) *GrantDatabaseRoleResourceAssert {
+	g.ValueSet("with_grant_option", expected)
 	return g
 }
 
@@ -100,6 +110,11 @@ func (g *GrantDatabaseRoleResourceAssert) HasNoShareName() *GrantDatabaseRoleRes
 	return g
 }
 
+func (g *GrantDatabaseRoleResourceAssert) HasNoWithGrantOption() *GrantDatabaseRoleResourceAssert {
+	g.ValueNotSet("with_grant_option")
+	return g
+}
+
 ////////////////////////////
 // Attribute empty checks //
 ////////////////////////////
@@ -116,6 +131,11 @@ func (g *GrantDatabaseRoleResourceAssert) HasParentRoleNameEmpty() *GrantDatabas
 
 func (g *GrantDatabaseRoleResourceAssert) HasShareNameEmpty() *GrantDatabaseRoleResourceAssert {
 	g.ValueSet("share_name", "")
+	return g
+}
+
+func (g *GrantDatabaseRoleResourceAssert) HasWithGrantOptionEmpty() *GrantDatabaseRoleResourceAssert {
+	g.ValueSet("with_grant_option", "")
 	return g
 }
 
@@ -140,5 +160,10 @@ func (g *GrantDatabaseRoleResourceAssert) HasParentRoleNameNotEmpty() *GrantData
 
 func (g *GrantDatabaseRoleResourceAssert) HasShareNameNotEmpty() *GrantDatabaseRoleResourceAssert {
 	g.ValuePresent("share_name")
+	return g
+}
+
+func (g *GrantDatabaseRoleResourceAssert) HasWithGrantOptionNotEmpty() *GrantDatabaseRoleResourceAssert {
+	g.ValuePresent("with_grant_option")
 	return g
 }

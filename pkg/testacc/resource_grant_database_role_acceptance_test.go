@@ -15,10 +15,13 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert/resourceassert"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
+	tfjson "github.com/hashicorp/terraform-json"
 	"github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/stretchr/testify/require"
 )
@@ -540,6 +543,167 @@ func TestAcc_GrantDatabaseRole_issue5323(t *testing.T) {
 				ResourceName:             grantModel.ResourceReference(),
 				ImportState:              true,
 				ImportStateVerify:        true,
+			},
+		},
+	})
+}
+
+func TestAcc_GrantDatabaseRole_withGrantOption_accountRoleGrantee(t *testing.T) {
+	databaseRole, databaseRoleCleanup := testClient().DatabaseRole.CreateDatabaseRole(t)
+	t.Cleanup(databaseRoleCleanup)
+	parentRole, parentRoleCleanup := testClient().Role.CreateRole(t)
+	t.Cleanup(parentRoleCleanup)
+
+	grantModel := func() *model.GrantDatabaseRoleModel {
+		return model.GrantDatabaseRole("g", databaseRole.ID().FullyQualifiedName()).
+			WithParentRoleName(parentRole.ID().Name())
+	}
+	testGrantDatabaseRoleWithGrantOption(t, grantModel,
+		func(expected bool) resource.TestCheckFunc {
+			return func(_ *terraform.State) error {
+				grants, err := testClient().Grant.ShowGrantsToAccountRole(t, parentRole.ID())
+				if err != nil {
+					return err
+				}
+				return checkRoleGrantOptionInGrants(grants, sdk.ObjectTypeDatabaseRole, databaseRole.ID(), expected)
+			}
+		},
+		func() {
+			testClient().DatabaseRole.RevokeGrantOptionForDatabaseRole(t, databaseRole.ID(), parentRole.ID())
+		},
+	)
+}
+
+func TestAcc_GrantDatabaseRole_withGrantOption_databaseRoleGrantee(t *testing.T) {
+	databaseRole, databaseRoleCleanup := testClient().DatabaseRole.CreateDatabaseRole(t)
+	t.Cleanup(databaseRoleCleanup)
+	parentDatabaseRole, parentDatabaseRoleCleanup := testClient().DatabaseRole.CreateDatabaseRole(t)
+	t.Cleanup(parentDatabaseRoleCleanup)
+
+	grantModel := func() *model.GrantDatabaseRoleModel {
+		return model.GrantDatabaseRole("g", databaseRole.ID().FullyQualifiedName()).
+			WithParentDatabaseRoleName(parentDatabaseRole.ID().FullyQualifiedName())
+	}
+	testGrantDatabaseRoleWithGrantOption(t, grantModel,
+		func(expected bool) resource.TestCheckFunc {
+			return func(_ *terraform.State) error {
+				grants, err := testClient().Grant.ShowGrantsToDatabaseRole(t, parentDatabaseRole.ID())
+				if err != nil {
+					return err
+				}
+				return checkRoleGrantOptionInGrants(grants, sdk.ObjectTypeDatabaseRole, databaseRole.ID(), expected)
+			}
+		},
+		func() {
+			testClient().DatabaseRole.RevokeGrantOptionForDatabaseRole(t, databaseRole.ID(), parentDatabaseRole.ID())
+		},
+	)
+}
+
+// testGrantDatabaseRoleWithGrantOption runs the create, update, external change and import steps for with_grant_option.
+// grantModel must return a new model for a role grantee without with_grant_option set.
+func testGrantDatabaseRoleWithGrantOption(
+	t *testing.T,
+	grantModel func() *model.GrantDatabaseRoleModel,
+	checkGrantOptionInSnowflake func(expected bool) resource.TestCheckFunc,
+	revokeGrantOptionExternally func(),
+) {
+	t.Helper()
+	withGrantOptionModel := grantModel().WithWithGrantOption(true)
+	withoutGrantOptionModel := grantModel()
+	resourceName := withGrantOptionModel.ResourceReference()
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		CheckDestroy:             CheckGrantDatabaseRoleDestroy(t),
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			// Create - with grant option
+			{
+				Config: accconfig.FromModels(t, withGrantOptionModel),
+				Check: assertThat(t,
+					resourceassert.GrantDatabaseRoleResource(t, resourceName).
+						HasWithGrantOption(true),
+					assert.Check(checkGrantOptionInSnowflake(true)),
+				),
+			},
+			// Update - unset grant option
+			{
+				Config: accconfig.FromModels(t, withoutGrantOptionModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						planchecks.ExpectChange(resourceName, "with_grant_option", tfjson.ActionUpdate, sdk.String("true"), sdk.String("false")),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.GrantDatabaseRoleResource(t, resourceName).
+						HasWithGrantOption(false),
+					assert.Check(checkGrantOptionInSnowflake(false)),
+				),
+			},
+			// Update - set grant option
+			{
+				Config: accconfig.FromModels(t, withGrantOptionModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						planchecks.ExpectChange(resourceName, "with_grant_option", tfjson.ActionUpdate, sdk.String("false"), sdk.String("true")),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.GrantDatabaseRoleResource(t, resourceName).
+						HasWithGrantOption(true),
+					assert.Check(checkGrantOptionInSnowflake(true)),
+				),
+			},
+			// External change - grant option revoked outside Terraform
+			{
+				PreConfig: revokeGrantOptionExternally,
+				Config:    accconfig.FromModels(t, withGrantOptionModel),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						planchecks.ExpectChange(resourceName, "with_grant_option", tfjson.ActionUpdate, sdk.String("false"), sdk.String("true")),
+					},
+				},
+				Check: assertThat(t,
+					resourceassert.GrantDatabaseRoleResource(t, resourceName).
+						HasWithGrantOption(true),
+					assert.Check(checkGrantOptionInSnowflake(true)),
+				),
+			},
+			// Import
+			{
+				Config:            accconfig.FromModels(t, withGrantOptionModel),
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAcc_GrantDatabaseRole_withGrantOption_shareGrantee(t *testing.T) {
+	databaseRoleId := testClient().Ids.RandomDatabaseObjectIdentifier()
+	shareId := testClient().Ids.RandomAccountObjectIdentifier()
+
+	grantModel := model.GrantDatabaseRole("g", databaseRoleId.FullyQualifiedName()).
+		WithShareName(shareId.Name()).
+		WithWithGrantOption(true)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:      accconfig.FromModels(t, grantModel),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile("with_grant_option can't be set to true with share_name"),
 			},
 		},
 	})

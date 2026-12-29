@@ -14,6 +14,7 @@ type GrantApplicationRoleModel struct {
 	ApplicationName       tfconfig.Variable `json:"application_name,omitempty"`
 	ApplicationRoleName   tfconfig.Variable `json:"application_role_name,omitempty"`
 	ParentAccountRoleName tfconfig.Variable `json:"parent_account_role_name,omitempty"`
+	WithGrantOption       tfconfig.Variable `json:"with_grant_option,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -92,6 +93,11 @@ func (g *GrantApplicationRoleModel) WithParentAccountRoleName(parentAccountRoleN
 	return g
 }
 
+func (g *GrantApplicationRoleModel) WithWithGrantOption(withGrantOption bool) *GrantApplicationRoleModel {
+	g.WithGrantOption = tfconfig.BoolVariable(withGrantOption)
+	return g
+}
+
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////
@@ -108,5 +114,10 @@ func (g *GrantApplicationRoleModel) WithApplicationRoleNameValue(value tfconfig.
 
 func (g *GrantApplicationRoleModel) WithParentAccountRoleNameValue(value tfconfig.Variable) *GrantApplicationRoleModel {
 	g.ParentAccountRoleName = value
+	return g
+}
+
+func (g *GrantApplicationRoleModel) WithWithGrantOptionValue(value tfconfig.Variable) *GrantApplicationRoleModel {
+	g.WithGrantOption = value
 	return g
 }

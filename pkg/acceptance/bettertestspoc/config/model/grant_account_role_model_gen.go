@@ -11,9 +11,10 @@ import (
 )
 
 type GrantAccountRoleModel struct {
-	ParentRoleName tfconfig.Variable `json:"parent_role_name,omitempty"`
-	RoleName       tfconfig.Variable `json:"role_name,omitempty"`
-	UserName       tfconfig.Variable `json:"user_name,omitempty"`
+	ParentRoleName  tfconfig.Variable `json:"parent_role_name,omitempty"`
+	RoleName        tfconfig.Variable `json:"role_name,omitempty"`
+	UserName        tfconfig.Variable `json:"user_name,omitempty"`
+	WithGrantOption tfconfig.Variable `json:"with_grant_option,omitempty"`
 
 	DynamicBlock *config.DynamicBlock `json:"dynamic,omitempty"`
 
@@ -92,6 +93,11 @@ func (g *GrantAccountRoleModel) WithUserName(userName string) *GrantAccountRoleM
 	return g
 }
 
+func (g *GrantAccountRoleModel) WithWithGrantOption(withGrantOption bool) *GrantAccountRoleModel {
+	g.WithGrantOption = tfconfig.BoolVariable(withGrantOption)
+	return g
+}
+
 //////////////////////////////////////////
 // below it's possible to set any value //
 //////////////////////////////////////////
@@ -108,5 +114,10 @@ func (g *GrantAccountRoleModel) WithRoleNameValue(value tfconfig.Variable) *Gran
 
 func (g *GrantAccountRoleModel) WithUserNameValue(value tfconfig.Variable) *GrantAccountRoleModel {
 	g.UserName = value
+	return g
+}
+
+func (g *GrantAccountRoleModel) WithWithGrantOptionValue(value tfconfig.Variable) *GrantAccountRoleModel {
+	g.WithGrantOption = value
 	return g
 }
