@@ -60,8 +60,8 @@ func ImportCatalogIntegrationIcebergRest(ctx context.Context, d *tfschema.Resour
 	if err != nil {
 		return nil, err
 	}
-	if string(catalogIntegrationIcebergRestDetails.CatalogSource) != "ICEBERG_REST" {
-		return nil, fmt.Errorf("invalid catalog_source, expected ICEBERG_REST, got %s", string(catalogIntegrationIcebergRestDetails.CatalogSource))
+	if catalogIntegrationIcebergRestDetails.CatalogSource != sdk.CatalogIntegrationCatalogSourceTypeIcebergRest {
+		return nil, fmt.Errorf("invalid catalog_source, expected ICEBERG_REST, got %s", catalogIntegrationIcebergRestDetails.CatalogSource)
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)

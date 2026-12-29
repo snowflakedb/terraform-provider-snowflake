@@ -266,19 +266,41 @@ func Test_ImportGuards(t *testing.T) {
 	t.Run("a fixed attribute reported by DESCRIBE is compared with its value", func(t *testing.T) {
 		model := object([]*ssot.Attribute{&comment}, []*ssot.Attribute{&source, &kind}, ssot.WithShowByIdInSdk(ssot.Generated()))
 		require.Equal(t, []ImportGuard{
-			{Attribute: "source", Value: "GLUE", Actual: "poolDetails.Source"},
-			{Attribute: "kind", Value: "A", Actual: "string(poolDetails.Kind)"},
+			{Attribute: "source", Value: "GLUE", Actual: "poolDetails.Source", Expected: `"GLUE"`},
+			{Attribute: "kind", Value: "A", Actual: "poolDetails.Kind", Expected: "sdk.PoolKindA"},
 		}, model.ImportGuards())
 		require.True(t, model.ImportNeedsDescribe())
 		lifecycle := renderLifecycle(t, model)
 		require.Contains(t, lifecycle, `if poolDetails.Source != "GLUE" {`)
 		require.Contains(t, lifecycle, `fmt.Errorf("invalid source, expected GLUE, got %s", poolDetails.Source)`)
-		require.Contains(t, lifecycle, `if string(poolDetails.Kind) != "A" {`)
+		require.Contains(t, lifecycle, `if poolDetails.Kind != sdk.PoolKindA {`)
+		require.Contains(t, lifecycle, `fmt.Errorf("invalid kind, expected A, got %s", poolDetails.Kind)`)
+	})
+
+	t.Run("an enum column that does not declare the value fails the generation", func(t *testing.T) {
+		other := ssot.Attribute{Name: "kind", Type: ssot.AttrEnum, Enum: ssot.NewEnum("PoolKind", "PoolKinds", "A", "B"), FixedValue: "C"}
+		require.PanicsWithValue(t, `object "Pool": the fixed value "C" of "kind" is not a value of the PoolKind enum of the column "kind"`, func() {
+			model := ModelFromInputObject(ResourceObject{Object: ssot.Object{
+				Name:          "Pool",
+				NamePlural:    "Pools",
+				IdType:        "AccountObjectIdentifier",
+				Attributes:    []ssot.Attribute{other},
+				Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&other}},
+				ResourceHooks: []ssot.ResourceHookOption{ssot.WithShowByIdInSdk(ssot.Generated())},
+			}}, nil, nil)
+			model.ImportGuards()
+		})
+	})
+
+	t.Run("a DESCRIBE column compares with the constant of its DESCRIBE enum", func(t *testing.T) {
+		describeKind := ssot.Attribute{Name: "kind", Type: ssot.AttrEnum, Enum: ssot.NewEnum("PoolKind", "PoolKinds", "A"), DescribeEnum: ssot.NewEnum("PoolDetailsKind", "PoolDetailsKinds", "A", "B")}
+		model := object([]*ssot.Attribute{&comment}, []*ssot.Attribute{&describeKind}, ssot.WithShowByIdInSdk(ssot.Generated()))
+		require.Equal(t, []ImportGuard{{Attribute: "kind", Value: "A", Actual: "poolDetails.Kind", Expected: "sdk.PoolDetailsKindA"}}, model.ImportGuards())
 	})
 
 	t.Run("a fixed attribute reported by SHOW is compared with the SHOW row", func(t *testing.T) {
 		model := object([]*ssot.Attribute{&source}, nil, ssot.WithShowByIdInSdk(ssot.Generated()))
-		require.Equal(t, []ImportGuard{{Attribute: "source", Value: "GLUE", Actual: "pool.Source", FromShow: true}}, model.ImportGuards())
+		require.Equal(t, []ImportGuard{{Attribute: "source", Value: "GLUE", Actual: "pool.Source", Expected: `"GLUE"`, FromShow: true}}, model.ImportGuards())
 		require.False(t, model.ImportNeedsDescribe())
 		require.False(t, model.ImportSkipsShow())
 		lifecycle := renderLifecycle(t, model)
@@ -289,7 +311,7 @@ func Test_ImportGuards(t *testing.T) {
 
 	t.Run("the guard reads the row of a SHOW by id ext", func(t *testing.T) {
 		model := object([]*ssot.Attribute{&source}, nil)
-		require.Equal(t, []ImportGuard{{Attribute: "source", Value: "GLUE", Actual: "pool.Source", FromShow: true}}, model.ImportGuards())
+		require.Equal(t, []ImportGuard{{Attribute: "source", Value: "GLUE", Actual: "pool.Source", Expected: `"GLUE"`, FromShow: true}}, model.ImportGuards())
 	})
 
 	t.Run("no guard for a fixed attribute that is converted in place", func(t *testing.T) {
@@ -330,7 +352,7 @@ func Test_ImportGuards(t *testing.T) {
 			Show:          ssot.OutputSpec{Columns: []*ssot.Attribute{&showType}},
 			ResourceHooks: []ssot.ResourceHookOption{ssot.WithShowByIdInSdk(ssot.Generated())},
 		}}, nil, nil)
-		require.Equal(t, []ImportGuard{{Attribute: "pool_type", Value: "A", Actual: "pool.Type", FromShow: true}}, model.ImportGuards())
+		require.Equal(t, []ImportGuard{{Attribute: "pool_type", Value: "A", Actual: "pool.Type", Expected: `"A"`, FromShow: true}}, model.ImportGuards())
 	})
 }
 

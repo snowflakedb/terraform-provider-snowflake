@@ -3,6 +3,7 @@ package gen
 import (
 	"fmt"
 	"slices"
+	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/genhelpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/ssot"
@@ -118,8 +119,10 @@ func (m ResourceModel) ImportSkipsShow() bool {
 type ImportGuard struct {
 	Attribute string
 	Value     string
-	// Actual is the Go expression of the value that DESCRIBE reports.
+	// Actual is the Go expression of the value that SHOW or DESCRIBE reports.
 	Actual string
+	// Expected is the Go expression of the fixed value: the SDK constant of an enum column, otherwise the quoted string.
+	Expected string
 	// FromShow is true when the value comes from the SHOW row, false when it comes from the DESCRIBE details.
 	FromShow bool
 }
@@ -190,12 +193,33 @@ func (m ResourceModel) ImportGuards() []ImportGuard {
 			row += "Details"
 		}
 		actual := fmt.Sprintf("%s.%s", row, col.GoName())
+		expected := strconv.Quote(attr.FixedValue)
 		if col.Attr.Type == ssot.AttrEnum {
-			actual = fmt.Sprintf("string(%s)", actual)
+			// An enum column compares with the SDK constant of the value, so the enum has to declare it.
+			enum := guardEnum(col, fromShow)
+			if enum == nil {
+				panic(fmt.Sprintf("object %q: the import guard of %q reads the enum column %q, which has no enum", m.Name, attr.Name, col.Attr.Name))
+			}
+			constant, ok := enum.ConstantName(attr.FixedValue)
+			if !ok {
+				panic(fmt.Sprintf("object %q: the fixed value %q of %q is not a value of the %s enum of the column %q", m.Name, attr.FixedValue, attr.Name, enum.Name, col.Attr.Name))
+			}
+			expected = "sdk." + constant
 		}
-		guards = append(guards, ImportGuard{Attribute: attr.Name, Value: attr.FixedValue, Actual: actual, FromShow: fromShow})
+		guards = append(guards, ImportGuard{Attribute: attr.Name, Value: attr.FixedValue, Actual: actual, Expected: expected, FromShow: fromShow})
 	}
 	return guards
+}
+
+// guardEnum is the enum that the SDK field of the guarded column has: DescribeEnum or Enum for a DESCRIBE column, ColumnEnum for a SHOW one.
+func guardEnum(col ssot.Column, fromShow bool) *ssot.Enum {
+	if fromShow {
+		return col.Attr.ColumnEnum()
+	}
+	if col.Attr.DescribeEnum != nil {
+		return col.Attr.DescribeEnum
+	}
+	return col.Attr.Enum
 }
 
 // SupportsImportPermissiveMode is true when the resource has a mode-dependent import: the generated import writes an

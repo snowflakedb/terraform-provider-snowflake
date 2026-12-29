@@ -52,16 +52,16 @@ func ImportNotificationIntegrationOutboundGcpPubsub(ctx context.Context, d *tfsc
 		return nil, err
 	}
 
-	if string(notificationIntegrationOutboundGcpPubsub.Direction) != "OUTBOUND" {
-		return nil, fmt.Errorf("invalid direction, expected OUTBOUND, got %s", string(notificationIntegrationOutboundGcpPubsub.Direction))
+	if notificationIntegrationOutboundGcpPubsub.Direction != sdk.NotificationIntegrationDirectionOutbound {
+		return nil, fmt.Errorf("invalid direction, expected OUTBOUND, got %s", notificationIntegrationOutboundGcpPubsub.Direction)
 	}
 
 	notificationIntegrationOutboundGcpPubsubDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeOutboundGcpPubsubDetails(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	if string(notificationIntegrationOutboundGcpPubsubDetails.NotificationProvider) != "GCP_PUBSUB" {
-		return nil, fmt.Errorf("invalid notification_provider, expected GCP_PUBSUB, got %s", string(notificationIntegrationOutboundGcpPubsubDetails.NotificationProvider))
+	if notificationIntegrationOutboundGcpPubsubDetails.NotificationProvider != sdk.NotificationIntegrationNotificationProviderGcpPubsub {
+		return nil, fmt.Errorf("invalid notification_provider, expected GCP_PUBSUB, got %s", notificationIntegrationOutboundGcpPubsubDetails.NotificationProvider)
 	}
 
 	if err := errors.Join(

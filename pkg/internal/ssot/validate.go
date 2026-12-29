@@ -260,6 +260,11 @@ func validateAttribute(obj Object, a Attribute) {
 			panic(fmt.Sprintf("object %q: enum attribute %q has no Enum", obj.Name, name))
 		}
 	}
+	if a.Type == AttrEnum && a.FixedValue != "" {
+		if _, ok := a.ColumnEnum().ConstantName(a.FixedValue); !ok {
+			panic(fmt.Sprintf("object %q: the fixed value %q of attribute %q is not a value of the %s enum", obj.Name, a.FixedValue, a.Name, a.ColumnEnum().Name))
+		}
+	}
 	if a.Required && a.HasSnowflakeDefault {
 		panic(fmt.Sprintf("object %q: attribute %q is Required and sets HasSnowflakeDefault, which is only for an optional attribute", obj.Name, a.Name))
 	}

@@ -50,8 +50,8 @@ func ImportCatalogIntegrationObjectStorage(ctx context.Context, d *tfschema.Reso
 	if err != nil {
 		return nil, err
 	}
-	if string(catalogIntegrationObjectStorageDetails.CatalogSource) != "OBJECT_STORE" {
-		return nil, fmt.Errorf("invalid catalog_source, expected OBJECT_STORE, got %s", string(catalogIntegrationObjectStorageDetails.CatalogSource))
+	if catalogIntegrationObjectStorageDetails.CatalogSource != sdk.CatalogIntegrationCatalogSourceTypeObjectStore {
+		return nil, fmt.Errorf("invalid catalog_source, expected OBJECT_STORE, got %s", catalogIntegrationObjectStorageDetails.CatalogSource)
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)

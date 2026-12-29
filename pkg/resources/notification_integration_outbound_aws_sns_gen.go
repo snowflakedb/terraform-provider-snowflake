@@ -52,16 +52,16 @@ func ImportNotificationIntegrationOutboundAwsSns(ctx context.Context, d *tfschem
 		return nil, err
 	}
 
-	if string(notificationIntegrationOutboundAwsSns.Direction) != "OUTBOUND" {
-		return nil, fmt.Errorf("invalid direction, expected OUTBOUND, got %s", string(notificationIntegrationOutboundAwsSns.Direction))
+	if notificationIntegrationOutboundAwsSns.Direction != sdk.NotificationIntegrationDirectionOutbound {
+		return nil, fmt.Errorf("invalid direction, expected OUTBOUND, got %s", notificationIntegrationOutboundAwsSns.Direction)
 	}
 
 	notificationIntegrationOutboundAwsSnsDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeOutboundAwsSnsDetails(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	if string(notificationIntegrationOutboundAwsSnsDetails.NotificationProvider) != "AWS_SNS" {
-		return nil, fmt.Errorf("invalid notification_provider, expected AWS_SNS, got %s", string(notificationIntegrationOutboundAwsSnsDetails.NotificationProvider))
+	if notificationIntegrationOutboundAwsSnsDetails.NotificationProvider != sdk.NotificationIntegrationNotificationProviderAwsSns {
+		return nil, fmt.Errorf("invalid notification_provider, expected AWS_SNS, got %s", notificationIntegrationOutboundAwsSnsDetails.NotificationProvider)
 	}
 
 	if err := errors.Join(

@@ -2657,6 +2657,16 @@ func Test_ValidateObject_hasSnowflakeDefaultIsForOptional(t *testing.T) {
 	})
 }
 
+func Test_ValidateObject_fixedEnumValueIsDeclared(t *testing.T) {
+	enum := NewEnum("PoolKind", "PoolKinds", "A", "B")
+	require.NotPanics(t, func() {
+		ValidateObject(Object{Name: "Pool", Attributes: []Attribute{{Name: "kind", Type: AttrEnum, Enum: enum, FixedValue: "A"}}})
+	})
+	require.PanicsWithValue(t, `object "Pool": the fixed value "C" of attribute "kind" is not a value of the PoolKind enum`, func() {
+		ValidateObject(Object{Name: "Pool", Attributes: []Attribute{{Name: "kind", Type: AttrEnum, Enum: enum, FixedValue: "C"}}})
+	})
+}
+
 func Test_ValidateObject_booleanStringReadFromShowHasSnowflakeDefault(t *testing.T) {
 	object := func(attribute Attribute, inShow bool) Object {
 		column := Attribute{Name: attribute.Name, Type: AttrBool}

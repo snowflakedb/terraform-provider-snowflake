@@ -50,8 +50,8 @@ func ImportCatalogIntegrationAwsGlue(ctx context.Context, d *tfschema.ResourceDa
 	if err != nil {
 		return nil, err
 	}
-	if string(catalogIntegrationAwsGlueDetails.CatalogSource) != "GLUE" {
-		return nil, fmt.Errorf("invalid catalog_source, expected GLUE, got %s", string(catalogIntegrationAwsGlueDetails.CatalogSource))
+	if catalogIntegrationAwsGlueDetails.CatalogSource != sdk.CatalogIntegrationCatalogSourceTypeGlue {
+		return nil, fmt.Errorf("invalid catalog_source, expected GLUE, got %s", catalogIntegrationAwsGlueDetails.CatalogSource)
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)

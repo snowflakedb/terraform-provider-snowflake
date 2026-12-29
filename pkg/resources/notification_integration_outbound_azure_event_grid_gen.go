@@ -52,16 +52,16 @@ func ImportNotificationIntegrationOutboundAzureEventGrid(ctx context.Context, d 
 		return nil, err
 	}
 
-	if string(notificationIntegrationOutboundAzureEventGrid.Direction) != "OUTBOUND" {
-		return nil, fmt.Errorf("invalid direction, expected OUTBOUND, got %s", string(notificationIntegrationOutboundAzureEventGrid.Direction))
+	if notificationIntegrationOutboundAzureEventGrid.Direction != sdk.NotificationIntegrationDirectionOutbound {
+		return nil, fmt.Errorf("invalid direction, expected OUTBOUND, got %s", notificationIntegrationOutboundAzureEventGrid.Direction)
 	}
 
 	notificationIntegrationOutboundAzureEventGridDetails, err := meta.(*provider.Context).Client.NotificationIntegrations.DescribeOutboundAzureEventGridDetails(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	if string(notificationIntegrationOutboundAzureEventGridDetails.NotificationProvider) != "AZURE_EVENT_GRID" {
-		return nil, fmt.Errorf("invalid notification_provider, expected AZURE_EVENT_GRID, got %s", string(notificationIntegrationOutboundAzureEventGridDetails.NotificationProvider))
+	if notificationIntegrationOutboundAzureEventGridDetails.NotificationProvider != sdk.NotificationIntegrationNotificationProviderAzureEventGrid {
+		return nil, fmt.Errorf("invalid notification_provider, expected AZURE_EVENT_GRID, got %s", notificationIntegrationOutboundAzureEventGridDetails.NotificationProvider)
 	}
 
 	if err := errors.Join(

@@ -56,8 +56,8 @@ func ImportNotificationIntegrationInboundMultiQueue(ctx context.Context, d *tfsc
 		return nil, fmt.Errorf("invalid type, expected MULTI_QUEUE, got %s", notificationIntegrationInboundMultiQueue.Type)
 	}
 
-	if string(notificationIntegrationInboundMultiQueue.Direction) != "INBOUND" {
-		return nil, fmt.Errorf("invalid direction, expected INBOUND, got %s", string(notificationIntegrationInboundMultiQueue.Direction))
+	if notificationIntegrationInboundMultiQueue.Direction != sdk.NotificationIntegrationDirectionInbound {
+		return nil, fmt.Errorf("invalid direction, expected INBOUND, got %s", notificationIntegrationInboundMultiQueue.Direction)
 	}
 
 	if err := errors.Join(

@@ -63,8 +63,8 @@ func ImportShare(ctx context.Context, d *tfschema.ResourceData, meta any) ([]*tf
 		return nil, err
 	}
 
-	if string(share.Kind) != "OUTBOUND" {
-		return nil, fmt.Errorf("invalid kind, expected OUTBOUND, got %s", string(share.Kind))
+	if share.Kind != sdk.ShareKindOutbound {
+		return nil, fmt.Errorf("invalid kind, expected OUTBOUND, got %s", share.Kind)
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)

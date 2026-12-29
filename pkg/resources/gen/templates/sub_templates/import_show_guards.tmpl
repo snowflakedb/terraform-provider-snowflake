@@ -1,6 +1,6 @@
 {{- /*gotype: github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources/gen.ResourceModel*/ -}}
 {{- range .ImportShowGuards }}
-	if {{ .Actual }} != {{ printf "%q" .Value }} {
+	if {{ .Actual }} != {{ .Expected }} {
 		return nil, fmt.Errorf("invalid {{ .Attribute }}, expected {{ .Value }}, got %s", {{ .Actual }})
 	}
 {{ end -}}

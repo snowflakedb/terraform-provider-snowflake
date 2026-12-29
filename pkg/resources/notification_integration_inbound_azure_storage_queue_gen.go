@@ -52,8 +52,8 @@ func ImportNotificationIntegrationInboundAzureStorageQueue(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
-	if string(notificationIntegrationInboundAzureStorageQueueDetails.NotificationProvider) != "AZURE_STORAGE_QUEUE" {
-		return nil, fmt.Errorf("invalid notification_provider, expected AZURE_STORAGE_QUEUE, got %s", string(notificationIntegrationInboundAzureStorageQueueDetails.NotificationProvider))
+	if notificationIntegrationInboundAzureStorageQueueDetails.NotificationProvider != sdk.NotificationIntegrationNotificationProviderAzureStorageQueue {
+		return nil, fmt.Errorf("invalid notification_provider, expected AZURE_STORAGE_QUEUE, got %s", notificationIntegrationInboundAzureStorageQueueDetails.NotificationProvider)
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)

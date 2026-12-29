@@ -50,8 +50,8 @@ func ImportWarehouseInteractive(ctx context.Context, d *tfschema.ResourceData, m
 		return nil, err
 	}
 
-	if string(warehouseInteractive.Type) != "INTERACTIVE" {
-		return nil, fmt.Errorf("invalid warehouse_type, expected INTERACTIVE, got %s", string(warehouseInteractive.Type))
+	if warehouseInteractive.Type != sdk.WarehouseTypeInteractive {
+		return nil, fmt.Errorf("invalid warehouse_type, expected INTERACTIVE, got %s", warehouseInteractive.Type)
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)

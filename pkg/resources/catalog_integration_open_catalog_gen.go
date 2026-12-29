@@ -50,8 +50,8 @@ func ImportCatalogIntegrationOpenCatalog(ctx context.Context, d *tfschema.Resour
 	if err != nil {
 		return nil, err
 	}
-	if string(catalogIntegrationOpenCatalogDetails.CatalogSource) != "POLARIS" {
-		return nil, fmt.Errorf("invalid catalog_source, expected POLARIS, got %s", string(catalogIntegrationOpenCatalogDetails.CatalogSource))
+	if catalogIntegrationOpenCatalogDetails.CatalogSource != sdk.CatalogIntegrationCatalogSourceTypePolaris {
+		return nil, fmt.Errorf("invalid catalog_source, expected POLARIS, got %s", catalogIntegrationOpenCatalogDetails.CatalogSource)
 	}
 
 	importPermissiveMode := meta.(*provider.Context).Experiments.IsEnabled(experimentalfeatures.ImportPermissiveMode)

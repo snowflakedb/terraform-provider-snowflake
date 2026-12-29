@@ -5,7 +5,7 @@
 		return nil, err
 	}
 {{- range .ImportDescribeGuards }}
-	if {{ .Actual }} != {{ printf "%q" .Value }} {
+	if {{ .Actual }} != {{ .Expected }} {
 		return nil, fmt.Errorf("invalid {{ .Attribute }}, expected {{ .Value }}, got %s", {{ .Actual }})
 	}
 {{- end }}
