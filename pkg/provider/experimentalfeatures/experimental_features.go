@@ -37,6 +37,7 @@ const (
 	ObjectParameterParseOnSet            ExperimentalFeature = "OBJECT_PARAMETER_PARSE_ON_SET"
 	WriteOnlyAttributes                  ExperimentalFeature = "WRITE_ONLY_ATTRIBUTES"
 	FailoverGroupReadOnlyAutoSwitch      ExperimentalFeature = "FAILOVER_GROUP_READ_ONLY_AUTO_SWITCH"
+	ViewCreateOrAlter                    ExperimentalFeature = "VIEW_CREATE_OR_ALTER"
 )
 
 type experimentalFeatureState string
@@ -220,6 +221,12 @@ var allExperiments = []Experiment{
 		"Lets the `snowflake_failover_group` resource change the membership of a failover group that stays in the read-only mode.",
 		"Snowflake rejects changes to `object_types`, `allowed_databases`, `allowed_external_volumes`, `allowed_shares` and `allowed_integration_types` while a failover group is read-only. Without this experiment, the plan fails when `read_only` stays `true` and one of these attributes changes.",
 		"When enabled, the plan passes. The provider leaves the read-only mode before the change and enters it again afterwards, in the same apply.",
+	),
+	NewOptInExperiment(
+		ViewCreateOrAlter,
+		"Changes how `snowflake_view` applies changes to `statement` and `column`. With this experiment, the provider alters the existing view with `CREATE OR ALTER VIEW` instead of recreating it with `CREATE OR REPLACE VIEW`.",
+		"The provider still uses `CREATE OR REPLACE VIEW` when `is_temporary` or `is_recursive` changes, when a column has a masking or projection policy, or when `data_metric_schedule` or `data_metric_function` is set. Reordering columns fails with this experiment, because `CREATE OR ALTER VIEW` does not support it.",
+		"Without this experiment, these changes recreate the view with `CREATE OR REPLACE VIEW`.",
 	),
 }
 

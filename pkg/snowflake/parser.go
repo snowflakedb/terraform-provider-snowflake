@@ -31,6 +31,7 @@ func (e *ViewSelectStatementExtractor) Extract() (string, error) {
 	e.consumeToken("create")
 	e.consumeSpace()
 	e.consumeToken("or replace")
+	e.consumeToken("or alter")
 	e.consumeSpace()
 	e.consumeToken("secure")
 	e.consumeSpace()
@@ -50,6 +51,8 @@ func (e *ViewSelectStatementExtractor) Extract() (string, error) {
 	e.consumeComment()
 	e.consumeSpace()
 	e.consumeComment()
+	e.consumeSpace()
+	e.consumeChangeTracking()
 	e.consumeSpace()
 	e.consumeRowAccessPolicy()
 	e.consumeAggregationPolicy()
@@ -286,6 +289,21 @@ func (e *ViewSelectStatementExtractor) consumeID() {
 		found++
 	}
 	e.pos += found
+}
+
+// consumeChangeTracking consumes CHANGE_TRACKING = TRUE | FALSE, which the provider sends in CREATE OR ALTER VIEW.
+func (e *ViewSelectStatementExtractor) consumeChangeTracking() {
+	if c := e.consumeToken("change_tracking"); !c {
+		return
+	}
+	e.consumeSpace()
+	if c := e.consumeToken("="); !c {
+		return
+	}
+	e.consumeSpace()
+	if !e.consumeToken("true") {
+		e.consumeToken("false")
+	}
 }
 
 func (e *ViewSelectStatementExtractor) consumeComment() {

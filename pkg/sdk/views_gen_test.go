@@ -25,6 +25,9 @@ const (
 	case_Views_validation_Create_Tag_ValidIdentifier                                           testCaseName = "validation_Create_Tag_ValidIdentifier"
 	case_Views_sql_Create_basic                                                                testCaseName = "sql_Create_basic"
 	case_Views_sql_Create_all                                                                  testCaseName = "sql_Create_all"
+	case_Views_validation_CreateOrAlter_name_ValidIdentifier                                   testCaseName = "validation_CreateOrAlter_name_ValidIdentifier"
+	case_Views_sql_CreateOrAlter_basic                                                         testCaseName = "sql_CreateOrAlter_basic"
+	case_Views_sql_CreateOrAlter_all                                                           testCaseName = "sql_CreateOrAlter_all"
 	case_Views_validation_Alter_name_ValidIdentifier                                           testCaseName = "validation_Alter_name_ValidIdentifier"
 	case_Views_validation_Alter_opts_ExactlyOneValueSet_NoneSet                                testCaseName = "validation_Alter_opts_ExactlyOneValueSet_NoneSet"
 	case_Views_validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet                         testCaseName = "validation_Alter_opts_ExactlyOneValueSet_MoreThanOneSet"
@@ -78,11 +81,12 @@ const (
 )
 
 type ViewsTestsContext struct {
-	Create   *sdkTestCtx[*CreateViewOptions]
-	Alter    *sdkTestCtx[*AlterViewOptions]
-	Drop     *sdkTestCtx[*DropViewOptions]
-	Show     *sdkTestCtx[*ShowViewOptions]
-	Describe *sdkTestCtx[*DescribeViewOptions]
+	Create        *sdkTestCtx[*CreateViewOptions]
+	CreateOrAlter *sdkTestCtx[*CreateOrAlterViewOptions]
+	Alter         *sdkTestCtx[*AlterViewOptions]
+	Drop          *sdkTestCtx[*DropViewOptions]
+	Show          *sdkTestCtx[*ShowViewOptions]
+	Describe      *sdkTestCtx[*DescribeViewOptions]
 }
 
 var viewsTests = ViewsTestsContext{
@@ -183,6 +187,32 @@ var viewsTests = ViewsTestsContext{
 			},
 			sqlCase[*CreateViewOptions]{
 				Name: case_Views_sql_Create_all,
+			},
+		),
+	CreateOrAlter: newSdkTestCtx[*CreateOrAlterViewOptions](
+		"Views", "CreateOrAlter",
+	).
+		withDefaultOpts(func() *CreateOrAlterViewOptions {
+			return &CreateOrAlterViewOptions{
+				name: viewsTestIdSchemaObjectIdentifier,
+			}
+		}).
+		withValidationCases(
+			validationCase[*CreateOrAlterViewOptions]{
+				Name:        case_Views_validation_CreateOrAlter_name_ValidIdentifier,
+				ExpectedErr: errInvalidIdentifier("CreateOrAlterViewOptions", "name"),
+				DefaultModify: func(opts *CreateOrAlterViewOptions) {
+					opts.name = emptySchemaObjectIdentifier
+				},
+			},
+		).
+		withSqlCases(
+			sqlCase[*CreateOrAlterViewOptions]{
+				Name:           case_Views_sql_CreateOrAlter_basic,
+				NoModifyNeeded: true,
+			},
+			sqlCase[*CreateOrAlterViewOptions]{
+				Name: case_Views_sql_CreateOrAlter_all,
 			},
 		),
 	Alter: newSdkTestCtx[*AlterViewOptions](
@@ -487,6 +517,11 @@ var viewsTests = ViewsTestsContext{
 func TestViews_Create(t *testing.T) {
 	viewsTests.Create.RunValidationCases(t)
 	viewsTests.Create.RunSqlCases(t)
+}
+
+func TestViews_CreateOrAlter(t *testing.T) {
+	viewsTests.CreateOrAlter.RunValidationCases(t)
+	viewsTests.CreateOrAlter.RunSqlCases(t)
 }
 
 func TestViews_Alter(t *testing.T) {

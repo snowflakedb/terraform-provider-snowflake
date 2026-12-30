@@ -13,6 +13,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/schemas"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
@@ -708,6 +709,105 @@ func changedKeys(d *schema.ResourceData, keys ...string) []string {
 	return changed
 }
 
+// canUpdateViewWithCreateOrAlter excludes the cases where CREATE OR ALTER VIEW can not reproduce the configuration:
+// it can not convert temporary views or set column policies, and was not verified for changes of is_recursive and data metric functions.
+func canUpdateViewWithCreateOrAlter(providerCtx *provider.Context, d *schema.ResourceData, changedKeys []string) bool {
+	if !providerCtx.Experiments.IsEnabled(experimentalfeatures.ViewCreateOrAlter) {
+		return false
+	}
+	if slices.Contains(changedKeys, "is_temporary") || slices.Contains(changedKeys, "is_recursive") {
+		return false
+	}
+	if len(d.Get("data_metric_schedule").([]any)) > 0 || d.Get("data_metric_function").(*schema.Set).Len() > 0 {
+		return false
+	}
+	// Old columns are checked too, because CREATE OR ALTER VIEW keeps the existing policies instead of removing them.
+	oldColumns, newColumns := d.GetChange("column")
+	return !viewColumnsHavePolicy(oldColumns) && !viewColumnsHavePolicy(newColumns)
+}
+
+func viewColumnsHavePolicy(columnsRaw any) bool {
+	columns, ok := columnsRaw.([]any)
+	if !ok {
+		return false
+	}
+	for _, columnRaw := range columns {
+		column, ok := columnRaw.(map[string]any)
+		if !ok {
+			continue
+		}
+		if maskingPolicy, ok := column["masking_policy"].([]any); ok && len(maskingPolicy) > 0 {
+			return true
+		}
+		if projectionPolicy, ok := column["projection_policy"].([]any); ok && len(projectionPolicy) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func createOrAlterView(ctx context.Context, client *sdk.Client, d *schema.ResourceData, id sdk.SchemaObjectIdentifier) error {
+	view, err := client.Views.ShowByID(ctx, id)
+	if err != nil {
+		return err
+	}
+	req := sdk.NewCreateOrAlterViewRequest(id, d.Get("statement").(string))
+
+	// CREATE OR ALTER VIEW unsets the properties missing in the statement, so the current values are sent when the fields are not set in the config.
+	// A field removed from the config is sent as false, the same as ALTER VIEW does.
+	isSecure := view.IsSecure
+	if v := d.Get("is_secure").(string); v != BooleanDefault {
+		if isSecure, err = booleanStringToBool(v); err != nil {
+			return err
+		}
+	} else if d.HasChange("is_secure") {
+		isSecure = false
+	}
+	if isSecure {
+		req.WithSecure(true)
+	}
+
+	changeTracking := view.IsChangeTracking()
+	if v := d.Get("change_tracking").(string); v != BooleanDefault {
+		if changeTracking, err = booleanStringToBool(v); err != nil {
+			return err
+		}
+	} else if d.HasChange("change_tracking") {
+		changeTracking = false
+	}
+	req.WithChangeTracking(changeTracking)
+	if d.Get("is_temporary").(string) == BooleanTrue {
+		req.WithTemporary(true)
+	}
+	if d.Get("is_recursive").(string) == BooleanTrue {
+		req.WithRecursive(true)
+	}
+
+	if v := d.Get("comment").(string); len(v) > 0 {
+		req.WithComment(v)
+	}
+
+	// Read directly from the config for the same reason as in CreateView.
+	if len(d.GetRawConfig().AsValueMap()["column"].AsValueSlice()) > 0 {
+		columnsRaw := d.Get("column").([]any)
+		columns := make([]sdk.ViewCreateOrAlterColumnRequest, 0, len(columnsRaw))
+		for _, columnRaw := range columnsRaw {
+			column, ok := columnRaw.(map[string]any)
+			if !ok {
+				return fmt.Errorf("unable to extract column, non expected type of %T: %v", columnRaw, columnRaw)
+			}
+			columnReq := sdk.NewViewCreateOrAlterColumnRequest(column["column_name"].(string))
+			if comment, ok := column["comment"].(string); ok && len(comment) > 0 {
+				columnReq.WithComment(comment)
+			}
+			columns = append(columns, *columnReq)
+		}
+		req.WithColumns(columns)
+	}
+
+	return client.Views.CreateOrAlter(ctx, req)
+}
+
 func UpdateView(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*provider.Context).Client
 	id, err := sdk.ParseSchemaObjectIdentifier(d.Id())
@@ -738,13 +838,21 @@ func UpdateView(ctx context.Context, d *schema.ResourceData, meta any) diag.Diag
 		id = newId
 	}
 
+	alteredWithCreateOrAlter := false
 	// change on these fields can not be ForceNew because then view is dropped explicitly and copying grants does not have effect
 	if keys := changedKeys(d, "statement", "is_temporary", "is_recursive", "column"); len(keys) > 0 {
-		log.Printf("[DEBUG] Detected change on %q, recreating...", keys)
-		return CreateView(true)(ctx, d, meta)
+		if !canUpdateViewWithCreateOrAlter(meta.(*provider.Context), d, keys) {
+			log.Printf("[DEBUG] Detected change on %q, recreating...", keys)
+			return CreateView(true)(ctx, d, meta)
+		}
+		log.Printf("[DEBUG] Detected change on %q, altering with CREATE OR ALTER VIEW...", keys)
+		if err := createOrAlterView(ctx, client, d, id); err != nil {
+			return diag.FromErr(fmt.Errorf("error altering view %v with CREATE OR ALTER VIEW: %w", d.Id(), err))
+		}
+		alteredWithCreateOrAlter = true
 	}
 
-	if d.HasChange("comment") {
+	if !alteredWithCreateOrAlter && d.HasChange("comment") {
 		if comment := d.Get("comment").(string); comment == "" {
 			err := client.Views.Alter(ctx, sdk.NewAlterViewRequest(id).WithUnsetComment(true))
 			if err != nil {
@@ -758,7 +866,7 @@ func UpdateView(ctx context.Context, d *schema.ResourceData, meta any) diag.Diag
 		}
 	}
 
-	if d.HasChange("is_secure") {
+	if !alteredWithCreateOrAlter && d.HasChange("is_secure") {
 		if v := d.Get("is_secure").(string); v != BooleanDefault {
 			parsed, err := booleanStringToBool(v)
 			if err != nil {
@@ -775,7 +883,7 @@ func UpdateView(ctx context.Context, d *schema.ResourceData, meta any) diag.Diag
 			}
 		}
 	}
-	if d.HasChange("change_tracking") {
+	if !alteredWithCreateOrAlter && d.HasChange("change_tracking") {
 		if v := d.Get("change_tracking").(string); v != BooleanDefault {
 			parsed, err := booleanStringToBool(v)
 			if err != nil {

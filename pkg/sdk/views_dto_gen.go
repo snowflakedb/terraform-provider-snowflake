@@ -3,11 +3,12 @@
 package sdk
 
 var (
-	_ optionsProvider[CreateViewOptions]   = new(CreateViewRequest)
-	_ optionsProvider[AlterViewOptions]    = new(AlterViewRequest)
-	_ optionsProvider[DropViewOptions]     = new(DropViewRequest)
-	_ optionsProvider[ShowViewOptions]     = new(ShowViewRequest)
-	_ optionsProvider[DescribeViewOptions] = new(DescribeViewRequest)
+	_ optionsProvider[CreateViewOptions]        = new(CreateViewRequest)
+	_ optionsProvider[CreateOrAlterViewOptions] = new(CreateOrAlterViewRequest)
+	_ optionsProvider[AlterViewOptions]         = new(AlterViewRequest)
+	_ optionsProvider[DropViewOptions]          = new(DropViewRequest)
+	_ optionsProvider[ShowViewOptions]          = new(ShowViewRequest)
+	_ optionsProvider[DescribeViewOptions]      = new(DescribeViewRequest)
 )
 
 type CreateViewRequest struct {
@@ -52,6 +53,22 @@ type ViewRowAccessPolicyRequest struct {
 type ViewAggregationPolicyRequest struct {
 	AggregationPolicy SchemaObjectIdentifier // required
 	EntityKey         []Column
+}
+
+type CreateOrAlterViewRequest struct {
+	Secure         *bool
+	Temporary      *bool
+	Recursive      *bool
+	name           SchemaObjectIdentifier // required
+	Columns        []ViewCreateOrAlterColumnRequest
+	Comment        *string
+	ChangeTracking *bool
+	sql            string // required
+}
+
+type ViewCreateOrAlterColumnRequest struct {
+	Name    string // required
+	Comment *string
 }
 
 type AlterViewRequest struct {

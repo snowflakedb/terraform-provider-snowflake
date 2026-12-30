@@ -199,6 +199,23 @@ We added optional [`use_privatelink_endpoint`](https://docs.snowflake.com/en/sql
 For Git over Private Link, use `snowflake_api_integration_git_repository_oauth2` for OAuth 2.0 and `snowflake_api_integration_git_repository_token` for a personal access token. `snowflake_api_integration_git_repository_private_link` cannot set OAuth fields.
 
 `use_privatelink_endpoint` accepts `true` or `false`. You can write them as booleans (`true`, `false`) instead of strings (`"true"`, `"false"`), because Terraform converts them. When the field is not set, the provider stores the special value `default` in the state, which means Snowflake uses its own default and the provider does not send the parameter. You cannot set `default` explicitly in the configuration.
+
+### *(new feature)* Opt-in experiment: alter views with `CREATE OR ALTER VIEW`
+
+We have added the `VIEW_CREATE_OR_ALTER` opt-in experiment (`experimental_features_enabled = ["VIEW_CREATE_OR_ALTER"]`). With it, [`snowflake_view`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/view) applies changes to `statement` and `column` with [`CREATE OR ALTER VIEW`](https://docs.snowflake.com/en/sql-reference/sql/create-view#create-or-alter-view) instead of `CREATE OR REPLACE VIEW`.
+
+The provider still uses `CREATE OR REPLACE VIEW` when `is_temporary` or `is_recursive` changes, when a column has a masking or projection policy, or when `data_metric_schedule` or `data_metric_function` is set. Reordering columns with the experiment enabled fails, because `CREATE OR ALTER VIEW` does not support it.
+
+```terraform
+provider "snowflake" {
+  experimental_features_enabled = ["VIEW_CREATE_OR_ALTER"]
+}
+```
+
+By default (experiment disabled), these changes recreate the view as before. No changes are required for existing configurations.
+
+Reference: [#5232](https://github.com/snowflakedb/terraform-provider-snowflake/issues/5232).
+
 ### *(improvement)* `snowflake_share` stores `accounts` fully qualified
 
 [`snowflake_share`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/share) now stores each account of `accounts` in the state as `"ORGANIZATION_NAME"."ACCOUNT_NAME"`, like [`snowflake_failover_group`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/failover_group) and [`snowflake_replication_group`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/replication_group) already do for `allowed_accounts`. Previously, it stored `ORGANIZATION_NAME.ACCOUNT_NAME`. This resource is still in preview and will be reworked in the future.
