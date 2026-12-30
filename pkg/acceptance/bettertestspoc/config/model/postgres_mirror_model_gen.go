@@ -133,9 +133,15 @@ func (p *PostgresMirrorModel) WithPostgresInstanceSdk(postgresInstance sdk.Accou
 	return p
 }
 
-// postgres_schemas attribute type is not yet supported, so WithPostgresSchemas can't be generated
+func (p *PostgresMirrorModel) WithPostgresSchemas(postgresSchemas ...string) *PostgresMirrorModel {
+	p.PostgresSchemas = config.StringSetVariable(postgresSchemas...)
+	return p
+}
 
-// postgres_tables attribute type is not yet supported, so WithPostgresTables can't be generated
+func (p *PostgresMirrorModel) WithPostgresTables(postgresTables ...string) *PostgresMirrorModel {
+	p.PostgresTables = config.StringSetVariable(postgresTables...)
+	return p
+}
 
 // refresh_interval attribute type is not yet supported, so WithRefreshInterval can't be generated
 

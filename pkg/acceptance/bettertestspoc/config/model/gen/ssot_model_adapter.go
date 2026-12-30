@@ -20,6 +20,7 @@ func ModelFromSsotObject(obj ssot.Object) ResourceConfigBuilderModel {
 	settable := collections.Filter(obj.ResourceAttributes(), func(attr ssot.Attribute) bool { return !attr.IsFixed() })
 	attrs = append(attrs, collections.Map(settable, func(attr ssot.Attribute) ResourceConfigBuilderAttributeModel {
 		field := modelAttributeFromField(ssot.ClassifyAttribute(obj, attr), g.Model.RequestTypeOverrides[attr.Name])
+		field.StringElem = field.StringElem && !g.Model.SkipStringCollectionSetters
 		if modelAttributeListed(g.Model.Multiline, attr.Name) {
 			if attr.Type != ssot.AttrString {
 				panic("multiline model attribute must be a string")
@@ -70,12 +71,21 @@ func modelAttributeFromField(field ssot.ClassifiedField, requestTypeOverride str
 	case ssot.AttrString:
 		return typedAttribute(field.Name, "string", "StringVariable", schema.TypeString, field.Required, field.SdkType, field.SdkKind)
 	case ssot.AttrList:
-		return typedAttribute(field.Name, requestTypeOverride, "", schema.TypeList, field.Required, field.SdkType, field.SdkKind)
+		return collectionAttribute(field, requestTypeOverride, schema.TypeList)
 	case ssot.AttrSet:
-		return typedAttribute(field.Name, requestTypeOverride, "", schema.TypeSet, field.Required, field.SdkType, field.SdkKind)
+		return collectionAttribute(field, requestTypeOverride, schema.TypeSet)
 	default:
 		panic(fmt.Sprintf("attribute %q has unsupported storage %q", field.Name, field.Storage))
 	}
+}
+
+func collectionAttribute(field ssot.ClassifiedField, requestTypeOverride string, original schema.ValueType) ResourceConfigBuilderAttributeModel {
+	attr := typedAttribute(field.Name, requestTypeOverride, "", original, field.Required, field.SdkType, field.SdkKind)
+	attr.StringElem = field.Elem == ssot.AttrString && field.SdkType == ""
+	if attr.StringElem && field.Required && requestTypeOverride == "" {
+		attr.AttributeType = "[]string"
+	}
+	return attr
 }
 
 func typedAttribute(name, attributeType, variableMethod string, original schema.ValueType, required bool, sdkType, sdkKind string) ResourceConfigBuilderAttributeModel {

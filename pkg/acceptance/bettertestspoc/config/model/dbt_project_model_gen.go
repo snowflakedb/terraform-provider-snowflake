@@ -7,7 +7,6 @@ import (
 	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -156,9 +155,9 @@ func (d *DbtProjectModel) WithDefaultWritebackBool(defaultWriteback bool) *DbtPr
 }
 
 func (d *DbtProjectModel) WithExternalAccessIntegrationsSdk(externalAccessIntegrations ...sdk.AccountObjectIdentifier) *DbtProjectModel {
-	d.ExternalAccessIntegrations = tfconfig.SetVariable(collections.Map(externalAccessIntegrations, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.Name())
-	})...)
+	d.ExternalAccessIntegrations = config.SetVariableOf(externalAccessIntegrations, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
 	return d
 }
 

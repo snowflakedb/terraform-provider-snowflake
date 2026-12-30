@@ -21,8 +21,9 @@ func ModelBuilderModels() []ResourceConfigBuilderModel {
 	legacySdkTypes.Validate(schemas, func(resource string) bool {
 		return slices.ContainsFunc(ssotObjects, func(obj ssot.Object) bool { return obj.Name == resource })
 	})
+	validateStringCollectionSetters(schemas)
 	reflected := collections.Map(schemas, func(details genhelpers.ResourceSchemaDetails) ResourceConfigBuilderModel {
-		return modelFromResourceSchemaDetails(details, legacySdkTypes, nil, log.Default())
+		return withStringCollectionSetters(modelFromResourceSchemaDetails(details, legacySdkTypes, nil, log.Default()), details.Name)
 	})
 	ssotModels := collections.Map(ssotObjects, ModelFromSsotObject)
 	return ssot.MergeSharedByName(reflected, ssotModels, func(model ResourceConfigBuilderModel) string { return model.Name }, "config model builder")

@@ -39,3 +39,8 @@ var complexListAttributesOverrides = map[string]map[string]string{
 	"StorageIntegrationGcs":   {"storage_allowed_locations": "sdk.StorageLocation"},
 	"StorageLifecyclePolicy":  {"argument": "sdk.TableColumnSignature"},
 }
+
+// TODO [SNOW-1501905]: remove together with the other overrides, when the objects are migrated to ssot
+// stringCollectionSetters lists the lists and sets of plain strings of the resources that are not generated from ssot,
+// which get a variadic setter. A resource that is generated from ssot gets the setters of all of them.
+var stringCollectionSetters = map[string][]string{}

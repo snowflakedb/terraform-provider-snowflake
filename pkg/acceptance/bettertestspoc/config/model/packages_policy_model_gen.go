@@ -104,11 +104,20 @@ func (p *PackagesPolicyModel) WithName(name string) *PackagesPolicyModel {
 	return p
 }
 
-// additional_creation_blocklist attribute type is not yet supported, so WithAdditionalCreationBlocklist can't be generated
+func (p *PackagesPolicyModel) WithAdditionalCreationBlocklist(additionalCreationBlocklist ...string) *PackagesPolicyModel {
+	p.AdditionalCreationBlocklist = config.StringSetVariable(additionalCreationBlocklist...)
+	return p
+}
 
-// allowlist attribute type is not yet supported, so WithAllowlist can't be generated
+func (p *PackagesPolicyModel) WithAllowlist(allowlist ...string) *PackagesPolicyModel {
+	p.Allowlist = config.StringSetVariable(allowlist...)
+	return p
+}
 
-// blocklist attribute type is not yet supported, so WithBlocklist can't be generated
+func (p *PackagesPolicyModel) WithBlocklist(blocklist ...string) *PackagesPolicyModel {
+	p.Blocklist = config.StringSetVariable(blocklist...)
+	return p
+}
 
 func (p *PackagesPolicyModel) WithComment(comment string) *PackagesPolicyModel {
 	p.Comment = tfconfig.StringVariable(comment)

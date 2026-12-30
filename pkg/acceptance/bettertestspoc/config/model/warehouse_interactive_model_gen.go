@@ -7,7 +7,6 @@ import (
 	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -167,9 +166,9 @@ func (w *WarehouseInteractiveModel) WithStatementTimeoutInSeconds(statementTimeo
 }
 
 func (w *WarehouseInteractiveModel) WithTablesSdk(tables ...sdk.SchemaObjectIdentifier) *WarehouseInteractiveModel {
-	w.Tables = tfconfig.SetVariable(collections.Map(tables, func(value sdk.SchemaObjectIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.FullyQualifiedName())
-	})...)
+	w.Tables = config.SetVariableOf(tables, func(value sdk.SchemaObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})
 	return w
 }
 

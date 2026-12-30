@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -191,9 +190,9 @@ func (t *TaskModel) WithAbortDetachedQuery(abortDetachedQuery bool) *TaskModel {
 }
 
 func (t *TaskModel) WithAfterSdk(after ...sdk.SchemaObjectIdentifier) *TaskModel {
-	t.After = tfconfig.SetVariable(collections.Map(after, func(value sdk.SchemaObjectIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.FullyQualifiedName())
-	})...)
+	t.After = config.SetVariableOf(after, func(value sdk.SchemaObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})
 	return t
 }
 

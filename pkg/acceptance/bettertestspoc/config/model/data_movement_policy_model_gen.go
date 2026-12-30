@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -106,9 +105,9 @@ func (d *DataMovementPolicyModel) WithName(name string) *DataMovementPolicyModel
 }
 
 func (d *DataMovementPolicyModel) WithAlertRulesSdk(alertRules ...sdk.SchemaObjectIdentifier) *DataMovementPolicyModel {
-	d.AlertRules = tfconfig.SetVariable(collections.Map(alertRules, func(value sdk.SchemaObjectIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.FullyQualifiedName())
-	})...)
+	d.AlertRules = config.SetVariableOf(alertRules, func(value sdk.SchemaObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})
 	return d
 }
 
@@ -118,9 +117,9 @@ func (d *DataMovementPolicyModel) WithComment(comment string) *DataMovementPolic
 }
 
 func (d *DataMovementPolicyModel) WithEnforceRulesSdk(enforceRules ...sdk.SchemaObjectIdentifier) *DataMovementPolicyModel {
-	d.EnforceRules = tfconfig.SetVariable(collections.Map(enforceRules, func(value sdk.SchemaObjectIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.FullyQualifiedName())
-	})...)
+	d.EnforceRules = config.SetVariableOf(enforceRules, func(value sdk.SchemaObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})
 	return d
 }
 

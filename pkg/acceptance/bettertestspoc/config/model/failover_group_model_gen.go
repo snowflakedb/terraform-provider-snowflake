@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -104,37 +103,37 @@ func (f *FailoverGroupModel) WithName(name string) *FailoverGroupModel {
 }
 
 func (f *FailoverGroupModel) WithAllowedAccountsSdk(allowedAccounts ...sdk.AccountIdentifier) *FailoverGroupModel {
-	f.AllowedAccounts = tfconfig.SetVariable(collections.Map(allowedAccounts, func(value sdk.AccountIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.FullyQualifiedName())
-	})...)
+	f.AllowedAccounts = config.SetVariableOf(allowedAccounts, func(value sdk.AccountIdentifier) string {
+		return value.FullyQualifiedName()
+	})
 	return f
 }
 
 func (f *FailoverGroupModel) WithAllowedDatabasesSdk(allowedDatabases ...sdk.AccountObjectIdentifier) *FailoverGroupModel {
-	f.AllowedDatabases = tfconfig.SetVariable(collections.Map(allowedDatabases, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.Name())
-	})...)
+	f.AllowedDatabases = config.SetVariableOf(allowedDatabases, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
 	return f
 }
 
 func (f *FailoverGroupModel) WithAllowedExternalVolumesSdk(allowedExternalVolumes ...sdk.AccountObjectIdentifier) *FailoverGroupModel {
-	f.AllowedExternalVolumes = tfconfig.SetVariable(collections.Map(allowedExternalVolumes, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.Name())
-	})...)
+	f.AllowedExternalVolumes = config.SetVariableOf(allowedExternalVolumes, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
 	return f
 }
 
 func (f *FailoverGroupModel) WithAllowedIntegrationTypesEnum(allowedIntegrationTypes ...sdk.FailoverGroupIntegrationType) *FailoverGroupModel {
-	f.AllowedIntegrationTypes = tfconfig.SetVariable(collections.Map(allowedIntegrationTypes, func(value sdk.FailoverGroupIntegrationType) tfconfig.Variable {
-		return tfconfig.StringVariable(string(value))
-	})...)
+	f.AllowedIntegrationTypes = config.SetVariableOf(allowedIntegrationTypes, func(value sdk.FailoverGroupIntegrationType) string {
+		return string(value)
+	})
 	return f
 }
 
 func (f *FailoverGroupModel) WithAllowedSharesSdk(allowedShares ...sdk.AccountObjectIdentifier) *FailoverGroupModel {
-	f.AllowedShares = tfconfig.SetVariable(collections.Map(allowedShares, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.Name())
-	})...)
+	f.AllowedShares = config.SetVariableOf(allowedShares, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
 	return f
 }
 
@@ -159,9 +158,9 @@ func (f *FailoverGroupModel) WithIgnoreEditionCheck(ignoreEditionCheck bool) *Fa
 }
 
 func (f *FailoverGroupModel) WithObjectTypesEnum(objectTypes ...sdk.FailoverGroupObjectType) *FailoverGroupModel {
-	f.ObjectTypes = tfconfig.SetVariable(collections.Map(objectTypes, func(value sdk.FailoverGroupObjectType) tfconfig.Variable {
-		return tfconfig.StringVariable(string(value))
-	})...)
+	f.ObjectTypes = config.SetVariableOf(objectTypes, func(value sdk.FailoverGroupObjectType) string {
+		return string(value)
+	})
 	return f
 }
 

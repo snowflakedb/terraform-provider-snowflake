@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -106,9 +105,9 @@ func (f *FeaturePolicyModel) WithName(name string) *FeaturePolicyModel {
 }
 
 func (f *FeaturePolicyModel) WithBlockedObjectTypesForCreationEnum(blockedObjectTypesForCreation ...sdk.FeaturePolicyObjectType) *FeaturePolicyModel {
-	f.BlockedObjectTypesForCreation = tfconfig.SetVariable(collections.Map(blockedObjectTypesForCreation, func(value sdk.FeaturePolicyObjectType) tfconfig.Variable {
-		return tfconfig.StringVariable(string(value))
-	})...)
+	f.BlockedObjectTypesForCreation = config.SetVariableOf(blockedObjectTypesForCreation, func(value sdk.FeaturePolicyObjectType) string {
+		return string(value)
+	})
 	return f
 }
 

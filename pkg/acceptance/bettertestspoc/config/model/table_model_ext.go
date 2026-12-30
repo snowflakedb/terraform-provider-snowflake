@@ -113,12 +113,6 @@ func (t *TableModel) WithColumnConfigs(columns ...TableColumnConfig) *TableModel
 	return t
 }
 
-func (t *TableModel) WithClusterBy(clusterBy ...string) *TableModel {
-	return t.WithClusterByValue(tfconfig.ListVariable(collections.Map(clusterBy, func(s string) tfconfig.Variable {
-		return tfconfig.StringVariable(s)
-	})...))
-}
-
 func (t *TableModel) WithRowAccessPolicy(rap sdk.SchemaObjectIdentifier, on string) *TableModel {
 	return t.WithRowAccessPolicyValue(
 		tfconfig.ObjectVariable(

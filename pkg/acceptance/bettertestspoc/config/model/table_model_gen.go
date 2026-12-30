@@ -130,7 +130,10 @@ func (t *TableModel) WithChangeTracking(changeTracking bool) *TableModel {
 	return t
 }
 
-// cluster_by attribute type is not yet supported, so WithClusterBy can't be generated
+func (t *TableModel) WithClusterBy(clusterBy ...string) *TableModel {
+	t.ClusterBy = config.StringListVariable(clusterBy...)
+	return t
+}
 
 // column attribute type is not yet supported, so WithColumn can't be generated
 

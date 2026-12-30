@@ -89,14 +89,20 @@ func (n *NotificationIntegrationEmailModel) WithName(name string) *NotificationI
 	return n
 }
 
-// allowed_recipients attribute type is not yet supported, so WithAllowedRecipients can't be generated
+func (n *NotificationIntegrationEmailModel) WithAllowedRecipients(allowedRecipients ...string) *NotificationIntegrationEmailModel {
+	n.AllowedRecipients = config.StringSetVariable(allowedRecipients...)
+	return n
+}
 
 func (n *NotificationIntegrationEmailModel) WithComment(comment string) *NotificationIntegrationEmailModel {
 	n.Comment = tfconfig.StringVariable(comment)
 	return n
 }
 
-// default_recipients attribute type is not yet supported, so WithDefaultRecipients can't be generated
+func (n *NotificationIntegrationEmailModel) WithDefaultRecipients(defaultRecipients ...string) *NotificationIntegrationEmailModel {
+	n.DefaultRecipients = config.StringSetVariable(defaultRecipients...)
+	return n
+}
 
 func (n *NotificationIntegrationEmailModel) WithDefaultSubject(defaultSubject string) *NotificationIntegrationEmailModel {
 	n.DefaultSubject = tfconfig.StringVariable(defaultSubject)

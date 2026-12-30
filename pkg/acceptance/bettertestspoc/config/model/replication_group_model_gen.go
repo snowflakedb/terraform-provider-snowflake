@@ -7,7 +7,6 @@ import (
 	"strconv"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
@@ -102,53 +101,37 @@ func (r *ReplicationGroupModel) WithName(name string) *ReplicationGroupModel {
 }
 
 func (r *ReplicationGroupModel) WithAllowedAccountsSdk(allowedAccounts ...sdk.AccountIdentifier) *ReplicationGroupModel {
-	r.AllowedAccounts = tfconfig.SetVariable(collections.Map(allowedAccounts, func(value sdk.AccountIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.FullyQualifiedName())
-	})...)
+	r.AllowedAccounts = config.SetVariableOf(allowedAccounts, func(value sdk.AccountIdentifier) string {
+		return value.FullyQualifiedName()
+	})
 	return r
 }
 
 func (r *ReplicationGroupModel) WithAllowedDatabasesSdk(allowedDatabases ...sdk.AccountObjectIdentifier) *ReplicationGroupModel {
-	if len(allowedDatabases) == 0 {
-		r.AllowedDatabases = config.EmptyListVariable()
-		return r
-	}
-	r.AllowedDatabases = tfconfig.ListVariable(collections.Map(allowedDatabases, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.Name())
-	})...)
+	r.AllowedDatabases = config.ListVariableOf(allowedDatabases, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
 	return r
 }
 
 func (r *ReplicationGroupModel) WithAllowedExternalVolumesSdk(allowedExternalVolumes ...sdk.AccountObjectIdentifier) *ReplicationGroupModel {
-	if len(allowedExternalVolumes) == 0 {
-		r.AllowedExternalVolumes = config.EmptyListVariable()
-		return r
-	}
-	r.AllowedExternalVolumes = tfconfig.ListVariable(collections.Map(allowedExternalVolumes, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.Name())
-	})...)
+	r.AllowedExternalVolumes = config.ListVariableOf(allowedExternalVolumes, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
 	return r
 }
 
 func (r *ReplicationGroupModel) WithAllowedIntegrationTypesEnum(allowedIntegrationTypes ...sdk.ReplicationGroupIntegrationType) *ReplicationGroupModel {
-	if len(allowedIntegrationTypes) == 0 {
-		r.AllowedIntegrationTypes = config.EmptyListVariable()
-		return r
-	}
-	r.AllowedIntegrationTypes = tfconfig.ListVariable(collections.Map(allowedIntegrationTypes, func(value sdk.ReplicationGroupIntegrationType) tfconfig.Variable {
-		return tfconfig.StringVariable(string(value))
-	})...)
+	r.AllowedIntegrationTypes = config.ListVariableOf(allowedIntegrationTypes, func(value sdk.ReplicationGroupIntegrationType) string {
+		return string(value)
+	})
 	return r
 }
 
 func (r *ReplicationGroupModel) WithAllowedSharesSdk(allowedShares ...sdk.AccountObjectIdentifier) *ReplicationGroupModel {
-	if len(allowedShares) == 0 {
-		r.AllowedShares = config.EmptyListVariable()
-		return r
-	}
-	r.AllowedShares = tfconfig.ListVariable(collections.Map(allowedShares, func(value sdk.AccountObjectIdentifier) tfconfig.Variable {
-		return tfconfig.StringVariable(value.Name())
-	})...)
+	r.AllowedShares = config.ListVariableOf(allowedShares, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
 	return r
 }
 
@@ -178,13 +161,9 @@ func (r *ReplicationGroupModel) WithIgnoreEditionCheckBool(ignoreEditionCheck bo
 }
 
 func (r *ReplicationGroupModel) WithObjectTypesEnum(objectTypes ...sdk.ReplicationGroupObjectType) *ReplicationGroupModel {
-	if len(objectTypes) == 0 {
-		r.ObjectTypes = config.EmptyListVariable()
-		return r
-	}
-	r.ObjectTypes = tfconfig.ListVariable(collections.Map(objectTypes, func(value sdk.ReplicationGroupObjectType) tfconfig.Variable {
-		return tfconfig.StringVariable(string(value))
-	})...)
+	r.ObjectTypes = config.ListVariableOf(objectTypes, func(value sdk.ReplicationGroupObjectType) string {
+		return string(value)
+	})
 	return r
 }
 

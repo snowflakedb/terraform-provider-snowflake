@@ -7,9 +7,13 @@
 {{- /* How the value of a param becomes a tfconfig variable. */ -}}
 {{- define "armVariable" -}}
     {{- if or .IsList .IsSet -}}
-        tfconfig.{{ if .IsList }}List{{ else }}Set{{ end }}Variable(collections.Map({{ .ParamName }}, func(value {{ if .SdkType }}{{ .SdkType }}{{ else }}string{{ end }}) tfconfig.Variable {
-            return tfconfig.StringVariable({{ if .SdkType }}{{ RunMapper (SdkValueMapper .SdkKind .SdkType) "value" }}{{ else }}value{{ end }})
-        })...)
+        {{- if .SdkType -}}
+        config.{{ if .IsList }}List{{ else }}Set{{ end }}VariableOf({{ .ParamName }}, func(value {{ .SdkType }}) string {
+            return {{ RunMapper (SdkValueMapper .SdkKind .SdkType) "value" }}
+        })
+        {{- else -}}
+        config.String{{ if .IsList }}List{{ else }}Set{{ end }}Variable({{ .ParamName }}...)
+        {{- end -}}
     {{- else if .SdkType -}}
         tfconfig.StringVariable({{ RunMapper (SdkValueMapper .SdkKind .SdkType) .ParamName }})
     {{- else -}}
@@ -45,6 +49,11 @@
             {{ $modelVar }}.{{ $attributeNameCamel }} = {{ .MethodImport }}.{{ .VariableMethod }}({{ FirstLetterLowercase $attributeNameCamel }})
             return {{ $modelVar }}
         }
+    {{ else if .StringElem }}
+        func ({{ $modelVar }} *{{ $modelName }}) With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}({{ .ParamName }} ...string) *{{ $modelName }} {
+            {{ $modelVar }}.{{ $attributeNameCamel }} = config.String{{ if .IsList }}List{{ else }}Set{{ end }}Variable({{ .ParamName }}...)
+            return {{ $modelVar }}
+        }
     {{ else if not .SdkType }}
         // {{ .Name }} attribute type is not yet supported, so With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }} can't be generated
     {{ end }}
@@ -52,15 +61,9 @@
         {{- $param := FirstLetterLowercase $attributeNameCamel }}
         {{ if or .IsList .IsSet }}
         func ({{ $modelVar }} *{{ $modelName }}) With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ SdkMethodSuffix .SdkKind }}({{ $param }} ...{{ .SdkType }}) *{{ $modelName }} {
-            {{- if .IsList }}
-            if len({{ $param }}) == 0 {
-                {{ $modelVar }}.{{ $attributeNameCamel }} = config.EmptyListVariable()
-                return {{ $modelVar }}
-            }
-            {{- end }}
-            {{ $modelVar }}.{{ $attributeNameCamel }} = tfconfig.{{ if .IsList }}List{{ else }}Set{{ end }}Variable(collections.Map({{ $param }}, func(value {{ .SdkType }}) tfconfig.Variable {
-                return tfconfig.StringVariable({{ RunMapper (SdkValueMapper .SdkKind .SdkType) "value" }})
-            })...)
+            {{ $modelVar }}.{{ $attributeNameCamel }} = config.{{ if .IsList }}List{{ else }}Set{{ end }}VariableOf({{ $param }}, func(value {{ .SdkType }}) string {
+                return {{ RunMapper (SdkValueMapper .SdkKind .SdkType) "value" }}
+            })
             return {{ $modelVar }}
         }
         {{ else }}

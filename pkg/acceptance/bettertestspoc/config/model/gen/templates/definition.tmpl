@@ -31,7 +31,7 @@ func {{ .Name }}(
         {{- $attributeNameCamel := SnakeCaseToCamel .Name -}}
         {{- $attributeNameWithoutForbiddenAttributeNameSuffix := RemoveForbiddenAttributeNameSuffix $attributeNameCamel -}}
         {{ if .Required -}}
-            {{ $modelVar }}.With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ if .TypedConstructorArg }}{{ SdkMethodSuffix .SdkKind }}{{ end }}({{ FirstLetterLowercase $attributeNameCamel }}{{ if and .TypedConstructorArg (or .IsList .IsSet) }}...{{ end }})
+            {{ $modelVar }}.With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ if .TypedConstructorArg }}{{ SdkMethodSuffix .SdkKind }}{{ end }}({{ FirstLetterLowercase $attributeNameCamel }}{{ if or (and .TypedConstructorArg (or .IsList .IsSet)) .StringElem }}...{{ end }})
         {{ end }}
     {{- end -}}
     return {{ $modelVar }}
@@ -50,7 +50,7 @@ func {{ .Name }}WithDefaultMeta(
         {{- $attributeNameCamel := SnakeCaseToCamel .Name -}}
         {{- $attributeNameWithoutForbiddenAttributeNameSuffix := RemoveForbiddenAttributeNameSuffix $attributeNameCamel -}}
         {{ if .Required -}}
-            {{ $modelVar }}.With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ if .TypedConstructorArg }}{{ SdkMethodSuffix .SdkKind }}{{ end }}({{ FirstLetterLowercase $attributeNameCamel }}{{ if and .TypedConstructorArg (or .IsList .IsSet) }}...{{ end }})
+            {{ $modelVar }}.With{{ $attributeNameWithoutForbiddenAttributeNameSuffix }}{{ if .TypedConstructorArg }}{{ SdkMethodSuffix .SdkKind }}{{ end }}({{ FirstLetterLowercase $attributeNameCamel }}{{ if or (and .TypedConstructorArg (or .IsList .IsSet)) .StringElem }}...{{ end }})
         {{ end }}
     {{- end -}}
     return {{ $modelVar }}

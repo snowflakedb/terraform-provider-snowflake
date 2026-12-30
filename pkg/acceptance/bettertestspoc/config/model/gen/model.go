@@ -26,6 +26,8 @@ type ResourceConfigBuilderAttributeModel struct {
 	VariableMethod string
 	MethodImport   string
 	OriginalType   schema.ValueType
+	// StringElem is a list or set of plain strings, which gets a variadic setter.
+	StringElem bool
 	genhelpers.SdkValueType
 }
 

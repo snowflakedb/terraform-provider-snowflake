@@ -140,6 +140,8 @@ type ModelGenerator struct {
 	VariableReference []*Attribute
 	// SkipExclusiveArms leaves out the setters of the arms of the exclusive groups of the object.
 	SkipExclusiveArms bool
+	// SkipStringCollectionSetters leaves out the variadic setters of the optional lists and sets of plain strings of the object.
+	SkipStringCollectionSetters bool
 }
 
 // ProviderRegistration chooses which provider serves a generated constructor.
@@ -824,6 +826,11 @@ func ModelVariableReference(attrs ...*Attribute) ModelOption {
 // ModelSkipExclusiveArms leaves out the setters of the arms of the object's exclusive groups, for an object whose ext defines them.
 func ModelSkipExclusiveArms() ModelOption {
 	return func(m *ModelGenerator) { m.SkipExclusiveArms = true }
+}
+
+// ModelSkipStringCollectionSetters leaves out the variadic setters of the object's optional lists and sets of plain strings, for an object whose ext defines them.
+func ModelSkipStringCollectionSetters() ModelOption {
+	return func(m *ModelGenerator) { m.SkipStringCollectionSetters = true }
 }
 
 func WithModel(opts ...ModelOption) GeneratorOption {

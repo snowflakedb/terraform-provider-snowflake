@@ -194,3 +194,53 @@ func Test_ModelFromSsotObject_nativeBoolNestedAndMultiline(t *testing.T) {
 		}
 	}
 }
+
+func Test_ModelFromSsotObject_stringCollectionSetters(t *testing.T) {
+	obj := func(opts ...ssot.ModelOption) ssot.Object {
+		return ssot.Object{
+			Name:       "Widget",
+			IdType:     "AccountObjectIdentifier",
+			Generators: []ssot.GeneratorOption{ssot.WithModel(opts...)},
+			Attributes: []ssot.Attribute{
+				{Name: "names", Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrString}},
+				{Name: "tags", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}},
+				{Name: "required_names", Type: ssot.AttrList, Required: true, Elem: &ssot.Attribute{Type: ssot.AttrString}},
+				{Name: "sizes", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrEnum, Enum: ssot.NewEnum("PoolSize", "PoolSizes", "SMALL")}},
+				{Name: "owners", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier"}},
+				{Name: "comment", Type: ssot.AttrString},
+			},
+		}
+	}
+
+	t.Run("only a collection of plain strings has a setter, and a required one is a slice argument of the constructor", func(t *testing.T) {
+		model := ModelFromSsotObject(obj())
+		for name, expected := range map[string]bool{"names": true, "tags": true, "required_names": true, "sizes": false, "owners": false, "comment": false} {
+			require.Equal(t, expected, modelAttributeByName(t, model, name).StringElem, name)
+		}
+
+		var out strings.Builder
+		require.NoError(t, BuildersTemplate.Execute(&out, model))
+		generated := out.String()
+		require.Contains(t, generated, "func (w *WidgetModel) WithNames(names ...string) *WidgetModel {")
+		require.Contains(t, generated, "w.Names = config.StringListVariable(names...)")
+		require.Contains(t, generated, "func (w *WidgetModel) WithTags(tags ...string) *WidgetModel {")
+		require.Contains(t, generated, "w.Tags = config.StringSetVariable(tags...)")
+		require.Contains(t, generated, "w.Owners = config.SetVariableOf(owners, func(value sdk.AccountObjectIdentifier) string {")
+		require.Contains(t, generated, "w.Sizes = config.SetVariableOf(sizes, func(value sdk.PoolSize) string {")
+		require.Equal(t, "[]string", modelAttributeByName(t, model, "required_names").AttributeType)
+		require.Contains(t, generated, "func (w *WidgetModel) WithRequiredNames(requiredNames ...string) *WidgetModel {")
+
+		var definition strings.Builder
+		require.NoError(t, DefinitionTemplate.Execute(&definition, model))
+		require.Contains(t, definition.String(), "requiredNames []string,")
+		require.Contains(t, definition.String(), "w.WithRequiredNames(requiredNames...)")
+	})
+
+	t.Run("an object can leave them out", func(t *testing.T) {
+		model := ModelFromSsotObject(obj(ssot.ModelSkipStringCollectionSetters()))
+		require.False(t, modelAttributeByName(t, model, "names").StringElem)
+		var out strings.Builder
+		require.NoError(t, BuildersTemplate.Execute(&out, model))
+		require.NotContains(t, out.String(), "WithNames(names ...string)")
+	})
+}
