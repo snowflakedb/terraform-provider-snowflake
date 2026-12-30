@@ -88,7 +88,10 @@ func (e *EmailNotificationIntegrationModel) WithName(name string) *EmailNotifica
 	return e
 }
 
-// allowed_recipients attribute type is not yet supported, so WithAllowedRecipients can't be generated
+func (e *EmailNotificationIntegrationModel) WithAllowedRecipients(allowedRecipients ...string) *EmailNotificationIntegrationModel {
+	e.AllowedRecipients = config.StringSetVariable(allowedRecipients...)
+	return e
+}
 
 func (e *EmailNotificationIntegrationModel) WithComment(comment string) *EmailNotificationIntegrationModel {
 	e.Comment = tfconfig.StringVariable(comment)

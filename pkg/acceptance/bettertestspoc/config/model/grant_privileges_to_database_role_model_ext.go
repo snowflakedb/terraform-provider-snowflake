@@ -7,12 +7,6 @@ import (
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
-func (g *GrantPrivilegesToDatabaseRoleModel) WithPrivileges(privileges ...string) *GrantPrivilegesToDatabaseRoleModel {
-	privilegeStringVariables := collections.Map(privileges, func(privilege string) config.Variable { return config.StringVariable(privilege) })
-	g.WithPrivilegesValue(config.ListVariable(privilegeStringVariables...))
-	return g
-}
-
 func (g *GrantPrivilegesToDatabaseRoleModel) WithOnFutureSchemasInDatabase(id sdk.AccountObjectIdentifier) *GrantPrivilegesToDatabaseRoleModel {
 	g.WithOnSchemaValue(config.ObjectVariable(map[string]config.Variable{
 		"future_schemas_in_database": config.StringVariable(id.FullyQualifiedName()),

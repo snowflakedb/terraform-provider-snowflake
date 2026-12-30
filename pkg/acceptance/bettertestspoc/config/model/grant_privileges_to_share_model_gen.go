@@ -36,7 +36,7 @@ func GrantPrivilegesToShare(
 	toShare string,
 ) *GrantPrivilegesToShareModel {
 	g := &GrantPrivilegesToShareModel{ResourceModelMeta: config.Meta(resourceName, resources.GrantPrivilegesToShare)}
-	g.WithPrivileges(privileges)
+	g.WithPrivileges(privileges...)
 	g.WithToShare(toShare)
 	return g
 }
@@ -46,7 +46,7 @@ func GrantPrivilegesToShareWithDefaultMeta(
 	toShare string,
 ) *GrantPrivilegesToShareModel {
 	g := &GrantPrivilegesToShareModel{ResourceModelMeta: config.DefaultMeta(resources.GrantPrivilegesToShare)}
-	g.WithPrivileges(privileges)
+	g.WithPrivileges(privileges...)
 	g.WithToShare(toShare)
 	return g
 }
@@ -122,7 +122,10 @@ func (g *GrantPrivilegesToShareModel) WithOnView(onView string) *GrantPrivileges
 	return g
 }
 
-// privileges attribute type is not yet supported, so WithPrivileges can't be generated
+func (g *GrantPrivilegesToShareModel) WithPrivileges(privileges ...string) *GrantPrivilegesToShareModel {
+	g.Privileges = config.StringSetVariable(privileges...)
+	return g
+}
 
 func (g *GrantPrivilegesToShareModel) WithToShare(toShare string) *GrantPrivilegesToShareModel {
 	g.ToShare = tfconfig.StringVariable(toShare)

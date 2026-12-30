@@ -45,7 +45,7 @@ func NetworkRule(
 	n.WithName(name)
 	n.WithModeEnum(mode)
 	n.WithTypeEnum(type_)
-	n.WithValueList(valueList)
+	n.WithValueList(valueList...)
 	return n
 }
 
@@ -63,7 +63,7 @@ func NetworkRuleWithDefaultMeta(
 	n.WithName(name)
 	n.WithModeEnum(mode)
 	n.WithTypeEnum(type_)
-	n.WithValueList(valueList)
+	n.WithValueList(valueList...)
 	return n
 }
 
@@ -148,7 +148,10 @@ func (n *NetworkRuleModel) WithTypeEnum(type_ sdk.NetworkRuleType) *NetworkRuleM
 	return n
 }
 
-// value_list attribute type is not yet supported, so WithValueList can't be generated
+func (n *NetworkRuleModel) WithValueList(valueList ...string) *NetworkRuleModel {
+	n.ValueList = config.StringSetVariable(valueList...)
+	return n
+}
 
 //////////////////////////////////////////
 // below it's possible to set any value //

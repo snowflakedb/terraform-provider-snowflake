@@ -41,7 +41,7 @@ func ApiIntegrationGitRepositoryPrivateLink(
 ) *ApiIntegrationGitRepositoryPrivateLinkModel {
 	a := &ApiIntegrationGitRepositoryPrivateLinkModel{ResourceModelMeta: config.Meta(resourceName, resources.ApiIntegrationGitRepositoryPrivateLink)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	a.WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint)
 	return a
@@ -55,7 +55,7 @@ func ApiIntegrationGitRepositoryPrivateLinkWithDefaultMeta(
 ) *ApiIntegrationGitRepositoryPrivateLinkModel {
 	a := &ApiIntegrationGitRepositoryPrivateLinkModel{ResourceModelMeta: config.DefaultMeta(resources.ApiIntegrationGitRepositoryPrivateLink)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	a.WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint)
 	return a
@@ -107,11 +107,20 @@ func (a *ApiIntegrationGitRepositoryPrivateLinkModel) WithAllAllowedAuthenticati
 	return a
 }
 
-// allowed_authentication_secrets attribute type is not yet supported, so WithAllowedAuthenticationSecrets can't be generated
+func (a *ApiIntegrationGitRepositoryPrivateLinkModel) WithAllowedAuthenticationSecrets(allowedAuthenticationSecrets ...string) *ApiIntegrationGitRepositoryPrivateLinkModel {
+	a.AllowedAuthenticationSecrets = config.StringSetVariable(allowedAuthenticationSecrets...)
+	return a
+}
 
-// api_allowed_prefixes attribute type is not yet supported, so WithApiAllowedPrefixes can't be generated
+func (a *ApiIntegrationGitRepositoryPrivateLinkModel) WithApiAllowedPrefixes(apiAllowedPrefixes ...string) *ApiIntegrationGitRepositoryPrivateLinkModel {
+	a.ApiAllowedPrefixes = config.StringListVariable(apiAllowedPrefixes...)
+	return a
+}
 
-// api_blocked_prefixes attribute type is not yet supported, so WithApiBlockedPrefixes can't be generated
+func (a *ApiIntegrationGitRepositoryPrivateLinkModel) WithApiBlockedPrefixes(apiBlockedPrefixes ...string) *ApiIntegrationGitRepositoryPrivateLinkModel {
+	a.ApiBlockedPrefixes = config.StringListVariable(apiBlockedPrefixes...)
+	return a
+}
 
 func (a *ApiIntegrationGitRepositoryPrivateLinkModel) WithComment(comment string) *ApiIntegrationGitRepositoryPrivateLinkModel {
 	a.Comment = tfconfig.StringVariable(comment)

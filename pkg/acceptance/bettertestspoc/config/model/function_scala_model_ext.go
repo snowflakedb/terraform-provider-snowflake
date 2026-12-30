@@ -58,14 +58,6 @@ func (f *FunctionScalaModel) WithImports(imports ...sdk.NormalizedPath) *Functio
 	)
 }
 
-func (f *FunctionScalaModel) WithPackages(pkgs ...string) *FunctionScalaModel {
-	return f.WithPackagesValue(
-		tfconfig.SetVariable(
-			collections.Map(pkgs, func(pkg string) tfconfig.Variable { return tfconfig.StringVariable(pkg) })...,
-		),
-	)
-}
-
 func (f *FunctionScalaModel) WithExternalAccessIntegrations(ids ...sdk.AccountObjectIdentifier) *FunctionScalaModel {
 	return f.WithExternalAccessIntegrationsValue(
 		tfconfig.SetVariable(

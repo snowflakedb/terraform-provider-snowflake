@@ -116,7 +116,10 @@ func (g *GrantPrivilegesToAccountRoleModel) WithOnAccount(onAccount bool) *Grant
 
 // on_schema_object attribute type is not yet supported, so WithOnSchemaObject can't be generated
 
-// privileges attribute type is not yet supported, so WithPrivileges can't be generated
+func (g *GrantPrivilegesToAccountRoleModel) WithPrivileges(privileges ...string) *GrantPrivilegesToAccountRoleModel {
+	g.Privileges = config.StringSetVariable(privileges...)
+	return g
+}
 
 func (g *GrantPrivilegesToAccountRoleModel) WithStrictPrivilegeManagement(strictPrivilegeManagement bool) *GrantPrivilegesToAccountRoleModel {
 	g.StrictPrivilegeManagement = tfconfig.BoolVariable(strictPrivilegeManagement)

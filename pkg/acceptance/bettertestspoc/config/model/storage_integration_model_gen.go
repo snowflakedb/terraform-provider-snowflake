@@ -48,7 +48,7 @@ func StorageIntegration(
 ) *StorageIntegrationModel {
 	s := &StorageIntegrationModel{ResourceModelMeta: config.Meta(resourceName, resources.StorageIntegration)}
 	s.WithName(name)
-	s.WithStorageAllowedLocations(storageAllowedLocations)
+	s.WithStorageAllowedLocations(storageAllowedLocations...)
 	s.WithStorageProviderEnum(storageProvider)
 	return s
 }
@@ -60,7 +60,7 @@ func StorageIntegrationWithDefaultMeta(
 ) *StorageIntegrationModel {
 	s := &StorageIntegrationModel{ResourceModelMeta: config.DefaultMeta(resources.StorageIntegration)}
 	s.WithName(name)
-	s.WithStorageAllowedLocations(storageAllowedLocations)
+	s.WithStorageAllowedLocations(storageAllowedLocations...)
 	s.WithStorageProviderEnum(storageProvider)
 	return s
 }
@@ -141,7 +141,10 @@ func (s *StorageIntegrationModel) WithFullyQualifiedName(fullyQualifiedName stri
 	return s
 }
 
-// storage_allowed_locations attribute type is not yet supported, so WithStorageAllowedLocations can't be generated
+func (s *StorageIntegrationModel) WithStorageAllowedLocations(storageAllowedLocations ...string) *StorageIntegrationModel {
+	s.StorageAllowedLocations = config.StringListVariable(storageAllowedLocations...)
+	return s
+}
 
 func (s *StorageIntegrationModel) WithStorageAwsExternalId(storageAwsExternalId string) *StorageIntegrationModel {
 	s.StorageAwsExternalId = tfconfig.StringVariable(storageAwsExternalId)

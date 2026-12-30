@@ -37,7 +37,7 @@ func ApiIntegrationExternalMcpDynamicClient(
 ) *ApiIntegrationExternalMcpDynamicClientModel {
 	a := &ApiIntegrationExternalMcpDynamicClientModel{ResourceModelMeta: config.Meta(resourceName, resources.ApiIntegrationExternalMcpDynamicClient)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	a.WithOauthResourceUrl(oauthResourceUrl)
 	return a
@@ -51,7 +51,7 @@ func ApiIntegrationExternalMcpDynamicClientWithDefaultMeta(
 ) *ApiIntegrationExternalMcpDynamicClientModel {
 	a := &ApiIntegrationExternalMcpDynamicClientModel{ResourceModelMeta: config.DefaultMeta(resources.ApiIntegrationExternalMcpDynamicClient)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	a.WithOauthResourceUrl(oauthResourceUrl)
 	return a
@@ -98,9 +98,15 @@ func (a *ApiIntegrationExternalMcpDynamicClientModel) WithName(name string) *Api
 	return a
 }
 
-// api_allowed_prefixes attribute type is not yet supported, so WithApiAllowedPrefixes can't be generated
+func (a *ApiIntegrationExternalMcpDynamicClientModel) WithApiAllowedPrefixes(apiAllowedPrefixes ...string) *ApiIntegrationExternalMcpDynamicClientModel {
+	a.ApiAllowedPrefixes = config.StringListVariable(apiAllowedPrefixes...)
+	return a
+}
 
-// api_blocked_prefixes attribute type is not yet supported, so WithApiBlockedPrefixes can't be generated
+func (a *ApiIntegrationExternalMcpDynamicClientModel) WithApiBlockedPrefixes(apiBlockedPrefixes ...string) *ApiIntegrationExternalMcpDynamicClientModel {
+	a.ApiBlockedPrefixes = config.StringListVariable(apiBlockedPrefixes...)
+	return a
+}
 
 func (a *ApiIntegrationExternalMcpDynamicClientModel) WithComment(comment string) *ApiIntegrationExternalMcpDynamicClientModel {
 	a.Comment = tfconfig.StringVariable(comment)

@@ -15,20 +15,9 @@ func ExternalAccessIntegrationFromId(
 ) *ExternalAccessIntegrationModel {
 	e := &ExternalAccessIntegrationModel{ResourceModelMeta: config.Meta("test", resources.ExternalAccessIntegration)}
 	e.WithName(id.Name())
-	e.WithAllowedNetworkRules(collections.Map(networkRules, sdk.SchemaObjectIdentifier.FullyQualifiedName))
+	e.WithAllowedNetworkRules(collections.Map(networkRules, sdk.SchemaObjectIdentifier.FullyQualifiedName)...)
 	e.WithEnabled(enabled)
 	return e
-}
-
-func (e *ExternalAccessIntegrationModel) WithAllowedNetworkRules(networkRules []string) *ExternalAccessIntegrationModel {
-	if len(networkRules) == 0 {
-		return e.WithAllowedNetworkRulesValue(config.EmptyListVariable())
-	}
-	return e.WithAllowedNetworkRulesValue(
-		tfconfig.SetVariable(
-			collections.Map(networkRules, func(v string) tfconfig.Variable { return tfconfig.StringVariable(v) })...,
-		),
-	)
 }
 
 func (e *ExternalAccessIntegrationModel) WithAllowedAuthenticationSecretsSecrets(secrets []string) *ExternalAccessIntegrationModel {

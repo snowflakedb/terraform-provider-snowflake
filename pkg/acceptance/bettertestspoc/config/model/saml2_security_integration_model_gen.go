@@ -114,9 +114,15 @@ func (s *Saml2SecurityIntegrationModel) WithName(name string) *Saml2SecurityInte
 	return s
 }
 
-// allowed_email_patterns attribute type is not yet supported, so WithAllowedEmailPatterns can't be generated
+func (s *Saml2SecurityIntegrationModel) WithAllowedEmailPatterns(allowedEmailPatterns ...string) *Saml2SecurityIntegrationModel {
+	s.AllowedEmailPatterns = config.StringSetVariable(allowedEmailPatterns...)
+	return s
+}
 
-// allowed_user_domains attribute type is not yet supported, so WithAllowedUserDomains can't be generated
+func (s *Saml2SecurityIntegrationModel) WithAllowedUserDomains(allowedUserDomains ...string) *Saml2SecurityIntegrationModel {
+	s.AllowedUserDomains = config.StringSetVariable(allowedUserDomains...)
+	return s
+}
 
 func (s *Saml2SecurityIntegrationModel) WithComment(comment string) *Saml2SecurityIntegrationModel {
 	s.Comment = tfconfig.StringVariable(comment)

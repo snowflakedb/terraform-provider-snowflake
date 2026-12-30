@@ -215,13 +215,6 @@ func (i *IcebergTableModel) WithAggregationPolicy(ap sdk.SchemaObjectIdentifier,
 	)
 }
 
-// WithClusterBy satisfies the generated constructor's call for the complex list `cluster_by` attribute.
-func (i *IcebergTableModel) WithClusterBy(clusterBy ...string) *IcebergTableModel {
-	return i.WithClusterByValue(tfconfig.ListVariable(collections.Map(clusterBy, func(s string) tfconfig.Variable {
-		return tfconfig.StringVariable(s)
-	})...))
-}
-
 // WithPartitionBy satisfies the generated constructor's call for the complex list `partition_by` attribute.
 // Build each entry with IcebergTablePartitionByIdentity/Bucket/Truncate/Year/Month/Day/Hour.
 func (i *IcebergTableModel) WithPartitionBy(entries ...tfconfig.Variable) *IcebergTableModel {

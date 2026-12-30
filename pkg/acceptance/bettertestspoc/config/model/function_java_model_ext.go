@@ -81,14 +81,6 @@ func (f *FunctionJavaModel) WithImports(imports ...sdk.NormalizedPath) *Function
 	)
 }
 
-func (f *FunctionJavaModel) WithPackages(pkgs ...string) *FunctionJavaModel {
-	return f.WithPackagesValue(
-		tfconfig.SetVariable(
-			collections.Map(pkgs, func(pkg string) tfconfig.Variable { return tfconfig.StringVariable(pkg) })...,
-		),
-	)
-}
-
 func (f *FunctionJavaModel) WithExternalAccessIntegrations(ids ...sdk.AccountObjectIdentifier) *FunctionJavaModel {
 	return f.WithExternalAccessIntegrationsValue(
 		tfconfig.SetVariable(

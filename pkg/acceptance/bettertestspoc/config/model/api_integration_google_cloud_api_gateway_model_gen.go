@@ -37,7 +37,7 @@ func ApiIntegrationGoogleCloudApiGateway(
 ) *ApiIntegrationGoogleCloudApiGatewayModel {
 	a := &ApiIntegrationGoogleCloudApiGatewayModel{ResourceModelMeta: config.Meta(resourceName, resources.ApiIntegrationGoogleCloudApiGateway)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	a.WithGoogleAudience(googleAudience)
 	return a
@@ -51,7 +51,7 @@ func ApiIntegrationGoogleCloudApiGatewayWithDefaultMeta(
 ) *ApiIntegrationGoogleCloudApiGatewayModel {
 	a := &ApiIntegrationGoogleCloudApiGatewayModel{ResourceModelMeta: config.DefaultMeta(resources.ApiIntegrationGoogleCloudApiGateway)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	a.WithGoogleAudience(googleAudience)
 	return a
@@ -98,9 +98,15 @@ func (a *ApiIntegrationGoogleCloudApiGatewayModel) WithName(name string) *ApiInt
 	return a
 }
 
-// api_allowed_prefixes attribute type is not yet supported, so WithApiAllowedPrefixes can't be generated
+func (a *ApiIntegrationGoogleCloudApiGatewayModel) WithApiAllowedPrefixes(apiAllowedPrefixes ...string) *ApiIntegrationGoogleCloudApiGatewayModel {
+	a.ApiAllowedPrefixes = config.StringListVariable(apiAllowedPrefixes...)
+	return a
+}
 
-// api_blocked_prefixes attribute type is not yet supported, so WithApiBlockedPrefixes can't be generated
+func (a *ApiIntegrationGoogleCloudApiGatewayModel) WithApiBlockedPrefixes(apiBlockedPrefixes ...string) *ApiIntegrationGoogleCloudApiGatewayModel {
+	a.ApiBlockedPrefixes = config.StringListVariable(apiBlockedPrefixes...)
+	return a
+}
 
 func (a *ApiIntegrationGoogleCloudApiGatewayModel) WithComment(comment string) *ApiIntegrationGoogleCloudApiGatewayModel {
 	a.Comment = tfconfig.StringVariable(comment)

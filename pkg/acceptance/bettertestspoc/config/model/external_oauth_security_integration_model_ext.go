@@ -7,17 +7,6 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
-// WithExternalOauthTokenUserMappingClaim was added to satisfy the default builders. The method itself is not generated because its type is not yet supported.
-// This method will conflict the generated one when the type is supported.
-func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthTokenUserMappingClaim(values []string) *ExternalOauthSecurityIntegrationModel {
-	e.ExternalOauthTokenUserMappingClaim = tfconfig.SetVariable(
-		collections.Map(values, func(value string) tfconfig.Variable {
-			return tfconfig.StringVariable(value)
-		})...,
-	)
-	return e
-}
-
 func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthBlockedRoles(roles ...sdk.AccountObjectIdentifier) *ExternalOauthSecurityIntegrationModel {
 	e.ExternalOauthBlockedRolesList = tfconfig.SetVariable(
 		collections.Map(roles, func(role sdk.AccountObjectIdentifier) tfconfig.Variable {

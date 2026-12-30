@@ -46,7 +46,7 @@ func ApiIntegrationExternalMcpOAuth2(
 ) *ApiIntegrationExternalMcpOAuth2Model {
 	a := &ApiIntegrationExternalMcpOAuth2Model{ResourceModelMeta: config.Meta(resourceName, resources.ApiIntegrationExternalMcpOAuth2)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	a.WithOauthAuthorizationEndpoint(oauthAuthorizationEndpoint)
 	a.WithOauthClientId(oauthClientId)
@@ -66,7 +66,7 @@ func ApiIntegrationExternalMcpOAuth2WithDefaultMeta(
 ) *ApiIntegrationExternalMcpOAuth2Model {
 	a := &ApiIntegrationExternalMcpOAuth2Model{ResourceModelMeta: config.DefaultMeta(resources.ApiIntegrationExternalMcpOAuth2)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	a.WithOauthAuthorizationEndpoint(oauthAuthorizationEndpoint)
 	a.WithOauthClientId(oauthClientId)
@@ -116,9 +116,15 @@ func (a *ApiIntegrationExternalMcpOAuth2Model) WithName(name string) *ApiIntegra
 	return a
 }
 
-// api_allowed_prefixes attribute type is not yet supported, so WithApiAllowedPrefixes can't be generated
+func (a *ApiIntegrationExternalMcpOAuth2Model) WithApiAllowedPrefixes(apiAllowedPrefixes ...string) *ApiIntegrationExternalMcpOAuth2Model {
+	a.ApiAllowedPrefixes = config.StringListVariable(apiAllowedPrefixes...)
+	return a
+}
 
-// api_blocked_prefixes attribute type is not yet supported, so WithApiBlockedPrefixes can't be generated
+func (a *ApiIntegrationExternalMcpOAuth2Model) WithApiBlockedPrefixes(apiBlockedPrefixes ...string) *ApiIntegrationExternalMcpOAuth2Model {
+	a.ApiBlockedPrefixes = config.StringListVariable(apiBlockedPrefixes...)
+	return a
+}
 
 func (a *ApiIntegrationExternalMcpOAuth2Model) WithComment(comment string) *ApiIntegrationExternalMcpOAuth2Model {
 	a.Comment = tfconfig.StringVariable(comment)

@@ -154,7 +154,10 @@ func (i *IcebergTableModel) WithChangeTracking(changeTracking string) *IcebergTa
 
 // check_constraint attribute type is not yet supported, so WithCheckConstraint can't be generated
 
-// cluster_by attribute type is not yet supported, so WithClusterBy can't be generated
+func (i *IcebergTableModel) WithClusterBy(clusterBy ...string) *IcebergTableModel {
+	i.ClusterBy = config.StringListVariable(clusterBy...)
+	return i
+}
 
 // column attribute type is not yet supported, so WithColumn can't be generated
 

@@ -193,7 +193,10 @@ func (p *ProcedurePythonModel) WithNullInputBehavior(nullInputBehavior string) *
 	return p
 }
 
-// packages attribute type is not yet supported, so WithPackages can't be generated
+func (p *ProcedurePythonModel) WithPackages(packages ...string) *ProcedurePythonModel {
+	p.Packages = config.StringSetVariable(packages...)
+	return p
+}
 
 func (p *ProcedurePythonModel) WithProcedureDefinition(procedureDefinition string) *ProcedurePythonModel {
 	p.ProcedureDefinition = config.MultilineWrapperVariable(procedureDefinition)

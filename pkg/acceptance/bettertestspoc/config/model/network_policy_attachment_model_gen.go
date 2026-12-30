@@ -87,7 +87,10 @@ func (n *NetworkPolicyAttachmentModel) WithSetForAccount(setForAccount bool) *Ne
 	return n
 }
 
-// users attribute type is not yet supported, so WithUsers can't be generated
+func (n *NetworkPolicyAttachmentModel) WithUsers(users ...string) *NetworkPolicyAttachmentModel {
+	n.Users = config.StringSetVariable(users...)
+	return n
+}
 
 //////////////////////////////////////////
 // below it's possible to set any value //

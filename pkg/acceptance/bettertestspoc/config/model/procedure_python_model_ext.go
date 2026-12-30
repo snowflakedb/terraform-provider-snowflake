@@ -46,14 +46,6 @@ func (f *ProcedurePythonModel) WithImports(imports ...sdk.NormalizedPath) *Proce
 	)
 }
 
-func (f *ProcedurePythonModel) WithPackages(pkgs ...string) *ProcedurePythonModel {
-	return f.WithPackagesValue(
-		tfconfig.SetVariable(
-			collections.Map(pkgs, func(pkg string) tfconfig.Variable { return tfconfig.StringVariable(pkg) })...,
-		),
-	)
-}
-
 func (f *ProcedurePythonModel) WithExternalAccessIntegrations(ids ...sdk.AccountObjectIdentifier) *ProcedurePythonModel {
 	return f.WithExternalAccessIntegrationsValue(
 		tfconfig.SetVariable(

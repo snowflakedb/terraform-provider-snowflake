@@ -37,7 +37,7 @@ func TestAcc_ApiIntegrationExternalMcpOAuth2_BasicUseCase(t *testing.T) {
 	withOptionals := model.ApiIntegrationExternalMcpOAuth2("t", id.Name(), []string{mcpAllowedPrefix}, true, mcpOauth2AuthorizationEndpoint, mcpOauth2ClientId, mcpOauth2ClientSecret, mcpOauth2TokenEndpoint).
 		WithOauthClientAuthMethodEnum(sdk.ApiIntegrationOauthClientAuthMethodClientSecretPost).
 		WithOauthRefreshTokenValidity(mcpOauth2RefreshTokenValidity).
-		WithApiBlockedPrefixes([]string{mcpBlockedPrefix}).
+		WithApiBlockedPrefixes(mcpBlockedPrefix).
 		WithComment(comment)
 
 	ref := basic.ResourceReference()
@@ -223,7 +223,7 @@ func TestAcc_ApiIntegrationExternalMcpOAuth2_Import(t *testing.T) {
 	testModel := model.ApiIntegrationExternalMcpOAuth2("t", id.Name(), []string{mcpAllowedPrefix}, true, mcpOauth2AuthorizationEndpoint, mcpOauth2ClientId, mcpOauth2ClientSecret, mcpOauth2TokenEndpoint).
 		WithOauthClientAuthMethodEnum(oauthClientAuthMethod).
 		WithOauthRefreshTokenValidity(mcpOauth2RefreshTokenValidity).
-		WithApiBlockedPrefixes([]string{mcpBlockedPrefix}).
+		WithApiBlockedPrefixes(mcpBlockedPrefix).
 		WithComment(comment)
 
 	resource.Test(t, resource.TestCase{

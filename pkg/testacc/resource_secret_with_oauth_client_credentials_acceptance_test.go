@@ -39,10 +39,10 @@ func TestAcc_SecretWithOauthClientCredentials_BasicUseCase(t *testing.T) {
 	currentRole := testClient().Context.CurrentRole(t).Name()
 
 	basic := model.SecretWithClientCredentials("test", id.DatabaseName(), id.SchemaName(), id.Name(), integrationId.Name()).
-		WithOauthScopes(oauthScopes)
+		WithOauthScopes(oauthScopes...)
 
 	complete := model.SecretWithClientCredentials("test", id.DatabaseName(), id.SchemaName(), id.Name(), integrationId.Name()).
-		WithOauthScopes([]string{"scope3", "scope4"}).
+		WithOauthScopes("scope3", "scope4").
 		WithComment(comment)
 
 	assertBasic := []assert.TestCheckFuncProvider{
@@ -221,7 +221,7 @@ func TestAcc_SecretWithOauthClientCredentials_CompleteUseCase(t *testing.T) {
 	currentRole := testClient().Context.CurrentRole(t).Name()
 
 	complete := model.SecretWithClientCredentials("test", id.DatabaseName(), id.SchemaName(), id.Name(), integrationId.Name()).
-		WithOauthScopes([]string{"scope3", "scope4"}).
+		WithOauthScopes("scope3", "scope4").
 		WithComment(comment)
 
 	assertComplete := []assert.TestCheckFuncProvider{
@@ -307,7 +307,7 @@ func TestAcc_SecretWithClientCredentials_WithoutOAuthScopes(t *testing.T) {
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	secretModelWithoutScopes := model.SecretWithClientCredentials("test", id.DatabaseName(), id.SchemaName(), id.Name(), integrationId.Name())
 	secretModelWithScopes := model.SecretWithClientCredentials("test", id.DatabaseName(), id.SchemaName(), id.Name(), integrationId.Name()).
-		WithOauthScopes([]string{"scope1", "scope2"})
+		WithOauthScopes("scope1", "scope2")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
@@ -377,8 +377,8 @@ func TestAcc_SecretWithClientCredentials_EmptyScopesList(t *testing.T) {
 	name := id.Name()
 
 	secretModel := model.SecretWithClientCredentials("s", id.DatabaseName(), id.SchemaName(), name, integrationId.Name())
-	secretModelEmptyScopes := model.SecretWithClientCredentials("s", id.DatabaseName(), id.SchemaName(), name, integrationId.Name()).WithOauthScopes([]string{})
-	secretModelWithScope := model.SecretWithClientCredentials("s", id.DatabaseName(), id.SchemaName(), name, integrationId.Name()).WithOauthScopes([]string{"foo"})
+	secretModelEmptyScopes := model.SecretWithClientCredentials("s", id.DatabaseName(), id.SchemaName(), name, integrationId.Name()).WithOauthScopes()
+	secretModelWithScope := model.SecretWithClientCredentials("s", id.DatabaseName(), id.SchemaName(), name, integrationId.Name()).WithOauthScopes("foo")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
@@ -458,7 +458,7 @@ func TestAcc_SecretWithClientCredentials_ExternalSecretTypeChange(t *testing.T) 
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	name := id.Name()
 
-	secretModel := model.SecretWithClientCredentials("s", id.DatabaseName(), id.SchemaName(), name, integrationId.Name()).WithOauthScopes([]string{"foo", "bar"})
+	secretModel := model.SecretWithClientCredentials("s", id.DatabaseName(), id.SchemaName(), name, integrationId.Name()).WithOauthScopes("foo", "bar")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
@@ -519,7 +519,7 @@ func TestAcc_SecretWithClientCredentials_ExternalSecretTypeChangeToOAuthAuthCode
 	id := testClient().Ids.RandomSchemaObjectIdentifier()
 	name := id.Name()
 
-	secretModel := model.SecretWithClientCredentials("s", id.DatabaseName(), id.SchemaName(), name, integrationId.Name()).WithOauthScopes([]string{"foo", "bar"})
+	secretModel := model.SecretWithClientCredentials("s", id.DatabaseName(), id.SchemaName(), name, integrationId.Name()).WithOauthScopes("foo", "bar")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,

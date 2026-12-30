@@ -88,14 +88,6 @@ func (q *QuotaModel) WithExcludedUserTags(tags ...QuotaTagValueModel) *QuotaMode
 	return q.WithExcludedUserTagsValue(tfconfig.SetVariable(quotaTagValues(tags)...))
 }
 
-func (q *QuotaModel) WithIncludedUsers(users ...string) *QuotaModel {
-	return q.WithIncludedUsersValue(quotaStringSet(users))
-}
-
-func (q *QuotaModel) WithExcludedUsers(users ...string) *QuotaModel {
-	return q.WithExcludedUsersValue(quotaStringSet(users))
-}
-
 func (q *QuotaModel) WithNotificationThresholds(thresholds ...QuotaNotificationThresholdModel) *QuotaModel {
 	return q.WithNotificationThresholdValue(tfconfig.SetVariable(collections.Map(thresholds, func(threshold QuotaNotificationThresholdModel) tfconfig.Variable {
 		return tfconfig.ObjectVariable(map[string]tfconfig.Variable{
@@ -109,10 +101,6 @@ func (q *QuotaModel) WithNotificationThresholds(thresholds ...QuotaNotificationT
 
 func (q *QuotaModel) WithNotificationIntegrations(integrations ...sdk.AccountObjectIdentifier) *QuotaModel {
 	return q.WithNotificationIntegrationsValue(quotaStringSet(collections.Map(integrations, sdk.AccountObjectIdentifier.Name)))
-}
-
-func (q *QuotaModel) WithAdminEmails(emails ...string) *QuotaModel {
-	return q.WithAdminEmailsValue(quotaStringSet(emails))
 }
 
 func (q *QuotaModel) WithCustomActions(actions ...QuotaCustomActionModel) *QuotaModel {

@@ -125,7 +125,10 @@ func (s *SecretWithClientCredentialsModel) WithFullyQualifiedName(fullyQualified
 	return s
 }
 
-// oauth_scopes attribute type is not yet supported, so WithOauthScopes can't be generated
+func (s *SecretWithClientCredentialsModel) WithOauthScopes(oauthScopes ...string) *SecretWithClientCredentialsModel {
+	s.OauthScopes = config.StringSetVariable(oauthScopes...)
+	return s
+}
 
 func (s *SecretWithClientCredentialsModel) WithSecretType(secretType string) *SecretWithClientCredentialsModel {
 	s.SecretType = tfconfig.StringVariable(secretType)

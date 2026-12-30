@@ -128,7 +128,10 @@ func (f *FileFormatAvroModel) WithFullyQualifiedName(fullyQualifiedName string) 
 	return f
 }
 
-// null_if attribute type is not yet supported, so WithNullIf can't be generated
+func (f *FileFormatAvroModel) WithNullIf(nullIf ...string) *FileFormatAvroModel {
+	f.NullIf = config.StringListVariable(nullIf...)
+	return f
+}
 
 func (f *FileFormatAvroModel) WithReplaceInvalidCharacters(replaceInvalidCharacters string) *FileFormatAvroModel {
 	f.ReplaceInvalidCharacters = tfconfig.StringVariable(replaceInvalidCharacters)

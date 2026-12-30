@@ -108,7 +108,10 @@ func (o *OauthIntegrationForCustomClientsModel) WithName(name string) *OauthInte
 
 // allowed_roles_list attribute type is not yet supported, so WithAllowedRolesList can't be generated
 
-// blocked_roles_list attribute type is not yet supported, so WithBlockedRolesList can't be generated
+func (o *OauthIntegrationForCustomClientsModel) WithBlockedRolesList(blockedRolesList ...string) *OauthIntegrationForCustomClientsModel {
+	o.BlockedRolesList = config.StringSetVariable(blockedRolesList...)
+	return o
+}
 
 func (o *OauthIntegrationForCustomClientsModel) WithComment(comment string) *OauthIntegrationForCustomClientsModel {
 	o.Comment = tfconfig.StringVariable(comment)

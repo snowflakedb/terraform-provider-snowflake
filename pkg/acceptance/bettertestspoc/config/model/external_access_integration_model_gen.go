@@ -36,7 +36,7 @@ func ExternalAccessIntegration(
 ) *ExternalAccessIntegrationModel {
 	e := &ExternalAccessIntegrationModel{ResourceModelMeta: config.Meta(resourceName, resources.ExternalAccessIntegration)}
 	e.WithName(name)
-	e.WithAllowedNetworkRules(allowedNetworkRules)
+	e.WithAllowedNetworkRules(allowedNetworkRules...)
 	e.WithEnabled(enabled)
 	return e
 }
@@ -48,7 +48,7 @@ func ExternalAccessIntegrationWithDefaultMeta(
 ) *ExternalAccessIntegrationModel {
 	e := &ExternalAccessIntegrationModel{ResourceModelMeta: config.DefaultMeta(resources.ExternalAccessIntegration)}
 	e.WithName(name)
-	e.WithAllowedNetworkRules(allowedNetworkRules)
+	e.WithAllowedNetworkRules(allowedNetworkRules...)
 	e.WithEnabled(enabled)
 	return e
 }
@@ -98,7 +98,10 @@ func (e *ExternalAccessIntegrationModel) WithName(name string) *ExternalAccessIn
 
 // allowed_authentication_secrets attribute type is not yet supported, so WithAllowedAuthenticationSecrets can't be generated
 
-// allowed_network_rules attribute type is not yet supported, so WithAllowedNetworkRules can't be generated
+func (e *ExternalAccessIntegrationModel) WithAllowedNetworkRules(allowedNetworkRules ...string) *ExternalAccessIntegrationModel {
+	e.AllowedNetworkRules = config.StringSetVariable(allowedNetworkRules...)
+	return e
+}
 
 func (e *ExternalAccessIntegrationModel) WithComment(comment string) *ExternalAccessIntegrationModel {
 	e.Comment = tfconfig.StringVariable(comment)

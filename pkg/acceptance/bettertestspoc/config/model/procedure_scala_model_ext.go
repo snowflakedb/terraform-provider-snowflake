@@ -80,14 +80,6 @@ func (f *ProcedureScalaModel) WithImports(imports ...sdk.NormalizedPath) *Proced
 	)
 }
 
-func (f *ProcedureScalaModel) WithPackages(pkgs ...string) *ProcedureScalaModel {
-	return f.WithPackagesValue(
-		tfconfig.SetVariable(
-			collections.Map(pkgs, func(pkg string) tfconfig.Variable { return tfconfig.StringVariable(pkg) })...,
-		),
-	)
-}
-
 func (f *ProcedureScalaModel) WithExternalAccessIntegrations(ids ...sdk.AccountObjectIdentifier) *ProcedureScalaModel {
 	return f.WithExternalAccessIntegrationsValue(
 		tfconfig.SetVariable(

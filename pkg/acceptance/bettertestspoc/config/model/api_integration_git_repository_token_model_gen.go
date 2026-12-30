@@ -40,7 +40,7 @@ func ApiIntegrationGitRepositoryToken(
 ) *ApiIntegrationGitRepositoryTokenModel {
 	a := &ApiIntegrationGitRepositoryTokenModel{ResourceModelMeta: config.Meta(resourceName, resources.ApiIntegrationGitRepositoryToken)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	return a
 }
@@ -52,7 +52,7 @@ func ApiIntegrationGitRepositoryTokenWithDefaultMeta(
 ) *ApiIntegrationGitRepositoryTokenModel {
 	a := &ApiIntegrationGitRepositoryTokenModel{ResourceModelMeta: config.DefaultMeta(resources.ApiIntegrationGitRepositoryToken)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	return a
 }
@@ -103,11 +103,20 @@ func (a *ApiIntegrationGitRepositoryTokenModel) WithAllAllowedAuthenticationSecr
 	return a
 }
 
-// allowed_authentication_secrets attribute type is not yet supported, so WithAllowedAuthenticationSecrets can't be generated
+func (a *ApiIntegrationGitRepositoryTokenModel) WithAllowedAuthenticationSecrets(allowedAuthenticationSecrets ...string) *ApiIntegrationGitRepositoryTokenModel {
+	a.AllowedAuthenticationSecrets = config.StringSetVariable(allowedAuthenticationSecrets...)
+	return a
+}
 
-// api_allowed_prefixes attribute type is not yet supported, so WithApiAllowedPrefixes can't be generated
+func (a *ApiIntegrationGitRepositoryTokenModel) WithApiAllowedPrefixes(apiAllowedPrefixes ...string) *ApiIntegrationGitRepositoryTokenModel {
+	a.ApiAllowedPrefixes = config.StringListVariable(apiAllowedPrefixes...)
+	return a
+}
 
-// api_blocked_prefixes attribute type is not yet supported, so WithApiBlockedPrefixes can't be generated
+func (a *ApiIntegrationGitRepositoryTokenModel) WithApiBlockedPrefixes(apiBlockedPrefixes ...string) *ApiIntegrationGitRepositoryTokenModel {
+	a.ApiBlockedPrefixes = config.StringListVariable(apiBlockedPrefixes...)
+	return a
+}
 
 func (a *ApiIntegrationGitRepositoryTokenModel) WithComment(comment string) *ApiIntegrationGitRepositoryTokenModel {
 	a.Comment = tfconfig.StringVariable(comment)

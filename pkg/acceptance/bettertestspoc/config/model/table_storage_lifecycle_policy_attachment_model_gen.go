@@ -33,7 +33,7 @@ func TableStorageLifecyclePolicyAttachment(
 	tableType string,
 ) *TableStorageLifecyclePolicyAttachmentModel {
 	t := &TableStorageLifecyclePolicyAttachmentModel{ResourceModelMeta: config.Meta(resourceName, resources.TableStorageLifecyclePolicyAttachment)}
-	t.WithOn(on)
+	t.WithOn(on...)
 	t.WithStorageLifecyclePolicyName(storageLifecyclePolicyName)
 	t.WithTableName(tableName)
 	t.WithTableType(tableType)
@@ -47,7 +47,7 @@ func TableStorageLifecyclePolicyAttachmentWithDefaultMeta(
 	tableType string,
 ) *TableStorageLifecyclePolicyAttachmentModel {
 	t := &TableStorageLifecyclePolicyAttachmentModel{ResourceModelMeta: config.DefaultMeta(resources.TableStorageLifecyclePolicyAttachment)}
-	t.WithOn(on)
+	t.WithOn(on...)
 	t.WithStorageLifecyclePolicyName(storageLifecyclePolicyName)
 	t.WithTableName(tableName)
 	t.WithTableType(tableType)
@@ -90,7 +90,10 @@ func (t *TableStorageLifecyclePolicyAttachmentModel) WithTimeout(timeout config.
 // below all the proper values //
 /////////////////////////////////
 
-// on attribute type is not yet supported, so WithOn can't be generated
+func (t *TableStorageLifecyclePolicyAttachmentModel) WithOn(on ...string) *TableStorageLifecyclePolicyAttachmentModel {
+	t.On = config.StringListVariable(on...)
+	return t
+}
 
 func (t *TableStorageLifecyclePolicyAttachmentModel) WithStorageLifecyclePolicyName(storageLifecyclePolicyName string) *TableStorageLifecyclePolicyAttachmentModel {
 	t.StorageLifecyclePolicyName = tfconfig.StringVariable(storageLifecyclePolicyName)

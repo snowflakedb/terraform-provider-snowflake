@@ -211,7 +211,10 @@ func (f *FileFormatCsvModel) WithMultiLine(multiLine string) *FileFormatCsvModel
 	return f
 }
 
-// null_if attribute type is not yet supported, so WithNullIf can't be generated
+func (f *FileFormatCsvModel) WithNullIf(nullIf ...string) *FileFormatCsvModel {
+	f.NullIf = config.StringListVariable(nullIf...)
+	return f
+}
 
 func (f *FileFormatCsvModel) WithParseHeader(parseHeader string) *FileFormatCsvModel {
 	f.ParseHeader = tfconfig.StringVariable(parseHeader)

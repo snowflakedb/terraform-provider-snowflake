@@ -40,7 +40,7 @@ func ApiIntegrationAmazonApiGateway(
 ) *ApiIntegrationAmazonApiGatewayModel {
 	a := &ApiIntegrationAmazonApiGatewayModel{ResourceModelMeta: config.Meta(resourceName, resources.ApiIntegrationAmazonApiGateway)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithApiAwsRoleArn(apiAwsRoleArn)
 	a.WithApiProvider(apiProvider)
 	a.WithEnabled(enabled)
@@ -56,7 +56,7 @@ func ApiIntegrationAmazonApiGatewayWithDefaultMeta(
 ) *ApiIntegrationAmazonApiGatewayModel {
 	a := &ApiIntegrationAmazonApiGatewayModel{ResourceModelMeta: config.DefaultMeta(resources.ApiIntegrationAmazonApiGateway)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithApiAwsRoleArn(apiAwsRoleArn)
 	a.WithApiProvider(apiProvider)
 	a.WithEnabled(enabled)
@@ -104,14 +104,20 @@ func (a *ApiIntegrationAmazonApiGatewayModel) WithName(name string) *ApiIntegrat
 	return a
 }
 
-// api_allowed_prefixes attribute type is not yet supported, so WithApiAllowedPrefixes can't be generated
+func (a *ApiIntegrationAmazonApiGatewayModel) WithApiAllowedPrefixes(apiAllowedPrefixes ...string) *ApiIntegrationAmazonApiGatewayModel {
+	a.ApiAllowedPrefixes = config.StringListVariable(apiAllowedPrefixes...)
+	return a
+}
 
 func (a *ApiIntegrationAmazonApiGatewayModel) WithApiAwsRoleArn(apiAwsRoleArn string) *ApiIntegrationAmazonApiGatewayModel {
 	a.ApiAwsRoleArn = tfconfig.StringVariable(apiAwsRoleArn)
 	return a
 }
 
-// api_blocked_prefixes attribute type is not yet supported, so WithApiBlockedPrefixes can't be generated
+func (a *ApiIntegrationAmazonApiGatewayModel) WithApiBlockedPrefixes(apiBlockedPrefixes ...string) *ApiIntegrationAmazonApiGatewayModel {
+	a.ApiBlockedPrefixes = config.StringListVariable(apiBlockedPrefixes...)
+	return a
+}
 
 func (a *ApiIntegrationAmazonApiGatewayModel) WithApiKey(apiKey string) *ApiIntegrationAmazonApiGatewayModel {
 	a.ApiKey = tfconfig.StringVariable(apiKey)

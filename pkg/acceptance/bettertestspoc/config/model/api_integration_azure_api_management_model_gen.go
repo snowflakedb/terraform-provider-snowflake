@@ -40,7 +40,7 @@ func ApiIntegrationAzureApiManagement(
 ) *ApiIntegrationAzureApiManagementModel {
 	a := &ApiIntegrationAzureApiManagementModel{ResourceModelMeta: config.Meta(resourceName, resources.ApiIntegrationAzureApiManagement)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithAzureAdApplicationId(azureAdApplicationId)
 	a.WithAzureTenantId(azureTenantId)
 	a.WithEnabled(enabled)
@@ -56,7 +56,7 @@ func ApiIntegrationAzureApiManagementWithDefaultMeta(
 ) *ApiIntegrationAzureApiManagementModel {
 	a := &ApiIntegrationAzureApiManagementModel{ResourceModelMeta: config.DefaultMeta(resources.ApiIntegrationAzureApiManagement)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithAzureAdApplicationId(azureAdApplicationId)
 	a.WithAzureTenantId(azureTenantId)
 	a.WithEnabled(enabled)
@@ -104,9 +104,15 @@ func (a *ApiIntegrationAzureApiManagementModel) WithName(name string) *ApiIntegr
 	return a
 }
 
-// api_allowed_prefixes attribute type is not yet supported, so WithApiAllowedPrefixes can't be generated
+func (a *ApiIntegrationAzureApiManagementModel) WithApiAllowedPrefixes(apiAllowedPrefixes ...string) *ApiIntegrationAzureApiManagementModel {
+	a.ApiAllowedPrefixes = config.StringListVariable(apiAllowedPrefixes...)
+	return a
+}
 
-// api_blocked_prefixes attribute type is not yet supported, so WithApiBlockedPrefixes can't be generated
+func (a *ApiIntegrationAzureApiManagementModel) WithApiBlockedPrefixes(apiBlockedPrefixes ...string) *ApiIntegrationAzureApiManagementModel {
+	a.ApiBlockedPrefixes = config.StringListVariable(apiBlockedPrefixes...)
+	return a
+}
 
 func (a *ApiIntegrationAzureApiManagementModel) WithApiKey(apiKey string) *ApiIntegrationAzureApiManagementModel {
 	a.ApiKey = tfconfig.StringVariable(apiKey)

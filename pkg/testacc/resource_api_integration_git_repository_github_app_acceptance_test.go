@@ -31,7 +31,7 @@ func TestAcc_ApiIntegrationGitRepositoryGithubApp_BasicUseCase(t *testing.T) {
 
 	basic := model.ApiIntegrationGitRepositoryGithubApp("t", id.Name(), []string{gitAllowedPrefix}, true)
 	withOptionals := model.ApiIntegrationGitRepositoryGithubApp("t", id.Name(), []string{gitAllowedPrefix}, true).
-		WithApiBlockedPrefixes([]string{gitBlockedPrefix}).
+		WithApiBlockedPrefixes(gitBlockedPrefix).
 		WithComment(comment)
 
 	ref := basic.ResourceReference()
@@ -205,7 +205,7 @@ func TestAcc_ApiIntegrationGitRepositoryGithubApp_Import(t *testing.T) {
 	comment := random.Comment()
 
 	testModel := model.ApiIntegrationGitRepositoryGithubApp("t", id.Name(), []string{gitAllowedPrefix}, true).
-		WithApiBlockedPrefixes([]string{gitBlockedPrefix}).
+		WithApiBlockedPrefixes(gitBlockedPrefix).
 		WithComment(comment)
 
 	resource.Test(t, resource.TestCase{

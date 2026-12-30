@@ -39,7 +39,7 @@ func TestAcc_ApiIntegrationGitRepositoryPrivateLink_BasicUseCase(t *testing.T) {
 	basic := model.ApiIntegrationGitRepositoryPrivateLink("t", id.Name(), []string{gitAllowedPrefix}, true, true)
 	withOptionals := model.ApiIntegrationGitRepositoryPrivateLink("t", id.Name(), []string{gitAllowedPrefix}, true, true).
 		WithAllAllowedAuthenticationSecrets(true).
-		WithApiBlockedPrefixes([]string{gitBlockedPrefix}).
+		WithApiBlockedPrefixes(gitBlockedPrefix).
 		WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}).
 		WithComment(comment)
 
@@ -229,7 +229,7 @@ func TestAcc_ApiIntegrationGitRepositoryPrivateLink_AllowedSecrets_Update(t *tes
 	withAll := model.ApiIntegrationGitRepositoryPrivateLink("t", id.Name(), []string{gitAllowedPrefix}, true, true).
 		WithAllAllowedAuthenticationSecrets(true)
 	withList := model.ApiIntegrationGitRepositoryPrivateLink("t", id.Name(), []string{gitAllowedPrefix}, true, true).
-		WithAllowedAuthenticationSecrets([]string{secretId.FullyQualifiedName()})
+		WithAllowedAuthenticationSecrets(secretId.FullyQualifiedName())
 	withNotSet := model.ApiIntegrationGitRepositoryPrivateLink("t", id.Name(), []string{gitAllowedPrefix}, true, true)
 
 	ref := withNotSet.ResourceReference()
@@ -354,7 +354,7 @@ func TestAcc_ApiIntegrationGitRepositoryPrivateLink_Import(t *testing.T) {
 	comment := random.Comment()
 
 	testModel := model.ApiIntegrationGitRepositoryPrivateLink("t", id.Name(), []string{gitAllowedPrefix}, true, true).
-		WithApiBlockedPrefixes([]string{gitBlockedPrefix}).
+		WithApiBlockedPrefixes(gitBlockedPrefix).
 		WithComment(comment)
 
 	resource.Test(t, resource.TestCase{

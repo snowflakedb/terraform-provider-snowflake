@@ -33,7 +33,7 @@ func TestAcc_ApiIntegrationGoogleCloudApiGateway_BasicUseCase(t *testing.T) {
 
 	basic := model.ApiIntegrationGoogleCloudApiGateway("t", id.Name(), []string{googleAllowedPrefix}, true, googleAudience)
 	withOptionals := model.ApiIntegrationGoogleCloudApiGateway("t", id.Name(), []string{googleAllowedPrefix}, true, googleAudience).
-		WithApiBlockedPrefixes([]string{googleBlockedPrefix}).
+		WithApiBlockedPrefixes(googleBlockedPrefix).
 		WithComment(comment)
 
 	ref := basic.ResourceReference()
@@ -186,7 +186,7 @@ func TestAcc_ApiIntegrationGoogleCloudApiGateway_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 
 	allAttributes := model.ApiIntegrationGoogleCloudApiGateway("t", id.Name(), []string{googleAllowedPrefix}, true, googleAudience).
-		WithApiBlockedPrefixes([]string{googleBlockedPrefix}).
+		WithApiBlockedPrefixes(googleBlockedPrefix).
 		WithComment(comment)
 
 	ref := allAttributes.ResourceReference()
@@ -288,7 +288,7 @@ func TestAcc_ApiIntegrationGoogleCloudApiGateway_Import(t *testing.T) {
 	comment := random.Comment()
 
 	testModel := model.ApiIntegrationGoogleCloudApiGateway("t", id.Name(), []string{googleAllowedPrefix}, true, googleAudience).
-		WithApiBlockedPrefixes([]string{googleBlockedPrefix}).
+		WithApiBlockedPrefixes(googleBlockedPrefix).
 		WithComment(comment)
 
 	resource.Test(t, resource.TestCase{

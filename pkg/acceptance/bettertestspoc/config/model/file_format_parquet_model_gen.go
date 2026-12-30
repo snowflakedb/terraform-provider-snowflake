@@ -136,7 +136,10 @@ func (f *FileFormatParquetModel) WithFullyQualifiedName(fullyQualifiedName strin
 	return f
 }
 
-// null_if attribute type is not yet supported, so WithNullIf can't be generated
+func (f *FileFormatParquetModel) WithNullIf(nullIf ...string) *FileFormatParquetModel {
+	f.NullIf = config.StringListVariable(nullIf...)
+	return f
+}
 
 func (f *FileFormatParquetModel) WithReplaceInvalidCharacters(replaceInvalidCharacters string) *FileFormatParquetModel {
 	f.ReplaceInvalidCharacters = tfconfig.StringVariable(replaceInvalidCharacters)

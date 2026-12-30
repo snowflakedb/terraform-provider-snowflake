@@ -116,7 +116,10 @@ func (f *FileFormatOrcModel) WithFullyQualifiedName(fullyQualifiedName string) *
 	return f
 }
 
-// null_if attribute type is not yet supported, so WithNullIf can't be generated
+func (f *FileFormatOrcModel) WithNullIf(nullIf ...string) *FileFormatOrcModel {
+	f.NullIf = config.StringListVariable(nullIf...)
+	return f
+}
 
 func (f *FileFormatOrcModel) WithReplaceInvalidCharacters(replaceInvalidCharacters string) *FileFormatOrcModel {
 	f.ReplaceInvalidCharacters = tfconfig.StringVariable(replaceInvalidCharacters)

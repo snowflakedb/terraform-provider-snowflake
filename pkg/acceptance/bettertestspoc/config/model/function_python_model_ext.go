@@ -63,11 +63,3 @@ func (f *FunctionPythonModel) WithSecrets(secrets map[string]sdk.SchemaObjectIde
 		),
 	)
 }
-
-func (f *FunctionPythonModel) WithPackages(pkgs ...string) *FunctionPythonModel {
-	return f.WithPackagesValue(
-		tfconfig.SetVariable(
-			collections.Map(pkgs, func(pkg string) tfconfig.Variable { return tfconfig.StringVariable(pkg) })...,
-		),
-	)
-}

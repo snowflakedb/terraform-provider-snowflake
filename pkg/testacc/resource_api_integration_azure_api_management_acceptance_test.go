@@ -33,7 +33,7 @@ func TestAcc_ApiIntegrationAzureApiManagement_BasicUseCase(t *testing.T) {
 
 	basic := model.ApiIntegrationAzureApiManagement("t", id.Name(), []string{azureAllowedPrefix}, azureAdApplicationId, azureTenantId, true)
 	withOptionals := model.ApiIntegrationAzureApiManagement("t", id.Name(), []string{azureAllowedPrefix}, azureAdApplicationId, azureTenantId, true).
-		WithApiBlockedPrefixes([]string{azureBlockedPrefix}).
+		WithApiBlockedPrefixes(azureBlockedPrefix).
 		WithComment(comment)
 
 	ref := basic.ResourceReference()
@@ -195,7 +195,7 @@ func TestAcc_ApiIntegrationAzureApiManagement_CompleteUseCase(t *testing.T) {
 	apiKey := random.AlphanumericN(10)
 
 	allAttributes := model.ApiIntegrationAzureApiManagement("t", id.Name(), []string{azureAllowedPrefix}, azureAdApplicationId, azureTenantId, true).
-		WithApiBlockedPrefixes([]string{azureBlockedPrefix}).
+		WithApiBlockedPrefixes(azureBlockedPrefix).
 		WithApiKey(apiKey).
 		WithComment(comment)
 
@@ -309,7 +309,7 @@ func TestAcc_ApiIntegrationAzureApiManagement_Import(t *testing.T) {
 	comment := random.Comment()
 
 	testModel := model.ApiIntegrationAzureApiManagement("t", id.Name(), []string{azureAllowedPrefix}, azureAdApplicationId, azureTenantId, true).
-		WithApiBlockedPrefixes([]string{azureBlockedPrefix}).
+		WithApiBlockedPrefixes(azureBlockedPrefix).
 		WithComment(comment)
 
 	resource.Test(t, resource.TestCase{

@@ -199,7 +199,10 @@ func (f *FunctionPythonModel) WithNullInputBehavior(nullInputBehavior string) *F
 	return f
 }
 
-// packages attribute type is not yet supported, so WithPackages can't be generated
+func (f *FunctionPythonModel) WithPackages(packages ...string) *FunctionPythonModel {
+	f.Packages = config.StringSetVariable(packages...)
+	return f
+}
 
 func (f *FunctionPythonModel) WithReturnResultsBehavior(returnResultsBehavior string) *FunctionPythonModel {
 	f.ReturnResultsBehavior = tfconfig.StringVariable(returnResultsBehavior)

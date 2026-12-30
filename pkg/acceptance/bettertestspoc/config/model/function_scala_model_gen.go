@@ -194,7 +194,10 @@ func (f *FunctionScalaModel) WithNullInputBehavior(nullInputBehavior string) *Fu
 	return f
 }
 
-// packages attribute type is not yet supported, so WithPackages can't be generated
+func (f *FunctionScalaModel) WithPackages(packages ...string) *FunctionScalaModel {
+	f.Packages = config.StringSetVariable(packages...)
+	return f
+}
 
 func (f *FunctionScalaModel) WithReturnResultsBehavior(returnResultsBehavior string) *FunctionScalaModel {
 	f.ReturnResultsBehavior = tfconfig.StringVariable(returnResultsBehavior)

@@ -109,7 +109,10 @@ func (t *TagModel) WithName(name string) *TagModel {
 	return t
 }
 
-// allowed_values attribute type is not yet supported, so WithAllowedValues can't be generated
+func (t *TagModel) WithAllowedValues(allowedValues ...string) *TagModel {
+	t.AllowedValues = config.StringSetVariable(allowedValues...)
+	return t
+}
 
 func (t *TagModel) WithComment(comment string) *TagModel {
 	t.Comment = tfconfig.StringVariable(comment)
@@ -130,7 +133,10 @@ func (t *TagModel) WithNoAllowedValues(noAllowedValues bool) *TagModel {
 
 // on_conflict attribute type is not yet supported, so WithOnConflict can't be generated
 
-// ordered_allowed_values attribute type is not yet supported, so WithOrderedAllowedValues can't be generated
+func (t *TagModel) WithOrderedAllowedValues(orderedAllowedValues ...string) *TagModel {
+	t.OrderedAllowedValues = config.StringListVariable(orderedAllowedValues...)
+	return t
+}
 
 func (t *TagModel) WithPropagate(propagate string) *TagModel {
 	t.Propagate = tfconfig.StringVariable(propagate)

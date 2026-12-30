@@ -35,7 +35,7 @@ func ApiIntegrationGitRepositoryGithubApp(
 ) *ApiIntegrationGitRepositoryGithubAppModel {
 	a := &ApiIntegrationGitRepositoryGithubAppModel{ResourceModelMeta: config.Meta(resourceName, resources.ApiIntegrationGitRepositoryGithubApp)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	return a
 }
@@ -47,7 +47,7 @@ func ApiIntegrationGitRepositoryGithubAppWithDefaultMeta(
 ) *ApiIntegrationGitRepositoryGithubAppModel {
 	a := &ApiIntegrationGitRepositoryGithubAppModel{ResourceModelMeta: config.DefaultMeta(resources.ApiIntegrationGitRepositoryGithubApp)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	return a
 }
@@ -93,9 +93,15 @@ func (a *ApiIntegrationGitRepositoryGithubAppModel) WithName(name string) *ApiIn
 	return a
 }
 
-// api_allowed_prefixes attribute type is not yet supported, so WithApiAllowedPrefixes can't be generated
+func (a *ApiIntegrationGitRepositoryGithubAppModel) WithApiAllowedPrefixes(apiAllowedPrefixes ...string) *ApiIntegrationGitRepositoryGithubAppModel {
+	a.ApiAllowedPrefixes = config.StringListVariable(apiAllowedPrefixes...)
+	return a
+}
 
-// api_blocked_prefixes attribute type is not yet supported, so WithApiBlockedPrefixes can't be generated
+func (a *ApiIntegrationGitRepositoryGithubAppModel) WithApiBlockedPrefixes(apiBlockedPrefixes ...string) *ApiIntegrationGitRepositoryGithubAppModel {
+	a.ApiBlockedPrefixes = config.StringListVariable(apiBlockedPrefixes...)
+	return a
+}
 
 func (a *ApiIntegrationGitRepositoryGithubAppModel) WithComment(comment string) *ApiIntegrationGitRepositoryGithubAppModel {
 	a.Comment = tfconfig.StringVariable(comment)

@@ -6,12 +6,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/config"
 )
 
-func (g *GrantPrivilegesToAccountRoleModel) WithPrivileges(privileges ...string) *GrantPrivilegesToAccountRoleModel {
-	privilegeStringVariables := collections.Map(privileges, func(privilege string) config.Variable { return config.StringVariable(privilege) })
-	g.WithPrivilegesValue(config.ListVariable(privilegeStringVariables...))
-	return g
-}
-
 func (g *GrantPrivilegesToAccountRoleModel) WithOnAccountObject(objectType sdk.ObjectType, id sdk.AccountObjectIdentifier) *GrantPrivilegesToAccountRoleModel {
 	g.WithOnAccountObjectValue(config.ObjectVariable(map[string]config.Variable{
 		"object_type": config.StringVariable(objectType.String()),

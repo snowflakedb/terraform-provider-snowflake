@@ -33,7 +33,7 @@ func TestAcc_ApiIntegrationExternalMcpDynamicClient_BasicUseCase(t *testing.T) {
 
 	basic := model.ApiIntegrationExternalMcpDynamicClient("t", id.Name(), []string{mcpAllowedPrefix}, true, mcpOauthResourceUrl)
 	withOptionals := model.ApiIntegrationExternalMcpDynamicClient("t", id.Name(), []string{mcpAllowedPrefix}, true, mcpOauthResourceUrl).
-		WithApiBlockedPrefixes([]string{mcpBlockedPrefix}).
+		WithApiBlockedPrefixes(mcpBlockedPrefix).
 		WithComment(comment)
 
 	ref := basic.ResourceReference()
@@ -185,7 +185,7 @@ func TestAcc_ApiIntegrationExternalMcpDynamicClient_Import(t *testing.T) {
 	comment := random.Comment()
 
 	testModel := model.ApiIntegrationExternalMcpDynamicClient("t", id.Name(), []string{mcpAllowedPrefix}, true, mcpOauthResourceUrl).
-		WithApiBlockedPrefixes([]string{mcpBlockedPrefix}).
+		WithApiBlockedPrefixes(mcpBlockedPrefix).
 		WithComment(comment)
 
 	resource.Test(t, resource.TestCase{

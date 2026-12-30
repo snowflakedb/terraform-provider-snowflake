@@ -127,7 +127,10 @@ func (c *CortexSearchServiceModel) WithName(name string) *CortexSearchServiceMod
 	return c
 }
 
-// attributes attribute type is not yet supported, so WithAttributes can't be generated
+func (c *CortexSearchServiceModel) WithAttributes(attributes ...string) *CortexSearchServiceModel {
+	c.Attributes = config.StringSetVariable(attributes...)
+	return c
+}
 
 func (c *CortexSearchServiceModel) WithAutoSuspend(autoSuspend int) *CortexSearchServiceModel {
 	c.AutoSuspend = tfconfig.IntegerVariable(autoSuspend)
@@ -159,7 +162,10 @@ func (c *CortexSearchServiceModel) WithOn(on string) *CortexSearchServiceModel {
 	return c
 }
 
-// primary_key attribute type is not yet supported, so WithPrimaryKey can't be generated
+func (c *CortexSearchServiceModel) WithPrimaryKey(primaryKey ...string) *CortexSearchServiceModel {
+	c.PrimaryKey = config.StringSetVariable(primaryKey...)
+	return c
+}
 
 func (c *CortexSearchServiceModel) WithQuery(query string) *CortexSearchServiceModel {
 	c.Query = tfconfig.StringVariable(query)

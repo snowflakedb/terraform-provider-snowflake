@@ -118,7 +118,10 @@ func (q *QuotaModel) WithName(name string) *QuotaModel {
 	return q
 }
 
-// admin_emails attribute type is not yet supported, so WithAdminEmails can't be generated
+func (q *QuotaModel) WithAdminEmails(adminEmails ...string) *QuotaModel {
+	q.AdminEmails = config.StringSetVariable(adminEmails...)
+	return q
+}
 
 func (q *QuotaModel) WithBlockEnforcementEnabled(blockEnforcementEnabled string) *QuotaModel {
 	q.BlockEnforcementEnabled = tfconfig.StringVariable(blockEnforcementEnabled)
@@ -136,7 +139,10 @@ func (q *QuotaModel) WithComment(comment string) *QuotaModel {
 
 // excluded_user_tags attribute type is not yet supported, so WithExcludedUserTags can't be generated
 
-// excluded_users attribute type is not yet supported, so WithExcludedUsers can't be generated
+func (q *QuotaModel) WithExcludedUsers(excludedUsers ...string) *QuotaModel {
+	q.ExcludedUsers = config.StringSetVariable(excludedUsers...)
+	return q
+}
 
 func (q *QuotaModel) WithFullyQualifiedName(fullyQualifiedName string) *QuotaModel {
 	q.FullyQualifiedName = tfconfig.StringVariable(fullyQualifiedName)
@@ -145,7 +151,10 @@ func (q *QuotaModel) WithFullyQualifiedName(fullyQualifiedName string) *QuotaMod
 
 // get_methods_output attribute type is not yet supported, so WithGetMethodsOutput can't be generated
 
-// included_users attribute type is not yet supported, so WithIncludedUsers can't be generated
+func (q *QuotaModel) WithIncludedUsers(includedUsers ...string) *QuotaModel {
+	q.IncludedUsers = config.StringSetVariable(includedUsers...)
+	return q
+}
 
 // notification_integrations attribute type is not yet supported, so WithNotificationIntegrations can't be generated
 

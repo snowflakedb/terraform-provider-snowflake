@@ -180,7 +180,10 @@ func (f *FileFormatJsonModel) WithMultiLine(multiLine string) *FileFormatJsonMod
 	return f
 }
 
-// null_if attribute type is not yet supported, so WithNullIf can't be generated
+func (f *FileFormatJsonModel) WithNullIf(nullIf ...string) *FileFormatJsonModel {
+	f.NullIf = config.StringListVariable(nullIf...)
+	return f
+}
 
 func (f *FileFormatJsonModel) WithReplaceInvalidCharacters(replaceInvalidCharacters string) *FileFormatJsonModel {
 	f.ReplaceInvalidCharacters = tfconfig.StringVariable(replaceInvalidCharacters)

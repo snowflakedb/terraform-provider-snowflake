@@ -37,7 +37,7 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_BasicUseCase(t *testing.T) {
 
 	basic := model.ApiIntegrationGitRepositoryOauth2("t", id.Name(), []string{gitAllowedPrefix}, true, gitOauth2AuthorizationEndpoint, gitOauth2ClientId, gitOauth2ClientSecret, gitOauth2TokenEndpoint)
 	withOptionals := model.ApiIntegrationGitRepositoryOauth2("t", id.Name(), []string{gitAllowedPrefix}, true, gitOauth2AuthorizationEndpoint, gitOauth2ClientId, gitOauth2ClientSecret, gitOauth2TokenEndpoint).
-		WithApiBlockedPrefixes([]string{gitBlockedPrefix}).
+		WithApiBlockedPrefixes(gitBlockedPrefix).
 		WithUsePrivatelinkEndpoint(r.BooleanTrue).
 		WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}).
 		WithComment(comment)
@@ -285,19 +285,19 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 
 	allAttributes := model.ApiIntegrationGitRepositoryOauth2("t", id.Name(), []string{gitAllowedPrefix}, true, gitOauth2AuthorizationEndpoint, gitOauth2ClientId, gitOauth2ClientSecret, gitOauth2TokenEndpoint).
-		WithApiBlockedPrefixes([]string{gitBlockedPrefix}).
+		WithApiBlockedPrefixes(gitBlockedPrefix).
 		WithComment(comment).
 		WithOauthAccessTokenValidity(gitOauth2AccessTokenValidity).
 		WithOauthRefreshTokenValidity(gitOauth2RefreshTokenValidity).
-		WithOauthAllowedScopes([]string{"read_api", azureDevOpsScope}).
+		WithOauthAllowedScopes("read_api", azureDevOpsScope).
 		WithOauthUsername(gitOauth2Username)
 
 	allAttributesUpdated := model.ApiIntegrationGitRepositoryOauth2("t", id.Name(), []string{gitAllowedPrefix}, true, gitOauth2UpdatedAuthorizationEndpoint, gitOauth2ClientId, gitOauth2ClientSecret, gitOauth2UpdatedTokenEndpoint).
-		WithApiBlockedPrefixes([]string{gitBlockedPrefix}).
+		WithApiBlockedPrefixes(gitBlockedPrefix).
 		WithComment(comment).
 		WithOauthAccessTokenValidity(gitOauth2AccessTokenValidity).
 		WithOauthRefreshTokenValidity(gitOauth2RefreshTokenValidity).
-		WithOauthAllowedScopes([]string{"read_api", azureDevOpsScope}).
+		WithOauthAllowedScopes("read_api", azureDevOpsScope).
 		WithOauthUsername(gitOauth2Username)
 
 	ref := allAttributes.ResourceReference()
@@ -498,7 +498,7 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_Import(t *testing.T) {
 
 	testModel := model.ApiIntegrationGitRepositoryOauth2("t", id.Name(), []string{gitAllowedPrefix}, true,
 		gitOauth2AuthorizationEndpoint, gitOauth2ClientId, clientSecret, gitOauth2TokenEndpoint).
-		WithApiBlockedPrefixes([]string{gitBlockedPrefix}).
+		WithApiBlockedPrefixes(gitBlockedPrefix).
 		WithComment(comment)
 
 	resource.Test(t, resource.TestCase{
@@ -551,7 +551,7 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_Validations(t *testing.T) {
 
 	emptyScope := model.ApiIntegrationGitRepositoryOauth2("t", id.Name(), []string{gitAllowedPrefix}, true,
 		gitOauth2AuthorizationEndpoint, gitOauth2ClientId, gitOauth2ClientSecret, gitOauth2TokenEndpoint).
-		WithOauthAllowedScopes([]string{""})
+		WithOauthAllowedScopes("")
 
 	invalidAccessTokenValidity := model.ApiIntegrationGitRepositoryOauth2("t", id.Name(), []string{gitAllowedPrefix}, true,
 		gitOauth2AuthorizationEndpoint, gitOauth2ClientId, gitOauth2ClientSecret, gitOauth2TokenEndpoint).

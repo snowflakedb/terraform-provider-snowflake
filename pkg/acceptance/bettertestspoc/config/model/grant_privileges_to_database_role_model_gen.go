@@ -112,7 +112,10 @@ func (g *GrantPrivilegesToDatabaseRoleModel) WithOnDatabase(onDatabase string) *
 
 // on_schema_object attribute type is not yet supported, so WithOnSchemaObject can't be generated
 
-// privileges attribute type is not yet supported, so WithPrivileges can't be generated
+func (g *GrantPrivilegesToDatabaseRoleModel) WithPrivileges(privileges ...string) *GrantPrivilegesToDatabaseRoleModel {
+	g.Privileges = config.StringSetVariable(privileges...)
+	return g
+}
 
 func (g *GrantPrivilegesToDatabaseRoleModel) WithWithGrantOption(withGrantOption bool) *GrantPrivilegesToDatabaseRoleModel {
 	g.WithGrantOption = tfconfig.BoolVariable(withGrantOption)

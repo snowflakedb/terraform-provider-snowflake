@@ -49,7 +49,7 @@ func ApiIntegrationGitRepositoryOauth2(
 ) *ApiIntegrationGitRepositoryOauth2Model {
 	a := &ApiIntegrationGitRepositoryOauth2Model{ResourceModelMeta: config.Meta(resourceName, resources.ApiIntegrationGitRepositoryOauth2)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	a.WithOauthAuthorizationEndpoint(oauthAuthorizationEndpoint)
 	a.WithOauthClientId(oauthClientId)
@@ -69,7 +69,7 @@ func ApiIntegrationGitRepositoryOauth2WithDefaultMeta(
 ) *ApiIntegrationGitRepositoryOauth2Model {
 	a := &ApiIntegrationGitRepositoryOauth2Model{ResourceModelMeta: config.DefaultMeta(resources.ApiIntegrationGitRepositoryOauth2)}
 	a.WithName(name)
-	a.WithApiAllowedPrefixes(apiAllowedPrefixes)
+	a.WithApiAllowedPrefixes(apiAllowedPrefixes...)
 	a.WithEnabled(enabled)
 	a.WithOauthAuthorizationEndpoint(oauthAuthorizationEndpoint)
 	a.WithOauthClientId(oauthClientId)
@@ -119,9 +119,15 @@ func (a *ApiIntegrationGitRepositoryOauth2Model) WithName(name string) *ApiInteg
 	return a
 }
 
-// api_allowed_prefixes attribute type is not yet supported, so WithApiAllowedPrefixes can't be generated
+func (a *ApiIntegrationGitRepositoryOauth2Model) WithApiAllowedPrefixes(apiAllowedPrefixes ...string) *ApiIntegrationGitRepositoryOauth2Model {
+	a.ApiAllowedPrefixes = config.StringListVariable(apiAllowedPrefixes...)
+	return a
+}
 
-// api_blocked_prefixes attribute type is not yet supported, so WithApiBlockedPrefixes can't be generated
+func (a *ApiIntegrationGitRepositoryOauth2Model) WithApiBlockedPrefixes(apiBlockedPrefixes ...string) *ApiIntegrationGitRepositoryOauth2Model {
+	a.ApiBlockedPrefixes = config.StringListVariable(apiBlockedPrefixes...)
+	return a
+}
 
 func (a *ApiIntegrationGitRepositoryOauth2Model) WithComment(comment string) *ApiIntegrationGitRepositoryOauth2Model {
 	a.Comment = tfconfig.StringVariable(comment)
@@ -143,7 +149,10 @@ func (a *ApiIntegrationGitRepositoryOauth2Model) WithOauthAccessTokenValidity(oa
 	return a
 }
 
-// oauth_allowed_scopes attribute type is not yet supported, so WithOauthAllowedScopes can't be generated
+func (a *ApiIntegrationGitRepositoryOauth2Model) WithOauthAllowedScopes(oauthAllowedScopes ...string) *ApiIntegrationGitRepositoryOauth2Model {
+	a.OauthAllowedScopes = config.StringListVariable(oauthAllowedScopes...)
+	return a
+}
 
 func (a *ApiIntegrationGitRepositoryOauth2Model) WithOauthAuthorizationEndpoint(oauthAuthorizationEndpoint string) *ApiIntegrationGitRepositoryOauth2Model {
 	a.OauthAuthorizationEndpoint = tfconfig.StringVariable(oauthAuthorizationEndpoint)

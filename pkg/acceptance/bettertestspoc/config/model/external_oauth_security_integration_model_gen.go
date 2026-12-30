@@ -54,7 +54,7 @@ func ExternalOauthSecurityIntegration(
 	e.WithEnabled(enabled)
 	e.WithExternalOauthIssuer(externalOauthIssuer)
 	e.WithExternalOauthSnowflakeUserMappingAttributeEnum(externalOauthSnowflakeUserMappingAttribute)
-	e.WithExternalOauthTokenUserMappingClaim(externalOauthTokenUserMappingClaim)
+	e.WithExternalOauthTokenUserMappingClaim(externalOauthTokenUserMappingClaim...)
 	e.WithExternalOauthTypeEnum(externalOauthType)
 	return e
 }
@@ -72,7 +72,7 @@ func ExternalOauthSecurityIntegrationWithDefaultMeta(
 	e.WithEnabled(enabled)
 	e.WithExternalOauthIssuer(externalOauthIssuer)
 	e.WithExternalOauthSnowflakeUserMappingAttributeEnum(externalOauthSnowflakeUserMappingAttribute)
-	e.WithExternalOauthTokenUserMappingClaim(externalOauthTokenUserMappingClaim)
+	e.WithExternalOauthTokenUserMappingClaim(externalOauthTokenUserMappingClaim...)
 	e.WithExternalOauthTypeEnum(externalOauthType)
 	return e
 }
@@ -181,7 +181,10 @@ func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthSnowflakeUserMa
 	return e
 }
 
-// external_oauth_token_user_mapping_claim attribute type is not yet supported, so WithExternalOauthTokenUserMappingClaim can't be generated
+func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthTokenUserMappingClaim(externalOauthTokenUserMappingClaim ...string) *ExternalOauthSecurityIntegrationModel {
+	e.ExternalOauthTokenUserMappingClaim = config.StringSetVariable(externalOauthTokenUserMappingClaim...)
+	return e
+}
 
 func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthType(externalOauthType string) *ExternalOauthSecurityIntegrationModel {
 	e.ExternalOauthType = tfconfig.StringVariable(externalOauthType)

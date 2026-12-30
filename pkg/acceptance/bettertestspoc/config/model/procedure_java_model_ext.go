@@ -80,14 +80,6 @@ func (f *ProcedureJavaModel) WithImports(imports ...sdk.NormalizedPath) *Procedu
 	)
 }
 
-func (f *ProcedureJavaModel) WithPackages(pkgs ...string) *ProcedureJavaModel {
-	return f.WithPackagesValue(
-		tfconfig.SetVariable(
-			collections.Map(pkgs, func(pkg string) tfconfig.Variable { return tfconfig.StringVariable(pkg) })...,
-		),
-	)
-}
-
 func (f *ProcedureJavaModel) WithExternalAccessIntegrations(ids ...sdk.AccountObjectIdentifier) *ProcedureJavaModel {
 	return f.WithExternalAccessIntegrationsValue(
 		tfconfig.SetVariable(

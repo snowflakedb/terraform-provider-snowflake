@@ -194,7 +194,10 @@ func (p *ProcedureJavaModel) WithNullInputBehavior(nullInputBehavior string) *Pr
 	return p
 }
 
-// packages attribute type is not yet supported, so WithPackages can't be generated
+func (p *ProcedureJavaModel) WithPackages(packages ...string) *ProcedureJavaModel {
+	p.Packages = config.StringSetVariable(packages...)
+	return p
+}
 
 func (p *ProcedureJavaModel) WithProcedureDefinition(procedureDefinition string) *ProcedureJavaModel {
 	p.ProcedureDefinition = config.MultilineWrapperVariable(procedureDefinition)

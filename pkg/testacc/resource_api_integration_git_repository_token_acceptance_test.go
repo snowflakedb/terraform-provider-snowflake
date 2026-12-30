@@ -42,7 +42,7 @@ func TestAcc_ApiIntegrationGitRepositoryToken_BasicUseCase(t *testing.T) {
 		WithAllAllowedAuthenticationSecrets(true)
 	withOptionals := model.ApiIntegrationGitRepositoryToken("t", id.Name(), []string{gitAllowedPrefix}, true).
 		WithAllAllowedAuthenticationSecrets(true).
-		WithApiBlockedPrefixes([]string{gitBlockedPrefix}).
+		WithApiBlockedPrefixes(gitBlockedPrefix).
 		WithUsePrivatelinkEndpoint(r.BooleanTrue).
 		WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}).
 		WithComment(comment)
@@ -237,7 +237,7 @@ func TestAcc_ApiIntegrationGitRepositoryToken_Import(t *testing.T) {
 	t.Cleanup(cleanupCert)
 
 	testModel := model.ApiIntegrationGitRepositoryToken("t", id.Name(), []string{gitAllowedPrefix}, true).
-		WithApiBlockedPrefixes([]string{gitBlockedPrefix}).
+		WithApiBlockedPrefixes(gitBlockedPrefix).
 		WithComment(comment)
 	ref := testModel.ResourceReference()
 
@@ -306,7 +306,7 @@ func TestAcc_ApiIntegrationGitRepositoryToken_AllowedSecrets_Update(t *testing.T
 	withNone := model.ApiIntegrationGitRepositoryToken("t", id.Name(), []string{gitAllowedPrefix}, true).
 		WithNoAllowedAuthenticationSecrets(true)
 	withList := model.ApiIntegrationGitRepositoryToken("t", id.Name(), []string{gitAllowedPrefix}, true).
-		WithAllowedAuthenticationSecrets([]string{secretId.FullyQualifiedName()})
+		WithAllowedAuthenticationSecrets(secretId.FullyQualifiedName())
 
 	ref := withAll.ResourceReference()
 

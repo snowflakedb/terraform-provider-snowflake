@@ -35,7 +35,7 @@ func TestAcc_ApiIntegrationAmazonApiGateway_BasicUseCase(t *testing.T) {
 
 	basic := model.ApiIntegrationAmazonApiGateway("t", id.Name(), []string{awsAllowedPrefix}, awsRoleArn, apiProvider, true)
 	withOptionals := model.ApiIntegrationAmazonApiGateway("t", id.Name(), []string{awsAllowedPrefix}, awsRoleArn, apiProvider, true).
-		WithApiBlockedPrefixes([]string{awsBlockedPrefix}).
+		WithApiBlockedPrefixes(awsBlockedPrefix).
 		WithComment(comment)
 
 	ref := basic.ResourceReference()
@@ -195,7 +195,7 @@ func TestAcc_ApiIntegrationAmazonApiGateway_CompleteUseCase(t *testing.T) {
 	apiKey := random.AlphanumericN(10)
 
 	allAttributes := model.ApiIntegrationAmazonApiGateway("t", id.Name(), []string{awsAllowedPrefix}, awsRoleArn, apiProvider, true).
-		WithApiBlockedPrefixes([]string{awsBlockedPrefix}).
+		WithApiBlockedPrefixes(awsBlockedPrefix).
 		WithApiKey(apiKey).
 		WithComment(comment)
 
@@ -324,7 +324,7 @@ func TestAcc_ApiIntegrationAmazonApiGateway_Import(t *testing.T) {
 	comment := random.Comment()
 
 	testModel := model.ApiIntegrationAmazonApiGateway("t", id.Name(), []string{awsAllowedPrefix}, awsRoleArn, apiProvider, true).
-		WithApiBlockedPrefixes([]string{awsBlockedPrefix}).
+		WithApiBlockedPrefixes(awsBlockedPrefix).
 		WithComment(comment)
 
 	resource.Test(t, resource.TestCase{

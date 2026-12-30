@@ -190,7 +190,10 @@ func (f *FunctionJavaModel) WithNullInputBehavior(nullInputBehavior string) *Fun
 	return f
 }
 
-// packages attribute type is not yet supported, so WithPackages can't be generated
+func (f *FunctionJavaModel) WithPackages(packages ...string) *FunctionJavaModel {
+	f.Packages = config.StringSetVariable(packages...)
+	return f
+}
 
 func (f *FunctionJavaModel) WithReturnResultsBehavior(returnResultsBehavior string) *FunctionJavaModel {
 	f.ReturnResultsBehavior = tfconfig.StringVariable(returnResultsBehavior)
