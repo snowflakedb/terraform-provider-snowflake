@@ -119,7 +119,7 @@ func ReadWarehouseInteractiveFunc(withExternalChangesMarking bool) tfschema.Read
 		if diags := warehouseInteractiveSetParametersFieldsExt(d, warehouseInteractiveParameters); diags != nil {
 			return diags
 		}
-		if err = warehouseInteractiveHandleExternalChangesExt(d, warehouseInteractive, withExternalChangesMarking); err != nil {
+		if err = warehouseInteractiveHandleExternalChanges(d, warehouseInteractive, withExternalChangesMarking); err != nil {
 			return diag.FromErr(err)
 		}
 
@@ -219,6 +219,24 @@ func warehouseInteractiveApplySetUnset(d *tfschema.ResourceData) (*warehouseInte
 		return nil, errs
 	}
 	return &warehouseInteractiveAlterRequests{set: set, unset: unset}, nil
+}
+
+func warehouseInteractiveHandleExternalChanges(d *tfschema.ResourceData, warehouseInteractive *sdk.WarehouseInteractive, withExternalChangesMarking bool) error {
+	if !withExternalChangesMarking {
+		return nil
+	}
+
+	warehouseSizeVal, warehouseSizeStr := optionalStringOutputMapping(warehouseInteractive.Size)
+	minClusterCount := optionalIntOutputMapping(warehouseInteractive.MinClusterCount)
+	maxClusterCount := optionalIntOutputMapping(warehouseInteractive.MaxClusterCount)
+	autoSuspend := optionalIntOutputMappingIntDefault(warehouseInteractive.AutoSuspend)
+	return handleExternalChangesToObjectInShow(d,
+		outputMapping{"size", "warehouse_size", warehouseSizeStr, warehouseSizeVal, nil},
+		outputMapping{"min_cluster_count", "min_cluster_count", minClusterCount, minClusterCount, nil},
+		outputMapping{"max_cluster_count", "max_cluster_count", maxClusterCount, maxClusterCount, nil},
+		outputMapping{"auto_suspend", "auto_suspend", autoSuspend, autoSuspend, nil},
+		outputMapping{"auto_resume", "auto_resume", warehouseInteractive.AutoResume, booleanStringFromBool(warehouseInteractive.AutoResume), nil},
+	)
 }
 
 func DeleteWarehouseInteractive(ctx context.Context, d *tfschema.ResourceData, meta any) diag.Diagnostics {

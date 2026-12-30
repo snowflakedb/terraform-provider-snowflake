@@ -61,28 +61,6 @@ func warehouseInteractiveApplyCreateOptionalsExt(d *schema.ResourceData, req *sd
 	)
 }
 
-func warehouseInteractiveHandleExternalChangesExt(d *schema.ResourceData, w *sdk.WarehouseInteractive, withExternalChangesMarking bool) error {
-	if !withExternalChangesMarking {
-		return nil
-	}
-	return handleExternalChangesToObjectInShow(d, warehouseInteractiveOutputMappingsExt(w)...)
-}
-
-func warehouseInteractiveOutputMappingsExt(w *sdk.WarehouseInteractive) []outputMapping {
-	sizeVal, sizeStr := optionalStringOutputMapping(w.Size)
-	autoResumeVal, autoResumeStr := w.AutoResume, booleanStringFromBool(w.AutoResume)
-	maxClusterCount := optionalIntOutputMapping(w.MaxClusterCount)
-	minClusterCount := optionalIntOutputMapping(w.MinClusterCount)
-	autoSuspend := optionalIntOutputMappingIntDefault(w.AutoSuspend)
-	return []outputMapping{
-		{"size", "warehouse_size", sizeStr, sizeVal, nil},
-		{"max_cluster_count", "max_cluster_count", maxClusterCount, maxClusterCount, nil},
-		{"min_cluster_count", "min_cluster_count", minClusterCount, minClusterCount, nil},
-		{"auto_suspend", "auto_suspend", autoSuspend, autoSuspend, nil},
-		{"auto_resume", "auto_resume", autoResumeVal, autoResumeStr, nil},
-	}
-}
-
 func warehouseInteractiveAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, w *sdk.WarehouseInteractive) error {
 	return errors.Join(
 		d.Set("name", w.Name),

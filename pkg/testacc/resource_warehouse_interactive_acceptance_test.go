@@ -129,6 +129,28 @@ func TestAcc_WarehouseInteractive_BasicUseCase(t *testing.T) {
 				},
 				Check: assertThat(t, basicAssertions...),
 			},
+			// change auto_suspend and auto_resume externally
+			{
+				ProtoV6ProviderFactories: interactiveWarehouseProviderFactory,
+				PreConfig: func() {
+					testClient().Warehouse.UpdateAutoSuspend(t, warehouseId, 172800)
+					testClient().Warehouse.UpdateAutoResume(t, warehouseId, false)
+				},
+				Config: accconfig.FromModels(t, basic),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(ref, plancheck.ResourceActionUpdate),
+						planchecks.ExpectDrift(ref, "auto_suspend", new(r.IntDefaultString), new("172800")),
+						planchecks.ExpectDrift(ref, "show_output.0.auto_suspend", new("86400"), new("172800")),
+						planchecks.ExpectChange(ref, "auto_suspend", tfjson.ActionUpdate, new("172800"), new(r.IntDefaultString)),
+						planchecks.ExpectDrift(ref, "auto_resume", new(r.BooleanDefault), new(r.BooleanFalse)),
+						planchecks.ExpectDrift(ref, "show_output.0.auto_resume", new("true"), new("false")),
+						planchecks.ExpectChange(ref, "auto_resume", tfjson.ActionUpdate, new(r.BooleanFalse), new(r.BooleanDefault)),
+						planchecks.ExpectComputed(ref, r.ShowOutputAttributeName, true),
+					},
+				},
+				Check: assertThat(t, basicAssertions...),
+			},
 			// change "warehouse_type" externally
 			{
 				ProtoV6ProviderFactories: interactiveWarehouseProviderFactory,

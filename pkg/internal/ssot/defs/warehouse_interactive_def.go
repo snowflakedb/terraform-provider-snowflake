@@ -165,8 +165,7 @@ var WarehouseInteractive = ssot.Object{
 		ssot.WithBeforeAlter(ssot.ExtCall()),
 		ssot.WithConstructor(ssot.Generated()),
 		ssot.WithCustomizeDiff(ssot.Generated()),
-		// TODO [next PRs]: Generate HandleExternalChanges: it panics on the tables set, which SetConfigFields reads directly,
-		// so the generator should skip a SHOW list or set without a Snowflake default.
+		ssot.WithHandleExternalChanges(ssot.Generated()),
 		ssot.WithSetFieldsNotSetByRead(ssot.Generated()),
 		ssot.WithApplyParametersCreate(ssot.Generated()),
 		ssot.WithShowParametersInSdk(ssot.Generated()),
