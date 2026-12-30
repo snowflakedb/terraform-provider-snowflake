@@ -96,9 +96,7 @@ func (t *TableModel) WithColumnConfigs(columns ...TableColumnConfig) *TableModel
 				"policy_name": tfconfig.StringVariable(policyName),
 			}
 			if len(c.MaskingPolicyUsing) > 0 {
-				maskingPolicy["using"] = tfconfig.ListVariable(collections.Map(c.MaskingPolicyUsing, func(s string) tfconfig.Variable {
-					return tfconfig.StringVariable(s)
-				})...)
+				maskingPolicy["using"] = config.StringListVariable(c.MaskingPolicyUsing...)
 			}
 			m["masking_policy"] = tfconfig.ObjectVariable(maskingPolicy)
 		}
@@ -129,9 +127,7 @@ func (t *TableModel) WithAggregationPolicy(ap sdk.SchemaObjectIdentifier, entity
 		"policy_name": tfconfig.StringVariable(ap.FullyQualifiedName()),
 	}
 	if len(entityKey) > 0 {
-		m["entity_key"] = tfconfig.ListVariable(collections.Map(entityKey, func(s string) tfconfig.Variable {
-			return tfconfig.StringVariable(s)
-		})...)
+		m["entity_key"] = config.StringListVariable(entityKey...)
 	}
 	return t.WithAggregationPolicyValue(
 		tfconfig.ObjectVariable(
@@ -145,9 +141,7 @@ func (t *TableModel) WithJoinPolicy(jp sdk.SchemaObjectIdentifier, allowedJoinKe
 		"policy_name": tfconfig.StringVariable(jp.FullyQualifiedName()),
 	}
 	if len(allowedJoinKeys) > 0 {
-		m["allowed_join_keys"] = tfconfig.ListVariable(collections.Map(allowedJoinKeys, func(s string) tfconfig.Variable {
-			return tfconfig.StringVariable(s)
-		})...)
+		m["allowed_join_keys"] = config.StringListVariable(allowedJoinKeys...)
 	}
 	return t.WithJoinPolicyValue(
 		tfconfig.ObjectVariable(
@@ -169,7 +163,7 @@ type TableConstraintConfig struct {
 
 func (c TableConstraintConfig) variable() tfconfig.Variable {
 	block := map[string]tfconfig.Variable{
-		"columns": tfconfig.ListVariable(collections.Map(c.Columns, func(v string) tfconfig.Variable { return tfconfig.StringVariable(v) })...),
+		"columns": config.StringListVariable(c.Columns...),
 	}
 	if c.Name != "" {
 		block["name"] = tfconfig.StringVariable(c.Name)
@@ -182,7 +176,7 @@ func (c TableConstraintConfig) variable() tfconfig.Variable {
 	}
 	if c.ReferencedTable != nil {
 		block["table_name"] = tfconfig.StringVariable(c.ReferencedTable.FullyQualifiedName())
-		block["ref_columns"] = tfconfig.ListVariable(collections.Map(c.RefColumns, func(v string) tfconfig.Variable { return tfconfig.StringVariable(v) })...)
+		block["ref_columns"] = config.StringListVariable(c.RefColumns...)
 	}
 	return tfconfig.ObjectVariable(block)
 }

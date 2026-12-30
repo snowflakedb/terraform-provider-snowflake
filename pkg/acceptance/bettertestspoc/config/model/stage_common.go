@@ -1,6 +1,7 @@
 package model
 
 import (
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
@@ -99,11 +100,9 @@ func stageFileFormatCsv(opts sdk.FileFormatCsvOptions) tfconfig.Variable {
 		}
 	}
 	if opts.NullIf != nil {
-		nullIfVars := make([]tfconfig.Variable, len(opts.NullIf.NullIf))
-		for idx, v := range opts.NullIf.NullIf {
-			nullIfVars[idx] = tfconfig.StringVariable(v.S)
-		}
-		csvMap["null_if"] = tfconfig.ListVariable(nullIfVars...)
+		csvMap["null_if"] = config.ListVariableOf(opts.NullIf.NullIf, func(v sdk.NullString) string {
+			return v.S
+		})
 	}
 	if opts.ErrorOnColumnCountMismatch != nil {
 		csvMap["error_on_column_count_mismatch"] = tfconfig.BoolVariable(*opts.ErrorOnColumnCountMismatch)
@@ -166,11 +165,9 @@ func stageFileFormatJson(opts sdk.FileFormatJsonOptions) tfconfig.Variable {
 		jsonMap["multi_line"] = tfconfig.BoolVariable(*opts.MultiLine)
 	}
 	if opts.NullIf != nil {
-		nullIfVars := make([]tfconfig.Variable, len(opts.NullIf.NullIf))
-		for idx, v := range opts.NullIf.NullIf {
-			nullIfVars[idx] = tfconfig.StringVariable(v.S)
-		}
-		jsonMap["null_if"] = tfconfig.ListVariable(nullIfVars...)
+		jsonMap["null_if"] = config.ListVariableOf(opts.NullIf.NullIf, func(v sdk.NullString) string {
+			return v.S
+		})
 	}
 	if opts.FileExtension != nil {
 		jsonMap["file_extension"] = tfconfig.StringVariable(*opts.FileExtension)
@@ -218,11 +215,9 @@ func stageFileFormatAvro(opts sdk.FileFormatAvroOptions) tfconfig.Variable {
 		avroMap["replace_invalid_characters"] = tfconfig.BoolVariable(*opts.ReplaceInvalidCharacters)
 	}
 	if opts.NullIf != nil {
-		nullIfVars := make([]tfconfig.Variable, len(opts.NullIf.NullIf))
-		for idx, v := range opts.NullIf.NullIf {
-			nullIfVars[idx] = tfconfig.StringVariable(v.S)
-		}
-		avroMap["null_if"] = tfconfig.ListVariable(nullIfVars...)
+		avroMap["null_if"] = config.ListVariableOf(opts.NullIf.NullIf, func(v sdk.NullString) string {
+			return v.S
+		})
 	}
 
 	return tfconfig.ListVariable(tfconfig.ObjectVariable(
@@ -243,11 +238,9 @@ func stageFileFormatOrc(opts sdk.FileFormatOrcOptions) tfconfig.Variable {
 		orcMap["replace_invalid_characters"] = tfconfig.BoolVariable(*opts.ReplaceInvalidCharacters)
 	}
 	if opts.NullIf != nil {
-		nullIfVars := make([]tfconfig.Variable, len(opts.NullIf.NullIf))
-		for idx, v := range opts.NullIf.NullIf {
-			nullIfVars[idx] = tfconfig.StringVariable(v.S)
-		}
-		orcMap["null_if"] = tfconfig.ListVariable(nullIfVars...)
+		orcMap["null_if"] = config.ListVariableOf(opts.NullIf.NullIf, func(v sdk.NullString) string {
+			return v.S
+		})
 	}
 
 	return tfconfig.ListVariable(tfconfig.ObjectVariable(
@@ -280,11 +273,9 @@ func stageFileFormatParquet(opts sdk.FileFormatParquetOptions) tfconfig.Variable
 		parquetMap["replace_invalid_characters"] = tfconfig.BoolVariable(*opts.ReplaceInvalidCharacters)
 	}
 	if opts.NullIf != nil {
-		nullIfVars := make([]tfconfig.Variable, len(opts.NullIf.NullIf))
-		for idx, v := range opts.NullIf.NullIf {
-			nullIfVars[idx] = tfconfig.StringVariable(v.S)
-		}
-		parquetMap["null_if"] = tfconfig.ListVariable(nullIfVars...)
+		parquetMap["null_if"] = config.ListVariableOf(opts.NullIf.NullIf, func(v sdk.NullString) string {
+			return v.S
+		})
 	}
 
 	return tfconfig.ListVariable(tfconfig.ObjectVariable(

@@ -1,17 +1,13 @@
 package model
 
 import (
-	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
-
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 func (t *TagAssociationModel) WithObjectIdentifiers(objectIdentifiers []sdk.ObjectIdentifier) *TagAssociationModel {
-	objectIdentifiersStringVariables := make([]tfconfig.Variable, len(objectIdentifiers))
-	for i, v := range objectIdentifiers {
-		objectIdentifiersStringVariables[i] = tfconfig.StringVariable(v.FullyQualifiedName())
-	}
-
-	t.ObjectIdentifiers = tfconfig.SetVariable(objectIdentifiersStringVariables...)
+	t.ObjectIdentifiers = config.SetVariableOf(objectIdentifiers, func(v sdk.ObjectIdentifier) string {
+		return v.FullyQualifiedName()
+	})
 	return t
 }

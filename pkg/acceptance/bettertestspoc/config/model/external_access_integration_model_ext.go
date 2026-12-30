@@ -22,9 +22,7 @@ func ExternalAccessIntegrationFromId(
 
 func (e *ExternalAccessIntegrationModel) WithAllowedAuthenticationSecretsSecrets(secrets []string) *ExternalAccessIntegrationModel {
 	return e.WithAllowedAuthenticationSecretsValue(tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
-		"secrets": tfconfig.SetVariable(
-			collections.Map(secrets, func(v string) tfconfig.Variable { return tfconfig.StringVariable(v) })...,
-		),
+		"secrets": config.StringSetVariable(secrets...),
 	})))
 }
 
@@ -42,9 +40,7 @@ func (e *ExternalAccessIntegrationModel) WithAllowedAuthenticationSecretsNone() 
 
 func (e *ExternalAccessIntegrationModel) WithAllowedApiAuthenticationIntegrationsIntegrations(integrations []string) *ExternalAccessIntegrationModel {
 	return e.WithAllowedApiAuthenticationIntegrationsValue(tfconfig.ListVariable(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
-		"integrations": tfconfig.SetVariable(
-			collections.Map(integrations, func(v string) tfconfig.Variable { return tfconfig.StringVariable(v) })...,
-		),
+		"integrations": config.StringSetVariable(integrations...),
 	})))
 }
 

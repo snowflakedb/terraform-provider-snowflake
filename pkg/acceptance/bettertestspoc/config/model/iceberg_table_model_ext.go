@@ -3,6 +3,7 @@ package model
 import (
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
@@ -59,9 +60,7 @@ func (i *IcebergTableModel) WithColumns(columns ...IcebergTableColumnRequest) *I
 				"policy_name": tfconfig.StringVariable(c.MaskingPolicy.FullyQualifiedName()),
 			}
 			if len(c.MaskingPolicyUsing) > 0 {
-				maskingPolicy["using"] = tfconfig.ListVariable(collections.Map(c.MaskingPolicyUsing, func(s string) tfconfig.Variable {
-					return tfconfig.StringVariable(s)
-				})...)
+				maskingPolicy["using"] = config.StringListVariable(c.MaskingPolicyUsing...)
 			}
 			m["masking_policy"] = tfconfig.ObjectVariable(maskingPolicy)
 		}
@@ -204,9 +203,7 @@ func (i *IcebergTableModel) WithAggregationPolicy(ap sdk.SchemaObjectIdentifier,
 		"policy_name": tfconfig.StringVariable(ap.FullyQualifiedName()),
 	}
 	if len(entityKey) > 0 {
-		m["entity_key"] = tfconfig.ListVariable(collections.Map(entityKey, func(s string) tfconfig.Variable {
-			return tfconfig.StringVariable(s)
-		})...)
+		m["entity_key"] = config.StringListVariable(entityKey...)
 	}
 	return i.WithAggregationPolicyValue(
 		tfconfig.ObjectVariable(

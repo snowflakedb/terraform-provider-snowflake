@@ -2,7 +2,6 @@ package model
 
 import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -18,7 +17,5 @@ func failoverGroupStringList(values []string) tfconfig.Variable {
 	if len(values) == 0 {
 		return config.EmptyListVariable()
 	}
-	return tfconfig.ListVariable(
-		collections.Map(values, func(value string) tfconfig.Variable { return tfconfig.StringVariable(value) })...,
-	)
+	return config.StringListVariable(values...)
 }

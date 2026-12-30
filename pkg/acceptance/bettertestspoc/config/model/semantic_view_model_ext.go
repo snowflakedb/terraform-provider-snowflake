@@ -3,6 +3,7 @@ package model
 import (
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -30,33 +31,27 @@ func (s *SemanticViewModel) WithTables(tables []sdk.LogicalTable) *SemanticViewM
 		}
 		primaryKeys := v.GetPrimaryKeys()
 		if primaryKeys != nil {
-			keys := make([]tfconfig.Variable, len(primaryKeys.PrimaryKey))
-			for j, key := range primaryKeys.PrimaryKey {
-				keys[j] = tfconfig.StringVariable(key.Name)
-			}
-			m["primary_key"] = tfconfig.ListVariable(keys...)
+			m["primary_key"] = config.ListVariableOf(primaryKeys.PrimaryKey, func(key sdk.SemanticViewColumn) string {
+				return key.Name
+			})
 		}
 		uniqueKeys := v.GetUniqueKeys()
 		if uniqueKeys != nil {
 			keys := make([]tfconfig.Variable, len(uniqueKeys))
 			for j, key := range uniqueKeys {
-				uniKeys := make([]tfconfig.Variable, len(key.Unique))
-				for k, uniKey := range key.Unique {
-					uniKeys[k] = tfconfig.StringVariable(uniKey.Name)
-				}
 				keys[j] = tfconfig.ObjectVariable(map[string]tfconfig.Variable{
-					"values": tfconfig.ListVariable(uniKeys...),
+					"values": config.ListVariableOf(key.Unique, func(uniKey sdk.SemanticViewColumn) string {
+						return uniKey.Name
+					}),
 				})
 			}
 			m["unique"] = tfconfig.ListVariable(keys...)
 		}
 		synonyms := v.GetSynonyms()
 		if synonyms != nil {
-			syns := make([]tfconfig.Variable, len(synonyms.WithSynonyms))
-			for j, synonym := range synonyms.WithSynonyms {
-				syns[j] = tfconfig.StringVariable(synonym.Synonym)
-			}
-			m["synonym"] = tfconfig.SetVariable(syns...)
+			m["synonym"] = config.SetVariableOf(synonyms.WithSynonyms, func(synonym sdk.Synonym) string {
+				return synonym.Synonym
+			})
 		}
 		maps[i] = tfconfig.ObjectVariable(m)
 	}
@@ -93,20 +88,16 @@ func (s *SemanticViewModel) WithRelationships(relationships []sdk.SemanticViewRe
 
 		relColumnNames := v.GetRelationshipColumnsNames()
 		if relColumnNames != nil {
-			keys := make([]tfconfig.Variable, len(relColumnNames))
-			for j, key := range relColumnNames {
-				keys[j] = tfconfig.StringVariable(key.Name)
-			}
-			m["relationship_columns"] = tfconfig.ListVariable(keys...)
+			m["relationship_columns"] = config.ListVariableOf(relColumnNames, func(key sdk.SemanticViewColumn) string {
+				return key.Name
+			})
 		}
 
 		relRefColumnNames := v.GetRelationshipRefColumnsNames()
 		if relRefColumnNames != nil {
-			keys := make([]tfconfig.Variable, len(relRefColumnNames))
-			for j, key := range relRefColumnNames {
-				keys[j] = tfconfig.StringVariable(key.Name)
-			}
-			m["referenced_relationship_columns"] = tfconfig.ListVariable(keys...)
+			m["referenced_relationship_columns"] = config.ListVariableOf(relRefColumnNames, func(key sdk.SemanticViewColumn) string {
+				return key.Name
+			})
 		}
 
 		relationshipAlias := v.GetRelationshipAlias()
@@ -141,11 +132,9 @@ func (s *SemanticViewModel) WithMetrics(metrics []sdk.MetricDefinition) *Semanti
 			}
 			synonyms := semExp.GetSynonyms()
 			if synonyms != nil {
-				syns := make([]tfconfig.Variable, len(synonyms.WithSynonyms))
-				for j, synonym := range synonyms.WithSynonyms {
-					syns[j] = tfconfig.StringVariable(synonym.Synonym)
-				}
-				semExpVar["synonym"] = tfconfig.SetVariable(syns...)
+				semExpVar["synonym"] = config.SetVariableOf(synonyms.WithSynonyms, func(synonym sdk.Synonym) string {
+					return synonym.Synonym
+				})
 			}
 			m["semantic_expression"] = tfconfig.ListVariable(tfconfig.ObjectVariable(semExpVar))
 		} else if windFunc != nil {
@@ -202,11 +191,9 @@ func (s *SemanticViewModel) WithFacts(facts []sdk.FactDefinition) *SemanticViewM
 		}
 		synonyms := semExp.GetSynonyms()
 		if synonyms != nil {
-			syns := make([]tfconfig.Variable, len(synonyms.WithSynonyms))
-			for j, synonym := range synonyms.WithSynonyms {
-				syns[j] = tfconfig.StringVariable(synonym.Synonym)
-			}
-			m["synonym"] = tfconfig.SetVariable(syns...)
+			m["synonym"] = config.SetVariableOf(synonyms.WithSynonyms, func(synonym sdk.Synonym) string {
+				return synonym.Synonym
+			})
 		}
 
 		if v.CheckIsPrivateIsNotNil() {
@@ -237,11 +224,9 @@ func (s *SemanticViewModel) WithDimensions(dimensions []sdk.DimensionDefinition)
 		}
 		synonyms := semExp.GetSynonyms()
 		if synonyms != nil {
-			syns := make([]tfconfig.Variable, len(synonyms.WithSynonyms))
-			for j, synonym := range synonyms.WithSynonyms {
-				syns[j] = tfconfig.StringVariable(synonym.Synonym)
-			}
-			m["synonym"] = tfconfig.SetVariable(syns...)
+			m["synonym"] = config.SetVariableOf(synonyms.WithSynonyms, func(synonym sdk.Synonym) string {
+				return synonym.Synonym
+			})
 		}
 		maps[i] = tfconfig.ObjectVariable(m)
 	}

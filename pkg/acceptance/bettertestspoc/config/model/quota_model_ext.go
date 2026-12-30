@@ -48,14 +48,14 @@ func quotaStringSet(values []string) tfconfig.Variable {
 	if len(values) == 0 {
 		return config.EmptyListVariable()
 	}
-	return tfconfig.SetVariable(collections.Map(values, func(v string) tfconfig.Variable { return tfconfig.StringVariable(v) })...)
+	return config.StringSetVariable(values...)
 }
 
 func quotaStringList(values []string) tfconfig.Variable {
 	if len(values) == 0 {
 		return config.EmptyListVariable()
 	}
-	return tfconfig.ListVariable(collections.Map(values, func(v string) tfconfig.Variable { return tfconfig.StringVariable(v) })...)
+	return config.StringListVariable(values...)
 }
 
 func quotaTagValues(tags []QuotaTagValueModel) []tfconfig.Variable {

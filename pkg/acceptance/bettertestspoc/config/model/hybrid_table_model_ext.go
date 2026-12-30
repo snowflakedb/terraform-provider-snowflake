@@ -118,14 +118,10 @@ func (h *HybridTableModel) WithColumn(column []sdk.TableColumnSignature) *Hybrid
 // WithPrimaryKeyConstraint sets the primary_key_constraint block from column
 // signatures. Only Name is used — Type is ignored.
 func (h *HybridTableModel) WithPrimaryKeyConstraint(primaryKey []sdk.TableColumnSignature) *HybridTableModel {
-	cols := collections.Map(primaryKey, func(v sdk.TableColumnSignature) tfconfig.Variable {
-		return tfconfig.StringVariable(v.Name)
-	})
 	h.PrimaryKeyConstraint = tfconfig.SetVariable(
 		tfconfig.MapVariable(map[string]tfconfig.Variable{
-			"columns": tfconfig.ListVariable(cols...),
-		}),
-	)
+			"columns": config.ListVariableOf(primaryKey, func(v sdk.TableColumnSignature) string { return v.Name }),
+		}))
 	return h
 }
 
@@ -141,15 +137,11 @@ func (h *HybridTableModel) WithPrimaryKeyConstraintNameVariable(variableName str
 }
 
 func (h *HybridTableModel) withNamedPrimaryKeyConstraint(name tfconfig.Variable, primaryKey []sdk.TableColumnSignature) *HybridTableModel {
-	cols := collections.Map(primaryKey, func(v sdk.TableColumnSignature) tfconfig.Variable {
-		return tfconfig.StringVariable(v.Name)
-	})
 	h.PrimaryKeyConstraint = tfconfig.SetVariable(
 		tfconfig.ObjectVariable(map[string]tfconfig.Variable{
 			"name":    name,
-			"columns": tfconfig.ListVariable(cols...),
-		}),
-	)
+			"columns": config.ListVariableOf(primaryKey, func(v sdk.TableColumnSignature) string { return v.Name }),
+		}))
 	return h
 }
 
@@ -164,9 +156,8 @@ type HybridTableUniqueConstraintConfig struct {
 func (h *HybridTableModel) WithUniqueConstraints(constraints ...HybridTableUniqueConstraintConfig) *HybridTableModel {
 	objs := make([]tfconfig.Variable, len(constraints))
 	for i, uc := range constraints {
-		colVars := collections.Map(uc.Columns, func(c string) tfconfig.Variable { return tfconfig.StringVariable(c) })
 		m := map[string]tfconfig.Variable{
-			"columns": tfconfig.ListVariable(colVars...),
+			"columns": config.StringListVariable(uc.Columns...),
 		}
 		switch {
 		case uc.NameVariable != "":
@@ -190,14 +181,12 @@ type HybridTableIndexConfig struct {
 func (h *HybridTableModel) WithIndex(indexes ...HybridTableIndexConfig) *HybridTableModel {
 	objs := make([]tfconfig.Variable, len(indexes))
 	for i, idx := range indexes {
-		colVars := collections.Map(idx.Columns, func(c string) tfconfig.Variable { return tfconfig.StringVariable(c) })
 		m := map[string]tfconfig.Variable{
 			"name":    tfconfig.StringVariable(idx.Name),
-			"columns": tfconfig.ListVariable(colVars...),
+			"columns": config.StringListVariable(idx.Columns...),
 		}
 		if len(idx.IncludeColumns) > 0 {
-			incVars := collections.Map(idx.IncludeColumns, func(c string) tfconfig.Variable { return tfconfig.StringVariable(c) })
-			m["include_columns"] = tfconfig.SetVariable(incVars...)
+			m["include_columns"] = config.StringSetVariable(idx.IncludeColumns...)
 		}
 		objs[i] = tfconfig.ObjectVariable(m)
 	}
@@ -217,12 +206,10 @@ type HybridTableForeignKeyConstraintConfig struct {
 func (h *HybridTableModel) WithForeignKeyConstraints(constraints ...HybridTableForeignKeyConstraintConfig) *HybridTableModel {
 	objs := make([]tfconfig.Variable, len(constraints))
 	for i, fk := range constraints {
-		lcVars := collections.Map(fk.Columns, func(c string) tfconfig.Variable { return tfconfig.StringVariable(c) })
-		rcVars := collections.Map(fk.RefColumns, func(c string) tfconfig.Variable { return tfconfig.StringVariable(c) })
 		m := map[string]tfconfig.Variable{
-			"columns":     tfconfig.ListVariable(lcVars...),
+			"columns":     config.StringListVariable(fk.Columns...),
 			"table_name":  tfconfig.StringVariable(fk.TableName),
-			"ref_columns": tfconfig.ListVariable(rcVars...),
+			"ref_columns": config.StringListVariable(fk.RefColumns...),
 		}
 		switch {
 		case fk.NameVariable != "":

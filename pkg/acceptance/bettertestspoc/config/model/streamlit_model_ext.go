@@ -1,9 +1,7 @@
 package model
 
 import (
-	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
-
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -17,10 +15,6 @@ func StreamlitWithIds(
 }
 
 func (s *StreamlitModel) WithExternalAccessIntegrations(integrations ...sdk.AccountObjectIdentifier) *StreamlitModel {
-	s.ExternalAccessIntegrations = tfconfig.SetVariable(
-		collections.Map(integrations, func(role sdk.AccountObjectIdentifier) tfconfig.Variable {
-			return tfconfig.StringVariable(role.Name())
-		})...,
-	)
+	s.ExternalAccessIntegrations = config.SetVariableOf(integrations, func(role sdk.AccountObjectIdentifier) string { return role.Name() })
 	return s
 }

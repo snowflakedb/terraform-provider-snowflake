@@ -36,10 +36,7 @@ func (c *CatalogIntegrationOpenCatalogModel) withRestAuthentication(restAuthenti
 		return c
 	}
 	ra := restAuthentication[0]
-	scopeVars := make([]tfconfig.Variable, len(ra.OauthAllowedScopes))
-	for i, s := range ra.OauthAllowedScopes {
-		scopeVars[i] = tfconfig.StringVariable(s)
-	}
+
 	var oauthClientSecret tfconfig.Variable
 	if oauthClientSecretVariableName != "" {
 		oauthClientSecret = config.VariableReference(oauthClientSecretVariableName)
@@ -49,7 +46,7 @@ func (c *CatalogIntegrationOpenCatalogModel) withRestAuthentication(restAuthenti
 	m := map[string]tfconfig.Variable{
 		"oauth_client_id":      tfconfig.StringVariable(ra.OauthClientId),
 		"oauth_client_secret":  oauthClientSecret,
-		"oauth_allowed_scopes": tfconfig.ListVariable(scopeVars...),
+		"oauth_allowed_scopes": config.StringListVariable(ra.OauthAllowedScopes...),
 	}
 	if ra.OauthTokenUri != nil {
 		m["oauth_token_uri"] = tfconfig.StringVariable(*ra.OauthTokenUri)

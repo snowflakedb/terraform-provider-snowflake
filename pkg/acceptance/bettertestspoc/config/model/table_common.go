@@ -1,14 +1,14 @@
 package model
 
 import (
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/resources"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
 func columnsVariable(columns []sdk.Column) tfconfig.Variable {
-	return tfconfig.ListVariable(collections.Map(columns, func(c sdk.Column) tfconfig.Variable { return tfconfig.StringVariable(c.Value) })...)
+	return config.ListVariableOf(columns, func(c sdk.Column) string { return c.Value })
 }
 
 func setStringIfNotNil(m map[string]tfconfig.Variable, key string, value *string) {

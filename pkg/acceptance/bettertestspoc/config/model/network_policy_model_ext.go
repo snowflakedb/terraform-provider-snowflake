@@ -3,64 +3,34 @@ package model
 import (
 	"fmt"
 
-	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
-
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 func (n *NetworkPolicyModel) WithAllowedNetworkRules(rules ...sdk.SchemaObjectIdentifier) *NetworkPolicyModel {
-	return n.WithAllowedNetworkRuleListValue(
-		tfconfig.SetVariable(
-			collections.Map(rules, func(rule sdk.SchemaObjectIdentifier) tfconfig.Variable {
-				return tfconfig.StringVariable(rule.FullyQualifiedName())
-			})...,
-		),
-	)
+	return n.WithAllowedNetworkRuleListValue(config.SetVariableOf(rules, func(rule sdk.SchemaObjectIdentifier) string { return rule.FullyQualifiedName() }))
 }
 
 func (n *NetworkPolicyModel) WithAllowedNetworkRulesUnquotedNamePart(rules ...sdk.SchemaObjectIdentifier) *NetworkPolicyModel {
-	return n.WithAllowedNetworkRuleListValue(
-		tfconfig.SetVariable(
-			collections.Map(rules, func(rule sdk.SchemaObjectIdentifier) tfconfig.Variable {
-				return tfconfig.StringVariable(fmt.Sprintf("\"%s\".\"%s\".%s", rule.DatabaseName(), rule.SchemaName(), rule.Name()))
-			})...,
-		),
-	)
+	return n.WithAllowedNetworkRuleListValue(config.SetVariableOf(rules, func(rule sdk.SchemaObjectIdentifier) string {
+		return fmt.Sprintf("\"%s\".\"%s\".%s", rule.DatabaseName(), rule.SchemaName(), rule.Name())
+	}))
 }
 
 func (n *NetworkPolicyModel) WithBlockedNetworkRules(rules ...sdk.SchemaObjectIdentifier) *NetworkPolicyModel {
-	return n.WithBlockedNetworkRuleListValue(
-		tfconfig.SetVariable(
-			collections.Map(rules, func(rule sdk.SchemaObjectIdentifier) tfconfig.Variable {
-				return tfconfig.StringVariable(rule.FullyQualifiedName())
-			})...,
-		),
-	)
+	return n.WithBlockedNetworkRuleListValue(config.SetVariableOf(rules, func(rule sdk.SchemaObjectIdentifier) string { return rule.FullyQualifiedName() }))
 }
 
 func (n *NetworkPolicyModel) WithBlockedNetworkRulesUnquotedNamePart(rules ...sdk.SchemaObjectIdentifier) *NetworkPolicyModel {
-	return n.WithBlockedNetworkRuleListValue(
-		tfconfig.SetVariable(
-			collections.Map(rules, func(rule sdk.SchemaObjectIdentifier) tfconfig.Variable {
-				return tfconfig.StringVariable(fmt.Sprintf("\"%s\".\"%s\".%s", rule.DatabaseName(), rule.SchemaName(), rule.Name()))
-			})...,
-		),
-	)
+	return n.WithBlockedNetworkRuleListValue(config.SetVariableOf(rules, func(rule sdk.SchemaObjectIdentifier) string {
+		return fmt.Sprintf("\"%s\".\"%s\".%s", rule.DatabaseName(), rule.SchemaName(), rule.Name())
+	}))
 }
 
 func (n *NetworkPolicyModel) WithAllowedIps(ips ...string) *NetworkPolicyModel {
-	return n.WithAllowedIpListValue(
-		tfconfig.SetVariable(
-			collections.Map(ips, func(ip string) tfconfig.Variable { return tfconfig.StringVariable(ip) })...,
-		),
-	)
+	return n.WithAllowedIpListValue(config.StringSetVariable(ips...))
 }
 
 func (n *NetworkPolicyModel) WithBlockedIps(ips ...string) *NetworkPolicyModel {
-	return n.WithBlockedIpListValue(
-		tfconfig.SetVariable(
-			collections.Map(ips, func(ip string) tfconfig.Variable { return tfconfig.StringVariable(ip) })...,
-		),
-	)
+	return n.WithBlockedIpListValue(config.StringSetVariable(ips...))
 }

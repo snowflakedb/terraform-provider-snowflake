@@ -1,44 +1,26 @@
 package model
 
 import (
-	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
-
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthBlockedRoles(roles ...sdk.AccountObjectIdentifier) *ExternalOauthSecurityIntegrationModel {
-	e.ExternalOauthBlockedRolesList = tfconfig.SetVariable(
-		collections.Map(roles, func(role sdk.AccountObjectIdentifier) tfconfig.Variable {
-			return tfconfig.StringVariable(role.Name())
-		})...,
-	)
+	e.ExternalOauthBlockedRolesList = config.SetVariableOf(roles, func(role sdk.AccountObjectIdentifier) string { return role.Name() })
 	return e
 }
 
 func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthAllowedRoles(roles ...sdk.AccountObjectIdentifier) *ExternalOauthSecurityIntegrationModel {
-	e.ExternalOauthAllowedRolesList = tfconfig.SetVariable(
-		collections.Map(roles, func(role sdk.AccountObjectIdentifier) tfconfig.Variable {
-			return tfconfig.StringVariable(role.Name())
-		})...,
-	)
+	e.ExternalOauthAllowedRolesList = config.SetVariableOf(roles, func(role sdk.AccountObjectIdentifier) string { return role.Name() })
 	return e
 }
 
 func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthAudiences(values ...string) *ExternalOauthSecurityIntegrationModel {
-	e.ExternalOauthAudienceList = tfconfig.SetVariable(
-		collections.Map(values, func(value string) tfconfig.Variable {
-			return tfconfig.StringVariable(value)
-		})...,
-	)
+	e.ExternalOauthAudienceList = config.StringSetVariable(values...)
 	return e
 }
 
 func (e *ExternalOauthSecurityIntegrationModel) WithExternalOauthJwsKeysUrls(urls ...string) *ExternalOauthSecurityIntegrationModel {
-	e.ExternalOauthJwsKeysUrl = tfconfig.SetVariable(
-		collections.Map(urls, func(url string) tfconfig.Variable {
-			return tfconfig.StringVariable(url)
-		})...,
-	)
+	e.ExternalOauthJwsKeysUrl = config.StringSetVariable(urls...)
 	return e
 }

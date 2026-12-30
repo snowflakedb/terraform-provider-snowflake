@@ -1,17 +1,12 @@
 package model
 
 import (
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
-	"github.com/hashicorp/terraform-plugin-testing/config"
 )
 
 func (c *PrimaryConnectionModel) WithEnableFailover(toAccount ...sdk.AccountIdentifier) *PrimaryConnectionModel {
-	variables := make([]config.Variable, 0, len(toAccount))
-	for _, v := range toAccount {
-		variables = append(variables, config.StringVariable(v.Name()))
-	}
-
-	c.EnableFailoverToAccounts = config.ListVariable(variables...)
+	c.EnableFailoverToAccounts = config.ListVariableOf(toAccount, func(v sdk.AccountIdentifier) string { return v.Name() })
 
 	return c
 }

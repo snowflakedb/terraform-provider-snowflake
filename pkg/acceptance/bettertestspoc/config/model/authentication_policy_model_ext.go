@@ -1,7 +1,7 @@
 package model
 
 import (
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
@@ -23,11 +23,7 @@ func (a *AuthenticationPolicyModel) WithMfaPolicy(mfaPolicy sdk.AuthenticationPo
 		m["enforce_mfa_on_external_authentication"] = tfconfig.StringVariable(string(*mfaPolicy.EnforceMfaOnExternalAuthentication))
 	}
 	if mfaPolicy.AllowedMethods != nil {
-		m["allowed_methods"] = tfconfig.ListVariable(
-			collections.Map(mfaPolicy.AllowedMethods, func(allowedMethod sdk.MfaPolicyAllowedMethodsOption) tfconfig.Variable {
-				return tfconfig.StringVariable(string(allowedMethod))
-			})...,
-		)
+		m["allowed_methods"] = config.ListVariableOf(mfaPolicy.AllowedMethods, func(allowedMethod sdk.MfaPolicyAllowedMethodsOption) string { return string(allowedMethod) })
 	}
 	return a.WithMfaPolicyValue(tfconfig.ObjectVariable(m))
 }
@@ -47,11 +43,9 @@ func (a *AuthenticationPolicyModel) WithPatPolicy(patPolicy sdk.AuthenticationPo
 		m["require_role_restriction_for_person_users"] = tfconfig.BoolVariable(*patPolicy.RequireRoleRestrictionForPersonUsers)
 	}
 	if patPolicy.BlockedRolesList != nil {
-		m["blocked_roles_list"] = tfconfig.SetVariable(
-			collections.Map(patPolicy.BlockedRolesList, func(blockedRole string) tfconfig.Variable {
-				return tfconfig.StringVariable(sdk.NewAccountObjectIdentifierFromFullyQualifiedName(blockedRole).Name())
-			})...,
-		)
+		m["blocked_roles_list"] = config.SetVariableOf(patPolicy.BlockedRolesList, func(blockedRole string) string {
+			return sdk.NewAccountObjectIdentifierFromFullyQualifiedName(blockedRole).Name()
+		})
 	}
 	if patPolicy.NetworkPolicyEvaluation != nil {
 		m["network_policy_evaluation"] = tfconfig.StringVariable(string(*patPolicy.NetworkPolicyEvaluation))
@@ -62,32 +56,16 @@ func (a *AuthenticationPolicyModel) WithPatPolicy(patPolicy sdk.AuthenticationPo
 func (a *AuthenticationPolicyModel) WithWorkloadIdentityPolicy(workloadIdentityPolicy sdk.AuthenticationPolicyWorkloadIdentityPolicyRequest) *AuthenticationPolicyModel {
 	m := make(map[string]tfconfig.Variable)
 	if workloadIdentityPolicy.AllowedProviders != nil {
-		m["allowed_providers"] = tfconfig.SetVariable(
-			collections.Map(workloadIdentityPolicy.AllowedProviders, func(allowedProvider sdk.AllowedProviderOption) tfconfig.Variable {
-				return tfconfig.StringVariable(string(allowedProvider))
-			})...,
-		)
+		m["allowed_providers"] = config.SetVariableOf(workloadIdentityPolicy.AllowedProviders, func(allowedProvider sdk.AllowedProviderOption) string { return string(allowedProvider) })
 	}
 	if workloadIdentityPolicy.AllowedAwsAccounts != nil {
-		m["allowed_aws_accounts"] = tfconfig.SetVariable(
-			collections.Map(workloadIdentityPolicy.AllowedAwsAccounts, func(allowedAwsAccount string) tfconfig.Variable {
-				return tfconfig.StringVariable(allowedAwsAccount)
-			})...,
-		)
+		m["allowed_aws_accounts"] = config.StringSetVariable(workloadIdentityPolicy.AllowedAwsAccounts...)
 	}
 	if workloadIdentityPolicy.AllowedAzureIssuers != nil {
-		m["allowed_azure_issuers"] = tfconfig.SetVariable(
-			collections.Map(workloadIdentityPolicy.AllowedAzureIssuers, func(allowedAzureIssuer string) tfconfig.Variable {
-				return tfconfig.StringVariable(allowedAzureIssuer)
-			})...,
-		)
+		m["allowed_azure_issuers"] = config.StringSetVariable(workloadIdentityPolicy.AllowedAzureIssuers...)
 	}
 	if workloadIdentityPolicy.AllowedOidcIssuers != nil {
-		m["allowed_oidc_issuers"] = tfconfig.SetVariable(
-			collections.Map(workloadIdentityPolicy.AllowedOidcIssuers, func(allowedOidcIssuer string) tfconfig.Variable {
-				return tfconfig.StringVariable(allowedOidcIssuer)
-			})...,
-		)
+		m["allowed_oidc_issuers"] = config.StringSetVariable(workloadIdentityPolicy.AllowedOidcIssuers...)
 	}
 	return a.WithWorkloadIdentityPolicyValue(tfconfig.ObjectVariable(m))
 }

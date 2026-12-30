@@ -1,6 +1,7 @@
 package model
 
 import (
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -49,11 +50,7 @@ func UserDefaultWorkloadIdentityOidcVariable(issuer, subject string, audienceLis
 		"subject": tfconfig.StringVariable(subject),
 	}
 	if len(audienceList) > 0 {
-		audiences := make([]tfconfig.Variable, len(audienceList))
-		for i, a := range audienceList {
-			audiences[i] = tfconfig.StringVariable(a)
-		}
-		m["oidc_audience_list"] = tfconfig.ListVariable(audiences...)
+		m["oidc_audience_list"] = config.StringListVariable(audienceList...)
 	}
 
 	return tfconfig.ObjectVariable(

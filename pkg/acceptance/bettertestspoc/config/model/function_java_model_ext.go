@@ -5,6 +5,7 @@ import (
 
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/datatypes"
@@ -82,11 +83,7 @@ func (f *FunctionJavaModel) WithImports(imports ...sdk.NormalizedPath) *Function
 }
 
 func (f *FunctionJavaModel) WithExternalAccessIntegrations(ids ...sdk.AccountObjectIdentifier) *FunctionJavaModel {
-	return f.WithExternalAccessIntegrationsValue(
-		tfconfig.SetVariable(
-			collections.Map(ids, func(id sdk.AccountObjectIdentifier) tfconfig.Variable { return tfconfig.StringVariable(id.Name()) })...,
-		),
-	)
+	return f.WithExternalAccessIntegrationsValue(config.SetVariableOf(ids, func(id sdk.AccountObjectIdentifier) string { return id.Name() }))
 }
 
 func (f *FunctionJavaModel) WithSecrets(secrets map[string]sdk.SchemaObjectIdentifier) *FunctionJavaModel {

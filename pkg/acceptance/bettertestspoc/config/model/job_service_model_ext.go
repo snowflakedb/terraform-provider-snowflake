@@ -118,11 +118,5 @@ func (s *JobServiceModel) WithFromSpecificationTemplateOnStage(stageId sdk.Schem
 }
 
 func (f *JobServiceModel) WithExternalAccessIntegrations(ids ...sdk.AccountObjectIdentifier) *JobServiceModel {
-	return f.WithExternalAccessIntegrationsValue(
-		tfconfig.SetVariable(
-			collections.Map(ids, func(id sdk.AccountObjectIdentifier) tfconfig.Variable {
-				return tfconfig.StringVariable(id.FullyQualifiedName())
-			})...,
-		),
-	)
+	return f.WithExternalAccessIntegrationsValue(config.SetVariableOf(ids, func(id sdk.AccountObjectIdentifier) string { return id.FullyQualifiedName() }))
 }

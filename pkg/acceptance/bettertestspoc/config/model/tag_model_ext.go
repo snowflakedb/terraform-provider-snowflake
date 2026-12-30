@@ -3,6 +3,7 @@ package model
 import (
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -11,12 +12,9 @@ func TagBase(resourceName string, tagId sdk.SchemaObjectIdentifier) *TagModel {
 }
 
 func (t *TagModel) WithMaskingPolicies(maskingPolicies ...sdk.SchemaObjectIdentifier) *TagModel {
-	maskingPoliciesStringVariables := make([]tfconfig.Variable, len(maskingPolicies))
-	for i, v := range maskingPolicies {
-		maskingPoliciesStringVariables[i] = tfconfig.StringVariable(v.FullyQualifiedName())
-	}
-
-	t.MaskingPolicies = tfconfig.SetVariable(maskingPoliciesStringVariables...)
+	t.MaskingPolicies = config.SetVariableOf(maskingPolicies, func(v sdk.SchemaObjectIdentifier) string {
+		return v.FullyQualifiedName()
+	})
 	return t
 }
 

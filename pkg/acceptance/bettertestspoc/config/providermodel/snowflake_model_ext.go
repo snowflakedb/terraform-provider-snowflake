@@ -83,29 +83,21 @@ func (m *SnowflakeModel) WithDisableConsoleLoginBool(disableConsoleLogin bool) *
 }
 
 func (m *SnowflakeModel) WithPreviewFeaturesEnabled(previewFeaturesEnabled ...string) *SnowflakeModel {
-	previewFeaturesEnabledStringVariables := make([]tfconfig.Variable, len(previewFeaturesEnabled))
-	for i, v := range previewFeaturesEnabled {
-		previewFeaturesEnabledStringVariables[i] = tfconfig.StringVariable(v)
-	}
-	m.PreviewFeaturesEnabled = tfconfig.SetVariable(previewFeaturesEnabledStringVariables...)
+	m.PreviewFeaturesEnabled = config.StringSetVariable(previewFeaturesEnabled...)
 	return m
 }
 
 func (m *SnowflakeModel) WithExperimentalFeaturesEnabled(experimentalFeatures ...experimentalfeatures.ExperimentalFeature) *SnowflakeModel {
-	experimentalFeaturesEnabledStringVariables := make([]tfconfig.Variable, len(experimentalFeatures))
-	for i, v := range experimentalFeatures {
-		experimentalFeaturesEnabledStringVariables[i] = tfconfig.StringVariable(string(v))
-	}
-	m.ExperimentalFeaturesEnabled = tfconfig.SetVariable(experimentalFeaturesEnabledStringVariables...)
+	m.ExperimentalFeaturesEnabled = config.SetVariableOf(experimentalFeatures, func(v experimentalfeatures.ExperimentalFeature) string {
+		return string(v)
+	})
 	return m
 }
 
 func (m *SnowflakeModel) WithExperimentalFeaturesDisabled(experimentalFeatures ...experimentalfeatures.ExperimentalFeature) *SnowflakeModel {
-	experimentalFeaturesDisabledStringVariables := make([]tfconfig.Variable, len(experimentalFeatures))
-	for i, v := range experimentalFeatures {
-		experimentalFeaturesDisabledStringVariables[i] = tfconfig.StringVariable(string(v))
-	}
-	m.ExperimentalFeaturesDisabled = tfconfig.SetVariable(experimentalFeaturesDisabledStringVariables...)
+	m.ExperimentalFeaturesDisabled = config.SetVariableOf(experimentalFeatures, func(v experimentalfeatures.ExperimentalFeature) string {
+		return string(v)
+	})
 	return m
 }
 

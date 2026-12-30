@@ -118,11 +118,5 @@ func (s *ServiceModel) WithFromSpecificationTemplateOnStage(stageId sdk.SchemaOb
 }
 
 func (f *ServiceModel) WithExternalAccessIntegrations(ids ...sdk.AccountObjectIdentifier) *ServiceModel {
-	return f.WithExternalAccessIntegrationsValue(
-		tfconfig.SetVariable(
-			collections.Map(ids, func(id sdk.AccountObjectIdentifier) tfconfig.Variable {
-				return tfconfig.StringVariable(id.FullyQualifiedName())
-			})...,
-		),
-	)
+	return f.WithExternalAccessIntegrationsValue(config.SetVariableOf(ids, func(id sdk.AccountObjectIdentifier) string { return id.FullyQualifiedName() }))
 }
