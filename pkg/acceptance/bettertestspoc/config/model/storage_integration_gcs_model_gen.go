@@ -37,7 +37,7 @@ func StorageIntegrationGcs(
 	s := &StorageIntegrationGcsModel{ResourceModelMeta: config.Meta(resourceName, resources.StorageIntegrationGcs)}
 	s.WithName(name)
 	s.WithEnabled(enabled)
-	s.WithStorageAllowedLocations(storageAllowedLocations)
+	s.WithStorageAllowedLocationsSdk(storageAllowedLocations...)
 	return s
 }
 
@@ -49,7 +49,7 @@ func StorageIntegrationGcsWithDefaultMeta(
 	s := &StorageIntegrationGcsModel{ResourceModelMeta: config.DefaultMeta(resources.StorageIntegrationGcs)}
 	s.WithName(name)
 	s.WithEnabled(enabled)
-	s.WithStorageAllowedLocations(storageAllowedLocations)
+	s.WithStorageAllowedLocationsSdk(storageAllowedLocations...)
 	return s
 }
 
@@ -109,9 +109,19 @@ func (s *StorageIntegrationGcsModel) WithFullyQualifiedName(fullyQualifiedName s
 	return s
 }
 
-// storage_allowed_locations attribute type is not yet supported, so WithStorageAllowedLocations can't be generated
+func (s *StorageIntegrationGcsModel) WithStorageAllowedLocationsSdk(storageAllowedLocations ...sdk.StorageLocation) *StorageIntegrationGcsModel {
+	s.StorageAllowedLocations = config.SetVariableOf(storageAllowedLocations, func(value sdk.StorageLocation) string {
+		return value.Path
+	})
+	return s
+}
 
-// storage_blocked_locations attribute type is not yet supported, so WithStorageBlockedLocations can't be generated
+func (s *StorageIntegrationGcsModel) WithStorageBlockedLocationsSdk(storageBlockedLocations ...sdk.StorageLocation) *StorageIntegrationGcsModel {
+	s.StorageBlockedLocations = config.SetVariableOf(storageBlockedLocations, func(value sdk.StorageLocation) string {
+		return value.Path
+	})
+	return s
+}
 
 //////////////////////////////////////////
 // below it's possible to set any value //

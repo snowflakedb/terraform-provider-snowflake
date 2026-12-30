@@ -235,7 +235,17 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 		"storage_provider": genhelpers.EnumHint("StorageProvider"),
 	},
 	"StorageIntegrationAws": {
-		"storage_provider": genhelpers.EnumHint("S3Protocol"),
+		"storage_allowed_locations": genhelpers.StorageLocationHint(),
+		"storage_blocked_locations": genhelpers.StorageLocationHint(),
+		"storage_provider":          genhelpers.EnumHint("S3Protocol"),
+	},
+	"StorageIntegrationAzure": {
+		"storage_allowed_locations": genhelpers.StorageLocationHint(),
+		"storage_blocked_locations": genhelpers.StorageLocationHint(),
+	},
+	"StorageIntegrationGcs": {
+		"storage_allowed_locations": genhelpers.StorageLocationHint(),
+		"storage_blocked_locations": genhelpers.StorageLocationHint(),
 	},
 	"StorageLifecyclePolicy": {
 		"archive_tier": genhelpers.EnumHint("StorageLifecyclePolicyArchiveTier"),

@@ -52,11 +52,11 @@ func TestAcc_StorageIntegrationAzure_BasicUseCase(t *testing.T) {
 	storageIntegrationAzureModelNoAttributes := model.StorageIntegrationAzure("w", id.Name(), azureTenantId, false, allowedLocations)
 
 	storageIntegrationAzureAllAttributes := model.StorageIntegrationAzure("w", id.Name(), azureTenantId, false, allowedLocations).
-		WithStorageBlockedLocations(blockedLocations).
+		WithStorageBlockedLocationsSdk(blockedLocations...).
 		WithComment(comment)
 
 	storageIntegrationAzureAllAttributesChanged := model.StorageIntegrationAzure("w", id.Name(), azureTenantId, true, allowedLocations2).
-		WithStorageBlockedLocations(blockedLocations2).
+		WithStorageBlockedLocationsSdk(blockedLocations2...).
 		WithComment(newComment)
 
 	resource.Test(t, resource.TestCase{
@@ -79,7 +79,7 @@ func TestAcc_StorageIntegrationAzure_BasicUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationAzureResource(t, storageIntegrationAzureModelNoAttributes.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanFalse).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
+						HasStorageAllowedLocationsSdk(allowedLocations...).
 						HasStorageBlockedLocationsEmpty().
 						HasCommentString("").
 						HasUsePrivatelinkEndpointString(r.BooleanDefault).
@@ -148,8 +148,8 @@ func TestAcc_StorageIntegrationAzure_BasicUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationAzureResource(t, storageIntegrationAzureAllAttributes.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanFalse).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
-						HasStorageBlockedLocationsStorageLocation(blockedLocations...).
+						HasStorageAllowedLocationsSdk(allowedLocations...).
+						HasStorageBlockedLocationsSdk(blockedLocations...).
 						HasCommentString(comment).
 						HasUsePrivatelinkEndpointString(r.BooleanDefault).
 						HasAzureTenantIdString(azureTenantId),
@@ -184,8 +184,8 @@ func TestAcc_StorageIntegrationAzure_BasicUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationAzureResource(t, storageIntegrationAzureAllAttributesChanged.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanTrue).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations2...).
-						HasStorageBlockedLocationsStorageLocation(blockedLocations2...).
+						HasStorageAllowedLocationsSdk(allowedLocations2...).
+						HasStorageBlockedLocationsSdk(blockedLocations2...).
 						HasCommentString(newComment).
 						HasUsePrivatelinkEndpointString(r.BooleanDefault).
 						HasAzureTenantIdString(azureTenantId),
@@ -234,7 +234,7 @@ func TestAcc_StorageIntegrationAzure_BasicUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationAzureResource(t, storageIntegrationAzureModelNoAttributes.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanFalse).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
+						HasStorageAllowedLocationsSdk(allowedLocations...).
 						HasStorageBlockedLocationsEmpty().
 						HasCommentString("").
 						HasUsePrivatelinkEndpointString(r.BooleanDefault).
@@ -280,7 +280,7 @@ func TestAcc_StorageIntegrationAzure_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 
 	storageIntegrationAzureAllAttributes := model.StorageIntegrationAzure("w", id.Name(), azureTenantId, false, allowedLocations).
-		WithStorageBlockedLocations(blockedLocations).
+		WithStorageBlockedLocationsSdk(blockedLocations...).
 		WithComment(comment).
 		WithUsePrivatelinkEndpoint(r.BooleanFalse)
 
@@ -306,8 +306,8 @@ func TestAcc_StorageIntegrationAzure_CompleteUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationAzureResource(t, ref).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanFalse).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
-						HasStorageBlockedLocationsStorageLocation(blockedLocations...).
+						HasStorageAllowedLocationsSdk(allowedLocations...).
+						HasStorageBlockedLocationsSdk(blockedLocations...).
 						HasCommentString(comment).
 						HasUsePrivatelinkEndpointString(r.BooleanFalse).
 						HasAzureTenantIdString(azureTenantId),
@@ -365,7 +365,7 @@ func TestAcc_StorageIntegrationAzure_Import(t *testing.T) {
 	basicStorageIntegrationAzureModel := model.StorageIntegrationAzure("w1", basicId.Name(), azureTenantId, false, allowedLocations)
 
 	completeStorageIntegrationAzureModel := model.StorageIntegrationAzure("w2", completeId.Name(), azureTenantId, false, allowedLocations).
-		WithStorageBlockedLocations(blockedLocations).
+		WithStorageBlockedLocationsSdk(blockedLocations...).
 		WithComment(comment).
 		WithUsePrivatelinkEndpoint("false")
 
@@ -530,7 +530,7 @@ func TestAcc_StorageIntegrationAzure_AllowedLocationsUnordered(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.StorageIntegrationAzureResource(t, storageIntegrationAzureModel.ResourceReference()).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...),
+						HasStorageAllowedLocationsSdk(allowedLocations...),
 					resourceshowoutputassert.StorageIntegrationAzureDescribeOutput(t, storageIntegrationAzureModel.ResourceReference()).
 						HasAllowedLocations(allowedLocations...),
 				),
@@ -552,7 +552,7 @@ func TestAcc_StorageIntegrationAzure_AllowedLocationsUnordered(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.StorageIntegrationAzureResource(t, storageIntegrationAzureModel.ResourceReference()).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...),
+						HasStorageAllowedLocationsSdk(allowedLocations...),
 					resourceshowoutputassert.StorageIntegrationAzureDescribeOutput(t, storageIntegrationAzureModel.ResourceReference()).
 						HasAllowedLocations(allowedLocationsDifferentOrder...),
 				),
@@ -568,7 +568,7 @@ func TestAcc_StorageIntegrationAzure_AllowedLocationsUnordered(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.StorageIntegrationAzureResource(t, storageIntegrationAzureModel2.ResourceReference()).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...),
+						HasStorageAllowedLocationsSdk(allowedLocations...),
 					resourceshowoutputassert.StorageIntegrationAzureDescribeOutput(t, storageIntegrationAzureModel2.ResourceReference()).
 						HasAllowedLocations(allowedLocationsDifferentOrder...),
 				),

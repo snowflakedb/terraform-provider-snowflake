@@ -112,17 +112,17 @@ func TestAcc_StorageIntegrations_CompleteUseCase(t *testing.T) {
 	awsExternalId := "some_external_id"
 
 	storageIntegrationAws := model.StorageIntegrationAws("w", awsIntegrationId.Name(), false, awsAllowedLocations, awsRoleArn, sdk.RegularS3Protocol).
-		WithStorageBlockedLocations(awsBlockedLocations).
+		WithStorageBlockedLocationsSdk(awsBlockedLocations...).
 		WithComment(comment).
 		WithStorageAwsExternalId(awsExternalId).
 		WithStorageAwsObjectAcl("bucket-owner-full-control")
 
 	storageIntegrationAzure := model.StorageIntegrationAzure("w", azureIntegrationId.Name(), azureTenantId, false, azureAllowedLocations).
-		WithStorageBlockedLocations(azureBlockedLocations).
+		WithStorageBlockedLocationsSdk(azureBlockedLocations...).
 		WithComment(comment)
 
 	storageIntegrationGcs := model.StorageIntegrationGcs("w", gcsIntegrationId.Name(), false, gcsAllowedLocations).
-		WithStorageBlockedLocations(gcsBlockedLocations).
+		WithStorageBlockedLocationsSdk(gcsBlockedLocations...).
 		WithComment(comment)
 
 	awsNoDescribe := datasourcemodel.StorageIntegrations("test").

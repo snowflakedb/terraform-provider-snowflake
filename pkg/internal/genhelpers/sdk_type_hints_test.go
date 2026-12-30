@@ -13,6 +13,7 @@ func Test_SdkTypeHints(t *testing.T) {
 			{Name: "log_level", AttributeType: schema.TypeString},
 			{Name: "network_policy", AttributeType: schema.TypeString},
 			{Name: "families", AttributeType: schema.TypeSet, AttributeSubType: schema.TypeString},
+			{Name: "locations", AttributeType: schema.TypeList, AttributeSubType: schema.TypeString},
 			{Name: "count", AttributeType: schema.TypeInt},
 			{Name: "blocks", AttributeType: schema.TypeList, AttributeSubType: schema.TypeMap},
 		}},
@@ -25,11 +26,13 @@ func Test_SdkTypeHints(t *testing.T) {
 			"log_level":      EnumHint("LogLevel"),
 			"network_policy": IdentifierHint("AccountObjectIdentifier"),
 			"families":       EnumHint("PoolFamily"),
+			"locations":      StorageLocationHint(),
 		}}
 		hints.Validate(schemas, notFromSsot)
 		require.Equal(t, SdkValueType{SdkType: "sdk.LogLevel", SdkKind: "enum"}, hints.For("Widget", "log_level"))
 		require.Equal(t, SdkValueType{SdkType: "sdk.AccountObjectIdentifier", SdkKind: "identifier"}, hints.For("Widget", "network_policy"))
 		require.Equal(t, SdkValueType{SdkType: "sdk.PoolFamily", SdkKind: "enum"}, hints.For("Widget", "families"))
+		require.Equal(t, SdkValueType{SdkType: "sdk.StorageLocation", SdkKind: "storage_location"}, hints.For("Widget", "locations"))
 		require.Empty(t, hints.For("Widget", "count"))
 		require.Empty(t, hints.For("Gadget", "log_level"))
 		require.Empty(t, SdkTypeHints(nil).For("Widget", "log_level"))

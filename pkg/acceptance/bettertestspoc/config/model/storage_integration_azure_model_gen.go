@@ -41,7 +41,7 @@ func StorageIntegrationAzure(
 	s.WithName(name)
 	s.WithAzureTenantId(azureTenantId)
 	s.WithEnabled(enabled)
-	s.WithStorageAllowedLocations(storageAllowedLocations)
+	s.WithStorageAllowedLocationsSdk(storageAllowedLocations...)
 	return s
 }
 
@@ -55,7 +55,7 @@ func StorageIntegrationAzureWithDefaultMeta(
 	s.WithName(name)
 	s.WithAzureTenantId(azureTenantId)
 	s.WithEnabled(enabled)
-	s.WithStorageAllowedLocations(storageAllowedLocations)
+	s.WithStorageAllowedLocationsSdk(storageAllowedLocations...)
 	return s
 }
 
@@ -120,9 +120,19 @@ func (s *StorageIntegrationAzureModel) WithFullyQualifiedName(fullyQualifiedName
 	return s
 }
 
-// storage_allowed_locations attribute type is not yet supported, so WithStorageAllowedLocations can't be generated
+func (s *StorageIntegrationAzureModel) WithStorageAllowedLocationsSdk(storageAllowedLocations ...sdk.StorageLocation) *StorageIntegrationAzureModel {
+	s.StorageAllowedLocations = config.SetVariableOf(storageAllowedLocations, func(value sdk.StorageLocation) string {
+		return value.Path
+	})
+	return s
+}
 
-// storage_blocked_locations attribute type is not yet supported, so WithStorageBlockedLocations can't be generated
+func (s *StorageIntegrationAzureModel) WithStorageBlockedLocationsSdk(storageBlockedLocations ...sdk.StorageLocation) *StorageIntegrationAzureModel {
+	s.StorageBlockedLocations = config.SetVariableOf(storageBlockedLocations, func(value sdk.StorageLocation) string {
+		return value.Path
+	})
+	return s
+}
 
 func (s *StorageIntegrationAzureModel) WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint string) *StorageIntegrationAzureModel {
 	s.UsePrivatelinkEndpoint = tfconfig.StringVariable(usePrivatelinkEndpoint)

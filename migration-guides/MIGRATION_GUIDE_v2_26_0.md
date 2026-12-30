@@ -214,7 +214,7 @@ We added optional [`use_privatelink_endpoint`](https://docs.snowflake.com/en/sql
 
 For Git over Private Link, use `snowflake_api_integration_git_repository_oauth2` for OAuth 2.0 and `snowflake_api_integration_git_repository_token` for a personal access token. `snowflake_api_integration_git_repository_private_link` cannot set OAuth fields.
 
-`use_privatelink_endpoint` accepts `true` or `false`. You can write them as booleans (`true`, `false`) instead of strings (`"true"`, `"false"`), because Terraform converts them. When the field is not set, the provider stores the special value `default` in the state, which means Snowflake uses its own default and the provider does not send the parameter. You cannot set `default` explicitly in the configuration.### *(improvement)* `snowflake_replication_group` keeps an unset `allowed_integration_types` null
+`use_privatelink_endpoint` accepts `true` or `false`. You can write them as booleans (`true`, `false`) instead of strings (`"true"`, `"false"`), because Terraform converts them. When the field is not set, the provider stores the special value `default` in the state, which means Snowflake uses its own default and the provider does not send the parameter. You cannot set `default` explicitly in the configuration.
 
 ### *(improvement)* `snowflake_replication_group` keeps an unset `allowed_integration_types` null
 

@@ -48,7 +48,7 @@ func (a ResourceConfigBuilderAttributeModel) TypedConstructorArg() bool {
 	switch a.SdkKind {
 	case "enum":
 		return a.SdkType != ""
-	case "identifier":
+	case "identifier", "storage_location":
 		return a.SdkType != "" && (a.IsList() || a.IsSet())
 	default:
 		return false

@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type StorageIntegrationAzureResourceAssert struct {
@@ -62,8 +64,22 @@ func (s *StorageIntegrationAzureResourceAssert) HasStorageAllowedLocations(expec
 	return s
 }
 
+func (s *StorageIntegrationAzureResourceAssert) HasStorageAllowedLocationsSdk(expected ...sdk.StorageLocation) *StorageIntegrationAzureResourceAssert {
+	s.SetContainsExactlyStringValues("storage_allowed_locations", collections.Map(expected, func(value sdk.StorageLocation) string {
+		return value.Path
+	})...)
+	return s
+}
+
 func (s *StorageIntegrationAzureResourceAssert) HasStorageBlockedLocations(expected ...string) *StorageIntegrationAzureResourceAssert {
 	s.SetContainsExactlyStringValues("storage_blocked_locations", expected...)
+	return s
+}
+
+func (s *StorageIntegrationAzureResourceAssert) HasStorageBlockedLocationsSdk(expected ...sdk.StorageLocation) *StorageIntegrationAzureResourceAssert {
+	s.SetContainsExactlyStringValues("storage_blocked_locations", collections.Map(expected, func(value sdk.StorageLocation) string {
+		return value.Path
+	})...)
 	return s
 }
 

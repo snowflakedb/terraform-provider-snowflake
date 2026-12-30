@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -58,6 +59,13 @@ func (s *StorageIntegrationAwsResourceAssert) HasStorageAllowedLocations(expecte
 	return s
 }
 
+func (s *StorageIntegrationAwsResourceAssert) HasStorageAllowedLocationsSdk(expected ...sdk.StorageLocation) *StorageIntegrationAwsResourceAssert {
+	s.SetContainsExactlyStringValues("storage_allowed_locations", collections.Map(expected, func(value sdk.StorageLocation) string {
+		return value.Path
+	})...)
+	return s
+}
+
 func (s *StorageIntegrationAwsResourceAssert) HasStorageAwsExternalId(expected string) *StorageIntegrationAwsResourceAssert {
 	s.StringValueSet("storage_aws_external_id", expected)
 	return s
@@ -75,6 +83,13 @@ func (s *StorageIntegrationAwsResourceAssert) HasStorageAwsRoleArn(expected stri
 
 func (s *StorageIntegrationAwsResourceAssert) HasStorageBlockedLocations(expected ...string) *StorageIntegrationAwsResourceAssert {
 	s.SetContainsExactlyStringValues("storage_blocked_locations", expected...)
+	return s
+}
+
+func (s *StorageIntegrationAwsResourceAssert) HasStorageBlockedLocationsSdk(expected ...sdk.StorageLocation) *StorageIntegrationAwsResourceAssert {
+	s.SetContainsExactlyStringValues("storage_blocked_locations", collections.Map(expected, func(value sdk.StorageLocation) string {
+		return value.Path
+	})...)
 	return s
 }
 

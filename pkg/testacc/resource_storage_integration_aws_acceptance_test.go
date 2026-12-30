@@ -56,20 +56,20 @@ func TestAcc_StorageIntegrationAws_BasicUseCase(t *testing.T) {
 	storageIntegrationAwsModelNoAttributes := model.StorageIntegrationAws("w", id.Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol)
 
 	storageIntegrationAwsAllAttributes := model.StorageIntegrationAws("w", id.Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol).
-		WithStorageBlockedLocations(blockedLocations).
+		WithStorageBlockedLocationsSdk(blockedLocations...).
 		WithComment(comment).
 		WithStorageAwsExternalId(externalId).
 		WithStorageAwsObjectAcl("bucket-owner-full-control")
 
 	storageIntegrationAwsAllAttributesChanged := model.StorageIntegrationAws("w", id.Name(), true, allowedLocations2, awsRoleArn, sdk.RegularS3Protocol).
-		WithStorageBlockedLocations(blockedLocations2).
+		WithStorageBlockedLocationsSdk(blockedLocations2...).
 		WithUsePrivatelinkEndpoint(r.BooleanTrue).
 		WithComment(newComment).
 		WithStorageAwsExternalId(externalId2).
 		WithStorageAwsObjectAcl("bucket-owner-full-control")
 
 	storageIntegrationAwsAllAttributesChangedWithDifferentExternalId := model.StorageIntegrationAws("w", id.Name(), true, allowedLocations2, awsRoleArn, sdk.RegularS3Protocol).
-		WithStorageBlockedLocations(blockedLocations2).
+		WithStorageBlockedLocationsSdk(blockedLocations2...).
 		WithUsePrivatelinkEndpoint(r.BooleanTrue).
 		WithComment(newComment).
 		WithStorageAwsExternalId(externalId3).
@@ -95,7 +95,7 @@ func TestAcc_StorageIntegrationAws_BasicUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationAwsResource(t, storageIntegrationAwsModelNoAttributes.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanFalse).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
+						HasStorageAllowedLocationsSdk(allowedLocations...).
 						HasStorageBlockedLocationsEmpty().
 						HasCommentString("").
 						HasStorageAwsRoleArnString(awsRoleArn).
@@ -166,8 +166,8 @@ func TestAcc_StorageIntegrationAws_BasicUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationAwsResource(t, storageIntegrationAwsAllAttributes.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanFalse).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
-						HasStorageBlockedLocationsStorageLocation(blockedLocations...).
+						HasStorageAllowedLocationsSdk(allowedLocations...).
+						HasStorageBlockedLocationsSdk(blockedLocations...).
 						HasCommentString(comment).
 						HasStorageAwsRoleArnString(awsRoleArn).
 						HasStorageAwsExternalIdString(externalId).
@@ -205,8 +205,8 @@ func TestAcc_StorageIntegrationAws_BasicUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationAwsResource(t, storageIntegrationAwsAllAttributesChanged.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanTrue).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations2...).
-						HasStorageBlockedLocationsStorageLocation(blockedLocations2...).
+						HasStorageAllowedLocationsSdk(allowedLocations2...).
+						HasStorageBlockedLocationsSdk(blockedLocations2...).
 						HasCommentString(newComment).
 						HasStorageAwsRoleArnString(awsRoleArn).
 						HasStorageAwsExternalIdString(externalId2).
@@ -294,7 +294,7 @@ func TestAcc_StorageIntegrationAws_BasicUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationAwsResource(t, storageIntegrationAwsModelNoAttributes.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanFalse).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
+						HasStorageAllowedLocationsSdk(allowedLocations...).
 						HasStorageBlockedLocationsEmpty().
 						HasCommentString("").
 						HasStorageAwsRoleArnString(awsRoleArn).
@@ -341,7 +341,7 @@ func TestAcc_StorageIntegrationAws_CompleteUseCase(t *testing.T) {
 	externalId := "some_external_id"
 
 	complete := model.StorageIntegrationAws("w", id.Name(), true, allowedLocations, awsRoleArn, sdk.RegularS3Protocol).
-		WithStorageBlockedLocations(blockedLocations).
+		WithStorageBlockedLocationsSdk(blockedLocations...).
 		WithComment(comment).
 		WithUsePrivatelinkEndpoint(r.BooleanTrue).
 		WithStorageAwsExternalId(externalId).
@@ -363,8 +363,8 @@ func TestAcc_StorageIntegrationAws_CompleteUseCase(t *testing.T) {
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanTrue).
 						HasStorageProviderEnum(sdk.RegularS3Protocol).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
-						HasStorageBlockedLocationsStorageLocation(blockedLocations...).
+						HasStorageAllowedLocationsSdk(allowedLocations...).
+						HasStorageBlockedLocationsSdk(blockedLocations...).
 						HasCommentString(comment).
 						HasUsePrivatelinkEndpointString(r.BooleanTrue).
 						HasStorageAwsRoleArnString(awsRoleArn).
@@ -427,7 +427,7 @@ func TestAcc_StorageIntegrationAws_Import(t *testing.T) {
 	basicStorageIntegrationAwsModel := model.StorageIntegrationAws("w1", basicId.Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol)
 
 	completeStorageIntegrationAwsModel := model.StorageIntegrationAws("w2", completeId.Name(), false, allowedLocations, awsRoleArn, sdk.RegularS3Protocol).
-		WithStorageBlockedLocations(blockedLocations).
+		WithStorageBlockedLocationsSdk(blockedLocations...).
 		WithComment(comment).
 		WithStorageAwsExternalId(externalId).
 		WithUsePrivatelinkEndpoint("true").
@@ -608,7 +608,7 @@ func TestAcc_StorageIntegrationAws_AllowedLocationsUnordered(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.StorageIntegrationAwsResource(t, storageIntegrationAwsModel.ResourceReference()).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...),
+						HasStorageAllowedLocationsSdk(allowedLocations...),
 					resourceshowoutputassert.StorageIntegrationAwsDescribeOutput(t, storageIntegrationAwsModel.ResourceReference()).
 						HasAllowedLocations(allowedLocations...),
 				),
@@ -630,7 +630,7 @@ func TestAcc_StorageIntegrationAws_AllowedLocationsUnordered(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.StorageIntegrationAwsResource(t, storageIntegrationAwsModel.ResourceReference()).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...),
+						HasStorageAllowedLocationsSdk(allowedLocations...),
 					resourceshowoutputassert.StorageIntegrationAwsDescribeOutput(t, storageIntegrationAwsModel.ResourceReference()).
 						HasAllowedLocations(allowedLocationsDifferentOrder...),
 				),
@@ -646,7 +646,7 @@ func TestAcc_StorageIntegrationAws_AllowedLocationsUnordered(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.StorageIntegrationAwsResource(t, storageIntegrationAwsModel2.ResourceReference()).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...),
+						HasStorageAllowedLocationsSdk(allowedLocations...),
 					resourceshowoutputassert.StorageIntegrationAwsDescribeOutput(t, storageIntegrationAwsModel2.ResourceReference()).
 						HasAllowedLocations(allowedLocationsDifferentOrder...),
 				),

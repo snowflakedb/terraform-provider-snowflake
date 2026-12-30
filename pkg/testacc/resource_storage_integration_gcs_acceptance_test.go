@@ -49,11 +49,11 @@ func TestAcc_StorageIntegrationGcs_BasicUseCase(t *testing.T) {
 	storageIntegrationGcsModelNoAttributes := model.StorageIntegrationGcs("w", id.Name(), false, allowedLocations)
 
 	storageIntegrationGcsAllAttributes := model.StorageIntegrationGcs("w", id.Name(), false, allowedLocations).
-		WithStorageBlockedLocations(blockedLocations).
+		WithStorageBlockedLocationsSdk(blockedLocations...).
 		WithComment(comment)
 
 	storageIntegrationGcsAllAttributesChanged := model.StorageIntegrationGcs("w", id.Name(), true, allowedLocations2).
-		WithStorageBlockedLocations(blockedLocations2).
+		WithStorageBlockedLocationsSdk(blockedLocations2...).
 		WithComment(newComment)
 
 	resource.Test(t, resource.TestCase{
@@ -76,7 +76,7 @@ func TestAcc_StorageIntegrationGcs_BasicUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationGcsResource(t, storageIntegrationGcsModelNoAttributes.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanFalse).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
+						HasStorageAllowedLocationsSdk(allowedLocations...).
 						HasStorageBlockedLocationsEmpty().
 						HasCommentString(""),
 					resourceshowoutputassert.StorageIntegrationShowOutput(t, storageIntegrationGcsModelNoAttributes.ResourceReference()).
@@ -125,8 +125,8 @@ func TestAcc_StorageIntegrationGcs_BasicUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationGcsResource(t, storageIntegrationGcsAllAttributes.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanFalse).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
-						HasStorageBlockedLocationsStorageLocation(blockedLocations...).
+						HasStorageAllowedLocationsSdk(allowedLocations...).
+						HasStorageBlockedLocationsSdk(blockedLocations...).
 						HasCommentString(comment),
 					resourceshowoutputassert.StorageIntegrationShowOutput(t, storageIntegrationGcsAllAttributes.ResourceReference()).
 						HasName(id.Name()).
@@ -157,8 +157,8 @@ func TestAcc_StorageIntegrationGcs_BasicUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationGcsResource(t, storageIntegrationGcsAllAttributesChanged.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanTrue).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations2...).
-						HasStorageBlockedLocationsStorageLocation(blockedLocations2...).
+						HasStorageAllowedLocationsSdk(allowedLocations2...).
+						HasStorageBlockedLocationsSdk(blockedLocations2...).
 						HasCommentString(newComment),
 					resourceshowoutputassert.StorageIntegrationShowOutput(t, storageIntegrationGcsAllAttributesChanged.ResourceReference()).
 						HasName(id.Name()).
@@ -195,7 +195,7 @@ func TestAcc_StorageIntegrationGcs_BasicUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationGcsResource(t, storageIntegrationGcsModelNoAttributes.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanFalse).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
+						HasStorageAllowedLocationsSdk(allowedLocations...).
 						HasStorageBlockedLocationsEmpty().
 						HasCommentString(""),
 					resourceshowoutputassert.StorageIntegrationShowOutput(t, storageIntegrationGcsModelNoAttributes.ResourceReference()).
@@ -233,7 +233,7 @@ func TestAcc_StorageIntegrationGcs_CompleteUseCase(t *testing.T) {
 	comment := random.Comment()
 
 	complete := model.StorageIntegrationGcs("w", id.Name(), false, allowedLocations).
-		WithStorageBlockedLocations(blockedLocations).
+		WithStorageBlockedLocationsSdk(blockedLocations...).
 		WithComment(comment)
 
 	resource.Test(t, resource.TestCase{
@@ -251,8 +251,8 @@ func TestAcc_StorageIntegrationGcs_CompleteUseCase(t *testing.T) {
 					resourceassert.StorageIntegrationGcsResource(t, complete.ResourceReference()).
 						HasNameString(id.Name()).
 						HasEnabledString(r.BooleanFalse).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...).
-						HasStorageBlockedLocationsStorageLocation(blockedLocations...).
+						HasStorageAllowedLocationsSdk(allowedLocations...).
+						HasStorageBlockedLocationsSdk(blockedLocations...).
 						HasCommentString(comment),
 					resourceshowoutputassert.StorageIntegrationShowOutput(t, complete.ResourceReference()).
 						HasName(id.Name()).
@@ -378,7 +378,7 @@ func TestAcc_StorageIntegrationGcs_AllowedLocationsUnordered(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.StorageIntegrationGcsResource(t, storageIntegrationGcsModel.ResourceReference()).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...),
+						HasStorageAllowedLocationsSdk(allowedLocations...),
 					resourceshowoutputassert.StorageIntegrationGcsDescribeOutput(t, storageIntegrationGcsModel.ResourceReference()).
 						HasAllowedLocations(allowedLocations...),
 				),
@@ -400,7 +400,7 @@ func TestAcc_StorageIntegrationGcs_AllowedLocationsUnordered(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.StorageIntegrationGcsResource(t, storageIntegrationGcsModel.ResourceReference()).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...),
+						HasStorageAllowedLocationsSdk(allowedLocations...),
 					resourceshowoutputassert.StorageIntegrationGcsDescribeOutput(t, storageIntegrationGcsModel.ResourceReference()).
 						HasAllowedLocations(allowedLocationsDifferentOrder...),
 				),
@@ -416,7 +416,7 @@ func TestAcc_StorageIntegrationGcs_AllowedLocationsUnordered(t *testing.T) {
 				Check: assertThat(
 					t,
 					resourceassert.StorageIntegrationGcsResource(t, storageIntegrationGcsModel2.ResourceReference()).
-						HasStorageAllowedLocationsStorageLocation(allowedLocations...),
+						HasStorageAllowedLocationsSdk(allowedLocations...),
 					resourceshowoutputassert.StorageIntegrationGcsDescribeOutput(t, storageIntegrationGcsModel2.ResourceReference()).
 						HasAllowedLocations(allowedLocationsDifferentOrder...),
 				),

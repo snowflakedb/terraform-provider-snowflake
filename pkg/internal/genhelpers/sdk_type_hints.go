@@ -30,6 +30,11 @@ func IdentifierHint(name string) SdkTypeHint {
 	return SdkTypeHint{SdkType: "sdk." + name, SdkKind: "identifier"}
 }
 
+// StorageLocationHint is an attribute holding the path of an sdk.StorageLocation.
+func StorageLocationHint() SdkTypeHint {
+	return SdkTypeHint{SdkType: "sdk.StorageLocation", SdkKind: "storage_location"}
+}
+
 // SdkTypeHints are the hints by resource name, as in the resource schema definitions, and then by attribute name.
 // For a list or a set, the hint describes one element, like SdkValueType does for a collection.
 // Temporary, see SdkTypeHint. Validate rejects the hints of a resource that is generated from ssot, so a migrated object cannot keep stale ones.
@@ -57,7 +62,7 @@ func (h SdkTypeHints) Validate(schemas []ResourceSchemaDetails, generatedFromSso
 		}
 		for _, attribute := range sortedKeys(h[resource]) {
 			hint := h[resource][attribute]
-			if !strings.HasPrefix(hint.SdkType, "sdk.") || len(hint.SdkType) == len("sdk.") || (hint.SdkKind != "enum" && hint.SdkKind != "identifier") {
+			if !strings.HasPrefix(hint.SdkType, "sdk.") || len(hint.SdkType) == len("sdk.") || (hint.SdkKind != "enum" && hint.SdkKind != "identifier" && hint.SdkKind != "storage_location") {
 				panic(fmt.Sprintf("sdk type hints: %s.%s has an incomplete hint %+v", resource, attribute, hint))
 			}
 			schemaIdx := slices.IndexFunc(schemas[details].Attributes, func(a SchemaAttribute) bool { return a.Name == attribute })

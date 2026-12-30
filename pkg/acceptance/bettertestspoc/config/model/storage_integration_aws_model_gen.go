@@ -44,7 +44,7 @@ func StorageIntegrationAws(
 	s := &StorageIntegrationAwsModel{ResourceModelMeta: config.Meta(resourceName, resources.StorageIntegrationAws)}
 	s.WithName(name)
 	s.WithEnabled(enabled)
-	s.WithStorageAllowedLocations(storageAllowedLocations)
+	s.WithStorageAllowedLocationsSdk(storageAllowedLocations...)
 	s.WithStorageAwsRoleArn(storageAwsRoleArn)
 	s.WithStorageProviderEnum(storageProvider)
 	return s
@@ -60,7 +60,7 @@ func StorageIntegrationAwsWithDefaultMeta(
 	s := &StorageIntegrationAwsModel{ResourceModelMeta: config.DefaultMeta(resources.StorageIntegrationAws)}
 	s.WithName(name)
 	s.WithEnabled(enabled)
-	s.WithStorageAllowedLocations(storageAllowedLocations)
+	s.WithStorageAllowedLocationsSdk(storageAllowedLocations...)
 	s.WithStorageAwsRoleArn(storageAwsRoleArn)
 	s.WithStorageProviderEnum(storageProvider)
 	return s
@@ -122,7 +122,12 @@ func (s *StorageIntegrationAwsModel) WithFullyQualifiedName(fullyQualifiedName s
 	return s
 }
 
-// storage_allowed_locations attribute type is not yet supported, so WithStorageAllowedLocations can't be generated
+func (s *StorageIntegrationAwsModel) WithStorageAllowedLocationsSdk(storageAllowedLocations ...sdk.StorageLocation) *StorageIntegrationAwsModel {
+	s.StorageAllowedLocations = config.SetVariableOf(storageAllowedLocations, func(value sdk.StorageLocation) string {
+		return value.Path
+	})
+	return s
+}
 
 func (s *StorageIntegrationAwsModel) WithStorageAwsExternalId(storageAwsExternalId string) *StorageIntegrationAwsModel {
 	s.StorageAwsExternalId = tfconfig.StringVariable(storageAwsExternalId)
@@ -139,7 +144,12 @@ func (s *StorageIntegrationAwsModel) WithStorageAwsRoleArn(storageAwsRoleArn str
 	return s
 }
 
-// storage_blocked_locations attribute type is not yet supported, so WithStorageBlockedLocations can't be generated
+func (s *StorageIntegrationAwsModel) WithStorageBlockedLocationsSdk(storageBlockedLocations ...sdk.StorageLocation) *StorageIntegrationAwsModel {
+	s.StorageBlockedLocations = config.SetVariableOf(storageBlockedLocations, func(value sdk.StorageLocation) string {
+		return value.Path
+	})
+	return s
+}
 
 func (s *StorageIntegrationAwsModel) WithStorageProvider(storageProvider string) *StorageIntegrationAwsModel {
 	s.StorageProvider = tfconfig.StringVariable(storageProvider)

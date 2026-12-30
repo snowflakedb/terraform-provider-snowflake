@@ -79,7 +79,7 @@ func (d defaultGenerationPartName) GenerationPartName() string { return string(d
 const DefaultGenerationPart defaultGenerationPartName = "default"
 
 // SdkValueType is the richer Go type generated beside the Terraform storage type.
-// SdkType is empty for schema-reflected fields. SdkKind is "bool", "enum", or "identifier" when SdkType is set.
+// SdkType is empty for schema-reflected fields. SdkKind is "bool", "enum", "identifier", or "storage_location" when SdkType is set.
 type SdkValueType struct {
 	SdkType string
 	SdkKind string
@@ -104,6 +104,8 @@ func SdkValueMapper(kind, sdkType string) Mapper {
 	switch kind {
 	case "bool":
 		return FormatBool
+	case "storage_location":
+		return Path
 	case "identifier":
 		if sdkType == "sdk.AccountObjectIdentifier" {
 			return Name
