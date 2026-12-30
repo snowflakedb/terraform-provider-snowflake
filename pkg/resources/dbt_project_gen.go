@@ -8,6 +8,7 @@ import (
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/registration"
@@ -116,7 +117,6 @@ func ReadDbtProjectFunc(withExternalChangesMarking bool) tfschema.ReadContextFun
 
 		if err = setStateToValuesFromConfig(d, dbtProjectSchema, []string{
 			"dbt_version",
-			"external_access_integrations",
 			"auto_compile",
 			"default_writeback",
 		}); err != nil {
@@ -267,6 +267,7 @@ func dbtProjectSetConfigFields(d *tfschema.ResourceData, obj *sdk.DbtProject) er
 	return errors.Join(
 		d.Set("default_target", obj.DefaultTarget),
 		d.Set("default_environment", obj.DefaultEnvironment),
+		d.Set("external_access_integrations", collections.Map(obj.ExternalAccessIntegrations, sdk.AccountObjectIdentifier.Name)),
 		d.Set("comment", obj.Comment),
 	)
 }

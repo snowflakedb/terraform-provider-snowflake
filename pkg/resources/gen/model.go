@@ -486,9 +486,10 @@ func findColumn(columns []ssot.Column, name string) (ssot.Column, bool) {
 
 func (m ResourceModel) applyReadFromShow(pairs []attributePair) {
 	for _, pair := range pairs {
-		_, hasShowColumn := findColumn(m.ShowColumns, pair.def.Name)
+		_, hasShowColumn := findAttributeColumn(m.ShowColumns, pair.def.Name, pair.def.EffectiveShowName())
 		pair.out.ReadFromShow = readFromShow(pair.def, hasShowColumn) || m.readsDerivedAttribute(pair.def)
 		pair.out.HasSnowflakeDefault = pair.def.HasSnowflakeDefault
+		pair.out.ShowValueAdjusted = pair.def.ShowValueAdjusted
 		pair.out.FixedValue = pair.def.FixedValue
 		pair.out.ShowKey = pair.def.EffectiveShowName()
 		pair.out.ConvertsInPlace = pair.def.UpdateMapping != nil

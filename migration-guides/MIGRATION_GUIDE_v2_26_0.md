@@ -199,6 +199,14 @@ We added optional [`use_privatelink_endpoint`](https://docs.snowflake.com/en/sql
 For Git over Private Link, use `snowflake_api_integration_git_repository_oauth2` for OAuth 2.0 and `snowflake_api_integration_git_repository_token` for a personal access token. `snowflake_api_integration_git_repository_private_link` cannot set OAuth fields.
 
 `use_privatelink_endpoint` accepts `true` or `false`. You can write them as booleans (`true`, `false`) instead of strings (`"true"`, `"false"`), because Terraform converts them. When the field is not set, the provider stores the special value `default` in the state, which means Snowflake uses its own default and the provider does not send the parameter. You cannot set `default` explicitly in the configuration.
+### *(improvement)* `snowflake_replication_group` keeps an unset `allowed_integration_types` null
+
+Previously, [`snowflake_replication_group`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/replication_group) stored an empty list in the state for `allowed_integration_types` after create or import, when the attribute was omitted and the group has no integration types. The provider now keeps it null, the same way it does for `backup_instance_families` in `snowflake_compute_pool`. A change of the integration types made outside Terraform is still detected.
+
+Replication groups that are already in your state keep the value they have until they are recreated or imported again. The plan does not change. Only a configuration that uses the value of `snowflake_replication_group.<name>.allowed_integration_types` as a list, such as `length(...)` or `for_each`, needs to handle null for a group that is created or imported with this version. This resource is still in preview and will be reworked in the future.
+
+No configuration changes are required unless your configuration uses the attribute value as described above.
+
 ### *(improvement)* `snowflake_share` stores `accounts` fully qualified
 
 [`snowflake_share`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/share) now stores each account of `accounts` in the state as `"ORGANIZATION_NAME"."ACCOUNT_NAME"`, like [`snowflake_failover_group`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/failover_group) and [`snowflake_replication_group`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/replication_group) already do for `allowed_accounts`. Previously, it stored `ORGANIZATION_NAME.ACCOUNT_NAME`. This resource is still in preview and will be reworked in the future.

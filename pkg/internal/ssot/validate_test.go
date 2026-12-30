@@ -2781,3 +2781,32 @@ func Test_ValidateObject_derivedAttributes(t *testing.T) {
 		})
 	}
 }
+
+func Test_ValidateObject_showValueAdjusted(t *testing.T) {
+	object := func(change func(*Object)) Object {
+		accounts := Attribute{Name: "allowed_accounts", Type: AttrSet, ShowValueAdjusted: true, Elem: &Attribute{Type: AttrIdentifier, IdentifierType: "AccountIdentifier"}}
+		obj := Object{
+			Name:          "Pool",
+			Attributes:    []Attribute{accounts},
+			Show:          OutputSpec{Columns: []*Attribute{&accounts}},
+			ResourceHooks: []ResourceHookOption{WithAfterSetConfigFields(ExtCall())},
+		}
+		change(&obj)
+		return obj
+	}
+
+	require.NotPanics(t, func() { ValidateObject(object(func(*Object) {})) })
+
+	require.PanicsWithValue(t, `object "Pool": attribute "allowed_accounts" sets ShowValueAdjusted but is not a SHOW column`, func() {
+		ValidateObject(object(func(o *Object) { o.Show = OutputSpec{} }))
+	})
+	require.PanicsWithValue(t, `object "Pool": attribute "allowed_accounts" sets ShowValueAdjusted and HasSnowflakeDefault, but the ext writes it on every read`, func() {
+		ValidateObject(object(func(o *Object) { o.Attributes[0].HasSnowflakeDefault = true }))
+	})
+	require.PanicsWithValue(t, `object "Pool": attribute "allowed_accounts" sets ShowValueAdjusted, which needs WithAfterSetConfigFields(ExtCall())`, func() {
+		ValidateObject(object(func(o *Object) { o.ResourceHooks = nil }))
+	})
+	require.PanicsWithValue(t, `object "Pool": attribute "allowed_accounts" sets ShowValueAdjusted, which needs WithAfterSetConfigFields(ExtCall())`, func() {
+		ValidateObject(object(func(o *Object) { o.ResourceHooks = []ResourceHookOption{WithAfterSetConfigFields(Generated())} }))
+	})
+}

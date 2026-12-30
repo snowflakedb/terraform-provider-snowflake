@@ -21,6 +21,8 @@ type ResourceAttribute struct {
 	Classified ssot.ClassifiedField
 	// HasSnowflakeDefault is copied from the definition: Snowflake reports a value when the configuration omits it.
 	HasSnowflakeDefault bool
+	// ShowValueAdjusted is copied from the definition: the AfterSetConfigFields ext writes the attribute.
+	ShowValueAdjusted bool
 	// FixedValue is copied from the definition: the constant the resource always creates, so an import of another value is rejected.
 	FixedValue string
 	// ConvertsInPlace is true when the definition has an update mapping, so an object of another type is converted with ALTER.

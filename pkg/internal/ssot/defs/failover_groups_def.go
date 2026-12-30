@@ -208,12 +208,14 @@ var FailoverGroupAttrs = struct {
 		SetSql:       failoverGroupEnumList(FailoverGroupIntegrationType, false),
 	},
 	AllowedAccounts: ssot.Attribute{
-		Name:          "allowed_accounts",
-		Type:          ssot.AttrSet,
-		Required:      true,
-		CreateMapping: ssot.ListValueCreate("toFailoverGroupAllowedAccounts"),
-		Description:   "Target accounts, in the form `<organization_name>.<account_name>`, to which replication and failover is enabled. Snowflake adds the source account to every failover group, so do not list it.",
-		Elem:          &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountIdentifier"},
+		Name:     "allowed_accounts",
+		Type:     ssot.AttrSet,
+		Required: true,
+		// SHOW also lists the source account, which the ext leaves out.
+		ShowValueAdjusted: true,
+		CreateMapping:     ssot.ListValueCreate("toFailoverGroupAllowedAccounts"),
+		Description:       "Target accounts, in the form `<organization_name>.<account_name>`, to which replication and failover is enabled. Snowflake adds the source account to every failover group, so do not list it.",
+		Elem:              &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountIdentifier"},
 		// The handwritten converter skips a value that is not org.account instead of failing; the parser keeps that.
 		OptionalInDb: true,
 		CustomParser: "ParseCommaSeparatedFailoverGroupAllowedAccountArray",
@@ -266,13 +268,15 @@ var FailoverGroupAttrs = struct {
 	},
 	// The documentation lists the SHOW column as read_only, but SHOW returns is_primary_read_only: TRUE or FALSE on a primary group, NULL on a secondary group.
 	ReadOnly: ssot.Attribute{
-		Name:           "read_only",
-		ShowName:       "is_primary_read_only",
-		Type:           ssot.AttrBool,
-		NativeBool:     true,
-		OptionalInShow: true,
-		OptionalInDb:   true,
-		Description:    "Enables the read-only mode of a primary failover group. Snowflake rejects changes to `object_types`, `allowed_databases`, `allowed_external_volumes`, `allowed_shares` and `allowed_integration_types` in this mode, so set it to false (or remove it) before changing them. With the `FAILOVER_GROUP_READ_ONLY_AUTO_SWITCH` experiment listed in [`experimental_features_enabled`](../#experimental_features_enabled-1) in the provider block, the provider leaves the read-only mode and enters it again around these changes.",
+		Name:     "read_only",
+		ShowName: "is_primary_read_only",
+		// SHOW returns NULL on a secondary group, which the ext stores as false.
+		ShowValueAdjusted: true,
+		Type:              ssot.AttrBool,
+		NativeBool:        true,
+		OptionalInShow:    true,
+		OptionalInDb:      true,
+		Description:       "Enables the read-only mode of a primary failover group. Snowflake rejects changes to `object_types`, `allowed_databases`, `allowed_external_volumes`, `allowed_shares` and `allowed_integration_types` in this mode, so set it to false (or remove it) before changing them. With the `FAILOVER_GROUP_READ_ONLY_AUTO_SWITCH` experiment listed in [`experimental_features_enabled`](../#experimental_features_enabled-1) in the provider block, the provider leaves the read-only mode and enters it again around these changes.",
 	},
 	// SHOW primary is org.account.name. It is not the AS REPLICA OF argument.
 	Primary: ssot.Attribute{
@@ -540,9 +544,9 @@ var FailoverGroup = ssot.Object{
 		ssot.WithApplySetUnset(ssot.ExtCall()),
 		ssot.WithAlterSetInSdk(ssot.ExtCall()),
 		ssot.WithAlterUnsetInSdk(ssot.Omitted()),
-		// SHOW stores identifier lists as SDK values, and the allowed databases and shares come from separate SHOW commands.
-		// TODO [next PRs]: Generate it once SetConfigFields converts a list of identifiers and a list of enums (see config_fields.go).
-		ssot.WithSetConfigFields(ssot.ExtCall()),
+		// The allowed databases and shares come from separate SHOW commands, and the optimized refresh from two SHOW columns, so the ext writes them.
+		ssot.WithSetConfigFields(ssot.Generated()),
+		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithHandleExternalChanges(ssot.Omitted()),
 		ssot.WithHierarchyRename(ssot.Generated()),
 		ssot.WithCustomizeDiff(ssot.Generated()),

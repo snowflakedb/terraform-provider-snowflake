@@ -32,18 +32,16 @@ func configFieldSets(obj ssot.Object, m ResourceModel) []ConfigFieldSet {
 			sets = append(sets, ConfigFieldSet{Name: attr.Name, Expr: derived.StateValue(derived.Value("obj"))})
 			continue
 		}
-		col, ok := findColumn(m.ShowColumns, attr.Name)
+		if attr.ShowValueAdjusted {
+			continue
+		}
+		col, ok := findAttributeColumn(m.ShowColumns, attr.Name, attr.ShowKey)
 		if !ok || attr.CreateOnly || len(attr.Children) > 0 || len(col.Attr.Children) > 0 {
 			continue
 		}
 		if _, skip := excluded[attr.Name]; skip {
 			continue
 		}
-		// TODO [next PRs]: Support a list of identifiers and a list of enums, as collections.Map(obj.<Column>, <Identifier>.Name or
-		// FullyQualifiedName) and enumStrings(obj.<Column>). Until then, the failover and replication groups write their lists in
-		// SetConfigFieldsExt, because a generated d.Set cannot write a slice of SDK values into a list of strings. A SHOW column
-		// that the ext fills from another query (allowed_accounts, allowed_databases, allowed_shares) also needs a way to be left out
-		// of the generated write.
 		expr, mapper := configFieldCode(obj, col)
 		// TODO [next PRs]: An attribute that is only in DESCRIBE and has no default is not read directly yet, its ext writes it.
 		// Generate that read from the DESCRIBE column too, keyed on its OptionalInShow.
@@ -109,16 +107,41 @@ func describeColumnSupported(col ssot.Column) bool {
 	}
 }
 
+// findAttributeColumn is the column of an attribute: the one with its name, or else the one named like its SHOW key, such as
+// the to column of the accounts of a share.
+func findAttributeColumn(columns []ssot.Column, name, showKey string) (ssot.Column, bool) {
+	if col, ok := findColumn(columns, name); ok {
+		return col, true
+	}
+	if showKey == "" || showKey == name {
+		return ssot.Column{}, false
+	}
+	return findColumn(columns, showKey)
+}
+
+// identifierMethod is the method that writes an identifier into state: the name of an account object, the fully qualified
+// name of any other.
+func identifierMethod(identifierType string) string {
+	if identifierType == "AccountObjectIdentifier" {
+		return "Name"
+	}
+	return "FullyQualifiedName"
+}
+
 // configFieldCode is the state expression of a SHOW column. An identifier is written as its name, and an optional one is
-// cleared when nil.
+// cleared when nil. A list or a set of identifiers is mapped to their names, because d.Set cannot write SDK identifiers into
+// a list of strings.
 func configFieldCode(obj ssot.Object, col ssot.Column) (expr string, mapper string) {
+	if (col.Attr.Type == ssot.AttrSet || col.Attr.Type == ssot.AttrList) && col.Attr.Elem != nil && col.Attr.Elem.Type == ssot.AttrIdentifier {
+		if col.Attr.OptionalInShow {
+			panic(fmt.Sprintf("object %q: the optional list of identifiers %q is not generated", obj.Name, col.Attr.Name))
+		}
+		return fmt.Sprintf("collections.Map(obj.%s, sdk.%s.%s)", col.GoName(), col.Attr.Elem.IdentifierType, identifierMethod(col.Attr.Elem.IdentifierType)), ""
+	}
 	if col.Attr.Type != ssot.AttrIdentifier {
 		return showValueCode(obj, col), ""
 	}
-	method := "Name"
-	if col.Attr.IdentifierType != "AccountObjectIdentifier" {
-		method = "FullyQualifiedName"
-	}
+	method := identifierMethod(col.Attr.IdentifierType)
 	field := "obj." + col.GoName()
 	if col.Attr.OptionalInShow {
 		return field, fmt.Sprintf("(*sdk.%s).%s", col.Attr.IdentifierType, method)

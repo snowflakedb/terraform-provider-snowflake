@@ -38,8 +38,31 @@ func setStateField(attr ResourceAttribute) bool {
 }
 
 // readFromShow reports an optional attribute with a SHOW column that Read takes from SHOW on every read instead of the
-// config: Snowflake does not default it, so it returns the value as set, or empty when unset.
+// config: Snowflake does not default it, so it returns the value as set, or empty when unset. A set of strings, enums,
+// identifiers, or ints counts, because SetConfigFields converts its elements. An attribute whose SHOW value is adjusted is
+// read from SHOW too, by the ext.
 func readFromShow(attr ssot.Attribute, hasShowColumn bool) bool {
-	return hasShowColumn && !attr.Required && !attr.IsFixed() && !attr.HasSnowflakeDefault &&
-		len(attr.Children) == 0 && attr.Type != ssot.AttrList && attr.Type != ssot.AttrSet && attr.Type != ssot.AttrObject
+	if !hasShowColumn || attr.IsFixed() || attr.HasSnowflakeDefault {
+		return false
+	}
+	if attr.ShowValueAdjusted {
+		return true
+	}
+	if attr.Required || len(attr.Children) > 0 || attr.Type == ssot.AttrList || attr.Type == ssot.AttrObject {
+		return false
+	}
+	return attr.Type != ssot.AttrSet || readableSetElem(attr.Elem)
+}
+
+// readableSetElem is an element that SetConfigFields writes from SHOW: a string, an enum, an identifier, or an int.
+func readableSetElem(elem *ssot.Attribute) bool {
+	if elem == nil {
+		return false
+	}
+	switch elem.Type {
+	case ssot.AttrString, ssot.AttrEnum, ssot.AttrIdentifier, ssot.AttrInt:
+		return true
+	default:
+		return false
+	}
 }

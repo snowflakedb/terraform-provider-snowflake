@@ -188,12 +188,14 @@ var ReplicationGroupAttrs = struct {
 		SetSql:       replicationGroupEnumList(ReplicationGroupIntegrationType, false),
 	},
 	AllowedAccounts: ssot.Attribute{
-		Name:          "allowed_accounts",
-		Type:          ssot.AttrSet,
-		Required:      true,
-		CreateMapping: ssot.ListValueCreate("toReplicationGroupAllowedAccounts"),
-		Description:   "Target accounts, as organization and account name, to which replication is enabled. Snowflake also includes the source account.",
-		Elem:          &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountIdentifier"},
+		Name:     "allowed_accounts",
+		Type:     ssot.AttrSet,
+		Required: true,
+		// SHOW also lists the source account, which the ext leaves out.
+		ShowValueAdjusted: true,
+		CreateMapping:     ssot.ListValueCreate("toReplicationGroupAllowedAccounts"),
+		Description:       "Target accounts, as organization and account name, to which replication is enabled. Snowflake also includes the source account.",
+		Elem:              &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountIdentifier"},
 		// The SHOW example prints org.account.group. The column text says accounts, and CREATE takes org.account.
 		// The parser accepts org.account. A three-part value fails conversion.
 		OptionalInDb: true,
@@ -448,10 +450,9 @@ var ReplicationGroup = ssot.Object{
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),
-		// SHOW stores identifier lists as SDK values. Generated SetConfigFields passes that slice through,
-		// and d.Set cannot write []AccountIdentifier into a list of strings.
-		// TODO [next PRs]: Generate it once SetConfigFields converts a list of identifiers and a list of enums (see config_fields.go).
-		ssot.WithSetConfigFields(ssot.ExtCall()),
+		// SHOW lists the source account among the allowed accounts, so the ext writes them.
+		ssot.WithSetConfigFields(ssot.Generated()),
+		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithHandleExternalChanges(ssot.Omitted()),
 		ssot.WithHierarchyRename(ssot.Generated()),
 		ssot.WithCustomizeDiff(ssot.Generated()),

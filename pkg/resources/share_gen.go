@@ -9,6 +9,7 @@ import (
 	"reflect"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider/docs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/registration"
@@ -128,7 +129,6 @@ func ReadShareFunc(withExternalChangesMarking bool) tfschema.ReadContextFunc {
 
 		if err = setStateToValuesFromConfig(d, shareSchema, []string{
 			"secure_objects_only",
-			"accounts",
 		}); err != nil {
 			return diag.FromErr(err)
 		}
@@ -137,7 +137,6 @@ func ReadShareFunc(withExternalChangesMarking bool) tfschema.ReadContextFunc {
 			shareSetDescribeOutputExt(d, id, shareDetails, describeErr, withExternalChangesMarking),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			shareSetConfigFields(d, share),
-			shareAfterSetConfigFieldsExt(ctx, d, meta, share),
 		)
 		if errs != nil {
 			return append(diags, diag.FromErr(errs)...)
@@ -238,5 +237,6 @@ func shareSetConfigFields(d *tfschema.ResourceData, obj *sdk.Share) error {
 	return errors.Join(
 		d.Set("kind", obj.Kind),
 		d.Set("comment", obj.Comment),
+		d.Set("accounts", collections.Map(obj.To, sdk.AccountIdentifier.FullyQualifiedName)),
 	)
 }

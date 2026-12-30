@@ -8,6 +8,7 @@ import (
 	"fmt"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/registration"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/experimentalfeatures"
@@ -128,7 +129,6 @@ func ReadWarehouseInteractiveFunc(withExternalChangesMarking bool) tfschema.Read
 			"min_cluster_count",
 			"auto_suspend",
 			"auto_resume",
-			"tables",
 		}); err != nil {
 			return diag.FromErr(err)
 		}
@@ -234,6 +234,7 @@ func warehouseInteractiveSetConfigFields(d *tfschema.ResourceData, obj *sdk.Ware
 	return errors.Join(
 		d.Set("resource_monitor", obj.ResourceMonitor.Name()),
 		d.Set("comment", obj.Comment),
+		d.Set("tables", collections.Map(obj.Tables, sdk.SchemaObjectIdentifier.FullyQualifiedName)),
 		d.Set("warehouse_type", obj.Type),
 	)
 }

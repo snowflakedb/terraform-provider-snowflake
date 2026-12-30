@@ -98,7 +98,8 @@ func ReadReplicationGroupFunc(withExternalChangesMarking bool) tfschema.ReadCont
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.ReplicationGroupToSchema(replicationGroup)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			replicationGroupSetComputedFields(d, replicationGroup),
-			replicationGroupSetConfigFieldsExt(ctx, d, meta, replicationGroup),
+			replicationGroupSetConfigFields(d, replicationGroup),
+			replicationGroupAfterSetConfigFieldsExt(ctx, d, meta, replicationGroup),
 		)
 		if errs != nil {
 			return diag.FromErr(errs)
@@ -189,6 +190,16 @@ func DeleteReplicationGroup(ctx context.Context, d *tfschema.ResourceData, meta 
 			return client.ReplicationGroups.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func replicationGroupSetConfigFields(d *tfschema.ResourceData, obj *sdk.ReplicationGroup) error {
+	return errors.Join(
+		setListKeepingNull(d, "object_types", obj.ObjectTypes),
+		setListKeepingNull(d, "allowed_integration_types", obj.AllowedIntegrationTypes),
+		d.Set("replication_schedule", obj.ReplicationSchedule),
+		setOptionalValueWithMapping(d, "error_integration", obj.ErrorIntegration, (*sdk.AccountObjectIdentifier).Name),
+		d.Set("comment", obj.Comment),
+	)
 }
 
 func replicationGroupSetComputedFields(d *tfschema.ResourceData, obj *sdk.ReplicationGroup) error {

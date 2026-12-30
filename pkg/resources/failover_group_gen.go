@@ -108,7 +108,6 @@ func ReadFailoverGroupFunc(withExternalChangesMarking bool) tfschema.ReadContext
 			"allowed_databases",
 			"allowed_external_volumes",
 			"allowed_shares",
-			"allowed_integration_types",
 		}); err != nil {
 			return diag.FromErr(err)
 		}
@@ -116,7 +115,8 @@ func ReadFailoverGroupFunc(withExternalChangesMarking bool) tfschema.ReadContext
 			d.Set(ShowOutputAttributeName, []map[string]any{schemas.FailoverGroupToSchema(failoverGroup)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			failoverGroupSetComputedFields(d, failoverGroup),
-			failoverGroupSetConfigFieldsExt(ctx, d, meta, failoverGroup),
+			failoverGroupSetConfigFields(d, failoverGroup),
+			failoverGroupAfterSetConfigFieldsExt(ctx, d, meta, failoverGroup),
 		)
 		if errs != nil {
 			return diag.FromErr(errs)
@@ -171,6 +171,17 @@ func DeleteFailoverGroup(ctx context.Context, d *tfschema.ResourceData, meta any
 			return client.FailoverGroups.DropSafely
 		},
 	)(ctx, d, meta)
+}
+
+func failoverGroupSetConfigFields(d *tfschema.ResourceData, obj *sdk.FailoverGroup) error {
+	return errors.Join(
+		d.Set("object_types", obj.ObjectTypes),
+		d.Set("allowed_integration_types", obj.AllowedIntegrationTypes),
+		d.Set("replication_schedule", obj.ReplicationSchedule),
+		d.Set("rpo_assurance", obj.RpoAssurance),
+		setOptionalValueWithMapping(d, "error_integration", obj.ErrorIntegration, (*sdk.AccountObjectIdentifier).Name),
+		d.Set("comment", obj.Comment),
+	)
 }
 
 func failoverGroupSetComputedFields(d *tfschema.ResourceData, obj *sdk.FailoverGroup) error {

@@ -131,6 +131,7 @@ func ValidateObject(obj Object) {
 	validateIdentityNamesCreatedBySnowflake(obj)
 	validateSuspendForAlter(obj)
 	validateDerivedAttributes(obj)
+	validateShowValueAdjusted(obj)
 	validateConstructor(obj)
 	validateDataSource(obj, g)
 	validateIntegrationTests(obj, g)
@@ -402,6 +403,26 @@ func validateIdentityNamesCreatedBySnowflake(obj Object) {
 	}
 	if len(names) > 0 && !obj.HasAlterSpec() {
 		panic(fmt.Sprintf("object %q: IdentityNamesCreatedBySnowflake runs Update and needs ALTER to update the object", obj.Name))
+	}
+}
+
+// validateShowValueAdjusted checks that an attribute whose SHOW value is adjusted is a SHOW column of the object without a
+// Snowflake default, and that the AfterSetConfigFields ext that writes it exists.
+func validateShowValueAdjusted(obj Object) {
+	hooks := DefaultResourceExtHooks(obj.ResourceHooks...)
+	for _, attribute := range obj.Attributes {
+		if !attribute.ShowValueAdjusted {
+			continue
+		}
+		if !slices.ContainsFunc(obj.PairedShowColumns(), func(c *Attribute) bool { return c != nil && c.Name == attribute.Name }) {
+			panic(fmt.Sprintf("object %q: attribute %q sets ShowValueAdjusted but is not a SHOW column", obj.Name, attribute.Name))
+		}
+		if attribute.HasSnowflakeDefault {
+			panic(fmt.Sprintf("object %q: attribute %q sets ShowValueAdjusted and HasSnowflakeDefault, but the ext writes it on every read", obj.Name, attribute.Name))
+		}
+		if !hooks.AfterSetConfigFields.Present || hooks.AfterSetConfigFields.Generate {
+			panic(fmt.Sprintf("object %q: attribute %q sets ShowValueAdjusted, which needs WithAfterSetConfigFields(ExtCall())", obj.Name, attribute.Name))
+		}
 	}
 }
 

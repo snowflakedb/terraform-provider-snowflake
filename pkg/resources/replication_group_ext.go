@@ -35,20 +35,13 @@ func replicationGroupNewCreateRequestExt(_ *schema.ResourceData, id sdk.AccountO
 	return sdk.NewCreateReplicationGroupRequest(id, nil, nil), nil
 }
 
-func replicationGroupSetConfigFieldsExt(ctx context.Context, d *schema.ResourceData, meta any, group *sdk.ReplicationGroup) error {
+// SHOW lists the source account among the allowed accounts.
+func replicationGroupAfterSetConfigFieldsExt(ctx context.Context, d *schema.ResourceData, meta any, group *sdk.ReplicationGroup) error {
 	allowedAccounts, err := allowedAccountsWithoutCurrent(ctx, meta, group.AllowedAccounts)
 	if err != nil {
 		return err
 	}
-	errs := []error{
-		d.Set("object_types", enumStrings(group.ObjectTypes)),
-		d.Set("allowed_accounts", collections.Map(allowedAccounts, sdk.AccountIdentifier.FullyQualifiedName)),
-		d.Set("comment", group.Comment),
-		d.Set("replication_schedule", group.ReplicationSchedule),
-		d.Set("allowed_integration_types", enumStrings(group.AllowedIntegrationTypes)),
-		setOptionalValueWithMapping(d, "error_integration", group.ErrorIntegration, (*sdk.AccountObjectIdentifier).Name),
-	}
-	return errors.Join(errs...)
+	return d.Set("allowed_accounts", collections.Map(allowedAccounts, sdk.AccountIdentifier.FullyQualifiedName))
 }
 
 func toReplicationGroupAllowedDatabases(value any) (sdk.AccountObjectIdentifier, error) {

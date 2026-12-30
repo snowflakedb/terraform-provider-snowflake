@@ -25,6 +25,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config/model"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/importchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/planchecks"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/helpers"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/snowflakeroles"
@@ -481,8 +482,10 @@ func replicationGroupImportChecks(t *testing.T, id sdk.AccountObjectIdentifier, 
 		HasName(id.Name()).
 		HasType(sdk.ReplicationGroupTypeReplication).
 		HasIsPrimary(true)
+	// An unset list stays null in the state after the import.
+	var noIntegrationTypes []resource.ImportStateCheckFunc
 	if len(expected.integrationTypes) == 0 {
-		resourceCheck = resourceCheck.HasAllowedIntegrationTypesEmpty()
+		noIntegrationTypes = append(noIntegrationTypes, importchecks.TestCheckResourceAttrNotInInstanceState(encoded, "allowed_integration_types.#"))
 	} else {
 		resourceCheck = resourceCheck.HasAllowedIntegrationTypesEnum(expected.integrationTypes...)
 	}
@@ -500,7 +503,7 @@ func replicationGroupImportChecks(t *testing.T, id sdk.AccountObjectIdentifier, 
 		resourceCheck = resourceCheck.HasReplicationScheduleString(expected.schedule)
 		showCheck = showCheck.HasReplicationSchedule(expected.schedule)
 	}
-	return assertThatImport(t, resourceCheck, showCheck)
+	return importchecks.ComposeImportStateCheck(append([]resource.ImportStateCheckFunc{assertThatImport(t, resourceCheck, showCheck)}, noIntegrationTypes...)...)
 }
 
 func replicationGroupImportIgnores() []string {

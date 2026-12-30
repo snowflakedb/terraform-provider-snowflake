@@ -84,14 +84,8 @@ func warehouseInteractiveOutputMappingsExt(w *sdk.WarehouseInteractive) []output
 }
 
 func warehouseInteractiveAfterSetConfigFieldsExt(_ context.Context, d *schema.ResourceData, _ any, w *sdk.WarehouseInteractive) error {
-	tables := make([]string, len(w.Tables))
-	for i, table := range w.Tables {
-		tables[i] = table.FullyQualifiedName()
-	}
-
 	return errors.Join(
 		d.Set("name", w.Name),
-		d.Set("tables", tables),
 		d.Set(ShowOutputAttributeName, []map[string]any{schemas.WarehouseInteractiveToSchema(w)}),
 	)
 }

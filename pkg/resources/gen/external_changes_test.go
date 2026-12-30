@@ -186,7 +186,7 @@ func Test_HandleExternalChanges_derivedOmitted(t *testing.T) {
 
 func Test_ShowExternalChanges_afterHook(t *testing.T) {
 	autoResume := ssot.Attribute{Name: "auto_resume", Type: ssot.AttrBool, HasSnowflakeDefault: true}
-	tables := ssot.Attribute{Name: "tables", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}}
+	tables := ssot.Attribute{Name: "tables", Type: ssot.AttrSet, HasSnowflakeDefault: true, Elem: &ssot.Attribute{Type: ssot.AttrString}}
 	object := func(hooks ...ssot.ResourceHookOption) ResourceModel {
 		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
 			Name:          "Pool",

@@ -123,14 +123,25 @@ func Test_readFromShow(t *testing.T) {
 	withDefault := ssot.Attribute{Name: "auto_suspend", Type: ssot.AttrInt, HasSnowflakeDefault: true}
 	required := ssot.Attribute{Name: "min_nodes", Type: ssot.AttrInt, Required: true}
 	fixed := ssot.Attribute{Name: "type", Type: ssot.AttrString, FixedValue: "EMAIL"}
-	collection := ssot.Attribute{Name: "tables", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}}
+	set := ssot.Attribute{Name: "tables", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrString}}
+	identifiers := ssot.Attribute{Name: "tables", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier"}}
+	setWithDefault := ssot.Attribute{Name: "tables", Type: ssot.AttrSet, HasSnowflakeDefault: true, Elem: &ssot.Attribute{Type: ssot.AttrString}}
+	setOfBlocks := ssot.Attribute{Name: "tables", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrObject}}
+	list := ssot.Attribute{Name: "families", Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrString}}
+	adjusted := ssot.Attribute{Name: "allowed_accounts", Type: ssot.AttrSet, Required: true, ShowValueAdjusted: true, Elem: &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountIdentifier"}}
 
 	require.True(t, readFromShow(optional, true))
 	require.False(t, readFromShow(optional, false), "an attribute without a SHOW column is not read from SHOW")
 	require.False(t, readFromShow(withDefault, true), "Snowflake fills a default, so it is compared and copied from the config")
 	require.False(t, readFromShow(required, true))
 	require.False(t, readFromShow(fixed, true))
-	require.False(t, readFromShow(collection, true))
+	require.True(t, readFromShow(set, true), "SetConfigFields converts the elements of a set")
+	require.True(t, readFromShow(identifiers, true))
+	require.False(t, readFromShow(setWithDefault, true))
+	require.False(t, readFromShow(setOfBlocks, true))
+	require.False(t, readFromShow(list, true), "a list is written through setListKeepingNull")
+	require.True(t, readFromShow(adjusted, true), "the ext reads an attribute whose SHOW value is adjusted, even a required one")
+	require.False(t, readFromShow(adjusted, false))
 }
 
 func Test_ImportAttributeSets(t *testing.T) {

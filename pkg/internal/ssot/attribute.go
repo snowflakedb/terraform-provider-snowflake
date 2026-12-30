@@ -98,6 +98,10 @@ type Attribute struct {
 	// Readonly marks a SHOW or DESCRIBE column that Snowflake reports and the resource never writes.
 	// A Readonly column is not in Attributes, and every other column must be in Attributes: validation enforces both.
 	Readonly bool
+	// ShowValueAdjusted marks an attribute whose SHOW value is adjusted before it is stored in state, such as the allowed
+	// accounts of a failover group, which Snowflake reports with the source account added. The generated SetConfigFields
+	// leaves it out and the AfterSetConfigFields ext writes it, so the object needs that hook.
+	ShowValueAdjusted bool
 	// ShowName is the SHOW/DESCRIBE key when it differs from Name: a SHOW or columnar DESCRIBE column, such as type for
 	// warehouse_type, or the property of a property-list DESCRIBE row, such as mfa_enrollment.
 	ShowName string

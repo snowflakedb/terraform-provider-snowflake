@@ -246,3 +246,69 @@ func Test_describeFieldSets(t *testing.T) {
 		require.Empty(t, object(ssot.WithDescribeInSdk(ssot.Generated())).DescribeFieldSets)
 	})
 }
+
+func Test_ConfigFieldSets_collections(t *testing.T) {
+	accounts := ssot.Attribute{Name: "allowed_accounts", Type: ssot.AttrSet, Required: true, Elem: &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountIdentifier"}}
+	databases := ssot.Attribute{Name: "allowed_databases", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountObjectIdentifier"}}
+	tables := ssot.Attribute{Name: "tables", Type: ssot.AttrList, Elem: &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "SchemaObjectIdentifier"}}
+	kinds := ssot.Attribute{Name: "object_types", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrEnum, Enum: ssot.NewEnum("Kind", "Kinds", "A")}}
+	comment := ssot.Attribute{Name: "comment", Type: ssot.AttrString}
+	// the attribute accounts is the to column of another name
+	recipients := ssot.Attribute{Name: "accounts", ShowName: "to", Type: ssot.AttrSet, Elem: &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountIdentifier"}}
+	to := ssot.Attribute{Name: "to", Type: ssot.AttrList, Readonly: true, Elem: &ssot.Attribute{Type: ssot.AttrIdentifier, IdentifierType: "AccountIdentifier"}}
+
+	model := func(attributes []ssot.Attribute, columns ...*ssot.Attribute) ResourceModel {
+		return ModelFromInputObject(ResourceObject{Object: ssot.Object{
+			Name:       "Widget",
+			IdType:     "AccountObjectIdentifier",
+			Attributes: attributes,
+			Show:       ssot.OutputSpec{Columns: columns},
+		}}, nil, nil)
+	}
+	expressions := func(m ResourceModel) map[string]string {
+		sets := make(map[string]string, len(m.ConfigFieldSets))
+		for _, set := range m.ConfigFieldSets {
+			sets[set.Name] = set.Expr
+		}
+		return sets
+	}
+
+	t.Run("a set or a list of identifiers is mapped to their names", func(t *testing.T) {
+		m := model([]ssot.Attribute{accounts, databases, tables, kinds, comment}, &accounts, &databases, &tables, &kinds, &comment)
+		require.Equal(t, map[string]string{
+			"allowed_accounts":  "collections.Map(obj.AllowedAccounts, sdk.AccountIdentifier.FullyQualifiedName)",
+			"allowed_databases": "collections.Map(obj.AllowedDatabases, sdk.AccountObjectIdentifier.Name)",
+			"tables":            "collections.Map(obj.Tables, sdk.SchemaObjectIdentifier.FullyQualifiedName)",
+			"object_types":      "obj.ObjectTypes",
+			"comment":           "obj.Comment",
+		}, expressions(m))
+		for _, set := range m.ConfigFieldSets {
+			require.Equal(t, set.Name == "tables", set.List, set.Name)
+		}
+	})
+
+	t.Run("an attribute whose SHOW value is adjusted is left to the ext", func(t *testing.T) {
+		adjusted := accounts
+		adjusted.ShowValueAdjusted = true
+		m := model([]ssot.Attribute{adjusted, comment}, &adjusted, &comment)
+		require.Equal(t, map[string]string{"comment": "obj.Comment"}, expressions(m))
+		require.NotContains(t, m.SetStateToValueFromConfigFields(), "allowed_accounts")
+	})
+
+	t.Run("an attribute is read from the column named like its SHOW name", func(t *testing.T) {
+		m := model([]ssot.Attribute{recipients}, &to)
+		require.Equal(t, map[string]string{"accounts": "collections.Map(obj.To, sdk.AccountIdentifier.FullyQualifiedName)"}, expressions(m))
+		require.NotContains(t, m.SetStateToValueFromConfigFields(), "accounts", "SHOW is the source, so the configuration is not copied over it")
+	})
+
+	t.Run("a set without a Snowflake default is read from SHOW, not copied from the config", func(t *testing.T) {
+		m := model([]ssot.Attribute{databases}, &databases)
+		require.NotContains(t, m.SetStateToValueFromConfigFields(), "allowed_databases")
+	})
+
+	t.Run("an optional list of identifiers is not generated", func(t *testing.T) {
+		optional := databases
+		optional.OptionalInShow = true
+		require.Panics(t, func() { model([]ssot.Attribute{optional}, &optional) })
+	})
+}

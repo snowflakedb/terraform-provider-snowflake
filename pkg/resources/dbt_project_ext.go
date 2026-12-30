@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 
-	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/provider"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -43,16 +42,12 @@ func dbtProjectBeforeAlterExt(ctx context.Context, d *schema.ResourceData, meta 
 	return nil
 }
 
-// The attributes that Snowflake defaults are compared with show_output, and the integrations are read from SHOW,
-// because the generated external changes do not handle a set.
+// The attributes that Snowflake defaults are compared with show_output, and the from block is handled here.
 func dbtProjectAfterHandleExternalChangesExt(d *schema.ResourceData, dbtProject *sdk.DbtProject, withExternalChangesMarking bool) error {
 	if !withExternalChangesMarking {
 		return nil
 	}
-	return errors.Join(
-		dbtProjectHandleExternalChangesToFrom(d, dbtProject),
-		d.Set("external_access_integrations", collections.Map(dbtProject.ExternalAccessIntegrations, sdk.AccountObjectIdentifier.Name)),
-	)
+	return dbtProjectHandleExternalChangesToFrom(d, dbtProject)
 }
 
 // toDbtProjectFrom turns the from block into the location for FROM and DEPLOY FROM.

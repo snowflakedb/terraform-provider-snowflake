@@ -50,6 +50,8 @@ var ShareAttrs = struct {
 	},
 	Accounts: ssot.Attribute{
 		Name: "accounts",
+		// SHOW lists the accounts in the to column.
+		ShowName: "to",
 		// shareBeforeAlterExt adds and removes the accounts, because they are not a SET or UNSET field.
 		SkipUpdate: true,
 		Type:       ssot.AttrSet,
@@ -162,7 +164,6 @@ var Share = ssot.Object{
 		ssot.WithHandleExternalChanges(ssot.Generated()),
 		ssot.WithSetStateToValuesFromConfig(ssot.Generated()),
 		ssot.WithSetConfigFields(ssot.Generated()),
-		ssot.WithAfterSetConfigFields(ssot.ExtCall()),
 		ssot.WithApplySetUnset(ssot.Generated()),
 		ssot.WithAlterSetInSdk(ssot.Generated()),
 		ssot.WithAlterUnsetInSdk(ssot.Generated()),

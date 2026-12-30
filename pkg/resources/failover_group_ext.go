@@ -339,8 +339,9 @@ func failoverGroupAlterSetInSdkExt(ctx context.Context, _ *schema.ResourceData, 
 }
 
 // SHOW lists the allowed databases and shares only through separate commands, and no command lists the allowed external volumes,
-// so those keep the configured values.
-func failoverGroupSetConfigFieldsExt(ctx context.Context, d *schema.ResourceData, meta any, group *sdk.FailoverGroup) error {
+// so those keep the configured values. SHOW also lists the source account among the allowed accounts, returns NULL as the
+// read-only mode of a secondary group, and has no column for the optimized refresh that RPO assurance implies.
+func failoverGroupAfterSetConfigFieldsExt(ctx context.Context, d *schema.ResourceData, meta any, group *sdk.FailoverGroup) error {
 	client := meta.(*provider.Context).Client
 	allowedAccounts, err := allowedAccountsWithoutCurrent(ctx, meta, group.AllowedAccounts)
 	if err != nil {
@@ -360,16 +361,10 @@ func failoverGroupSetConfigFieldsExt(ctx context.Context, d *schema.ResourceData
 	optimizedRefresh := group.IsOptimizedRefreshEnabled && !group.RpoAssurance
 
 	return errors.Join(
-		d.Set("object_types", enumStrings(group.ObjectTypes)),
-		d.Set("allowed_integration_types", enumStrings(group.AllowedIntegrationTypes)),
 		d.Set("allowed_accounts", collections.Map(allowedAccounts, sdk.AccountIdentifier.FullyQualifiedName)),
 		d.Set("allowed_databases", collections.Map(databases, sdk.AccountObjectIdentifier.Name)),
 		d.Set("allowed_shares", collections.Map(shares, sdk.AccountObjectIdentifier.Name)),
-		d.Set("comment", group.Comment),
-		d.Set("replication_schedule", group.ReplicationSchedule),
-		d.Set("rpo_assurance", group.RpoAssurance),
 		d.Set("optimized_refresh", optimizedRefresh),
-		setOptionalValueWithMapping(d, "error_integration", group.ErrorIntegration, (*sdk.AccountObjectIdentifier).Name),
 		d.Set("read_only", util.DerefOrZero(group.IsPrimaryReadOnly)),
 	)
 }
