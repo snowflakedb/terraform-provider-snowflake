@@ -340,7 +340,7 @@ Example content of the Terraform file configuration:
 provider "snowflake" {
     organization_name = "..."
     account_name = "..."
-    username = "..."
+    user = "..."
     password = "..."
 }
 ```
@@ -671,13 +671,13 @@ The alternative solution we considered was setting the whole `show_output` and `
     name = "my_user"
   }
 
-  resource "snowflake_role" "example" {
+  resource "snowflake_account_role" "example" {
     name = "my_role"
   }
 
   resource "snowflake_grant_account_role" "example" {
     for_each  = toset([for u in [snowflake_user.example.name] : nonsensitive(u)])
-    role_name = snowflake_role.example.name
+    role_name = snowflake_account_role.example.name
     user_name = each.value
   }
   ```

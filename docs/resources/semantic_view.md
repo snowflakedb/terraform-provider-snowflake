@@ -13,7 +13,7 @@ description: |-
 
 -> **Note** External changes for `dimensions`, `facts`, `metrics`, `relationships`, and `tables` are not currently handled. Support for this functionality will be added in the next versions of the provider before moving this resource out of preview.
 
--> **Note** `PRIVATE`/`PUBLIC` qualifiers for semantic expressions are not currently supported. They are treated as `PUBLIC` by default. Support for this functionality will be added in the next versions of the provider before moving this resource out of preview.
+-> **Note** `PRIVATE`/`PUBLIC` qualifiers are supported for facts and metrics through the `is_private` field. For dimensions, they are not currently supported, and dimensions are treated as `PUBLIC` by default. Support for this functionality will be added in the future.
 
 -> **Note** Excluding dimensions in `window_function:over_clause:partition_by` clause is not currently supported. Support for this functionality will be added in the next versions of the provider before moving this resource out of preview.
 

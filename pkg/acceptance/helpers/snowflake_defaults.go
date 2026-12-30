@@ -1,10 +1,13 @@
 package helpers
 
 import (
+	"context"
+	"fmt"
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
+	"github.com/stretchr/testify/require"
 )
 
 type SnowflakeDefaultsClient struct {
@@ -81,4 +84,34 @@ func (c *SnowflakeDefaultsClient) DefaultEnableNotebookCreationInPersonalDbLevel
 		return sdk.ParameterTypeSystem
 	}
 	return sdk.ParameterTypeSnowflakeDefault
+}
+
+// AssertBuiltInPolicyIsSetOnAccount checks that the Snowflake BUILT-IN policy of the given kind
+// (e.g. PASSWORD, AUTHENTICATION) is the only one set on the account. It uses a raw SHOW query,
+// because the SDK filters out rows without a database and schema.
+func (c *SnowflakeDefaultsClient) AssertBuiltInPolicyIsSetOnAccount(t *testing.T, policyKind string) {
+	t.Helper()
+
+	rows, err := c.context.client.QueryUnsafe(context.Background(), fmt.Sprintf("SHOW %s POLICIES ON ACCOUNT", policyKind))
+	require.NoError(t, err)
+
+	var builtInFound bool
+	for _, row := range rows {
+		if unsafeRowValue(row, "name") != "BUILT-IN" {
+			continue
+		}
+		require.Equal(t, "SYSTEM", unsafeRowValue(row, "set_on"))
+		require.Nil(t, unsafeRowValue(row, "database_name"))
+		require.Nil(t, unsafeRowValue(row, "schema_name"))
+		builtInFound = true
+	}
+	require.True(t, builtInFound, "BUILT-IN %s policy is not set on the account", policyKind)
+	require.Len(t, rows, 1, "expected no user-defined %s policy set on the account", policyKind)
+}
+
+func unsafeRowValue(row map[string]*any, column string) any {
+	if v, ok := row[column]; ok && v != nil {
+		return *v
+	}
+	return nil
 }

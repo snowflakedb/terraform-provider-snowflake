@@ -1,9 +1,9 @@
 # basic resource - from specification file on stage
 resource "snowflake_job_service" "basic" {
-  database        = snowflake_database.test.name
-  schema          = snowflake_schema.test.name
-  name            = "SERVICE"
-  in_compute_pool = snowflake_compute_pool.test.name
+  database     = snowflake_database.test.name
+  schema       = snowflake_schema.test.name
+  name         = "SERVICE"
+  compute_pool = snowflake_compute_pool.test.name
   from_specification {
     stage = snowflake_stage.test.fully_qualified_name
     file  = "spec.yaml"
@@ -12,10 +12,10 @@ resource "snowflake_job_service" "basic" {
 
 # basic resource - from specification content
 resource "snowflake_job_service" "basic" {
-  database        = snowflake_database.test.name
-  schema          = snowflake_schema.test.name
-  name            = "SERVICE"
-  in_compute_pool = snowflake_compute_pool.test.name
+  database     = snowflake_database.test.name
+  schema       = snowflake_schema.test.name
+  name         = "SERVICE"
+  compute_pool = snowflake_compute_pool.test.name
   from_specification {
     text = <<-EOT
 spec:
@@ -28,10 +28,10 @@ spec:
 
 # basic resource - from specification template file on stage
 resource "snowflake_job_service" "basic" {
-  database        = snowflake_database.test.name
-  schema          = snowflake_schema.test.name
-  name            = "SERVICE"
-  in_compute_pool = snowflake_compute_pool.test.name
+  database     = snowflake_database.test.name
+  schema       = snowflake_schema.test.name
+  name         = "SERVICE"
+  compute_pool = snowflake_compute_pool.test.name
   from_specification_template {
     stage = snowflake_stage.test.fully_qualified_name
     path  = "path/to/spec"
@@ -46,11 +46,11 @@ resource "snowflake_job_service" "basic" {
 
 # basic resource - from specification template content
 resource "snowflake_job_service" "basic" {
-  database        = snowflake_database.test.name
-  schema          = snowflake_schema.test.name
-  name            = "SERVICE"
-  in_compute_pool = snowflake_compute_pool.test.name
-  from_specification {
+  database     = snowflake_database.test.name
+  schema       = snowflake_schema.test.name
+  name         = "SERVICE"
+  compute_pool = snowflake_compute_pool.test.name
+  from_specification_template {
     text = <<-EOT
 spec:
  containers:
@@ -66,10 +66,10 @@ spec:
 
 # complete resource
 resource "snowflake_job_service" "complete" {
-  database        = snowflake_database.test.name
-  schema          = snowflake_schema.test.name
-  name            = "SERVICE"
-  in_compute_pool = snowflake_compute_pool.test.name
+  database     = snowflake_database.test.name
+  schema       = snowflake_schema.test.name
+  name         = "SERVICE"
+  compute_pool = snowflake_compute_pool.test.name
   from_specification {
     stage = snowflake_stage.test.fully_qualified_name
     # or, with explicit stage value
@@ -80,7 +80,6 @@ resource "snowflake_job_service" "complete" {
   external_access_integrations = [
     "INTEGRATION"
   ]
-  async           = true
   query_warehouse = snowflake_warehouse.test.name
   comment         = "A service."
 }

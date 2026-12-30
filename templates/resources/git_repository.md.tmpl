@@ -9,8 +9,7 @@ description: |-
 {{- end }}
 ---
 
-<!-- TODO(SNOW-1348334): support git_https_api type in snowflake_api_integration_resource -->
--> **Note** Note that `snowflake_api_integration_resource` currently does not support `git_https_api` type. It will be added during the resource rework. Instead, you can use [execute](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/execute) resource.
+-> **Note** To manage the `git_https_api` API integration referenced in `api_integration`, use one of the [`snowflake_api_integration_git_repository_github_app`](./api_integration_git_repository_github_app), [`snowflake_api_integration_git_repository_oauth2`](./api_integration_git_repository_oauth2), [`snowflake_api_integration_git_repository_private_link`](./api_integration_git_repository_private_link), or [`snowflake_api_integration_git_repository_token`](./api_integration_git_repository_token) resources.
 
 # {{.Name}} ({{.Type}})
 

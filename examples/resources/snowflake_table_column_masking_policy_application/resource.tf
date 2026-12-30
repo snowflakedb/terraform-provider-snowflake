@@ -12,12 +12,15 @@ provider "snowflake" {
 resource "snowflake_masking_policy" "policy" {
   provider = snowflake.masking # Create masking policy with masking_admin role
 
-  name               = "EXAMPLE_MASKING_POLICY"
-  database           = "EXAMPLE_DB"
-  schema             = "EXAMPLE_SCHEMA"
-  value_data_type    = "VARCHAR"
-  masking_expression = "case when current_role() in ('ANALYST') then val else sha2(val, 512) end"
-  return_data_type   = "VARCHAR"
+  name     = "EXAMPLE_MASKING_POLICY"
+  database = "EXAMPLE_DB"
+  schema   = "EXAMPLE_SCHEMA"
+  argument {
+    name = "val"
+    type = "VARCHAR"
+  }
+  body             = "case when current_role() in ('ANALYST') then val else sha2(val, 512) end"
+  return_data_type = "VARCHAR"
 }
 
 # Table is created by the default provider

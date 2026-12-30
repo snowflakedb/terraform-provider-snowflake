@@ -10,7 +10,7 @@ description: |-
 ---
 
 
--> **Note** Since [2025_07 BCR](https://docs.snowflake.com/en/release-notes/bcr-bundles/2025_07/bcr-2110), `describe_output` field is different from Snowflake. Now, in Snowflake always `resource_constraint` and `generation` are present. The provider, always takes the value from `resource_constraint` and dispatches it based on the warehouse type: for Standard warehouses, it sets `generation`, for Snowpark-optimized warehouses, it sets `resource_constraint`. This will be adjusted later.
+-> **Note** Since [2025_07 BCR](https://docs.snowflake.com/en/release-notes/bcr-bundles/2025_07/bcr-2110), `SHOW WAREHOUSES` always returns both `resource_constraint` and `generation`. In `show_output`, the provider sets `generation` from the `generation` column, and sets `resource_constraint` only for Snowpark-optimized warehouses.
 
 # {{.Name}} ({{.Type}})
 

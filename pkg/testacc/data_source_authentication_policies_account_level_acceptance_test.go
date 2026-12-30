@@ -31,6 +31,9 @@ func TestAcc_AuthenticationPolicies_handling_with_builtin_policy_set_on_current_
 		WithOnAccount()
 
 	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			snowflakeDefaultsTestClient().SnowflakeDefaults.AssertBuiltInPolicyIsSetOnAccount(t, "AUTHENTICATION")
+		},
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},

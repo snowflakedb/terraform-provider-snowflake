@@ -5,7 +5,7 @@ description: |-
   Data source used to get details of filtered password policies. Filtering is aligned with the current possibilities for SHOW PASSWORD POLICIES https://docs.snowflake.com/en/sql-reference/sql/show-password-policies query. The results of SHOW and DESCRIBE are encapsulated in one output collection password_policies.
 ---
 
-!> **Warning** When using `on.account` or `on.user` filtering option without having any user-defined authentication policy, the data source skips the output of the Snowflake's BUILT-IN authentication policy.
+!> **Warning** When using `on.account` or `on.user` filtering option without having any user-defined password policy, the data source skips the output of the Snowflake's BUILT-IN password policy.
 
 # snowflake_password_policies (Data Source)
 

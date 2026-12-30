@@ -21,10 +21,10 @@ Resource used to manage services. For more information, check [services document
 ```terraform
 # basic resource - from specification file on stage
 resource "snowflake_service" "basic" {
-  database        = snowflake_database.test.name
-  schema          = snowflake_schema.test.name
-  name            = "SERVICE"
-  in_compute_pool = snowflake_compute_pool.test.name
+  database     = snowflake_database.test.name
+  schema       = snowflake_schema.test.name
+  name         = "SERVICE"
+  compute_pool = snowflake_compute_pool.test.name
   from_specification {
     stage = snowflake_stage.basic.fully_qualified_name
     file  = "spec.yaml"
@@ -33,10 +33,10 @@ resource "snowflake_service" "basic" {
 
 # basic resource - from specification content
 resource "snowflake_service" "basic" {
-  database        = snowflake_database.test.name
-  schema          = snowflake_schema.test.name
-  name            = "SERVICE"
-  in_compute_pool = snowflake_compute_pool.test.name
+  database     = snowflake_database.test.name
+  schema       = snowflake_schema.test.name
+  name         = "SERVICE"
+  compute_pool = snowflake_compute_pool.test.name
   from_specification {
     text = <<-EOT
 spec:
@@ -49,10 +49,10 @@ spec:
 
 # basic resource - from specification template file on stage
 resource "snowflake_service" "basic" {
-  database        = snowflake_database.test.name
-  schema          = snowflake_schema.test.name
-  name            = "SERVICE"
-  in_compute_pool = snowflake_compute_pool.test.name
+  database     = snowflake_database.test.name
+  schema       = snowflake_schema.test.name
+  name         = "SERVICE"
+  compute_pool = snowflake_compute_pool.test.name
   from_specification_template {
     stage = snowflake_stage.test.fully_qualified_name
     path  = "path/to/spec"
@@ -67,11 +67,11 @@ resource "snowflake_service" "basic" {
 
 # basic resource - from specification template content
 resource "snowflake_service" "basic" {
-  database        = snowflake_database.test.name
-  schema          = snowflake_schema.test.name
-  name            = "SERVICE"
-  in_compute_pool = snowflake_compute_pool.test.name
-  from_specification {
+  database     = snowflake_database.test.name
+  schema       = snowflake_schema.test.name
+  name         = "SERVICE"
+  compute_pool = snowflake_compute_pool.test.name
+  from_specification_template {
     text = <<-EOT
 spec:
  containers:
@@ -87,10 +87,10 @@ spec:
 
 # complete resource
 resource "snowflake_service" "complete" {
-  database        = snowflake_database.test.name
-  schema          = snowflake_schema.test.name
-  name            = "SERVICE"
-  in_compute_pool = snowflake_compute_pool.test.name
+  database     = snowflake_database.test.name
+  schema       = snowflake_schema.test.name
+  name         = "SERVICE"
+  compute_pool = snowflake_compute_pool.test.name
   from_specification {
     stage = snowflake_stage.complete.fully_qualified_name
     # or, with explicit stage value
