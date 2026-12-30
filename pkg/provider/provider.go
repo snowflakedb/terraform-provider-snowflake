@@ -640,6 +640,7 @@ func getResources() map[string]*schema.Resource {
 		"snowflake_api_integration_git_repository_private_link":                  resources.ApiIntegrationGitRepositoryPrivateLink(),
 		"snowflake_api_integration_git_repository_token":                         resources.ApiIntegrationGitRepositoryToken(),
 		"snowflake_api_integration_google_cloud_api_gateway":                     resources.ApiIntegrationGoogleCloudApiGateway(),
+		"snowflake_catalog_linked_database":                                      resources.CatalogLinkedDatabase(),
 		"snowflake_cortex_agent":                                                 resources.CortexAgent(),
 		"snowflake_cortex_search_service":                                        resources.CortexSearchService(),
 		"snowflake_current_account":                                              resources.CurrentAccount(),
