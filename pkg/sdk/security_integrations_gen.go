@@ -209,10 +209,7 @@ type CreateSaml2SecurityIntegrationOptions struct {
 	name                           AccountObjectIdentifier                                   `ddl:"identifier"`
 	integrationType                bool                                                      `ddl:"static" sql:"TYPE = SAML2"`
 	Enabled                        *bool                                                     `ddl:"parameter" sql:"ENABLED"`
-	Saml2Issuer                    string                                                    `ddl:"parameter,single_quotes" sql:"SAML2_ISSUER"`
-	Saml2SsoUrl                    string                                                    `ddl:"parameter,single_quotes" sql:"SAML2_SSO_URL"`
-	Saml2Provider                  Saml2SecurityIntegrationSaml2ProviderOption               `ddl:"parameter,single_quotes" sql:"SAML2_PROVIDER"`
-	Saml2X509Cert                  string                                                    `ddl:"parameter,single_quotes" sql:"SAML2_X509_CERT"`
+	IdpConfig                      Saml2IdpConfig                                            `ddl:"keyword"`
 	AllowedUserDomains             []UserDomain                                              `ddl:"parameter,parentheses" sql:"ALLOWED_USER_DOMAINS"`
 	AllowedEmailPatterns           []EmailPattern                                            `ddl:"parameter,parentheses" sql:"ALLOWED_EMAIL_PATTERNS"`
 	Saml2SpInitiatedLoginPageLabel *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_SP_INITIATED_LOGIN_PAGE_LABEL"`
@@ -233,6 +230,18 @@ type UserDomain struct {
 
 type EmailPattern struct {
 	Pattern string `ddl:"keyword,single_quotes"`
+}
+
+type Saml2IdpConfig struct {
+	MetadataUrl   *string             `ddl:"parameter,single_quotes" sql:"METADATA_URL"`
+	IdpParameters *Saml2IdpParameters `ddl:"keyword"`
+}
+
+type Saml2IdpParameters struct {
+	Saml2Issuer   string                                      `ddl:"parameter,single_quotes" sql:"SAML2_ISSUER"`
+	Saml2SsoUrl   string                                      `ddl:"parameter,single_quotes" sql:"SAML2_SSO_URL"`
+	Saml2Provider Saml2SecurityIntegrationSaml2ProviderOption `ddl:"parameter,single_quotes" sql:"SAML2_PROVIDER"`
+	Saml2X509Cert string                                      `ddl:"parameter,single_quotes" sql:"SAML2_X509_CERT"`
 }
 
 // CreateScimSecurityIntegrationOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-security-integration-scim.
@@ -457,10 +466,7 @@ type AlterSaml2SecurityIntegrationOptions struct {
 
 type Saml2IntegrationSet struct {
 	Enabled                        *bool                                                     `ddl:"parameter" sql:"ENABLED"`
-	Saml2Issuer                    *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_ISSUER"`
-	Saml2SsoUrl                    *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_SSO_URL"`
-	Saml2Provider                  *Saml2SecurityIntegrationSaml2ProviderOption              `ddl:"parameter,single_quotes" sql:"SAML2_PROVIDER"`
-	Saml2X509Cert                  *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_X509_CERT"`
+	IdpConfig                      *Saml2SetIdpConfig                                        `ddl:"list,no_parentheses"`
 	AllowedUserDomains             []UserDomain                                              `ddl:"parameter,parentheses" sql:"ALLOWED_USER_DOMAINS"`
 	AllowedEmailPatterns           []EmailPattern                                            `ddl:"parameter,parentheses" sql:"ALLOWED_EMAIL_PATTERNS"`
 	Saml2SpInitiatedLoginPageLabel *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_SP_INITIATED_LOGIN_PAGE_LABEL"`
@@ -473,6 +479,18 @@ type Saml2IntegrationSet struct {
 	Saml2SnowflakeIssuerUrl        *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_SNOWFLAKE_ISSUER_URL"`
 	Saml2SnowflakeAcsUrl           *string                                                   `ddl:"parameter,single_quotes" sql:"SAML2_SNOWFLAKE_ACS_URL"`
 	Comment                        *string                                                   `ddl:"parameter,single_quotes" sql:"COMMENT"`
+}
+
+type Saml2SetIdpConfig struct {
+	MetadataUrl   *string                `ddl:"parameter,single_quotes" sql:"METADATA_URL"`
+	IdpParameters *Saml2SetIdpParameters `ddl:"list,no_parentheses"`
+}
+
+type Saml2SetIdpParameters struct {
+	Saml2Issuer   *string                                      `ddl:"parameter,single_quotes" sql:"SAML2_ISSUER"`
+	Saml2SsoUrl   *string                                      `ddl:"parameter,single_quotes" sql:"SAML2_SSO_URL"`
+	Saml2Provider *Saml2SecurityIntegrationSaml2ProviderOption `ddl:"parameter,single_quotes" sql:"SAML2_PROVIDER"`
+	Saml2X509Cert *string                                      `ddl:"parameter,single_quotes" sql:"SAML2_X509_CERT"`
 }
 
 type Saml2IntegrationUnset struct {
@@ -562,6 +580,7 @@ type Saml2SecurityIntegrationDetails struct {
 	AllowedUserDomains             *SecurityIntegrationProperty
 	AllowedEmailPatterns           *SecurityIntegrationProperty
 	Comment                        *SecurityIntegrationProperty
+	MetadataUrl                    *SecurityIntegrationProperty
 }
 
 type OauthIntegrationForPartnerApplicationsDetails struct {

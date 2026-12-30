@@ -658,58 +658,88 @@ func TestAcc_Saml2Integration_CompleteUseCase(t *testing.T) {
 	})
 }
 
-func TestAcc_Saml2Integration_InvalidNameIdFormat(t *testing.T) {
+func TestAcc_Saml2Integration_Validations(t *testing.T) {
 	id := testClient().Ids.RandomAccountObjectIdentifier()
 	issuer := testClient().Ids.Alpha()
 	cert := random.GenerateX509(t)
 	validUrl := "https://example.com"
+	metadataUrl := "https://idp.example.com/metadata"
+	customProvider := string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom)
 
 	temporaryVariableName := "saml2_x509_cert"
 	temporaryVariableModel, configVariables := accconfig.SecretStringVariableModelWithConfigVariables(temporaryVariableName, cert)
 
-	basicModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom), validUrl, temporaryVariableName).
+	invalidNameIdFormatModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, customProvider, validUrl, temporaryVariableName).
 		WithSaml2RequestedNameidFormat("invalid")
+	invalidProviderModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, "invalid", validUrl, temporaryVariableName)
+	emptyProviderModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, "", validUrl, temporaryVariableName)
+	emptyIssuerModel := model.Saml2SecurityIntegrationVar("test", id.Name(), "", customProvider, validUrl, temporaryVariableName)
+	conflictModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, customProvider, validUrl, temporaryVariableName).
+		WithMetadataUrl(metadataUrl)
+	missingModel := model.Saml2SecurityIntegrationWithMetadataUrl("test", id.Name(), metadataUrl)
+	missingModel.MetadataUrl = nil
+	incompleteModel := model.Saml2SecurityIntegration("test", id.Name()).
+		WithSaml2Issuer(issuer)
+	emptyUrlModel := model.Saml2SecurityIntegrationWithMetadataUrl("test", id.Name(), "")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.RequireAbove(tfversion.Version1_5_0),
 		},
-		CheckDestroy: CheckDestroy(t, resources.Saml2SecurityIntegration),
 		Steps: []resource.TestStep{
+			// Plan - invalid saml2_requested_nameid_format
 			{
-				Config:          accconfig.FromModels(t, basicModel, temporaryVariableModel),
+				Config:          accconfig.FromModels(t, invalidNameIdFormatModel, temporaryVariableModel),
 				ConfigVariables: configVariables,
 				PlanOnly:        true,
 				ExpectError:     regexp.MustCompile("Error: invalid Saml2SecurityIntegrationSaml2RequestedNameidFormatOption: invalid"),
 			},
-		},
-	})
-}
-
-func TestAcc_Saml2Integration_InvalidProvider(t *testing.T) {
-	id := testClient().Ids.RandomAccountObjectIdentifier()
-	issuer := testClient().Ids.Alpha()
-	cert := random.GenerateX509(t)
-	validUrl := "https://example.com"
-
-	temporaryVariableName := "saml2_x509_cert"
-	temporaryVariableModel, configVariables := accconfig.SecretStringVariableModelWithConfigVariables(temporaryVariableName, cert)
-
-	basicModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, "invalid", validUrl, temporaryVariableName)
-
-	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
-		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
-			tfversion.RequireAbove(tfversion.Version1_5_0),
-		},
-		CheckDestroy: CheckDestroy(t, resources.Saml2SecurityIntegration),
-		Steps: []resource.TestStep{
+			// Plan - invalid saml2_provider
 			{
-				Config:          accconfig.FromModels(t, basicModel, temporaryVariableModel),
+				Config:          accconfig.FromModels(t, invalidProviderModel, temporaryVariableModel),
 				ConfigVariables: configVariables,
 				PlanOnly:        true,
 				ExpectError:     regexp.MustCompile("Error: invalid saml2 security integration saml2 provider option: INVALID"),
+			},
+			// Plan - empty saml2_provider
+			{
+				Config:          accconfig.FromModels(t, emptyProviderModel, temporaryVariableModel),
+				ConfigVariables: configVariables,
+				PlanOnly:        true,
+				ExpectError:     regexp.MustCompile(`invalid saml2 security integration saml2 provider option:`),
+			},
+			// Plan - empty manual IdP parameter
+			{
+				Config:          accconfig.FromModels(t, emptyIssuerModel, temporaryVariableModel),
+				ConfigVariables: configVariables,
+				PlanOnly:        true,
+				ExpectError:     regexp.MustCompile(`expected "saml2_issuer" to not be an empty string`),
+			},
+			// Plan - metadata_url together with the manual IdP parameters
+			{
+				Config:          accconfig.FromModels(t, conflictModel, temporaryVariableModel),
+				ConfigVariables: configVariables,
+				PlanOnly:        true,
+				ExpectError:     regexp.MustCompile(`conflicts with`),
+			},
+			// Plan - neither metadata_url nor the manual IdP parameters
+			{
+				Config:      accconfig.FromModels(t, missingModel),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile("one of `metadata_url,saml2_issuer` must be specified"),
+			},
+			// Plan - incomplete manual IdP parameters
+			{
+				Config:      accconfig.FromModels(t, incompleteModel),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile("all of\\s+`saml2_issuer,saml2_provider,saml2_sso_url,saml2_x509_cert`\\s+must be specified"),
+			},
+			// Plan - empty metadata_url
+			{
+				Config:      accconfig.FromModels(t, emptyUrlModel),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`expected "metadata_url" to not be an empty string`),
 			},
 		},
 	})
@@ -1147,6 +1177,42 @@ func TestAcc_Saml2Integration_IdentifierQuotingDiffSuppression(t *testing.T) {
 					resource.TestCheckResourceAttr("snowflake_saml2_integration.test", "name", id.Name()),
 					resource.TestCheckResourceAttr("snowflake_saml2_integration.test", "id", id.Name()),
 				),
+			},
+		},
+	})
+}
+
+func TestAcc_Saml2Integration_manualModeUpdateDoesNotRecreate(t *testing.T) {
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	issuer, updatedIssuer := testClient().Ids.Alpha(), testClient().Ids.Alpha()
+	cert := random.GenerateX509(t)
+	validUrl := "https://example.com"
+
+	temporaryVariableName := "saml2_x509_cert"
+	temporaryVariableModel, configVariables := accconfig.SecretStringVariableModelWithConfigVariables(temporaryVariableName, cert)
+
+	manualModel := model.Saml2SecurityIntegrationVar("test", id.Name(), issuer, string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom), validUrl, temporaryVariableName)
+	updatedManualModel := model.Saml2SecurityIntegrationVar("test", id.Name(), updatedIssuer, string(sdk.Saml2SecurityIntegrationSaml2ProviderOptionCustom), validUrl, temporaryVariableName)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.Saml2SecurityIntegration),
+		Steps: []resource.TestStep{
+			{
+				Config:          accconfig.FromModels(t, manualModel, temporaryVariableModel),
+				ConfigVariables: configVariables,
+			},
+			{
+				Config:          accconfig.FromModels(t, updatedManualModel, temporaryVariableModel),
+				ConfigVariables: configVariables,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(updatedManualModel.ResourceReference(), plancheck.ResourceActionUpdate),
+					},
+				},
 			},
 		},
 	})

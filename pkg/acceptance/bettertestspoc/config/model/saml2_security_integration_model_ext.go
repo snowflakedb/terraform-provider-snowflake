@@ -21,3 +21,14 @@ func Saml2SecurityIntegrationVar(
 	s.WithSaml2X509CertValue(config.VariableReference(saml2CertVariableName))
 	return s
 }
+
+func Saml2SecurityIntegrationWithMetadataUrl(
+	resourceName string,
+	name string,
+	metadataUrl string,
+) *Saml2SecurityIntegrationModel {
+	s := &Saml2SecurityIntegrationModel{ResourceModelMeta: config.Meta(resourceName, resources.Saml2SecurityIntegration)}
+	s.WithName(name)
+	s.WithMetadataUrl(metadataUrl)
+	return s
+}

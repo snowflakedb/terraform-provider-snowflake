@@ -10,6 +10,18 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// Saml2MetadataUrl and Saml2MetadataUrlUpdated are public Microsoft Entra ID federation metadata URLs of the same tenant.
+// Snowflake fetches the metadata at create time, so they must be reachable. Both resolve to the same IdP issuer,
+// and SAML2 integrations that share an issuer cannot coexist in one account, so tests using them must be account-level.
+const (
+	Saml2MetadataUrl        = "https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47/federationmetadata/2007-06/federationmetadata.xml"
+	Saml2MetadataUrlUpdated = "https://login.microsoftonline.com/microsoft.onmicrosoft.com/federationmetadata/2007-06/federationmetadata.xml"
+
+	Saml2MetadataUrlIssuer   = "https://sts.windows.net/72f988bf-86f1-41af-91ab-2d7cd011db47/"
+	Saml2MetadataUrlSsoUrl   = "https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47/saml2"
+	Saml2MetadataUrlProvider = "AZURE_AD"
+)
+
 type SecurityIntegrationClient struct {
 	context *TestClientContext
 	ids     *IdsGenerator
@@ -134,7 +146,17 @@ func (c *SecurityIntegrationClient) CreateOauthForCustomClients(t *testing.T) (*
 func (c *SecurityIntegrationClient) CreateSaml2(t *testing.T) (*sdk.SecurityIntegration, func()) {
 	t.Helper()
 	id := c.ids.RandomAccountObjectIdentifier()
-	return c.CreateSaml2WithRequest(t, sdk.NewCreateSaml2SecurityIntegrationRequest(id, c.ids.Alpha(), "https://example.com", "Custom", random.GenerateX509(t)))
+	return c.CreateSaml2WithRequest(t, sdk.NewCreateSaml2SecurityIntegrationRequest(
+		id,
+		*sdk.NewSaml2IdpConfigRequest().WithIdpParameters(
+			*sdk.NewSaml2IdpParametersRequest(
+				c.ids.Alpha(),
+				"https://example.com",
+				"Custom",
+				random.GenerateX509(t),
+			),
+		),
+	))
 }
 
 func (c *SecurityIntegrationClient) CreateSaml2WithRequest(t *testing.T, request *sdk.CreateSaml2SecurityIntegrationRequest) (*sdk.SecurityIntegration, func()) {

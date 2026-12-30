@@ -152,10 +152,7 @@ type CreateSaml2SecurityIntegrationRequest struct {
 	IfNotExists                    *bool
 	name                           AccountObjectIdentifier // required
 	Enabled                        *bool
-	Saml2Issuer                    string                                      // required
-	Saml2SsoUrl                    string                                      // required
-	Saml2Provider                  Saml2SecurityIntegrationSaml2ProviderOption // required
-	Saml2X509Cert                  string                                      // required
+	IdpConfig                      Saml2IdpConfigRequest // required
 	AllowedUserDomains             []UserDomain
 	AllowedEmailPatterns           []EmailPattern
 	Saml2SpInitiatedLoginPageLabel *string
@@ -168,6 +165,18 @@ type CreateSaml2SecurityIntegrationRequest struct {
 	Saml2SnowflakeIssuerUrl        *string
 	Saml2SnowflakeAcsUrl           *string
 	Comment                        *string
+}
+
+type Saml2IdpConfigRequest struct {
+	MetadataUrl   *string
+	IdpParameters *Saml2IdpParametersRequest
+}
+
+type Saml2IdpParametersRequest struct {
+	Saml2Issuer   string                                      // required
+	Saml2SsoUrl   string                                      // required
+	Saml2Provider Saml2SecurityIntegrationSaml2ProviderOption // required
+	Saml2X509Cert string                                      // required
 }
 
 type CreateScimSecurityIntegrationRequest struct {
@@ -367,10 +376,7 @@ type AlterSaml2SecurityIntegrationRequest struct {
 
 type Saml2IntegrationSetRequest struct {
 	Enabled                        *bool
-	Saml2Issuer                    *string
-	Saml2SsoUrl                    *string
-	Saml2Provider                  *Saml2SecurityIntegrationSaml2ProviderOption
-	Saml2X509Cert                  *string
+	IdpConfig                      *Saml2SetIdpConfigRequest
 	AllowedUserDomains             []UserDomain
 	AllowedEmailPatterns           []EmailPattern
 	Saml2SpInitiatedLoginPageLabel *string
@@ -383,6 +389,18 @@ type Saml2IntegrationSetRequest struct {
 	Saml2SnowflakeIssuerUrl        *string
 	Saml2SnowflakeAcsUrl           *string
 	Comment                        *string
+}
+
+type Saml2SetIdpConfigRequest struct {
+	MetadataUrl   *string
+	IdpParameters *Saml2SetIdpParametersRequest
+}
+
+type Saml2SetIdpParametersRequest struct {
+	Saml2Issuer   *string
+	Saml2SsoUrl   *string
+	Saml2Provider *Saml2SecurityIntegrationSaml2ProviderOption
+	Saml2X509Cert *string
 }
 
 type Saml2IntegrationUnsetRequest struct {

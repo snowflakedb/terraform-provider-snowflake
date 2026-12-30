@@ -30,6 +30,7 @@ var DescribeSaml2SecurityIntegrationDetailsSchema = mergeSchema(map[string]*sche
 	// allowed_user_domains: manual addition and mapping is needed
 	// allowed_email_patterns: manual addition and mapping is needed
 	// comment: manual addition and mapping is needed
+	// metadata_url is skipped and won't be generated
 }, saml2SecurityIntegrationDetailsToSchemaMapper{}.additionalSchema())
 
 var _ = DescribeSaml2SecurityIntegrationDetailsSchema
@@ -53,6 +54,7 @@ func Saml2SecurityIntegrationDetailsToSchema(saml2SecurityIntegrationDetails *sd
 	// allowed_user_domains: manual addition and mapping is needed
 	// allowed_email_patterns: manual addition and mapping is needed
 	// comment: manual addition and mapping is needed
+	// metadata_url is skipped and won't be generated
 	saml2SecurityIntegrationDetailsToSchemaMapper{}.additionalToSchema(saml2SecurityIntegrationDetails, saml2SecurityIntegrationDetailsSchema)
 	return saml2SecurityIntegrationDetailsSchema
 }

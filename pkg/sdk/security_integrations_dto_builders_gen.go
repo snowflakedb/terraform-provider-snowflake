@@ -447,17 +447,11 @@ func (s *PreAuthorizedRolesListRequest) WithPreAuthorizedRolesList(preAuthorized
 
 func NewCreateSaml2SecurityIntegrationRequest(
 	name AccountObjectIdentifier,
-	saml2Issuer string,
-	saml2SsoUrl string,
-	saml2Provider Saml2SecurityIntegrationSaml2ProviderOption,
-	saml2X509Cert string,
+	idpConfig Saml2IdpConfigRequest,
 ) *CreateSaml2SecurityIntegrationRequest {
 	s := CreateSaml2SecurityIntegrationRequest{}
 	s.name = name
-	s.Saml2Issuer = saml2Issuer
-	s.Saml2SsoUrl = saml2SsoUrl
-	s.Saml2Provider = saml2Provider
-	s.Saml2X509Cert = saml2X509Cert
+	s.IdpConfig = idpConfig
 	return &s
 }
 
@@ -534,6 +528,35 @@ func (s *CreateSaml2SecurityIntegrationRequest) WithSaml2SnowflakeAcsUrl(saml2Sn
 func (s *CreateSaml2SecurityIntegrationRequest) WithComment(comment string) *CreateSaml2SecurityIntegrationRequest {
 	s.Comment = &comment
 	return s
+}
+
+func NewSaml2IdpConfigRequest() *Saml2IdpConfigRequest {
+	s := Saml2IdpConfigRequest{}
+	return &s
+}
+
+func (s *Saml2IdpConfigRequest) WithMetadataUrl(metadataUrl string) *Saml2IdpConfigRequest {
+	s.MetadataUrl = &metadataUrl
+	return s
+}
+
+func (s *Saml2IdpConfigRequest) WithIdpParameters(idpParameters Saml2IdpParametersRequest) *Saml2IdpConfigRequest {
+	s.IdpParameters = &idpParameters
+	return s
+}
+
+func NewSaml2IdpParametersRequest(
+	saml2Issuer string,
+	saml2SsoUrl string,
+	saml2Provider Saml2SecurityIntegrationSaml2ProviderOption,
+	saml2X509Cert string,
+) *Saml2IdpParametersRequest {
+	s := Saml2IdpParametersRequest{}
+	s.Saml2Issuer = saml2Issuer
+	s.Saml2SsoUrl = saml2SsoUrl
+	s.Saml2Provider = saml2Provider
+	s.Saml2X509Cert = saml2X509Cert
+	return &s
 }
 
 func NewCreateScimSecurityIntegrationRequest(
@@ -1299,23 +1322,8 @@ func (s *Saml2IntegrationSetRequest) WithEnabled(enabled bool) *Saml2Integration
 	return s
 }
 
-func (s *Saml2IntegrationSetRequest) WithSaml2Issuer(saml2Issuer string) *Saml2IntegrationSetRequest {
-	s.Saml2Issuer = &saml2Issuer
-	return s
-}
-
-func (s *Saml2IntegrationSetRequest) WithSaml2SsoUrl(saml2SsoUrl string) *Saml2IntegrationSetRequest {
-	s.Saml2SsoUrl = &saml2SsoUrl
-	return s
-}
-
-func (s *Saml2IntegrationSetRequest) WithSaml2Provider(saml2Provider Saml2SecurityIntegrationSaml2ProviderOption) *Saml2IntegrationSetRequest {
-	s.Saml2Provider = &saml2Provider
-	return s
-}
-
-func (s *Saml2IntegrationSetRequest) WithSaml2X509Cert(saml2X509Cert string) *Saml2IntegrationSetRequest {
-	s.Saml2X509Cert = &saml2X509Cert
+func (s *Saml2IntegrationSetRequest) WithIdpConfig(idpConfig Saml2SetIdpConfigRequest) *Saml2IntegrationSetRequest {
+	s.IdpConfig = &idpConfig
 	return s
 }
 
@@ -1376,6 +1384,46 @@ func (s *Saml2IntegrationSetRequest) WithSaml2SnowflakeAcsUrl(saml2SnowflakeAcsU
 
 func (s *Saml2IntegrationSetRequest) WithComment(comment string) *Saml2IntegrationSetRequest {
 	s.Comment = &comment
+	return s
+}
+
+func NewSaml2SetIdpConfigRequest() *Saml2SetIdpConfigRequest {
+	s := Saml2SetIdpConfigRequest{}
+	return &s
+}
+
+func (s *Saml2SetIdpConfigRequest) WithMetadataUrl(metadataUrl string) *Saml2SetIdpConfigRequest {
+	s.MetadataUrl = &metadataUrl
+	return s
+}
+
+func (s *Saml2SetIdpConfigRequest) WithIdpParameters(idpParameters Saml2SetIdpParametersRequest) *Saml2SetIdpConfigRequest {
+	s.IdpParameters = &idpParameters
+	return s
+}
+
+func NewSaml2SetIdpParametersRequest() *Saml2SetIdpParametersRequest {
+	s := Saml2SetIdpParametersRequest{}
+	return &s
+}
+
+func (s *Saml2SetIdpParametersRequest) WithSaml2Issuer(saml2Issuer string) *Saml2SetIdpParametersRequest {
+	s.Saml2Issuer = &saml2Issuer
+	return s
+}
+
+func (s *Saml2SetIdpParametersRequest) WithSaml2SsoUrl(saml2SsoUrl string) *Saml2SetIdpParametersRequest {
+	s.Saml2SsoUrl = &saml2SsoUrl
+	return s
+}
+
+func (s *Saml2SetIdpParametersRequest) WithSaml2Provider(saml2Provider Saml2SecurityIntegrationSaml2ProviderOption) *Saml2SetIdpParametersRequest {
+	s.Saml2Provider = &saml2Provider
+	return s
+}
+
+func (s *Saml2SetIdpParametersRequest) WithSaml2X509Cert(saml2X509Cert string) *Saml2SetIdpParametersRequest {
+	s.Saml2X509Cert = &saml2X509Cert
 	return s
 }
 
