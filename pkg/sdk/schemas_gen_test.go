@@ -189,12 +189,13 @@ var schemasTests = SchemasTestsContext{
 			},
 			validationCase[*AlterSchemaOptions]{
 				Name:        case_Schemas_validation_Alter_opts_Set_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterSchemaOptions.Set", "Catalog", "DataRetentionTimeInDays", "DefaultDdlCollation", "DefaultNotebookComputePoolCpu", "DefaultNotebookComputePoolGpu", "EnableConsoleOutput", "ExternalVolume", "LogEventLevel", "LogLevel", "MaxDataExtensionTimeInDays", "PipeExecutionPaused", "QuotedIdentifiersIgnoreCase", "ReplaceInvalidCharacters", "StorageSerializationPolicy", "SuspendTaskAfterNumFailures", "TaskAutoRetryAttempts", "TraceLevel", "UserTaskManagedInitialWarehouseSize", "UserTaskMinimumTriggerIntervalInSeconds", "UserTaskTimeoutMs", "Comment"),
+				ExpectedErr: errAtLeastOneOf("AlterSchemaOptions.Set", "Catalog", "DataRetentionTimeInDays", "DefaultDdlCollation", "DefaultMetadataWriteFormat", "DefaultNotebookComputePoolCpu", "DefaultNotebookComputePoolGpu", "EnableConsoleOutput", "ExternalVolume", "LogEventLevel", "LogLevel", "MaxDataExtensionTimeInDays", "PipeExecutionPaused", "QuotedIdentifiersIgnoreCase", "ReplaceInvalidCharacters", "StorageSerializationPolicy", "SuspendTaskAfterNumFailures", "TaskAutoRetryAttempts", "TraceLevel", "UserTaskManagedInitialWarehouseSize", "UserTaskMinimumTriggerIntervalInSeconds", "UserTaskTimeoutMs", "Comment"),
 				DefaultModify: func(opts *AlterSchemaOptions) {
 					opts.Set = &SchemaSet{}
 					opts.Set.Catalog = nil
 					opts.Set.DataRetentionTimeInDays = nil
 					opts.Set.DefaultDdlCollation = nil
+					opts.Set.DefaultMetadataWriteFormat = nil
 					opts.Set.DefaultNotebookComputePoolCpu = nil
 					opts.Set.DefaultNotebookComputePoolGpu = nil
 					opts.Set.EnableConsoleOutput = nil
@@ -217,12 +218,13 @@ var schemasTests = SchemasTestsContext{
 			},
 			validationCase[*AlterSchemaOptions]{
 				Name:        case_Schemas_validation_Alter_opts_Unset_AtLeastOneValueSet,
-				ExpectedErr: errAtLeastOneOf("AlterSchemaOptions.Unset", "Catalog", "DataRetentionTimeInDays", "DefaultDdlCollation", "DefaultNotebookComputePoolCpu", "DefaultNotebookComputePoolGpu", "EnableConsoleOutput", "ExternalVolume", "LogEventLevel", "LogLevel", "MaxDataExtensionTimeInDays", "PipeExecutionPaused", "QuotedIdentifiersIgnoreCase", "ReplaceInvalidCharacters", "StorageSerializationPolicy", "SuspendTaskAfterNumFailures", "TaskAutoRetryAttempts", "TraceLevel", "UserTaskManagedInitialWarehouseSize", "UserTaskMinimumTriggerIntervalInSeconds", "UserTaskTimeoutMs", "Comment"),
+				ExpectedErr: errAtLeastOneOf("AlterSchemaOptions.Unset", "Catalog", "DataRetentionTimeInDays", "DefaultDdlCollation", "DefaultMetadataWriteFormat", "DefaultNotebookComputePoolCpu", "DefaultNotebookComputePoolGpu", "EnableConsoleOutput", "ExternalVolume", "LogEventLevel", "LogLevel", "MaxDataExtensionTimeInDays", "PipeExecutionPaused", "QuotedIdentifiersIgnoreCase", "ReplaceInvalidCharacters", "StorageSerializationPolicy", "SuspendTaskAfterNumFailures", "TaskAutoRetryAttempts", "TraceLevel", "UserTaskManagedInitialWarehouseSize", "UserTaskMinimumTriggerIntervalInSeconds", "UserTaskTimeoutMs", "Comment"),
 				DefaultModify: func(opts *AlterSchemaOptions) {
 					opts.Unset = &SchemaUnset{}
 					opts.Unset.Catalog = nil
 					opts.Unset.DataRetentionTimeInDays = nil
 					opts.Unset.DefaultDdlCollation = nil
+					opts.Unset.DefaultMetadataWriteFormat = nil
 					opts.Unset.DefaultNotebookComputePoolCpu = nil
 					opts.Unset.DefaultNotebookComputePoolGpu = nil
 					opts.Unset.EnableConsoleOutput = nil

@@ -369,6 +369,11 @@ func (s *AccountParametersRequest) WithDefaultDdlCollation(defaultDdlCollation S
 	return s
 }
 
+func (s *AccountParametersRequest) WithDefaultMetadataWriteFormat(defaultMetadataWriteFormat DefaultMetadataWriteFormat) *AccountParametersRequest {
+	s.DefaultMetadataWriteFormat = &defaultMetadataWriteFormat
+	return s
+}
+
 func (s *AccountParametersRequest) WithDefaultNotebookComputePoolCpu(defaultNotebookComputePoolCpu string) *AccountParametersRequest {
 	s.DefaultNotebookComputePoolCpu = &defaultNotebookComputePoolCpu
 	return s
@@ -991,6 +996,8 @@ func (s *AccountParametersRequest) SetParameterFromRaw(key string, value string)
 		return assignParsedParameter(value, identityParse, &s.DefaultDbtVersion)
 	case "DEFAULT_DDL_COLLATION":
 		return assignParsedParameter(value, ToStringAllowEmpty, &s.DefaultDdlCollation)
+	case "DEFAULT_METADATA_WRITE_FORMAT":
+		return assignParsedEnumParameter(value, ToDefaultMetadataWriteFormat, &s.DefaultMetadataWriteFormat)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU":
 		return assignParsedParameter(value, identityParse, &s.DefaultNotebookComputePoolCpu)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU":
@@ -1488,6 +1495,11 @@ func (s *AccountParametersUnsetRequest) WithDefaultDbtVersion(defaultDbtVersion 
 
 func (s *AccountParametersUnsetRequest) WithDefaultDdlCollation(defaultDdlCollation bool) *AccountParametersUnsetRequest {
 	s.DefaultDdlCollation = &defaultDdlCollation
+	return s
+}
+
+func (s *AccountParametersUnsetRequest) WithDefaultMetadataWriteFormat(defaultMetadataWriteFormat bool) *AccountParametersUnsetRequest {
+	s.DefaultMetadataWriteFormat = &defaultMetadataWriteFormat
 	return s
 }
 
@@ -2113,6 +2125,8 @@ func (s *AccountParametersUnsetRequest) UnsetParameterFromRaw(key string) error 
 		s.DefaultDbtVersion = Bool(true)
 	case "DEFAULT_DDL_COLLATION":
 		s.DefaultDdlCollation = Bool(true)
+	case "DEFAULT_METADATA_WRITE_FORMAT":
+		s.DefaultMetadataWriteFormat = Bool(true)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU":
 		s.DefaultNotebookComputePoolCpu = Bool(true)
 	case "DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU":

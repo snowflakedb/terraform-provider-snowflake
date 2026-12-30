@@ -15,6 +15,7 @@ type (
 	DataType                                                 string
 	ImageRepositoryEncryptionType                            string
 	LogLevel                                                 string
+	DefaultMetadataWriteFormat                               string
 	MetricLevel                                              string
 	StorageSerializationPolicy                               string
 	NullInputBehavior                                        string

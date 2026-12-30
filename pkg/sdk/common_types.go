@@ -350,6 +350,29 @@ var AllMetricLevels = []MetricLevel{
 	MetricLevelNone,
 }
 
+type DefaultMetadataWriteFormat string
+
+const (
+	DefaultMetadataWriteFormatSnowflake DefaultMetadataWriteFormat = "SNOWFLAKE"
+	DefaultMetadataWriteFormatIceberg   DefaultMetadataWriteFormat = "ICEBERG"
+)
+
+func ToDefaultMetadataWriteFormat(value string) (DefaultMetadataWriteFormat, error) {
+	switch strings.ToUpper(value) {
+	case string(DefaultMetadataWriteFormatSnowflake):
+		return DefaultMetadataWriteFormatSnowflake, nil
+	case string(DefaultMetadataWriteFormatIceberg):
+		return DefaultMetadataWriteFormatIceberg, nil
+	default:
+		return "", fmt.Errorf("unknown default metadata write format: %s", value)
+	}
+}
+
+var AllDefaultMetadataWriteFormats = []DefaultMetadataWriteFormat{
+	DefaultMetadataWriteFormatSnowflake,
+	DefaultMetadataWriteFormatIceberg,
+}
+
 type AutoEventLogging string
 
 const (

@@ -69,6 +69,16 @@ func (s *SchemaResourceAssert) HasDefaultDdlCollation(expected string) *SchemaRe
 	return s
 }
 
+func (s *SchemaResourceAssert) HasDefaultMetadataWriteFormat(expected string) *SchemaResourceAssert {
+	s.StringValueSet("default_metadata_write_format", expected)
+	return s
+}
+
+func (s *SchemaResourceAssert) HasDefaultMetadataWriteFormatEnum(expected sdk.DefaultMetadataWriteFormat) *SchemaResourceAssert {
+	s.StringValueSet("default_metadata_write_format", string(expected))
+	return s
+}
+
 func (s *SchemaResourceAssert) HasDefaultNotebookComputePoolCpu(expected string) *SchemaResourceAssert {
 	s.StringValueSet("default_notebook_compute_pool_cpu", expected)
 	return s
@@ -243,6 +253,11 @@ func (s *SchemaResourceAssert) HasDefaultDdlCollationString(expected string) *Sc
 	return s
 }
 
+func (s *SchemaResourceAssert) HasDefaultMetadataWriteFormatString(expected string) *SchemaResourceAssert {
+	s.ValueSet("default_metadata_write_format", expected)
+	return s
+}
+
 func (s *SchemaResourceAssert) HasDefaultNotebookComputePoolCpuString(expected string) *SchemaResourceAssert {
 	s.ValueSet("default_notebook_compute_pool_cpu", expected)
 	return s
@@ -377,6 +392,11 @@ func (s *SchemaResourceAssert) HasNoDefaultDdlCollation() *SchemaResourceAssert 
 	return s
 }
 
+func (s *SchemaResourceAssert) HasNoDefaultMetadataWriteFormat() *SchemaResourceAssert {
+	s.ValueNotSet("default_metadata_write_format")
+	return s
+}
+
 func (s *SchemaResourceAssert) HasNoDefaultNotebookComputePoolCpu() *SchemaResourceAssert {
 	s.ValueNotSet("default_notebook_compute_pool_cpu")
 	return s
@@ -498,6 +518,11 @@ func (s *SchemaResourceAssert) HasDataRetentionTimeInDaysEmpty() *SchemaResource
 
 func (s *SchemaResourceAssert) HasDefaultDdlCollationEmpty() *SchemaResourceAssert {
 	s.ValueSet("default_ddl_collation", "")
+	return s
+}
+
+func (s *SchemaResourceAssert) HasDefaultMetadataWriteFormatEmpty() *SchemaResourceAssert {
+	s.ValueSet("default_metadata_write_format", "")
 	return s
 }
 
@@ -632,6 +657,11 @@ func (s *SchemaResourceAssert) HasDataRetentionTimeInDaysNotEmpty() *SchemaResou
 
 func (s *SchemaResourceAssert) HasDefaultDdlCollationNotEmpty() *SchemaResourceAssert {
 	s.ValuePresent("default_ddl_collation")
+	return s
+}
+
+func (s *SchemaResourceAssert) HasDefaultMetadataWriteFormatNotEmpty() *SchemaResourceAssert {
+	s.ValuePresent("default_metadata_write_format")
 	return s
 }
 

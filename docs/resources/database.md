@@ -100,6 +100,7 @@ resource "snowflake_database" "primary" {
 - `comment` (String) Specifies a comment for the database.
 - `data_retention_time_in_days` (Number) Specifies the number of days for which Time Travel actions (CLONE and UNDROP) can be performed on the database, as well as specifying the default Time Travel retention time for all schemas created in the database. For more details, see [Understanding & Using Time Travel](https://docs.snowflake.com/en/user-guide/data-time-travel). For more information, check [DATA_RETENTION_TIME_IN_DAYS docs](https://docs.snowflake.com/en/sql-reference/parameters#data-retention-time-in-days).
 - `default_ddl_collation` (String) Specifies a default collation specification for all schemas and tables added to the database. It can be overridden on schema or table level. For more information, see [collation specification](https://docs.snowflake.com/en/sql-reference/collation#label-collation-specification). For more information, check [DEFAULT_DDL_COLLATION docs](https://docs.snowflake.com/en/sql-reference/parameters#default-ddl-collation).
+- `default_metadata_write_format` (String) Specifies the default metadata write format for tables created in the account, database, or schema. For more information, see [default metadata write format](https://docs.snowflake.com/en/user-guide/tables-iceberg-default-metadata-format). Valid values are (case-insensitive): `SNOWFLAKE` | `ICEBERG`. For more information, check [DEFAULT_METADATA_WRITE_FORMAT docs](https://docs.snowflake.com/en/sql-reference/parameters#default-metadata-write-format).
 - `default_notebook_compute_pool_cpu` (String) Sets the preferred CPU compute pool used for Notebooks on CPU Container Runtime. For more information, check [DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU docs](https://docs.snowflake.com/en/sql-reference/parameters#default-notebook-compute-pool-cpu).
 - `default_notebook_compute_pool_gpu` (String) Sets the preferred GPU compute pool used for Notebooks on GPU Container Runtime. For more information, check [DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU docs](https://docs.snowflake.com/en/sql-reference/parameters#default-notebook-compute-pool-gpu).
 - `drop_public_schema_on_creation` (Boolean) Specifies whether to drop public schema on creation or not. Modifying the parameter after database is already created won't have any effect.
@@ -172,6 +173,7 @@ Read-Only:
 - `catalog` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--catalog))
 - `data_retention_time_in_days` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--data_retention_time_in_days))
 - `default_ddl_collation` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--default_ddl_collation))
+- `default_metadata_write_format` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--default_metadata_write_format))
 - `default_notebook_compute_pool_cpu` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--default_notebook_compute_pool_cpu))
 - `default_notebook_compute_pool_gpu` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--default_notebook_compute_pool_gpu))
 - `enable_console_output` (List of Object) (see [below for nested schema](#nestedobjatt--parameters--enable_console_output))
@@ -217,6 +219,18 @@ Read-Only:
 
 <a id="nestedobjatt--parameters--default_ddl_collation"></a>
 ### Nested Schema for `parameters.default_ddl_collation`
+
+Read-Only:
+
+- `default` (String)
+- `description` (String)
+- `key` (String)
+- `level` (String)
+- `value` (String)
+
+
+<a id="nestedobjatt--parameters--default_metadata_write_format"></a>
+### Nested Schema for `parameters.default_metadata_write_format`
 
 Read-Only:
 

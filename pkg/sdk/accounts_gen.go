@@ -66,6 +66,7 @@ type AccountParametersDetails struct {
 	DateOutputFormat                                         TypedParameter[string]
 	DefaultDbtVersion                                        TypedParameter[string]
 	DefaultDdlCollation                                      TypedParameter[string]
+	DefaultMetadataWriteFormat                               TypedParameter[DefaultMetadataWriteFormat]
 	DefaultNotebookComputePoolCpu                            TypedParameter[string]
 	DefaultNotebookComputePoolGpu                            TypedParameter[string]
 	DefaultNullOrdering                                      TypedParameter[DefaultNullOrdering]
@@ -264,6 +265,7 @@ type AccountParameters struct {
 	DateOutputFormat                                         *string                           `ddl:"parameter,single_quotes" sql:"DATE_OUTPUT_FORMAT"`
 	DefaultDbtVersion                                        *string                           `ddl:"parameter,single_quotes" sql:"DEFAULT_DBT_VERSION"`
 	DefaultDdlCollation                                      *StringAllowEmpty                 `ddl:"parameter" sql:"DEFAULT_DDL_COLLATION"`
+	DefaultMetadataWriteFormat                               *DefaultMetadataWriteFormat       `ddl:"parameter,single_quotes" sql:"DEFAULT_METADATA_WRITE_FORMAT"`
 	DefaultNotebookComputePoolCpu                            *string                           `ddl:"parameter,single_quotes" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU"`
 	DefaultNotebookComputePoolGpu                            *string                           `ddl:"parameter,single_quotes" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU"`
 	DefaultNullOrdering                                      *DefaultNullOrdering              `ddl:"parameter,single_quotes" sql:"DEFAULT_NULL_ORDERING"`
@@ -440,6 +442,7 @@ type AccountParametersUnset struct {
 	DateOutputFormat                                         *bool `ddl:"keyword" sql:"DATE_OUTPUT_FORMAT"`
 	DefaultDbtVersion                                        *bool `ddl:"keyword" sql:"DEFAULT_DBT_VERSION"`
 	DefaultDdlCollation                                      *bool `ddl:"keyword" sql:"DEFAULT_DDL_COLLATION"`
+	DefaultMetadataWriteFormat                               *bool `ddl:"keyword" sql:"DEFAULT_METADATA_WRITE_FORMAT"`
 	DefaultNotebookComputePoolCpu                            *bool `ddl:"keyword" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_CPU"`
 	DefaultNotebookComputePoolGpu                            *bool `ddl:"keyword" sql:"DEFAULT_NOTEBOOK_COMPUTE_POOL_GPU"`
 	DefaultNullOrdering                                      *bool `ddl:"keyword" sql:"DEFAULT_NULL_ORDERING"`

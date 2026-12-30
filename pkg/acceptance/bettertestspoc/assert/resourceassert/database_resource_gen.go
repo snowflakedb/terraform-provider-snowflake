@@ -58,6 +58,16 @@ func (d *DatabaseResourceAssert) HasDefaultDdlCollation(expected string) *Databa
 	return d
 }
 
+func (d *DatabaseResourceAssert) HasDefaultMetadataWriteFormat(expected string) *DatabaseResourceAssert {
+	d.StringValueSet("default_metadata_write_format", expected)
+	return d
+}
+
+func (d *DatabaseResourceAssert) HasDefaultMetadataWriteFormatEnum(expected sdk.DefaultMetadataWriteFormat) *DatabaseResourceAssert {
+	d.StringValueSet("default_metadata_write_format", string(expected))
+	return d
+}
+
 func (d *DatabaseResourceAssert) HasDefaultNotebookComputePoolCpu(expected string) *DatabaseResourceAssert {
 	d.StringValueSet("default_notebook_compute_pool_cpu", expected)
 	return d
@@ -224,6 +234,11 @@ func (d *DatabaseResourceAssert) HasDefaultDdlCollationString(expected string) *
 	return d
 }
 
+func (d *DatabaseResourceAssert) HasDefaultMetadataWriteFormatString(expected string) *DatabaseResourceAssert {
+	d.ValueSet("default_metadata_write_format", expected)
+	return d
+}
+
 func (d *DatabaseResourceAssert) HasDefaultNotebookComputePoolCpuString(expected string) *DatabaseResourceAssert {
 	d.ValueSet("default_notebook_compute_pool_cpu", expected)
 	return d
@@ -358,6 +373,11 @@ func (d *DatabaseResourceAssert) HasNoDefaultDdlCollation() *DatabaseResourceAss
 	return d
 }
 
+func (d *DatabaseResourceAssert) HasNoDefaultMetadataWriteFormat() *DatabaseResourceAssert {
+	d.ValueNotSet("default_metadata_write_format")
+	return d
+}
+
 func (d *DatabaseResourceAssert) HasNoDefaultNotebookComputePoolCpu() *DatabaseResourceAssert {
 	d.ValueNotSet("default_notebook_compute_pool_cpu")
 	return d
@@ -484,6 +504,11 @@ func (d *DatabaseResourceAssert) HasDataRetentionTimeInDaysEmpty() *DatabaseReso
 
 func (d *DatabaseResourceAssert) HasDefaultDdlCollationEmpty() *DatabaseResourceAssert {
 	d.ValueSet("default_ddl_collation", "")
+	return d
+}
+
+func (d *DatabaseResourceAssert) HasDefaultMetadataWriteFormatEmpty() *DatabaseResourceAssert {
+	d.ValueSet("default_metadata_write_format", "")
 	return d
 }
 
@@ -623,6 +648,11 @@ func (d *DatabaseResourceAssert) HasDataRetentionTimeInDaysNotEmpty() *DatabaseR
 
 func (d *DatabaseResourceAssert) HasDefaultDdlCollationNotEmpty() *DatabaseResourceAssert {
 	d.ValuePresent("default_ddl_collation")
+	return d
+}
+
+func (d *DatabaseResourceAssert) HasDefaultMetadataWriteFormatNotEmpty() *DatabaseResourceAssert {
+	d.ValuePresent("default_metadata_write_format")
 	return d
 }
 

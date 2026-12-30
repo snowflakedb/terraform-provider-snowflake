@@ -297,6 +297,38 @@ func TestToTraceLevel(t *testing.T) {
 	}
 }
 
+func Test_ToDefaultMetadataWriteFormat(t *testing.T) {
+	testCases := []struct {
+		Name          string
+		Input         string
+		Expected      DefaultMetadataWriteFormat
+		ExpectedError string
+	}{
+		{Input: string(DefaultMetadataWriteFormatSnowflake), Expected: DefaultMetadataWriteFormatSnowflake},
+		{Input: string(DefaultMetadataWriteFormatIceberg), Expected: DefaultMetadataWriteFormatIceberg},
+		{Name: "validation: incorrect default metadata write format", Input: "incorrect", ExpectedError: "unknown default metadata write format: incorrect"},
+		{Name: "validation: empty input", Input: "", ExpectedError: "unknown default metadata write format: "},
+		{Name: "lower case input", Input: "iceberg", Expected: DefaultMetadataWriteFormatIceberg},
+	}
+
+	for _, tc := range testCases {
+		name := tc.Name
+		if name == "" {
+			name = fmt.Sprintf("%v default metadata write format", tc.Input)
+		}
+		t.Run(name, func(t *testing.T) {
+			value, err := ToDefaultMetadataWriteFormat(tc.Input)
+			if tc.ExpectedError != "" {
+				assert.Empty(t, value)
+				assert.ErrorContains(t, err, tc.ExpectedError)
+			} else {
+				assert.NoError(t, err)
+				assert.Equal(t, tc.Expected, value)
+			}
+		})
+	}
+}
+
 func Test_ToMetricLevel(t *testing.T) {
 	testCases := []struct {
 		Name          string

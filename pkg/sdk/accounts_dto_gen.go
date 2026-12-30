@@ -90,6 +90,7 @@ type AccountParametersRequest struct {
 	DateOutputFormat                                         *string
 	DefaultDbtVersion                                        *string
 	DefaultDdlCollation                                      *StringAllowEmpty
+	DefaultMetadataWriteFormat                               *DefaultMetadataWriteFormat
 	DefaultNotebookComputePoolCpu                            *string
 	DefaultNotebookComputePoolGpu                            *string
 	DefaultNullOrdering                                      *DefaultNullOrdering
@@ -265,6 +266,7 @@ type AccountParametersUnsetRequest struct {
 	DateOutputFormat                                         *bool
 	DefaultDbtVersion                                        *bool
 	DefaultDdlCollation                                      *bool
+	DefaultMetadataWriteFormat                               *bool
 	DefaultNotebookComputePoolCpu                            *bool
 	DefaultNotebookComputePoolGpu                            *bool
 	DefaultNullOrdering                                      *bool

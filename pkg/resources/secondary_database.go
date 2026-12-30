@@ -63,10 +63,10 @@ func SecondaryDatabase() *schema.Resource {
 		Description:   "A secondary database creates a replica of an existing primary database (i.e. a secondary database). For more information about database replication, see [Introduction to database replication across multiple accounts](https://docs.snowflake.com/en/user-guide/db-replication-intro).",
 
 		CustomizeDiff: TrackingCustomDiffWrapper(resources.SecondaryDatabase, customdiff.All(
-			databaseParametersCustomDiff,
+			secondaryDatabaseParametersCustomDiff,
 			ComputedIfAnyAttributeChanged(secondaryDatabaseSchema, FullyQualifiedNameAttributeName, "name"),
 		)),
-		Schema: collections.MergeMaps(secondaryDatabaseSchema, databaseParametersSchema),
+		Schema: collections.MergeMaps(secondaryDatabaseSchema, secondaryDatabaseParametersSchema),
 		Importer: &schema.ResourceImporter{
 			StateContext: TrackingImportWrapper(resources.SecondaryDatabase, ImportName[sdk.AccountObjectIdentifier]),
 		},
@@ -133,7 +133,7 @@ func UpdateSecondaryDatabase(ctx context.Context, d *schema.ResourceData, meta a
 	databaseSetRequest := sdk.NewDatabaseSetRequest()
 	databaseUnsetRequest := sdk.NewDatabaseUnsetRequest()
 
-	if updateParamDiags := handleDatabaseParametersUpdate(d, databaseSetRequest, databaseUnsetRequest); len(updateParamDiags) > 0 {
+	if updateParamDiags := handleSecondaryDatabaseParametersUpdate(d, databaseSetRequest, databaseUnsetRequest); len(updateParamDiags) > 0 {
 		return updateParamDiags
 	}
 
@@ -226,7 +226,7 @@ func ReadSecondaryDatabase(ctx context.Context, d *schema.ResourceData, meta any
 		return diag.FromErr(err)
 	}
 
-	if diags := handleDatabaseParameterRead(d, secondaryDatabaseParameters); diags != nil {
+	if diags := handleSecondaryDatabaseParameterRead(d, secondaryDatabaseParameters); diags != nil {
 		return diags
 	}
 

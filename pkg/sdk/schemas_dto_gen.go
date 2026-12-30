@@ -21,6 +21,7 @@ type CreateSchemaRequest struct {
 	Catalog                                 *AccountObjectIdentifier
 	DataRetentionTimeInDays                 *int
 	DefaultDdlCollation                     *StringAllowEmpty
+	DefaultMetadataWriteFormat              *DefaultMetadataWriteFormat
 	DefaultNotebookComputePoolCpu           *string
 	DefaultNotebookComputePoolGpu           *string
 	EnableConsoleOutput                     *bool
@@ -59,6 +60,7 @@ type SchemaSetRequest struct {
 	Catalog                                 *AccountObjectIdentifier
 	DataRetentionTimeInDays                 *int
 	DefaultDdlCollation                     *StringAllowEmpty
+	DefaultMetadataWriteFormat              *DefaultMetadataWriteFormat
 	DefaultNotebookComputePoolCpu           *string
 	DefaultNotebookComputePoolGpu           *string
 	EnableConsoleOutput                     *bool
@@ -83,6 +85,7 @@ type SchemaUnsetRequest struct {
 	Catalog                                 *bool
 	DataRetentionTimeInDays                 *bool
 	DefaultDdlCollation                     *bool
+	DefaultMetadataWriteFormat              *bool
 	DefaultNotebookComputePoolCpu           *bool
 	DefaultNotebookComputePoolGpu           *bool
 	EnableConsoleOutput                     *bool

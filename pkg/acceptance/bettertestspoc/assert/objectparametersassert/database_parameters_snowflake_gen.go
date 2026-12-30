@@ -76,6 +76,7 @@ func (d *DatabaseParametersAssert) HasAllDefaults() *DatabaseParametersAssert {
 		HasDefaultParameterValueOnDefaultLevel(sdk.DatabaseParameterCatalog).
 		HasDefaultParameterValueOnDefaultLevel(sdk.DatabaseParameterDataRetentionTimeInDays).
 		HasDefaultParameterValueOnDefaultLevel(sdk.DatabaseParameterDefaultDdlCollation).
+		HasDefaultParameterValueOnDefaultLevel(sdk.DatabaseParameterDefaultMetadataWriteFormat).
 		HasDefaultParameterValueOnDefaultLevel(sdk.DatabaseParameterDefaultNotebookComputePoolCpu).
 		HasDefaultParameterValueOnDefaultLevel(sdk.DatabaseParameterDefaultNotebookComputePoolGpu).
 		HasDefaultParameterValueOnDefaultLevel(sdk.DatabaseParameterEnableConsoleOutput).
@@ -101,6 +102,7 @@ func (d *DatabaseParametersAssert) HasAllDefaultsExplicit() *DatabaseParametersA
 		HasDefaultCatalogValueExplicit().
 		HasDefaultDataRetentionTimeInDaysValueExplicit().
 		HasDefaultDefaultDdlCollationValueExplicit().
+		HasDefaultDefaultMetadataWriteFormatValueExplicit().
 		HasDefaultDefaultNotebookComputePoolCpuValueExplicit().
 		HasDefaultDefaultNotebookComputePoolGpuValueExplicit().
 		HasDefaultEnableConsoleOutputValueExplicit().
@@ -137,6 +139,11 @@ func (d *DatabaseParametersAssert) HasDataRetentionTimeInDays(expected int) *Dat
 
 func (d *DatabaseParametersAssert) HasDefaultDdlCollation(expected string) *DatabaseParametersAssert {
 	d.AddAssertion(assert.SnowflakeParameterValueSet(sdk.DatabaseParameterDefaultDdlCollation, expected))
+	return d
+}
+
+func (d *DatabaseParametersAssert) HasDefaultMetadataWriteFormat(expected sdk.DefaultMetadataWriteFormat) *DatabaseParametersAssert {
+	d.AddAssertion(assert.SnowflakeParameterStringUnderlyingValueSet(sdk.DatabaseParameterDefaultMetadataWriteFormat, expected))
 	return d
 }
 
@@ -249,6 +256,11 @@ func (d *DatabaseParametersAssert) HasDefaultDdlCollationLevel(expected sdk.Para
 	return d
 }
 
+func (d *DatabaseParametersAssert) HasDefaultMetadataWriteFormatLevel(expected sdk.ParameterType) *DatabaseParametersAssert {
+	d.AddAssertion(assert.SnowflakeParameterLevelSet(sdk.DatabaseParameterDefaultMetadataWriteFormat, expected))
+	return d
+}
+
 func (d *DatabaseParametersAssert) HasDefaultNotebookComputePoolCpuLevel(expected sdk.ParameterType) *DatabaseParametersAssert {
 	d.AddAssertion(assert.SnowflakeParameterLevelSet(sdk.DatabaseParameterDefaultNotebookComputePoolCpu, expected))
 	return d
@@ -355,6 +367,10 @@ func (d *DatabaseParametersAssert) HasDefaultDefaultDdlCollationValue() *Databas
 	return d.HasDefaultParameterValue(sdk.DatabaseParameterDefaultDdlCollation)
 }
 
+func (d *DatabaseParametersAssert) HasDefaultDefaultMetadataWriteFormatValue() *DatabaseParametersAssert {
+	return d.HasDefaultParameterValue(sdk.DatabaseParameterDefaultMetadataWriteFormat)
+}
+
 func (d *DatabaseParametersAssert) HasDefaultDefaultNotebookComputePoolCpuValue() *DatabaseParametersAssert {
 	return d.HasDefaultParameterValue(sdk.DatabaseParameterDefaultNotebookComputePoolCpu)
 }
@@ -441,6 +457,10 @@ func (d *DatabaseParametersAssert) HasDefaultDataRetentionTimeInDaysValueExplici
 
 func (d *DatabaseParametersAssert) HasDefaultDefaultDdlCollationValueExplicit() *DatabaseParametersAssert {
 	return d.HasDefaultDdlCollation("")
+}
+
+func (d *DatabaseParametersAssert) HasDefaultDefaultMetadataWriteFormatValueExplicit() *DatabaseParametersAssert {
+	return d.HasDefaultMetadataWriteFormat(sdk.DefaultMetadataWriteFormatSnowflake)
 }
 
 func (d *DatabaseParametersAssert) HasDefaultDefaultNotebookComputePoolCpuValueExplicit() *DatabaseParametersAssert {

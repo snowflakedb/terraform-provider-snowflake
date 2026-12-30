@@ -16,6 +16,7 @@ type SharedDatabaseModel struct {
 	Catalog                                 tfconfig.Variable `json:"catalog,omitempty"`
 	Comment                                 tfconfig.Variable `json:"comment,omitempty"`
 	DefaultDdlCollation                     tfconfig.Variable `json:"default_ddl_collation,omitempty"`
+	DefaultMetadataWriteFormat              tfconfig.Variable `json:"default_metadata_write_format,omitempty"`
 	DefaultNotebookComputePoolCpu           tfconfig.Variable `json:"default_notebook_compute_pool_cpu,omitempty"`
 	DefaultNotebookComputePoolGpu           tfconfig.Variable `json:"default_notebook_compute_pool_gpu,omitempty"`
 	EnableConsoleOutput                     tfconfig.Variable `json:"enable_console_output,omitempty"`
@@ -119,6 +120,16 @@ func (s *SharedDatabaseModel) WithComment(comment string) *SharedDatabaseModel {
 
 func (s *SharedDatabaseModel) WithDefaultDdlCollation(defaultDdlCollation string) *SharedDatabaseModel {
 	s.DefaultDdlCollation = tfconfig.StringVariable(defaultDdlCollation)
+	return s
+}
+
+func (s *SharedDatabaseModel) WithDefaultMetadataWriteFormat(defaultMetadataWriteFormat string) *SharedDatabaseModel {
+	s.DefaultMetadataWriteFormat = tfconfig.StringVariable(defaultMetadataWriteFormat)
+	return s
+}
+
+func (s *SharedDatabaseModel) WithDefaultMetadataWriteFormatEnum(defaultMetadataWriteFormat sdk.DefaultMetadataWriteFormat) *SharedDatabaseModel {
+	s.DefaultMetadataWriteFormat = tfconfig.StringVariable(string(defaultMetadataWriteFormat))
 	return s
 }
 
@@ -268,6 +279,11 @@ func (s *SharedDatabaseModel) WithCommentValue(value tfconfig.Variable) *SharedD
 
 func (s *SharedDatabaseModel) WithDefaultDdlCollationValue(value tfconfig.Variable) *SharedDatabaseModel {
 	s.DefaultDdlCollation = value
+	return s
+}
+
+func (s *SharedDatabaseModel) WithDefaultMetadataWriteFormatValue(value tfconfig.Variable) *SharedDatabaseModel {
+	s.DefaultMetadataWriteFormat = value
 	return s
 }
 

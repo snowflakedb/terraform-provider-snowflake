@@ -152,6 +152,7 @@ var parametersAddedByCatalogMigration = []sdk.AccountParameter{
 	sdk.AccountParameterDisableUiDownloadButton,
 	sdk.AccountParameterBaseLocationPrefix,
 	sdk.AccountParameterCatalogSync,
+	sdk.AccountParameterDefaultMetadataWriteFormat,
 	sdk.AccountParameterDefaultNullOrdering,
 	sdk.AccountParameterDefaultStreamlitNotebookWarehouse,
 	sdk.AccountParameterEnableAutomaticSensitiveDataClassificationLog,

@@ -80,6 +80,11 @@ func (s *SchemaResourceParametersAssert) HasDefaultDdlCollation(expected string)
 	return s
 }
 
+func (s *SchemaResourceParametersAssert) HasDefaultMetadataWriteFormat(expected sdk.DefaultMetadataWriteFormat) *SchemaResourceParametersAssert {
+	s.ParameterValueSet(string(sdk.SchemaParameterDefaultMetadataWriteFormat), string(expected))
+	return s
+}
+
 func (s *SchemaResourceParametersAssert) HasDefaultNotebookComputePoolCpu(expected string) *SchemaResourceParametersAssert {
 	s.ParameterValueSet(string(sdk.SchemaParameterDefaultNotebookComputePoolCpu), expected)
 	return s
@@ -181,6 +186,11 @@ func (s *SchemaResourceParametersAssert) HasDataRetentionTimeInDaysLevel(expecte
 
 func (s *SchemaResourceParametersAssert) HasDefaultDdlCollationLevel(expected sdk.ParameterType) *SchemaResourceParametersAssert {
 	s.ParameterLevelSet(string(sdk.SchemaParameterDefaultDdlCollation), expected)
+	return s
+}
+
+func (s *SchemaResourceParametersAssert) HasDefaultMetadataWriteFormatLevel(expected sdk.ParameterType) *SchemaResourceParametersAssert {
+	s.ParameterLevelSet(string(sdk.SchemaParameterDefaultMetadataWriteFormat), expected)
 	return s
 }
 
