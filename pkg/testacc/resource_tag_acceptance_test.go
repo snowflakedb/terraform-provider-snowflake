@@ -40,7 +40,7 @@ func TestAcc_Tag_BasicUseCase(t *testing.T) {
 	complete := model.TagBase("test", newId).
 		WithComment(comment).
 		WithAllowedValues("value1", "value2", "FAIL").
-		WithMaskingPolicies(maskingPolicy.ID()).
+		WithMaskingPoliciesSdk(maskingPolicy.ID()).
 		WithPropagateEnum(sdk.TagPropagationOnDependency).
 		WithOnConflictCustomValue("FAIL")
 

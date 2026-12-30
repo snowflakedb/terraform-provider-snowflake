@@ -140,7 +140,7 @@ func TestAcc_Quota_BasicUseCase(t *testing.T) {
 			WithPerUserLimitDaily(50).
 			WithBlockEnforcementEnabled(r.BooleanTrue).
 			WithNotificationThresholds(threshold).
-			WithNotificationIntegrations(integrationId).
+			WithNotificationIntegrationsSdk(integrationId).
 			WithAdminEmails(acchelpers.VerifiedEmail)
 	}
 	configured := configuredQuota().
@@ -428,7 +428,7 @@ func TestAcc_Quota_CompleteUseCase(t *testing.T) {
 		WithBlockEnforcementEnabled(r.BooleanTrue).
 		WithNotifyBlockedUsers(r.BooleanFalse).
 		WithNotificationThresholds(thresholds...).
-		WithNotificationIntegrations(integrationId).
+		WithNotificationIntegrationsSdk(integrationId).
 		WithAdminEmails(acchelpers.VerifiedEmail).
 		WithCustomActions(actions...).
 		WithCycleStartAction(procedures.action, "it's")

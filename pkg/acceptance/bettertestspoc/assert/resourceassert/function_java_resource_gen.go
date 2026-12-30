@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type FunctionJavaResourceAssert struct {
@@ -61,6 +63,13 @@ func (f *FunctionJavaResourceAssert) HasEnableConsoleOutput(expected bool) *Func
 
 func (f *FunctionJavaResourceAssert) HasExternalAccessIntegrations(expected ...string) *FunctionJavaResourceAssert {
 	f.SetContainsExactlyStringValues("external_access_integrations", expected...)
+	return f
+}
+
+func (f *FunctionJavaResourceAssert) HasExternalAccessIntegrationsSdk(expected ...sdk.AccountObjectIdentifier) *FunctionJavaResourceAssert {
+	f.SetContainsExactlyStringValues("external_access_integrations", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return f
 }
 

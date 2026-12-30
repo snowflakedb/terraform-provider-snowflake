@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -65,6 +66,13 @@ func (t *TagResourceAssert) HasFullyQualifiedName(expected string) *TagResourceA
 
 func (t *TagResourceAssert) HasMaskingPolicies(expected ...string) *TagResourceAssert {
 	t.SetContainsExactlyStringValues("masking_policies", expected...)
+	return t
+}
+
+func (t *TagResourceAssert) HasMaskingPoliciesSdk(expected ...sdk.SchemaObjectIdentifier) *TagResourceAssert {
+	t.SetContainsExactlyStringValues("masking_policies", collections.Map(expected, func(value sdk.SchemaObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})...)
 	return t
 }
 

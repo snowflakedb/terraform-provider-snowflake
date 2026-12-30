@@ -159,7 +159,7 @@ func TestAcc_FunctionScala_InlineFull(t *testing.T) {
 			sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpJavaFunction2.JarName},
 		).
 		WithPackages("com.snowflake:snowpark:1.14.0", "com.snowflake:telemetry:0.1.0").
-		WithExternalAccessIntegrations(externalAccessIntegration, externalAccessIntegration2).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegration, externalAccessIntegration2).
 		WithSecrets(map[string]sdk.SchemaObjectIdentifier{
 			"abc": secretId,
 			"def": secretId2,
@@ -177,7 +177,7 @@ func TestAcc_FunctionScala_InlineFull(t *testing.T) {
 			sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpJavaFunction2.JarName},
 		).
 		WithPackages("com.snowflake:snowpark:1.14.0", "com.snowflake:telemetry:0.1.0").
-		WithExternalAccessIntegrations(externalAccessIntegration).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegration).
 		WithSecrets(map[string]sdk.SchemaObjectIdentifier{
 			"def": secretId2,
 		}).

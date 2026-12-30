@@ -54,7 +54,7 @@ func TestAcc_Streamlit_BasicUseCase(t *testing.T) {
 		WithTitle(title).
 		WithDirectoryLocation(directoryLocation).
 		WithQueryWarehouse(warehouse.ID().Name()).
-		WithExternalAccessIntegrations(externalAccessIntegrationId)
+		WithExternalAccessIntegrationsSdk(externalAccessIntegrationId)
 
 	assertBasic := []assert.TestCheckFuncProvider{
 		objectassert.Streamlit(t, id).
@@ -254,7 +254,7 @@ func TestAcc_Streamlit_CompleteUseCase(t *testing.T) {
 		WithTitle(title).
 		WithDirectoryLocation(directoryLocation).
 		WithQueryWarehouse(warehouse.ID().Name()).
-		WithExternalAccessIntegrations(externalAccessIntegrationId)
+		WithExternalAccessIntegrationsSdk(externalAccessIntegrationId)
 
 	assertComplete := []assert.TestCheckFuncProvider{
 		objectassert.Streamlit(t, id).

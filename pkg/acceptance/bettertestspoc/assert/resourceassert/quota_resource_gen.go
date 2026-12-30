@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type QuotaResourceAssert struct {
@@ -87,6 +89,13 @@ func (q *QuotaResourceAssert) HasIncludedUsers(expected ...string) *QuotaResourc
 
 func (q *QuotaResourceAssert) HasNotificationIntegrations(expected ...string) *QuotaResourceAssert {
 	q.SetContainsExactlyStringValues("notification_integrations", expected...)
+	return q
+}
+
+func (q *QuotaResourceAssert) HasNotificationIntegrationsSdk(expected ...sdk.AccountObjectIdentifier) *QuotaResourceAssert {
+	q.SetContainsExactlyStringValues("notification_integrations", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return q
 }
 

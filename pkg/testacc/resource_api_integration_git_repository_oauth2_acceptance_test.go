@@ -39,7 +39,7 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_BasicUseCase(t *testing.T) {
 	withOptionals := model.ApiIntegrationGitRepositoryOauth2("t", id.Name(), []string{gitAllowedPrefix}, true, gitOauth2AuthorizationEndpoint, gitOauth2ClientId, gitOauth2ClientSecret, gitOauth2TokenEndpoint).
 		WithApiBlockedPrefixes(gitBlockedPrefix).
 		WithUsePrivatelinkEndpoint(r.BooleanTrue).
-		WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}).
+		WithTlsTrustedCertificatesSdk(certSecretId).
 		WithComment(comment)
 
 	providerModelImportPermissiveMode := providermodel.SnowflakeProvider().
@@ -631,7 +631,7 @@ func TestAcc_ApiIntegrationGitRepositoryOauth2_PrivateLink(t *testing.T) {
 		WithUsePrivatelinkEndpoint(r.BooleanTrue)
 	withPrivateLinkAndTls := model.ApiIntegrationGitRepositoryOauth2("t", id.Name(), []string{gitAllowedPrefix}, true, gitOauth2AuthorizationEndpoint, gitOauth2ClientId, gitOauth2ClientSecret, gitOauth2TokenEndpoint).
 		WithUsePrivatelinkEndpoint(r.BooleanTrue).
-		WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId})
+		WithTlsTrustedCertificatesSdk(certSecretId)
 
 	ref := basic.ResourceReference()
 

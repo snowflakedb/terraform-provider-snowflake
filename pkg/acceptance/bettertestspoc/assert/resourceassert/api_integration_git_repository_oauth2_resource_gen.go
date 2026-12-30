@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type ApiIntegrationGitRepositoryOauth2ResourceAssert struct {
@@ -104,6 +106,13 @@ func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasOauthUsername(expec
 
 func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasTlsTrustedCertificates(expected ...string) *ApiIntegrationGitRepositoryOauth2ResourceAssert {
 	a.ListContainsExactlyStringValuesInOrder("tls_trusted_certificates", expected...)
+	return a
+}
+
+func (a *ApiIntegrationGitRepositoryOauth2ResourceAssert) HasTlsTrustedCertificatesSdk(expected ...sdk.SchemaObjectIdentifier) *ApiIntegrationGitRepositoryOauth2ResourceAssert {
+	a.ListContainsExactlyStringValuesInOrder("tls_trusted_certificates", collections.Map(expected, func(value sdk.SchemaObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})...)
 	return a
 }
 

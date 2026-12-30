@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -156,7 +157,12 @@ func (q *QuotaModel) WithIncludedUsers(includedUsers ...string) *QuotaModel {
 	return q
 }
 
-// notification_integrations attribute type is not yet supported, so WithNotificationIntegrations can't be generated
+func (q *QuotaModel) WithNotificationIntegrationsSdk(notificationIntegrations ...sdk.AccountObjectIdentifier) *QuotaModel {
+	q.NotificationIntegrations = config.SetVariableOf(notificationIntegrations, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
+	return q
+}
 
 // notification_threshold attribute type is not yet supported, so WithNotificationThreshold can't be generated
 

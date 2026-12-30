@@ -151,7 +151,12 @@ func (o *OpenflowRuntimeModel) WithExecuteAsRole(executeAsRole string) *Openflow
 	return o
 }
 
-// external_access_integrations attribute type is not yet supported, so WithExternalAccessIntegrations can't be generated
+func (o *OpenflowRuntimeModel) WithExternalAccessIntegrationsSdk(externalAccessIntegrations ...sdk.AccountObjectIdentifier) *OpenflowRuntimeModel {
+	o.ExternalAccessIntegrations = config.SetVariableOf(externalAccessIntegrations, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
+	return o
+}
 
 func (o *OpenflowRuntimeModel) WithFullyQualifiedName(fullyQualifiedName string) *OpenflowRuntimeModel {
 	o.FullyQualifiedName = tfconfig.StringVariable(fullyQualifiedName)

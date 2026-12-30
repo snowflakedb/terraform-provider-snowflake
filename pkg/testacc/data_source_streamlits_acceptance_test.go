@@ -233,7 +233,7 @@ func TestAcc_Streamlits(t *testing.T) {
 		WithTitle(title).
 		WithDirectoryLocation(directoryLocation).
 		WithQueryWarehouse(warehouse.ID().Name()).
-		WithExternalAccessIntegrations(externalAccessIntegrationId)
+		WithExternalAccessIntegrationsSdk(externalAccessIntegrationId)
 	streamlitsModel := datasourcemodel.Streamlits("test").
 		WithLike(id.Name()).
 		WithDependsOn(streamlitModel.ResourceReference())

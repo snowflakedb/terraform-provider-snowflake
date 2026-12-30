@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type ProcedureScalaResourceAssert struct {
@@ -66,6 +68,13 @@ func (p *ProcedureScalaResourceAssert) HasExecuteAs(expected string) *ProcedureS
 
 func (p *ProcedureScalaResourceAssert) HasExternalAccessIntegrations(expected ...string) *ProcedureScalaResourceAssert {
 	p.SetContainsExactlyStringValues("external_access_integrations", expected...)
+	return p
+}
+
+func (p *ProcedureScalaResourceAssert) HasExternalAccessIntegrationsSdk(expected ...sdk.AccountObjectIdentifier) *ProcedureScalaResourceAssert {
+	p.SetContainsExactlyStringValues("external_access_integrations", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return p
 }
 

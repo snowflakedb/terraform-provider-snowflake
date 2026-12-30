@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -35,6 +36,13 @@ func ImportedTagAssociationResource(t *testing.T, id string) *TagAssociationReso
 
 func (t *TagAssociationResourceAssert) HasObjectIdentifiers(expected ...string) *TagAssociationResourceAssert {
 	t.SetContainsExactlyStringValues("object_identifiers", expected...)
+	return t
+}
+
+func (t *TagAssociationResourceAssert) HasObjectIdentifiersSdk(expected ...sdk.ObjectIdentifier) *TagAssociationResourceAssert {
+	t.SetContainsExactlyStringValues("object_identifiers", collections.Map(expected, func(value sdk.ObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})...)
 	return t
 }
 

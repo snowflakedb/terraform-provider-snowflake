@@ -214,7 +214,8 @@ We added optional [`use_privatelink_endpoint`](https://docs.snowflake.com/en/sql
 
 For Git over Private Link, use `snowflake_api_integration_git_repository_oauth2` for OAuth 2.0 and `snowflake_api_integration_git_repository_token` for a personal access token. `snowflake_api_integration_git_repository_private_link` cannot set OAuth fields.
 
-`use_privatelink_endpoint` accepts `true` or `false`. You can write them as booleans (`true`, `false`) instead of strings (`"true"`, `"false"`), because Terraform converts them. When the field is not set, the provider stores the special value `default` in the state, which means Snowflake uses its own default and the provider does not send the parameter. You cannot set `default` explicitly in the configuration.
+`use_privatelink_endpoint` accepts `true` or `false`. You can write them as booleans (`true`, `false`) instead of strings (`"true"`, `"false"`), because Terraform converts them. When the field is not set, the provider stores the special value `default` in the state, which means Snowflake uses its own default and the provider does not send the parameter. You cannot set `default` explicitly in the configuration.### *(improvement)* `snowflake_replication_group` keeps an unset `allowed_integration_types` null
+
 ### *(improvement)* `snowflake_replication_group` keeps an unset `allowed_integration_types` null
 
 Previously, [`snowflake_replication_group`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/replication_group) stored an empty list in the state for `allowed_integration_types` after create or import, when the attribute was omitted and the group has no integration types. The provider now keeps it null, the same way it does for `backup_instance_families` in `snowflake_compute_pool`. A change of the integration types made outside Terraform is still detected.
@@ -222,6 +223,14 @@ Previously, [`snowflake_replication_group`](https://registry.terraform.io/provid
 Replication groups that are already in your state keep the value they have until they are recreated or imported again. The plan does not change. Only a configuration that uses the value of `snowflake_replication_group.<name>.allowed_integration_types` as a list, such as `length(...)` or `for_each`, needs to handle null for a group that is created or imported with this version. This resource is still in preview and will be reworked in the future.
 
 No configuration changes are required unless your configuration uses the attribute value as described above.
+
+### *(improvement)* `snowflake_service` and `snowflake_job_service` store `external_access_integrations` as unquoted names
+
+[`snowflake_service`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/service) and [`snowflake_job_service`](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/job_service) now store each integration of `external_access_integrations` in the state as the unquoted name, for example `MY_INTEGRATION`, like the function, procedure, and `snowflake_openflow_runtime` resources. Previously, they stored the quoted name, `"MY_INTEGRATION"`.
+
+The configuration does not change: the quoted and the unquoted form are still the same integration, so the first plan after upgrading has no changes. The new value shows up in the state after the next refresh, and in an imported service. If you pass `external_access_integrations` of these resources to an output, a local value, or another resource, it no longer contains the quotes.
+
+No configuration changes are required. Only an expression that compares or parses the value of `external_access_integrations` read from the state needs an update.
 
 ### *(improvement)* `snowflake_share` stores `accounts` fully qualified
 

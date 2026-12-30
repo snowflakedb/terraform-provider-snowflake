@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -145,7 +146,12 @@ func (f *FunctionScalaModel) WithEnableConsoleOutput(enableConsoleOutput bool) *
 	return f
 }
 
-// external_access_integrations attribute type is not yet supported, so WithExternalAccessIntegrations can't be generated
+func (f *FunctionScalaModel) WithExternalAccessIntegrationsSdk(externalAccessIntegrations ...sdk.AccountObjectIdentifier) *FunctionScalaModel {
+	f.ExternalAccessIntegrations = config.SetVariableOf(externalAccessIntegrations, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
+	return f
+}
 
 func (f *FunctionScalaModel) WithFullyQualifiedName(fullyQualifiedName string) *FunctionScalaModel {
 	f.FullyQualifiedName = tfconfig.StringVariable(fullyQualifiedName)

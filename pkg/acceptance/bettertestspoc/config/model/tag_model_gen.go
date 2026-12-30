@@ -124,7 +124,12 @@ func (t *TagModel) WithFullyQualifiedName(fullyQualifiedName string) *TagModel {
 	return t
 }
 
-// masking_policies attribute type is not yet supported, so WithMaskingPolicies can't be generated
+func (t *TagModel) WithMaskingPoliciesSdk(maskingPolicies ...sdk.SchemaObjectIdentifier) *TagModel {
+	t.MaskingPolicies = config.SetVariableOf(maskingPolicies, func(value sdk.SchemaObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})
+	return t
+}
 
 func (t *TagModel) WithNoAllowedValues(noAllowedValues bool) *TagModel {
 	t.NoAllowedValues = tfconfig.BoolVariable(noAllowedValues)

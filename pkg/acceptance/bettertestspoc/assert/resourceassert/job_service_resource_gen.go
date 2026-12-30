@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
@@ -60,6 +61,13 @@ func (j *JobServiceResourceAssert) HasComputePool(expected string) *JobServiceRe
 
 func (j *JobServiceResourceAssert) HasExternalAccessIntegrations(expected ...string) *JobServiceResourceAssert {
 	j.SetContainsExactlyStringValues("external_access_integrations", expected...)
+	return j
+}
+
+func (j *JobServiceResourceAssert) HasExternalAccessIntegrationsSdk(expected ...sdk.AccountObjectIdentifier) *JobServiceResourceAssert {
+	j.SetContainsExactlyStringValues("external_access_integrations", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return j
 }
 

@@ -123,7 +123,12 @@ func (j *JobServiceModel) WithComputePool(computePool string) *JobServiceModel {
 	return j
 }
 
-// external_access_integrations attribute type is not yet supported, so WithExternalAccessIntegrations can't be generated
+func (j *JobServiceModel) WithExternalAccessIntegrationsSdk(externalAccessIntegrations ...sdk.AccountObjectIdentifier) *JobServiceModel {
+	j.ExternalAccessIntegrations = config.SetVariableOf(externalAccessIntegrations, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
+	return j
+}
 
 // from_specification attribute type is not yet supported, so WithFromSpecification can't be generated
 

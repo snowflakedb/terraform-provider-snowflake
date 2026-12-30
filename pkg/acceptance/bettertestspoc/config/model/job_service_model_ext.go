@@ -116,7 +116,3 @@ func (s *JobServiceModel) WithFromSpecificationTemplateOnStage(stageId sdk.Schem
 	}))
 	return s
 }
-
-func (f *JobServiceModel) WithExternalAccessIntegrations(ids ...sdk.AccountObjectIdentifier) *JobServiceModel {
-	return f.WithExternalAccessIntegrationsValue(config.SetVariableOf(ids, func(id sdk.AccountObjectIdentifier) string { return id.FullyQualifiedName() }))
-}

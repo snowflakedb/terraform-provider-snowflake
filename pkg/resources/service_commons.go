@@ -280,7 +280,7 @@ func ReadServiceCommonFunc(withExternalChangesMarking bool, extraOutputMappingsF
 			d.Set(DescribeOutputAttributeName, []map[string]any{schemas.ServiceDetailsToSchema(serviceDetails)}),
 			d.Set(FullyQualifiedNameAttributeName, id.FullyQualifiedName()),
 			d.Set("compute_pool", service.ComputePool.FullyQualifiedName()),
-			d.Set("external_access_integrations", collections.Map(service.ExternalAccessIntegrations, func(id sdk.AccountObjectIdentifier) string { return id.FullyQualifiedName() })),
+			d.Set("external_access_integrations", collections.Map(service.ExternalAccessIntegrations, sdk.AccountObjectIdentifier.Name)),
 			d.Set("comment", service.Comment),
 			d.Set("service_type", service.Type()),
 		)

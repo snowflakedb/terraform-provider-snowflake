@@ -153,7 +153,7 @@ func TestAcc_FunctionPython_InlineFull(t *testing.T) {
 			sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpPythonFunction2.ModuleName + ".py"},
 		).
 		WithPackages("numpy", "pandas").
-		WithExternalAccessIntegrations(externalAccessIntegration, externalAccessIntegration2).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegration, externalAccessIntegration2).
 		WithSecrets(map[string]sdk.SchemaObjectIdentifier{
 			"abc": secretId,
 			"def": secretId2,
@@ -170,7 +170,7 @@ func TestAcc_FunctionPython_InlineFull(t *testing.T) {
 			sdk.NormalizedPath{StageLocation: "~", PathOnStage: tmpPythonFunction2.ModuleName + ".py"},
 		).
 		WithPackages("numpy", "pandas").
-		WithExternalAccessIntegrations(externalAccessIntegration).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegration).
 		WithSecrets(map[string]sdk.SchemaObjectIdentifier{
 			"def": secretId2,
 		})

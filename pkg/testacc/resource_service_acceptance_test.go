@@ -49,7 +49,7 @@ func TestAcc_Service_BasicUseCase_FromSpecification(t *testing.T) {
 
 	modelComplete := model.ServiceWithSpec("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), spec).
 		WithAutoSuspendSecs(6767).
-		WithExternalAccessIntegrations(externalAccessIntegrationId).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegrationId).
 		WithAutoResume("true").
 		WithMinInstances(2).
 		WithMinReadyInstances(2).
@@ -251,7 +251,7 @@ func TestAcc_Service_BasicUseCase_FromSpecification(t *testing.T) {
 						HasComputePoolString(computePool.ID().FullyQualifiedName()).
 						HasFromSpecificationTextNotEmpty().
 						HasAutoSuspendSecsString("6767").
-						HasExternalAccessIntegrationsIdentifier(externalAccessIntegrationId).
+						HasExternalAccessIntegrationsSdk(externalAccessIntegrationId).
 						HasAutoResumeString(r.BooleanTrue).
 						HasMinInstancesString("2").
 						HasMinReadyInstancesString("2").
@@ -333,7 +333,7 @@ func TestAcc_Service_BasicUseCase_FromSpecification(t *testing.T) {
 						HasComputePoolString(computePool.ID().FullyQualifiedName()).
 						HasFromSpecificationEmpty().
 						HasAutoSuspendSecsString("6767").
-						HasExternalAccessIntegrationsIdentifier(externalAccessIntegrationId).
+						HasExternalAccessIntegrationsSdk(externalAccessIntegrationId).
 						HasAutoResumeString("true").
 						HasMinInstancesString("2").
 						HasMinReadyInstancesString("2").
@@ -1173,7 +1173,7 @@ func TestAcc_Service_CompleteUseCase(t *testing.T) {
 
 	modelComplete := model.ServiceWithSpec("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), spec).
 		WithAutoSuspendSecs(6767).
-		WithExternalAccessIntegrations(externalAccessIntegrationId).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegrationId).
 		WithAutoResume("true").
 		WithMinInstances(1).
 		WithMinReadyInstances(1).
@@ -1184,7 +1184,7 @@ func TestAcc_Service_CompleteUseCase(t *testing.T) {
 
 	modelCompleteChangedParameters := model.ServiceWithSpec("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), spec).
 		WithAutoSuspendSecs(6767).
-		WithExternalAccessIntegrations(externalAccessIntegrationId).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegrationId).
 		WithAutoResume("true").
 		WithMinInstances(1).
 		WithMinReadyInstances(1).
@@ -1211,7 +1211,7 @@ func TestAcc_Service_CompleteUseCase(t *testing.T) {
 						HasComputePoolString(computePool.ID().FullyQualifiedName()).
 						HasFromSpecificationTextNotEmpty().
 						HasAutoSuspendSecsString("6767").
-						HasExternalAccessIntegrationsIdentifier(externalAccessIntegrationId).
+						HasExternalAccessIntegrationsSdk(externalAccessIntegrationId).
 						HasAutoResumeString(r.BooleanTrue).
 						HasMinInstancesString("1").
 						HasMinReadyInstancesString("1").
@@ -1355,7 +1355,7 @@ func TestAcc_Service_Validations(t *testing.T) {
 		}))
 	modelWithNoSpecAndNoSpecTemplate := model.Service("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePoolId.FullyQualifiedName())
 	modelWithEmptyExtAccessIntegrations := model.Service("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePoolId.FullyQualifiedName()).
-		WithExternalAccessIntegrations()
+		WithExternalAccessIntegrationsSdk()
 	modelWithInvalidStage := model.Service("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePoolId.FullyQualifiedName()).
 		WithFromSpecificationValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
 			"stage": tfconfig.StringVariable("invalid"),

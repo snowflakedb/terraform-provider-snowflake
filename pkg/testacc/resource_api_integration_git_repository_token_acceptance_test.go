@@ -44,7 +44,7 @@ func TestAcc_ApiIntegrationGitRepositoryToken_BasicUseCase(t *testing.T) {
 		WithAllAllowedAuthenticationSecrets(true).
 		WithApiBlockedPrefixes(gitBlockedPrefix).
 		WithUsePrivatelinkEndpoint(r.BooleanTrue).
-		WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}).
+		WithTlsTrustedCertificatesSdk(certSecretId).
 		WithComment(comment)
 
 	providerModelImportPermissiveMode := providermodel.SnowflakeProvider().

@@ -40,7 +40,7 @@ func TestAcc_ApiIntegrationGitRepositoryPrivateLink_BasicUseCase(t *testing.T) {
 	withOptionals := model.ApiIntegrationGitRepositoryPrivateLink("t", id.Name(), []string{gitAllowedPrefix}, true, true).
 		WithAllAllowedAuthenticationSecrets(true).
 		WithApiBlockedPrefixes(gitBlockedPrefix).
-		WithTlsTrustedCertificates([]sdk.SchemaObjectIdentifier{certSecretId}).
+		WithTlsTrustedCertificatesSdk(certSecretId).
 		WithComment(comment)
 
 	ref := basic.ResourceReference()

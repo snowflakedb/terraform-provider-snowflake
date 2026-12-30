@@ -26,6 +26,15 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 	"ApiIntegrationExternalMcpOAuth2": {
 		"oauth_client_auth_method": genhelpers.EnumHint("ApiIntegrationOauthClientAuthMethod"),
 	},
+	"ApiIntegrationGitRepositoryOauth2": {
+		"tls_trusted_certificates": genhelpers.IdentifierHint("SchemaObjectIdentifier"),
+	},
+	"ApiIntegrationGitRepositoryPrivateLink": {
+		"tls_trusted_certificates": genhelpers.IdentifierHint("SchemaObjectIdentifier"),
+	},
+	"ApiIntegrationGitRepositoryToken": {
+		"tls_trusted_certificates": genhelpers.IdentifierHint("SchemaObjectIdentifier"),
+	},
 	"CurrentAccount": {
 		"binary_input_format":                      genhelpers.EnumHint("BinaryInputFormat"),
 		"binary_output_format":                     genhelpers.EnumHint("BinaryOutputFormat"),
@@ -115,6 +124,15 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 	"FileFormatXml": {
 		"compression": genhelpers.EnumHint("XmlCompression"),
 	},
+	"FunctionJava": {
+		"external_access_integrations": genhelpers.IdentifierHint("AccountObjectIdentifier"),
+	},
+	"FunctionPython": {
+		"external_access_integrations": genhelpers.IdentifierHint("AccountObjectIdentifier"),
+	},
+	"FunctionScala": {
+		"external_access_integrations": genhelpers.IdentifierHint("AccountObjectIdentifier"),
+	},
 	"IcebergTable": {
 		"path_layout":                  genhelpers.EnumHint("IcebergTablePathLayout"),
 		"storage_serialization_policy": genhelpers.EnumHint("StorageSerializationPolicy"),
@@ -133,7 +151,8 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 		"stage_type": genhelpers.EnumHint("StageType"),
 	},
 	"JobService": {
-		"service_type": genhelpers.EnumHint("ServiceType"),
+		"external_access_integrations": genhelpers.IdentifierHint("AccountObjectIdentifier"),
+		"service_type":                 genhelpers.EnumHint("ServiceType"),
 	},
 	"LegacyServiceUser": userSdkTypes(),
 	"NetworkRule": {
@@ -154,8 +173,21 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 		"type": genhelpers.EnumHint("OpenflowDeploymentType"),
 	},
 	"OpenflowRuntime": {
-		"node_type":      genhelpers.EnumHint("OpenflowRuntimeNodeType"),
-		"node_type_tier": genhelpers.EnumHint("OpenflowRuntimeNodeTypeTier"),
+		"node_type":                    genhelpers.EnumHint("OpenflowRuntimeNodeType"),
+		"node_type_tier":               genhelpers.EnumHint("OpenflowRuntimeNodeTypeTier"),
+		"external_access_integrations": genhelpers.IdentifierHint("AccountObjectIdentifier"),
+	},
+	"ProcedureJava": {
+		"external_access_integrations": genhelpers.IdentifierHint("AccountObjectIdentifier"),
+	},
+	"ProcedurePython": {
+		"external_access_integrations": genhelpers.IdentifierHint("AccountObjectIdentifier"),
+	},
+	"ProcedureScala": {
+		"external_access_integrations": genhelpers.IdentifierHint("AccountObjectIdentifier"),
+	},
+	"Quota": {
+		"notification_integrations": genhelpers.IdentifierHint("AccountObjectIdentifier"),
 	},
 	"ResourceMonitor": {
 		"frequency": genhelpers.EnumHint("Frequency"),
@@ -187,7 +219,8 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 		"secret_type": genhelpers.EnumHint("SecretType"),
 	},
 	"Service": {
-		"service_type": genhelpers.EnumHint("ServiceType"),
+		"external_access_integrations": genhelpers.IdentifierHint("AccountObjectIdentifier"),
+		"service_type":                 genhelpers.EnumHint("ServiceType"),
 	},
 	"ServiceUser": userSdkTypes(),
 	"SharedDatabase": {
@@ -219,11 +252,16 @@ var legacySdkTypes = genhelpers.SdkTypeHints{
 	"StreamOnView": {
 		"stream_type": genhelpers.EnumHint("StreamSourceType"),
 	},
+	"Streamlit": {
+		"external_access_integrations": genhelpers.IdentifierHint("AccountObjectIdentifier"),
+	},
 	"Tag": {
-		"propagate": genhelpers.EnumHint("TagPropagation"),
+		"propagate":        genhelpers.EnumHint("TagPropagation"),
+		"masking_policies": genhelpers.IdentifierHint("SchemaObjectIdentifier"),
 	},
 	"TagAssociation": {
-		"object_type": genhelpers.EnumHint("ObjectType"),
+		"object_type":        genhelpers.EnumHint("ObjectType"),
+		"object_identifiers": genhelpers.IdentifierHint("ObjectIdentifier"),
 	},
 	"Task": {
 		"after":                                    genhelpers.IdentifierHint("SchemaObjectIdentifier"),

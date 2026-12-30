@@ -35,7 +35,7 @@ func TagAssociation(
 	tagValue string,
 ) *TagAssociationModel {
 	t := &TagAssociationModel{ResourceModelMeta: config.Meta(resourceName, resources.TagAssociation)}
-	t.WithObjectIdentifiers(objectIdentifiers)
+	t.WithObjectIdentifiersSdk(objectIdentifiers...)
 	t.WithObjectTypeEnum(objectType)
 	t.WithTagId(tagId)
 	t.WithTagValue(tagValue)
@@ -49,7 +49,7 @@ func TagAssociationWithDefaultMeta(
 	tagValue string,
 ) *TagAssociationModel {
 	t := &TagAssociationModel{ResourceModelMeta: config.DefaultMeta(resources.TagAssociation)}
-	t.WithObjectIdentifiers(objectIdentifiers)
+	t.WithObjectIdentifiersSdk(objectIdentifiers...)
 	t.WithObjectTypeEnum(objectType)
 	t.WithTagId(tagId)
 	t.WithTagValue(tagValue)
@@ -92,7 +92,12 @@ func (t *TagAssociationModel) WithTimeout(timeout config.Timeouts) *TagAssociati
 // below all the proper values //
 /////////////////////////////////
 
-// object_identifiers attribute type is not yet supported, so WithObjectIdentifiers can't be generated
+func (t *TagAssociationModel) WithObjectIdentifiersSdk(objectIdentifiers ...sdk.ObjectIdentifier) *TagAssociationModel {
+	t.ObjectIdentifiers = config.SetVariableOf(objectIdentifiers, func(value sdk.ObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})
+	return t
+}
 
 func (t *TagAssociationModel) WithObjectType(objectType string) *TagAssociationModel {
 	t.ObjectType = tfconfig.StringVariable(objectType)

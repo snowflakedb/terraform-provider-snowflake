@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/assert"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/internal/collections"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 )
 
 type StreamlitResourceAssert struct {
@@ -59,6 +61,13 @@ func (s *StreamlitResourceAssert) HasDirectoryLocation(expected string) *Streaml
 
 func (s *StreamlitResourceAssert) HasExternalAccessIntegrations(expected ...string) *StreamlitResourceAssert {
 	s.SetContainsExactlyStringValues("external_access_integrations", expected...)
+	return s
+}
+
+func (s *StreamlitResourceAssert) HasExternalAccessIntegrationsSdk(expected ...sdk.AccountObjectIdentifier) *StreamlitResourceAssert {
+	s.SetContainsExactlyStringValues("external_access_integrations", collections.Map(expected, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})...)
 	return s
 }
 

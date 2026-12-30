@@ -54,12 +54,12 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 
 	// TODO(SNOW-2138932): Test without async option. This probably requires a custom no-op image in the image registry.
 	modelComplete := model.JobServiceWithSpec("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), spec).
-		WithExternalAccessIntegrations(externalAccessIntegration1Id).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegration1Id).
 		WithQueryWarehouse(testClient().Ids.WarehouseId().FullyQualifiedName()).
 		WithComment(comment)
 
 	modelCompleteWithDifferentValues := model.JobServiceWithSpec("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), spec).
-		WithExternalAccessIntegrations(externalAccessIntegration2Id).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegration2Id).
 		WithQueryWarehouse(warehouse.ID().FullyQualifiedName()).
 		WithComment(changedComment)
 
@@ -237,7 +237,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasSchemaString(id.SchemaName()).
 						HasComputePoolString(computePool.ID().FullyQualifiedName()).
 						HasFromSpecificationTextNotEmpty().
-						HasExternalAccessIntegrationsIdentifier(externalAccessIntegration1Id).
+						HasExternalAccessIntegrationsSdk(externalAccessIntegration1Id).
 						HasQueryWarehouseString(testClient().Ids.WarehouseId().FullyQualifiedName()).
 						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(comment),
@@ -325,7 +325,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasSchemaString(id.SchemaName()).
 						HasComputePoolString(computePool.ID().FullyQualifiedName()).
 						HasFromSpecificationTextNotEmpty().
-						HasExternalAccessIntegrationsIdentifier(externalAccessIntegration2Id).
+						HasExternalAccessIntegrationsSdk(externalAccessIntegration2Id).
 						HasQueryWarehouseString(warehouse.ID().FullyQualifiedName()).
 						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(changedComment),
@@ -411,7 +411,7 @@ func TestAcc_JobService_basic_fromSpecification(t *testing.T) {
 						HasSchemaString(id.SchemaName()).
 						HasComputePoolString(computePool.ID().FullyQualifiedName()).
 						HasFromSpecificationTextNotEmpty().
-						HasExternalAccessIntegrationsIdentifier(externalAccessIntegration2Id).
+						HasExternalAccessIntegrationsSdk(externalAccessIntegration2Id).
 						HasQueryWarehouseString(warehouse.ID().FullyQualifiedName()).
 						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(changedComment),
@@ -1024,7 +1024,7 @@ func TestAcc_JobService_complete(t *testing.T) {
 	spec := testClient().Service.SampleSpec(t)
 
 	modelComplete := model.JobServiceWithSpec("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), spec).
-		WithExternalAccessIntegrations(externalAccessIntegrationId).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegrationId).
 		WithQueryWarehouse(testClient().Ids.WarehouseId().FullyQualifiedName()).
 		WithComment(comment)
 
@@ -1045,7 +1045,7 @@ func TestAcc_JobService_complete(t *testing.T) {
 						HasSchemaString(id.SchemaName()).
 						HasComputePoolString(computePool.ID().FullyQualifiedName()).
 						HasFromSpecificationTextNotEmpty().
-						HasExternalAccessIntegrationsIdentifier(externalAccessIntegrationId).
+						HasExternalAccessIntegrationsSdk(externalAccessIntegrationId).
 						HasQueryWarehouseString(testClient().Ids.WarehouseId().FullyQualifiedName()).
 						HasServiceTypeEnum(sdk.ServiceTypeJobService).
 						HasCommentString(comment),
@@ -1154,7 +1154,7 @@ func TestAcc_JobService_Validations(t *testing.T) {
 		}))
 	modelWithNoSpecAndNoSpecTemplate := model.JobService("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePoolId.FullyQualifiedName())
 	modelWithEmptyExtAccessIntegrations := model.JobService("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePoolId.FullyQualifiedName()).
-		WithExternalAccessIntegrations()
+		WithExternalAccessIntegrationsSdk()
 	modelWithInvalidStage := model.JobService("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePoolId.FullyQualifiedName()).
 		WithFromSpecificationValue(tfconfig.ObjectVariable(map[string]tfconfig.Variable{
 			"stage": tfconfig.StringVariable("invalid"),

@@ -47,7 +47,7 @@ func TestAcc_OpenflowRuntime_BasicUseCase(t *testing.T) {
 		WithNodeTypeTierEnum(sdk.OpenflowRuntimeNodeTypeTierS2).
 		WithDisplayName(displayName).
 		WithComment(comment).
-		WithExternalAccessIntegrations(externalAccessIntegrationId)
+		WithExternalAccessIntegrationsSdk(externalAccessIntegrationId)
 	ref := basic.ResourceReference()
 
 	assertBasic := []assert.TestCheckFuncProvider{

@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -155,7 +156,12 @@ func (p *ProcedureJavaModel) WithExecuteAs(executeAs string) *ProcedureJavaModel
 	return p
 }
 
-// external_access_integrations attribute type is not yet supported, so WithExternalAccessIntegrations can't be generated
+func (p *ProcedureJavaModel) WithExternalAccessIntegrationsSdk(externalAccessIntegrations ...sdk.AccountObjectIdentifier) *ProcedureJavaModel {
+	p.ExternalAccessIntegrations = config.SetVariableOf(externalAccessIntegrations, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
+	return p
+}
 
 func (p *ProcedureJavaModel) WithFullyQualifiedName(fullyQualifiedName string) *ProcedureJavaModel {
 	p.FullyQualifiedName = tfconfig.StringVariable(fullyQualifiedName)

@@ -99,10 +99,6 @@ func (q *QuotaModel) WithNotificationThresholds(thresholds ...QuotaNotificationT
 	})...))
 }
 
-func (q *QuotaModel) WithNotificationIntegrations(integrations ...sdk.AccountObjectIdentifier) *QuotaModel {
-	return q.WithNotificationIntegrationsValue(quotaStringSet(collections.Map(integrations, sdk.AccountObjectIdentifier.Name)))
-}
-
 func (q *QuotaModel) WithCustomActions(actions ...QuotaCustomActionModel) *QuotaModel {
 	return q.WithCustomActionValue(tfconfig.SetVariable(collections.Map(actions, func(action QuotaCustomActionModel) tfconfig.Variable {
 		return tfconfig.ObjectVariable(map[string]tfconfig.Variable{

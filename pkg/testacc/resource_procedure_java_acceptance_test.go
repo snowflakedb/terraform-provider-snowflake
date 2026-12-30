@@ -243,7 +243,7 @@ func TestAcc_ProcedureJava_InlineFull(t *testing.T) {
 		).
 		WithSnowparkPackage("1.14.0").
 		WithPackages("com.snowflake:telemetry:0.1.0").
-		WithExternalAccessIntegrations(externalAccessIntegration, externalAccessIntegration2).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegration, externalAccessIntegration2).
 		WithSecrets(map[string]sdk.SchemaObjectIdentifier{
 			"abc": secretId,
 			"def": secretId2,
@@ -263,7 +263,7 @@ func TestAcc_ProcedureJava_InlineFull(t *testing.T) {
 		).
 		WithSnowparkPackage("1.14.0").
 		WithPackages("com.snowflake:telemetry:0.1.0").
-		WithExternalAccessIntegrations(externalAccessIntegration).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegration).
 		WithSecrets(map[string]sdk.SchemaObjectIdentifier{
 			"def": secretId2,
 		}).

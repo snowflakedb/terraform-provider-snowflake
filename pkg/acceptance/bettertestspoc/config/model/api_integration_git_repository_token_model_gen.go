@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -138,7 +139,12 @@ func (a *ApiIntegrationGitRepositoryTokenModel) WithNoAllowedAuthenticationSecre
 	return a
 }
 
-// tls_trusted_certificates attribute type is not yet supported, so WithTlsTrustedCertificates can't be generated
+func (a *ApiIntegrationGitRepositoryTokenModel) WithTlsTrustedCertificatesSdk(tlsTrustedCertificates ...sdk.SchemaObjectIdentifier) *ApiIntegrationGitRepositoryTokenModel {
+	a.TlsTrustedCertificates = config.ListVariableOf(tlsTrustedCertificates, func(value sdk.SchemaObjectIdentifier) string {
+		return value.FullyQualifiedName()
+	})
+	return a
+}
 
 func (a *ApiIntegrationGitRepositoryTokenModel) WithUsePrivatelinkEndpoint(usePrivatelinkEndpoint string) *ApiIntegrationGitRepositoryTokenModel {
 	a.UsePrivatelinkEndpoint = tfconfig.StringVariable(usePrivatelinkEndpoint)

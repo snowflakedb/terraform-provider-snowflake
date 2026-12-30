@@ -37,7 +37,7 @@ func TestAcc_Services_CompleteUseCase(t *testing.T) {
 
 	serviceModel := model.ServiceWithSpec("test", id.DatabaseName(), id.SchemaName(), id.Name(), computePool.ID().FullyQualifiedName(), spec).
 		WithAutoSuspendSecs(6767).
-		WithExternalAccessIntegrations(externalAccessIntegrationId).
+		WithExternalAccessIntegrationsSdk(externalAccessIntegrationId).
 		WithAutoResume("true").
 		WithMinInstances(1).
 		WithMinReadyInstances(1).

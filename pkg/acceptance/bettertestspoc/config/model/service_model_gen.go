@@ -139,7 +139,12 @@ func (s *ServiceModel) WithComputePool(computePool string) *ServiceModel {
 	return s
 }
 
-// external_access_integrations attribute type is not yet supported, so WithExternalAccessIntegrations can't be generated
+func (s *ServiceModel) WithExternalAccessIntegrationsSdk(externalAccessIntegrations ...sdk.AccountObjectIdentifier) *ServiceModel {
+	s.ExternalAccessIntegrations = config.SetVariableOf(externalAccessIntegrations, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
+	return s
+}
 
 // from_specification attribute type is not yet supported, so WithFromSpecification can't be generated
 

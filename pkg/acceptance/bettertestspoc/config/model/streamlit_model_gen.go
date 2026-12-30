@@ -7,6 +7,7 @@ import (
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/bettertestspoc/config"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	tfconfig "github.com/hashicorp/terraform-plugin-testing/config"
 )
 
@@ -126,7 +127,12 @@ func (s *StreamlitModel) WithDirectoryLocation(directoryLocation string) *Stream
 	return s
 }
 
-// external_access_integrations attribute type is not yet supported, so WithExternalAccessIntegrations can't be generated
+func (s *StreamlitModel) WithExternalAccessIntegrationsSdk(externalAccessIntegrations ...sdk.AccountObjectIdentifier) *StreamlitModel {
+	s.ExternalAccessIntegrations = config.SetVariableOf(externalAccessIntegrations, func(value sdk.AccountObjectIdentifier) string {
+		return value.Name()
+	})
+	return s
+}
 
 func (s *StreamlitModel) WithFullyQualifiedName(fullyQualifiedName string) *StreamlitModel {
 	s.FullyQualifiedName = tfconfig.StringVariable(fullyQualifiedName)
